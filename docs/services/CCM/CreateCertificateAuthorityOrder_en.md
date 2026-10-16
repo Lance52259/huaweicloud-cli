@@ -1,0 +1,159 @@
+# CreateCertificateAuthorityOrder
+
+Buy a CA
+
+- Service: CCM (CCM)
+- API Version: v1
+- Request: `POST /v1/private-certificate-authorities/order`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --charging_mode
+    required    integer    body    charge mode:
+    - **0** : Yearly/Monthly.
+  --cloud_service_type
+    required    string    body    Cloud service type. The value is fixed to hws.service.type.ccm.
+  --is_auto_renew
+    required    integer    body    Auto-renewal： The value 1 indicates auto-renewal is enabled, and the value 0 indicates auto-renewal is disabled.
+  --period_num
+    required    integer    body    Specifies the number of subscription periods. The value varies with the operation policy, and the default value is **1**.
+    - If **period_type** is set to **2**, the value ranges from **1** to **9**.
+    - If **period_type** is set to **3**, the value ranges from **1** to **3**.
+  --period_type
+    required    integer    body    Specifies the subscription period.
+    - **2**: monthly subscription
+    - **3**: yearly subscription
+  --product_infos.[N].cloud_service_type
+    required    string    body    Cloud service type. The value is fixed to hws.service.type.ccm.
+  --product_infos.[N].resource_spec_code
+    required    string    body    Resource specification code. The CA value is ca.duration.
+  --product_infos.[N].resource_type
+    required    string    body    Resource type. The CA value is hws.resource.type.pca.duration.
+  --subscription_num
+    required    integer    body    Ordered Quantity
+  --enterprise_project_id
+    optional    string    body    -| Enterprise project ID. - If the enterprise project function is not enabled, you do not need to set this parameter. - If the enterprise project function is enabled, you can set this parameter when creating a resource. If this parameter is not specified, the resource you create will be put under the default enterprise project (whose project ID is **0**). If you do not have the permission to create resources under the default enterprise project, an error will be reported.
+  --is_auto_pay
+    optional    integer    body    Whether the fee is automatically deducted from the customer's account balance after an order is submitted. The non-automatic payment mode is used by default
+    - **0**: Non-automatic payment
+    - **1**: Automatic payment
+  --promotion_info
+    optional    string    body    Discount information
+```
+
+## Examples
+
+1. Run `hcloud CCM CreateCertificateAuthorityOrder --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CCM CreateCertificateAuthorityOrder --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "charging_mode": 1,
+    "cloud_service_type": "value",
+    "enterprise_project_id": "value",
+    "is_auto_pay": 1,
+    "is_auto_renew": 1,
+    "period_num": 1,
+    "period_type": 1,
+    "product_infos": [
+      {
+        "cloud_service_type": "value",
+        "resource_spec_code": "value",
+        "resource_type": "value"
+      }
+    ],
+    "promotion_info": "value",
+    "subscription_num": 1
+  }
+}
+```
+
+```bash
+hcloud CCM CreateCertificateAuthorityOrder --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  order_id
+    string    Specifies the order ID returned after an order is submitted. You can query the order processing progress based on the ID. To query the order processing progress, log in to the management console and choose Billing > My Orders.
+  ca_ids.[N]
+    array<string>    ID list of the CA certificates.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "ca_ids": [
+    "4284547e-68ef-4a94-adea-9df1e5d8ad65",
+    "211c079c-bab8-41af-8948-c5e2531232c6"
+  ],
+  "order_id": "CS1803192259ROA8U"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "PCA.XXX",
+  "error_msg": "XXX"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "PCA.XXX",
+  "error_msg": "XXX"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "PCA.XXX",
+  "error_msg": "XXX"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "PCA.XXX",
+  "error_msg": "XXX"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "PCA.XXX",
+  "error_msg": "XXX"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

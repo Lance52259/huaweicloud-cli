@@ -1,0 +1,147 @@
+# UpdatePeerLink
+
+This API is used to update a peer link between a global DC gateway and an enterprise router.
+
+- Service: DC (DC)
+- API Version: v3
+- Request: `PUT /v3/{{project_id}}/dcaas/global-dc-gateways/{{global_dc_gateway_id}}/peer-links/{{peer_link_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --global_dc_gateway_id
+    required    string    path    Specifies the global DC gateway ID.
+  --peer_link_id
+    required    string    path    Specifies the peer link of the global DC gateway.
+  --peer_link.description
+    optional    string    body    Provides supplementary information about the peer link.
+  --peer_link.name
+    optional    string    body    Specifies the name of the peer link.
+```
+
+## Examples
+
+1. Run `hcloud DC UpdatePeerLink --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DC UpdatePeerLink --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "peer_link": {
+      "description": "value",
+      "name": "value"
+    }
+  },
+  "path": {
+    "global_dc_gateway_id": "value",
+    "peer_link_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DC UpdatePeerLink --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  peer_link
+    string    -
+  peer_link.bandwidth_info
+    string    -
+  peer_link.bandwidth_info.bandwidth_size
+    integer    Specifies the bandwidth.
+  peer_link.bandwidth_info.gcb_id
+    string    Specifies the global connection bandwidth ID.
+  peer_link.created_time
+    string    Specifies the time when the peer link was added.
+  peer_link.description
+    string    Provides supplementary information about the peer link.
+  peer_link.global_dc_gateway_id
+    string    Specifies the ID of the global DC gateway that the peer link is created for.
+  peer_link.id
+    string    Specifies the peer link ID.
+  peer_link.name
+    string    Specifies the name of the peer link.
+  peer_link.peer_site
+    string    -
+  peer_link.peer_site.gateway_id
+    string    Specifies the global DC gateway ID.
+  peer_link.peer_site.link_id
+    string    Specifies the peer link ID.
+  peer_link.peer_site.project_id
+    string    Specifies the project ID.
+  peer_link.peer_site.region_id
+    string    Specifies the site ID.
+  peer_link.peer_site.site_code
+    string    Specifies the site code.
+  peer_link.peer_site.type
+    string    Specifies the peer link type.
+  peer_link.reason
+    string    Specifies the cause of the failure to add the peer link.
+  peer_link.status
+    string    Specifies the status of the peer link.
+  peer_link.tenant_id
+    string    Specifies the tenant ID of the peer link.
+  peer_link.updated_time
+    string    Specifies the time when the peer link was updated.
+  request_id
+    string    Specifies the request ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "peer_link": {
+    "bandwidth_info": {
+      "bandwidth_size": 0,
+      "gcb_id": "string"
+    },
+    "created_time": "string",
+    "description": "string",
+    "global_dc_gateway_id": "string",
+    "id": "string",
+    "name": "string",
+    "peer_site": {
+      "gateway_id": "string",
+      "link_id": "string",
+      "project_id": "string",
+      "region_id": "string",
+      "site_code": "string",
+      "type": "string"
+    },
+    "reason": "string",
+    "status": "string",
+    "tenant_id": "string",
+    "updated_time": "string"
+  },
+  "request_id": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

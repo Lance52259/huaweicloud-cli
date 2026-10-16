@@ -1,0 +1,81 @@
+# MSGSMS (MSGSMS) Error Codes
+
+This file is the model error code table for all operations of the service MSGSMS. The "Common Error Codes" section of each operation document references this file.
+
+| Error Code | HTTP Status | Description | Solution |
+| --- | --- | --- | --- |
+| MSGSMS.0001 | 400 |  |  |
+| MSGSMS.0002 | 400 |  |  |
+| MSGSMS.0003 | 400 |  |  |
+| MSGSMS.0004 | 400 |  |  |
+| MSGSMS.0005 | 400 |  |  |
+| MSGSMS.0006 | 400 |  |  |
+| MSGSMS.0007 | 400 |  |  |
+| MSGSMS.0008 | 400 |  |  |
+| MSGSMS.0009 | 400 |  |  |
+| MSGSMS.0010 | 400 |  |  |
+| MSGSMS.0011 | 400 |  |  |
+| MSGSMS.0012 | 400 |  |  |
+| MSGSMS.0013 | 400 |  |  |
+| MSGSMS.0014 | 400 |  |  |
+| MSGSMS.0015 | 400 |  |  |
+| MSGSMS.0016 | 400 |  |  |
+| MSGSMS.0017 | 400 |  |  |
+| MSGSMS.0018 | 400 |  |  |
+| MSGSMS.0019 | 400 |  |  |
+| MSGSMS.0020 | 400 |  |  |
+| MSGSMS.0023 | 400 |  |  |
+| MSGSMS.0024 | 400 |  |  |
+| MSGSMS.0025 | 400 |  |  |
+| MSGSMS.0026 | 400 |  |  |
+| MSGSMS.0027 | 400 |  |  |
+| MSGSMS.0028 | 400 |  |  |
+| MSGSMS.0029 | 400 |  |  |
+| MSGSMS.0030 | 400 |  |  |
+| MSGSMS.0031 | 400 |  |  |
+| MSGSMS.0032 | 400 |  |  |
+| MSGSMS.0033 | 400 |  |  |
+| MSGSMS.0034 | 400 |  |  |
+| MSGSMS.0035 | 400 |  |  |
+| MSGSMS.0036 | 400 |  |  |
+| MSGSMS.0038 | 400 |  |  |
+| MSGSMS.0039 | 400 |  |  |
+| MSGSMS.0041 | 400 |  |  |
+| MSGSMS.0043 | 400 |  |  |
+| MSGSMS.0044 | 400 |  |  |
+| MSGSMS.0045 | 400 |  |  |
+| MSGSMS.0046 | 400 |  |  |
+| MSGSMS.0048 | 400 |  |  |
+| MSGSMS.0049 | 400 |  |  |
+| MSGSMS.0050 | 400 |  |  |
+| MSGSMS.0051 | 400 |  |  |
+| MSGSMS.0053 | 400 |  |  |
+| MSGSMS.0054 | 400 |  |  |
+| MSGSMS.0055 | 400 |  |  |
+| MSGSMS.0056 | 400 |  |  |
+| MSGSMS.0057 | 400 |  |  |
+| MSGSMS.0058 | 400 |  |  |
+| MSGSMS.0068 | 400 |  |  |
+| MSGSMS.0076 | 400 |  |  |
+| MSGSMS.0077 | 400 |  |  |
+| MSGSMS.0078 | 400 |  |  |
+| MSGSMS.0079 | 400 |  |  |
+| MSGSMS.0080 | 400 |  |  |
+| MSGSMS.0081 | 400 |  |  |
+| MSGSMS.0082 | 400 |  |  |
+| MSGSMS.0083 | 400 |  |  |
+| MSGSMS.0084 | 400 |  |  |
+| MSGSMS.0085 | 400 |  |  |
+| MSGSMS.0086 | 400 |  |  |
+| MSGSMS.0087 | 400 |  |  |
+| MSGSMS.0103 | 400 |  |  |
+| MSGSMS.0104 | 400 |  |  |
+| MSGSMS.0130 | 400 |  |  |
+| MSGSMS.0132 | 400 |  |  |
+| MSGSMS.0133 | 400 |  |  |
+| MSGSMS.0134 | 400 |  |  |
+| MSGSMS.0144 | 400 |  |  |
+| MSGSMS.0145 | 400 |  |  |
+| MSGSMS.0151 | 400 |  |  |
+| MSGSMS.0162 | 400 |  |  |
+

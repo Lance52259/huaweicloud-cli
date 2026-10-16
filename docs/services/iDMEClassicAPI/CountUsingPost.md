@@ -1,0 +1,769 @@
+# CountUsingPost
+
+本接口用于根据指定的查询条件，统计指定数据模型中满足条件的实例总数。
+在调用本接口前，请确保目标数据模型已满足实例化条件：
+1. 已在应用设计态完成数据模型（数据实体或关系实体）的创建与发布。具体操作请参见[创建数据实体](https://support.huaweicloud.com/usermanual-idme/idme_usermanual_0007.html)、[创建关系实体](https://support.huaweicloud.com/usermanual-idme/idme_usermanual_0022.html)和[应用发布](https://support.huaweicloud.com/usermanual-idme/idme_usermanual_0085.html)。
+2. 已将对应应用成功部署至运行态。具体操作请参见[部署应用](https://support.huaweicloud.com/consog-idme/idme_consog_0022.html)。
+
+- 云服务：iDMEClassicAPI（iDMEClassicAPI）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{identifier}}_app/publicservices/api/{{modelName}}/count`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --identifier
+    required    string    path    **参数解释：**
+    
+    应用的唯一标识。
+    
+    - 于2023年06月01日之前创建的应用，其唯一标识为该应用的名称。
+    - 于2023年06月01日之后创建的应用，其唯一标识为该应用的ID。
+    获取方法请参见[获取运行服务清单 - ListEnvs](https://support.huaweicloud.com/api-idme/ListApps.html)。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - 于2023年06月01日之前创建的应用：由英文字母和数字组成，长度为1-36个字符。
+    - 于2023年06月01日之后创建的应用：由英文字母和数字组成，且长度为32个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+  --modelName
+    required    string    path    **参数解释：**
+    
+    数据模型的英文名称。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    以大写字母开头，只能包含字母、数字、“_”，且长度为1-60个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+  --applicationId
+    optional    string    body    **参数解释：**
+    
+    应用ID，用于指定实例所属的应用。
+    当URL路径中已能明确应用上下文时，此参数可不传。
+    获取方法请参见[获取租户下的应用清单 - ListApps](https://support.huaweicloud.com/api-idme/ListApps.html)。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    由英文字母和数字组成，且长度固定为32个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.characterSet
+    optional    string    body    **参数解释：**
+    
+    编码类型。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    UTF8
+  --params.conditions.[N].conditionName
+    optional    string    body    **参数解释：**
+    
+    查询条件的名称（对应数据模型中属性的英文名称）。
+    
+    **约束限制：**
+    
+    该参数仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.conditions.[N].conditionValue
+    optional    string    body    **参数解释：**
+    
+    查询条件值（已过时）。
+    此参数已废弃，不建议继续使用，建议使用替代参数conditionValues。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.conditions.[N].conditionValues.[N]
+    optional    array<string>    body    **参数解释：**
+    
+    查询条件的值列表。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    - 非多值约束属性：operator为in时有多个值，operator为其他操作符时均为单个值。
+    - 多值约束属性：operator为contains或=时，取值为多个值。operator为其他操作符时均为单个值。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.conditions.[N].ignoreStr
+    optional    boolean    body    **参数解释：**
+    
+    是否忽略大小写。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    - true：表示忽略。
+    - false：表示不忽略。
+    
+    **默认取值：**
+    
+    false。
+  --params.conditions.[N].joinTableAlias
+    optional    string    body    **参数解释：**
+    
+    关联查询时被关联表的别名。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.conditions.[N].joiner
+    optional    string    body    **参数解释：**
+    
+    连接符，用于连接conditions中的条件对象，定义条件间的逻辑关系。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - and：与连接。
+    - or：或连接。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.conditions.[N].operator
+    optional    string    body    **参数解释：**
+    
+    操作符，用于定义查询条件的匹配规则。
+    
+    **约束限制：**
+    
+    - 仅在conditions数组中生效。
+    - “多值”为“是”的属性支持使用contains、=、like、customLike、startWith、endWith、ISNULL。
+    - “多值”为“否”的属性不支持使用contains。
+    
+    
+    **取值范围：**
+    
+    - =：等于查询。
+    - <：小于查询。
+    - \>：大于查询。
+    - \>=：大于等于查询。
+    - <=：小于等于查询。
+    - <>：不等于查询。
+    - startWith：头匹配查询。
+    - endWith：尾匹配查询。
+    - like：模糊查询。
+    - customLike：支持输入*或%的模糊查询。
+    - in：包含查询。
+    - not in：排除查询。
+    - ISNULL：值为空查询。
+    - NOTNULL：值不为空查询。
+    - contains：包含查询。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.decrypt
+    optional    boolean    body    **参数解释：**
+    
+    是否加密。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - true：加密。
+    - false：不加密。
+    
+    **默认取值：**
+    
+    false。
+  --params.entityType
+    optional    string    body    **参数解释：**
+    
+    实体类型。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - ENTITY：数据实体。
+    - RRELATION：关系实体。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.conditionName
+    optional    string    body    **参数解释：**
+    
+    查询条件的名称（对应数据模型中属性的英文名称）。
+    
+    **约束限制：**
+    
+    该参数仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.conditionValue
+    optional    string    body    **参数解释：**
+    
+    查询条件值（已过时）。
+    此参数已废弃，不建议继续使用，建议使用替代参数conditionValues。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.conditionValues.[N]
+    optional    array<string>    body    **参数解释：**
+    
+    查询条件的值列表。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    - 非多值约束属性：operator为in时有多个值，operator为其他操作符时均为单个值。
+    - 多值约束属性：operator为contains或=时，取值为多个值。operator为其他操作符时均为单个值。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.ignoreStr
+    optional    boolean    body    **参数解释：**
+    
+    是否忽略大小写。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    - true：表示忽略。
+    - false：表示不忽略。
+    
+    **默认取值：**
+    
+    false。
+  --params.filter.joinTableAlias
+    optional    string    body    **参数解释：**
+    
+    关联查询时被关联表的别名。
+    
+    **约束限制：**
+    
+    仅在conditions数组中生效。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.joiner
+    optional    string    body    **参数解释：**
+    
+    连接符，用于连接conditions中的条件对象，定义条件间的逻辑关系。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - and：与连接。
+    - or：或连接。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.filter.operator
+    optional    string    body    **参数解释：**
+    
+    操作符，用于定义查询条件的匹配规则。
+    
+    **约束限制：**
+    
+    - 仅在conditions数组中生效。
+    - “多值”为“是”的属性支持使用contains、=、like、customLike、startWith、endWith、ISNULL。
+    - “多值”为“否”的属性不支持使用contains。
+    
+    
+    **取值范围：**
+    
+    - =：等于查询。
+    - <：小于查询。
+    - \>：大于查询。
+    - \>=：大于等于查询。
+    - <=：小于等于查询。
+    - <>：不等于查询。
+    - startWith：头匹配查询。
+    - endWith：尾匹配查询。
+    - like：模糊查询。
+    - customLike：支持输入*或%的模糊查询。
+    - in：包含查询。
+    - not in：排除查询。
+    - ISNULL：值为空查询。
+    - NOTNULL：值不为空查询。
+    - contains：包含查询。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.isNeedTotal
+    optional    boolean    body    **参数解释：**
+    
+    是否需要查询总记录数。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - true：需要。
+    - false：不需要。
+    
+    **默认取值：**
+    
+    false。
+  --params.isPresentAll
+    optional    boolean    body    **参数解释：**
+    
+    是否需要展示所有参考对象信息。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - true：需要。
+    - false：不需要。
+    
+    **默认取值：**
+    
+    false。
+  --params.maxCount
+    optional    integer    body    **参数解释：**
+    
+    指定数量上限，如果超过统计总数超过上限则返回上限。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.needPresentDetail.[N]
+    optional    array<string>    body    **参数解释：**
+    
+    需要展示详细信息的参考对象。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.orderBy
+    optional    string    body    **参数解释：**
+    
+    按某个字段进行排序。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.orderByTableAlias
+    optional    string    body    **参数解释：**
+    
+    排序字段的表别名。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.publicData
+    optional    string    body    **参数解释：**
+    
+    多租查询参数。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - EXCLUDE_PUBLIC_DATA：不包括公共数据。
+    - INCLUDE_PUBLIC_DATA：包括公共数据。
+    - ONLY_NEED_PUBLIC_DATA：只有公共数据。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sort
+    optional    string    body    **参数解释：**
+    
+    排序方向。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - ASC：表示升序。
+    - DESC：表示降序。
+    
+    **默认取值：**
+    
+    ASC。
+  --params.sorts.[N].characterSet.cnName
+    optional    string    body    **参数解释：**
+    
+    中文名称。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sorts.[N].characterSet.code
+    optional    string    body    **参数解释：**
+    
+    编码值。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sorts.[N].characterSet.enName
+    optional    string    body    **参数解释：**
+    
+    英文名称。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sorts.[N].orderBy
+    optional    string    body    **参数解释：**
+    
+    排序字段，按指定字段对查询结果进行排序。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sorts.[N].sort
+    optional    string    body    **参数解释：**
+    
+    排序方向。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - ASC：表示升序。
+    - DESC：表示降序。
+    
+    **默认取值：**
+    
+    ASC。
+  --params.sorts.[N].sortInfo
+    optional    string    body    **参数解释：**
+    
+    排序信息。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.sorts.[N].sortInfoOrderBy
+    optional    string    body    **参数解释：**
+    
+    排序信息字段。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    不涉及。
+    
+    **默认取值：**
+    
+    不涉及。
+```
+
+## 请求示例
+
+1. 执行 `hcloud iDMEClassicAPI CountUsingPost --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud iDMEClassicAPI CountUsingPost --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "characterSet": "value",
+      "conditions": [
+        {
+          "conditionName": "value",
+          "conditionValue": "value",
+          "conditionValues": [
+            {}
+          ],
+          "ignoreStr": true,
+          "joinTableAlias": "value",
+          "joiner": "value",
+          "operator": "value"
+        }
+      ],
+      "decrypt": true,
+      "entityType": "value",
+      "filter": {
+        "conditionName": "value",
+        "conditionValue": "value",
+        "conditionValues": [
+          {}
+        ],
+        "ignoreStr": true,
+        "joinTableAlias": "value",
+        "joiner": "value",
+        "operator": "value"
+      },
+      "isNeedTotal": true,
+      "isPresentAll": true,
+      "maxCount": 1,
+      "needPresentDetail": [
+        {}
+      ],
+      "orderBy": "value",
+      "orderByTableAlias": "value",
+      "publicData": "value",
+      "sort": "value",
+      "sorts": [
+        {
+          "characterSet": {
+            "cnName": "value",
+            "code": "value",
+            "enName": "value"
+          },
+          "orderBy": "value",
+          "sort": "value",
+          "sortInfo": "value",
+          "sortInfoOrderBy": "value"
+        }
+      ]
+    }
+  },
+  "path": {
+    "identifier": "value",
+    "modelName": "value"
+  }
+}
+```
+
+```bash
+hcloud iDMEClassicAPI CountUsingPost --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    
+    请求结果。
+    
+    **取值范围：**
+    
+    - SUCCESS：请求成功。
+    - FAIL：请求失败。
+  data.[N]
+    array<integer>    **参数解释：**
+    
+    请求数据。
+    
+    **取值范围：**
+    
+    不涉及。
+  errors.[N]
+    array<string>    **参数解释：**
+    
+    异常信息，当请求失败时返回具体的错误描述。
+    
+    **取值范围：**
+    
+    不涉及。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "data": [
+    14
+  ],
+  "errors": [],
+  "result": "SUCCESS"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

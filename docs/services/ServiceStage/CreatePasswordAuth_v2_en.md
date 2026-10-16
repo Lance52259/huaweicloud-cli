@@ -1,0 +1,123 @@
+# CreatePasswordAuth
+
+This API is used to create password authorization for a Git repository.
+
+- Service: ServiceStage (ServiceStage)
+- API Version: v2
+- Request: `POST /v1/{{project_id}}/git/auths/{{repo_type}}/password`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --repo_type
+    required    string    path    Repository type. Value: github, devcloud, or bitbucket.
+  --name
+    required    string    body    Authorization name.
+  --password
+    required    string    body    Repository password.
+  --user
+    required    string    body    Repository username.
+```
+
+## Examples
+
+1. Run `hcloud ServiceStage CreatePasswordAuth/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ServiceStage CreatePasswordAuth/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "name": "value",
+    "password": "value",
+    "user": "value"
+  },
+  "path": {
+    "project_id": "value",
+    "repo_type": "value"
+  }
+}
+```
+
+```bash
+hcloud ServiceStage CreatePasswordAuth/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  authorization
+    string    -
+  authorization.avartar
+    string    Repository Avatar.
+  authorization.create_time
+    integer    Creation time.
+  authorization.name
+    string    Authorization name.
+  authorization.repo_home
+    string    Repository homepage.
+  authorization.repo_host
+    string    Repository address.
+  authorization.repo_type
+    string    Repository type. Value: github, gitlab, bitbucket, or devcloud.
+  authorization.repo_user
+    string    Repository username.
+  authorization.status
+    integer    Status.
+  authorization.token_type
+    string    Repository authorization type.
+  authorization.update_time
+    integer    Update time.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "authorization": {
+    "avartar": "https://avatars0.githubusercontent.com/u/23520076?v=4",
+    "create_time": 1561968181671,
+    "name": "github-pass",
+    "repo_home": "https://github.com/demo",
+    "repo_host": "https://api.github.com",
+    "repo_type": "github",
+    "repo_user": "demo",
+    "status": 0,
+    "token_type": "password",
+    "update_time": 1561968181671
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

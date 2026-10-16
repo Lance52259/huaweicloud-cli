@@ -1,0 +1,202 @@
+# UpdateInstance
+
+This API is used to update the name or description of an enterprise switch.
+
+- Service: ESW (ESW)
+- API Version: v3
+- Request: `PUT /v3/{{project_id}}/l2cg/instances/{{instance_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    - **Definition**: Unique ID of an enterprise switch.
+    - **Constraints**: The value is in the UUID format with hyphens (-).
+    - **Range**: N/A
+    - **Default value**: N/A
+  --instance.description
+    optional    string    body    - **Definition**: Description of the enterprise switch.
+    - **Constraints**:
+        - The value can contain 0 to 255 characters.
+        - Angle brackets (<>) are not allowed.
+    - **Range**: N/A
+    - **Default value**: N/A
+  --instance.name
+    optional    string    body    - **Definition**: Name of the enterprise switch.
+    - **Constraints**:
+        - The value can contain 1 to 64 characters.
+        - The value can contain letters, digits, underscores (_), hyphens (-), and periods (.).
+    - **Range**: N/A
+    - **Default value**: N/A
+```
+
+## Examples
+
+```bash
+hcloud ESW UpdateInstance --cli-profile=profileName --project_id=value --instance_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    - **Definition**: Unique request ID.
+    - **Constraints**: The value is in the UUID format.
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.id
+    string    - **Definition**: Unique ID of the enterprise switch.
+    - **Constraints**: The value is in the UUID format with hyphens (-).
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.name
+    string    - **Definition**: Name of the enterprise switch.
+    - **Constraints**:
+        - The value can contain 1 to 64 characters.
+        - The value can contain letters, digits, underscores (_), hyphens (-), and periods (.).
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.project_id
+    string    - **Definition**: ID of the project to which the enterprise switch belongs.
+    - **Constraints**: N/A
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.region
+    string    - **Definition**: ID of the region where the enterprise switch is created.
+    - **Constraints**: N/A
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.flavor_ref
+    string    - **Definition**: Enterprise switch flavors.
+    - **Constraints**: N/A
+    - **Range**: For details, see the response of the flavor list API.
+    - **Default value**: N/A
+  instance.ha_mode
+    string    - **Definition**: HA mode of the enterprise switch.
+    - **Constraints**: Currently, only **ha** is supported.
+    - **Range**: **ha**
+    - **Default value**: N/A
+  instance.status
+    string    - **Definition**: Status of the enterprise switch.
+    - **Constraints**: N/A
+    - **Range**:
+        - **active**: The enterprise switch is running.
+        - **failed**: Failed to create the enterprise switch.
+        - **abnormal**: The enterprise switch is abnormal.
+        - **build**: The enterprise switch is being created.
+        - **frozen**: The enterprise switch is frozen.
+    - **Default value**: N/A
+  instance.created_at
+    string    - **Definition**: Time when the enterprise switch was created.
+    - **Constraints**: The value is a UTC time in the format of yyyy-MM-ddTHH:mm:ss.
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.updated_at
+    string    - **Definition**: Time when the enterprise switch was updated.
+    - **Constraints**: The value is a UTC time in the format of yyyy-MM-ddTHH:mm:ss.
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.description
+    string    - **Definition**: Description of the enterprise switch.
+    - **Constraints**:
+        - The value can contain 0 to 255 characters.
+        - Angle brackets (<>) are not allowed.
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.tunnel_info.vpc_id
+    string    - **Definition**: ID of the VPC where the enterprise switch is created.
+    - **Constraints**:
+        - You need to use the IDs of the VPCs that you can manage.
+        - The value is in the UUID format with hyphens (-).
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.tunnel_info.virsubnet_id
+    string    - **Definition**: ID of the tunnel subnet where the enterprise switch is located.
+    - **Constraints**:
+        - You need to use the IDs of the subnets that you can manage. The ID is the network ID in the subnet details.
+        - The value is in the UUID format with hyphens (-).
+    - **Range**: N/A
+    - **Default value**: N/A
+  instance.tunnel_info.tunnel_ip
+    string    - **Definition**: Local tunnel IP address of the enterprise switch.
+    - **Constraints**: The value cannot conflict with an existing subnet IP address.
+    - **Range**: A standard IPv4 address, for example, 192.168.1.1.
+    - **Default value**: N/A
+  instance.tunnel_info.tunnel_port
+    integer    - **Definition**: Tunnel port of the enterprise switch.
+    - **Constraints**: N/A
+    - **Range**: 4789
+    - **Default value**: N/A
+  instance.tunnel_info.tunnel_type
+    string    - **Definition**: The tunnel protocol type of the enterprise switch.
+    - **Constraints**: N/A
+    - **Range**: **vxlan**
+    - **Default value**: N/A
+  instance.charge_infos.charge_mode
+    string    - **Definition**: Billing mode.
+    - **Constraints**: N/A
+    - **Range**: **postPaid**, indicates the pay-per-use billing mode. 
+    - **Default value**: N/A
+  instance.availability_zones.primary
+    string    - **Definition**: AZ where the default active node of the enterprise switch is located.
+    - **Constraints**: The value can contain 1 to 128 characters.
+    - **Range**: ID of the AZ in the current region.
+    - **Default value**: N/A
+  instance.availability_zones.standby
+    string    - **Definition**: AZ where the default standby node of the enterprise switch is located.
+    - **Constraints**: The value can contain 1 to 128 characters.
+    - **Range**: ID of the AZ in the current region.
+    - **Default value**: N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "instance": {
+    "availability_zones": {
+      "primary": "cn-southwest-242a",
+      "standby": "cn-southwest-242a"
+    },
+    "charge_infos": {
+      "charge_mode": "postPaid"
+    },
+    "created_at": "2025-05-20T07:51:52Z",
+    "flavor_ref": "l2cg.small.ha",
+    "ha_mode": "ha",
+    "id": "16b2eea7-5935-445d-8410-083b7064b939",
+    "name": "esw-online-update",
+    "project_id": "88104fcc62a640bfa0a0bf687607621c",
+    "region": "cn-southwest-242",
+    "status": "active",
+    "tunnel_info": {
+      "tunnel_ip": "192.168.0.76",
+      "tunnel_port": 4789,
+      "tunnel_type": "vxlan",
+      "virsubnet_id": "71f74174-c3fb-4929-9207-a4256b19e280",
+      "vpc_id": "41829b5e-66c0-4928-a3d4-f4570ce81d8f"
+    },
+    "updated_at": "2025-07-28T08:29:14Z"
+  },
+  "request_id": "14f6cf49525c604e5cb67a20d1404b5d"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

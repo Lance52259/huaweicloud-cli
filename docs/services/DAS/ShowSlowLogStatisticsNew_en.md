@@ -1,0 +1,148 @@
+# ShowSlowLogStatisticsNew
+
+get slow log statistics information
+
+- Service: DAS (DAS)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/slow-log/get-slow-log-statistics`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Instance ID
+  --end_time
+    required    integer    body    end time (Unix timestamp), unit: milliseconds
+  --start_time
+    required    integer    body    start time (Unix timestamp), unit: milliseconds
+  --statistics_field
+    required    string    body    statistics field, value range: nodeId, sqlType, dbName, collection, user, client
+  --node_ids.[N]
+    optional    array<string>    body    node ID list
+  --sort_asc
+    optional    boolean    body    sorting order (true: ascending, false: descending)
+  --sort_field
+    optional    string    body    Sort field
+```
+
+## Examples
+
+1. Run `hcloud DAS ShowSlowLogStatisticsNew --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DAS ShowSlowLogStatisticsNew --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "end_time": 1,
+    "node_ids": [
+      {}
+    ],
+    "sort_asc": true,
+    "sort_field": "value",
+    "start_time": 1,
+    "statistics_field": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DAS ShowSlowLogStatisticsNew --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  statistics_list.[N].execute_count
+    integer    execution count
+  statistics_list.[N].avg_execute_time
+    number    average execution duration (s)
+  statistics_list.[N].max_execute_time
+    number    maximum execution duration (s)
+  statistics_list.[N].avg_lock_wait_time
+    number    average lock wait time (s)
+  statistics_list.[N].max_lock_wait_time
+    number    maximum lock wait time (s)
+  statistics_list.[N].avg_rows_examined
+    number    average scanned row count
+  statistics_list.[N].max_rows_examined
+    number    maximum scanned row count
+  statistics_list.[N].avg_rows_sent
+    number    average returned row count
+  statistics_list.[N].max_rows_sent
+    number    maximum returned row count
+  statistics_list.[N].avg_key_examined
+    number    average scanned index count
+  statistics_list.[N].max_key_examined
+    number    maximum scanned index count
+  statistics_list.[N].node_id
+    string    node ID, assigned when statistics by nodeId
+  statistics_list.[N].node_name
+    string    node name, assigned when statistics by nodeId
+  statistics_list.[N].sql_type
+    string    statement type, assigned when statistics by sqlType
+  statistics_list.[N].db_name
+    string    database name, assigned when statistics by dbName, collection
+  statistics_list.[N].collection
+    string    database table, assigned when statistics by collection
+  statistics_list.[N].user
+    string    username, assigned when statistics by user
+  statistics_list.[N].client
+    string    client, assigned when statistics by client
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "statistics_list": [
+    {
+      "avg_execute_time": 0,
+      "avg_key_examined": 0,
+      "avg_lock_wait_time": 0,
+      "avg_rows_examined": 0,
+      "avg_rows_sent": 0,
+      "client": "string",
+      "collection": "string",
+      "db_name": "string",
+      "execute_count": 0,
+      "max_execute_time": 0,
+      "max_key_examined": 0,
+      "max_lock_wait_time": 0,
+      "max_rows_examined": 0,
+      "max_rows_sent": 0,
+      "node_id": "string",
+      "node_name": "string",
+      "sql_type": "string",
+      "user": "string"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

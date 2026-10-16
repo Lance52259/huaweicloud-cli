@@ -1,0 +1,93 @@
+# AuthorizeActionApiToInstance
+
+- Proactive API authorization: An API reviewer can initiate an API authorization request. After the API authorization is successful, the app can access the API within the validity period. API authorization includes authorization and renewal.
+* Authorization: Apps are granted the right to access APIs within the validity period.
+* Renewal: The validity period of the authorization is updated during renewal. The validity period can be extended but cannot be reduced.
+- API authorization cancellation: An API reviewer can cancel the authorization relationship between an API and an app. After the API authorization is canceled, the app can no longer call the API. Before performing this operation, reserve at least two days for the app to make preparations.
+- App authorization cancellation: The app owner can initiate a request to cancel the authorization relationship between an API and an app. After the API authorization is canceled, the app can no longer call the API. This operation requires no preparation time.
+- App authorization application: An app owner can initiate an application for an API. After the application is approved by the API reviewer, the app can access the API. The authorization grants the app the right to access the API within the validity period. The API review is required.
+- App renewal: The app owner can initiate a renewal request. The renewal will update the authorization validity period. The validity period can be extended but cannot be reduced. The renewal needs to be reviewed by the API.
+> * It is recommended that you apply for your own API authorization or renewal without approval.
+> * It is recommended that the app be used to cancel the authorization. No preparation time needs to be reserved.
+
+- Service: DataArtsStudio (DataArtsStudio)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/service/apis/authorize/action`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace
+    required    string    header    Workspace ID. For details about how to obtain the workspace ID, see [Instance ID and Workspace ID](dataartsstudio_02_0350.xml).
+  --Dlm-Type
+    optional    string    header    Specifies the version type of the data service. The value can be SHARED or EXCLUSIVE.
+  --api_id
+    optional    string    body    API ID
+  --app_id
+    optional    string    body    App ID
+  --apply_type
+    optional    string    body    Application type
+  --instance_id
+    optional    string    body    Cluster ID
+  --time
+    optional    string    body    Expiration time
+```
+
+## Examples
+
+1. Run `hcloud DataArtsStudio AuthorizeActionApiToInstance --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DataArtsStudio AuthorizeActionApiToInstance --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "api_id": "value",
+    "app_id": "value",
+    "apply_type": "value",
+    "instance_id": "value",
+    "time": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DataArtsStudio AuthorizeActionApiToInstance --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "DLS.1000",
+  "error_msg": "process failed"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

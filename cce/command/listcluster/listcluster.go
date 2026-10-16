@@ -54,7 +54,7 @@ func Cmd() *cobra.Command {
 		clusters, err := cluster.ListCluster(opts)
 		if err != nil {
 			errMsg := fmt.Sprintf("Failed to list cce clusters: %v\n", err)
-			if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
 			os.Exit(1)

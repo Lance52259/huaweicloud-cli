@@ -1,0 +1,98 @@
+# ListHistoryDatabase
+
+Query the recoverable libraries at a specified point in time
+
+- Service: RDS (RDS)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/{{engine}}/instances/history/databases`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Language
+    optional    string    header    Language
+  --engine
+    required    string    path    Database engine. The supported engines are as follows, not case sensitive：postgresql,mysql
+  --instance_ids.[N]
+    required    array<string>    body    Instance ID
+  --restore_time
+    required    integer    body    Recovery point in time
+  --database_name_like
+    optional    string    body    Database name, fuzzy query
+  --instance_name_like
+    optional    string    body    Instance name, fuzzy query
+```
+
+## Examples
+
+1. Run `hcloud RDS ListHistoryDatabase --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud RDS ListHistoryDatabase --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "database_name_like": "value",
+    "instance_ids": [
+      {}
+    ],
+    "instance_name_like": "value",
+    "restore_time": 1
+  },
+  "path": {
+    "engine": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud RDS ListHistoryDatabase --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "database_limit": 2000,
+  "instances": [
+    {
+      "databases": [
+        {
+          "name": "db1",
+          "total_tables": 2
+        }
+      ],
+      "id": "5d742eda6e574ff3a003191638ef8c51in01",
+      "name": "AUTO-GENERATED-INSTANCE-57-HA-LOCALSSD",
+      "total_tables": 2
+    }
+  ],
+  "table_limit": 20000
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

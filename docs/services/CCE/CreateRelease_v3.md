@@ -1,0 +1,386 @@
+# CreateRelease
+
+创建模板实例
+
+- 云服务：CCE（CCE）
+- 接口版本：v3
+- 请求方式：`POST /cce/cam/v3/clusters/{{cluster_id}}/releases`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --cluster_id
+    required    string    path    集群ID，获取方式请参见[如何获取接口URI中参数](cce_02_0271.xml)。
+  --chart_id
+    required    string    body    **参数解释：**
+    模板ID
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --name
+    required    string    body    **参数解释：**
+    模板实例名称
+    **约束限制：**
+    由小写字母开头，中间由小写字母、数字和中划线(-)组成，以小写字母或数字结尾
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --namespace
+    required    string    body    **参数解释：**
+    模板实例所在的命名空间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --version
+    required    string    body    **参数解释：**
+    模板实例版本号
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --description
+    optional    string    body    **参数解释：**
+    模板实例描述
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --parameters.dry_run
+    optional    boolean    body    **参数解释：**
+    开启后，仅验证模板参数，不进行安装
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：仅验证
+    - false：正常安装
+    
+    **默认取值：**
+    false
+  --parameters.include_hooks
+    optional    boolean    body    **参数解释：**
+    更新或者删除时启用hooks
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：启用hooks
+    - false：不启用hooks
+    
+    **默认取值：**
+    false
+  --parameters.name_template
+    optional    string    body    **参数解释：**
+    实例名称模板
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --parameters.no_hooks
+    optional    boolean    body    **参数解释：**
+    安装时是否禁用hooks
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：禁用hooks
+    - false：不禁用hooks
+    
+    **默认取值：**
+    false
+  --parameters.recreate
+    optional    boolean    body    **参数解释：**
+    模板实例更新时是否重建实例，该字段仅在更新指定模板实例时生效
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：重建实例
+    - false：不重建实例
+    
+    **默认取值：**
+    false
+  --parameters.release_version
+    optional    integer    body    **参数解释：**
+    回滚实例的版本
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --parameters.replace
+    optional    boolean    body    **参数解释：**
+    模板实例更新时是否保留values，该字段仅在更新指定模板实例时生效
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：保留values
+    - false：不保留values
+    
+    **默认取值：**
+    false
+  --parameters.reset_values
+    optional    boolean    body    **参数解释：**
+    模板实例更新时是否重置values，该字段仅在更新指定模板实例时生效
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：重置values
+    - false：不重置values
+    
+    **默认取值：**
+    false
+  --values.imagePullPolicy
+    optional    string    body    **参数解释：**
+    镜像拉取策略
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --values.imageTag
+    optional    string    body    **参数解释：**
+    镜像标签
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+```
+
+## 请求示例
+
+1. 执行 `hcloud CCE CreateRelease/v3 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud CCE CreateRelease/v3 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "chart_id": "value",
+    "description": "value",
+    "name": "value",
+    "namespace": "value",
+    "parameters": {
+      "dry_run": true,
+      "include_hooks": true,
+      "name_template": "value",
+      "no_hooks": true,
+      "recreate": true,
+      "release_version": 1,
+      "replace": true,
+      "reset_values": true
+    },
+    "values": {
+      "imagePullPolicy": "value",
+      "imageTag": "value"
+    },
+    "version": "value"
+  },
+  "path": {
+    "cluster_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CCE CreateRelease/v3 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 201）字段：
+
+```text
+  chart_name
+    string    **参数解释：**
+    模板名称
+    **约束限制：**
+    最长64个字符
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  chart_public
+    boolean    **参数解释：**
+    是否公开模板
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：公开模板
+    - false：不公开模板
+    
+    **默认取值：**
+    false
+  chart_version
+    string    **参数解释：**
+    模板版本
+    **约束限制：**
+    最长64个字符
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  cluster_id
+    string    **参数解释：**
+    集群ID
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  cluster_name
+    string    **参数解释：**
+    集群名称
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  create_at
+    string    **参数解释：**
+    创建时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  description
+    string    **参数解释：**
+    模板实例描述
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  name
+    string    **参数解释：**
+    模板实例名称
+    **约束限制：**
+    由小写字母开头，中间由小写字母、数字和中划线(-)组成，以小写字母或数字结尾
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  namespace
+    string    **参数解释：**
+    模板实例所在的命名空间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  parameters
+    string    **参数解释：**
+    模板实例参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  resources
+    string    **参数解释：**
+    模板实例需要的资源
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  status
+    string    **参数解释：**
+    模板实例状态
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - DEPLOYED：已部署，表示模板实例处于正常状态
+    - DELETED：已删除，表示模板实例已经被删除
+    - FAILED：失败，表示模板实例部署失败
+    - DELETING：删除中，表示模板实例正处于删除过程中
+    - PENDING_INSTALL：待安装，表示模板正在等待安装
+    - PENDING_UPGRADE：待升级，表示模板正在等待升级
+    - PENDING_ROLLBACK：待回滚，表示模板正在等待回滚
+    - UNKNOWN：未知，表示模板状态异常，可尝试手动删除后重新安装
+    
+    **默认取值：**
+    不涉及
+  status_description
+    string    **参数解释：**
+    模板实例状态描述
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  update_at
+    string    **参数解释：**
+    更新时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  values
+    string    **参数解释：**
+    模板实例的值
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  version
+    integer    **参数解释：**
+    模板实例版本
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

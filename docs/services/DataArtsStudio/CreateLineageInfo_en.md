@@ -1,0 +1,171 @@
+# CreateLineageInfo
+
+create lineage information
+
+- Service: DataArtsStudio (DataArtsStudio)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/lineage/lineage-info`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace
+    required    string    header    DataArts Studio workspace ID
+  --cluster_id
+    optional    string    body    cluster id
+  --connection_id
+    optional    string    body    connection id
+  --connection_name
+    optional    string    body    connection name
+  --data_source_type
+    optional    string    body    datasource type
+  --job_id
+    optional    string    body    job id
+  --node_name
+    optional    string    body    node name
+  --table_lineage.column_lineages.[N].input_columns.[N].column
+    optional    string    body    column name
+  --table_lineage.column_lineages.[N].input_columns.[N].database
+    optional    string    body    database name
+  --table_lineage.column_lineages.[N].input_columns.[N].schema
+    optional    string    body    schema name
+  --table_lineage.column_lineages.[N].input_columns.[N].table
+    optional    string    body    table name
+  --table_lineage.column_lineages.[N].output_columns.[N].column
+    optional    string    body    column name
+  --table_lineage.column_lineages.[N].output_columns.[N].database
+    optional    string    body    database name
+  --table_lineage.column_lineages.[N].output_columns.[N].schema
+    optional    string    body    schema name
+  --table_lineage.column_lineages.[N].output_columns.[N].table
+    optional    string    body    table name
+  --table_lineage.input_tables.[N].catalog
+    optional    string    body    catalog name
+  --table_lineage.input_tables.[N].database
+    optional    string    body    database name
+  --table_lineage.input_tables.[N].schema
+    optional    string    body    schema name
+  --table_lineage.input_tables.[N].table
+    optional    string    body    table name
+  --table_lineage.output_tables.[N].catalog
+    optional    string    body    catalog name
+  --table_lineage.output_tables.[N].database
+    optional    string    body    database name
+  --table_lineage.output_tables.[N].schema
+    optional    string    body    schema name
+  --table_lineage.output_tables.[N].table
+    optional    string    body    table name
+  --workspace_id
+    optional    string    body    workspace id
+```
+
+## Examples
+
+1. Run `hcloud DataArtsStudio CreateLineageInfo --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DataArtsStudio CreateLineageInfo --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "cluster_id": "value",
+    "connection_id": "value",
+    "connection_name": "value",
+    "data_source_type": "value",
+    "job_id": "value",
+    "node_name": "value",
+    "table_lineage": {
+      "column_lineages": [
+        {
+          "input_columns": [
+            {
+              "column": "value",
+              "database": "value",
+              "schema": "value",
+              "table": "value"
+            }
+          ],
+          "output_columns": [
+            {
+              "column": "value",
+              "database": "value",
+              "schema": "value",
+              "table": "value"
+            }
+          ]
+        }
+      ],
+      "input_tables": [
+        {
+          "catalog": "value",
+          "database": "value",
+          "schema": "value",
+          "table": "value"
+        }
+      ],
+      "output_tables": [
+        {
+          "catalog": "value",
+          "database": "value",
+          "schema": "value",
+          "table": "value"
+        }
+      ]
+    },
+    "workspace_id": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DataArtsStudio CreateLineageInfo --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    node name
+  [N].type_name
+    string    entity type
+  [N].qualified_name
+    string    qualified name
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+[
+  {
+    "name": "test",
+    "qualified_name": "manual.a0683065-cfb6-42d3-a0ff-87b2cc5e3c79@node.0833a5737480d53b2f25c010dc1a7b88-workspace-ee119e8faee347a389e8c295b926331c",
+    "type_name": "Node"
+  }
+]
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

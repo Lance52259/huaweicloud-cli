@@ -1,0 +1,145 @@
+# UpdateGroupReviewSettings
+
+This API is used to create or update repository group review comment settings (excluding mandatory items).
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `POST /v4/groups/{{group_id}}/review-settings`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --group_id
+    required    integer    path    **Definition**
+    Repository group ID, which is the numeric ID next to Group ID on the repository group homepage.
+    **Default Value**
+    N/A
+  --categories_and_modules_enabled
+    optional    boolean    body    **Definition**
+    Whether to enable review comment types and modules.
+  --is_assignee_id_required
+    optional    boolean    body    **Definition**
+    Whether to select an assignee.
+  --is_review_categories_required
+    optional    boolean    body    **Definition**
+    Whether to select a comment type.
+  --is_review_modules_required
+    optional    boolean    body    **Definition**
+    Whether to select a comment module.
+  --review_customized_categories.[N]
+    optional    array<string>    body    **Definition**
+    Custom type list.
+  --review_default_categories.[N]
+    optional    array<string>    body    **Definition**
+    Review comment types (key list of selected types).
+  --review_modules.[N]
+    optional    array<string>    body    **Definition**
+    Review comment module.
+  --secondary_category_enabled
+    optional    boolean    body    **Definition**
+    Whether to enable preset review comment types.
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo UpdateGroupReviewSettings/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo UpdateGroupReviewSettings/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "categories_and_modules_enabled": true,
+    "is_assignee_id_required": true,
+    "is_review_categories_required": true,
+    "is_review_modules_required": true,
+    "review_customized_categories": [
+      {}
+    ],
+    "review_default_categories": [
+      {}
+    ],
+    "review_modules": [
+      {}
+    ],
+    "secondary_category_enabled": true
+  },
+  "path": {
+    "group_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo UpdateGroupReviewSettings/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "categories_and_modules_enabled": true,
+  "primary_categories": [
+    {
+      "key": "realize",
+      "name_en": "Algorithm",
+      "name_zh": "Algorithm implementation"
+    },
+    {
+      "key": "design",
+      "name_en": "Code design",
+      "name_zh": "Code design"
+    }
+  ],
+  "review_customized_categories": [
+    "Type"
+  ],
+  "review_default_categories": [
+    "realize",
+    "design"
+  ],
+  "review_modules": [
+    "Module"
+  ],
+  "secondary_category_enabled": false
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "CH.004403",
+  "error_msg": "Insufficient permissions. Apply for the required permissions and try again."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

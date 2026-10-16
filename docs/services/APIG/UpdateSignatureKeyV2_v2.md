@@ -1,0 +1,197 @@
+# UpdateSignatureKeyV2
+
+修改指定签名密钥的详细信息。
+
+- 云服务：APIG（APIG）
+- 接口版本：v2
+- 请求方式：`PUT /v2/{{project_id}}/apigw/instances/{{instance_id}}/signs/{{sign_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID，在API网关控制台的“实例信息”中获取。
+  --sign_id
+    required    string    path    签名密钥编号
+  --name
+    required    string    body    签名密钥的名称。支持汉字，英文，数字，下划线，且只能以英文和汉字开头。
+    > 中文字符必须为UTF-8或者unicode编码。
+  --sign_algorithm
+    optional    string    body    签名算法。默认值为空，仅aes类型签名密钥支持选择签名算法，其他类型签名密钥不支持签名算法。
+  --sign_key
+    optional    string    body    签名密钥的key。
+    - hmac类型的签名密钥key：支持英文，数字，下划线，中划线，且只能以英文字母或数字开头，8 ~ 32字符。未填写时后台自动生成。
+    - basic类型的签名密钥key：支持英文，数字，下划线，中划线，且只能以英文字母开头，4 ~ 32字符。未填写时后台自动生成。
+    - public_key类型的签名密钥key：支持英文，数字，下划线，中划线，+，/，=，可以英文字母，数字，+，/开头，8 ~ 512字符。未填写时后台自动生成。
+    - aes类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，签名算法为aes-128-cfb时为16个字符，签名算法为aes-256-cfb时为32个字符。未填写时后台自动生成。
+  --sign_secret
+    optional    string    body    签名密钥的密钥。
+    - hmac类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，且只能以英文字母或数字开头，16 ~ 64字符。未填写时后台自动生成。
+    - basic类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，且只能以英文字母或数字开头，8 ~ 64字符。未填写时后台自动生成。
+    - public_key类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，16 ~ 2048字符。未填写时后台自动生成。
+    - aes类型签名密钥使用的向量：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，16个字符。未填写时后台自动生成。
+  --sign_type
+    optional    string    body    签名密钥类型：
+    - hmac
+    - basic
+    - public_key
+    - aes
+    
+    basic类型需要实例升级到对应版本，如果不存在可联系技术工程师升级。
+    
+    public_key类型开启实例配置public_key才可使用，实例特性配置详情请参考“附录 > 实例支持的APIG特性”，如确认实例不存在public_key配置可联系技术工程师开启。
+    
+    aes类型需要实例升级到对应版本，如果不存在可联系技术工程师升级。
+```
+
+## 请求示例
+
+1. 执行 `hcloud APIG UpdateSignatureKeyV2/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud APIG UpdateSignatureKeyV2/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "name": "value",
+    "sign_algorithm": "value",
+    "sign_key": "value",
+    "sign_secret": "value",
+    "sign_type": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value",
+    "sign_id": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG UpdateSignatureKeyV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    签名密钥的名称。支持汉字，英文，数字，下划线，且只能以英文和汉字开头。
+    > 中文字符必须为UTF-8或者unicode编码。
+  sign_type
+    string    签名密钥类型：
+    - hmac
+    - basic
+    - public_key
+    - aes
+    
+    basic类型需要实例升级到对应版本，如果不存在可联系技术工程师升级。
+    
+    public_key类型开启实例配置public_key才可使用，实例特性配置详情请参考“附录 > 实例支持的APIG特性”，如确认实例不存在public_key配置可联系技术工程师开启。
+    
+    aes类型需要实例升级到对应版本，如果不存在可联系技术工程师升级。
+  sign_key
+    string    签名密钥的key。
+    - hmac类型的签名密钥key：支持英文，数字，下划线，中划线，且只能以英文字母或数字开头，8 ~ 32字符。未填写时后台自动生成。
+    - basic类型的签名密钥key：支持英文，数字，下划线，中划线，且只能以英文字母开头，4 ~ 32字符。未填写时后台自动生成。
+    - public_key类型的签名密钥key：支持英文，数字，下划线，中划线，+，/，=，可以英文字母，数字，+，/开头，8 ~ 512字符。未填写时后台自动生成。
+    - aes类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，签名算法为aes-128-cfb时为16个字符，签名算法为aes-256-cfb时为32个字符。未填写时后台自动生成。
+  sign_secret
+    string    签名密钥的密钥。
+    - hmac类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，且只能以英文字母或数字开头，16 ~ 64字符。未填写时后台自动生成。
+    - basic类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，且只能以英文字母或数字开头，8 ~ 64字符。未填写时后台自动生成。
+    - public_key类型的签名密钥key：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，16 ~ 2048字符。未填写时后台自动生成。
+    - aes类型签名密钥使用的向量：支持英文，数字，下划线，中划线，!，@，#，$，%，+，/，=，可以英文字母，数字，+，/开头，16个字符。未填写时后台自动生成。
+  sign_algorithm
+    string    签名算法。默认值为空，仅aes类型签名密钥支持选择签名算法，其他类型签名密钥不支持签名算法。
+  update_time
+    string    更新时间
+  create_time
+    string    创建时间
+  id
+    string    签名密钥的编号
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_time": "2020-08-03T03:39:38Z",
+  "id": "0b0e8f456b8742218af75f945307173c",
+  "name": "signature_demo",
+  "sign_key": "a071a20d460a4f639a636c3d7e3d8163",
+  "sign_secret": "dc0************2b3",
+  "sign_type": "hmac",
+  "update_time": "2020-08-03T03:50:14.989785802Z"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2011",
+  "error_msg": "Invalid parameter value,parameterName:name. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3017",
+  "error_msg": "Signature key 0b0e8f456b8742218af75f945307173c does not exist"
+}
+```
+### 错误响应示例（HTTP 412）
+
+```json
+{
+  "error_code": "APIG.3548",
+  "error_msg": "sign_type=public_key not supported by instance 6a29d4e9-69a0-412a-aabe-9898ec0903b0"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

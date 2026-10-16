@@ -1,0 +1,139 @@
+# ListPlugins
+
+This API is used to query details about a group of plug-ins that meet specified conditions.
+- Pagination query
+- Query by plug-in type
+- Query by plug-in scope
+- Query by plug-in ID
+- Fuzzy query by plug-in name
+
+- Service: APIG (APIG)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/apigw/instances/{{instance_id}}/plugins`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --limit
+    optional    integer    query    Number of items displayed on each page. A value less than or equal to 0 will be automatically converted to 20, and a value greater than 500 will be automatically converted to 500.
+  --offset
+    optional    integer    query    Offset from which the query starts. If the value is less than 0, it is automatically converted to 0.
+  --plugin_id
+    optional    string    query    Plug-in ID.
+  --plugin_name
+    optional    string    query    Plug-in name, which can be used for fuzz query.
+  --plugin_scope
+    optional    string    query    Plug-in scope.
+  --plugin_type
+    optional    string    query    Plug-in type.
+  --precise_search
+    optional    string    query    Parameter name for exact match. Plug-in name is supported.
+```
+
+## Examples
+
+1. Run `hcloud APIG ListPlugins/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud APIG ListPlugins/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "plugin_id": "value",
+    "plugin_name": "value",
+    "plugin_scope": "value",
+    "plugin_type": "value",
+    "precise_search": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG ListPlugins/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "plugins": [
+    {
+      "create_time": "2022-11-02T12:31:23.353Z",
+      "plugin_content": "{\"allow_origin\": \"*\",\"allow_methods\": \"GET,POST,PUT\",\"allow_headers\": \"Content-Type,Accept,Accept-Ranges,Cache-Control\",\"expose_headers\": \"X-Request-Id,X-Apig-Latency\",\"max_age\": 172800,\"allow_credentials\": true}",
+      "plugin_id": "5b729aa252764739b3s237ef0d66dc63",
+      "plugin_name": "CORS",
+      "plugin_scope": "global",
+      "plugin_type": "cors",
+      "remark": "Cross-origin resource sharing",
+      "update_time": "2022-11-02T12:31:23.353Z"
+    }
+  ],
+  "size": 1,
+  "total": 1
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "APIG.2012",
+  "error_msg": "Invalid parameter value,parameterName:plugin_name. Please refer to the support documentation"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,157 @@
+# ListTenantRepositories
+
+This API is used to query the list of all repositories that occupy resources under a tenant.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `GET /v4/tenant/repositories`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --created_after
+    optional    string    query    **Definition**:
+    Filter the repositories created after this specified time.
+  --created_before
+    optional    string    query    **Definition**:
+    Filter the repositories created before this specified time.
+  --limit
+    optional    integer    query    **Definition**
+    Number of returned records.
+  --locked
+    optional    boolean    query    **Definition**
+    Locked or not.
+    **Constraints**
+    If this parameter is not transferred, all data is queried.
+    **Range**
+    - **true**: locked repository.
+    - **false**: unlocked repository.
+  --member_number
+    optional    integer    query    **Definition**:
+    Number of members
+  --offset
+    optional    integer    query    **Definition**
+    Offset, which starts from 0.
+  --owner
+    optional    string    query    **Definition**:
+    Repository owner
+    **Value range**:
+    1 to 128 characters.
+  --repository_name
+    optional    string    query    **Definition**:
+    Repository name
+    **Value range**:
+    1 to 128 characters.
+  --sort
+    optional    string    query    **Definition**:
+    Sorting order of the result set
+    **Constraints**:
+    This parameter is used together with **sort_field**.
+     **Value range**:
+    - asc: The value is returned in ascending order.
+    - desc: The value is returned in descending order.
+  --sort_field
+    optional    string    query    **Definition**:
+    Sorting field
+    - owner: repository owner
+    - capacity: used space
+    - status: repository status
+    - create_time: creation time
+    - member_number: number of members
+    - repository_name: repository name
+  --status
+    optional    integer    query    **Definition**:
+    Repository status
+    **Value range**:
+    - 0: normal
+    - 3: frozen
+    - 4: closed
+    - 5: clearing
+    - 7: deleting
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo ListTenantRepositories/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo ListTenantRepositories/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "query": {
+    "created_after": "value",
+    "created_before": "value",
+    "limit": 1,
+    "locked": true,
+    "member_number": 1,
+    "offset": 1,
+    "owner": "value",
+    "repository_name": "value",
+    "sort": "value",
+    "sort_field": "value",
+    "status": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo ListTenantRepositories/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+[
+  {
+    "capacity": 0.04,
+    "create_time": "2025-09-23T16:05:39+08:00",
+    "member_number": 22,
+    "moderation_result": true,
+    "owner": "CodeHub_beta_test",
+    "project_id": "c1f7364751e0406b8d9a46f492cba662",
+    "project_name": "lh_test",
+    "repository_id": 2112046425,
+    "repository_name": "ddddddddd",
+    "status": 0
+  }
+]
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "DEV-23-50804",
+  "error_msg": "Insufficient permissions. Apply for the required permissions and try again."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

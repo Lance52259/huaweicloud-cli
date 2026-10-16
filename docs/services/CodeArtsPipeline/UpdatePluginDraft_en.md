@@ -1,0 +1,265 @@
+# UpdatePluginDraft
+
+Update Plugin Draft
+
+- Service: CodeArtsPipeline (CodeArtsPipeline)
+- API Version: v2
+- Request: `POST /v1/{{domain_id}}/agent-plugin/edit-draft`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Domain ID
+  --business_type
+    required    string    body    **Definition:**
+    Service type.
+    **Constraints**:
+    Enter only letters, digits, hyphens (-), and underscores (_).
+    **Value range**:
+    1 to 50 characters.
+    **Default value**:
+    N/A
+  --business_type_display_name
+    required    string    body    **Definition:**
+    Service type of the extension.
+    **Constraints**:
+    N/A
+    **Value range**:
+    - **Build**.
+    - **Check**.
+    - **Deploy**.
+    - **Test**.
+    - **Normal**.
+    **Default value**:
+    N/A
+  --description
+    required    string    body    **Definition:**
+    Extension description.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --display_name
+    required    string    body    **Definition:**
+    Display name.
+    **Constraints**:
+    Enter only letters, spaces, digits, hyphens (-), underscores (_), and periods (.).
+    **Value range**:
+    1 to 50 characters.
+    **Default value**:
+    N/A
+  --execution_info.inner_execution_info
+    required    object    body    **Definition:**
+    Extension execution information.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --plugin_name
+    required    string    body    **Definition:**
+    Extension name.
+    **Constraints**:
+    Enter only letters, digits, hyphens (-), and underscores (_).
+    **Value range**:
+    1 to 50 characters.
+    **Default value**:
+    N/A
+  --runtime_attribution
+    required    string    body    **Definition:**
+    Running attribute.
+    **Constraints**:
+    N/A
+    **Value range**:
+    - **agent**: agent-based running.
+    - **agentless**: agentless running.
+    **Default value**:
+    N/A
+  --version
+    required    string    body    **Definition:**
+    Extension version number.
+    **Constraints**:
+    The value must be in the format of *x.xx.xx* (for example, **1.0.2**), where *x* is a number ranging from **0** to **99**. *xx* indicates the number following the dot (.). Each *xx* can be a one-digit or two-digit number.
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --icon_url
+    optional    string    body    **Definition:**
+    URL of the extension icon.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --input_info.[N].default_value
+    optional    string    body    **Definition:**
+    Default value of the extension input configuration. If this parameter is not set, the default value is displayed.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --input_info.[N].layout_content
+    optional    string    body    **Definition:**
+    Style information.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --input_info.[N].name
+    optional    string    body    **Definition:**
+    Unique identifier of the extension input configuration.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --input_info.[N].type
+    optional    string    body    **Definition:**
+    Input type of the extension input configuration.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --input_info.[N].validation
+    optional    string    body    **Definition:**
+    Regular expression verification rule of the input content in the extension input configuration.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --is_private
+    optional    integer    body    **Definition:**
+    Whether the extension is private.
+    **Constraints**:
+    N/A
+    **Value range**:
+    - **1**: private.
+    - **0**: public.
+    **Default value**:
+    **0**.
+  --maintainers
+    optional    string    body    **Definition:**
+    Extension maintainer.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --region
+    optional    string    body    **Definition:**
+    Region.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  --unique_id
+    optional    string    body    **Definition**:
+    Extension ID. Obtain the ID by calling the API for [querying the extension details](ShowPluginVersion.xml). **unique_id** indicates extension ID.
+    **Constraints**:
+    N/A
+    **Value range**:
+    The value consists of 32 characters, including digits and letters.
+    **Default value**:
+    N/A
+  --version_description
+    optional    string    body    **Definition:**
+    Description of the minor version of the extension.
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsPipeline UpdatePluginDraft --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsPipeline UpdatePluginDraft --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "business_type": "value",
+    "business_type_display_name": "value",
+    "description": "value",
+    "display_name": "value",
+    "execution_info": {
+      "inner_execution_info": "value"
+    },
+    "icon_url": "value",
+    "input_info": [
+      {
+        "default_value": "value",
+        "layout_content": "value",
+        "name": "value",
+        "type": "value",
+        "validation": "value"
+      }
+    ],
+    "is_private": 1,
+    "maintainers": "value",
+    "plugin_name": "value",
+    "region": "value",
+    "runtime_attribution": "value",
+    "unique_id": "value",
+    "version": "value",
+    "version_description": "value"
+  },
+  "path": {
+    "domain_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CodeArtsPipeline UpdatePluginDraft --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+true
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

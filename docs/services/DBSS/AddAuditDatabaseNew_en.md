@@ -1,0 +1,178 @@
+# AddAuditDatabaseNew
+
+Adding a Self-Built Database
+
+- Service: DBSS (DBSS)
+- API Version: v1
+- Request: `POST /v2/{{project_id}}/audit/{{instance_id}}/databases`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    **Definition**:
+    Instance ID. The value can be obtained from the ID field of the API for querying the instance list.
+    ** Restrictions**:
+    N/A
+    **Range**:
+    The value is subject to the value of the API for querying the instance list. The value contains 32 to 64 characters.
+    ** Default value**:
+    N/A
+  --database.charset
+    required    string    body    Character set. The options are as follows:
+    - GBK
+    - UTF8
+  --database.db_classification
+    required    string    body    Database classification. The value can be:
+    - RDS
+    - ECS: self-built database
+  --database.ip
+    required    string    body    Database IP address
+  --database.name
+    required    string    body    Database name
+  --database.os
+    required    string    body    Database OS.
+    - LINUX64
+    - WINDOWS64
+    - UNIX
+  --database.port
+    required    string    body    Database Port
+  --database.type
+    required    string    body    Database type.
+    - MYSQL: MySQL
+    - ORACLE: Oracle
+    - POSTGRESQL: PostgreSQL
+    - SQLSERVER: SQL Server
+    - DAMENG
+    - TAURUS: TaurusDB
+    - DWS
+    - KINGBASE: Kingbase
+    - GAUSSDBOPENGAUSS: GaussDB/openGauss
+    - GREENPLUM: Greenplum
+    - HIGHGO: HIGHGO
+    - SHENTONG: ShenTong
+    - GBASE8A: GBase 8a
+    - GBASE8S: GBase 8s
+    - GBASEXDM: GBase XDM
+    - MONGODB: MongoDB
+    - DDS: DDS(MongoDB)
+  --database.version
+    required    string    body    DB Version
+  --database.instance_name
+    optional    string    body    Database instance name
+```
+
+## Examples
+
+1. Run `hcloud DBSS AddAuditDatabaseNew --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DBSS AddAuditDatabaseNew --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "database": {
+      "charset": "value",
+      "db_classification": "value",
+      "instance_name": "value",
+      "ip": "value",
+      "name": "value",
+      "os": "value",
+      "port": "value",
+      "type": "value",
+      "version": "value"
+    }
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DBSS AddAuditDatabaseNew --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    The database record ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "id": "Fadq-Y4B51p4J06sRc4F"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

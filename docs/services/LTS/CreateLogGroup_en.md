@@ -1,0 +1,133 @@
+# CreateLogGroup
+
+This interface is used to create a log group.
+
+- Service: LTS (LTS)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/groups`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --enterprise_project_id
+    optional    string    query    **Parameter Description:**
+    Enterprise project ID. For details, see Obtaining an Enterprise Project ID.
+    **Restrictions: **
+    Not involved.
+    **Value range: **
+    Not involved.
+    **Default value: **
+    default.
+  --log_group_name
+    required    string    body    Name of the log group to be created.
+  --ttl_in_days
+    required    integer    body    Log storage duration, in days. The value ranges from 1 to 365.
+  --log_group_name_alias
+    optional    string    body    Log Group Alias
+  --tags.[N].key
+    optional    string    body    Label key
+  --tags.[N].value
+    optional    string    body    Tag Value
+```
+
+## Examples
+
+1. Run `hcloud LTS CreateLogGroup --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud LTS CreateLogGroup --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "log_group_name": "value",
+    "log_group_name_alias": "value",
+    "tags": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "ttl_in_days": 1
+  },
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud LTS CreateLogGroup --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 201) fields:
+
+```text
+  log_group_id
+    string    ID of the created log group.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "log_group_id": "string"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "LTS.0009",
+  "error_msg": "Failed to validate the request body"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "LTS.0414",
+  "error_msg": "Invalid token"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "LTS.0001",
+  "error_msg": "Invalid projectId"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "LTS.0102",
+  "error_msg": "Failed to create log group"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,528 @@
+# CreateInstance
+
+此API用来创建应用组件实例。
+
+- 云服务：ServiceStage（ServiceStage）
+- 接口版本：v2
+- 请求方式：`POST /v2/{{project_id}}/cas/applications/{{application_id}}/components/{{component_id}}/instances`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --application_id
+    required    string    path    应用ID。
+  --component_id
+    required    string    path    组件ID。
+  --artifacts.{*}.auth
+    required    string    body    认证方式，支持iam和none，默认为iam。
+  --artifacts.{*}.storage
+    required    string    body    存储方式，支持swr、obs。
+  --artifacts.{*}.type
+    required    string    body    类别，虚机部署为package，容器部署为image。
+  --artifacts.{*}.url
+    required    string    body    软件包/镜像地址。对于需要使用组件的源码或者软件包自动生成的镜像，格式为“组件名:v${index}”
+  --environment_id
+    required    string    body    环境ID。
+  --flavor_id
+    required    string    body    资源规格。
+  --name
+    required    string    body    应用组件实例名称。
+  --refer_resources.[N].id
+    required    string    body    资源ID。
+  --refer_resources.[N].type
+    required    string    body    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  --replica
+    required    integer    body    实例副本数。
+  --version
+    required    string    body    应用组件版本号，满足版本语义，如1.0.0。。
+  --artifacts.{*}.properties.{*}
+    optional    string    body    属性。
+  --artifacts.{*}.version
+    optional    string    body    版本号。
+  --configuration.container_spec.containers.[N].env.[N].name
+    optional    string    body    环境变量名称。
+  --configuration.container_spec.containers.[N].env.[N].value
+    optional    string    body    环境变量取值。
+  --configuration.container_spec.containers.[N].lifecycle.entrypoint.args.[N]
+    optional    array<string>    body    运行参数
+  --configuration.container_spec.containers.[N].lifecycle.entrypoint.command.[N]
+    optional    array<string>    body    执行命令行
+  --configuration.container_spec.containers.[N].lifecycle.post-start.parameters.command.[N]
+    optional    array<string>    body    命令参数，适用于command类型
+  --configuration.container_spec.containers.[N].lifecycle.post-start.parameters.host
+    optional    string    body    默认为POD实例的IP地址。也可以自己指定。适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.post-start.parameters.path
+    optional    string    body    请求url，适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.post-start.parameters.port
+    optional    integer    body    端口号，适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.post-start.type
+    optional    string    body    取值为command或者http。command为执行命令行，http为发送http请求。
+  --configuration.container_spec.containers.[N].lifecycle.pre-stop.parameters.command.[N]
+    optional    array<string>    body    命令参数，适用于command类型
+  --configuration.container_spec.containers.[N].lifecycle.pre-stop.parameters.host
+    optional    string    body    默认为POD实例的IP地址。也可以自己指定。适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.pre-stop.parameters.path
+    optional    string    body    请求url，适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.pre-stop.parameters.port
+    optional    integer    body    端口号，适用于http类型。
+  --configuration.container_spec.containers.[N].lifecycle.pre-stop.type
+    optional    string    body    取值为command或者http。command为执行命令行，http为发送http请求。
+  --configuration.container_spec.containers.[N].name
+    optional    string    body    容器名称
+  --configuration.container_spec.containers.[N].probes.livenessProbe.delay
+    optional    integer    body    表示启动后多久开始探测
+  --configuration.container_spec.containers.[N].probes.livenessProbe.parameters.command.[N]
+    optional    array<string>    body    type为command类型时生效。命令列表
+  --configuration.container_spec.containers.[N].probes.livenessProbe.parameters.host
+    optional    string    body    type为http类型时生效。默认为POD的IP, 可以指定自定义的IP
+  --configuration.container_spec.containers.[N].probes.livenessProbe.parameters.path
+    optional    string    body    type为http类型时生效。请求路径。
+  --configuration.container_spec.containers.[N].probes.livenessProbe.parameters.port
+    optional    integer    body    type为http和tcp类型时生效。
+  --configuration.container_spec.containers.[N].probes.livenessProbe.parameters.scheme
+    optional    string    body    type为http类型时生效
+  --configuration.container_spec.containers.[N].probes.livenessProbe.timeout
+    optional    integer    body    表示探测超时时间
+  --configuration.container_spec.containers.[N].probes.livenessProbe.type
+    optional    string    body    -
+  --configuration.container_spec.containers.[N].probes.readinessProbe.delay
+    optional    integer    body    表示启动后多久开始探测
+  --configuration.container_spec.containers.[N].probes.readinessProbe.parameters.command.[N]
+    optional    array<string>    body    type为command类型时生效。命令列表
+  --configuration.container_spec.containers.[N].probes.readinessProbe.parameters.host
+    optional    string    body    type为http类型时生效。默认为POD的IP, 可以指定自定义的IP
+  --configuration.container_spec.containers.[N].probes.readinessProbe.parameters.path
+    optional    string    body    type为http类型时生效。请求路径。
+  --configuration.container_spec.containers.[N].probes.readinessProbe.parameters.port
+    optional    integer    body    type为http和tcp类型时生效。
+  --configuration.container_spec.containers.[N].probes.readinessProbe.parameters.scheme
+    optional    string    body    type为http类型时生效
+  --configuration.container_spec.containers.[N].probes.readinessProbe.timeout
+    optional    integer    body    表示探测超时时间
+  --configuration.container_spec.containers.[N].probes.readinessProbe.type
+    optional    string    body    -
+  --configuration.container_spec.containers.[N].size.id
+    optional    string    body    资源规格，可查询获取所有支持的应用资源规格接口获取系统预定义好的资源规格。
+  --configuration.container_spec.containers.[N].storage.[N].mounts.[N].path
+    optional    string    body    挂载路径
+  --configuration.container_spec.containers.[N].storage.[N].mounts.[N].readOnly
+    optional    boolean    body    是否只读
+  --configuration.container_spec.containers.[N].storage.[N].mounts.[N].subPath
+    optional    string    body    挂载路径的子路径
+  --configuration.container_spec.containers.[N].storage.[N].parameters.defaultMode
+    optional    integer    body    挂载的权限，十进制格式，如384
+  --configuration.container_spec.containers.[N].storage.[N].parameters.medium
+    optional    string    body    适用于EmptyDir类型的存储。不传参数为默认的磁盘介质，传参为memory则开启内存存储。
+  --configuration.container_spec.containers.[N].storage.[N].parameters.name
+    optional    string    body    配置项、密钥或者PVC的名字， 适用于ConfigMap、Secret和PersistentVolumeClaim的存储类型
+  --configuration.container_spec.containers.[N].storage.[N].parameters.path
+    optional    string    body    主机路径， 适用于HostPath的存储类型
+  --configuration.container_spec.containers.[N].storage.[N].type
+    optional    string    body    -
+  --configuration.container_spec.type
+    optional    string    body    工作负载类型。
+  --configuration.env.[N].name
+    optional    string    body    环境变量名称。
+  --configuration.env.[N].value
+    optional    string    body    环境变量取值。
+  --configuration.lifecycle.entrypoint.args.[N]
+    optional    array<string>    body    运行参数
+  --configuration.lifecycle.entrypoint.command.[N]
+    optional    array<string>    body    执行命令行
+  --configuration.lifecycle.post-start.parameters.command.[N]
+    optional    array<string>    body    命令参数，适用于command类型
+  --configuration.lifecycle.post-start.parameters.host
+    optional    string    body    默认为POD实例的IP地址。也可以自己指定。适用于http类型。
+  --configuration.lifecycle.post-start.parameters.path
+    optional    string    body    请求url，适用于http类型。
+  --configuration.lifecycle.post-start.parameters.port
+    optional    integer    body    端口号，适用于http类型。
+  --configuration.lifecycle.post-start.type
+    optional    string    body    取值为command或者http。command为执行命令行，http为发送http请求。
+  --configuration.lifecycle.pre-stop.parameters.command.[N]
+    optional    array<string>    body    命令参数，适用于command类型
+  --configuration.lifecycle.pre-stop.parameters.host
+    optional    string    body    默认为POD实例的IP地址。也可以自己指定。适用于http类型。
+  --configuration.lifecycle.pre-stop.parameters.path
+    optional    string    body    请求url，适用于http类型。
+  --configuration.lifecycle.pre-stop.parameters.port
+    optional    integer    body    端口号，适用于http类型。
+  --configuration.lifecycle.pre-stop.type
+    optional    string    body    取值为command或者http。command为执行命令行，http为发送http请求。
+  --configuration.probes.livenessProbe.delay
+    optional    integer    body    表示启动后多久开始探测
+  --configuration.probes.livenessProbe.parameters.command.[N]
+    optional    array<string>    body    type为command类型时生效。命令列表
+  --configuration.probes.livenessProbe.parameters.host
+    optional    string    body    type为http类型时生效。默认为POD的IP, 可以指定自定义的IP
+  --configuration.probes.livenessProbe.parameters.path
+    optional    string    body    type为http类型时生效。请求路径。
+  --configuration.probes.livenessProbe.parameters.port
+    optional    integer    body    type为http和tcp类型时生效。
+  --configuration.probes.livenessProbe.parameters.scheme
+    optional    string    body    type为http类型时生效
+  --configuration.probes.livenessProbe.timeout
+    optional    integer    body    表示探测超时时间
+  --configuration.probes.livenessProbe.type
+    optional    string    body    -
+  --configuration.probes.readinessProbe.delay
+    optional    integer    body    表示启动后多久开始探测
+  --configuration.probes.readinessProbe.parameters.command.[N]
+    optional    array<string>    body    type为command类型时生效。命令列表
+  --configuration.probes.readinessProbe.parameters.host
+    optional    string    body    type为http类型时生效。默认为POD的IP, 可以指定自定义的IP
+  --configuration.probes.readinessProbe.parameters.path
+    optional    string    body    type为http类型时生效。请求路径。
+  --configuration.probes.readinessProbe.parameters.port
+    optional    integer    body    type为http和tcp类型时生效。
+  --configuration.probes.readinessProbe.parameters.scheme
+    optional    string    body    type为http类型时生效
+  --configuration.probes.readinessProbe.timeout
+    optional    integer    body    表示探测超时时间
+  --configuration.probes.readinessProbe.type
+    optional    string    body    -
+  --configuration.scheduler.affinity.application
+    optional    string    body    -
+  --configuration.scheduler.affinity.az
+    optional    string    body    -
+  --configuration.scheduler.affinity.node
+    optional    string    body    -
+  --configuration.scheduler.anti-affinity.application
+    optional    string    body    -
+  --configuration.scheduler.anti-affinity.az
+    optional    string    body    -
+  --configuration.scheduler.anti-affinity.node
+    optional    string    body    -
+  --configuration.storage.[N].mounts.[N].path
+    optional    string    body    挂载路径
+  --configuration.storage.[N].mounts.[N].readOnly
+    optional    boolean    body    是否只读
+  --configuration.storage.[N].mounts.[N].subPath
+    optional    string    body    挂载路径的子路径
+  --configuration.storage.[N].parameters.defaultMode
+    optional    integer    body    挂载的权限，十进制格式，如384
+  --configuration.storage.[N].parameters.medium
+    optional    string    body    适用于EmptyDir类型的存储。不传参数为默认的磁盘介质，传参为memory则开启内存存储。
+  --configuration.storage.[N].parameters.name
+    optional    string    body    配置项、密钥或者PVC的名字， 适用于ConfigMap、Secret和PersistentVolumeClaim的存储类型
+  --configuration.storage.[N].parameters.path
+    optional    string    body    主机路径， 适用于HostPath的存储类型
+  --configuration.storage.[N].type
+    optional    string    body    -
+  --configuration.strategy.upgrade
+    optional    string    body    部署策略
+  --description
+    optional    string    body    描述。
+  --external_accesses.[N].address
+    optional    string    body    访问地址。
+  --external_accesses.[N].forward_port
+    optional    integer    body    端口号。
+  --external_accesses.[N].protocol
+    optional    string    body    协议，支持http、https。
+  --refer_resources.[N].parameters
+    optional    object    body    引用资源参数。
+  --refer_resources.[N].refer_alias
+    optional    string    body    应用别名，dcs时才提供，支持“distributed_session”、“distributed_cache”、“distributed_session, distributed_cache”，
+    
+    默认值是“distributed_session, distributed_cache”。
+```
+
+## 请求示例
+
+1. 执行 `hcloud ServiceStage CreateInstance/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud ServiceStage CreateInstance/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "artifacts": {
+      "{*}": {
+        "auth": "value",
+        "properties": {
+          "{*}": "value"
+        },
+        "storage": "value",
+        "type": "value",
+        "url": "value",
+        "version": "value"
+      }
+    },
+    "configuration": {
+      "container_spec": {
+        "containers": [
+          {
+            "env": [
+              {
+                "name": "value",
+                "value": "value"
+              }
+            ],
+            "lifecycle": {
+              "entrypoint": {
+                "args": [
+                  {}
+                ],
+                "command": [
+                  {}
+                ]
+              },
+              "post-start": {
+                "parameters": {
+                  "command": [
+                    {}
+                  ],
+                  "host": "value",
+                  "path": "value",
+                  "port": 1
+                },
+                "type": "value"
+              },
+              "pre-stop": {
+                "parameters": {
+                  "command": [
+                    {}
+                  ],
+                  "host": "value",
+                  "path": "value",
+                  "port": 1
+                },
+                "type": "value"
+              }
+            },
+            "name": "value",
+            "probes": {
+              "livenessProbe": {
+                "delay": 1,
+                "parameters": {
+                  "command": [
+                    {}
+                  ],
+                  "host": "value",
+                  "path": "value",
+                  "port": 1,
+                  "scheme": "value"
+                },
+                "timeout": 1,
+                "type": "value"
+              },
+              "readinessProbe": {
+                "delay": 1,
+                "parameters": {
+                  "command": [
+                    {}
+                  ],
+                  "host": "value",
+                  "path": "value",
+                  "port": 1,
+                  "scheme": "value"
+                },
+                "timeout": 1,
+                "type": "value"
+              }
+            },
+            "size": {
+              "id": "value"
+            },
+            "storage": [
+              {
+                "mounts": [
+                  {
+                    "path": "value",
+                    "readOnly": true,
+                    "subPath": "value"
+                  }
+                ],
+                "parameters": {
+                  "defaultMode": 1,
+                  "medium": "value",
+                  "name": "value",
+                  "path": "value"
+                },
+                "type": "value"
+              }
+            ]
+          }
+        ],
+        "type": "value"
+      },
+      "env": [
+        {
+          "name": "value",
+          "value": "value"
+        }
+      ],
+      "lifecycle": {
+        "entrypoint": {
+          "args": [
+            {}
+          ],
+          "command": [
+            {}
+          ]
+        },
+        "post-start": {
+          "parameters": {
+            "command": [
+              {}
+            ],
+            "host": "value",
+            "path": "value",
+            "port": 1
+          },
+          "type": "value"
+        },
+        "pre-stop": {
+          "parameters": {
+            "command": [
+              {}
+            ],
+            "host": "value",
+            "path": "value",
+            "port": 1
+          },
+          "type": "value"
+        }
+      },
+      "probes": {
+        "livenessProbe": {
+          "delay": 1,
+          "parameters": {
+            "command": [
+              {}
+            ],
+            "host": "value",
+            "path": "value",
+            "port": 1,
+            "scheme": "value"
+          },
+          "timeout": 1,
+          "type": "value"
+        },
+        "readinessProbe": {
+          "delay": 1,
+          "parameters": {
+            "command": [
+              {}
+            ],
+            "host": "value",
+            "path": "value",
+            "port": 1,
+            "scheme": "value"
+          },
+          "timeout": 1,
+          "type": "value"
+        }
+      },
+      "scheduler": {
+        "affinity": {
+          "application": "value",
+          "az": "value",
+          "node": "value"
+        },
+        "anti-affinity": {
+          "application": "value",
+          "az": "value",
+          "node": "value"
+        }
+      },
+      "storage": [
+        {
+          "mounts": [
+            {
+              "path": "value",
+              "readOnly": true,
+              "subPath": "value"
+            }
+          ],
+          "parameters": {
+            "defaultMode": 1,
+            "medium": "value",
+            "name": "value",
+            "path": "value"
+          },
+          "type": "value"
+        }
+      ],
+      "strategy": {
+        "upgrade": "value"
+      }
+    },
+    "description": "value",
+    "environment_id": "value",
+    "external_accesses": [
+      {
+        "address": "value",
+        "forward_port": 1,
+        "protocol": "value"
+      }
+    ],
+    "flavor_id": "value",
+    "name": "value",
+    "refer_resources": [
+      {
+        "id": "value",
+        "parameters": "value",
+        "refer_alias": "value",
+        "type": "value"
+      }
+    ],
+    "replica": 1,
+    "version": "value"
+  },
+  "path": {
+    "application_id": "value",
+    "component_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ServiceStage CreateInstance/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  instance_id
+    string    应用组件实例ID。
+  job_id
+    string    Job ID，用于查询创建任务信息。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "instance_id": "string",
+  "job_id": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

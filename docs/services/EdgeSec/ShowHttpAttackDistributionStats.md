@@ -1,0 +1,133 @@
+# ShowHttpAttackDistributionStats
+
+查询HTTP攻击分布数据
+
+- 云服务：EdgeSec（EdgeSec）
+- 接口版本：v2
+- 请求方式：`GET /v1/edgesec/stat/http-attack-distribution`
+- 全局服务
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --end_time
+    required    integer    query    结束时间，使用秒级时间戳
+  --group_by
+    required    string    query    目前支持action（防护动作）, attack_type（攻击类型）
+  --start_time
+    required    integer    query    起始时间，使用秒级时间戳
+  --stat_type
+    required    string    query    安全统计指标类型。
+    比如req_num（请求次数），bw（带宽），目前支持req_num
+  --domain_name
+    optional    string    query    域名
+  --enterprise_project_id
+    optional    string    query    您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id，默认为0
+```
+
+## 请求示例
+
+1. 执行 `hcloud EdgeSec ShowHttpAttackDistributionStats --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud EdgeSec ShowHttpAttackDistributionStats --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "query": {
+    "domain_name": "value",
+    "end_time": 1,
+    "enterprise_project_id": "value",
+    "group_by": "value",
+    "start_time": 1,
+    "stat_type": "value"
+  }
+}
+```
+
+```bash
+hcloud EdgeSec ShowHttpAttackDistributionStats --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  end_time
+    integer    结束时间
+  group_by
+    string    分组统计维度
+  start_time
+    integer    开始时间
+  stat_num
+    integer    统计数量
+  stat_type
+    string    安全统计指标类型。
+  values
+    array    统计数组
+  values.key
+    string    对应请求参数group_by的子类别。例如在Http攻击分布统计接口中，group_by为action时，key可为：log、block、captcha、js_challenge；在Http攻击Top接口中，group_by为url时，key可为请求的URL，例：/abc。
+  values.value
+    integer    攻击请求数
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "end_time": 0,
+  "group_by": "string",
+  "start_time": 0,
+  "stat_num": 0,
+  "stat_type": "string",
+  "values": [
+    {
+      "key": "string",
+      "value": 0
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

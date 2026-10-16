@@ -1,0 +1,193 @@
+# ShowCompletionRate
+
+On-Time Completion Rate of Query Requirements
+
+- Service: ProjectMan (ProjectMan)
+- API Version: v4
+- Request: `POST /v1/{{project_id}}/completion-rate/query`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --date_range
+    optional    string    body    Frequency
+  --dividend.custom_field16
+    optional    string    body    Custom Parameter
+  --dividend.custom_field17
+    optional    string    body    Custom Parameter
+  --dividend.custom_field18
+    optional    string    body    Custom Parameter
+  --dividend.custom_field19
+    optional    string    body    Custom Parameter
+  --dividend.custom_field20
+    optional    string    body    Custom Parameter
+  --dividend.custom_field21
+    optional    string    body    Custom Parameter
+  --dividend.custom_field22
+    optional    string    body    Custom Parameter
+  --dividend.custom_field23
+    optional    string    body    Custom Parameter
+  --dividend.custom_field24
+    optional    string    body    Custom Field
+  --dividend.custom_field25
+    optional    string    body    Custom Parameter
+  --dividend.custom_field26
+    optional    string    body    Custom Field
+  --dividend.custom_field27
+    optional    string    body    Custom Parameter
+  --dividend.custom_field28
+    optional    string    body    Custom Parameter
+  --dividend.custom_field29
+    optional    string    body    Custom Parameter
+  --dividend.custom_field30
+    optional    string    body    Custom Parameter
+  --dividend.custom_field31
+    optional    string    body    Custom Parameter
+  --dividend.custom_field32
+    optional    string    body    Custom Parameter
+  --dividend.custom_field33
+    optional    string    body    Custom Field
+  --dividend.custom_field34
+    optional    string    body    Custom Parameter
+  --dividend.custom_field35
+    optional    string    body    Custom Parameter
+  --dividend.custom_field36
+    optional    string    body    Custom Field
+  --dividend.custom_field37
+    optional    string    body    Custom Parameter
+  --dividend.custom_field38
+    optional    string    body    Custom Parameter
+  --dividend.custom_field39
+    optional    string    body    Custom Field
+  --dividend.custom_field40
+    optional    string    body    Custom Parameter
+  --dividend.on_time
+    optional    string    body    On Time or Not
+  --divisor
+    optional    object    body    Indicator Denominator Filter Criteria
+  --metric_type
+    optional    string    body    Type
+  --sprint_id
+    optional    string    body    Iteration ID
+```
+
+## Examples
+
+1. Run `hcloud ProjectMan ShowCompletionRate --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ProjectMan ShowCompletionRate --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "date_range": "value",
+    "dividend": {
+      "custom_field16": "value",
+      "custom_field17": "value",
+      "custom_field18": "value",
+      "custom_field19": "value",
+      "custom_field20": "value",
+      "custom_field21": "value",
+      "custom_field22": "value",
+      "custom_field23": "value",
+      "custom_field24": "value",
+      "custom_field25": "value",
+      "custom_field26": "value",
+      "custom_field27": "value",
+      "custom_field28": "value",
+      "custom_field29": "value",
+      "custom_field30": "value",
+      "custom_field31": "value",
+      "custom_field32": "value",
+      "custom_field33": "value",
+      "custom_field34": "value",
+      "custom_field35": "value",
+      "custom_field36": "value",
+      "custom_field37": "value",
+      "custom_field38": "value",
+      "custom_field39": "value",
+      "custom_field40": "value",
+      "on_time": "value"
+    },
+    "divisor": "value",
+    "metric_type": "value",
+    "sprint_id": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ProjectMan ShowCompletionRate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  dividend_value
+    string    Numerator Value
+  divisor_value
+    string    Denominator
+  metric_name
+    string    Name
+  metric_value
+    string    Indicator Value
+  project_id
+    string    Project ID
+  project_name
+    string    Project
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "dividend_value": 15,
+  "divisor_value": 20,
+  "metric_name": "completion_rate|bug_density|bugs_per_developer",
+  "metric_value": 0.8945,
+  "project_id": "eace9c0a00574de6878ab580daa9a317",
+  "project_name": "My Project"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "PM.00000001",
+  "error_msg": "Parameter error."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "The authentication information has expired."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

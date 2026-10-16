@@ -1,0 +1,219 @@
+# ShowHttpIgnoreRules
+
+This API is used to query false alarm masking rules.
+
+- Service: EdgeSec (EdgeSec)
+- API Version: v2
+- Request: `GET /v1/edgesec/configuration/http/policies/{{policy_id}}/ignore-rule`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --policy_id
+    required    string    path    Policy ID.
+  --page
+    optional    integer    query    Page number, which is required for pagination query.
+  --pagesize
+    optional    integer    query    Pagination query parameter. The number of records displayed on each page is specified by pagesize.
+  --rule
+    optional    string    query    Undetected module type
+  --status
+    optional    integer    query    Rule enabling status
+```
+
+## Examples
+
+1. Run `hcloud EdgeSec ShowHttpIgnoreRules --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud EdgeSec ShowHttpIgnoreRules --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "policy_id": "value"
+  },
+  "query": {
+    "page": 1,
+    "pagesize": 1,
+    "rule": "value",
+    "status": 1
+  }
+}
+```
+
+```bash
+hcloud EdgeSec ShowHttpIgnoreRules --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  items
+    array    Protection rule list
+  items.advanced
+    string    -
+  items.advanced.category
+    string    Field type. The value can be ip, url, params, cookie, or header.
+  items.advanced.check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  items.advanced.contents
+    array    Content list
+  items.advanced.index
+    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
+  items.advanced.logic_operation
+    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
+  items.advanced.size
+    integer    This field is used if the protection rule involves a threshold.
+  items.advanced.value_list_id
+    string    ID of the referenced table
+  items.clear_time
+    integer    Timestamp for clearing the last hit count
+  items.conditions
+    array    Hit condition
+  items.conditions.category
+    string    Field type. The value can be ip, url, params, cookie, or header.
+  items.conditions.check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  items.conditions.contents
+    array    Content list
+  items.conditions.index
+    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
+  items.conditions.logic_operation
+    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
+  items.conditions.size
+    integer    This field is used if the protection rule involves a threshold.
+  items.conditions.value_list_id
+    string    ID of the referenced table
+  items.description
+    string    Rule description
+  items.domains
+    array    Domain name list
+  items.hit_num
+    integer    Hit count
+  items.id
+    string    Rule ID
+  items.mode
+    integer    False alarm masking mode. The default value is 0, indicating the old mode.
+  items.name
+    string    Rule name
+  items.policy_id
+    string    ID of the policy to which the rule belongs
+  items.policy_name
+    string    Name of the policy to which the rule belongs
+  items.rule
+    string    Rule No.
+  items.status
+    integer    Rule enabling status
+  items.timestamp
+    integer    Time when a rule is created
+  items.update_time
+    integer    Timestamp for the last update
+  items.url
+    string    URL of the false alarm
+  items.url_logic
+    string    URL type of the masking rule (prefix or equal)
+  total
+    integer    Number of protection rules in a policy
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "items": [
+    {
+      "advanced": {
+        "category": "string",
+        "check_all_indexes_logic": 0,
+        "contents": [
+          "string"
+        ],
+        "index": "string",
+        "logic_operation": "string",
+        "size": 0,
+        "value_list_id": "string"
+      },
+      "clear_time": 0,
+      "conditions": [
+        {
+          "category": "string",
+          "check_all_indexes_logic": 0,
+          "contents": [
+            "string"
+          ],
+          "index": "string",
+          "logic_operation": "string",
+          "size": 0,
+          "value_list_id": "string"
+        }
+      ],
+      "description": "string",
+      "domains": [
+        "string"
+      ],
+      "hit_num": 0,
+      "id": "string",
+      "mode": 0,
+      "name": "string",
+      "policy_id": "string",
+      "policy_name": "string",
+      "rule": "string",
+      "status": 0,
+      "timestamp": 0,
+      "update_time": 0,
+      "url": "string",
+      "url_logic": "string"
+    }
+  ],
+  "total": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

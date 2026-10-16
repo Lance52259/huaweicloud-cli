@@ -1,0 +1,102 @@
+# CreateVpcRoute
+
+创建路由
+
+- 云服务：VPC（VPC）
+- 接口版本：v2
+- 请求方式：`POST /v2.0/vpc/routes`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --route.destination
+    required    string    body    路由目的地址CIDR，如192.168.200.0/24。
+  --route.nexthop
+    required    string    body    功能说明：路由下一跳
+    
+    取值范围：如果type为peering类型，则nexthop为peering的ID
+  --route.type
+    required    string    body    功能说明：路由类型
+    
+    取值范围：peering
+  --route.vpc_id
+    required    string    body    请求添加路由的VPC ID
+```
+
+## 请求示例
+
+1. 执行 `hcloud VPC CreateVpcRoute/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud VPC CreateVpcRoute/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "route": {
+      "destination": "value",
+      "nexthop": "value",
+      "type": "value",
+      "vpc_id": "value"
+    }
+  }
+}
+```
+
+```bash
+hcloud VPC CreateVpcRoute/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 201）字段：
+
+```text
+  route.id
+    string    路由ID
+  route.destination
+    string    路由目的地址CIDR，如192.168.200.0/24。
+  route.nexthop
+    string    功能说明：路由下一跳
+    取值范围：如果type为peering类型，则nexthop为peering的ID
+  route.type
+    string    功能说明：路由类型
+    取值范围：peering
+  route.vpc_id
+    string    请求添加路由的VPC ID
+  route.tenant_id
+    string    项目ID
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 201）
+
+```json
+{
+  "route": {
+    "destination": "192.168.200.0/24",
+    "id": "3d42a0d4-a980-4613-ae76-a2cddecff054",
+    "nexthop": "60c809cb-6731-45d0-ace8-3bf5626421a9",
+    "tenant_id": "6fbe9263116a4b68818cf1edce16bc4f",
+    "type": "peering",
+    "vpc_id": "ab78be2d-782f-42a5-aa72-35879f6890ff"
+  }
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

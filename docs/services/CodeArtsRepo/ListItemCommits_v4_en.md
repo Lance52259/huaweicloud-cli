@@ -1,0 +1,125 @@
+# ListItemCommits
+
+Commit information associated with a work item
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `GET /v4/projects/{{project_id}}/items/{{item_id}}/commits`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --item_id
+    required    string    path    **Definition**:
+    Work item ID
+    **Constraints**:
+    N/A
+     **Value range**:
+    1 to 128 characters.
+  --limit
+    optional    integer    query    **Definition**
+    Number of returned records.
+  --offset
+    optional    integer    query    **Definition**
+    Offset, which starts from 0.
+  --type
+    optional    string    query    **Definition**:
+    Commit type associated with a work item
+    **Constraints**:
+    N/A
+     **Value range**:
+    - commit: commit
+    - branch: branch
+    - mergerequest: merge request
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo ListItemCommits/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo ListItemCommits/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "item_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "type": "value"
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo ListItemCommits/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+[
+  {
+    "branch_name": "dev1",
+    "commit_id": "9052a9accb4b2838daefeda790bda8c871ee3551",
+    "commit_msg": "Update README.md fix #9261401 dev123",
+    "commit_short_id": "9052a9ac",
+    "commit_url": "https://example.com/codehub/2111984490/9052a9accb4b2838daefeda790bda8c871ee3551/commitdetail",
+    "create_at": "2025-09-17T07:58:59Z",
+    "iam_id": "c369c68f1ff84679b5a8ed904d8bff1c",
+    "id": 2111625445,
+    "item_id": "9261401",
+    "item_url": "https://example.com/projectman/scrum/936c6b54d29446958a7e668d04eceaac/task/detail/9261401",
+    "message": null,
+    "repository_id": "2111984490",
+    "result": 3,
+    "title": null,
+    "type": "commit",
+    "update_at": "null,",
+    "user_name": "CodeHub_beta_dev"
+  }
+]
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "DEV-23-50723",
+  "error_msg": "Insufficient permission to query the ticket."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

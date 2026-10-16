@@ -1,0 +1,162 @@
+# UpgradeConfiguration
+
+This API is used to update a custom parameter template by synchronizing the parameter values from the default parameter template, including the specification parameter values.
+
+- Service: GaussDB (GaussDB)
+- API Version: v3
+- Request: `PUT /v3/{{project_id}}/configurations/{{configuration_id}}/upgrade`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Language
+    optional    string    header    **Definition**
+    
+    Request language type.
+    
+    **Constraints**
+    
+    N/A
+    
+    **Range**
+    
+    - **en-us**: English
+    - **zh-cn**: Chinese
+    
+    **Default Value**
+    
+    en-us
+  --configuration_id
+    required    string    path    **Definition**
+    
+    Unique ID of a parameter template.
+    To obtain this value, see [Querying Parameter Templates](https://support.huaweicloud.com/intl/en-us/api-taurusdb/ListGaussMySqlConfigurations.html).
+    
+    **Constraints**
+    
+    N/A
+    
+    **Range**
+    
+    The value contains 36 characters. Only letters and digits are allowed.
+    
+    **Default Value**
+    
+    N/A
+  --parameters.[N]
+    optional    array<string>    body    **Definition**
+    
+    List of differential parameters to be updated.
+    - If the parameter has a value, update it to the value in the default template.
+    - If the parameter is left empty or not passed, retain the original value in the custom template.
+    
+    **Constraints**
+    
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud GaussDB UpgradeConfiguration --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud GaussDB UpgradeConfiguration --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "parameters": [
+      {}
+    ]
+  },
+  "path": {
+    "configuration_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud GaussDB UpgradeConfiguration --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    **Definition**
+    
+    Parameter template name.
+    
+    **Range**
+    
+    N/A
+  diff_parameters.[N].name
+    string    **Definition**
+    
+    Parameter name.
+    
+    **Range**
+    
+    N/A
+  diff_parameters.[N].source_value
+    string    **Definition**
+    
+    Source parameter value (value in the current template).
+    
+    **Range**
+    
+    N/A
+  diff_parameters.[N].target_value
+    string    **Definition**
+    
+    Target parameter value (value in the default template).
+    
+    **Range**
+    
+    N/A
+  skipped_parameter_names.[N]
+    array<string>    **Definition**
+    
+    List of parameters that are skipped during the update (the original value is the same as the target value).
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "diff_parameters": [
+    {
+      "name": "max_connections",
+      "source_value": "100",
+      "target_value": "200"
+    }
+  ],
+  "name": "paramTemplate-test",
+  "skipped_parameter_names": [
+    "innodb_buffer_pool_size"
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

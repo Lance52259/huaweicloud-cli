@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询治理成熟度的账号详情。","Request":{"Scheme":"https","Path":"/v1/best-practice/account-info","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

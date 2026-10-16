@@ -1,0 +1,258 @@
+# ShowRootXdmPolicySet
+
+getRoot
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{appName}}_app/services/rdm/common/api/XDMPolicySet/getRoot`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --applicationId
+    optional    string    body    应用ID
+  --params.id
+    optional    integer    body    ID
+```
+
+## 请求示例
+
+1. 执行 `hcloud IDT ShowRootXdmPolicySet --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IDT ShowRootXdmPolicySet --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "id": 1
+    }
+  },
+  "path": {
+    "appName": "value"
+  }
+}
+```
+
+```bash
+hcloud IDT ShowRootXdmPolicySet --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  className
+    string    类名称
+  createTime.date
+    integer    -
+  createTime.day
+    integer    -
+  createTime.hours
+    integer    -
+  createTime.minutes
+    integer    -
+  createTime.month
+    integer    -
+  createTime.nanos
+    integer    -
+  createTime.seconds
+    integer    -
+  createTime.time
+    integer    -
+  createTime.timezoneOffset
+    integer    -
+  createTime.year
+    integer    -
+  creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  id
+    integer    ID
+  lastUpdateTime.date
+    integer    -
+  lastUpdateTime.day
+    integer    -
+  lastUpdateTime.hours
+    integer    -
+  lastUpdateTime.minutes
+    integer    -
+  lastUpdateTime.month
+    integer    -
+  lastUpdateTime.nanos
+    integer    -
+  lastUpdateTime.seconds
+    integer    -
+  lastUpdateTime.time
+    integer    -
+  lastUpdateTime.timezoneOffset
+    integer    -
+  lastUpdateTime.year
+    integer    -
+  modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  rdmExtensionType
+    string    扩展类型
+  tenant.className
+    string    类名称
+  tenant.code
+    string    租户编码
+  tenant.createTime.date
+    integer    -
+  tenant.createTime.day
+    integer    -
+  tenant.createTime.hours
+    integer    -
+  tenant.createTime.minutes
+    integer    -
+  tenant.createTime.month
+    integer    -
+  tenant.createTime.nanos
+    integer    -
+  tenant.createTime.seconds
+    integer    -
+  tenant.createTime.time
+    integer    -
+  tenant.createTime.timezoneOffset
+    integer    -
+  tenant.createTime.year
+    integer    -
+  tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  tenant.dataSource
+    string    租户使用的数据源名称
+  tenant.description
+    string    描述
+  tenant.disableFlag
+    boolean    失效标识
+  tenant.id
+    integer    ID
+  tenant.lastUpdateTime.date
+    integer    -
+  tenant.lastUpdateTime.day
+    integer    -
+  tenant.lastUpdateTime.hours
+    integer    -
+  tenant.lastUpdateTime.minutes
+    integer    -
+  tenant.lastUpdateTime.month
+    integer    -
+  tenant.lastUpdateTime.nanos
+    integer    -
+  tenant.lastUpdateTime.seconds
+    integer    -
+  tenant.lastUpdateTime.time
+    integer    -
+  tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  tenant.lastUpdateTime.year
+    integer    -
+  tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  tenant.name
+    string    名称
+  tenant.rdmExtensionType
+    string    扩展类型
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "className": "string",
+  "createTime": {
+    "date": 0,
+    "day": 0,
+    "hours": 0,
+    "minutes": 0,
+    "month": 0,
+    "nanos": 0,
+    "seconds": 0,
+    "time": 0,
+    "timezoneOffset": 0,
+    "year": 0
+  },
+  "creator": "string",
+  "id": 0,
+  "lastUpdateTime": {
+    "date": 0,
+    "day": 0,
+    "hours": 0,
+    "minutes": 0,
+    "month": 0,
+    "nanos": 0,
+    "seconds": 0,
+    "time": 0,
+    "timezoneOffset": 0,
+    "year": 0
+  },
+  "modifier": "string",
+  "rdmExtensionType": "string",
+  "tenant": {
+    "className": "string",
+    "code": "string",
+    "createTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "creator": "string",
+    "dataSource": "DefaultDataSource",
+    "description": "string",
+    "disableFlag": false,
+    "id": 0,
+    "lastUpdateTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "modifier": "string",
+    "name": "string",
+    "rdmExtensionType": "string",
+    "tenant": null
+  }
+}
+```
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

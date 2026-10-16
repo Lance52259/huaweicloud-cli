@@ -1,0 +1,1 @@
+{"Params":null,"Description":"Lists identity providers.","Request":{"Scheme":"https","Path":"/v1/identity-providers","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"cdac92ae963479b48e57ea7aa5f2a288","UpdateTime":0,"CLIVersion":""}

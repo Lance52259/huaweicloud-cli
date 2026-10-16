@@ -1,0 +1,147 @@
+# CreateCgw
+
+This API is used to create a customer gateway to which a VPN gateway connects.
+
+- Service: VPN (VPN)
+- API Version: v5
+- Request: `POST /v5/{{project_id}}/customer-gateways`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --customer_gateway.id_value
+    required    string    body    Specifies the identifier of a customer gateway.
+  --customer_gateway.bgp_asn
+    optional    integer    body    Specifies the BGP ASN of the gateway.
+  --customer_gateway.ca_certificate.content
+    optional    string    body    Specifies the content in the CA certificate of the customer gateway
+  --customer_gateway.ca_certificate.id
+    optional    string    body    Specifies an existing certificate ID.
+  --customer_gateway.id_type
+    optional    string    body    Specifies the identifier type of a customer gateway.
+  --customer_gateway.name
+    optional    string    body    Specifies a gateway name.
+  --customer_gateway.tags.[N].key
+    optional    string    body    Specifies a tag key.
+  --customer_gateway.tags.[N].value
+    optional    string    body    Specifies a tag value.
+```
+
+## Examples
+
+1. Run `hcloud VPN CreateCgw --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud VPN CreateCgw --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "customer_gateway": {
+      "bgp_asn": 1,
+      "ca_certificate": {
+        "content": "value",
+        "id": "value"
+      },
+      "id_type": "value",
+      "id_value": "value",
+      "name": "value",
+      "tags": [
+        {
+          "key": "value",
+          "value": "value"
+        }
+      ]
+    }
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VPN CreateCgw --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "customer_gateway": {
+    "bgp_asn": 64512,
+    "created_at": "2021-12-21T16:49:28.108+08:00",
+    "id": "03c0aa3d-ebb0-4d5f-9be4-9d82473765d4",
+    "id_type": "ip",
+    "id_value": "10.12.13.21",
+    "name": "stub-customer-gateway-id-1",
+    "project_id": "065803628080d5e72fcac018766843e4",
+    "updated_at": "2021-12-21T16:49:28.108+08:00"
+  },
+  "request_id": "285e43cb-0a96-4fe3-8b58-37f9b37fe59c"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

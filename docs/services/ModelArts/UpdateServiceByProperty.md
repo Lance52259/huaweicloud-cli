@@ -1,0 +1,96 @@
+# UpdateServiceByProperty
+
+更新模型服务的单个属性，目前只支持instance_count(更新模型服务实例数量)，仅运行中、告警、异常状态下的在线服务可以执行该操作。
+
+- 云服务：ModelArts（ModelArts）
+- 接口版本：v1
+- 请求方式：`PUT /v1/{{project_id}}/services/{{service_id}}/property`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --service_id
+    required    string    path    服务ID。
+  --changed_property
+    required    string    body    属性名称，目前只支持instance_count(更新模型服务实例数量)。
+  --configs.[N].changed_value
+    optional    string    body    属性值，只支持整数，changed_property属性值为"instance_count"时，该值必须大于或小于当前实例数。
+  --configs.[N].model_id
+    optional    string    body    模型ID。
+```
+
+## 请求示例
+
+1. 执行 `hcloud ModelArts UpdateServiceByProperty --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud ModelArts UpdateServiceByProperty --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "changed_property": "value",
+    "configs": [
+      {
+        "changed_value": "value",
+        "model_id": "value"
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value",
+    "service_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ModelArts UpdateServiceByProperty --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  update_time
+    string    本次更新时间，仅触发服务配置升级时会返回，比如修改config参数，可根据此时间从服务更新记录中过滤出此次的更新结果；修改描述或启停服务不会返回此参数。
+  resource_ids
+    string    更新的资源ID。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "update_time": 1712026426703
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "ModelArts.0203",
+  "error_msg": "Invalid token."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

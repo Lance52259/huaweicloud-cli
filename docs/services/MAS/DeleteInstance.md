@@ -1,0 +1,202 @@
+# DeleteInstance
+
+删除MAS实例
+
+- 云服务：MAS（MAS）
+- 接口版本：v1
+- 请求方式：`DELETE /v1/{{project_id}}/instances/{{instance_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    -
+  --delete_edge_nodes
+    required    string    query    -
+```
+
+## 请求示例
+
+```bash
+hcloud MAS DeleteInstance --cli-profile=profileName --project_id=value --instance_id=value --delete_edge_nodes=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  az_info.arbiter
+    string    -
+  az_info.availableZoneId
+    string    -
+  az_info.master_cloud
+    string    -
+  az_info.monitors1
+    string    -
+  az_info.monitors2
+    string    -
+  created_date
+    integer    -
+  description
+    string    -
+  effect
+    integer    -
+  enterprise_project_id
+    string    -
+  enterprise_project_name
+    string    -
+  flavor
+    string    -
+  id
+    string    -
+  name
+    string    -
+  namespace_id
+    string    -
+  namespace_name
+    string    -
+  progress
+    string    -
+  progress_detail.flow_error_message
+    string    -
+  project_id
+    string    -
+  scene
+    string    -
+  security_group_id
+    string    -
+  site_id
+    string    -
+  spec.cidr
+    string    -
+  spec.eips.[N]
+    array<string>    -
+  spec.etcd_cluster
+    string    -
+  spec.etcd_is_https
+    boolean    -
+  spec.etcd_ops_user
+    string    -
+  spec.etcd_ops_user_password
+    string    -
+  spec.etcd_password
+    string    -
+  spec.etcd_root_password
+    string    -
+  spec.etcd_username
+    string    -
+  spec.ief_config_path
+    string    -
+  spec.ief_nodes.[N]
+    array<string>    -
+  spec.ief_nodes_etcd.[N]
+    array<string>    -
+  spec.ips.[N]
+    array<string>    -
+  spec.is_client_crt_auth
+    boolean    -
+  spec.siteId
+    string    -
+  status
+    string    -
+  subnet_id
+    string    -
+  tenant_id
+    string    -
+  type
+    string    -
+  updated_date
+    integer    -
+  user_id
+    string    -
+  user_name
+    string    -
+  version
+    string    -
+  vpc_id
+    string    -
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "az_info": {
+    "arbiter": "string",
+    "availableZoneId": "string",
+    "master_cloud": "HUAWEICLOUD",
+    "monitors1": "string",
+    "monitors2": "string"
+  },
+  "created_date": 0,
+  "description": "string",
+  "effect": 0,
+  "enterprise_project_id": "string",
+  "enterprise_project_name": "string",
+  "flavor": "TINY",
+  "id": "string",
+  "name": "string",
+  "namespace_id": "string",
+  "namespace_name": "string",
+  "progress": "string",
+  "progress_detail": {
+    "flow_error_message": "string"
+  },
+  "project_id": "string",
+  "scene": "string",
+  "security_group_id": "string",
+  "site_id": "string",
+  "spec": {
+    "cidr": "string",
+    "eips": [
+      "string"
+    ],
+    "etcd_cluster": "string",
+    "etcd_is_https": true,
+    "etcd_ops_user": "string",
+    "etcd_ops_user_password": "string",
+    "etcd_password": "string",
+    "etcd_root_password": "string",
+    "etcd_username": "string",
+    "ief_config_path": "string",
+    "ief_nodes": [
+      "string"
+    ],
+    "ief_nodes_etcd": [
+      "string"
+    ],
+    "ips": [
+      "string"
+    ],
+    "is_client_crt_auth": true,
+    "siteId": "string"
+  },
+  "status": "INIT",
+  "subnet_id": "string",
+  "tenant_id": "string",
+  "type": "MULTI_AZ",
+  "updated_date": 0,
+  "user_id": "string",
+  "user_name": "string",
+  "version": "string",
+  "vpc_id": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

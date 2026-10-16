@@ -1,0 +1,58 @@
+# InvokeGaussMySqlInstanceSwitchOver
+
+用户手动进行主备倒换。
+
+- 云服务：GaussDB（GaussDB）
+- 接口版本：v3
+- 请求方式：`PUT /v3/{{project_id}}/instances/{{instance_id}}/switchover`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --X-Language
+    optional    string    header    语言。
+  --instance_id
+    required    string    path    租户在某一project下的实例ID。
+  --node_id
+    required    string    body    只读节点ID，倒换后为主节点。
+```
+
+## 请求示例
+
+```bash
+hcloud GaussDB InvokeGaussMySqlInstanceSwitchOver --cli-profile=profileName --project_id=value --instance_id=value --node_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    任务ID。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "job_id": "e0fbbfc8-1ac4-4721-b9e9-7dd685c5bdd7"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

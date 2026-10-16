@@ -1,0 +1,159 @@
+# DescribeJob
+
+根据指定的jobid查询任务信息。用于在创建和删除知识仓实例操作执行成功后，通过响应中返回的job_id，来查询创建和删除知识仓实例执行的具体结果。
+
+- 云服务：DWR（DWR）
+- 接口版本：v1
+- 请求方式：`POST /v1/jobs/describe`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --job_id
+    required    string    body    **参数解释：**
+    创建知识仓实例的任务id。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+```
+
+## 请求示例
+
+```bash
+hcloud DWR DescribeJob/v1 --cli-profile=profileName --job_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  code
+    string    **参数解释：**
+    返回码。参见错误码章节。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  message
+    string    **参数解释：**
+    描述信息。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  data.job_id
+    string    **参数解释：**
+    创建知识仓实例的任务id。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  data.status
+    string    **参数解释：**
+    任务执行状态。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    Running：任务正在执行
+    Completed：任务执行成功
+    Failed：任务执行失败
+    **默认取值:**
+    不涉及。
+  data.name
+    string    **参数解释：**
+    任务名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  data.create_time
+    string    **参数解释：**
+    创建时间。
+    **约束限制：**
+    格式为“yyyy-mm-ddThh:mm:ssZ”。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  data.end_time
+    string    **参数解释：**
+    结束时间。
+    **约束限制：**
+    格式为“yyyy-mm-ddThh:mm:ssZ”。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+  data.progress
+    string    **参数解释：**
+    任务执行进度。运行中状态返回执行进度，例如“60%”，表示任务执行进度为60%。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    [1%-100%]。
+    **默认取值:**
+    不涉及。
+  data.store_name
+    string    **参数解释：**
+    知识仓实例名称，region内唯一。
+    **约束限制：**
+    长度范围为3到63个字符，支持小写字母、数字、中划线（-），第一个字符只能够是小写字母，中划线(-)不得出现在字符串末尾。
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  data.fail_reason
+    string    **参数解释：**
+    任务执行失败时的错误信息。
+    **约束限制：**
+    当status是Failed时生效。
+    **取值范围：**
+    不涉及。
+    **默认取值:**
+    不涉及。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "code": "LMS.00000000",
+  "data": {
+    "create_time": "2025-07-16T09:21:44Z",
+    "end_time": "2025-07-16T09:21:45Z",
+    "job_id": "8234ba08-74ca-4a23-b129-460f73537dfe",
+    "name": "CREATE_INSTANCE_JOB",
+    "progress": "100%",
+    "status": "Completed",
+    "store_name": "test-storename"
+  },
+  "message": "Describe job success"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

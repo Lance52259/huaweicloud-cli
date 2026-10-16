@@ -1,0 +1,165 @@
+# ListDesktopsByTags
+
+Filters desktops by tag.
+
+- Service: Workspace (Workspace)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/desktops/resource-instances/action`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --action
+    required    string    body    The value **filter** indicates pagination query. The value **count** indicates that the total number of query results meeting the search criteria will be returned.
+  --limit
+    optional    string    body    The default value is **1,000**.
+  --matches.[N].key
+    optional    string    body    Field to be matched during the search.
+  --matches.[N].value
+    optional    string    body    Value to be matched during the search. If **key** is set to **resource_name**, fuzzy match is used.
+  --not_tags.[N].key
+    optional    string    body    Tag key.
+  --not_tags.[N].values.[N]
+    optional    array<string>    body    Tag value.
+  --not_tags_any.[N].key
+    optional    string    body    Tag key.
+  --not_tags_any.[N].values.[N]
+    optional    array<string>    body    Tag value.
+  --offset
+    optional    string    body    The default value is **0**.
+  --tags.[N].key
+    optional    string    body    Tag key.
+  --tags.[N].values.[N]
+    optional    array<string>    body    Tag value.
+  --tags_any.[N].key
+    optional    string    body    Tag key.
+  --tags_any.[N].values.[N]
+    optional    array<string>    body    Tag value.
+  --without_any_tag
+    optional    boolean    body    Any tag is included. If this parameter is set to **true**, all resources without tags are queried.
+```
+
+## Examples
+
+1. Run `hcloud Workspace ListDesktopsByTags --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Workspace ListDesktopsByTags --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "action": "value",
+    "limit": "value",
+    "matches": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "not_tags": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "not_tags_any": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "offset": "value",
+    "tags": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "tags_any": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "without_any_tag": true
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Workspace ListDesktopsByTags --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  offset
+    integer    Offset of the specified information list query. The default value is **0**.
+  resources.[N].resource_detail
+    string    Desktop information.
+  resources.[N].resource_id
+    string    Desktop ID.
+  resources.[N].resource_name
+    string    Desktop name.
+  resources.[N].tags.[N].key
+    string    Key of a tag, which cannot be empty and can contain a maximum of 128 Unicode characters. A key can contain letters, digits, spaces, and special characters (_.:=+-@), but cannot start or end with a space or start with **_sys_**.
+  resources.[N].tags.[N].value
+    string    Value of a tag, which can contain a maximum of 43 Unicode characters. A value can contain letters, digits, spaces, and special characters (_.:=+-@), but cannot start or end with a space.
+  total_count
+    integer    Quantity.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "offset": 0,
+  "resources": [
+    {
+      "resource_id": "4dcadc5a-c2e6-458f-913e-df2aa7e93a97",
+      "resource_name": "TEST",
+      "tags": [
+        {
+          "key": "env_type",
+          "value": "PerfTest"
+        }
+      ]
+    }
+  ],
+  "total_count": 1
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

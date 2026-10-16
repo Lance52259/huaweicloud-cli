@@ -1,0 +1,3278 @@
+# UpdateByConditionXdmSearchServRelationLog
+
+updateByCondition
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{appName}}_app/services/rdm/common/api/XDMSearchServRelationLog/updateByCondition`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --applicationId
+    optional    string    body    应用ID
+  --params.condition.conditions.[N].conditionName
+    optional    string    body    条件名-实体对象属性名
+  --params.condition.conditions.[N].conditionValue
+    optional    string    body    查询条件值(已过时)
+  --params.condition.conditions.[N].conditionValues.[N]
+    optional    array<string>    body    查询条件值，只有operator 为 in的情况是多值，其他情况都是单值
+  --params.condition.conditions.[N].conditions.[N]
+    optional    array<string>    body    查询条件列表。
+  --params.condition.conditions.[N].ignoreStr
+    optional    boolean    body    是否忽略大小写，默认为否
+  --params.condition.conditions.[N].joinTableAlias
+    optional    string    body    关联查询时被关联表的别名
+  --params.condition.conditions.[N].joiner
+    optional    string    body    是否忽略大小写，默认为否
+  --params.condition.conditions.[N].operator
+    optional    string    body    操作符（=，like,in,<,>,>=,<=,<>）
+  --params.condition.conditions.[N].preCondition
+    optional    string    body    当前condition对象的上一层级
+  --params.condition.decrypt
+    optional    boolean    body    是否加密
+  --params.condition.entityType
+    optional    string    body    实体类型
+  --params.condition.filter.conditionName
+    optional    string    body    条件名-实体对象属性名
+  --params.condition.filter.conditionValue
+    optional    string    body    查询条件值(已过时)
+  --params.condition.filter.conditionValues.[N]
+    optional    array<string>    body    查询条件值，只有operator 为 in的情况是多值，其他情况都是单值
+  --params.condition.filter.conditions.[N]
+    optional    array<string>    body    查询条件列表。
+  --params.condition.filter.ignoreStr
+    optional    boolean    body    是否忽略大小写，默认为否
+  --params.condition.filter.joinTableAlias
+    optional    string    body    关联查询时被关联表的别名
+  --params.condition.filter.joiner
+    optional    string    body    是否忽略大小写，默认为否
+  --params.condition.filter.operator
+    optional    string    body    操作符（=，like,in,<,>,>=,<=,<>）
+  --params.condition.filter.preCondition
+    optional    string    body    当前condition对象的上一层级
+  --params.condition.isNeedTotal
+    optional    boolean    body    是否需要查询总记录数
+  --params.condition.isPresentAll
+    optional    boolean    body    是否需要展示所有参考对象信息
+  --params.condition.needPresentDetail.[N]
+    optional    array<string>    body    需要展示详细信息的参考对象
+  --params.condition.orderBy
+    optional    string    body    排序字段
+  --params.condition.orderByTableAlias
+    optional    string    body    排序字段的表别名
+  --params.condition.publicData
+    optional    string    body    多租查询参数
+  --params.condition.sort
+    optional    string    body    排序方向
+  --params.condition.sorts.[N].orderBy
+    optional    string    body    排序字段
+  --params.condition.sorts.[N].sort
+    optional    string    body    排序方式（asc/desc）
+  --params.condition.sorts.[N].sortInfo
+    optional    string    body    排序信息。
+  --params.condition.sorts.[N].sortInfoOrderBy
+    optional    string    body    排序信息字段。
+  --params.updateDTO.createTime.date
+    optional    integer    body    -
+  --params.updateDTO.createTime.hours
+    optional    integer    body    -
+  --params.updateDTO.createTime.minutes
+    optional    integer    body    -
+  --params.updateDTO.createTime.month
+    optional    integer    body    -
+  --params.updateDTO.createTime.nanos
+    optional    integer    body    -
+  --params.updateDTO.createTime.seconds
+    optional    integer    body    -
+  --params.updateDTO.createTime.time
+    optional    integer    body    -
+  --params.updateDTO.createTime.year
+    optional    integer    body    -
+  --params.updateDTO.creator
+    optional    string    body    创建人，格式为“工号+姓名”。例如：00000+张三
+  --params.updateDTO.description
+    optional    string    body    描述
+  --params.updateDTO.graphStr.[N]
+    optional    array<object>    body    图中实体JSON串
+  --params.updateDTO.id
+    optional    integer    body    ID
+  --params.updateDTO.kiaguid
+    optional    string    body    关键信息资产ID
+  --params.updateDTO.lastUpdateTime.date
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.hours
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.minutes
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.month
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.nanos
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.seconds
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.time
+    optional    integer    body    -
+  --params.updateDTO.lastUpdateTime.year
+    optional    integer    body    -
+  --params.updateDTO.modifier
+    optional    string    body    修改人，格式为“工号+姓名”。例如：00000+张三
+  --params.updateDTO.name
+    optional    string    body    名称
+  --params.updateDTO.nameEn
+    optional    string    body    英文名称
+  --params.updateDTO.needSetNullAttrs.[N]
+    optional    array<string>    body    设置空值
+  --params.updateDTO.rdmExtensionType
+    optional    string    body    扩展类型
+  --params.updateDTO.refreshStr.[N]
+    optional    array<object>    body    待刷新JSON串
+  --params.updateDTO.searchServ.clazz
+    optional    string    body    类名称
+  --params.updateDTO.searchServ.id
+    optional    integer    body    ID
+  --params.updateDTO.securityLevel
+    optional    string    body    安全级别
+```
+
+## 请求示例
+
+1. 执行 `hcloud IDT UpdateByConditionXdmSearchServRelationLog --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IDT UpdateByConditionXdmSearchServRelationLog --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "condition": {
+        "conditions": [
+          {
+            "conditionName": "value",
+            "conditionValue": "value",
+            "conditionValues": [
+              {}
+            ],
+            "conditions": [
+              {}
+            ],
+            "ignoreStr": true,
+            "joinTableAlias": "value",
+            "joiner": "value",
+            "operator": "value",
+            "preCondition": "value"
+          }
+        ],
+        "decrypt": true,
+        "entityType": "value",
+        "filter": {
+          "conditionName": "value",
+          "conditionValue": "value",
+          "conditionValues": [
+            {}
+          ],
+          "conditions": [
+            {}
+          ],
+          "ignoreStr": true,
+          "joinTableAlias": "value",
+          "joiner": "value",
+          "operator": "value",
+          "preCondition": "value"
+        },
+        "isNeedTotal": true,
+        "isPresentAll": true,
+        "needPresentDetail": [
+          {}
+        ],
+        "orderBy": "value",
+        "orderByTableAlias": "value",
+        "publicData": "value",
+        "sort": "value",
+        "sorts": [
+          {
+            "orderBy": "value",
+            "sort": "value",
+            "sortInfo": "value",
+            "sortInfoOrderBy": "value"
+          }
+        ]
+      },
+      "updateDTO": {
+        "createTime": {
+          "date": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "time": 1,
+          "year": 1
+        },
+        "creator": "value",
+        "description": "value",
+        "graphStr": [
+          {}
+        ],
+        "id": 1,
+        "kiaguid": "value",
+        "lastUpdateTime": {
+          "date": 1,
+          "hours": 1,
+          "minutes": 1,
+          "month": 1,
+          "nanos": 1,
+          "seconds": 1,
+          "time": 1,
+          "year": 1
+        },
+        "modifier": "value",
+        "name": "value",
+        "nameEn": "value",
+        "needSetNullAttrs": [
+          {}
+        ],
+        "rdmExtensionType": "value",
+        "refreshStr": [
+          {}
+        ],
+        "searchServ": {
+          "clazz": "value",
+          "id": 1
+        },
+        "securityLevel": "value"
+      }
+    }
+  },
+  "path": {
+    "appName": "value"
+  }
+}
+```
+
+```bash
+hcloud IDT UpdateByConditionXdmSearchServRelationLog --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  [N].className
+    string    类名
+  [N].createTime.date
+    integer    -
+  [N].createTime.day
+    integer    -
+  [N].createTime.hours
+    integer    -
+  [N].createTime.minutes
+    integer    -
+  [N].createTime.month
+    integer    -
+  [N].createTime.nanos
+    integer    -
+  [N].createTime.seconds
+    integer    -
+  [N].createTime.time
+    integer    -
+  [N].createTime.timezoneOffset
+    integer    -
+  [N].createTime.year
+    integer    -
+  [N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].description
+    string    描述
+  [N].graphStr.[N]
+    array<object>    图中实体JSON串
+  [N].id
+    integer    ID
+  [N].kiaguid
+    string    KIA密级
+  [N].lastUpdateTime.date
+    integer    -
+  [N].lastUpdateTime.day
+    integer    -
+  [N].lastUpdateTime.hours
+    integer    -
+  [N].lastUpdateTime.minutes
+    integer    -
+  [N].lastUpdateTime.month
+    integer    -
+  [N].lastUpdateTime.nanos
+    integer    -
+  [N].lastUpdateTime.seconds
+    integer    -
+  [N].lastUpdateTime.time
+    integer    -
+  [N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].lastUpdateTime.year
+    integer    -
+  [N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].name
+    string    名称
+  [N].nameEn
+    string    英文名称
+  [N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].rdmExtensionType
+    string    扩展类型
+  [N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].refreshStr.[N]
+    array<object>    待刷新JSON串
+  [N].searchServ.branch.className
+    string    类名
+  [N].searchServ.branch.createTime.date
+    integer    -
+  [N].searchServ.branch.createTime.day
+    integer    -
+  [N].searchServ.branch.createTime.hours
+    integer    -
+  [N].searchServ.branch.createTime.minutes
+    integer    -
+  [N].searchServ.branch.createTime.month
+    integer    -
+  [N].searchServ.branch.createTime.nanos
+    integer    -
+  [N].searchServ.branch.createTime.seconds
+    integer    -
+  [N].searchServ.branch.createTime.time
+    integer    -
+  [N].searchServ.branch.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.branch.createTime.year
+    integer    -
+  [N].searchServ.branch.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.branch.id
+    integer    ID
+  [N].searchServ.branch.lastUpdateTime.date
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.day
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.month
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.time
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.branch.lastUpdateTime.year
+    integer    -
+  [N].searchServ.branch.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.branch.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.branch.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.branch.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.branch.tenant.className
+    string    类名
+  [N].searchServ.branch.tenant.code
+    string    租户编码
+  [N].searchServ.branch.tenant.createTime.date
+    integer    -
+  [N].searchServ.branch.tenant.createTime.day
+    integer    -
+  [N].searchServ.branch.tenant.createTime.hours
+    integer    -
+  [N].searchServ.branch.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.branch.tenant.createTime.month
+    integer    -
+  [N].searchServ.branch.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.branch.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.branch.tenant.createTime.time
+    integer    -
+  [N].searchServ.branch.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.branch.tenant.createTime.year
+    integer    -
+  [N].searchServ.branch.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.branch.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.branch.tenant.description
+    string    描述
+  [N].searchServ.branch.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.branch.tenant.id
+    integer    ID
+  [N].searchServ.branch.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.branch.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.branch.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.branch.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.branch.tenant.name
+    string    名称
+  [N].searchServ.branch.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.branch.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.branch.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.branch.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.branch.version
+    string    大版本号
+  [N].searchServ.checkOutTime.date
+    integer    -
+  [N].searchServ.checkOutTime.day
+    integer    -
+  [N].searchServ.checkOutTime.hours
+    integer    -
+  [N].searchServ.checkOutTime.minutes
+    integer    -
+  [N].searchServ.checkOutTime.month
+    integer    -
+  [N].searchServ.checkOutTime.nanos
+    integer    -
+  [N].searchServ.checkOutTime.seconds
+    integer    -
+  [N].searchServ.checkOutTime.time
+    integer    -
+  [N].searchServ.checkOutTime.timezoneOffset
+    integer    -
+  [N].searchServ.checkOutTime.year
+    integer    -
+  [N].searchServ.checkOutUserName
+    string    检出人
+  [N].searchServ.className
+    string    类名
+  [N].searchServ.createTime.date
+    integer    -
+  [N].searchServ.createTime.day
+    integer    -
+  [N].searchServ.createTime.hours
+    integer    -
+  [N].searchServ.createTime.minutes
+    integer    -
+  [N].searchServ.createTime.month
+    integer    -
+  [N].searchServ.createTime.nanos
+    integer    -
+  [N].searchServ.createTime.seconds
+    integer    -
+  [N].searchServ.createTime.time
+    integer    -
+  [N].searchServ.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.createTime.year
+    integer    -
+  [N].searchServ.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.description
+    string    描述
+  [N].searchServ.descriptionEn
+    string    英文描述
+  [N].searchServ.disableFlag
+    boolean    失效标识
+  [N].searchServ.dmentityVersion
+    string    对应typedefinition中的entityversion
+  [N].searchServ.dmentityVersionName
+    string    实体名称
+  [N].searchServ.esindexId
+    string    es索引id，配置灵犀搜索后返回的索引id
+  [N].searchServ.graphId
+    string    关联图id
+  [N].searchServ.id
+    integer    ID
+  [N].searchServ.iteration
+    integer    迭代版本
+  [N].searchServ.kiaguid
+    string    KIA密级
+  [N].searchServ.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lastUpdateTime.year
+    integer    -
+  [N].searchServ.latest
+    boolean    最新有效
+  [N].searchServ.latestIteration
+    boolean    最新迭代
+  [N].searchServ.latestVersion
+    boolean    最新版本
+  [N].searchServ.lifecycleState.businessCode
+    string    编码
+  [N].searchServ.lifecycleState.className
+    string    类名
+  [N].searchServ.lifecycleState.createTime.date
+    integer    -
+  [N].searchServ.lifecycleState.createTime.day
+    integer    -
+  [N].searchServ.lifecycleState.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.createTime.month
+    integer    -
+  [N].searchServ.lifecycleState.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.createTime.time
+    integer    -
+  [N].searchServ.lifecycleState.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.createTime.year
+    integer    -
+  [N].searchServ.lifecycleState.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.description
+    string    中文描述
+  [N].searchServ.lifecycleState.descriptionEn
+    string    英文描述
+  [N].searchServ.lifecycleState.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleState.extAttrMap
+    object    -
+  [N].searchServ.lifecycleState.extAttrs.[N].className
+    string    类名
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.date
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.day
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.month
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.time
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].createTime.year
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.extAttrs.[N].id
+    integer    ID
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.extAttrs.[N].name
+    string    名称
+  [N].searchServ.lifecycleState.extAttrs.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleState.extAttrs.[N].rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleState.extAttrs.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.className
+    string    类名
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.description
+    string    描述
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.id
+    integer    ID
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.name
+    string    名称
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleState.extAttrs.[N].tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleState.extAttrs.[N].type
+    string    类型
+  [N].searchServ.lifecycleState.extAttrs.[N].value
+    object    值
+  [N].searchServ.lifecycleState.id
+    integer    ID
+  [N].searchServ.lifecycleState.internalName
+    string    内部名称
+  [N].searchServ.lifecycleState.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleState.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.name
+    string    中文名称
+  [N].searchServ.lifecycleState.nameEn
+    string    英文名称
+  [N].searchServ.lifecycleState.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleState.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleState.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleState.tenant.className
+    string    类名
+  [N].searchServ.lifecycleState.tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleState.tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleState.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleState.tenant.description
+    string    描述
+  [N].searchServ.lifecycleState.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleState.tenant.id
+    integer    ID
+  [N].searchServ.lifecycleState.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleState.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleState.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleState.tenant.name
+    string    名称
+  [N].searchServ.lifecycleState.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleState.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleState.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleState.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.branch.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.branch.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.branch.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.branch.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.branch.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.branch.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.branch.tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.branch.tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.branch.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.branch.tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.branch.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.branch.tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.branch.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.branch.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.branch.tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.branch.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.branch.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.branch.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.branch.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.branch.version
+    string    大版本号
+  [N].searchServ.lifecycleTemplate.checkOutTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.checkOutUserName
+    string    检出人
+  [N].searchServ.lifecycleTemplate.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.descriptionEn
+    string    英文描述
+  [N].searchServ.lifecycleTemplate.extAttrMap
+    object    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].className
+    string    类名
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].name
+    string    名称
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].type
+    string    类型
+  [N].searchServ.lifecycleTemplate.extAttrs.[N].value
+    object    值
+  [N].searchServ.lifecycleTemplate.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.iteration
+    integer    迭代版本
+  [N].searchServ.lifecycleTemplate.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.latest
+    boolean    最新有效
+  [N].searchServ.lifecycleTemplate.latestIteration
+    boolean    最新迭代
+  [N].searchServ.lifecycleTemplate.latestVersion
+    boolean    最新版本
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].description
+    string    描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].name
+    string    名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].order
+    integer    顺序
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.businessCode
+    string    编码
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.description
+    string    中文描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.descriptionEn
+    string    英文描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrMap
+    object    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].name
+    string    名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].type
+    string    类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.extAttrs.[N].value
+    object    值
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.internalName
+    string    内部名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.name
+    string    中文名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.nameEn
+    string    英文名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].state.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].stateMachine.[N]
+    array<object>    状态机
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].template.clazz
+    string    类名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].template.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.lifecyclePhaseList.[N].tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.master.businessCode
+    string    编码
+  [N].searchServ.lifecycleTemplate.master.category
+    string    分类
+  [N].searchServ.lifecycleTemplate.master.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.master.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.master.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.master.disabledTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.disabledTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.enabledTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.master.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.master.nameEn
+    string    英文名称
+  [N].searchServ.lifecycleTemplate.master.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.master.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.master.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.master.tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.master.tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.master.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.master.tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.master.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.master.tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.master.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.master.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.master.tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.master.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.master.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.master.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.master.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.nameEn
+    string    英文名称
+  [N].searchServ.lifecycleTemplate.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.reserved.[N]
+    array<object>    保留字段
+  [N].searchServ.lifecycleTemplate.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.tenant.className
+    string    类名
+  [N].searchServ.lifecycleTemplate.tenant.code
+    string    租户编码
+  [N].searchServ.lifecycleTemplate.tenant.createTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.createTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.lifecycleTemplate.tenant.description
+    string    描述
+  [N].searchServ.lifecycleTemplate.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.lifecycleTemplate.tenant.id
+    integer    ID
+  [N].searchServ.lifecycleTemplate.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.lifecycleTemplate.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.lifecycleTemplate.tenant.name
+    string    名称
+  [N].searchServ.lifecycleTemplate.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.lifecycleTemplate.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.lifecycleTemplate.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.lifecycleTemplate.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.lifecycleTemplate.version
+    string    版本号
+  [N].searchServ.lifecycleTemplate.versionCode
+    integer    业务版本内码
+  [N].searchServ.lifecycleTemplate.workingCopy
+    boolean    是否已检出
+  [N].searchServ.lifecycleTemplate.workingState.alias
+    string    -
+  [N].searchServ.lifecycleTemplate.workingState.cnName
+    string    中文名称
+  [N].searchServ.lifecycleTemplate.workingState.code
+    string    编码
+  [N].searchServ.lifecycleTemplate.workingState.enName
+    string    英文名
+  [N].searchServ.master.className
+    string    类名
+  [N].searchServ.master.createTime.date
+    integer    -
+  [N].searchServ.master.createTime.day
+    integer    -
+  [N].searchServ.master.createTime.hours
+    integer    -
+  [N].searchServ.master.createTime.minutes
+    integer    -
+  [N].searchServ.master.createTime.month
+    integer    -
+  [N].searchServ.master.createTime.nanos
+    integer    -
+  [N].searchServ.master.createTime.seconds
+    integer    -
+  [N].searchServ.master.createTime.time
+    integer    -
+  [N].searchServ.master.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.master.createTime.year
+    integer    -
+  [N].searchServ.master.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.master.id
+    integer    ID
+  [N].searchServ.master.lastUpdateTime.date
+    integer    -
+  [N].searchServ.master.lastUpdateTime.day
+    integer    -
+  [N].searchServ.master.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.master.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.master.lastUpdateTime.month
+    integer    -
+  [N].searchServ.master.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.master.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.master.lastUpdateTime.time
+    integer    -
+  [N].searchServ.master.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.master.lastUpdateTime.year
+    integer    -
+  [N].searchServ.master.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.master.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.master.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.master.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.master.servNumber
+    string    服务编码
+  [N].searchServ.master.tenant.className
+    string    类名
+  [N].searchServ.master.tenant.code
+    string    租户编码
+  [N].searchServ.master.tenant.createTime.date
+    integer    -
+  [N].searchServ.master.tenant.createTime.day
+    integer    -
+  [N].searchServ.master.tenant.createTime.hours
+    integer    -
+  [N].searchServ.master.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.master.tenant.createTime.month
+    integer    -
+  [N].searchServ.master.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.master.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.master.tenant.createTime.time
+    integer    -
+  [N].searchServ.master.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.master.tenant.createTime.year
+    integer    -
+  [N].searchServ.master.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.master.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.master.tenant.description
+    string    描述
+  [N].searchServ.master.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.master.tenant.id
+    integer    ID
+  [N].searchServ.master.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.master.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.master.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.master.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.master.tenant.name
+    string    名称
+  [N].searchServ.master.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.master.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.master.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.master.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.name
+    string    名称
+  [N].searchServ.nameEn
+    string    英文名称
+  [N].searchServ.needRefresh
+    boolean    是否需要更新
+  [N].searchServ.owner
+    string    服务拥有者
+  [N].searchServ.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.securityLevel
+    string    安全密级
+  [N].searchServ.step
+    integer    链路的第几步
+  [N].searchServ.tenant.className
+    string    类名
+  [N].searchServ.tenant.code
+    string    租户编码
+  [N].searchServ.tenant.createTime.date
+    integer    -
+  [N].searchServ.tenant.createTime.day
+    integer    -
+  [N].searchServ.tenant.createTime.hours
+    integer    -
+  [N].searchServ.tenant.createTime.minutes
+    integer    -
+  [N].searchServ.tenant.createTime.month
+    integer    -
+  [N].searchServ.tenant.createTime.nanos
+    integer    -
+  [N].searchServ.tenant.createTime.seconds
+    integer    -
+  [N].searchServ.tenant.createTime.time
+    integer    -
+  [N].searchServ.tenant.createTime.timezoneOffset
+    integer    -
+  [N].searchServ.tenant.createTime.year
+    integer    -
+  [N].searchServ.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].searchServ.tenant.description
+    string    描述
+  [N].searchServ.tenant.disableFlag
+    boolean    失效标识
+  [N].searchServ.tenant.id
+    integer    ID
+  [N].searchServ.tenant.kiaguid
+    string    KIA密级
+  [N].searchServ.tenant.lastUpdateTime.date
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.day
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.hours
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.month
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.time
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].searchServ.tenant.lastUpdateTime.year
+    integer    -
+  [N].searchServ.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].searchServ.tenant.name
+    string    名称
+  [N].searchServ.tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].searchServ.tenant.rdmExtensionType
+    string    扩展类型
+  [N].searchServ.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].searchServ.tenant.securityLevel
+    string    安全密级
+  [N].searchServ.version
+    string    版本号
+  [N].searchServ.versionCode
+    integer    业务版本内码
+  [N].searchServ.workingCopy
+    boolean    是否已检出
+  [N].searchServ.workingState.alias
+    string    -
+  [N].searchServ.workingState.cnName
+    string    中文名称
+  [N].searchServ.workingState.code
+    string    编码
+  [N].searchServ.workingState.enName
+    string    英文名
+  [N].securityLevel
+    string    安全密级
+  [N].tenant.className
+    string    类名
+  [N].tenant.code
+    string    租户编码
+  [N].tenant.createTime.date
+    integer    -
+  [N].tenant.createTime.day
+    integer    -
+  [N].tenant.createTime.hours
+    integer    -
+  [N].tenant.createTime.minutes
+    integer    -
+  [N].tenant.createTime.month
+    integer    -
+  [N].tenant.createTime.nanos
+    integer    -
+  [N].tenant.createTime.seconds
+    integer    -
+  [N].tenant.createTime.time
+    integer    -
+  [N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].tenant.createTime.year
+    integer    -
+  [N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].tenant.description
+    string    描述
+  [N].tenant.disableFlag
+    boolean    失效标识
+  [N].tenant.id
+    integer    ID
+  [N].tenant.kiaguid
+    string    KIA密级
+  [N].tenant.lastUpdateTime.date
+    integer    -
+  [N].tenant.lastUpdateTime.day
+    integer    -
+  [N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].tenant.lastUpdateTime.month
+    integer    -
+  [N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].tenant.lastUpdateTime.time
+    integer    -
+  [N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].tenant.lastUpdateTime.year
+    integer    -
+  [N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].tenant.name
+    string    名称
+  [N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].tenant.securityLevel
+    string    安全密级
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+[
+  {
+    "className": "string",
+    "createTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "creator": "string",
+    "description": "string",
+    "graphStr": [
+      {}
+    ],
+    "id": 0,
+    "kiaguid": "string",
+    "lastUpdateTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "modifier": "string",
+    "name": "string",
+    "nameEn": "string",
+    "rdmDeleteFlag": 0,
+    "rdmExtensionType": "string",
+    "rdmVersion": 0,
+    "refreshStr": [
+      {}
+    ],
+    "searchServ": {
+      "branch": {
+        "className": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "id": 0,
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmVersion": 0,
+        "tenant": {
+          "className": "string",
+          "code": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "dataSource": "DefaultDataSource",
+          "description": "string",
+          "disableFlag": false,
+          "id": 0,
+          "kiaguid": "string",
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "securityLevel": "string",
+          "tenant": null
+        },
+        "version": "string"
+      },
+      "checkOutTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "checkOutUserName": "string",
+      "className": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "description": "string",
+      "descriptionEn": "string",
+      "disableFlag": false,
+      "dmentityVersion": "string",
+      "dmentityVersionName": "string",
+      "esindexId": "string",
+      "graphId": "string",
+      "id": 0,
+      "iteration": 0,
+      "kiaguid": "string",
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "latest": true,
+      "latestIteration": true,
+      "latestVersion": true,
+      "lifecycleState": {
+        "businessCode": "string",
+        "className": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
+        "extAttrMap": {},
+        "extAttrs": [
+          {
+            "className": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "id": 0,
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "tenant": {
+              "className": "string",
+              "code": "string",
+              "createTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "creator": "string",
+              "dataSource": "DefaultDataSource",
+              "description": "string",
+              "disableFlag": false,
+              "id": 0,
+              "kiaguid": "string",
+              "lastUpdateTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "modifier": "string",
+              "name": "string",
+              "rdmDeleteFlag": 0,
+              "rdmExtensionType": "string",
+              "rdmVersion": 0,
+              "securityLevel": "string",
+              "tenant": null
+            },
+            "type": "string",
+            "value": {}
+          }
+        ],
+        "id": 0,
+        "internalName": "string",
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmVersion": 0,
+        "tenant": {
+          "className": "string",
+          "code": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "dataSource": "DefaultDataSource",
+          "description": "string",
+          "disableFlag": false,
+          "id": 0,
+          "kiaguid": "string",
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "securityLevel": "string",
+          "tenant": null
+        }
+      },
+      "lifecycleTemplate": {
+        "branch": {
+          "className": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "id": 0,
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "tenant": {
+            "className": "string",
+            "code": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "dataSource": "DefaultDataSource",
+            "description": "string",
+            "disableFlag": false,
+            "id": 0,
+            "kiaguid": "string",
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "securityLevel": "string",
+            "tenant": null
+          },
+          "version": "string"
+        },
+        "checkOutTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "checkOutUserName": "string",
+        "className": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "extAttrMap": {},
+        "extAttrs": [
+          {
+            "className": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "id": 0,
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "tenant": {
+              "className": "string",
+              "code": "string",
+              "createTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "creator": "string",
+              "dataSource": "DefaultDataSource",
+              "description": "string",
+              "disableFlag": false,
+              "id": 0,
+              "kiaguid": "string",
+              "lastUpdateTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "modifier": "string",
+              "name": "string",
+              "rdmDeleteFlag": 0,
+              "rdmExtensionType": "string",
+              "rdmVersion": 0,
+              "securityLevel": "string",
+              "tenant": null
+            },
+            "type": "string",
+            "value": {}
+          }
+        ],
+        "id": 0,
+        "iteration": 0,
+        "kiaguid": "string",
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "latest": true,
+        "latestIteration": true,
+        "latestVersion": true,
+        "lifecyclePhaseList": [
+          {
+            "className": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "description": "string",
+            "id": 0,
+            "kiaguid": "string",
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "order": 0,
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "securityLevel": "string",
+            "state": {
+              "businessCode": "string",
+              "className": "string",
+              "createTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "creator": "string",
+              "description": "string",
+              "descriptionEn": "string",
+              "disableFlag": false,
+              "extAttrMap": {},
+              "extAttrs": [
+                {
+                  "className": "string",
+                  "createTime": {
+                    "date": 0,
+                    "day": 0,
+                    "hours": 0,
+                    "minutes": 0,
+                    "month": 0,
+                    "nanos": 0,
+                    "seconds": 0,
+                    "time": 0,
+                    "timezoneOffset": 0,
+                    "year": 0
+                  },
+                  "creator": "string",
+                  "id": 0,
+                  "lastUpdateTime": {
+                    "date": 0,
+                    "day": 0,
+                    "hours": 0,
+                    "minutes": 0,
+                    "month": 0,
+                    "nanos": 0,
+                    "seconds": 0,
+                    "time": 0,
+                    "timezoneOffset": 0,
+                    "year": 0
+                  },
+                  "modifier": "string",
+                  "name": "string",
+                  "rdmDeleteFlag": 0,
+                  "rdmExtensionType": "string",
+                  "rdmVersion": 0,
+                  "tenant": {
+                    "className": "string",
+                    "code": "string",
+                    "createTime": {
+                      "date": 0,
+                      "day": 0,
+                      "hours": 0,
+                      "minutes": 0,
+                      "month": 0,
+                      "nanos": 0,
+                      "seconds": 0,
+                      "time": 0,
+                      "timezoneOffset": 0,
+                      "year": 0
+                    },
+                    "creator": "string",
+                    "dataSource": "DefaultDataSource",
+                    "description": "string",
+                    "disableFlag": false,
+                    "id": 0,
+                    "kiaguid": "string",
+                    "lastUpdateTime": {
+                      "date": 0,
+                      "day": 0,
+                      "hours": 0,
+                      "minutes": 0,
+                      "month": 0,
+                      "nanos": 0,
+                      "seconds": 0,
+                      "time": 0,
+                      "timezoneOffset": 0,
+                      "year": 0
+                    },
+                    "modifier": "string",
+                    "name": "string",
+                    "rdmDeleteFlag": 0,
+                    "rdmExtensionType": "string",
+                    "rdmVersion": 0,
+                    "securityLevel": "string",
+                    "tenant": null
+                  },
+                  "type": "string",
+                  "value": {}
+                }
+              ],
+              "id": 0,
+              "internalName": "string",
+              "lastUpdateTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "modifier": "string",
+              "name": "string",
+              "nameEn": "string",
+              "rdmDeleteFlag": 0,
+              "rdmExtensionType": "string",
+              "rdmVersion": 0,
+              "tenant": {
+                "className": "string",
+                "code": "string",
+                "createTime": {
+                  "date": 0,
+                  "day": 0,
+                  "hours": 0,
+                  "minutes": 0,
+                  "month": 0,
+                  "nanos": 0,
+                  "seconds": 0,
+                  "time": 0,
+                  "timezoneOffset": 0,
+                  "year": 0
+                },
+                "creator": "string",
+                "dataSource": "DefaultDataSource",
+                "description": "string",
+                "disableFlag": false,
+                "id": 0,
+                "kiaguid": "string",
+                "lastUpdateTime": {
+                  "date": 0,
+                  "day": 0,
+                  "hours": 0,
+                  "minutes": 0,
+                  "month": 0,
+                  "nanos": 0,
+                  "seconds": 0,
+                  "time": 0,
+                  "timezoneOffset": 0,
+                  "year": 0
+                },
+                "modifier": "string",
+                "name": "string",
+                "rdmDeleteFlag": 0,
+                "rdmExtensionType": "string",
+                "rdmVersion": 0,
+                "securityLevel": "string",
+                "tenant": null
+              }
+            },
+            "stateMachine": [
+              {}
+            ],
+            "template": {
+              "clazz": "string",
+              "id": 0
+            },
+            "tenant": {
+              "className": "string",
+              "code": "string",
+              "createTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "creator": "string",
+              "dataSource": "DefaultDataSource",
+              "description": "string",
+              "disableFlag": false,
+              "id": 0,
+              "kiaguid": "string",
+              "lastUpdateTime": {
+                "date": 0,
+                "day": 0,
+                "hours": 0,
+                "minutes": 0,
+                "month": 0,
+                "nanos": 0,
+                "seconds": 0,
+                "time": 0,
+                "timezoneOffset": 0,
+                "year": 0
+              },
+              "modifier": "string",
+              "name": "string",
+              "rdmDeleteFlag": 0,
+              "rdmExtensionType": "string",
+              "rdmVersion": 0,
+              "securityLevel": "string",
+              "tenant": null
+            }
+          }
+        ],
+        "master": {
+          "businessCode": "string",
+          "category": "string",
+          "className": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "disableFlag": false,
+          "disabledTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "enabledTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "id": 0,
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "nameEn": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "tenant": {
+            "className": "string",
+            "code": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "dataSource": "DefaultDataSource",
+            "description": "string",
+            "disableFlag": false,
+            "id": 0,
+            "kiaguid": "string",
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "securityLevel": "string",
+            "tenant": null
+          }
+        },
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmVersion": 0,
+        "reserved": [
+          {}
+        ],
+        "securityLevel": "string",
+        "tenant": {
+          "className": "string",
+          "code": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "dataSource": "DefaultDataSource",
+          "description": "string",
+          "disableFlag": false,
+          "id": 0,
+          "kiaguid": "string",
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "securityLevel": "string",
+          "tenant": null
+        },
+        "version": "string",
+        "versionCode": 0,
+        "workingCopy": true,
+        "workingState": {
+          "alias": "string",
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
+        }
+      },
+      "master": {
+        "className": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "id": 0,
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmVersion": 0,
+        "servNumber": "string",
+        "tenant": {
+          "className": "string",
+          "code": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "dataSource": "DefaultDataSource",
+          "description": "string",
+          "disableFlag": false,
+          "id": 0,
+          "kiaguid": "string",
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "securityLevel": "string",
+          "tenant": null
+        }
+      },
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
+      "needRefresh": false,
+      "owner": "string",
+      "rdmDeleteFlag": 0,
+      "rdmExtensionType": "string",
+      "rdmVersion": 0,
+      "securityLevel": "string",
+      "step": 0,
+      "tenant": {
+        "className": "string",
+        "code": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "dataSource": "DefaultDataSource",
+        "description": "string",
+        "disableFlag": false,
+        "id": 0,
+        "kiaguid": "string",
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "name": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmVersion": 0,
+        "securityLevel": "string",
+        "tenant": null
+      },
+      "version": "string",
+      "versionCode": 0,
+      "workingCopy": true,
+      "workingState": {
+        "alias": "string",
+        "cnName": "string",
+        "code": "string",
+        "enName": "string"
+      }
+    },
+    "securityLevel": "string",
+    "tenant": {
+      "className": "string",
+      "code": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "dataSource": "DefaultDataSource",
+      "description": "string",
+      "disableFlag": false,
+      "id": 0,
+      "kiaguid": "string",
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "modifier": "string",
+      "name": "string",
+      "rdmDeleteFlag": 0,
+      "rdmExtensionType": "string",
+      "rdmVersion": 0,
+      "securityLevel": "string",
+      "tenant": null
+    }
+  }
+]
+```
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

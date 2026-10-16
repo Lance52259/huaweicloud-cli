@@ -1,0 +1,1 @@
+{"Params":null,"Description":"列出Landing Zone的所有漂移详细信息。","Request":{"Scheme":"https","Path":"/v1/governance/drift-details","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

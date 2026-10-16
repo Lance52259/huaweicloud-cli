@@ -1,0 +1,389 @@
+# ListGetAllParentList
+
+本接口用于获取指定数据实例的所有父节点列表，同时返回各父节点的列表属性。
+
+- 云服务：iDMEClassicAPI（iDMEClassicAPI）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{identifier}}_app/publicservices/api/{{modelName}}/getAllParentList`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --identifier
+    required    string    path    **参数解释：**
+    
+    应用的唯一标识。
+    
+    - 于2023年06月01日之前创建的应用，其唯一标识为该应用的名称。
+    - 于2023年06月01日之后创建的应用，其唯一标识为该应用的ID。
+    获取方法请参见[获取运行服务清单 - ListEnvs](https://support.huaweicloud.com/api-idme/ListApps.html)。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - 于2023年06月01日之前创建的应用：由英文字母和数字组成，长度为1-36个字符。
+    - 于2023年06月01日之后创建的应用：由英文字母和数字组成，且长度为32个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+  --modelName
+    required    string    path    **参数解释：**
+    
+    数据模型的英文名称。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    以大写字母开头，只能包含字母、数字、“_”，且长度为1-60个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+  --params.childId
+    required    string    body    **参数解释：**
+    
+    子节点实例ID，用于指定待查询所有父节点的目标数据实例。
+    例如BOM中的某个子装配节点ID、组织架构中的某个部门ID等。
+    获取方法请参见[分页查询实例 - ShowFindUsingPost](https://support.huaweicloud.com/api-idme/ShowFindUsingPost.html)。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    -9223372036854775808到9223372036854775807的整数。
+    
+    **默认取值：**
+    
+    不涉及。
+  --applicationId
+    optional    string    body    **参数解释：**
+    
+    应用ID，用于指定实例所属的应用。
+    当URL路径中已能明确应用上下文时，此参数可不传。
+    获取方法请参见[获取租户下的应用清单 - ListApps](https://support.huaweicloud.com/api-idme/ListApps.html)。
+    
+    **约束限制：**
+    
+    不涉及。
+    
+    **取值范围：**
+    
+    - 于2023年06月01日之前创建的应用：由英文字母和数字组成，长度为1-36个字符。
+    - 于2023年06月01日之后创建的应用：由英文字母和数字组成，且长度为32个字符。
+    
+    **默认取值：**
+    
+    不涉及。
+```
+
+## 请求示例
+
+1. 执行 `hcloud iDMEClassicAPI ListGetAllParentList --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud iDMEClassicAPI ListGetAllParentList --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "childId": "value"
+    }
+  },
+  "path": {
+    "identifier": "value",
+    "modelName": "value"
+  }
+}
+```
+
+```bash
+hcloud iDMEClassicAPI ListGetAllParentList --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    
+    请求结果。
+    
+    **取值范围：**
+    
+    - SUCCESS：请求成功。
+    - FAIL：请求失败。
+  data.[N].id
+    string    **参数解释：**
+    
+    唯一标识，系统生成的根节点主键ID。
+    
+    **取值范围：**
+    
+    -9223372036854775808到9223372036854775807的整数。
+  data.[N].creator
+    string    **参数解释：**
+    
+    创建者账号，标识创建该根节点的用户。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].createTime
+    string    **参数解释：**
+    
+    创建时间。使用UTC+0时间格式，格式为yyyy-MM-ddTHH:mm:ss.SSSZ。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].modifier
+    string    **参数解释：**
+    
+    更新者账号，标识最后更新该根节点的用户。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].lastUpdateTime
+    string    **参数解释：**
+    
+    最后的修改时间。使用UTC+0时间格式，格式为yyyy-MM-ddTHH:mm:ss.SSSZ。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].rdmExtensionType
+    string    **参数解释：**
+    
+    扩展类型，标识对象的扩展类别。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.className
+    string    **参数解释：**
+    
+    租户对象的类名。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.code
+    string    **参数解释：**
+    
+    租户编码，用于多租户场景下的租户唯一标识。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.createTime
+    string    **参数解释：**
+    
+    租户对象的创建时间。使用UTC+0时间格式，格式为yyyy-MM-ddTHH:mm:ss.SSSZ。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.creator
+    string    **参数解释：**
+    
+    租户对象的创建者账号。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.dataSource
+    string    **参数解释：**
+    
+    租户使用的数据源名称，用于多租户数据隔离。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.description
+    string    **参数解释：**
+    
+    租户描述信息。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.disableFlag
+    boolean    **参数解释：**
+    
+    租户失效标识，用于标识租户是否已失效。 
+    
+    **取值范围：**
+    
+    - true：失效。 
+    - false：未失效（默认）。
+  data.[N].tenant.id
+    string    **参数解释：**
+    
+    租户的唯一标识。 
+    
+    **取值范围：**
+    
+    -9223372036854775808到9223372036854775807的整数。
+  data.[N].tenant.kiaguid
+    string    **参数解释：**
+    
+    租户KIA密级。 
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.lastUpdateTime
+    string    **参数解释：**
+    
+    租户的最后更新时间。使用UTC+0时间格式，格式为yyyy-MM-ddTHH:mm:ss.SSSZ。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.modifier
+    string    **参数解释：**
+    
+    租户的更新者账号。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.name
+    string    **参数解释：**
+    
+    租户中文名称。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.nameEn
+    string    **参数解释：**
+    
+    租户英文名称。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.rdmDeleteFlag
+    integer    **参数解释：**
+    
+    软删除标识。
+    
+    **取值范围：**
+    
+    - 0：表示未删除。
+    - 1：表示已删除。
+  data.[N].tenant.rdmExtensionType
+    string    **参数解释：**
+    
+    租户扩展类型。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.rdmVersion
+    integer    **参数解释：**
+    
+    租户对象的系统版本号。
+    
+    **取值范围：**
+    
+    不涉及。
+  data.[N].tenant.securityLevel
+    string    **参数解释：**
+    
+    租户安全密级，用于标识租户信息的安全等级。
+    
+    **取值范围：**
+    
+    - internal：内部公开。
+    - secret：秘密。
+    - confidential：机密。
+    - top_secret：绝密。
+  data.[N].className
+    string    **参数解释：**
+    
+    类名，标识对象的Java类名称。
+    
+    **取值范围：**
+    
+    不涉及。
+  errors.[N]
+    array<string>    **参数解释：**
+    
+    异常信息，当请求失败时返回具体的错误描述。
+    
+    **取值范围：**
+    
+    不涉及。
+  pageInfo.curPage
+    integer    **参数解释：**
+    
+    当前页码，标识当前返回结果所在的页数。
+    
+    **取值范围：**
+    
+    不涉及。
+  pageInfo.pageSize
+    integer    **参数解释：**
+    
+    每页大小，标识每页返回的记录数量。
+    
+    **取值范围：**
+    
+    不涉及。
+  pageInfo.totalRows
+    integer    **参数解释：**
+    
+    总行数，标识符合查询条件的总记录数。
+    
+    **取值范围：**
+    
+    不涉及。
+  pageInfo.totalPages
+    integer    **参数解释：**
+    
+    总页数，标识符合查询条件的总页数。
+    
+    **取值范围：**
+    
+    不涉及。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+"{\n  \"result\": \"SUCCESS\",\n  \"data\": [\n    {\n      \"id\": \"616948972547739648\",\n      \"creator\": \"xdmAdmin\",\n      \"createTime\": 2024-04-03T02:54:57.413+0000,\n      \"modifier\": \"xdmAdmin\",\n      \"lastUpdateTime\": 2024-04-03T02:54:57.413+0000,\n      \"rdmExtensionType\": \"TreeableModel\",\n      \"tenant\": {\n        \"id\": \"-1\",\n        \"creator\": \"xdmAdmin\",\n        \"createTime\": 2023-12-01T01:25:21.000+0000,\n        \"modifier\": \"xdmAdmin\",\n        \"lastUpdateTime\": 2023-12-01T01:25:21.000+0000,\n        \"rdmExtensionType\": \"Tenant\",\n        \"tenant\": null,\n        \"className\": \"Tenant\",\n        \"name\": \"basicTenant\",\n        \"description\": \"默认租户\",\n        \"code\": \"basicTenant\",\n        \"disableFlag\": false,\n        \"dataSource\": \"DefaultDataSource\"\n      },\n      \"className\": \"TreeableModel\"\n    }\n  ],\n  \"errors\": []\n}"
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

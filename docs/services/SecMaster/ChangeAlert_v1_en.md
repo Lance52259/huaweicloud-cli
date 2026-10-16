@@ -1,0 +1,734 @@
+# ChangeAlert
+
+This API is used to update alerts based on attribute changes. The update works on only changed columns.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `PUT /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/alerts/{{alert_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --alert_id
+    required    string    path    **Definition**
+    Alert ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --workspace_id
+    required    string    path    **Definition**
+    Workspace ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --data_object.actor
+    optional    string    body    Alert investigator.
+  --data_object.alert_type.alert_type
+    optional    string    body    Alert type.
+  --data_object.alert_type.category
+    optional    string    body    Category.
+  --data_object.arrive_time
+    optional    string    body    Receiving time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.close_comment
+    optional    string    body    Comment for the closure.
+  --data_object.close_reason
+    optional    string    body    Closure reason.
+    False detection
+    Resolved
+    Repeated
+    Other
+  --data_object.close_time
+    optional    string    body    Closure time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.confidence
+    optional    integer    body    Incident confidence. Confidence is used to illustrate the accuracy of an identified behavior or problem.
+    Value range: 0 to 100. **0** indicates that the confidence is 0%, and **100** indicates that the confidence is 100%.
+  --data_object.count
+    optional    integer    body    Incident occurrences.
+  --data_object.create_time
+    optional    string    body    Recording time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.creator
+    optional    string    body    Creator.
+  --data_object.criticality
+    optional    integer    body    Criticality, which specifies the importance level of the resources involved in an incident.
+    Value range: 0 to 100. **0** indicates that the resource is not critical, and **100** indicates that the resource is critical.
+  --data_object.data_source.company_name
+    optional    string    body    Name of the company to which the data source product belongs.
+  --data_object.data_source.domain_id
+    optional    string    body    Account ID to which the data source product belongs.
+  --data_object.data_source.product_feature
+    optional    string    body    Name of the feature of the product that detects the incident.
+  --data_object.data_source.product_module
+    optional    string    body    Threat detection model list.
+  --data_object.data_source.product_name
+    optional    string    body    Name of the data source product.
+  --data_object.data_source.project_id
+    optional    string    body    ID of the project to which the data source product belongs.
+  --data_object.data_source.region_id
+    optional    string    body    Region where the data source product is located. For details about the value range, see "Regions and Endpoints".
+  --data_object.data_source.source_type
+    optional    integer    body    Data source type. The options are as follows:
+    **1**: Cloud service
+    **2**: Third-party product
+    **3**: Private product
+  --data_object.description
+    optional    string    body    Alert description.
+  --data_object.domain_id
+    optional    string    body    ID of the account (domain_id) to whom the data is delivered and hosted.
+  --data_object.environment.domain_id
+    optional    string    body    Account ID.
+  --data_object.environment.project_id
+    optional    string    body    Project ID. The default value is null for global services.
+  --data_object.environment.region_id
+    optional    string    body    Region ID. **global** is returned for global services.
+  --data_object.environment.vendor_type
+    optional    string    body    Environment provider.
+  --data_object.file_info.[N].file_attr
+    optional    string    body    File attributes.
+  --data_object.file_info.[N].file_content
+    optional    string    body    File content.
+  --data_object.file_info.[N].file_hash
+    optional    string    body    File hash value.
+  --data_object.file_info.[N].file_md5
+    optional    string    body    File MD5 value.
+  --data_object.file_info.[N].file_new_path
+    optional    string    body    New file path/name.
+  --data_object.file_info.[N].file_path
+    optional    string    body    File path/name.
+  --data_object.file_info.[N].file_sha256
+    optional    string    body    SHA256 value of the file.
+  --data_object.first_observed_time
+    optional    string    body    First discovery time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.handle_status
+    optional    string    body    Incident handling status. The options are as follows:
+    **Open**: Default status.
+    **Block**
+    **Closed**
+    The default value is **Open**.
+  --data_object.id
+    optional    string    body    Unique identifier of an incident. The value is in UUID format and can contain a maximum of 36 characters.
+  --data_object.ipdrr_phase
+    optional    string    body    Period/Handling phase No.
+    **Preparation**: Preparation stage. **Detection and Analysis**: Detection and analysis stage. **Contain, Eradication& Recovery**: Containment, eradication, and recovery stage. **Post-Incident-Activity**: Post-incident activity stage.
+  --data_object.labels
+    optional    string    body    Tag (display only).
+  --data_object.last_observed_time
+    optional    string    body    Latest discovery time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.malware.malware_class
+    optional    string    body    Malware classification.
+  --data_object.malware.malware_family
+    optional    string    body    Malicious family.
+  --data_object.network_list.[N].dest_domain
+    optional    string    body    Destination domain name.
+  --data_object.network_list.[N].dest_geo.city_code
+    optional    string    body    City Code.
+  --data_object.network_list.[N].dest_geo.country_code
+    optional    string    body    Country code. For details, see ISO 3166-1 alpha-2. For example, CN|US|DE|IT|SG.
+  --data_object.network_list.[N].dest_geo.latitude
+    optional    number    body    Latitude.
+  --data_object.network_list.[N].dest_geo.longitude
+    optional    number    body    Longitude.
+  --data_object.network_list.[N].dest_ip
+    optional    string    body    Destination IP address.
+  --data_object.network_list.[N].dest_port
+    optional    string    body    Destination port. Value range: 0 to 65535.
+  --data_object.network_list.[N].direction
+    optional    string    body    Direction. The value can be **IN** or **OUT**.
+  --data_object.network_list.[N].protocol
+    optional    string    body    Protocol, including Layer 7 and Layer 4 protocols.
+    Reference: IANA registered name
+    https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml
+  --data_object.network_list.[N].src_domain
+    optional    string    body    Source domain name.
+  --data_object.network_list.[N].src_geo.city_code
+    optional    string    body    City Code.
+  --data_object.network_list.[N].src_geo.country_code
+    optional    string    body    Country code. For details, see ISO 3166-1 alpha-2. For example, CN|US|DE|IT|SG.
+  --data_object.network_list.[N].src_geo.latitude
+    optional    number    body    Latitude.
+  --data_object.network_list.[N].src_geo.longitude
+    optional    number    body    Longitude.
+  --data_object.network_list.[N].src_ip
+    optional    string    body    Source IP address.
+  --data_object.network_list.[N].src_port
+    optional    integer    body    Source port. Value range: 0 - 65535.
+  --data_object.owner
+    optional    string    body    Owner and service owner.
+  --data_object.process.[N].process_child_cmdline
+    optional    string    body    Subprocess command line.
+  --data_object.process.[N].process_child_name
+    optional    string    body    Subprocess name.
+  --data_object.process.[N].process_child_path
+    optional    string    body    Path of the subprocess execution file.
+  --data_object.process.[N].process_child_pid
+    optional    integer    body    Subprocess ID.
+  --data_object.process.[N].process_child_uid
+    optional    integer    body    User ID associated with the subprocess.
+  --data_object.process.[N].process_cmdline
+    optional    string    body    Process command line.
+  --data_object.process.[N].process_launche_time
+    optional    string    body    Process start time. The format is ISO 8601: YYYY-MM-DDTHH:mm:ss.ms+Time zone. Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.process.[N].process_name
+    optional    string    body    Process name.
+  --data_object.process.[N].process_parent_cmdline
+    optional    string    body    Parent process command line.
+  --data_object.process.[N].process_parent_name
+    optional    string    body    Parent process name.
+  --data_object.process.[N].process_parent_path
+    optional    string    body    Path of the parent process execution file.
+  --data_object.process.[N].process_parent_pid
+    optional    integer    body    Parent process ID.
+  --data_object.process.[N].process_parent_uid
+    optional    integer    body    User ID associated with the parent process.
+  --data_object.process.[N].process_path
+    optional    string    body    Path of the process execution file.
+  --data_object.process.[N].process_pid
+    optional    integer    body    Process ID.
+  --data_object.process.[N].process_terminate_time
+    optional    string    body    Process end time. The format is ISO 8601: YYYY-MM-DDTHH:mm:ss.ms+Time zone. Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.process.[N].process_uid
+    optional    integer    body    User ID associated with the process.
+  --data_object.region_id
+    optional    string    body    ID of the region where the account to whom the data is delivered and hosted.
+  --data_object.remediation.recommendation
+    optional    string    body    Recommended solution.
+  --data_object.remediation.url
+    optional    string    body    URL, which points to the general handling details for the incident. The URL must be accessible from the public network with no credentials required.
+  --data_object.resource_list.[N].domain_id
+    optional    string    body    ID of the account to which the resource belongs, in UUID format.
+  --data_object.resource_list.[N].ep_id
+    optional    string    body    Enterprise project ID.
+  --data_object.resource_list.[N].ep_name
+    optional    string    body    Enterprise project name.
+  --data_object.resource_list.[N].id
+    optional    string    body    Cloud service resource ID.
+  --data_object.resource_list.[N].name
+    optional    string    body    Resource name.
+  --data_object.resource_list.[N].project_id
+    optional    string    body    ID of the project to which the resource belongs, in UUID format.
+  --data_object.resource_list.[N].provider
+    optional    string    body    Cloud service name, which is the same as the **provider** field in the RMS service.
+  --data_object.resource_list.[N].region_id
+    optional    string    body    Region. Enter the value based on the cloud region ID.
+  --data_object.resource_list.[N].tags
+    optional    object    body    Resource tags.
+    1. A maximum of 50 key-value pairs are supported.
+    2. The value can contain a maximum of 255 characters. Only letters, digits, spaces, and special characters (+, -, =, ., _, :, /,@) are allowed.
+  --data_object.resource_list.[N].type
+    optional    string    body    Resource type. Value range: **cloudservers**: cloud servers; **servers**: servers; **vm**: VMs; **pm**: physical servers; **instances**: instances; **publicips**: public IP addresses; **ip**: IP addresses; **website**: websites; **vpcs**: VPCs; **securityGroups**: security groups; and **device**: devices
+  --data_object.severity
+    optional    string    body    Severity level. Value range: Tips | Low | Medium | High | Fatal
+    Note:
+    **0**: Tips. No threats are found.
+    **1**: Low. No actions are required for the threat.
+    **2**: Medium. The threat needs to be handled but is not urgent.
+    **3**: High. The threat must be handled preferentially.
+    **4**: Fatal. The threat must be handled immediately to prevent further damage.
+  --data_object.simulation
+    optional    string    body    Debugging field.
+  --data_object.sla
+    optional    string    body    Closure time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone UTC+8 is used.
+  --data_object.source_url
+    optional    string    body    Alert URL, which points to the page of the current incident description in the data source product.
+  --data_object.system_alert_table
+    optional    object    body    Layout fields in the alert list.
+  --data_object.system_info
+    optional    object    body    System information.
+  --data_object.title
+    optional    string    body    Alert title.
+  --data_object.update_time
+    optional    string    body    Update time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  --data_object.user_info.[N].user_id
+    optional    string    body    User ID (UID).
+  --data_object.user_info.[N].user_name
+    optional    string    body    Username.
+  --data_object.verification_state
+    optional    string    body    Event verification status, which identifies the accuracy of the incident. The options are as follows:
+    **Unknown**: The incident is unknown.
+    **True_Positive**: The incident is confirmed.
+    **False_Positive**: The incident is a false positive.
+    The default value is **Unknown**.
+  --data_object.version
+    optional    string    body    Version of the data source of an alert. The value must be one officially released by the SSA service.
+  --data_object.workspace_id
+    optional    string    body    ID of the current workspace.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster ChangeAlert/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster ChangeAlert/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "data_object": {
+      "actor": "value",
+      "alert_type": {
+        "alert_type": "value",
+        "category": "value"
+      },
+      "arrive_time": "value",
+      "close_comment": "value",
+      "close_reason": "value",
+      "close_time": "value",
+      "confidence": 1,
+      "count": 1,
+      "create_time": "value",
+      "creator": "value",
+      "criticality": 1,
+      "data_source": {
+        "company_name": "value",
+        "domain_id": "value",
+        "product_feature": "value",
+        "product_module": "value",
+        "product_name": "value",
+        "project_id": "value",
+        "region_id": "value",
+        "source_type": 1
+      },
+      "description": "value",
+      "domain_id": "value",
+      "environment": {
+        "domain_id": "value",
+        "project_id": "value",
+        "region_id": "value",
+        "vendor_type": "value"
+      },
+      "file_info": [
+        {
+          "file_attr": "value",
+          "file_content": "value",
+          "file_hash": "value",
+          "file_md5": "value",
+          "file_new_path": "value",
+          "file_path": "value",
+          "file_sha256": "value"
+        }
+      ],
+      "first_observed_time": "value",
+      "handle_status": "value",
+      "id": "value",
+      "ipdrr_phase": "value",
+      "labels": "value",
+      "last_observed_time": "value",
+      "malware": {
+        "malware_class": "value",
+        "malware_family": "value"
+      },
+      "network_list": [
+        {
+          "dest_domain": "value",
+          "dest_geo": {
+            "city_code": "value",
+            "country_code": "value",
+            "latitude": 1,
+            "longitude": 1
+          },
+          "dest_ip": "value",
+          "dest_port": "value",
+          "direction": "value",
+          "protocol": "value",
+          "src_domain": "value",
+          "src_geo": {
+            "city_code": "value",
+            "country_code": "value",
+            "latitude": 1,
+            "longitude": 1
+          },
+          "src_ip": "value",
+          "src_port": 1
+        }
+      ],
+      "owner": "value",
+      "process": [
+        {
+          "process_child_cmdline": "value",
+          "process_child_name": "value",
+          "process_child_path": "value",
+          "process_child_pid": 1,
+          "process_child_uid": 1,
+          "process_cmdline": "value",
+          "process_launche_time": "value",
+          "process_name": "value",
+          "process_parent_cmdline": "value",
+          "process_parent_name": "value",
+          "process_parent_path": "value",
+          "process_parent_pid": 1,
+          "process_parent_uid": 1,
+          "process_path": "value",
+          "process_pid": 1,
+          "process_terminate_time": "value",
+          "process_uid": 1
+        }
+      ],
+      "region_id": "value",
+      "remediation": {
+        "recommendation": "value",
+        "url": "value"
+      },
+      "resource_list": [
+        {
+          "domain_id": "value",
+          "ep_id": "value",
+          "ep_name": "value",
+          "id": "value",
+          "name": "value",
+          "project_id": "value",
+          "provider": "value",
+          "region_id": "value",
+          "tags": "value",
+          "type": "value"
+        }
+      ],
+      "severity": "value",
+      "simulation": "value",
+      "sla": "value",
+      "source_url": "value",
+      "system_alert_table": "value",
+      "system_info": "value",
+      "title": "value",
+      "update_time": "value",
+      "user_info": [
+        {
+          "user_id": "value",
+          "user_name": "value"
+        }
+      ],
+      "verification_state": "value",
+      "version": "value",
+      "workspace_id": "value"
+    }
+  },
+  "path": {
+    "alert_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster ChangeAlert/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Error code.
+  message
+    string    Error message.
+  data.create_time
+    string    Recording time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.version
+    string    Version of the data source of an alert. The value must be one officially released by the SSA service.
+  data.data_object.id
+    string    Unique identifier of an incident. The value is in UUID format and can contain a maximum of 36 characters.
+  data.data_object.domain_id
+    string    ID of the account (domain_id) to whom the data is delivered and hosted.
+  data.data_object.region_id
+    string    ID of the region where the account to whom the data is delivered and hosted.
+  data.data_object.workspace_id
+    string    ID of the current workspace.
+  data.data_object.labels
+    string    Tag (display only).
+  data.data_object.environment.vendor_type
+    string    Environment provider.
+  data.data_object.environment.domain_id
+    string    Account ID.
+  data.data_object.environment.region_id
+    string    Region ID. **global** is returned for global services.
+  data.data_object.environment.project_id
+    string    Project ID. The default value is null for global services.
+  data.data_object.data_source.source_type
+    integer    Data source type. The options are as follows:
+    **1**: Cloud service
+    **2**: Third-party product
+    **3**: Private product
+  data.data_object.data_source.domain_id
+    string    Account ID to which the data source product belongs.
+  data.data_object.data_source.project_id
+    string    ID of the project to which the data source product belongs.
+  data.data_object.data_source.region_id
+    string    Region where the data source product is located. For details about the value range, see "Regions and Endpoints".
+  data.data_object.data_source.company_name
+    string    Name of the company to which the data source product belongs.
+  data.data_object.data_source.product_name
+    string    Name of the data source product.
+  data.data_object.data_source.product_feature
+    string    Name of the feature of the product that detects the incident.
+  data.data_object.data_source.product_module
+    string    Threat detection model list.
+  data.data_object.first_observed_time
+    string    First discovery time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.last_observed_time
+    string    Latest discovery time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.create_time
+    string    Recording time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.arrive_time
+    string    Receiving time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.title
+    string    Alert title.
+  data.data_object.description
+    string    Alert description.
+  data.data_object.source_url
+    string    Alert URL, which points to the page of the current incident description in the data source product.
+  data.data_object.count
+    integer    Incident occurrences.
+  data.data_object.confidence
+    integer    Incident confidence. Confidence is used to illustrate the accuracy of an identified behavior or problem.
+    Value range: 0 to 100. **0** indicates that the confidence is 0%, and **100** indicates that the confidence is 100%.
+  data.data_object.severity
+    string    Severity level. Value range: Tips | Low | Medium | High | Fatal
+    Note:
+    **0**: Tips. No threats are found.
+    **1**: Low. No actions are required for the threat.
+    **2**: Medium. The threat needs to be handled but is not urgent.
+    **3**: High. The threat must be handled preferentially.
+    **4**: Fatal. The threat must be handled immediately to prevent further damage.
+  data.data_object.criticality
+    integer    Criticality, which specifies the importance level of the resources involved in an incident.
+    Value range: 0 to 100. **0** indicates that the resource is not critical, and **100** indicates that the resource is critical.
+  data.data_object.alert_type.category
+    string    Category.
+  data.data_object.alert_type.alert_type
+    string    Alert type.
+  data.data_object.network_list.[N].direction
+    string    Direction. The value can be **IN** or **OUT**.
+  data.data_object.network_list.[N].protocol
+    string    Protocol, including Layer 7 and Layer 4 protocols.
+    Reference: IANA registered name
+    https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml
+  data.data_object.network_list.[N].src_ip
+    string    Source IP address.
+  data.data_object.network_list.[N].src_port
+    integer    Source port. Value range: 0 - 65535.
+  data.data_object.network_list.[N].src_domain
+    string    Source domain name.
+  data.data_object.network_list.[N].src_geo.latitude
+    number    Latitude.
+  data.data_object.network_list.[N].src_geo.longitude
+    number    Longitude.
+  data.data_object.network_list.[N].src_geo.city_code
+    string    City Code.
+  data.data_object.network_list.[N].src_geo.country_code
+    string    Country code. For details, see ISO 3166-1 alpha-2. For example, CN|US|DE|IT|SG.
+  data.data_object.network_list.[N].dest_ip
+    string    Destination IP address.
+  data.data_object.network_list.[N].dest_port
+    string    Destination port. Value range: 0 to 65535.
+  data.data_object.network_list.[N].dest_domain
+    string    Destination domain name.
+  data.data_object.network_list.[N].dest_geo.latitude
+    number    Latitude.
+  data.data_object.network_list.[N].dest_geo.longitude
+    number    Longitude.
+  data.data_object.network_list.[N].dest_geo.city_code
+    string    City Code.
+  data.data_object.network_list.[N].dest_geo.country_code
+    string    Country code. For details, see ISO 3166-1 alpha-2. For example, CN|US|DE|IT|SG.
+  data.data_object.resource_list.[N].id
+    string    Cloud service resource ID.
+  data.data_object.resource_list.[N].name
+    string    Resource name.
+  data.data_object.resource_list.[N].type
+    string    Resource type. Value range: **cloudservers**: cloud servers; **servers**: servers; **vm**: VMs; **pm**: physical servers; **instances**: instances; **publicips**: public IP addresses; **ip**: IP addresses; **website**: websites; **vpcs**: VPCs; **securityGroups**: security groups; and **device**: devices
+  data.data_object.resource_list.[N].provider
+    string    Cloud service name, which is the same as the **provider** field in the RMS service.
+  data.data_object.resource_list.[N].region_id
+    string    Region. Enter the value based on the cloud region ID.
+  data.data_object.resource_list.[N].domain_id
+    string    ID of the account to which the resource belongs, in UUID format.
+  data.data_object.resource_list.[N].project_id
+    string    ID of the project to which the resource belongs, in UUID format.
+  data.data_object.resource_list.[N].ep_id
+    string    Enterprise project ID.
+  data.data_object.resource_list.[N].ep_name
+    string    Enterprise project name.
+  data.data_object.resource_list.[N].tags
+    object    Resource tags.
+    1. A maximum of 50 key-value pairs are supported.
+    2. The value can contain a maximum of 255 characters. Only letters, digits, spaces, and special characters (+, -, =, ., _, :, /,@) are allowed.
+  data.data_object.remediation.recommendation
+    string    Recommended solution.
+  data.data_object.remediation.url
+    string    URL, which points to the general handling details for the incident. The URL must be accessible from the public network with no credentials required.
+  data.data_object.verification_state
+    string    Event verification status, which identifies the accuracy of the incident. The options are as follows:
+    **Unknown**: The incident is unknown.
+    **True_Positive**: The incident is confirmed.
+    **False_Positive**: The incident is a false positive.
+    The default value is **Unknown**.
+  data.data_object.handle_status
+    string    Incident handling status. The options are as follows:
+    **Open**: Default status.
+    **Block**
+    **Closed**
+    The default value is **Open**.
+  data.data_object.sla
+    string    Closure time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone UTC+8 is used.
+  data.data_object.update_time
+    string    Update time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.close_time
+    string    Closure time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.ipdrr_phase
+    string    Period/Handling phase No.
+    **Preparation**: Preparation stage. **Detection and Analysis**: Detection and analysis stage. **Contain, Eradication& Recovery**: Containment, eradication, and recovery stage. **Post-Incident-Activity**: Post-incident activity stage.
+  data.data_object.simulation
+    string    Debugging field.
+  data.data_object.actor
+    string    Alert investigator.
+  data.data_object.owner
+    string    Owner and service owner.
+  data.data_object.creator
+    string    Creator.
+  data.data_object.close_reason
+    string    Closure reason.
+    False detection
+    Resolved
+    Repeated
+    Other
+  data.data_object.close_comment
+    string    Comment for the closure.
+  data.data_object.malware.malware_family
+    string    Malicious family.
+  data.data_object.malware.malware_class
+    string    Malware classification.
+  data.data_object.system_info
+    object    System information.
+  data.data_object.process.[N].process_name
+    string    Process name.
+  data.data_object.process.[N].process_path
+    string    Path of the process execution file.
+  data.data_object.process.[N].process_pid
+    integer    Process ID.
+  data.data_object.process.[N].process_uid
+    integer    User ID associated with the process.
+  data.data_object.process.[N].process_cmdline
+    string    Process command line.
+  data.data_object.process.[N].process_parent_name
+    string    Parent process name.
+  data.data_object.process.[N].process_parent_path
+    string    Path of the parent process execution file.
+  data.data_object.process.[N].process_parent_pid
+    integer    Parent process ID.
+  data.data_object.process.[N].process_parent_uid
+    integer    User ID associated with the parent process.
+  data.data_object.process.[N].process_parent_cmdline
+    string    Parent process command line.
+  data.data_object.process.[N].process_child_name
+    string    Subprocess name.
+  data.data_object.process.[N].process_child_path
+    string    Path of the subprocess execution file.
+  data.data_object.process.[N].process_child_pid
+    integer    Subprocess ID.
+  data.data_object.process.[N].process_child_uid
+    integer    User ID associated with the subprocess.
+  data.data_object.process.[N].process_child_cmdline
+    string    Subprocess command line.
+  data.data_object.process.[N].process_launche_time
+    string    Process start time. The format is ISO 8601: YYYY-MM-DDTHH:mm:ss.ms+Time zone. Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.process.[N].process_terminate_time
+    string    Process end time. The format is ISO 8601: YYYY-MM-DDTHH:mm:ss.ms+Time zone. Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.data_object.user_info.[N].user_id
+    string    User ID (UID).
+  data.data_object.user_info.[N].user_name
+    string    Username.
+  data.data_object.file_info.[N].file_path
+    string    File path/name.
+  data.data_object.file_info.[N].file_content
+    string    File content.
+  data.data_object.file_info.[N].file_new_path
+    string    New file path/name.
+  data.data_object.file_info.[N].file_hash
+    string    File hash value.
+  data.data_object.file_info.[N].file_md5
+    string    File MD5 value.
+  data.data_object.file_info.[N].file_sha256
+    string    SHA256 value of the file.
+  data.data_object.file_info.[N].file_attr
+    string    File attributes.
+  data.data_object.system_alert_table
+    object    Layout fields in the alert list.
+  data.dataclass_ref.id
+    string    Unique identifier of a data class. The value is in UUID format and can contain a maximum of 36 characters.
+  data.dataclass_ref.name
+    string    Data class name.
+  data.format_version
+    integer    Format version.
+  data.id
+    string    Unique identifier of an incident. The value is in UUID format and can contain a maximum of 36 characters.
+  data.type
+    string    Data type. **SIMULATION**: alert; **PLAYBOOK**: playbook; **MANUAL**: manually triggered; **DATA_SOURCE**: external data sources.
+  data.project_id
+    string    ID of the current project.
+  data.update_time
+    string    Update time, in the ISO 8601 format of "YYYY-MM-DDTHH:mm:ss.ms+Time zone". Time zone refers to where the incident occurred. If this parameter cannot be parsed, the default time zone GMT+8 is used.
+  data.version
+    integer    Version.
+  data.workspace_id
+    string    ID of the current workspace.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "00000000",
+  "data": {
+    "create_time": "2021-01-07T12:20:38.861Z+0800",
+    "data_object": {
+      "severity": "High"
+    },
+    "dataclass_ref": {
+      "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "name": "Alert"
+    },
+    "format_version": 0,
+    "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "update_time": "2021-01-07T12:20:38.861Z+0800",
+    "version": 0,
+    "workspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f"
+  },
+  "message": "message"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "code": "SecMaster.20040001",
+  "message": "Parameter error."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

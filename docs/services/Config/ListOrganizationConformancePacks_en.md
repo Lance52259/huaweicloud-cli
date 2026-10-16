@@ -1,0 +1,116 @@
+# ListOrganizationConformancePacks
+
+List organization conformance packages of a user.
+
+- Service: Config (Config)
+- API Version: v1
+- Request: `GET /v1/resource-manager/organizations/{{organization_id}}/conformance-packs`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --organization_id
+    required    string    path    Specifies the organization ID.
+  --conformance_pack_name
+    optional    string    query    Specifies the assignment package name.
+  --limit
+    optional    integer    query    Specifies the maximum number of records to return.
+  --marker
+    optional    string    query    Specifies the pagination parameter. You can use the marker value returned in the previous request as the number of the first page of records to return in this request.
+  --organization_conformance_pack_id
+    optional    string    query    Organization conformance package ID.
+```
+
+## Examples
+
+1. Run `hcloud Config ListOrganizationConformancePacks --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Config ListOrganizationConformancePacks --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "organization_id": "value"
+  },
+  "query": {
+    "conformance_pack_name": "value",
+    "limit": 1,
+    "marker": "value",
+    "organization_conformance_pack_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Config ListOrganizationConformancePacks --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "organization_conformance_packs": [
+    {
+      "created_at": "2023-02-28T09:39:19Z",
+      "org_conformance_pack_id": "d02b7fa9d5a74e638c1402d0868f71fd",
+      "org_conformance_pack_name": "org_conformance_pack_name-e35r",
+      "org_conformance_pack_urn": "rms::a1b2c043fab784a45ad88f5ef6a4bdaas:organizationConformancePack:o-doxbpkzqsdd51ti1k27w2y8fitakrknp/d02b7fa9d5a74e638c1402d0868f71fd",
+      "organization_id": "o-doxbpkzqsdd51ti1k27w2y8fitakrknp",
+      "owner_id": "a1b2c043fab784a45ad88f5ef6a4bdaas",
+      "updated_at": "2023-02-28T09:39:19Z"
+    }
+  ],
+  "page_info": {
+    "current_count": 1,
+    "next_marker": null
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,131 @@
+# DeleteGatewayResponseTypeV2
+
+删除分组指定错误类型的自定义响应配置，还原为使用默认值的配置。
+
+- 云服务：APIG（APIG）
+- 接口版本：v2
+- 请求方式：`DELETE /v2/{{project_id}}/apigw/instances/{{instance_id}}/api-groups/{{group_id}}/gateway-responses/{{response_id}}/{{response_type}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --group_id
+    required    string    path    分组的编号
+  --instance_id
+    required    string    path    实例ID，在API网关控制台的“实例信息”中获取。
+  --response_id
+    required    string    path    响应编号
+  --response_type
+    required    string    path    错误类型
+    - AUTH_FAILURE: 认证失败，IAM或APP认证校验失败
+    - AUTH_HEADER_MISSING: 认证身份来源信息缺失
+    - AUTHORIZER_FAILURE: 自定义认证方返回认证失败
+    - AUTHORIZER_CONF_FAILURE:自定义认证方异常，通信失败、返回异常响应等错误
+    - AUTHORIZER_IDENTITIES_FAILURE: 前端自定义认证的身份来源信息缺失或不合法错误
+    - BACKEND_UNAVAILABLE: 后端不可用，网络不可达错误
+    - BACKEND_TIMEOUT: 后端超时，与后端的网络交互超过预配置的时间错误
+    - THROTTLED: API调用次数超出所配置的流量策略阈值
+    - UNAUTHORIZED: 使用的凭据未被授权访问该API
+    - ACCESS_DENIED: 拒绝访问，如触发配置的访问控制策略、或异常攻击检测拦截
+    - NOT_FOUND: 未匹配到API错误
+    - REQUEST_PARAMETERS_FAILURE: 请求参数校验失败、不支持的HTTP方法
+    - DEFAULT_4XX: 其它4XX类错误
+    - DEFAULT_5XX: 其它5XX类错误
+    - THIRD_AUTH_FAILURE: 第三方认证方返回认证失败
+    - THIRD_AUTH_IDENTITIES_FAILURE: 第三方认证的身份来源信息缺失或不合法错误
+    - THIRD_AUTH_CONF_FAILURE: 第三方认证方异常，通信失败、返回异常响应等错误
+    - OIDC_AUTH_TOKEN_VERIFY_FAIL: OIDC认证中token校验失败
+    - OIDC_AUTH_GET_DISCOVERY_ERROR: OIDC认证中从配置的discovery处获取信息失败
+    - OIDC_AUTH_CODE_FLOW_FAIL: OIDC认证中授权码流程处理失败
+    - JWT_AUTH_FAILURE: JWT认证中token校验失败
+    - ORCHESTRATION_PARAMETER_NOT_FOUND: 参数编排失败，请求中没有待编排的入参
+    - ORCHESTRATION_FAILURE: 参数编排失败，没有编排规则匹配成功
+```
+
+## 请求示例
+
+1. 执行 `hcloud APIG DeleteGatewayResponseTypeV2/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud APIG DeleteGatewayResponseTypeV2/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "path": {
+    "group_id": "value",
+    "instance_id": "value",
+    "project_id": "value",
+    "response_id": "value",
+    "response_type": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG DeleteGatewayResponseTypeV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+spec 中缺少成功响应结构信息，请补充后重新生成。
+
+## 输出示例
+
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2012",
+  "error_msg": "Invalid parameter value,parameterName:group_id. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3001",
+  "error_msg": "API group c77f5e81d9cb4424bf704ef2b0ac7600 does not exist"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

@@ -1,0 +1,181 @@
+# ListResourceSpecsPrice
+
+This API is used to query resource specifications and prices of a cloud service type on the customer self-built platform.
+
+- Service: BSSINTL (BSSINTL)
+- API Version: v2
+- Request: `POST /v2/products/resource-specs-price/query`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --X-Language
+    optional    string    header    Language.zh_CN: Chinese.en_US: English.Default value: zh_CN
+  --region_code
+    required    string    body    Cloud service region code.
+  --cloud_service_type
+    optional    string    body    Cloud service type code. If this parameter is not included in the request parameters or is set to null, it cannot be used as a filter criterion.
+  --filters.[N].key
+    optional    string    body    Key of a filter condition. Range: RESOURCE_SPEC: resource specification code CHARGING_MODE: billing mode
+  --filters.[N].value
+    optional    string    body    Value of the filter condition. Fuzzy search is not supported. If key is set to CHARGING_MODE, the options are as follows: PERIOD: yearly/monthly ON_DEMAND: pay-per-use ONE_TIME: one-time ON_DEMAND_PKG: pay-per-use package
+  --limit
+    optional    integer    body    Number of records returned on each page in a pagination query. Default Value: 50
+  --marker
+    optional    string    body    Pagination information, which is obtained from the pagination query information returned in the last API call.
+  --need_attributes
+    optional    boolean    body    Whether to return the attributes of resource specifications. true: yes false: no. Default Value: false
+  --need_price
+    optional    boolean    body    Whether to return the list prices of resource specifications. true: yes false: no. Default Value: false
+  --resource_type
+    optional    string    body    Resource type code. If this parameter is not included in the request parameters or is set to null, it cannot be used as a filter criterion.
+```
+
+## Examples
+
+1. Run `hcloud BSSINTL ListResourceSpecsPrice --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud BSSINTL ListResourceSpecsPrice --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "cloud_service_type": "value",
+    "filters": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "limit": 1,
+    "marker": "value",
+    "need_attributes": true,
+    "need_price": true,
+    "region_code": "value",
+    "resource_type": "value"
+  }
+}
+```
+
+```bash
+hcloud BSSINTL ListResourceSpecsPrice --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  page_info.next_marker
+    string    Backward pagination identifier. This serves as the starting marker for the next page of data. If a value is present, it indicates that a subsequent page exists; if null, it indicates that there is no further data available.
+  region_code
+    string    Cloud service region code
+  resource_spec_infos.[N].cloud_service_type
+    string    Cloud service type code.
+  resource_spec_infos.[N].cloud_service_type_name
+    string    Cloud service type name.
+  resource_spec_infos.[N].resource_type
+    string    Resource type code.
+  resource_spec_infos.[N].resource_type_name
+    string    Resource type name.
+  resource_spec_infos.[N].resource_spec
+    string    Resource specification code of the cloud service type.
+  resource_spec_infos.[N].resource_spec_name
+    string    Resource specification name of the cloud service type.
+  resource_spec_infos.[N].attributes.[N].code
+    string    Attribute code.
+  resource_spec_infos.[N].attributes.[N].name
+    string    Attribute name.
+  resource_spec_infos.[N].attributes.[N].value
+    string    Attribute value.
+  resource_spec_infos.[N].attributes.[N].unit
+    string    Attribute unit.
+  resource_spec_infos.[N].attributes.[N].linear_range.min
+    integer    Minimum value of a linear attribute.
+  resource_spec_infos.[N].attributes.[N].linear_range.max
+    integer    Maximum value of a linear attribute.
+  resource_spec_infos.[N].attributes.[N].linear_range.step
+    integer    Step of a linear attribute.
+  resource_spec_infos.[N].price_lists.[N].offering_id
+    string    Offering ID.
+  resource_spec_infos.[N].price_lists.[N].currency
+    string    Currency. USD
+  resource_spec_infos.[N].price_lists.[N].official_price
+    string    List price effective when the query is performed.
+  resource_spec_infos.[N].price_lists.[N].charging_mode
+    string    Billing mode. Range: PERIOD: yearly/monthly ON_DEMAND: pay-per-use ONE_TIME: one-time ON_DEMAND_PKG: pay-per-use package
+  resource_spec_infos.[N].price_lists.[N].period_type
+    integer    Sales period type. 0: day 2: month 3: year 4: hour
+  resource_spec_infos.[N].price_lists.[N].period_nums.[N]
+    array<integer>    Number of sales periods.
+  resource_spec_infos.[N].price_lists.[N].billing_usage_factor
+    string    Billing factor.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "page_info": {
+    "next_marker": "ac3.2xlarge.2.linux"
+  },
+  "region_code": "ap-southeast-1",
+  "resource_spec_infos": [
+    {
+      "attributes": [
+        {
+          "code": "entry",
+          "linear_range": {
+            "max": 2,
+            "min": 1,
+            "step": 1
+          },
+          "name": "memory",
+          "unit": "GB",
+          "value": "8"
+        }
+      ],
+      "cloud_service_type": "hws.service.type.ec2",
+      "cloud_service_type_name": "Elastic Cloud Server",
+      "price_lists": [
+        {
+          "billing_usage_factor": "TRAFFIC***GB",
+          "charging_mode": "PERIOD",
+          "currency": "USD",
+          "offering_id": "OFF***003",
+          "official_price": "300.00",
+          "period_nums": [
+            1,
+            2,
+            3
+          ],
+          "period_type": 3
+        }
+      ],
+      "resource_spec": "ac3.2xlarge.2.linux",
+      "resource_spec_name": "ARM Enhaced General Computing|ac3.2xlarge.2|8vCPUs|14.5GB|linux",
+      "resource_type": "hws.resource.type.vm",
+      "resource_type_name": "Cloud Host"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

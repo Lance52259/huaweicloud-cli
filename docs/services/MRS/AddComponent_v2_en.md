@@ -1,0 +1,113 @@
+# AddComponent
+
+This API is used to add components to a cluster.
+
+- Service: MRS (MRS)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/clusters/{{cluster_id}}/components`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --cluster_id
+    required    string    path    Cluster ID. For details on how to obtain the cluster ID, see [Obtaining the Cluster ID](https://support.huaweicloud.com/en-us/api-mrs/mrs_02_0091.html).
+  --components_install_mode.[N].component
+    required    string    body    Component name
+  --components_install_mode.[N].node_groups.[N].assigned_roles.[N]
+    required    array<string>    body    Role deployment information
+    Definition of the role expression:
+    - If the role is deployed on all nodes in the node group, use the expression {role name}, for example, DataNode.
+    - If the role is deployed on a node with a specified index in the node group, use the expression {role name}:{index1},{index2}...,{indexN}, for example, NameNode:1,2. The index starts from 1.
+    - If some roles support multi-instance deployment (that is, multiple instances with the same role are deployed on a node), use the expression {role name}[{instance count}], for example, EsNode[9]. In multi-instance deployment, you do not need to specify the role location. By default, multiple instances are deployed on all nodes in the node group.
+    
+    For details about the available roles, see [Roles and Components Supported by MRS](https://support.huaweicloud.com/en-us/api-mrs/mrs_02_0106.html)."
+  --components_install_mode.[N].node_groups.[N].name
+    required    string    body    Node group name
+  --components_install_mode.[N].component_default_password
+    optional    string    body    Password of the default user of the component. The password is used for man-machine connection of the ClickHouse component.
+    - Must contain 8 to 32 characters.
+    - Cannot be the username or the username spelled backwards.
+    - Must contain the following four types of characters:
+    - At least one uppercase letter
+    - At least one lowercase letter
+    - At least one number
+    - At least one special character:!@$%^-_=+[{}]:,./?
+  --components_install_mode.[N].component_user_password
+    optional    string    body    Password of the default user of the component. The password is used for machine-machine connection of the ClickHouse component.
+    - Must contain 8 to 32 characters.
+    - Cannot be the username or the username spelled backwards.
+    - Must contain the following four types of characters:
+    - At least one uppercase letter
+    - At least one lowercase letter
+    - At least one number
+    - At least one special character:!@$%^-_=+[{}]:,./?
+```
+
+## Examples
+
+1. Run `hcloud MRS AddComponent/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud MRS AddComponent/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "components_install_mode": [
+      {
+        "component": "value",
+        "component_default_password": "value",
+        "component_user_password": "value",
+        "node_groups": [
+          {
+            "assigned_roles": [
+              {}
+            ],
+            "name": "value"
+          }
+        ]
+      }
+    ]
+  },
+  "path": {
+    "cluster_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud MRS AddComponent/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "result": "succeeded"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

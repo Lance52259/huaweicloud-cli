@@ -1,0 +1,197 @@
+# UpdateInstanceRetentionPolicy
+
+Update retention policy
+
+- Service: SWR (SWR)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/instances/{{instance_id}}/namespaces/{{namespace_name}}/retention/policies/{{policy_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Enterprise Repository Instance ID
+  --namespace_name
+    required    string    path    Namespace Name
+  --policy_id
+    required    integer    path    Retention Policy ID
+  --algorithm
+    required    string    body    Algorithm, currently only supports OR
+  --enabled
+    required    boolean    body    Whether to enable or disable all retention rules
+  --name
+    required    string    body    Policy name, consisting of letters, Chinese characters, digits, underscores (_), or hyphens (-), with a length of 1-256 characters.
+  --rules.[N].action
+    required    string    body    Reserved field, currently only supports retain
+  --rules.[N].params.{*}
+    required    object    body    Parameters for the retention method, used in conjunction with the template, refer to the request example
+  --rules.[N].priority
+    required    integer    body    Priority, reserved field, default value is 0
+  --rules.[N].repo_scope_mode
+    required    string    body    Repository selection mode, frontend usage, options are regular or selection
+  --rules.[N].scope_selectors.{*}.[N].decoration
+    required    string    body    Selector match type. For repository selectors, options are repoMatches. For artifact version selectors, options are matches or excludes
+  --rules.[N].scope_selectors.{*}.[N].kind
+    required    string    body    Match type, currently only supports doublestar
+  --rules.[N].scope_selectors.{*}.[N].pattern
+    required    string    body    Selector match pattern, maximum length 512. Supports regular expressions. Examples include nginx-* and {repo1,repo2}, where:
+    *: Matches any field without '/'.
+    **: Matches any field with '/'.
+    ?: Matches any single non '/' character.
+    {option1,option2,...}: Matches multiple options simultaneously.
+  --rules.[N].tag_selectors.[N].decoration
+    required    string    body    Selector match type. For repository selectors, options are repoMatches. For artifact version selectors, options are matches or excludes
+  --rules.[N].tag_selectors.[N].kind
+    required    string    body    Match type, currently only supports doublestar
+  --rules.[N].tag_selectors.[N].pattern
+    required    string    body    Selector match pattern, maximum length 512. Supports regular expressions. Examples include nginx-* and {repo1,repo2}, where:
+    *: Matches any field without '/'.
+    **: Matches any field with '/'.
+    ?: Matches any single non '/' character.
+    {option1,option2,...}: Matches multiple options simultaneously.
+  --rules.[N].template
+    required    string    body    Rule template type, values include: latestPulledN, latestPushedK, nDaysSinceLastPush, nDaysSinceLastPull
+  --trigger.type
+    required    string    body    Trigger type. For aging rules, supports manual (manual) and scheduled (scheduled + manual). For synchronization policies, supports manual (manual), scheduled (scheduled + manual), and event-based (event-based + manual).For image signing policies, supports manual (manual), event-based (event-based + manual).
+  --rules.[N].disabled
+    optional    boolean    body    Whether to disable this rule
+  --rules.[N].scope_selectors.{*}.[N].extras
+    optional    string    body    Reserved field
+  --rules.[N].tag_selectors.[N].extras
+    optional    string    body    Reserved field
+  --trigger.trigger_settings.cron
+    optional    string    body    Schedule settings, cron format '* * * * * *'. Cron is based on UTC time.
+```
+
+## Examples
+
+1. Run `hcloud SWR UpdateInstanceRetentionPolicy --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SWR UpdateInstanceRetentionPolicy --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "algorithm": "value",
+    "enabled": true,
+    "name": "value",
+    "rules": [
+      {
+        "action": "value",
+        "disabled": true,
+        "params": {
+          "{*}": "value"
+        },
+        "priority": 1,
+        "repo_scope_mode": "value",
+        "scope_selectors": {
+          "{*}": [
+            {
+              "decoration": "value",
+              "extras": "value",
+              "kind": "value",
+              "pattern": "value"
+            }
+          ]
+        },
+        "tag_selectors": [
+          {
+            "decoration": "value",
+            "extras": "value",
+            "kind": "value",
+            "pattern": "value"
+          }
+        ],
+        "template": "value"
+      }
+    ],
+    "trigger": {
+      "trigger_settings": {
+        "cron": "value"
+      },
+      "type": "value"
+    }
+  },
+  "path": {
+    "instance_id": "value",
+    "namespace_name": "value",
+    "policy_id": 1,
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SWR UpdateInstanceRetentionPolicy --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Error response example (HTTP 400)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

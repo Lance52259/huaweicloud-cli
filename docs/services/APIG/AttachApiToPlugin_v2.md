@@ -1,0 +1,170 @@
+# AttachApiToPlugin
+
+绑定插件到API上。
+- 只能选择发布状态的API
+- 绑定以后及时生效
+- 修改插件后及时生效
+- 相同类型的插件只能绑定一个，如果再次绑定同类型的插件，那么已绑定的同类型插件将直接被覆盖。
+
+- 云服务：APIG（APIG）
+- 接口版本：v2
+- 请求方式：`POST /v2/{{project_id}}/apigw/instances/{{instance_id}}/plugins/{{plugin_id}}/attach`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID，在API网关控制台的“实例信息”中获取。
+  --plugin_id
+    required    string    path    插件编号
+  --api_ids.[N]
+    required    array<string>    body    绑定的API编码列表。
+  --env_id
+    required    string    body    绑定API的环境编码。
+```
+
+## 请求示例
+
+1. 执行 `hcloud APIG AttachApiToPlugin/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud APIG AttachApiToPlugin/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "api_ids": [
+      {}
+    ],
+    "env_id": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "plugin_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG AttachApiToPlugin/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 201）字段：
+
+```text
+  attached_plugins.[N].plugin_attach_id
+    string    插件绑定编码。
+  attached_plugins.[N].plugin_id
+    string    插件编码。
+  attached_plugins.[N].plugin_name
+    string    插件名称。支持汉字，英文，数字，中划线，下划线，且只能以英文和汉字开头，3-255字符
+    > 中文字符必须为UTF-8或者unicode编码。
+  attached_plugins.[N].plugin_type
+    string    插件类型。
+    - cors：跨域资源共享
+    - set_resp_headers：HTTP响应头管理
+    - kafka_log：Kafka日志推送
+    - breaker：断路器
+    - rate_limit: 流量控制
+    - third_auth: 第三方认证
+    - proxy_cache: 响应缓存
+    - proxy_mirror: 请求镜像
+    - oidc_auth: OIDC认证
+    - jwt_auth: JWT认证
+  attached_plugins.[N].plugin_scope
+    string    插件可见范围。global：全局可见。
+  attached_plugins.[N].env_id
+    string    绑定API的环境编码。
+  attached_plugins.[N].env_name
+    string    api授权绑定的环境名称
+  attached_plugins.[N].api_id
+    string    绑定的API编码。
+  attached_plugins.[N].api_name
+    string    API的名称
+  attached_plugins.[N].attached_time
+    string    绑定时间。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 201）
+
+```json
+{
+  "attached_plugins": [
+    {
+      "api_id": "8aa097b00e9843efabc9c593d11b769d",
+      "api_name": "api_name",
+      "attached_time": "2022-11-02T12:31:23.353Z",
+      "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
+      "env_name": "RELEASE",
+      "plugin_attach_id": "8aa097b00e9843efacb9c593d11b769e",
+      "plugin_id": "5b729aa252764739b3s237ef0d66dc63",
+      "plugin_name": "跨域插件",
+      "plugin_scope": "global",
+      "plugin_type": "cors"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2012",
+  "error_msg": "Invalid parameter value,parameterName:instance_id. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3068",
+  "error_msg": "Plugin b294018ee0554156a875b3513e02e5b9 does not exist"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

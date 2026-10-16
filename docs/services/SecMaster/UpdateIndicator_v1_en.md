@@ -1,0 +1,269 @@
+# UpdateIndicator
+
+This API is used to update a threat indicator.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `PUT /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/indicators/{{indicator_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --indicator_id
+    required    string    path    Threat indicator ID.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --data_object.confidence
+    optional    integer    body    Confidence. Value range: 80 to 100.
+  --data_object.create_time
+    optional    string    body    Creation time.
+  --data_object.data_source.domain_id
+    optional    string    body    Account ID.
+  --data_object.data_source.product_feature
+    optional    string    body    Data source product feature.
+  --data_object.data_source.product_name
+    optional    string    body    Data source product name.
+  --data_object.data_source.project_id
+    optional    string    body    Project ID.
+  --data_object.data_source.region_id
+    optional    string    body    Region ID.
+  --data_object.data_source.source_type
+    optional    integer    body    Data source type. The value can be **1**, **2**, or **3**. **1**: Huawei Cloud product; **2**: Third-party products, and **3**: Your in-house products.
+  --data_object.defanged
+    optional    boolean    body    Whether it is invalid.
+  --data_object.environment.domain_id
+    optional    string    body    Account ID.
+  --data_object.environment.project_id
+    optional    string    body    Project ID.
+  --data_object.environment.region_id
+    optional    string    body    Region ID.
+  --data_object.environment.vendor_type
+    optional    string    body    Environment provider.
+  --data_object.first_report_time
+    optional    string    body    First occurrence time.
+  --data_object.granular_marking
+    optional    integer    body    Granularity (confidentiality level). **1**: First discovery; **2**: Self-produced data; **3**: Purchase required; and **4**: Direct query from the external network.
+  --data_object.id
+    optional    string    body    Threat indicator ID.
+  --data_object.indicator_type.id
+    optional    string    body    Indicator type ID.
+  --data_object.indicator_type.indicator_type
+    optional    string    body    Indicator type.
+  --data_object.is_deleted
+    optional    boolean    body    Whether to delete.
+  --data_object.labels
+    optional    string    body    Label.
+  --data_object.last_report_time
+    optional    string    body    Last occurrence time.
+  --data_object.name
+    optional    string    body    Name.
+  --data_object.project_id
+    optional    string    body    Project ID.
+  --data_object.revoked
+    optional    boolean    body    Whether to discard.
+  --data_object.status
+    optional    string    body    Status. The options are **Open**, **Closed**, and **Revoked**.
+  --data_object.update_time
+    optional    string    body    Update time.
+  --data_object.value
+    optional    string    body    Value, for example, **ip**, **url**, and **domain**.
+  --data_object.verdict
+    optional    string    body    Threat degree. The options are **Black**, **White**, and **Gray**.
+  --data_object.workspace_id
+    optional    string    body    Workspace ID.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster UpdateIndicator/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster UpdateIndicator/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "data_object": {
+      "confidence": 1,
+      "create_time": "value",
+      "data_source": {
+        "domain_id": "value",
+        "product_feature": "value",
+        "product_name": "value",
+        "project_id": "value",
+        "region_id": "value",
+        "source_type": 1
+      },
+      "defanged": true,
+      "environment": {
+        "domain_id": "value",
+        "project_id": "value",
+        "region_id": "value",
+        "vendor_type": "value"
+      },
+      "first_report_time": "value",
+      "granular_marking": 1,
+      "id": "value",
+      "indicator_type": {
+        "id": "value",
+        "indicator_type": "value"
+      },
+      "is_deleted": true,
+      "labels": "value",
+      "last_report_time": "value",
+      "name": "value",
+      "project_id": "value",
+      "revoked": true,
+      "status": "value",
+      "update_time": "value",
+      "value": "value",
+      "verdict": "value",
+      "workspace_id": "value"
+    }
+  },
+  "path": {
+    "indicator_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster UpdateIndicator/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Error code.
+  message
+    string    Error message.
+  data.id
+    string    Threat indicator ID.
+  data.name
+    string    Threat indicator name.
+  data.data_object.indicator_type.indicator_type
+    string    Indicator type.
+  data.data_object.indicator_type.id
+    string    Indicator type ID.
+  data.data_object.value
+    string    Value, for example, **ip**, **url**, and **domain**.
+  data.data_object.update_time
+    string    Update time.
+  data.data_object.create_time
+    string    Creation time.
+  data.data_object.environment.vendor_type
+    string    Environment provider.
+  data.data_object.environment.domain_id
+    string    Account ID.
+  data.data_object.environment.region_id
+    string    Region ID.
+  data.data_object.environment.project_id
+    string    Project ID.
+  data.data_object.data_source.source_type
+    integer    Data source type. The value can be **1**, **2**, or **3**. **1**: Huawei Cloud product; **2**: Third-party products, and **3**: Your in-house products.
+  data.data_object.data_source.domain_id
+    string    Account ID.
+  data.data_object.data_source.project_id
+    string    Project ID.
+  data.data_object.data_source.region_id
+    string    Region ID.
+  data.data_object.data_source.product_name
+    string    Data source product name.
+  data.data_object.data_source.product_feature
+    string    Data source product feature.
+  data.data_object.first_report_time
+    string    First occurrence time.
+  data.data_object.is_deleted
+    boolean    Whether to delete.
+  data.data_object.last_report_time
+    string    Last occurrence time.
+  data.data_object.granular_marking
+    integer    Granularity (confidentiality level). **1**: First discovery; **2**: Self-produced data; **3**: Purchase required; and **4**: Direct query from the external network.
+  data.data_object.name
+    string    Name.
+  data.data_object.id
+    string    Threat indicator ID.
+  data.data_object.project_id
+    string    Project ID.
+  data.data_object.revoked
+    boolean    Whether to discard.
+  data.data_object.status
+    string    Status. The options are **Open**, **Closed**, and **Revoked**.
+  data.data_object.verdict
+    string    Threat degree. The options are **Black**, **White**, and **Gray**.
+  data.data_object.workspace_id
+    string    Workspace ID.
+  data.data_object.confidence
+    integer    Confidence. Value range: 80 to 100.
+  data.data_object.labels
+    string    Label.
+  data.data_object.defanged
+    boolean    Whether it is invalid.
+  data.workspace_id
+    string    Workspace ID.
+  data.project_id
+    string    Project ID.
+  data.dataclass_ref.id
+    string    Data class ID.
+  data.dataclass_ref.name
+    string    Data class name.
+  data.create_time
+    string    Creation time.
+  data.update_time
+    string    Update time.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "00000000",
+  "data": {
+    "create_time": "2023-07-24T20:54:19Z+0800",
+    "data_object": {
+      "status": "Closed",
+      "value": "7.7.7.7"
+    },
+    "dataclass_ref": {
+      "id": "97ccf890-7480-31f6-a961-cf8da1f2f040",
+      "name": "indicator"
+    },
+    "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+    "update_time": "2023-07-24T20:54:19Z+0800"
+  },
+  "message": "message"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "code": "SecMaster.20040001",
+  "message": "Parameter error."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

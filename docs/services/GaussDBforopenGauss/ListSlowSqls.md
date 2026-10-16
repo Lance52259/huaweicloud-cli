@@ -1,0 +1,306 @@
+# ListSlowSqls
+
+查询慢SQL列表。
+
+- 云服务：GaussDBforopenGauss（GaussDBforopenGauss）
+- 接口版本：v3
+- 请求方式：`POST /v3/{{project_id}}/instances/{{instance_id}}/slow-sql-list`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --X-Language
+    optional    string    header    **参数解释**:
+    语言。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    - zh-cn 
+    - en-us
+    
+    **默认取值**:
+    en-us
+  --instance_id
+    required    string    path    **参数解释**:
+    实例ID，此参数是用户创建实例的唯一标识。
+    **约束限制**:
+    不涉及
+    **取值范围**:
+    只能由英文字母、数字组成，且长度为36个字符。
+    **默认取值**:
+    不涉及。
+  --end_time
+    required    integer    body    **参数解释**
+    结束日期。
+    **约束限制**
+    13位UNIX时间戳格式，单位是毫秒，时区是UTC。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --instance_id
+    required    string    body    **参数解释**:
+    实例ID。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --node_ids.[N]
+    required    array<string>    body    **参数解释**:
+    节点ID。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --start_time
+    required    integer    body    **参数解释**
+    起始日期。
+    **约束限制**
+    13位UNIX时间戳格式，单位是毫秒，时区是UTC。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --threshold
+    required    integer    body    **参数解释**:
+    阈值。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --multi_queries.[N].condition
+    optional    string    body    **参数解释**:
+    组合条件类型。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    仅限字符串："AND"、"OR"。
+    **默认取值**:
+    不涉及。
+  --multi_queries.[N].is_fuzzy
+    optional    boolean    body    **参数解释**:
+    多个过滤检索条件内容集合。
+    **约束限制**:
+    只支持为true进行模糊查询。
+    **取值范围**:
+    - true：模糊查询。
+    - false：精确匹配。
+    
+    **默认取值**:
+    true
+  --multi_queries.[N].name
+    optional    string    body    **参数解释**：
+    查询字段名称。
+    **约束限制**：
+    只支持字符串"query"。
+    **取值范围**：
+    由英文字母（大小写）、数字或下划线组成，长度为 1 至 128 个字符。
+    **默认取值**：
+    不涉及。
+  --multi_queries.[N].values.[N]
+    optional    array<string>    body    **参数解释**:
+    多个过滤检索条件内容集合。由 1 至 5 个字符串组成的列表。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+  --sql_id
+    optional    string    body    **参数解释**:
+    慢SQL的sql_id，可按照sql_id过滤查询。
+    **约束限制**:
+    不涉及。
+    **取值范围**:
+    不涉及。
+    **默认取值**:
+    不涉及。
+```
+
+## 请求示例
+
+1. 执行 `hcloud GaussDBforopenGauss ListSlowSqls --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud GaussDBforopenGauss ListSlowSqls --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "end_time": 1,
+    "instance_id": "value",
+    "multi_queries": [
+      {
+        "condition": "value",
+        "is_fuzzy": true,
+        "name": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "node_ids": [
+      {}
+    ],
+    "sql_id": "value",
+    "start_time": 1,
+    "threshold": 1
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud GaussDBforopenGauss ListSlowSqls --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    **参数解释**:
+    总数。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].db_name
+    string    **参数解释**:
+    数据库名称。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].schema_name
+    string    **参数解释**:
+    SCHEMA名称。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].sql
+    string    **参数解释**:
+    变量替换后的完整SQL。当sql_text不返回变量值时，sql返回空字符串。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].sql_id
+    string    **参数解释**:
+    SQL ID。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].user_name
+    string    **参数解释**:
+    用户名称。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].sql_text
+    string    **参数解释**:
+    SQL文本。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].query_plan
+    string    **参数解释**:
+    SQL计划。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].calls
+    integer    **参数解释**:
+    执行次数（次）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].avg_exec_time
+    string    **参数解释**:
+    平均执行时间（us）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].avg_cpu_time
+    string    **参数解释**:
+    平均CPU耗时（us）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].avg_io_time
+    string    **参数解释**:
+    平均IO耗时（us）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].avg_returned_rows
+    integer    **参数解释**:
+    平均返回行数（行）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].avg_fetched_rows
+    integer    **参数解释**:
+    平均扫描行数（行）。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].buffer_hit_ratio
+    string    **参数解释**:
+    buffer命中率。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].sql_hit_ratio
+    string    **参数解释**:
+    SQL命中率。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].node_id
+    string    **参数解释**:
+    节点ID。
+    **取值范围**:
+    不涉及。
+  slow_sql_infos.[N].node_name
+    string    **参数解释**:
+    节点名称。
+    **取值范围**:
+    不涉及。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "slow_sql_infos": [
+    {
+      "avg_cpu_time": "3017359.00",
+      "avg_exec_time": "3159677.00",
+      "avg_fetched_rows": 332,
+      "avg_io_time": "161530.00",
+      "avg_returned_rows": 0,
+      "buffer_hit_ratio": "1.00",
+      "calls": 1,
+      "node_id": "d1cdb79a8da24a3c910e6b58062c4668no14",
+      "node_name": "gauss-4817-huangzexin_root_0",
+      "query_plan": "",
+      "sql_id": "2647352484",
+      "sql_text": "alter table bmsql_stock add constraint bmsql_stock_pkeyprimary key (s_w_id, s_i_id)",
+      "user_name": "tpcc_user"
+    }
+  ],
+  "total": 1
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

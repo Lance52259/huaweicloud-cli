@@ -1,0 +1,299 @@
+# CreateDbEncryptInstancePeriod
+
+Purchasing an Encrypted Database Instance in Yearly/Monthly Mode
+
+- Service: DBSS (DBSS)
+- API Version: v1
+- Request: `POST /v2/{{project_id}}/db-encrypt/charge/period/order`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --asset_nums
+    required    integer    body    Asset Quantity
+  --availability_zone
+    required    string    body    AZ
+  --charging_mode
+    required    integer    body    Billing mode. The options are as follows:
+  --cloud_service_type
+    required    string    body    Service Type
+  --deploy_mode
+    required    string    body    Instance deployment mode. The default value is on cloud.
+    - CLOUD: on the cloud
+    - OUTSIDE: outside the cloud
+  --enterprise_project_id
+    required    string    body    Enterprise project ID
+  --flavor_ref
+    required    string    body    ECS flavor ID
+  --hx_password
+    required    string    body    The password for logging in to the management console.
+  --image_business_type
+    required    integer    body    Mirroring Service Type
+  --is_auto_renew
+    required    integer    body    Self-paid renewal
+    - 1: automatic
+    - 0: no
+  --name
+    required    string    body    Instance name
+  --period_num
+    required    integer    body    Number of subscription periods
+  --period_type
+    required    integer    body    Subscription period type.
+  --subscription_num
+    required    integer    body    Subscription quantity. Currently, only one device is supported.
+  --vpc_id
+    required    string    body    VPC ID
+  --comment
+    optional    string    body    Remarks.
+  --composite_product_id
+    optional    string    body    Package
+  --discount_id
+    optional    string    body    Discount ID.
+  --nics.[N].ip_address
+    optional    string    body    IP address. If this parameter is left blank or is set to an empty string, the IP address is automatically allocated.
+  --nics.[N].subnet_id
+    optional    string    body    Subnet ID
+  --outside_ins_config.master_node_ip
+    optional    string    body    Primary Node IP Address
+  --outside_ins_config.slave_node_ip
+    optional    string    body    Slave node IP address
+  --outside_ins_config.virtual_ip
+    optional    string    body    Virtual IP address
+  --product_infos.[N].all_resource_names.[N]
+    optional    array<string>    body    Names of all resources
+  --product_infos.[N].cloud_service_type
+    optional    string    body    Cloud Service Type
+  --product_infos.[N].display_id
+    optional    string    body    Display ID
+  --product_infos.[N].product_id
+    optional    string    body    Product ID
+  --product_infos.[N].product_spec_desc
+    optional    string    body    Specifies the description of product specifications.
+  --product_infos.[N].resource_name
+    optional    string    body    Resource name.
+  --product_infos.[N].resource_spec_code
+    optional    string    body    resource_spec
+  --product_infos.[N].resource_type
+    optional    string    body    Resource type.
+    - hws.resource.type.dbss: database audit
+  --promotion_activity_id
+    optional    string    body    Promotion ID.
+  --promotion_info
+    optional    string    body    Discount information.
+  --public_ip.eip.bandwidth.chargemode
+    optional    string    body    Specifies the billing mode.
+  --public_ip.eip.bandwidth.productid
+    optional    string    body    Product ID corresponding to the bandwidth.
+  --public_ip.eip.bandwidth.sharetype
+    optional    string    body    Share type. Currently, only PER is supported.
+  --public_ip.eip.bandwidth.size
+    optional    integer    body    Bandwidth: 1-100 Mbit/s (pay-per-use); 1-300 Mbit/s (yearly/monthly)
+  --public_ip.eip.ipproductid
+    optional    string    body    IP Product ID
+  --public_ip.eip.iptype
+    optional    string    body    EIP Type
+  --public_ip.id
+    optional    string    body    IP Address ID
+  --region_id
+    optional    string    body    Region ID.
+  --security_groups.[N].id
+    optional    string    body    Security group ID.
+  --tags.[N].key
+    optional    string    body    Tag key
+  --tags.[N].value
+    optional    string    body    Tag value
+```
+
+## Examples
+
+1. Run `hcloud DBSS CreateDbEncryptInstancePeriod --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DBSS CreateDbEncryptInstancePeriod --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "asset_nums": 1,
+    "availability_zone": "value",
+    "charging_mode": 1,
+    "cloud_service_type": "value",
+    "comment": "value",
+    "composite_product_id": "value",
+    "deploy_mode": "value",
+    "discount_id": "value",
+    "enterprise_project_id": "value",
+    "flavor_ref": "value",
+    "hx_password": "value",
+    "image_business_type": 1,
+    "is_auto_renew": 1,
+    "name": "value",
+    "nics": [
+      {
+        "ip_address": "value",
+        "subnet_id": "value"
+      }
+    ],
+    "outside_ins_config": {
+      "master_node_ip": "value",
+      "slave_node_ip": "value",
+      "virtual_ip": "value"
+    },
+    "period_num": 1,
+    "period_type": 1,
+    "product_infos": [
+      {
+        "all_resource_names": [
+          {}
+        ],
+        "cloud_service_type": "value",
+        "display_id": "value",
+        "product_id": "value",
+        "product_spec_desc": "value",
+        "resource_name": "value",
+        "resource_spec_code": "value",
+        "resource_type": "value"
+      }
+    ],
+    "promotion_activity_id": "value",
+    "promotion_info": "value",
+    "public_ip": {
+      "eip": {
+        "bandwidth": {
+          "chargemode": "value",
+          "productid": "value",
+          "sharetype": "value",
+          "size": 1
+        },
+        "ipproductid": "value",
+        "iptype": "value"
+      },
+      "id": "value"
+    },
+    "region_id": "value",
+    "security_groups": [
+      {
+        "id": "value"
+      }
+    ],
+    "subscription_num": 1,
+    "tags": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "vpc_id": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DBSS CreateDbEncryptInstancePeriod --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Return code
+  description
+    string    Description
+  order_id
+    string    Order ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "0",
+  "description": "Success",
+  "order_id": "CS250825171489W7N"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

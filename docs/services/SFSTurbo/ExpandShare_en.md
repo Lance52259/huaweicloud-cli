@@ -1,0 +1,102 @@
+# ExpandShare
+
+This API is used to expand the capacity of a file system.
+
+- Service: SFSTurbo (SFSTurbo)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --share_id
+    required    string    path    File system ID
+  --extend.new_size
+    required    integer    body    New capacity of the file system, in GiB
+    
+    For a previous-generation Standard or Performance file system, the capacity ranges from **500** to **32768** (in GiB), and the expansion increment is 100 GiB.
+    
+    For a previous-generation Standard-Enhanced or Performance-Enhanced file system, the capacity ranges from **10240** to **327680** (in GiB), and the expansion increment is 100 GiB.
+    
+    For a 20 MB/s/TiB file system, the capacity ranges from **3686** to **1048576** (in GiB) and must be a multiple of 1.2 TiB. The desired capacity must be converted to GiB and rounded down to the nearest integer. For example, use 4915 GiB for a 4.8 TiB file system and 8601 GiB for a 8.4 TiB file system. The expansion increment is 1.2 TiB.
+    
+    For a 40 MB/s/TiB file system, the capacity ranges from **1228** to **1048576** (in GiB) and must be a multiple of 1.2 TiB. The desired capacity must be converted to GiB and rounded down to the nearest integer. For example, use 4915 GiB for a 4.8 TiB file system and 8601 GiB for a 8.4 TiB file system. The expansion increment is 1.2 TiB.
+    
+    The capacity range and expansion increment of 1,000 MB/s/TiB, 500 MB/s/TiB, 250 MB/s/TiB and 125 MB/s/TiB file systems are the same as those of 40 MB/s/TiB file systems.
+    
+    For an HPC Cache file system, the capacity ranges from **4096** to **1048576** (in GiB). The desired capacity must be converted to GiB. The expansion increment is 1 TiB.
+  --extend.bss_param.is_auto_pay
+    optional    integer    body    Whether to enable automatic payment
+  --extend.new_bandwidth
+    optional    integer    body    New bandwidth, in GB. Only HPC Cache file systems support bandwidth change.
+    The following bandwidths are supported: **2G**, **4G**, **8G**, **16G**, **24G**, **32G** and **48G**.
+```
+
+## Examples
+
+1. Run `hcloud SFSTurbo ExpandShare --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SFSTurbo ExpandShare --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "extend": {
+      "bss_param": {
+        "is_auto_pay": 1
+      },
+      "new_bandwidth": 1,
+      "new_size": 1
+    }
+  },
+  "path": {
+    "project_id": "value",
+    "share_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SFSTurbo ExpandShare --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 202) fields:
+
+```text
+  id
+    string    ID of the SFS Turbo file system
+  name
+    string    Name of the SFS Turbo file system
+```
+
+## Output Examples
+
+### Successful response example (HTTP 202)
+
+```json
+{
+  "id": "67d4bd5e-7b2f-4c24-9a0b-c0038940c6f8",
+  "name": "sfs-turbo-test"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

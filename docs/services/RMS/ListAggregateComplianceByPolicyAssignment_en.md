@@ -1,0 +1,141 @@
+# ListAggregateComplianceByPolicyAssignment
+
+This API is used to query aggregated assignments. For an assignment, the numbers of both compliant and non-compliant resources are included.
+
+- Service: RMS (RMS)
+- API Version: v1
+- Request: `POST /v1/resource-manager/domains/{{domain_id}}/aggregators/aggregate-data/policy-assignments/compliance`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Specifies the domain ID.
+  --limit
+    optional    integer    query    Specifies the maximum number of records to return.
+  --marker
+    optional    string    query    Specifies the pagination parameter. You can use the marker value returned in the previous request as the number of the first page of records to return in this request.
+  --aggregator_id
+    required    string    body    Specifies the resource aggregator ID.
+  --filter.account_id
+    optional    string    body    Specifies the source account ID.
+  --filter.compliance_state
+    optional    string    body    Specifies the compliance result.
+  --filter.policy_assignment_name
+    optional    string    body    Specifies the assignment name.
+```
+
+## Examples
+
+1. Run `hcloud RMS ListAggregateComplianceByPolicyAssignment --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud RMS ListAggregateComplianceByPolicyAssignment --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "aggregator_id": "value",
+    "filter": {
+      "account_id": "value",
+      "compliance_state": "value",
+      "policy_assignment_name": "value"
+    }
+  },
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "marker": "value"
+  }
+}
+```
+
+```bash
+hcloud RMS ListAggregateComplianceByPolicyAssignment --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "aggregate_policy_assignments": [
+    {
+      "account_id": "789d4ac10eda4d9b8e090f5c2b1e4459",
+      "compliance": {
+        "compliance_state": "Compliant",
+        "resource_details": {
+          "compliant_count": 18,
+          "non_compliant_count": 0
+        }
+      },
+      "policy_assignment_id": "62bdbe5913c6836025b1e3af",
+      "policy_assignment_name": "volumes-encrypted-check"
+    },
+    {
+      "account_id": "83240c3f2ec1465aaa0124c87810ce65",
+      "compliance": {
+        "compliance_state": "NonCompliant",
+        "resource_details": {
+          "compliant_count": 28,
+          "non_compliant_count": 2
+        }
+      },
+      "policy_assignment_id": "631ea13f57e0427679a1794d",
+      "policy_assignment_name": "cts-lts-enable"
+    }
+  ],
+  "page_info": {
+    "current_count": 2,
+    "next_marker": "CAESIDdjYTM0NDc4MzBiZDQ5YzliNjMwYTk5NjgwZWFmOTBmGgQ-0aw3"
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

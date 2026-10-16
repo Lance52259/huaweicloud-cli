@@ -1,0 +1,300 @@
+# UpdateDiskInfo
+
+This API is used to overwrite the original disk information of a server with the new disk information.
+This API takes effect only when the source server is in the **waiting** state. After the migration starts, the modification on the disk information does not take effect.
+
+- Service: SMS (SMS)
+- API Version: v3
+- Request: `PUT /v3/sources/{{source_id}}/diskinfo`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --source_id
+    required    string    path    The source server ID.
+  --btrfs_list.[N].data_profile
+    optional    string    body    The data profile (RAD).
+  --btrfs_list.[N].default_subvol_mountpath
+    optional    string    body    The mount path of the default subvolume or Btrfs file system.
+  --btrfs_list.[N].default_subvol_name
+    optional    string    body    The name of the default subvolume.
+  --btrfs_list.[N].default_subvolid
+    optional    string    body    The ID of the default subvolume.
+  --btrfs_list.[N].device
+    optional    string    body    The device names of the Btrfs file system.
+  --btrfs_list.[N].g_vol_used_size
+    optional    integer    body    The used space of the Btrfs volume.
+  --btrfs_list.[N].global_reserve1
+    optional    string    body    The Btrfs file system information.
+  --btrfs_list.[N].label
+    optional    string    body    The file system tags. If no tag exists, the value is an empty string.
+  --btrfs_list.[N].metadata_profile
+    optional    string    body    The metadata profile (RAD).
+  --btrfs_list.[N].name
+    optional    string    body    The file system name.
+  --btrfs_list.[N].nodesize
+    optional    integer    body    The Btrfs node size.
+  --btrfs_list.[N].sectorsize
+    optional    integer    body    The sector size.
+  --btrfs_list.[N].size
+    optional    integer    body    The space occupied by the file system data.
+  --btrfs_list.[N].subvolumn.[N].is_snapshot
+    optional    string    body    Indicates whether the subvolume is a snapshot.
+  --btrfs_list.[N].subvolumn.[N].parent_id
+    optional    string    body    The parent volume ID.
+  --btrfs_list.[N].subvolumn.[N].subvol_id
+    optional    string    body    The subvolume ID.
+  --btrfs_list.[N].subvolumn.[N].subvol_mount_path
+    optional    string    body    The mount path of the subvolume.
+  --btrfs_list.[N].subvolumn.[N].subvol_name
+    optional    string    body    The subvolume name.
+  --btrfs_list.[N].subvolumn.[N].uuid
+    optional    string    body    The UUID of the parent volume.
+  --btrfs_list.[N].system_profile
+    optional    string    body    The file system profile (RAD).
+  --btrfs_list.[N].uuid
+    optional    string    body    The file system UUID.
+  --disks.[N].device_use
+    optional    string    body    Disk type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --disks.[N].inode_size
+    optional    integer    body    The inode size.
+  --disks.[N].name
+    optional    string    body    The disk name.
+  --disks.[N].os_disk
+    optional    boolean    body    Indicates whether the disk is the system disk.
+  --disks.[N].partition_style
+    optional    string    body    Disk partition type. This parameter is mandatory when the source server is added. Otherwise, the subsequent environment check will fail.
+    Options (required by EVS):
+    **MBR**: Master Boot Record
+    **GPT**: GUID Partition Table**
+    **Partition Table**
+    For details, see the description of differences between MBR and GPT in the EVS API document.
+  --disks.[N].physical_volumes.[N].device_use
+    optional    string    body    Disk type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --disks.[N].physical_volumes.[N].file_system
+    optional    string    body    The file system type.
+  --disks.[N].physical_volumes.[N].index
+    optional    integer    body    The serial number.
+  --disks.[N].physical_volumes.[N].inode_nums
+    optional    integer    body    The number of inodes.
+  --disks.[N].physical_volumes.[N].inode_size
+    optional    integer    body    The number of inodes.
+  --disks.[N].physical_volumes.[N].mount_point
+    optional    string    body    The mount point.
+  --disks.[N].physical_volumes.[N].name
+    optional    string    body    The volume name. In Windows, it indicates the drive letter, and in Linux, it indicates the device ID.
+  --disks.[N].physical_volumes.[N].size
+    optional    integer    body    The size.
+  --disks.[N].physical_volumes.[N].size_per_cluster
+    optional    integer    body    The size of each cluster.
+  --disks.[N].physical_volumes.[N].used_size
+    optional    integer    body    The used space.
+  --disks.[N].physical_volumes.[N].uuid
+    optional    string    body    The GUID, which can be obtained from the source server.
+  --disks.[N].relation_name
+    optional    string    body    The name of the paired disk on the Linux target ECS server.
+  --disks.[N].size
+    optional    integer    body    The disk size, in bytes.
+  --disks.[N].used_size
+    optional    integer    body    The used disk space, in bytes.
+  --volumegroups.[N].components
+    optional    string    body    The physical volume information.
+  --volumegroups.[N].free_size
+    optional    integer    body    The available space.
+  --volumegroups.[N].logical_volumes.[N].block_count
+    optional    integer    body    The number of blocks.
+  --volumegroups.[N].logical_volumes.[N].block_size
+    optional    integer    body    Block size.
+  --volumegroups.[N].logical_volumes.[N].device_use
+    optional    string    body    Partition type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --volumegroups.[N].logical_volumes.[N].file_system
+    optional    string    body    The file system.
+  --volumegroups.[N].logical_volumes.[N].free_size
+    optional    integer    body    The available space.
+  --volumegroups.[N].logical_volumes.[N].inode_nums
+    optional    integer    body    The number of inodes.
+  --volumegroups.[N].logical_volumes.[N].inode_size
+    optional    integer    body    The number of inodes.
+  --volumegroups.[N].logical_volumes.[N].mount_point
+    optional    string    body    The mount point.
+  --volumegroups.[N].logical_volumes.[N].name
+    optional    string    body    Name.
+  --volumegroups.[N].logical_volumes.[N].size
+    optional    integer    body    The size.
+  --volumegroups.[N].logical_volumes.[N].used_size
+    optional    integer    body    The used space.
+  --volumegroups.[N].name
+    optional    string    body    Name.
+  --volumegroups.[N].size
+    optional    integer    body    Size.
+```
+
+## Examples
+
+1. Run `hcloud SMS UpdateDiskInfo --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SMS UpdateDiskInfo --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "btrfs_list": [
+      {
+        "data_profile": "value",
+        "default_subvol_mountpath": "value",
+        "default_subvol_name": "value",
+        "default_subvolid": "value",
+        "device": "value",
+        "g_vol_used_size": 1,
+        "global_reserve1": "value",
+        "label": "value",
+        "metadata_profile": "value",
+        "name": "value",
+        "nodesize": 1,
+        "sectorsize": 1,
+        "size": 1,
+        "subvolumn": [
+          {
+            "is_snapshot": "value",
+            "parent_id": "value",
+            "subvol_id": "value",
+            "subvol_mount_path": "value",
+            "subvol_name": "value",
+            "uuid": "value"
+          }
+        ],
+        "system_profile": "value",
+        "uuid": "value"
+      }
+    ],
+    "disks": [
+      {
+        "device_use": "value",
+        "inode_size": 1,
+        "name": "value",
+        "os_disk": true,
+        "partition_style": "value",
+        "physical_volumes": [
+          {
+            "device_use": "value",
+            "file_system": "value",
+            "index": 1,
+            "inode_nums": 1,
+            "inode_size": 1,
+            "mount_point": "value",
+            "name": "value",
+            "size": 1,
+            "size_per_cluster": 1,
+            "used_size": 1,
+            "uuid": "value"
+          }
+        ],
+        "relation_name": "value",
+        "size": 1,
+        "used_size": 1
+      }
+    ],
+    "volumegroups": [
+      {
+        "components": "value",
+        "free_size": 1,
+        "logical_volumes": [
+          {
+            "block_count": 1,
+            "block_size": 1,
+            "device_use": "value",
+            "file_system": "value",
+            "free_size": 1,
+            "inode_nums": 1,
+            "inode_size": 1,
+            "mount_point": "value",
+            "name": "value",
+            "size": 1,
+            "used_size": 1
+          }
+        ],
+        "name": "value",
+        "size": 1
+      }
+    ]
+  },
+  "path": {
+    "source_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SMS UpdateDiskInfo --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    The disk information was updated.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "SMS.9004",
+      "error_msg": "You do not have permission to perform action XXX on resource XXX."
+    }
+  ],
+  "encoded_authorization_message": "XXXXXX",
+  "error_code": "SMS.9004",
+  "error_msg": "The current account does not have the permission to execute policy. You do not have permission to perform action XXX on resource XXX.",
+  "error_param": [
+    "You do not have permission to perform action XXX on resource XXX."
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

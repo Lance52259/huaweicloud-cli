@@ -1,0 +1,188 @@
+# UpdateCgw
+
+根据对端网关ID，更新指定的对端网关
+
+- 云服务：VPN（VPN）
+- 接口版本：v5
+- 请求方式：`PUT /v5/{{project_id}}/customer-gateways/{{customer_gateway_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --customer_gateway_id
+    required    string    path    对端网关ID
+  --customer_gateway.ca_certificate.content
+    optional    string    body    对端网关CA证书内容
+  --customer_gateway.ca_certificate.id
+    optional    string    body    使用已有证书ID
+  --customer_gateway.name
+    optional    string    body    网关名称
+```
+
+## 请求示例
+
+1. 执行 `hcloud VPN UpdateCgw --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud VPN UpdateCgw --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "customer_gateway": {
+      "ca_certificate": {
+        "content": "value",
+        "id": "value"
+      },
+      "name": "value"
+    }
+  },
+  "path": {
+    "customer_gateway_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VPN UpdateCgw --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  customer_gateway
+    string    对端网关对象
+  customer_gateway.bgp_asn
+    integer    网关的bgp asn号
+  customer_gateway.ca_certificate
+    string    -
+  customer_gateway.ca_certificate.expire_time
+    string    证书过期时间
+  customer_gateway.ca_certificate.id
+    string    证书ID
+  customer_gateway.ca_certificate.is_updatable
+    boolean    是否能更新内容
+  customer_gateway.ca_certificate.issuer
+    string    证书颁发者
+  customer_gateway.ca_certificate.serial_number
+    string    证书序列号
+  customer_gateway.ca_certificate.signature_algorithm
+    string    签名算法
+  customer_gateway.ca_certificate.subject
+    string    证书主题
+  customer_gateway.created_at
+    string    创建时间
+  customer_gateway.id
+    string    网关的ID
+  customer_gateway.id_type
+    string    对端网关标识类型
+  customer_gateway.id_value
+    string    对端网关标识值
+  customer_gateway.name
+    string    网关名称
+  customer_gateway.tags
+    array    标签
+  customer_gateway.tags.key
+    string    标签的key
+  customer_gateway.tags.value
+    string    标签的value
+  customer_gateway.updated_at
+    string    更新时间
+  request_id
+    string    请求id
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "customer_gateway": {
+    "bgp_asn": 0,
+    "ca_certificate": {
+      "expire_time": "string",
+      "id": "string",
+      "is_updatable": true,
+      "issuer": "string",
+      "serial_number": "string",
+      "signature_algorithm": "string",
+      "subject": "string"
+    },
+    "created_at": "string",
+    "id": "string",
+    "id_type": "string",
+    "id_value": "string",
+    "name": "string",
+    "tags": [
+      {
+        "key": "string",
+        "value": "string"
+      }
+    ],
+    "updated_at": "string"
+  },
+  "request_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

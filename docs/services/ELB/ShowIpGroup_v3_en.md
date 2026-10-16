@@ -1,0 +1,134 @@
+# ShowIpGroup
+
+This API is used to view the details of an IP address group.
+[This function is unsupported in the **eu-nl** region. Please do not use it.](tag:dt)
+
+- Service: ELB (ELB)
+- API Version: v3
+- Request: `GET /v3/{{project_id}}/elb/ipgroups/{{ipgroup_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --ipgroup_id
+    required    string    path    **Definition**: Specifies the ID of an IP address group.
+    
+    **Constraints**: N/A
+    
+    **Range**: N/A
+    
+    **Default value**: N/A
+```
+
+## Examples
+
+```bash
+hcloud ELB ShowIpGroup/v3 --cli-profile=profileName --project_id=value --ipgroup_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  ipgroup.id
+    string    **Definition**: Specifies the ID of an IP address group.
+    
+    **Range**: N/A
+  ipgroup.name
+    string    **Definition**: Specifies the name of an IP address group.
+    
+    **Range**: N/A
+  ipgroup.description
+    string    **Definition**: Provides supplementary information about an IP address group.
+    
+    **Range**: N/A
+  ipgroup.ip_list.[N].ip
+    string    **Definition**: Specifies the IP entries in the IP address group.
+    
+    **Range**: Each IP address range must be in the format of *ip*-*ip*, for example, 192.168.1.2-192.168.2.253 or 2001:0DB8:02de::0e12-2001:0DB8:02de::0e13. The end IP address must be greater than the start IP address.
+    
+    [IPv6 is unsupported. The value cannot be an IPv6 address.](tag:dt)
+  ipgroup.ip_list.[N].description
+    string    **Definition**: Provides remarks about the IP address group.
+    
+    **Range**: 0 to 255 characters.
+  ipgroup.listeners.[N].id
+    string    **Definition**: Specifies the listener ID.
+    
+    **Range**: N/A
+  ipgroup.project_id
+    string    **Definition**: Specifies the project ID of the IP address group.
+    
+    **Range**: N/A
+  ipgroup.enterprise_project_id
+    string    **Definition**: Specifies the ID of the enterprise project.
+    
+    **Range**:
+    - **0**: The resource belongs to the default enterprise project.
+    - A string in UUID format indicates a non-default enterprise project.
+    
+    [This parameter is unsupported. Please do not use it.](tag:dt,hcso_dt)
+  ipgroup.created_at
+    string    **Definition**: Specifies the time when the IP address group was created.
+    
+    **Range**: The value must be a UTC time in the *yyyy-MM-dd'T'HH:mm:ss'Z'* format.
+  ipgroup.updated_at
+    string    **Definition**: Specifies the time when the IP address group was updated.
+    
+    **Range**: The value must be a UTC time in the *yyyy-MM-dd'T'HH:mm:ss'Z'* format.
+  request_id
+    string    **Definition**: Specifies the request ID.
+    
+    **Range**: The value is automatically generated, and can contain characters including digits, lowercase letters, and hyphens (-).
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "ipgroup": {
+    "created_at": "2018-01-16T03:19:16",
+    "description": "",
+    "id": "8722e0e0-9cc9-4490-9660-8c9a5732fbb0",
+    "ip_list": [
+      {
+        "description": "",
+        "ip": "192.168.1.123"
+      },
+      {
+        "description": "test_ip",
+        "ip": "192.168.3.0/24"
+      }
+    ],
+    "listeners": [
+      {
+        "id": "88f9c079-29cb-435a-b98f-0c5c0b90c2bd"
+      },
+      {
+        "id": "2f4c9644-d5d2-4cf8-a3c0-944239a4f58c"
+      }
+    ],
+    "name": "test_ipg",
+    "project_id": "45977fa2dbd7482098dd68d0d8970117",
+    "updated_at": "2018-01-16T03:19:16"
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -65,7 +65,7 @@ func Cmd() *cobra.Command {
 
 		if err := kubeconfig.GenerateOrUpdateKubeconfig(opts); err != nil {
 			errMsg := fmt.Sprintf("Failed to generate/update kubeconfig: %v\n", err)
-			if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
 			os.Exit(1)

@@ -1,0 +1,129 @@
+# CreateRequest
+
+create a code generation request.
+
+if agent receives a code generation request, it will:
+- record the request into mysql,
+- decompose the request into `topn` tasks.
+- send the tasks to kafka.
+
+if agent receives a duplicated code generation request, it will not decompose request and send to kafka.
+
+- 云服务：CloudIDE（CloudIDE）
+- 接口版本：v2
+- 请求方式：`POST /v2/aims/codemodelserver/code-generation/request`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --model_id
+    optional    string    query    choose the model
+  --request_type
+    optional    string    query    An enumeration.
+    - function
+    - rawtext
+  --resubmit
+    optional    boolean    query    if `resubmit` is true, the de-duplication will be ignored
+  --scenario
+    optional    string    query    the scenario of code content
+  --topn
+    optional    integer    query    the number of samples
+  --language
+    required    string    body    code language
+  --above_text
+    optional    string    body    the text above the cursor
+  --context
+    optional    string    body    context
+  --docstring
+    optional    string    body    docstring
+  --following_text
+    optional    string    body    the text following the cursor
+  --ide_type
+    optional    string    body    the type of ide
+  --ide_version
+    optional    string    body    the version of ide
+  --plugin_version
+    optional    string    body    the version of plugin
+  --signature
+    optional    string    body    signature
+```
+
+## 请求示例
+
+1. 执行 `hcloud CloudIDE CreateRequest --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud CloudIDE CreateRequest --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "above_text": "value",
+    "context": "value",
+    "docstring": "value",
+    "following_text": "value",
+    "ide_type": "value",
+    "ide_version": "value",
+    "language": "value",
+    "plugin_version": "value",
+    "signature": "value"
+  },
+  "query": {
+    "model_id": "value",
+    "request_type": "value",
+    "resubmit": true,
+    "scenario": "value",
+    "topn": 1
+  }
+}
+```
+
+```bash
+hcloud CloudIDE CreateRequest --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    the unique id of the request
+  status
+    string    An enumeration.
+    - created
+    - dispatched
+    - completed
+    - timeout
+    - unknown
+  dispatched_task_number
+    integer    the number of tasks dispatched successfully
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "dispatched_task_number": 0,
+  "request_id": "d980c2b5242eb97aa07a1f6645a6793a",
+  "status": "created"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

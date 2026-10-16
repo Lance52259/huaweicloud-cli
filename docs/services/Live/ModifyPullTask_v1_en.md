@@ -1,0 +1,136 @@
+# ModifyPullTask
+
+This API is used to modify a relay task. The modifications take effect only when source_type is set to PullVodPushLive for the task.
+
+- Service: Live (Live)
+- API Version: v1
+- Request: `PUT /v1/{{project_id}}/pull/stream/task`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --Access-Control-Allow-External
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-External** must be carried to access the service.
+  --Access-Control-Allow-Internal
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-Internal** must be carried to access the service.
+  --task_id
+    required    string    body    Task ID.
+  --callback_events.[N]
+    optional    array<string>    body    List of events to be called back. If this parameter is left blank, all events are called back.
+    - **TaskStart**: task start callback
+    - **TaskExit**: task stop callback
+    - **VodSourceFileStart**: file switchover callback (available only for **PullVodPushLive** tasks)
+    - **VodSourceFileFinish**: file playback completion callback (available only for **PullVodPushLive** tasks)
+    - **ResetTaskConfig**: task update callback (available only for **PullVodPushLive** tasks)
+    - **TaskAlarm**: alarm event notification
+  --dst_area
+    optional    string    body    Ingest region.
+  --end_time
+    optional    string    body    Task end time. The time format is as follows:
+    "2006-01-02T15:04:05Z"
+    The end time must be later than the start time. The maximum allowed end time is seven days after the start time.
+  --source_urls.[N]
+    optional    array<string>    body    Source URL for stream pull.
+  --src_area
+    optional    string    body    Pull region.
+  --start_time
+    optional    string    body    Task start time. The time format is as follows:
+    "2006-01-02T15:04:05Z"
+    The start time must be earlier than the end time. The default value is the current time.
+  --status
+    optional    string    body    **pause**: disabled; **enable**: enabled
+  --vod_loop_time
+    optional    string    body    The default value is **-1**. **-1**: infinite loop until the specified end time arrives; **N**: N rounds of playback based on the file list. Playback terminates when either the N rounds are completed or the specified end time is reached, whichever comes first. If this parameter is not transferred or is left empty (""), the default value takes effect.
+  --vod_refresh_type
+    optional    string    body    The default value is **immediate_new_source**. The options are **immediate_new_source**, **continue_from_file_start**, and **continue_from_break_point**.
+  --vod_start_video_index
+    optional    integer    body    Index of the file to be played. The value starts from 0, indicating the first file. The maximum value is len(source_urls) – 1. The default value is **0**.
+  --vod_start_video_time
+    optional    integer    body    Second from which the specified file is played. The default value is **0**.
+```
+
+## Examples
+
+1. Run `hcloud Live ModifyPullTask/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Live ModifyPullTask/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "callback_events": [
+      {}
+    ],
+    "dst_area": "value",
+    "end_time": "value",
+    "source_urls": [
+      {}
+    ],
+    "src_area": "value",
+    "start_time": "value",
+    "status": "value",
+    "task_id": "value",
+    "vod_loop_time": "value",
+    "vod_refresh_type": "value",
+    "vod_start_video_index": 1,
+    "vod_start_video_time": 1
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Live ModifyPullTask/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  task_id
+    string    Task ID.
+  request_id
+    string    Request ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "request_id": "85968475-e92f-42db-a754-08e627b6d8dd",
+  "task_id": "7864b3dc-e92f-42db-a754-08e627b6d8dd"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "LIVE.100011001",
+  "error_msg": "Request Illegal",
+  "request_id": "85968475-e92f-42db-a754-08e627b6d8dd"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

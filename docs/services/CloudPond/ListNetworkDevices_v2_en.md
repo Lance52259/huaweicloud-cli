@@ -1,0 +1,208 @@
+# ListNetworkDevices
+
+This API is used to query network devices.
+[- This API supports fine-grained permissions for enterprise projects. For details, see ies:edgeSite:listNetworkDevices](tag:hws).
+
+- Service: CloudPond (CloudPond)
+- API Version: v2
+- Request: `GET /v2/{{domain_id}}/network-devices`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID in the path
+  --edge_site_id
+    optional    string    query    Edge site ID
+  --id.[N]
+    optional    array<string>    query    Filter by ID. Multiple values can be used for query in the format of *id=xxx&id=xxx*.
+  --limit
+    optional    integer    query    Page size
+  --marker
+    optional    string    query    Pagination identifier
+  --status.[N]
+    optional    array<string>    query    Query by network device status. Multiple values are supported for query
+```
+
+## Examples
+
+1. Run `hcloud CloudPond ListNetworkDevices/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CloudPond ListNetworkDevices/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "edge_site_id": "value",
+    "id.[N]": [
+      "value1"
+    ],
+    "limit": 1,
+    "marker": "value",
+    "status.[N]": [
+      "value1"
+    ]
+  }
+}
+```
+
+```bash
+hcloud CloudPond ListNetworkDevices/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  network_devices
+    array    Network device list.
+  network_devices.created_at
+    string    Creation time.
+  network_devices.domain_id
+    string    Account ID
+  network_devices.edge_site_id
+    string    SiteID
+  network_devices.id
+    string    Network device resource ID
+  network_devices.location
+    string    -
+  network_devices.location.rack_id
+    string    Rack ID.
+  network_devices.location.start_index
+    integer    Start U space.
+  network_devices.location.unit
+    integer    U spaces.
+  network_devices.market_options
+    string    -
+  network_devices.market_options.charge_mode
+    string    -
+  network_devices.market_options.prepaid_options
+    string    -
+  network_devices.market_options.prepaid_options.order_id
+    string    Order ID
+  network_devices.market_options.prepaid_options.pay_mode
+    string    -
+  network_devices.market_options.prepaid_options.product_id
+    string    Product ID
+  network_devices.market_options.strategies
+    array    The list of sales policies.
+  network_devices.market_options.strategies.effect
+    string    -
+  network_devices.market_options.strategies.scene
+    string    -
+  network_devices.market_options.strategies.status
+    string    -
+  network_devices.name
+    string    Name
+  network_devices.offering_id
+    string    Offering ID
+  network_devices.product_info
+    string    -
+  network_devices.product_info.cloud_service_type
+    string    Cloud service type.
+  network_devices.product_info.resource_spec_code
+    string    Resource code.
+  network_devices.product_info.resource_type
+    string    Resource type.
+  network_devices.spec
+    string    -
+  network_devices.spec.id
+    string    Network device specification ID.
+  network_devices.spec.name
+    string    Network device specification name.
+  network_devices.spec.performance_type
+    string    Usage
+  network_devices.spec.power
+    integer    Device power (W).
+  network_devices.spec.unit
+    integer    Device height (U spaces).
+  network_devices.status
+    string    -
+  network_devices.updated_at
+    string    Update time
+  page_info
+    string    -
+  page_info.current_count
+    integer    Number of records on the current page
+  page_info.next_marker
+    string    Next page marker
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "network_devices": [
+    {
+      "created_at": "string",
+      "domain_id": "string",
+      "edge_site_id": "string",
+      "id": "string",
+      "location": {
+        "rack_id": "string",
+        "start_index": 0,
+        "unit": 0
+      },
+      "market_options": {
+        "charge_mode": "prepaid",
+        "prepaid_options": {
+          "order_id": "string",
+          "pay_mode": "FULL",
+          "product_id": "string"
+        },
+        "strategies": [
+          {
+            "effect": "UNDELETABLE",
+            "scene": "ARREAR",
+            "status": "FREEZE"
+          }
+        ]
+      },
+      "name": "string",
+      "offering_id": "string",
+      "product_info": {
+        "cloud_service_type": "hws.service.type.ies",
+        "resource_spec_code": "ies.blockstorage.gear1",
+        "resource_type": "hws.resource.type.iesvolume"
+      },
+      "spec": {
+        "id": "string",
+        "name": "string",
+        "performance_type": "string",
+        "power": 0,
+        "unit": 0
+      },
+      "status": "PENDING_PAYMENT",
+      "updated_at": "string"
+    }
+  ],
+  "page_info": {
+    "current_count": 10,
+    "next_marker": "d2405633-31ae-41a2-8859-a798388a7917"
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

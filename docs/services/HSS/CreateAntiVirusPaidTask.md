@@ -1,0 +1,172 @@
+# CreateAntiVirusPaidTask
+
+创建付费病毒扫描任务。
+
+- 云服务：HSS（HSS）
+- 接口版本：v5
+- 请求方式：`POST /v5/{{project_id}}/antivirus/pay-per-scan/tasks`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --region
+    optional    string    header    **参数解释**:
+    区域ID，用于查询目的区域内的资产。获取方式请参见[获取区域ID](hss_02_0026.xml)。
+    **约束限制**:
+    不涉及
+    **取值范围**:
+    字符长度1-128位
+    **默认取值**:
+    不涉及
+  --enterprise_project_id
+    optional    string    query    **参数解释**:
+    企业项目ID，用于过滤不同企业项目下的资产。获取方式请参见[获取企业项目ID](hss_02_0027.xml)。
+    如需查询所有企业项目下的资产请传参“all_granted_eps”。
+    **约束限制**:
+    开通企业项目功能后才需要配置企业项目ID参数。
+    **取值范围**:
+    字符长度1-256位
+    **默认取值**:
+    0，表示默认企业项目（default）。
+  --action
+    required    string    body    **参数解释**:
+    处置动作
+    **取值范围**:
+    - auto：自动处置
+    - manual：人工处置
+  --host_ids.[N]
+    required    array<string>    body    病毒查杀主机列表
+  --scan_type
+    required    string    body    **参数解释**：
+    任务类型
+    **取值范围**：
+    包含如下:
+      - quick ：快速扫描
+      - full : 全盘扫描
+      - custom : 自定义扫描
+  --task_name
+    required    string    body    **参数解释**:
+    任务名称
+    **取值范围**:
+    最大长度255个unicode字符。
+  --file_types.[N]
+    optional    array<integer>    body    文件类型集合型，包含如下:
+      - 0 ：全部
+      - 1 : 可执行
+      - 2 : 压缩
+      - 3 : 脚本
+      - 4 : 文档
+      - 5 : 图片
+      - 6 : 音视频
+  --ignore_dir
+    optional    string    body    排除目录，多个用;分隔
+  --scan_dir
+    optional    string    body    扫描目录，多个用;分隔
+  --task_id
+    optional    string    body    任务ID 创建病毒扫描任务时,task_id是null.重新扫描时，task_id不是null,是当前任务的ID
+```
+
+## 请求示例
+
+1. 执行 `hcloud HSS CreateAntiVirusPaidTask --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud HSS CreateAntiVirusPaidTask --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "action": "value",
+    "file_types": [
+      {}
+    ],
+    "host_ids": [
+      {}
+    ],
+    "ignore_dir": "value",
+    "scan_dir": "value",
+    "scan_type": "value",
+    "task_id": "value",
+    "task_name": "value"
+  },
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud HSS CreateAntiVirusPaidTask --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  task_id
+    string    **参数解释**：
+    任务ID
+    **取值范围**:
+    字符长度1-64位
+  policy_id
+    string    **参数解释**:
+    策略ID
+    **取值范围**:
+    字符长度1-64位
+  result
+    boolean    **参数解释**
+    是否全部成功
+    **取值范围**
+    true: 是
+    false: 否
+  fail_reasons.[N].reason
+    string    **参数解释**
+    原因
+    **取值范围**
+    长度1-100
+  fail_reasons.[N].host_id
+    string    **参数解释**
+    主机ID
+    **取值范围**
+    长度1-64
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "fail_reasons": [
+    {
+      "host_id": "037462ba-6e4e-462a-97f5-ed6d61a9cb2e",
+      "reason": "主机操作系统版本低"
+    }
+  ],
+  "policy_id": "00000000-0000-0000-0000-000000000000",
+  "result": false,
+  "task_id": "00000000-0000-0000-0000-000000000000"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

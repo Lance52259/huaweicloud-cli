@@ -1,0 +1,165 @@
+# CreateEdgeSite
+
+This API is used to register an edge site.
+- An edge site is associated with a Huawei Cloud region.
+
+- Service: CloudPond (CloudPond)
+- API Version: v1
+- Request: `POST /v1/{{domain_id}}/edge-sites`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID in the path
+  --edge_site.name
+    required    string    body    Edge site name. The name can contain a maximum of 64 bytes. Only letters (a-z and A-Z), digits (0-9), underscores (_), and hyphens (-) are allowed.
+  --edge_site.region_id
+    required    string    body    Region ID of the edge site. The ID can contain a maximum of 64 bytes. Only letters (a-z and A-Z), digits (0-9), underscores (_), and hyphens (-) are allowed.
+  --edge_site.description
+    optional    string    body    Edge site description. The description can contain a maximum of 255 bytes and cannot contain angle brackets (<>).
+  --edge_site.enterprise_project_id
+    optional    string    body    Location information
+  --edge_site.location.address
+    optional    string    body    Province or state of the site.
+  --edge_site.location.city
+    optional    string    body    City or district of the location.
+  --edge_site.location.condition.environment
+    optional    integer    body    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  --edge_site.location.condition.installation
+    optional    string    body    Rack installation.
+    The value can be:
+    - **UNCLEAR**: Unknown. A detailed evaluation is required.
+    - **UNSUPPORT**: Rack installation is not allowed. Devices need to be installed in existing racks.
+    - **SUPPORT**: Rack installation is allowed. New racks can be added to a rack group.
+  --edge_site.location.condition.space
+    optional    integer    body    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  --edge_site.location.condition.transport
+    optional    integer    body    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  --edge_site.location.country
+    optional    string    body    Country of the site (gradually taken offline and replaced by **zone_code**).
+  --edge_site.location.description
+    optional    string    body    Location description. The description can contain a maximum of 255 bytes and cannot contain angle brackets (<>).
+  --edge_site.location.district
+    optional    string    body    District or county of the location.
+  --edge_site.location.name
+    optional    string    body    Location name (discarded). This parameter will not be stored persistently and will not be returned for new sites.
+  --edge_site.location.province
+    optional    string    body    Province or state of the location.
+  --edge_site.location.zone_code
+    optional    string    body    Province or state of the site.
+  --edge_site.project_id
+    optional    string    body    ID of the project that the edge site belongs to.
+```
+
+## Examples
+
+1. Run `hcloud CloudPond CreateEdgeSite/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CloudPond CreateEdgeSite/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "edge_site": {
+      "description": "value",
+      "enterprise_project_id": "value",
+      "location": {
+        "address": "value",
+        "city": "value",
+        "condition": {
+          "environment": 1,
+          "installation": "value",
+          "space": 1,
+          "transport": 1
+        },
+        "country": "value",
+        "description": "value",
+        "district": "value",
+        "name": "value",
+        "province": "value",
+        "zone_code": "value"
+      },
+      "name": "value",
+      "project_id": "value",
+      "region_id": "value"
+    }
+  },
+  "path": {
+    "domain_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CloudPond CreateEdgeSite/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "edge_site": {
+    "availability_zone_id": null,
+    "created_at": "2022-04-15T07:59:20.641Z",
+    "description": "Location: Anhui",
+    "domain_id": "2b76febbe5d34eac85d26435c1f15809",
+    "id": "cc89b1e5-521d-4a85-be83-e6f7217fc63e",
+    "location": {
+      "address": "Location of the test site: Yaohai District in Hefei, Anhui",
+      "city": "Hefei",
+      "condition": {
+        "environment": 0,
+        "installation": "SUPPORT",
+        "space": 0,
+        "transport": 0
+      },
+      "description": "Site location",
+      "district": "Yaohai",
+      "province": "Anhui",
+      "zone_code": "CN"
+    },
+    "name": "Test site",
+    "project_id": "060576838600d5762f2dc000470eb164",
+    "region_id": "cn-north-4",
+    "status": "initial",
+    "updated_at": null
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

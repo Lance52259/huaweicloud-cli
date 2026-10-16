@@ -1,0 +1,385 @@
+# CreateCtmCallBack
+
+## Typical Scenarios ##
+
+## Functions ##
+
+## Constraints ##
+
+
+- Service: MPC (MPC)
+- API Version: v1
+- Request: `POST /v1/ctm/notification`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --status
+    required    string    body    -
+  --task_id
+    required    integer    body    -
+  --type
+    required    string    body    -
+  --bill.features.[N]
+    optional    array<string>    body    -
+  --bill.origin_para.audio.bitrate
+    optional    integer    body    Audio bitrate, in kbit/s
+  --bill.origin_para.audio.bitrate_bps
+    optional    integer    body    Audio bitrate, in bit/s
+  --bill.origin_para.audio.channels
+    optional    integer    body    Number of audio channels
+  --bill.origin_para.audio.codec
+    optional    string    body    Audio codec
+  --bill.origin_para.audio.duration
+    optional    string    body    Video stream duration.unit:Second
+  --bill.origin_para.audio.duration_ms
+    optional    string    body    Video stream duration.unit:millisecond
+  --bill.origin_para.audio.embed_video
+    optional    integer    body    -
+  --bill.origin_para.audio.file_size
+    optional    integer    body    -
+  --bill.origin_para.audio.language
+    optional    string    body    Audio track language.
+  --bill.origin_para.audio.sample
+    optional    integer    body    Audio sampling rate
+  --bill.origin_para.audio.sky_switch
+    optional    integer    body    Whether up-firing audio is enabled.
+  --bill.origin_para.audio.volume
+    optional    string    body    -
+  --bill.origin_para.audio.volume_adjust
+    optional    string    body    -
+  --bill.origin_para.duration
+    optional    integer    body    -
+  --bill.origin_para.duration_ms
+    optional    integer    body    -
+  --bill.origin_para.file_format
+    optional    string    body    -
+  --bill.origin_para.size
+    optional    integer    body    -
+  --bill.origin_para.video.bitrate
+    optional    integer    body    Video bitrate, in kbit/s
+  --bill.origin_para.video.bitrate_bps
+    optional    integer    body    Video bitrate, in bit/s
+  --bill.origin_para.video.codec
+    optional    string    body    Video codec
+  --bill.origin_para.video.duration
+    optional    string    body    Video stream duration.unit:Second
+  --bill.origin_para.video.duration_ms
+    optional    string    body    Video stream duration.unit:millisecond
+  --bill.origin_para.video.dynamic_range
+    optional    string    body    Dynamic range type of an input file.
+    
+     Possible values are:
+     - SDR
+     - HDR10
+     - CUVA_HDR
+  --bill.origin_para.video.frame_rate
+    optional    integer    body    Frame rate.
+    
+     The value is 0 or ranges from 5 to 60. The value 0 indicates adaptive frame rate.
+    
+     Unit: FPS
+    
+     > If the configured frame rate is not within the value range, the value is automatically changed to 0. If the configured frame rate is higher than the frame rate of the input file, the value is automatically changed to the frame rate of the input file.
+  --bill.origin_para.video.height
+    optional    integer    body    Video height
+  --bill.origin_para.video.peak_bitrate
+    optional    integer    body    -
+  --bill.origin_para.video.rotate
+    optional    number    body    The angle to choose when shooting video.unit:degree
+  --bill.origin_para.video.width
+    optional    integer    body    Video width
+  --bill.output_convert_para.[N].duration
+    optional    integer    body    -
+  --bill.output_convert_para.[N].file_size
+    optional    integer    body    -
+  --bill.output_crop_para.position
+    optional    string    body    -
+  --bill.output_crop_para.suspected_black_border
+    optional    string    body    -
+  --bill.output_thumbnail_para.file_name
+    optional    string    body    -
+  --bill.output_thumbnail_para.height
+    optional    integer    body    -
+  --bill.output_thumbnail_para.total_pictures
+    optional    integer    body    -
+  --bill.output_thumbnail_para.width
+    optional    integer    body    -
+  --bill.output_video_paras.[N].audio.bitrate
+    optional    integer    body    Audio bitrate, in kbit/s
+  --bill.output_video_paras.[N].audio.bitrate_bps
+    optional    integer    body    Audio bitrate, in bit/s
+  --bill.output_video_paras.[N].audio.channels
+    optional    integer    body    Number of audio channels
+  --bill.output_video_paras.[N].audio.codec
+    optional    string    body    Audio codec
+  --bill.output_video_paras.[N].audio.duration
+    optional    string    body    Video stream duration.unit:Second
+  --bill.output_video_paras.[N].audio.duration_ms
+    optional    string    body    Video stream duration.unit:millisecond
+  --bill.output_video_paras.[N].audio.embed_video
+    optional    integer    body    -
+  --bill.output_video_paras.[N].audio.file_size
+    optional    integer    body    -
+  --bill.output_video_paras.[N].audio.language
+    optional    string    body    Audio track language.
+  --bill.output_video_paras.[N].audio.sample
+    optional    integer    body    Audio sampling rate
+  --bill.output_video_paras.[N].audio.sky_switch
+    optional    integer    body    Whether up-firing audio is enabled.
+  --bill.output_video_paras.[N].audio.volume
+    optional    string    body    -
+  --bill.output_video_paras.[N].audio.volume_adjust
+    optional    string    body    -
+  --bill.output_video_paras.[N].conver_duration
+    optional    number    body    -
+  --bill.output_video_paras.[N].error.code
+    optional    string    body    -
+  --bill.output_video_paras.[N].error.msg
+    optional    string    body    -
+  --bill.output_video_paras.[N].file_name
+    optional    string    body    -
+  --bill.output_video_paras.[N].manifest_name
+    optional    string    body    Independent MPD index file name
+  --bill.output_video_paras.[N].pack
+    optional    string    body    -
+  --bill.output_video_paras.[N].size
+    optional    integer    body    -
+  --bill.output_video_paras.[N].template_id
+    optional    integer    body    -
+  --bill.output_video_paras.[N].video.bitrate
+    optional    integer    body    Video bitrate, in kbit/s
+  --bill.output_video_paras.[N].video.bitrate_bps
+    optional    integer    body    Video bitrate, in bit/s
+  --bill.output_video_paras.[N].video.codec
+    optional    string    body    Video codec
+  --bill.output_video_paras.[N].video.duration
+    optional    string    body    Video stream duration.unit:Second
+  --bill.output_video_paras.[N].video.duration_ms
+    optional    string    body    Video stream duration.unit:millisecond
+  --bill.output_video_paras.[N].video.dynamic_range
+    optional    string    body    Dynamic range type of an input file.
+    
+     Possible values are:
+     - SDR
+     - HDR10
+     - CUVA_HDR
+  --bill.output_video_paras.[N].video.frame_rate
+    optional    integer    body    Frame rate.
+    
+     The value is 0 or ranges from 5 to 60. The value 0 indicates adaptive frame rate.
+    
+     Unit: FPS
+    
+     > If the configured frame rate is not within the value range, the value is automatically changed to 0. If the configured frame rate is higher than the frame rate of the input file, the value is automatically changed to the frame rate of the input file.
+  --bill.output_video_paras.[N].video.height
+    optional    integer    body    Video height
+  --bill.output_video_paras.[N].video.peak_bitrate
+    optional    integer    body    -
+  --bill.output_video_paras.[N].video.rotate
+    optional    number    body    The angle to choose when shooting video.unit:degree
+  --bill.output_video_paras.[N].video.width
+    optional    integer    body    Video width
+  --bill.output_watermark_paras.[N].time_duration
+    optional    integer    body    -
+  --bill.replace_sub_index.[N]
+    optional    array<string>    body    Subindex file to be replaced
+  --bill.second_process.cuva.input_url
+    optional    string    body    -
+  --bill.second_process.video_enhance.input_url
+    optional    string    body    -
+  --error.code
+    optional    string    body    -
+  --error.msg
+    optional    string    body    -
+  --output_url
+    optional    string    body    -
+  --time_spend.doing
+    optional    integer    body    -
+  --time_spend.waiting
+    optional    integer    body    -
+  --tips.[N].code
+    optional    string    body    -
+  --tips.[N].msg
+    optional    string    body    -
+```
+
+## Examples
+
+1. Run `hcloud MPC CreateCtmCallBack --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud MPC CreateCtmCallBack --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "bill": {
+      "features": [
+        {}
+      ],
+      "origin_para": {
+        "audio": {
+          "bitrate": 1,
+          "bitrate_bps": 1,
+          "channels": 1,
+          "codec": "value",
+          "duration": "value",
+          "duration_ms": "value",
+          "embed_video": 1,
+          "file_size": 1,
+          "language": "value",
+          "sample": 1,
+          "sky_switch": 1,
+          "volume": "value",
+          "volume_adjust": "value"
+        },
+        "duration": 1,
+        "duration_ms": 1,
+        "file_format": "value",
+        "size": 1,
+        "video": {
+          "bitrate": 1,
+          "bitrate_bps": 1,
+          "codec": "value",
+          "duration": "value",
+          "duration_ms": "value",
+          "dynamic_range": "value",
+          "frame_rate": 1,
+          "height": 1,
+          "peak_bitrate": 1,
+          "rotate": 1,
+          "width": 1
+        }
+      },
+      "output_convert_para": [
+        {
+          "duration": 1,
+          "file_size": 1
+        }
+      ],
+      "output_crop_para": {
+        "position": "value",
+        "suspected_black_border": "value"
+      },
+      "output_thumbnail_para": {
+        "file_name": "value",
+        "height": 1,
+        "total_pictures": 1,
+        "width": 1
+      },
+      "output_video_paras": [
+        {
+          "audio": {
+            "bitrate": 1,
+            "bitrate_bps": 1,
+            "channels": 1,
+            "codec": "value",
+            "duration": "value",
+            "duration_ms": "value",
+            "embed_video": 1,
+            "file_size": 1,
+            "language": "value",
+            "sample": 1,
+            "sky_switch": 1,
+            "volume": "value",
+            "volume_adjust": "value"
+          },
+          "conver_duration": 1,
+          "error": {
+            "code": "value",
+            "msg": "value"
+          },
+          "file_name": "value",
+          "manifest_name": "value",
+          "pack": "value",
+          "size": 1,
+          "template_id": 1,
+          "video": {
+            "bitrate": 1,
+            "bitrate_bps": 1,
+            "codec": "value",
+            "duration": "value",
+            "duration_ms": "value",
+            "dynamic_range": "value",
+            "frame_rate": 1,
+            "height": 1,
+            "peak_bitrate": 1,
+            "rotate": 1,
+            "width": 1
+          }
+        }
+      ],
+      "output_watermark_paras": [
+        {
+          "time_duration": 1
+        }
+      ],
+      "replace_sub_index": [
+        {}
+      ],
+      "second_process": {
+        "cuva": {
+          "input_url": "value"
+        },
+        "video_enhance": {
+          "input_url": "value"
+        }
+      }
+    },
+    "error": {
+      "code": "value",
+      "msg": "value"
+    },
+    "output_url": "value",
+    "status": "value",
+    "task_id": 1,
+    "time_spend": {
+      "doing": 1,
+      "waiting": 1
+    },
+    "tips": [
+      {
+        "code": "value",
+        "msg": "value"
+      }
+    ],
+    "type": "value"
+  }
+}
+```
+
+```bash
+hcloud MPC CreateCtmCallBack --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

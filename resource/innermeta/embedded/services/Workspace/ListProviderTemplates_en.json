@@ -1,0 +1,1 @@
+{"Params":null,"Description":"Obtains the built-in provider template list (**hw_maas** and **deepseek**).","Request":{"Scheme":"https","Path":"/v3/ai-agents/model-provider-templates","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":"application/json"},"GroupId":"03a21915504df93cf5dba0636080f62e","UpdateTime":0,"CLIVersion":""}

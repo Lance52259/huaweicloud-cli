@@ -1,0 +1,147 @@
+# ListDomainTrafficSummary
+
+Queries the total traffic within a specific time span.
+
+If no domain name is specified, the total traffic volume of all streaming domain names of the tenant is queried.
+
+When tenant-level traffic data is queried, the **app** and **stream** parameters do not take effect.
+
+The maximum query time span is 31 days. You can query data over the past one year.
+
+Data query is delayed for about 10 minutes.
+
+- Service: Live (Live)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/stats/traffic/summary`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Project-Id
+    optional    string    header    Project ID, which is the same as that used in the URI. This parameter is mandatory when AK/SK-based authentication is used.
+  --X-Sdk-Date
+    optional    string    header    Time when the request is sent. This parameter is mandatory when AK/SK-based authentication is used.
+  --app
+    optional    string    query    Application name.
+  --end_time
+    optional    string    query    End time. The format must comply with the ISO 8601 standard (UTC time) and is YYYY-MM-DDThh:mm:ssZ.
+    
+    If this parameter is left blank, the current time is used by default. The end time must be later than the start time.
+  --isp
+    optional    array<string>    query    Carrier list. Possible values:
+    - CMCC: China Mobile
+    - CTCC: China Telecom
+    - CUCC: China Unicom
+    - OTHER: other carriers
+    
+    If this parameter is not specified, information about all carriers is queried.
+  --play_domains
+    optional    array<string>    query    Streaming domain name list. Up to 100 domain names can be queried. Separate domain names with commas (,).
+  --protocol
+    optional    string    query    Request protocol.
+  --region
+    optional    array<string>    query    Region list. For details about the value, see [Abbreviations for Provinces](https://support.huaweicloud.com/intl/en-us/api-live/live_03_0043.html). If this parameter is not set, all regions are queried.
+  --service_type
+    optional    string    query    Specifies the service whose data is to be queried. Options:
+    - Live: queries data of Live
+    - LLL: queries data of Low Latency Live
+    - ALL: queries data of Live and Low Latency Live
+    If this parameter is not specified, data of both Live and Low Latency Live is queried.
+    This parameter is valid only for data generated after December 15, 2022.
+  --start_time
+    optional    string    query    Start time. The format must comply with the ISO 8601 standard (UTC time).
+    
+    The format is YYYY-MM-DDThh:mm:ssZ. The maximum query time span is 31 days. You can query data over the past one year.
+    
+    If this parameter is left empty, data over the past seven days is queried by default.
+  --stream
+    optional    string    query    Stream name.
+```
+
+## Examples
+
+1. Run `hcloud Live ListDomainTrafficSummary/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Live ListDomainTrafficSummary/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "app": "value",
+    "end_time": "value",
+    "isp": [
+      "value1"
+    ],
+    "play_domains": [
+      "value1"
+    ],
+    "protocol": "value",
+    "region": [
+      "value1"
+    ],
+    "service_type": "value",
+    "start_time": "value",
+    "stream": "value"
+  }
+}
+```
+
+```bash
+hcloud Live ListDomainTrafficSummary/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  traffic_list.[N].value
+    integer    Traffic, in bytes
+  traffic_list.[N].domain
+    string    Domain name.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "traffic_list": [
+    {
+      "domain": "example.huawei.com",
+      "value": 2300
+    }
+  ]
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "LIVE.100011001",
+  "error_msg": "Invalid request parameter: play_domains"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

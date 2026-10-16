@@ -1,0 +1,132 @@
+# UpdatePrivateNetworkSegment
+
+This API is used to update the east-west private CIDR block. Main feature:
+* Update the east-west private CIDR block based on the private CIDR block ID.
+
+- Service: CFW (CFW)
+- API Version: v1
+- Request: `PUT /v2/{{project_id}}/firewall/{{fw_instance_id}}/east-west/private-network-segments`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --fw_instance_id
+    required    string    path    **Definition**
+    Firewall ID. It is a unique ID generated after a firewall instance is created. You can obtain the firewall ID by referring to [Obtaining a Firewall ID](cfw_02_0028.xml).
+    **Constraints**
+    N/A
+    **Range**
+    32-bit UUID.
+    **Default Value**
+    N/A
+  --protect_network
+    required    string    body    **Definition**
+    Private CIDR block, in the format of IP/Mask.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --az_info
+    optional    string    body    **Definition**
+    AZ of the private CIDR block, for example, AZ1.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --conf_id
+    optional    string    body    **Definition**
+    Private CIDR block ID, which is required when you update the private CIDR block.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --subnet_name
+    optional    string    body    **Definition**
+    Subnet name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud CFW UpdatePrivateNetworkSegment --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CFW UpdatePrivateNetworkSegment --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "az_info": "value",
+    "conf_id": "value",
+    "protect_network": "value",
+    "subnet_name": "value"
+  },
+  "path": {
+    "fw_instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CFW UpdatePrivateNetworkSegment --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data
+    string    **Definition**
+    Firewall ID.
+    **Range**
+    N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "data": "48e074e4-3b1a-448b-a17f-2fd2a12df1d2"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "CFW.00000008",
+  "error_msg": "Internal system error."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,125 @@
+# ListVifPeerDetections
+
+This API is used to query information about multiple connectivity detection tasks for a virtual interface peer, including the task ID, start time, end time, status, and packet loss rate.
+
+- Service: DC (DC)
+- API Version: v3
+- Request: `GET /v3/{{project_id}}/dcaas/vif-peer-detections`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --limit
+    optional    integer    query    Specifies the number of records returned on each page.
+    Value range: 1 to 2000
+  --marker
+    optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
+    This parameter must be used together with **limit**.
+  --offset
+    optional    integer    query    Specifies the pagination offset.
+  --page_reverse
+    optional    boolean    query    Specifies the pagination parameter.
+  --sort_dir.[N]
+    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_key
+    optional    string    query    Specifies the sorting field.
+```
+
+## Examples
+
+1. Run `hcloud DC ListVifPeerDetections --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DC ListVifPeerDetections --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "marker": "value",
+    "offset": 1,
+    "page_reverse": true,
+    "sort_dir.[N]": [
+      "value1"
+    ],
+    "sort_key": "value"
+  }
+}
+```
+
+```bash
+hcloud DC ListVifPeerDetections --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  vif_peer_detections
+    array    -
+  vif_peer_detections.domain_id
+    string    Specifies the account ID.
+  vif_peer_detections.end_time
+    string    Specifies when the detection was ended.
+  vif_peer_detections.id
+    string    Specifies the ID of the connectivity detection task for the virtual interface peer.
+  vif_peer_detections.loss_ratio
+    integer    Specifies the packet loss rate.
+  vif_peer_detections.project_id
+    string    Specifies the tenant ID.
+  vif_peer_detections.start_time
+    string    Specifies when the detection was started.
+  vif_peer_detections.status
+    string    Specifies the detection status. The value can be:
+    - **processing**: The detection is in progress.
+    - **complete**: The detection is complete.
+    - **error**: The detection exits unexpectedly.
+  vif_peer_detections.vif_peer_id
+    string    Specifies the ID of the virtual interface peer.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "request_id": "string",
+  "vif_peer_detections": [
+    {
+      "domain_id": "221d3417d0a74b2dbac5611818e23456",
+      "end_time": "2025-07-05 15:15:14",
+      "id": "dc3ddc64-3305-4334-b0dc-7943d0789660",
+      "loss_ratio": 0,
+      "project_id": "221d3417d0a74b2dbac5611818e23456",
+      "start_time": "2025-07-05 15:11:14",
+      "status": "processing",
+      "vif_peer_id": "5a7abd33-7b9e-4c70-b721-ceb05ded5465"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

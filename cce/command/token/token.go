@@ -61,7 +61,7 @@ func Cmd() *cobra.Command {
 		t, err := token.GenerateToken(opts)
 		if err != nil {
 			errMsg := fmt.Sprintf("Failed to generate token: %v\n", err)
-			if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
 			os.Exit(1)
@@ -74,7 +74,7 @@ func Cmd() *cobra.Command {
 			out, err = token.FormatJSON(t)
 			if err != nil {
 				errMsg := fmt.Sprintf("Failed to format token json: %v\n", err)
-				if _, werr := fmt.Fprintf(os.Stderr, errMsg); werr != nil {
+				if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 					fmt.Print(errMsg)
 				}
 				os.Exit(1)

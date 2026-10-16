@@ -1,0 +1,424 @@
+# UpdateNewCase
+
+This API is used to modify a case (v2).
+
+- Service: CPTS (CPTS)
+- API Version: v1
+- Request: `PUT /v2/{{project_id}}/test-cases/{{case_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --case_id
+    required    integer    path    Case ID.
+  --case_id
+    optional    integer    body    case_id
+  --case_info.description
+    optional    string    body    Case description.
+  --case_info.label_names.[N]
+    optional    array<string>    body    Tags.
+  --case_info.preparation
+    optional    string    body    Preparations.
+  --case_info.rank
+    optional    integer    body    Case level (**0**: L0, **1**: L1, **2**: L2, **3**: L3, **4**: L4).
+  --case_info.status_code
+    optional    integer    body    Status (**0**: new; **5**: designing; **6**: testing; **7**: completed).
+  --case_info.steps.[N].expect_result
+    optional    string    body    Step description.
+  --case_info.steps.[N].test_step
+    optional    string    body    Expected result.
+  --case_type
+    optional    integer    body    case_type
+  --collect_log_policy
+    optional    integer    body    Log collection policy (**0**: request mode; **1**: case mode).
+  --contents.[N].conditions
+    optional    object    body    If the type is **202** (condition instruction), this field configures the condition.
+  --contents.[N].content.[N].content.bitrate_type
+    optional    integer    body    Resolution policy.
+  --contents.[N].content.[N].content.body_type
+    optional    integer    body    body_type
+  --contents.[N].content.[N].content.bodys.[N]
+    optional    array<object>    body    bodys
+  --contents.[N].content.[N].content.check_end_length
+    optional    object    body    Length of the data returned through TCP/UDP.
+  --contents.[N].content.[N].content.check_end_str
+    optional    object    body    End character returned through TCP/UDP.
+  --contents.[N].content.[N].content.check_end_type
+    optional    object    body    End type (**1**: data length; **2**: end character) returned through TCP/UDP.
+  --contents.[N].content.[N].content.connect_timeout
+    optional    integer    body    connect_timeout
+  --contents.[N].content.[N].content.connect_type
+    optional    integer    body    connect_type
+  --contents.[N].content.[N].content.duration
+    optional    integer    body    duration
+  --contents.[N].content.[N].content.flv_url
+    optional    string    body    FLV address.
+  --contents.[N].content.[N].content.headers.[N].key
+    optional    string    body    key
+  --contents.[N].content.[N].content.headers.[N].value
+    optional    string    body    value
+  --contents.[N].content.[N].content.http_version
+    optional    string    body    http_version
+  --contents.[N].content.[N].content.method
+    optional    string    body    method
+  --contents.[N].content.[N].content.name
+    optional    string    body    name
+  --contents.[N].content.[N].content.protocol_type
+    optional    integer    body    protocol_type
+  --contents.[N].content.[N].content.retry_delay
+    optional    integer    body    HLS retry delay.
+  --contents.[N].content.[N].content.retry_time
+    optional    integer    body    HLS retries.
+  --contents.[N].content.[N].content.return_timeout
+    optional    integer    body    return_timeout
+  --contents.[N].content.[N].content.return_timeout_param
+    optional    string    body    return_timeout_param
+  --contents.[N].content.[N].content.rtmp_url
+    optional    string    body    RTMP address.
+  --contents.[N].content.[N].content.url
+    optional    string    body    url
+  --contents.[N].content.[N].content_type
+    optional    integer    body    content_type
+  --contents.[N].content_id
+    optional    integer    body    Transaction ID. If the transaction ID is not **0**, the card is a transaction. If it is **0**, the card is not a transaction.
+  --contents.[N].data
+    optional    object    body    Data to which the loop and condition controller apply.
+  --contents.[N].data_type
+    optional    integer    body    Type (**0**: default request; **1**: data instruction; **201**: cycle instruction; **202**: condition instruction; **301**: rendezvous point).
+  --contents.[N].index
+    optional    integer    body    Sorting index.
+  --contents.[N].is_disabled
+    optional    boolean    body    Whether to disable the AW.
+  --contents.[N].selected_temp_name
+    optional    string    body    selected_temp_name
+  --directory_id
+    optional    integer    body    Directory ID of the case. This parameter is optional for APIs of earlier versions.
+  --for_loop_params.[N]
+    optional    array<object>    body    for_loop_params
+  --increase_setting.[N]
+    optional    array<object>    body    increase_setting
+  --link_app_list.[N]
+    optional    array<integer>    body    Associated full-link application list.
+  --name
+    optional    string    body    Case name.
+  --setup_contents.[N].conditions
+    optional    object    body    If the type is **202** (condition instruction), this field configures the condition.
+  --setup_contents.[N].content.[N].content.bitrate_type
+    optional    integer    body    Resolution policy.
+  --setup_contents.[N].content.[N].content.body_type
+    optional    integer    body    body_type
+  --setup_contents.[N].content.[N].content.bodys.[N]
+    optional    array<object>    body    bodys
+  --setup_contents.[N].content.[N].content.check_end_length
+    optional    object    body    Length of the data returned through TCP/UDP.
+  --setup_contents.[N].content.[N].content.check_end_str
+    optional    object    body    End character returned through TCP/UDP.
+  --setup_contents.[N].content.[N].content.check_end_type
+    optional    object    body    End type (**1**: data length; **2**: end character) returned through TCP/UDP.
+  --setup_contents.[N].content.[N].content.connect_timeout
+    optional    integer    body    connect_timeout
+  --setup_contents.[N].content.[N].content.connect_type
+    optional    integer    body    connect_type
+  --setup_contents.[N].content.[N].content.duration
+    optional    integer    body    duration
+  --setup_contents.[N].content.[N].content.flv_url
+    optional    string    body    FLV address.
+  --setup_contents.[N].content.[N].content.headers.[N].key
+    optional    string    body    key
+  --setup_contents.[N].content.[N].content.headers.[N].value
+    optional    string    body    value
+  --setup_contents.[N].content.[N].content.http_version
+    optional    string    body    http_version
+  --setup_contents.[N].content.[N].content.method
+    optional    string    body    method
+  --setup_contents.[N].content.[N].content.name
+    optional    string    body    name
+  --setup_contents.[N].content.[N].content.protocol_type
+    optional    integer    body    protocol_type
+  --setup_contents.[N].content.[N].content.retry_delay
+    optional    integer    body    HLS retry delay.
+  --setup_contents.[N].content.[N].content.retry_time
+    optional    integer    body    HLS retries.
+  --setup_contents.[N].content.[N].content.return_timeout
+    optional    integer    body    return_timeout
+  --setup_contents.[N].content.[N].content.return_timeout_param
+    optional    string    body    return_timeout_param
+  --setup_contents.[N].content.[N].content.rtmp_url
+    optional    string    body    RTMP address.
+  --setup_contents.[N].content.[N].content.url
+    optional    string    body    url
+  --setup_contents.[N].content.[N].content_type
+    optional    integer    body    content_type
+  --setup_contents.[N].content_id
+    optional    integer    body    Transaction ID. If the transaction ID is not **0**, the card is a transaction. If it is **0**, the card is not a transaction.
+  --setup_contents.[N].data
+    optional    object    body    Data to which the loop and condition controller apply.
+  --setup_contents.[N].data_type
+    optional    integer    body    Type (**0**: default request; **1**: data instruction; **201**: cycle instruction; **202**: condition instruction; **301**: rendezvous point).
+  --setup_contents.[N].index
+    optional    integer    body    Sorting index.
+  --setup_contents.[N].is_disabled
+    optional    boolean    body    Whether to disable the AW.
+  --setup_contents.[N].selected_temp_name
+    optional    string    body    selected_temp_name
+  --sort
+    optional    integer    body    Sorting field.
+  --stages.[N].count
+    optional    integer    body    Total transmission times.
+  --stages.[N].current_tps
+    optional    integer    body    Start TPS value.
+  --stages.[N].current_user_num
+    optional    integer    body    Start concurrency.
+  --stages.[N].end_time
+    optional    integer    body    End time.
+  --stages.[N].issue_num
+    optional    integer    body    Maximum concurrency.
+  --stages.[N].loop_count
+    optional    integer    body    Oscillation/surge times.
+  --stages.[N].max_duration
+    optional    integer    body    Peak duration in the surge mode.
+  --stages.[N].maximum
+    optional    integer    body    Maximum concurrency in the surge mode.
+  --stages.[N].minimum
+    optional    integer    body    Minimum concurrency in the surge mode.
+  --stages.[N].name
+    optional    string    body    Phase name.
+  --stages.[N].operate_mode
+    optional    integer    body    Pressure phase mode (**0**: by duration; **1**: by count).
+  --stages.[N].peak_load_kpis.average_response_time.comparison
+    optional    string    body    Comparison operator.
+  --stages.[N].peak_load_kpis.average_response_time.value
+    optional    integer    body    Comparison value.
+  --stages.[N].peak_load_kpis.success_rate.comparison
+    optional    string    body    Comparison operator.
+  --stages.[N].peak_load_kpis.success_rate.value
+    optional    integer    body    Comparison value.
+  --stages.[N].pressure_mode
+    optional    integer    body    Pressure mode (**0**: concurrent mode; **1**: TPS mode; **2**: high pressure mode; **3**: surge concurrency mode; **4**: surge TPS mode; **5**: flapping concurrency mode; **6**: flapping TPS mode; **7**: intelligent high pressure mode).
+  --stages.[N].ramp_up
+    optional    integer    body    Ramp up (in seconds) in the peakload mode.
+  --stages.[N].start_time
+    optional    integer    body    Start time.
+  --stages.[N].step_duration
+    optional    integer    body    Single-step execution duration in the intelligent peakload mode.
+  --stages.[N].step_size
+    optional    integer    body    Increase concurrency in the intelligent peakload mode.
+  --stages.[N].time
+    optional    integer    body    Duration, in seconds.
+  --stages.[N].tps_value
+    optional    integer    body    TPS value in TPS mode.
+  --stages.[N].voltage_regulating_mode
+    optional    integer    body    Pressure adjustment mode (**0**: automated; **1**: manual).
+  --status
+    optional    integer    body    Status (**0**: deleted; **1**: enabled; **2**: disabled).
+  --temp_id
+    optional    integer    body    temp_id
+  --user_replicas
+    optional    integer    body    Actuators.
+```
+
+## Examples
+
+1. Run `hcloud CPTS UpdateNewCase --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CPTS UpdateNewCase --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "case_id": 1,
+    "case_info": {
+      "description": "value",
+      "label_names": [
+        {}
+      ],
+      "preparation": "value",
+      "rank": 1,
+      "status_code": 1,
+      "steps": [
+        {
+          "expect_result": "value",
+          "test_step": "value"
+        }
+      ]
+    },
+    "case_type": 1,
+    "collect_log_policy": 1,
+    "contents": [
+      {
+        "conditions": "value",
+        "content": [
+          {
+            "content": {
+              "bitrate_type": 1,
+              "body_type": 1,
+              "bodys": [
+                {}
+              ],
+              "check_end_length": "value",
+              "check_end_str": "value",
+              "check_end_type": "value",
+              "connect_timeout": 1,
+              "connect_type": 1,
+              "duration": 1,
+              "flv_url": "value",
+              "headers": [
+                {
+                  "key": "value",
+                  "value": "value"
+                }
+              ],
+              "http_version": "value",
+              "method": "value",
+              "name": "value",
+              "protocol_type": 1,
+              "retry_delay": 1,
+              "retry_time": 1,
+              "return_timeout": 1,
+              "return_timeout_param": "value",
+              "rtmp_url": "value",
+              "url": "value"
+            },
+            "content_type": 1
+          }
+        ],
+        "content_id": 1,
+        "data": "value",
+        "data_type": 1,
+        "index": 1,
+        "is_disabled": true,
+        "selected_temp_name": "value"
+      }
+    ],
+    "directory_id": 1,
+    "for_loop_params": [
+      {}
+    ],
+    "increase_setting": [
+      {}
+    ],
+    "link_app_list": [
+      {}
+    ],
+    "name": "value",
+    "setup_contents": [
+      {
+        "conditions": "value",
+        "content": [
+          {
+            "content": {
+              "bitrate_type": 1,
+              "body_type": 1,
+              "bodys": [
+                {}
+              ],
+              "check_end_length": "value",
+              "check_end_str": "value",
+              "check_end_type": "value",
+              "connect_timeout": 1,
+              "connect_type": 1,
+              "duration": 1,
+              "flv_url": "value",
+              "headers": [
+                {
+                  "key": "value",
+                  "value": "value"
+                }
+              ],
+              "http_version": "value",
+              "method": "value",
+              "name": "value",
+              "protocol_type": 1,
+              "retry_delay": 1,
+              "retry_time": 1,
+              "return_timeout": 1,
+              "return_timeout_param": "value",
+              "rtmp_url": "value",
+              "url": "value"
+            },
+            "content_type": 1
+          }
+        ],
+        "content_id": 1,
+        "data": "value",
+        "data_type": 1,
+        "index": 1,
+        "is_disabled": true,
+        "selected_temp_name": "value"
+      }
+    ],
+    "sort": 1,
+    "stages": [
+      {
+        "count": 1,
+        "current_tps": 1,
+        "current_user_num": 1,
+        "end_time": 1,
+        "issue_num": 1,
+        "loop_count": 1,
+        "max_duration": 1,
+        "maximum": 1,
+        "minimum": 1,
+        "name": "value",
+        "operate_mode": 1,
+        "peak_load_kpis": {
+          "average_response_time": {
+            "comparison": "value",
+            "value": 1
+          },
+          "success_rate": {
+            "comparison": "value",
+            "value": 1
+          }
+        },
+        "pressure_mode": 1,
+        "ramp_up": 1,
+        "start_time": 1,
+        "step_duration": 1,
+        "step_size": 1,
+        "time": 1,
+        "tps_value": 1,
+        "voltage_regulating_mode": 1
+      }
+    ],
+    "status": 1,
+    "temp_id": 1,
+    "user_replicas": 1
+  },
+  "path": {
+    "case_id": 1,
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CPTS UpdateNewCase --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+No Response information in the spec. Please supplement it and regenerate.
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -15,10 +15,10 @@ import (
 
 // RequestSendConfig 请求发送配置
 type RequestSendConfig struct {
-	Profile     *config.Profile  // 认证Profile，nil表示不签名
-	AuthMode    common.AuthMode  // 单一AuthMode，当cliRequest.AuthMode为空时使用
-	RetryCount  int              // 网络重试次数
-	IsTargetApi bool             // 是否为目标API调用（影响错误提示）
+	Profile     *config.Profile // 认证Profile，nil表示不签名
+	AuthMode    common.AuthMode // 单一AuthMode，当cliRequest.AuthMode为空时使用
+	RetryCount  int             // 网络重试次数
+	IsTargetApi bool            // 是否为目标API调用（影响错误提示）
 }
 
 // SendCLIRequest 统一请求发送入口
@@ -32,81 +32,30 @@ func SendCLIRequest(cliRequest *CLIRequest, cfg *RequestSendConfig) (*http.Respo
 		cfg = &RequestSendConfig{}
 	}
 
-	var rsp *http.Response
-	var err error
-
 	// 预格式化Body，确保多 Host 重试时 body 可重复读取
-	bodyReader, bodyErr := FormatRequestBody(cliRequest.Body)
+	bodyBytes, bodyErr := preReadBody(cliRequest.Body)
 	if bodyErr != nil {
 		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, bodyErr.Error()))
 	}
-	bodyBytes, _ := io.ReadAll(bodyReader)
 
+	var rsp *http.Response
+	var err error
 	for i, host := range cliRequest.HostList {
-		// 1. 每次迭代创建新的 body reader
-		var body io.Reader
-		if len(bodyBytes) > 0 {
-			body = bytes.NewReader(bodyBytes)
-		} else {
-			body = io.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
-		}
-
-		// 2. 构建URL
-		urlStr := ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
-
-		// 3. 创建HTTP请求
-		req, reqErr := http.NewRequest(strings.ToUpper(cliRequest.Method), urlStr, body)
+		// 1. 创建请求（含Header/Cookie设置）
+		req, reqErr := buildRequest(cliRequest, host, bodyBytes)
 		if reqErr != nil {
-			util.CLIDebug("Failed to build request. Cause: " + CutErrorUrl(reqErr))
-			err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, CutErrorUrl(reqErr)))
+			err = reqErr
 			continue
 		}
 
-		// 4. 添加Headers（包含Content-Type判断）
-		hasContentType := false
-		for k, v := range cliRequest.Headers {
-			if v != nil {
-				req.Header.Add(k, v.Value)
-				if strings.EqualFold(k, util.HeaderContentType) {
-					hasContentType = true
-				}
-			}
-		}
-		// Headers中无Content-Type时，使用cliRequest.ContentType或默认application/json
-		if !hasContentType {
-			ct := cliRequest.ContentType
-			if ct == util.NullString {
-				ct = JsonContentType
-			}
-			req.Header.Add(util.HeaderContentType, ct)
+		// 2. 签名（仅当配置了Profile且请求需要认证时）
+		if signErr := signRequest(req, cliRequest, cfg, i); signErr != nil {
+			err = signErr
+			continue
 		}
 
-		// 5. 添加Cookie
-		for k, v := range cliRequest.Cookie {
-			if v != nil {
-				req.AddCookie(&http.Cookie{
-					Name:     k,
-					Value:    strings.TrimPrefix(v.Value, k+util.EqualSign),
-					HttpOnly: true,
-				})
-			}
-		}
-
-		// 6. 签名（仅当配置了Profile且请求需要认证时）
-		if cfg.Profile != nil && cliRequest.XApiExplorerAuth {
-			authMode := cfg.AuthMode
-			if len(cliRequest.AuthMode) > i {
-				authMode = cliRequest.AuthMode[i]
-			}
-			if signErr := GetCred(req, cfg.Profile, authMode); signErr != nil {
-				util.DebugAndLog(signErr.Error())
-				err = util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, signErr.Error()))
-				continue
-			}
-		}
-
-		// 7. 发送请求
-		util.CLIDebug("RequestUrl: " + urlStr)
+		// 3. 发送请求
+		util.CLIDebug("RequestUrl: " + ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query))
 		rsp, err = SendRequest(req, cfg.RetryCount, cfg.IsTargetApi)
 		if err != nil {
 			util.DebugAndLog(err.Error())
@@ -114,11 +63,8 @@ func SendCLIRequest(cliRequest *CLIRequest, cfg *RequestSendConfig) (*http.Respo
 			continue
 		}
 
-		// 8. 检查响应，非最后一个Host且失败时继续尝试下一个Host
-		if rsp == nil || (!util.IsSuccess(rsp.StatusCode) && i < len(cliRequest.HostList)-1) {
-			if rsp != nil && rsp.Body != nil {
-				rsp.Body.Close()
-			}
+		// 4. 检查响应，非最后一个Host且失败时继续尝试下一个Host
+		if shouldRetryNextHost(rsp, i, len(cliRequest.HostList)) {
 			continue
 		}
 
@@ -126,6 +72,95 @@ func SendCLIRequest(cliRequest *CLIRequest, cfg *RequestSendConfig) (*http.Respo
 	}
 
 	return rsp, err
+}
+
+// preReadBody 预读Body为字节流，确保多 Host 重试时 body 可重复读取
+func preReadBody(body interface{}) ([]byte, error) {
+	bodyReader, bodyErr := FormatRequestBody(body)
+	if bodyErr != nil {
+		return nil, bodyErr
+	}
+	return io.ReadAll(bodyReader)
+}
+
+// buildRequest 创建HTTP请求并设置Header与Cookie
+func buildRequest(cliRequest *CLIRequest, host string, bodyBytes []byte) (*http.Request, error) {
+	var body io.Reader
+	if len(bodyBytes) > 0 {
+		body = bytes.NewReader(bodyBytes)
+	} else {
+		body = io.NopCloser(bytes.NewBuffer([]byte(util.NullString)))
+	}
+	urlStr := ConstructUrl(cliRequest.Scheme, host, cliRequest.Path, cliRequest.Query)
+	req, reqErr := http.NewRequest(strings.ToUpper(cliRequest.Method), urlStr, body)
+	if reqErr != nil {
+		util.CLIDebug("Failed to build request. Cause: " + CutErrorUrl(reqErr))
+		return nil, util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, CutErrorUrl(reqErr)))
+	}
+	addHeaders(req, cliRequest)
+	addCookies(req, cliRequest)
+	return req, nil
+}
+
+// addHeaders 添加请求头：优先使用入参Headers，否则按ContentType或默认application/json
+func addHeaders(req *http.Request, cliRequest *CLIRequest) {
+	hasContentType := false
+	for k, v := range cliRequest.Headers {
+		if v != nil {
+			req.Header.Add(k, v.Value)
+			if strings.EqualFold(k, util.HeaderContentType) {
+				hasContentType = true
+			}
+		}
+	}
+	if !hasContentType {
+		ct := cliRequest.ContentType
+		if ct == util.NullString {
+			ct = JsonContentType
+		}
+		req.Header.Add(util.HeaderContentType, ct)
+	}
+}
+
+// addCookies 添加Cookie
+func addCookies(req *http.Request, cliRequest *CLIRequest) {
+	for k, v := range cliRequest.Cookie {
+		if v != nil {
+			req.AddCookie(&http.Cookie{
+				Name:     k,
+				Value:    strings.TrimPrefix(v.Value, k+util.EqualSign),
+				HttpOnly: true,
+			})
+		}
+	}
+}
+
+// signRequest 按index对应的AuthMode对请求签名
+func signRequest(req *http.Request, cliRequest *CLIRequest, cfg *RequestSendConfig, index int) error {
+	if cfg.Profile != nil && cliRequest.XApiExplorerAuth {
+		authMode := cfg.AuthMode
+		if len(cliRequest.AuthMode) > index {
+			authMode = cliRequest.AuthMode[index]
+		}
+		if signErr := GetCred(req, cfg.Profile, authMode); signErr != nil {
+			util.DebugAndLog(signErr.Error())
+			return util.CliTagError(util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, signErr.Error()))
+		}
+	}
+	return nil
+}
+
+// shouldRetryNextHost 判断当前Host响应是否失败且仍需尝试下一个Host
+func shouldRetryNextHost(rsp *http.Response, index, hostCount int) bool {
+	if rsp == nil || (!util.IsSuccess(rsp.StatusCode) && index < hostCount-1) {
+		if rsp != nil && rsp.Body != nil {
+			if closeErr := rsp.Body.Close(); closeErr != nil {
+				util.DebugAndLog("Failed to close response body. Cause: " + closeErr.Error())
+			}
+		}
+		return true
+	}
+	return false
 }
 
 // FormatRequestBody 将interface{}类型的Body转换为io.Reader

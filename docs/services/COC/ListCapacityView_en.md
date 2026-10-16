@@ -1,0 +1,121 @@
+# ListCapacityView
+
+Querying Application Capacity Data.
+
+- Service: COC (COC)
+- API Version: v1
+- Request: `POST /v1/capacity`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --application_id
+    optional    string    body    the user selects the ID value corresponding to the current application.
+  --component_id
+    optional    string    body    the user selects the ID value corresponding to the current component.
+  --domain_id
+    optional    string    body    the user logs in with the account ID corresponding to the tenant, which is the tenant ID
+  --group_id
+    optional    string    body    the user selects the ID value corresponding to the current group.
+  --provider_obj.[N].provider
+    optional    string    body    cloud service name
+  --provider_obj.[N].type
+    optional    string    body    resource type name
+```
+
+## Examples
+
+1. Run `hcloud COC ListCapacityView --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud COC ListCapacityView --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "application_id": "value",
+    "component_id": "value",
+    "domain_id": "value",
+    "group_id": "value",
+    "provider_obj": [
+      {
+        "provider": "value",
+        "type": "value"
+      }
+    ]
+  }
+}
+```
+
+```bash
+hcloud COC ListCapacityView --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data.[N].sum_size
+    string    total hard drive capacity
+  data.[N].sum_cpu
+    string    Total number of allocated CPUs
+  data.[N].sum_mem
+    string    total memory allocation volume
+  data.[N].provider
+    string    cloud service types
+  data.[N].type
+    string    cloud service resource types
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "data": [
+    {
+      "provider": "ecs",
+      "sum_cpu": "17",
+      "sum_mem": "39936",
+      "type": "cloudservers"
+    },
+    {
+      "provider": "bms",
+      "sum_cpu": "0",
+      "sum_mem": "0",
+      "type": "servers"
+    },
+    {
+      "provider": "evs",
+      "sum_size": "1670",
+      "type": "volumes"
+    },
+    {
+      "provider": "rds",
+      "sum_cpu": "16",
+      "sum_mem": "32",
+      "sum_size": "370",
+      "type": "instances"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

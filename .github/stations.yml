@@ -12,8 +12,6 @@ stations:
     README: README-CN.md
     # 存储离线包及检查最新安装包的OBS服务端点
     DepositoryUrl: "https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com"
-    # 在线访问API元数据的服务端点
-    ApiExplorerDomain: "https://apiexplorer.cn-north-4.myhuaweicloud.com"
     # 环境编码: (beta/gamma)
     Environment: "prod"
     # 站点编码
@@ -48,7 +46,6 @@ stations:
     PackageName: "huaweicloud-intl-cli"
     README: README-EN.md
     DepositoryUrl: "https://ap-southeast-3-hwcloudcli.obs.ap-southeast-3.myhuaweicloud.com"
-    ApiExplorerDomain: "https://apiexplorer.ap-southeast-3.myhuaweicloud.com"
     Environment: "prod"
     Station: "intl"
     codelabsDomain: "https://codelabs.cn-north-4.myhuaweicloud.com"
@@ -70,7 +67,6 @@ stations:
     PackageName: "huaweicloud-eu-cli"
     README: README-EN.md
     DepositoryUrl: "https://eu-west-101-apiexplorer-cli.obs.eu-west-101.myhuaweicloud.eu"
-    ApiExplorerDomain: "https://apiexplorer.eu-west-101.myhuaweicloud.eu"
     Environment: "prod"
     Station: "europe"
     codelabsDomain: "https://codelabs.cn-north-4.myhuaweicloud.com"
@@ -92,7 +88,6 @@ stations:
     PackageName: "g42cloud-cli"
     README: README-G42.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "g42"
     codelabsDomain: ""
@@ -114,7 +109,6 @@ stations:
     PackageName: "ecloud-cli"
     README: README-ECLOUD.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "ecloud"
     codelabsDomain: ""
@@ -136,7 +130,6 @@ stations:
     PackageName: "caecloud-cli"
     README: README-CAE.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "cae"
     codelabsDomain: ""
@@ -158,7 +151,6 @@ stations:
     PackageName: "fecloud-cli"
     README: README-FE.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "fe"
     codelabsDomain: ""
@@ -180,7 +172,6 @@ stations:
     PackageName: "pcloud-cli"
     README: README-PCLOUD.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "pcloud"
     codelabsDomain: ""
@@ -202,7 +193,6 @@ stations:
     PackageName: "cloud-cli"
     README: README-CLOUD.md
     DepositoryUrl: ""
-    ApiExplorerDomain: ""
     Environment: "prod"
     Station: "cloud"
     codelabsDomain: ""

@@ -1,0 +1,113 @@
+# ShowEnvironmentDetail
+
+此API通过环境ID获取环境详细信息。
+
+- 云服务：ServiceStage（ServiceStage）
+- 接口版本：v2
+- 请求方式：`GET /v2/{{project_id}}/cas/environments/{{environment_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --environment_id
+    required    string    path    环境ID。
+```
+
+## 请求示例
+
+```bash
+hcloud ServiceStage ShowEnvironmentDetail/v2 --cli-profile=profileName --project_id=value --environment_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  alias
+    string    环境别名。
+  base_resources
+    array    基础资源。
+  base_resources.id
+    string    资源ID
+  base_resources.name
+    string    资源名称
+  base_resources.type
+    string    -
+  charge_mode
+    string    收费模式。
+  create_time
+    integer    创建时间。
+  creator
+    string    创建人。
+  deploy_mode
+    string    环境类型
+  description
+    string    环境描述。
+  enterprise_project_id
+    string    企业项目ID。
+  id
+    string    环境ID。
+  name
+    string    环境名称。
+  optional_resources
+    array    可选资源。
+  optional_resources.id
+    string    资源ID
+  optional_resources.name
+    string    资源名称
+  optional_resources.type
+    string    -
+  project_id
+    string    项目ID。
+  update_time
+    integer    修改时间。
+  vpc_id
+    string    虚拟私有云ID。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "base_resources": [
+    {
+      "id": "b6862a62-d916-11e9-bdf1-0255ac101fd9",
+      "type": "cce"
+    }
+  ],
+  "charge_mode": "provided",
+  "create_time": 1571107531621,
+  "deploy_mode": "container",
+  "description": "environment_description",
+  "enterprise_project_id": "0",
+  "id": "345eae98-231e-4a23-92ef-9823c85ce356",
+  "name": "environment_name",
+  "optional_resources": [
+    {
+      "id": "default",
+      "type": "cse"
+    }
+  ],
+  "project_id": "4c5fac143bc3459fae56789ead33a78a",
+  "update_time": 1571107531621,
+  "vpc_id": "b9b8f9ad-1a2e-403d-83f1-cb71a3c06df8"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

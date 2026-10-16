@@ -1,0 +1,180 @@
+# InstallMultiTasks
+
+初始化组合任务，分配任务ID，初始化映射等
+
+- 云服务：ROMA（ROMA）
+- 接口版本：v2
+- 请求方式：`POST /v2/{{project_id}}/fdi/instances/{{instance_id}}/multi-tasks/init`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID
+  --auto_mapping
+    optional    boolean    body    是否自动建立源端到目标端映射
+  --ext_info.server_id
+    optional    string    body    Mysql的ServerID
+  --source_datasource_id
+    optional    string    body    源端数据源ID
+  --target_datasource_id
+    optional    string    body    目标端数据源ID
+  --task_id
+    optional    string    body    任务ID，可以为空，为空时自动分配任务ID
+```
+
+## 请求示例
+
+1. 执行 `hcloud ROMA InstallMultiTasks --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud ROMA InstallMultiTasks --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "auto_mapping": true,
+    "ext_info": {
+      "server_id": "value"
+    },
+    "source_datasource_id": "value",
+    "target_datasource_id": "value",
+    "task_id": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ROMA InstallMultiTasks --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  [N].ext_info.server_id
+    string    Mysql的ServerID
+  [N].task_id
+    string    任务ID
+  [N].source_datasource_id
+    string    源端数据源ID
+  [N].target_datasource_id
+    string    目标端数据源ID
+  [N].source_group
+    string    源端组
+  [N].target_group
+    string    目标端组
+  [N].source_ds_id
+    string    源端数据源ID
+  [N].target_ds_id
+    string    目标端数据源ID
+  [N].source_instance_id
+    string    源端实例ID
+  [N].target_instance_id
+    string    目标端实例ID
+  [N].source_app_id
+    string    源端数据源所属集成应用ID
+  [N].target_app_id
+    string    目标端数据源所属集成应用ID
+  [N].source_datasource_name
+    string    源端数据源的名称
+  [N].target_datasource_name
+    string    目标端数据源的名称
+  [N].source_datasource_type
+    string    源端数据源的类型
+  [N].target_datasource_type
+    string    目标端数据源的类型
+  [N].mappings.[N].id
+    string    映射唯一ID
+  [N].mappings.[N].source_table
+    string    源表名
+  [N].mappings.[N].target_table
+    string    目标表名
+  [N].mappings.[N].updated_time
+    integer    上次修改时间
+  [N].mappings.[N].mapping_percent
+    integer    匹配度
+  [N].mappings.[N].status
+    string    映射状态
+    - AUTO (自动映射)
+    - MANUAL (手工新增)
+    - ADD (自动新增)
+    - UPDATE (更新)
+    - DELETE (删除)
+    - USING (使用中)
+  [N].mappings.[N].source_columns.[N].field_name
+    string    字段名
+  [N].mappings.[N].source_columns.[N].field_type
+    string    字段类型
+  [N].mappings.[N].source_columns.[N].field_length
+    string    字段长度
+  [N].mappings.[N].target_columns.[N].field_name
+    string    字段名
+  [N].mappings.[N].target_columns.[N].field_type
+    string    字段类型
+  [N].mappings.[N].target_columns.[N].field_length
+    string    字段长度
+  [N].mappings.[N].mapping.[N].source_column
+    string    源端字段
+  [N].mappings.[N].mapping.[N].source_column_type
+    string    源端字段类型
+  [N].mappings.[N].mapping.[N].source_column_length
+    string    源端字段长度
+  [N].mappings.[N].mapping.[N].target_column
+    string    目标端字段
+  [N].mappings.[N].mapping.[N].target_column_type
+    string    目标端字段类型
+  [N].mappings.[N].mapping.[N].target_column_length
+    string    目标端字段长度
+  [N].mappings_total_count
+    integer    映射关系总数
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+[
+  "string"
+]
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "FDI.3150",
+  "error_msg": "The task list is empty."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "FDI.3083",
+  "error_msg": "One or more scheduled tasks are not configured with scheduled plans."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

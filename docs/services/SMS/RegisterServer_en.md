@@ -1,0 +1,456 @@
+# RegisterServer
+
+This API is automatically called by the Agent to report the basic information about a source server to SMS. After the source server is registered successfully, you can view the source server information on the SMS console.
+
+- Service: SMS (SMS)
+- API Version: v3
+- Request: `POST /v3/sources`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --agent_version
+    required    string    body    Agent version
+  --name
+    required    string    body    The source server name in SMS.
+  --networks.[N].mac
+    required    string    body    The first MAC address in the list must not be empty.
+  --os_type
+    required    string    body    The OS type of the source server, which can be Windows or Linux. This parameter is mandatory for source server registration and optional for source server updates.
+  --os_version
+    required    string    body    The OS version. This parameter is mandatory for registration and optional for updates.
+  --account_rights
+    optional    boolean    body    Whether the permission meets the requirements.
+    This parameter is mandatory in the Windows scenario. Otherwise, the subsequent environment check will fail.
+  --boot_loader
+    optional    string    body    System boot type.
+    Only the value **GRUB** is allowed. This parameter is mandatory in the Linux scenario. Otherwise, the subsequent environment check will fail.
+  --btrfs_list.[N].data_profile
+    optional    string    body    The data profile (RAD).
+  --btrfs_list.[N].default_subvol_mountpath
+    optional    string    body    The mount path of the default subvolume or Btrfs file system.
+  --btrfs_list.[N].default_subvol_name
+    optional    string    body    The name of the default subvolume.
+  --btrfs_list.[N].default_subvolid
+    optional    string    body    The ID of the default subvolume.
+  --btrfs_list.[N].device
+    optional    string    body    The device names of the Btrfs file system.
+  --btrfs_list.[N].g_vol_used_size
+    optional    integer    body    The used space of the Btrfs volume.
+  --btrfs_list.[N].global_reserve1
+    optional    string    body    The Btrfs file system information.
+  --btrfs_list.[N].label
+    optional    string    body    The file system tags. If no tag exists, the value is an empty string.
+  --btrfs_list.[N].metadata_profile
+    optional    string    body    The metadata profile (RAD).
+  --btrfs_list.[N].name
+    optional    string    body    The file system name.
+  --btrfs_list.[N].nodesize
+    optional    integer    body    The Btrfs node size.
+  --btrfs_list.[N].sectorsize
+    optional    integer    body    The sector size.
+  --btrfs_list.[N].size
+    optional    integer    body    The space occupied by the file system data.
+  --btrfs_list.[N].subvolumn.[N].is_snapshot
+    optional    string    body    Indicates whether the subvolume is a snapshot.
+  --btrfs_list.[N].subvolumn.[N].parent_id
+    optional    string    body    The parent volume ID.
+  --btrfs_list.[N].subvolumn.[N].subvol_id
+    optional    string    body    The subvolume ID.
+  --btrfs_list.[N].subvolumn.[N].subvol_mount_path
+    optional    string    body    The mount path of the subvolume.
+  --btrfs_list.[N].subvolumn.[N].subvol_name
+    optional    string    body    The subvolume name.
+  --btrfs_list.[N].subvolumn.[N].uuid
+    optional    string    body    The UUID of the parent volume.
+  --btrfs_list.[N].system_profile
+    optional    string    body    The file system profile (RAD).
+  --btrfs_list.[N].uuid
+    optional    string    body    The file system UUID.
+  --cpu_quantity
+    optional    integer    body    The number of vCPUs.
+  --disks.[N].device_use
+    optional    string    body    Disk type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --disks.[N].inode_size
+    optional    integer    body    The inode size.
+  --disks.[N].name
+    optional    string    body    The disk name.
+  --disks.[N].os_disk
+    optional    boolean    body    Indicates whether the disk is the system disk.
+  --disks.[N].partition_style
+    optional    string    body    Disk partition type. This parameter is mandatory when the source server is added. Otherwise, the subsequent environment check will fail.
+    Options (required by EVS):
+    **MBR**: Master Boot Record
+    **GPT**: GUID Partition Table**
+    **Partition Table**
+    For details, see the description of differences between MBR and GPT in the EVS API document.
+  --disks.[N].physical_volumes.[N].device_use
+    optional    string    body    Disk type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --disks.[N].physical_volumes.[N].file_system
+    optional    string    body    The file system type.
+  --disks.[N].physical_volumes.[N].index
+    optional    integer    body    The serial number.
+  --disks.[N].physical_volumes.[N].inode_nums
+    optional    integer    body    The number of inodes.
+  --disks.[N].physical_volumes.[N].inode_size
+    optional    integer    body    The number of inodes.
+  --disks.[N].physical_volumes.[N].mount_point
+    optional    string    body    The mount point.
+  --disks.[N].physical_volumes.[N].name
+    optional    string    body    The volume name. In Windows, it indicates the drive letter, and in Linux, it indicates the device ID.
+  --disks.[N].physical_volumes.[N].size
+    optional    integer    body    The size.
+  --disks.[N].physical_volumes.[N].size_per_cluster
+    optional    integer    body    The size of each cluster.
+  --disks.[N].physical_volumes.[N].used_size
+    optional    integer    body    The used space.
+  --disks.[N].physical_volumes.[N].uuid
+    optional    string    body    The GUID, which can be obtained from the source server.
+  --disks.[N].relation_name
+    optional    string    body    The name of the paired disk on the Linux target ECS server.
+  --disks.[N].size
+    optional    integer    body    The disk size, in bytes.
+  --disks.[N].used_size
+    optional    integer    body    The used disk space, in bytes.
+  --domain_id
+    optional    string    body    The tenant domain ID.
+  --driver_files
+    optional    boolean    body    Whether the driver file is missing.
+    This parameter is mandatory in the Windows scenario. Otherwise, the subsequent environment check will fail.
+  --firmware
+    optional    string    body    The boot mode of the source server, which can be BIOS or UEFI.
+  --has_rsync
+    optional    boolean    body    Whether the rsync component is installed. This parameter is mandatory in the Linux scenario. Otherwise, the subsequent environment check will fail.
+  --has_tc
+    optional    boolean    body    Whether the tc component is installed. This parameter is mandatory in the Linux scenario. Otherwise, the subsequent environment check will fail.
+  --hostname
+    optional    string    body    Source server name.
+  --id
+    optional    string    body    The ID of the source server in the SMS database.
+  --io_read_wait
+    optional    number    body    The disk read latency (in ms).
+  --ip
+    optional    string    body    IP address of the source server. The value must be in the standard IP address format. Either the IP address or IPv6 address must be specified.
+  --ipv6
+    optional    string    body    IP address of the source server. The value must be in the standard IPv6 address format. Either the IP address or IPv6 address must be specified.
+  --kernel_version
+    optional    string    body    The kernel version.
+  --linux_block_check
+    optional    string    body    The Linux block-level check.
+  --memory
+    optional    integer    body    The memory size, in MB.
+  --migration_cycle
+    optional    string    body    The migration stage.
+    **cutovering** (target server being launched)
+    **cutovered** (target server launched)
+    **checking**
+    **setting**
+    **replicating**
+    **syncing**
+  --networks.[N].gateway
+    optional    string    body    Gateway.
+  --networks.[N].id
+    optional    string    body    The database record ID.
+  --networks.[N].ip
+    optional    string    body    The IP address bound to the NIC.
+  --networks.[N].ipv6
+    optional    string    body    The IPv6 address.
+  --networks.[N].mtu
+    optional    integer    body    The NIC MTU. This parameter is mandatory for Linux.
+  --networks.[N].name
+    optional    string    body    The NIC name.
+  --networks.[N].netmask
+    optional    string    body    The subnet mask.
+  --oem_system
+    optional    boolean    body    Indicates whether the OS is an OEM OS (Windows).
+  --paravirtualization
+    optional    boolean    body    Whether the source end is paravirtualized.
+    This parameter is mandatory in the Linux scenario. Otherwise, the subsequent environment check will fail.
+  --platform
+    optional    string    body    Platform information:
+    **hw**: Huawei
+    **ali**: Alibaba
+    **aws**: Amazon
+    **azure**: Microsoft Azure
+    **gcp**: Google Cloud
+    **tencent**: Tencent Cloud
+    **vmware**: VMware
+    **hyperv**: Hyper-V
+    **other**: Others
+    **default**: default
+  --raw_devices
+    optional    string    body    Raw device list.
+    This parameter is mandatory in the Linux scenario. Otherwise, the subsequent environment check will fail.
+  --start_type
+    optional    string    body    The start mode.
+    The value can be **MANUAL**, **AUTO**, or empty. No verification is performed.
+    The default value is **MANUAL**. Other values indicate that the server is started registered with the MgC platform.
+  --state
+    optional    string    body    Status of the source server.
+    **unavailable**: The environment verification fails.
+    **waiting**
+    **init**: Initializing.
+    **replicate**: Replicating.
+    **syncing**
+    **stopping**
+    **stopped**
+    **skipping**
+    **deleting**
+    **clearing**: Clearing snapshot resources.
+    **cleared**: Snapshot resources cleared.
+    **clearfailed**: Failed to clear snapshot resources.
+    **premigready**: Ready for migration drill.
+    **premiging**: Performing migration drill.
+    **premiged**: Migration drill completed.
+    **premigfailed**: Migration drill failed.
+    **cloning**
+    **cutovering**: Starting the target server.
+    **finished**: Target server started.
+    **error**
+  --system_dir
+    optional    string    body    System directory.
+    This parameter is mandatory in the Windows scenario. Otherwise, the subsequent environment check will fail.
+  --system_services
+    optional    boolean    body    Whether there are abnormal services.
+    This parameter is mandatory in the Windows scenario. Otherwise, the subsequent environment check will fail.
+  --volume_groups.[N].components
+    optional    string    body    The physical volume information.
+  --volume_groups.[N].free_size
+    optional    integer    body    The available space.
+  --volume_groups.[N].logical_volumes.[N].block_count
+    optional    integer    body    The number of blocks.
+  --volume_groups.[N].logical_volumes.[N].block_size
+    optional    integer    body    Block size.
+  --volume_groups.[N].logical_volumes.[N].device_use
+    optional    string    body    Partition type.
+    This is not mandatory and can be left blank. The common values are as follows:
+    **NORMAL**
+    **OS**: system device
+    **BOOT**
+    **VOLUME_GROUP**
+    **BTRFS**
+  --volume_groups.[N].logical_volumes.[N].file_system
+    optional    string    body    The file system.
+  --volume_groups.[N].logical_volumes.[N].free_size
+    optional    integer    body    The available space.
+  --volume_groups.[N].logical_volumes.[N].inode_nums
+    optional    integer    body    The number of inodes.
+  --volume_groups.[N].logical_volumes.[N].inode_size
+    optional    integer    body    The number of inodes.
+  --volume_groups.[N].logical_volumes.[N].mount_point
+    optional    string    body    The mount point.
+  --volume_groups.[N].logical_volumes.[N].name
+    optional    string    body    Name.
+  --volume_groups.[N].logical_volumes.[N].size
+    optional    integer    body    The size.
+  --volume_groups.[N].logical_volumes.[N].used_size
+    optional    integer    body    The used space.
+  --volume_groups.[N].name
+    optional    string    body    Name.
+  --volume_groups.[N].size
+    optional    integer    body    Size.
+```
+
+## Examples
+
+1. Run `hcloud SMS RegisterServer --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SMS RegisterServer --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "account_rights": true,
+    "agent_version": "value",
+    "boot_loader": "value",
+    "btrfs_list": [
+      {
+        "data_profile": "value",
+        "default_subvol_mountpath": "value",
+        "default_subvol_name": "value",
+        "default_subvolid": "value",
+        "device": "value",
+        "g_vol_used_size": 1,
+        "global_reserve1": "value",
+        "label": "value",
+        "metadata_profile": "value",
+        "name": "value",
+        "nodesize": 1,
+        "sectorsize": 1,
+        "size": 1,
+        "subvolumn": [
+          {
+            "is_snapshot": "value",
+            "parent_id": "value",
+            "subvol_id": "value",
+            "subvol_mount_path": "value",
+            "subvol_name": "value",
+            "uuid": "value"
+          }
+        ],
+        "system_profile": "value",
+        "uuid": "value"
+      }
+    ],
+    "cpu_quantity": 1,
+    "disks": [
+      {
+        "device_use": "value",
+        "inode_size": 1,
+        "name": "value",
+        "os_disk": true,
+        "partition_style": "value",
+        "physical_volumes": [
+          {
+            "device_use": "value",
+            "file_system": "value",
+            "index": 1,
+            "inode_nums": 1,
+            "inode_size": 1,
+            "mount_point": "value",
+            "name": "value",
+            "size": 1,
+            "size_per_cluster": 1,
+            "used_size": 1,
+            "uuid": "value"
+          }
+        ],
+        "relation_name": "value",
+        "size": 1,
+        "used_size": 1
+      }
+    ],
+    "domain_id": "value",
+    "driver_files": true,
+    "firmware": "value",
+    "has_rsync": true,
+    "has_tc": true,
+    "hostname": "value",
+    "id": "value",
+    "io_read_wait": 1,
+    "ip": "value",
+    "ipv6": "value",
+    "kernel_version": "value",
+    "linux_block_check": "value",
+    "memory": 1,
+    "migration_cycle": "value",
+    "name": "value",
+    "networks": [
+      {
+        "gateway": "value",
+        "id": "value",
+        "ip": "value",
+        "ipv6": "value",
+        "mac": "value",
+        "mtu": 1,
+        "name": "value",
+        "netmask": "value"
+      }
+    ],
+    "oem_system": true,
+    "os_type": "value",
+    "os_version": "value",
+    "paravirtualization": true,
+    "platform": "value",
+    "raw_devices": "value",
+    "start_type": "value",
+    "state": "value",
+    "system_dir": "value",
+    "system_services": true,
+    "volume_groups": [
+      {
+        "components": "value",
+        "free_size": 1,
+        "logical_volumes": [
+          {
+            "block_count": 1,
+            "block_size": 1,
+            "device_use": "value",
+            "file_system": "value",
+            "free_size": 1,
+            "inode_nums": 1,
+            "inode_size": 1,
+            "mount_point": "value",
+            "name": "value",
+            "size": 1,
+            "used_size": 1
+          }
+        ],
+        "name": "value",
+        "size": 1
+      }
+    ]
+  }
+}
+```
+
+```bash
+hcloud SMS RegisterServer --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    The source server ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "id": "xxxxxxxxxxxxxxxxxxxxxxxx00000001"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "SMS.9004",
+      "error_msg": "You do not have permission to perform action XXX on resource XXX."
+    }
+  ],
+  "encoded_authorization_message": "XXXXXX",
+  "error_code": "SMS.9004",
+  "error_msg": "The current account does not have the permission to execute policy. You do not have permission to perform action XXX on resource XXX.",
+  "error_param": [
+    "You do not have permission to perform action XXX on resource XXX."
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

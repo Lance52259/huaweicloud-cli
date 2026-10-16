@@ -1,0 +1,233 @@
+# CreateScheduledTask
+
+Create Scheduled Task
+
+- Service: COC (COC)
+- API Version: v1
+- Request: `POST /v1/schedule/task`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --associated_task_id
+    required    string    body    Associated task ID(Script /Job ID)
+  --associated_task_name
+    required    string    body    Associated task name(Script /Job name)
+  --associated_task_type
+    required    string    body    Type of the associated task.
+  --enable_approve
+    required    boolean    body    Enable manual review of writing to the DB
+  --enable_message_notification
+    required    boolean    body    Enable message notification or not
+  --input_param.{*}
+    required    string    body    Execution parameter. The value is a JSON string
+  --name
+    required    string    body    Task Name
+  --risk_level
+    required    string    body    Risk Level
+  --target_instances.[N].order_no
+    required    integer    body    Step No.
+  --target_instances.[N].target_selection
+    required    string    body    Target selection mode,Enum：ALL,MANUAL, NONE
+  --task_type
+    required    string    body    Task Type
+  --trigger_time.policy
+    required    string    body    Strategy
+  --trigger_time.time_zone
+    required    string    body    Time Zone
+  --version_no
+    required    string    body    Version
+  --agency_name
+    optional    string    body    Agency Name
+  --associated_task_enterprise_project_id
+    optional    string    body    Enterprise Project Id of the associated task
+  --associated_task_name_en
+    optional    string    body    Associated task name(Script/Job name)
+  --enterprise_project_id
+    optional    string    body    Enterprise Project Id
+  --message_notification.notification_endpoint_type
+    optional    string    body    Notification object type.
+  --message_notification.policy
+    optional    string    body    Notification Policy
+  --message_notification.protocol
+    optional    string    body    Notification Channel
+  --message_notification.recipients
+    optional    string    body    Message Recipient
+  --message_notification.schedule_role_id
+    optional    string    body    Typography role ID
+  --message_notification.schedule_scene_id
+    optional    string    body    Typography scenario ID
+  --reviewer_notification.notification_endpoint_type
+    optional    string    body    Notification object type.
+  --reviewer_notification.policy
+    optional    string    body    Notification Policy
+  --reviewer_notification.protocol
+    optional    string    body    Notification Channel
+  --reviewer_notification.recipients
+    optional    string    body    Message Recipient
+  --reviewer_notification.schedule_role_id
+    optional    string    body    Typography role ID
+  --reviewer_notification.schedule_scene_id
+    optional    string    body    Typography scenario ID
+  --reviewer_user_name
+    optional    string    body    Reviewer Name
+  --runbook_instance_mode
+    optional    string    body    Job Instance Mode
+  --target_instances.[N].batch_strategy
+    optional    string    body    Instance batching policy(AUTO_BATCH,MANUAL_BATCH,NONE)
+  --target_instances.[N].target_instances
+    optional    string    body    Instance information
+  --target_instances.[N].target_resource.app_name
+    optional    string    body    Application Name(Hierarchical relationships are separated by periods (.).)
+  --target_instances.[N].target_resource.id
+    optional    string    body    Resource ID
+  --target_instances.[N].target_resource.params.[N].key
+    optional    string    body    Parameter Name
+  --target_instances.[N].target_resource.params.[N].value
+    optional    string    body    Parameter Value
+  --target_instances.[N].target_resource.region_id
+    optional    string    body    region（Associate an application with a region.）
+  --target_instances.[N].target_resource.type
+    optional    string    body    Resource Type(REGION, APPLICATION)
+  --ticket_infos.[N].scope_id
+    optional    string    body    region id
+  --ticket_infos.[N].target_id
+    optional    string    body    Application ID associated with Order No.4
+  --ticket_infos.[N].ticket_id
+    optional    string    body    Order No.4 ID
+  --ticket_infos.[N].ticket_type
+    optional    string    body    Type of NO.4 Order,Optional,CHANGE/INCIDENT/ALARM/WARROOM
+  --trigger_time.cron
+    optional    string    body    Cron Expressions
+  --trigger_time.period
+    optional    string    body    List of specific weekdays for periodic execution. Separated by commas (,). For example, Sunday is 1 and Monday is 2
+  --trigger_time.periodic_scheduled_time
+    optional    string    body    Periodic execution time, 00:00:00 every day
+  --trigger_time.scheduled_close_time
+    optional    integer    body    Deadline timestamp of scheduled task rule
+  --trigger_time.single_scheduled_time
+    optional    integer    body    Execution timestamp for a single execution
+```
+
+## Examples
+
+1. Run `hcloud COC CreateScheduledTask --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud COC CreateScheduledTask --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "agency_name": "value",
+    "associated_task_enterprise_project_id": "value",
+    "associated_task_id": "value",
+    "associated_task_name": "value",
+    "associated_task_name_en": "value",
+    "associated_task_type": "value",
+    "enable_approve": true,
+    "enable_message_notification": true,
+    "enterprise_project_id": "value",
+    "input_param": {
+      "{*}": "value"
+    },
+    "message_notification": {
+      "notification_endpoint_type": "value",
+      "policy": "value",
+      "protocol": "value",
+      "recipients": "value",
+      "schedule_role_id": "value",
+      "schedule_scene_id": "value"
+    },
+    "name": "value",
+    "reviewer_notification": {
+      "notification_endpoint_type": "value",
+      "policy": "value",
+      "protocol": "value",
+      "recipients": "value",
+      "schedule_role_id": "value",
+      "schedule_scene_id": "value"
+    },
+    "reviewer_user_name": "value",
+    "risk_level": "value",
+    "runbook_instance_mode": "value",
+    "target_instances": [
+      {
+        "batch_strategy": "value",
+        "order_no": 1,
+        "target_instances": "value",
+        "target_resource": {
+          "app_name": "value",
+          "id": "value",
+          "params": [
+            {
+              "key": "value",
+              "value": "value"
+            }
+          ],
+          "region_id": "value",
+          "type": "value"
+        },
+        "target_selection": "value"
+      }
+    ],
+    "task_type": "value",
+    "ticket_infos": [
+      {
+        "scope_id": "value",
+        "target_id": "value",
+        "ticket_id": "value",
+        "ticket_type": "value"
+      }
+    ],
+    "trigger_time": {
+      "cron": "value",
+      "period": "value",
+      "periodic_scheduled_time": "value",
+      "policy": "value",
+      "scheduled_close_time": 1,
+      "single_scheduled_time": 1,
+      "time_zone": "value"
+    },
+    "version_no": "value"
+  }
+}
+```
+
+```bash
+hcloud COC CreateScheduledTask --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data
+    string    Response Data
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+"string"
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

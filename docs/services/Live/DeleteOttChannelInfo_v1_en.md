@@ -1,0 +1,106 @@
+# DeleteOttChannelInfo
+
+Deletes channel information.
+
+- Service: Live (Live)
+- API Version: v1
+- Request: `DELETE /v1/{{project_id}}/ott/channels`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --Access-Control-Allow-External
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-External** must be carried to access the service.
+  --Access-Control-Allow-Internal
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-Internal** must be carried to access the service.
+  --app_name
+    required    string    query    Group name or application name.
+  --domain
+    required    string    query    Ingest domain name.
+  --id
+    required    string    query    Channel ID.
+```
+
+## Examples
+
+1. Run `hcloud Live DeleteOttChannelInfo/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Live DeleteOttChannelInfo/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "app_name": "value",
+    "domain": "value",
+    "id": "value"
+  }
+}
+```
+
+```bash
+hcloud Live DeleteOttChannelInfo/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  result_code
+    string    Error code
+  result_msg
+    string    Error description
+  domain
+    string    Ingest domain name
+  app_name
+    string    Group name or application name. This parameter is mandatory.
+  id
+    string    Unique ID of a channel. This parameter is mandatory.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "app_name": "ott",
+  "domain": "push.testott.hls.com",
+  "id": "test",
+  "result_code": "LIVE.100000000",
+  "result_msg": "SUCCESS"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "app_name": "ott",
+  "domain": "push.testott.hls.com",
+  "id": "test",
+  "result_code": "LIVE.103011019",
+  "result_msg": "The resource to access is not exists"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,125 @@
+# UpdateProjectMergeRequestTemplate
+
+更新项目合并请求模板
+
+- 云服务：CodeArtsRepo（CodeArtsRepo）
+- 接口版本：v4
+- 请求方式：`PUT /v4/projects/{{project_id}}/merge-requests/template/{{template_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --template_id
+    required    integer    path    **参数解释：**
+    合并请求模板id。
+  --template_name
+    required    string    body    **参数解释：**
+    模板名称
+  --auto_extract_mr_title
+    optional    integer    body    **参数解释：**
+    自动提取合并请求标题
+    0：不提取
+    1：提取提交信息
+    2：提取e2e单标题
+  --description
+    optional    string    body    **参数解释：**
+    描述
+  --is_default
+    optional    boolean    body    **参数解释：**
+    是否设置为默认模板
+  --is_wip
+    optional    boolean    body    **参数解释：**
+    是否在标题中添加[WIP]
+  --merge_request_title
+    optional    string    body    **参数解释：**
+    合并请求标题（不自动提取合并请求标题时生效）
+```
+
+## 请求示例
+
+1. 执行 `hcloud CodeArtsRepo UpdateProjectMergeRequestTemplate/v4 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud CodeArtsRepo UpdateProjectMergeRequestTemplate/v4 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "auto_extract_mr_title": 1,
+    "description": "value",
+    "is_default": true,
+    "is_wip": true,
+    "merge_request_title": "value",
+    "template_name": "value"
+  },
+  "path": {
+    "project_id": "value",
+    "template_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo UpdateProjectMergeRequestTemplate/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+spec 中缺少成功响应结构信息，请补充后重新生成。
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "auto_extract_mr_title": 0,
+  "created_at": "2025-03-06T19:56:21+08:00",
+  "creator": {
+    "avatar_url": null,
+    "email": "liujian@example.com",
+    "id": 9124,
+    "name": "example_name",
+    "name_cn": "example_name",
+    "nick_name": "dev",
+    "state": "active",
+    "tenant_name": "example_name",
+    "username": "c369c68f1ff84679b5a8ed904d8bff1c",
+    "web_url": "https://example.com/c369c68f1ff84679b5a8ed904d8bff1c"
+  },
+  "description": "description",
+  "id": 2278,
+  "is_default": true,
+  "is_wip": true,
+  "merge_request_title": "title",
+  "project_id": "4f96a4f00f17466bab756a2379236c85",
+  "template_name": "name",
+  "updated_at": "2025-03-06T19:56:21+08:00"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "认证信息过期"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

@@ -1,0 +1,196 @@
+# ShowUrlTaskInfo
+
+This API is used to query cache refreshing and preheating records. To use this API, submit a service ticket.
+
+- Service: CDN (CDN)
+- API Version: v2
+- Request: `GET /v1.0/cdn/contentgateway/url-tasks`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --end_time
+    optional    integer    query    Query end timestamp, in milliseconds. The default value is 00:00 of the next day. The end timestamp and start timestamp must be specified at the same time and the time span between them cannot exceed 24 hours.
+  --file_type
+    optional    string    query    File type. Possible values: **file** and **directory**.
+  --limit
+    optional    integer    query    Number of data records queried at a time. Maximum value: **100**. Default value: **10**.
+  --offset
+    optional    integer    query    Offset, which is the distance between a specific data field and the start data field. Default value: **0**.
+  --start_time
+    optional    integer    query    Query start timestamp, in milliseconds. The default value is 00:00 of the current day. The start timestamp and end timestamp must be specified at the same time and the time span between them cannot exceed 24 hours.
+  --status
+    optional    string    query    URL status. Possible values: **processing**, **succeed**, **failed**, **waiting**, **refreshing**, and **preheating**.
+  --task_type
+    optional    string    query    Task type. Possible values: **REFRESH** (cache refreshing) and **PREHEATING** (cache preheating).
+  --url
+    optional    string    query    URL refreshed or preheated.
+```
+
+## Examples
+
+1. Run `hcloud CDN ShowUrlTaskInfo/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CDN ShowUrlTaskInfo/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "query": {
+    "end_time": 1,
+    "file_type": "value",
+    "limit": 1,
+    "offset": 1,
+    "start_time": 1,
+    "status": "value",
+    "task_type": "value",
+    "url": "value"
+  }
+}
+```
+
+```bash
+hcloud CDN ShowUrlTaskInfo/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "count": 10,
+  "result": [
+    {
+      "create_time": 1652325740318,
+      "file_type": "file",
+      "id": 8992619,
+      "modify_time": 1652325742000,
+      "status": "SUCCEED",
+      "task_id": 407354,
+      "type": "REFRESH",
+      "url": "https://scxximwp.qqeixmbe.com/test.jpg"
+    },
+    {
+      "create_time": 1652325708268,
+      "file_type": "file",
+      "id": 8992618,
+      "modify_time": 1652325711000,
+      "status": "SUCCEED",
+      "task_id": 407353,
+      "type": "REFRESH",
+      "url": "https://obut8gmc.qqeixmbe.com/test.jpg"
+    },
+    {
+      "create_time": 1652325708268,
+      "file_type": "file",
+      "id": 8992617,
+      "modify_time": 1652325711000,
+      "status": "SUCCEED",
+      "task_id": 407353,
+      "type": "REFRESH",
+      "url": "https://scxximwp.qqeixmbe.com/test.jpg"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992616,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/DQCkkgmV"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992615,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/dQSF5jEx"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992614,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/quN2l1oh"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992613,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/Wgk3AKVu"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992612,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/jg1cv1vV"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992611,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/DTxFfv6f"
+    },
+    {
+      "create_time": 1652325671917,
+      "file_type": "file",
+      "id": 8992610,
+      "modify_time": 1652325672000,
+      "status": "PROCESSING",
+      "task_id": 407352,
+      "type": "REFRESH",
+      "url": "http://content-hw.autotest.com/autotest/g8QYHTY4"
+    }
+  ],
+  "total": 31548
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,160 @@
+# AddAuditAgentNew
+
+Adding an Audit Database Agent
+
+- Service: DBSS (DBSS)
+- API Version: v1
+- Request: `POST /v3/{{project_id}}/audit/{{instance_id}}/agents`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    ** Parameter description**:
+    Instance ID. The value can be obtained from the ID field of the API for querying the instance list.
+    ** Restrictions**:
+    N/A
+    ** Value range**:
+    The value is subject to the value of the API for querying the instance list. The value contains 32 to 64 characters.
+    ** Default value**:
+    N/A
+  --agent_os
+    required    string    body    Agent OS type. The value can be:
+    - LINUX64_X86
+    - LINUX64_ARM
+    - WINDOWS64
+  --agent_type
+    required    string    body    Agent type. The value can be:
+    - APP: application end
+    - DB: database
+  --db_id
+    required    string    body    Database ID, which can be obtained from the ID field of the API for querying the database list.
+  --mode
+    required    integer    body    Mode
+    - 0: Create an agent.
+    - 1: Select an existing agent.
+  --agent_id
+    optional    string    body    Mandatory when an existing agent is selected
+  --agent_ip
+    optional    string    body    Agent IP address. This is mandatory when node type is set to Application.
+  --agent_nic
+    optional    string    body    Name of the agent audit NIC
+  --cpu_threshold
+    optional    integer    body    CPU threshold
+  --mem_threshold
+    optional    integer    body    Memory Threshold
+```
+
+## Examples
+
+1. Run `hcloud DBSS AddAuditAgentNew --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DBSS AddAuditAgentNew --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "agent_id": "value",
+    "agent_ip": "value",
+    "agent_nic": "value",
+    "agent_os": "value",
+    "agent_type": "value",
+    "cpu_threshold": 1,
+    "db_id": "value",
+    "mem_threshold": 1,
+    "mode": 1
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DBSS AddAuditAgentNew --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    Operation result.
+    - **SUCCESS**
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "result": "SUCCESS"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

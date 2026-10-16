@@ -1,0 +1,207 @@
+# UpdateListener
+
+This API is used to update a listener.
+
+- Service: ELB (ELB)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/elb/listeners/{{listener_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --listener_id
+    required    string    path    Specifies the listener ID.
+  --listener.admin_state_up
+    optional    boolean    body    Specifies the administrative status of the listener.
+    
+    This parameter is reserved. The value can only be **true**.
+  --listener.client_ca_tls_container_ref
+    optional    string    body    Specifies the ID of the CA certificate used by the listener.
+  --listener.connection_limit
+    optional    integer    body    Specifies the maximum number of connections. This parameter is reserved. The default value is **–1**.
+  --listener.default_pool_id
+    optional    string    body    Specifies the ID of the default backend server group. If there is no matched forwarding policy, requests will be routed to the default backend server. If the value is **null**, the listener has no default backend server group.
+  --listener.default_tls_container_ref
+    optional    string    body    Specifies the ID of the server certificate used by the listener. This parameter is mandatory when **protocol** is set to **TERMINATED_HTTPS**.
+  --listener.description
+    optional    string    body    Specifies supplementary information about the listener.
+  --listener.http2_enable
+    optional    boolean    body    Specifies whether to enable HTTP/2. This parameter is valid only when the protocol is **TERMINATED_HTTPS**.
+  --listener.insert_headers.X-Forwarded-ELB-IP
+    optional    boolean    body    Specifies whether to transparently transmit the load balancer EIP to backend servers.
+  --listener.insert_headers.X-Forwarded-Host
+    optional    boolean    body    If **X-Forwarded-Host** is set to **true**, **X-Forwarded-Host** in the request header can be set to **Host** in the request header and then sent to backend servers.
+  --listener.name
+    optional    string    body    Specifies the name of the listener.
+  --listener.protection_reason
+    optional    string    body    Specifies why the modification protection function is enabled.
+    > This parameter is valid only when **protection_status** is set to **consoleProtection**.
+  --listener.protection_status
+    optional    string    body    Specifies the protection status. The value can be one of the following:
+    + **nonProtection**: The load balancer is not protected.
+    + **consoleProtection**: **Modification Protection** is enabled on the console.
+  --listener.sni_container_refs.[N]
+    optional    array<string>    body    Specifies the IDs of SNI certificates (server certificates with domain names) used by the listener.
+  --listener.tls_ciphers_policy
+    optional    string    body    Specifies the security policy used by the listener. This parameter is valid only when the listener protocol is set to **TERMINATED_HTTPS**.
+    
+    The value can be **tls-1-0**, **tls-1-1**, **tls-1-2**, or **tls-1-2-strict**.
+    
+    The priority of the encryption suite from high to low is: ecc suite: ecc suite, rsa suite, tls 1.3 suite (supporting both ecc and rsa).](tag:hws,hws_hk,hws_eu,ocb,tlf,ctc,hcso,sbc,g42,tm,cmcc,hk-g42,dt,dt_test)
+```
+
+## Examples
+
+1. Run `hcloud ELB UpdateListener/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ELB UpdateListener/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "listener": {
+      "admin_state_up": true,
+      "client_ca_tls_container_ref": "value",
+      "connection_limit": 1,
+      "default_pool_id": "value",
+      "default_tls_container_ref": "value",
+      "description": "value",
+      "http2_enable": true,
+      "insert_headers": {
+        "X-Forwarded-ELB-IP": true,
+        "X-Forwarded-Host": true
+      },
+      "name": "value",
+      "protection_reason": "value",
+      "protection_status": "value",
+      "sni_container_refs": [
+        {}
+      ],
+      "tls_ciphers_policy": "value"
+    }
+  },
+  "path": {
+    "listener_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ELB UpdateListener/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  listener.id
+    string    Specifies the listener ID.
+  listener.tenant_id
+    string    Specifies the ID of the project where the listener is used.
+  listener.name
+    string    Specifies the name of the listener.
+  listener.description
+    string    Specifies supplementary information about the listener.
+  listener.admin_state_up
+    boolean    Specifies the administrative status of the listener. This parameter can only be set to **true**, and will not take effect.
+  listener.loadbalancers.[N].id
+    string    Specifies the resource ID.
+  listener.connection_limit
+    integer    Specifies the maximum number of connections. This parameter is reserved. The default value is **–1**.
+  listener.http2_enable
+    boolean    Specifies whether to enable HTTP/2. This parameter is valid only when the listener protocol is **TERMINATED_HTTPS**.
+  listener.protocol
+    string    Specifies the protocol used by the listener.
+  listener.protocol_port
+    integer    Specifies the port used by the listener.
+  listener.default_pool_id
+    string    Specifies the ID of the default backend server group. If there is no matched forwarding policy, requests will be routed to the default backend server.
+  listener.default_tls_container_ref
+    string    Specifies the ID of the server certificate used by the listener.
+  listener.client_ca_tls_container_ref
+    string    Specifies the ID of the CA certificate used by the listener.
+  listener.sni_container_refs.[N]
+    array<string>    Specifies the IDs of SNI certificates (server certificates with domain names) used by the listener.
+  listener.tags.[N]
+    array<string>    Specifies the listener tag.
+  listener.created_at
+    string    Specifies the time when the listener was created.
+  listener.updated_at
+    string    Specifies the time when the listener was updated.
+  listener.insert_headers.X-Forwarded-ELB-IP
+    boolean    Specifies whether to transparently transmit the load balancer EIP to backend servers.
+  listener.insert_headers.X-Forwarded-Host
+    boolean    If **X-Forwarded-Host** is set to **true**, **X-Forwarded-Host** in the request header can be set to **Host** in the request header and then sent to backend servers.
+  listener.project_id
+    string    Specifies the ID of the project where the listener is used.
+  listener.tls_ciphers_policy
+    string    Specifies the security policy used by the listener. This parameter is valid only when the listener protocol is set to **TERMINATED_HTTPS**.
+    
+    The value can be **tls-1-0**, **tls-1-1**, **tls-1-2**, or **tls-1-2-strict**, and the default value is **tls-1-0**.
+  listener.protection_status
+    string    Specifies the protection status. The value can be one of the following:
+    + **nonProtection** (default): The load balancer is not protected.
+    + **consoleProtection**: **Modification Protection** is enabled on the console.
+  listener.protection_reason
+    string    Specifies why the modification protection function is enabled.
+    > This parameter is valid only when **protection_status** is set to **consoleProtection**.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "listener": {
+    "admin_state_up": true,
+    "client_ca_tls_container_ref": "417a0976969f497db8cbb083bff343ba",
+    "connection_limit": -1,
+    "created_at": "2018-07-25T01:54:13",
+    "default_pool_id": "c61310de-9a06-4f0c-850c-6f4797b9984c",
+    "default_tls_container_ref": "23b58a961a4d4c95be585e98046e657a",
+    "description": "my listener",
+    "http2_enable": false,
+    "id": "f622c150-72f5-4263-a47a-e5003c652aa3",
+    "insert_headers": {
+      "X-Forwarded-ELB-IP": true
+    },
+    "loadbalancers": [
+      {
+        "id": "165b6a38-5278-4569-b747-b2ee65ea84a4"
+      }
+    ],
+    "name": "listener-jy-test2",
+    "project_id": "601240b9c5c94059b63d484c92cfe308",
+    "protection_reason": null,
+    "protection_status": null,
+    "protocol": "TERMINATED_HTTPS",
+    "protocol_port": 443,
+    "sni_container_refs": [],
+    "tags": [],
+    "tenant_id": "601240b9c5c94059b63d484c92cfe308",
+    "updated_at": "2018-07-25T01:54:14"
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

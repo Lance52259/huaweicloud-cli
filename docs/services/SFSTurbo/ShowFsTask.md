@@ -1,0 +1,125 @@
+# ShowFsTask
+
+获取文件系统异步任务详情。仅支持查询目录资源使用情况的任务，API请求路径的feature取值为dir-usage，以下简称为DU任务。
+
+- 云服务：SFSTurbo（SFSTurbo）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/fs/{{feature}}/tasks/{{task_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --feature
+    required    string    path    任务类型。例，DU任务取值为dir-usage
+  --share_id
+    required    string    path    文件系统id
+  --task_id
+    required    string    path    任务ID
+```
+
+## 请求示例
+
+```bash
+hcloud SFSTurbo ShowFsTask --cli-profile=profileName --project_id=value --feature=value --share_id=value --task_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  task_id
+    string    任务ID
+  status
+    string    任务状态, SUCCESS表示成功，DOING表示正在执行，FAIL表示失败
+  dir_usage.path
+    string    文件系统内合法的目录全路径
+  dir_usage.used_capacity
+    integer    占用容量，单位：byte
+  dir_usage.file_count.dir
+    integer    目录数目
+  dir_usage.file_count.regular
+    integer    普通文件数目
+  dir_usage.file_count.pipe
+    integer    管道文件数目
+  dir_usage.file_count.char
+    integer    字符设备数目
+  dir_usage.file_count.block
+    integer    块设备数目
+  dir_usage.file_count.socket
+    integer    套接字数目
+  dir_usage.file_count.symlink
+    integer    符号链接数目
+  dir_usage.message
+    string    错误信息
+  begin_time
+    string    任务开始时间，UTC时间，例如：2006-01-02 15:04:05'
+  end_time
+    string    任务结束时间，UTC时间，例如：2006-01-02 15:04:06'
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "begin_time": "2023-03-01 11:46:01",
+  "dir_usage": {
+    "file_count": {
+      "block": 0,
+      "char": 0,
+      "dir": 0,
+      "pipe": 0,
+      "regular": 0,
+      "socket": 0,
+      "symlink": 0
+    },
+    "message": "",
+    "path": "/path",
+    "used_capacity": 0
+  },
+  "end_time": "2023-03-01 11:46:01",
+  "status": "SUCCESS",
+  "task_id": "2b31ed520xxxxxxebedb6e57xxxxxxxx"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "errCode": "SFS.TURBO.0123",
+  "errMsg": "feature invalid"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "errCode": "SFS.TURBO.0124",
+  "errMsg": "task_id not found"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "errCode": "SFS.TURBO.0005",
+  "errMsg": "Internal server error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

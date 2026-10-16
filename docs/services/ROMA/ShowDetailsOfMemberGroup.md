@@ -1,0 +1,133 @@
+# ShowDetailsOfMemberGroup
+
+查看指定的VPC通道后端服务器组详情
+
+- 云服务：ROMA（ROMA）
+- 接口版本：v2
+- 请求方式：`GET /v2/{{project_id}}/apic/instances/{{instance_id}}/vpc-channels/{{vpc_channel_id}}/member-groups/{{member_group_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID
+  --member_group_id
+    required    string    path    VPC通道后端服务器组编号
+  --vpc_channel_id
+    required    string    path    VPC通道的编号
+```
+
+## 请求示例
+
+```bash
+hcloud ROMA ShowDetailsOfMemberGroup --cli-profile=profileName --project_id=value --instance_id=value --member_group_id=value --vpc_channel_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  member_group_name
+    string    VPC通道后端服务器组名称
+  member_group_remark
+    string    VPC通道后端服务器组描述
+  member_group_weight
+    integer    VPC通道后端服务器组权重值。
+    
+    当前服务器组存在服务器且此权重值存在时，自动使用此权重值分配权重。
+  dict_code
+    string    VPC通道后端服务器组的字典编码
+    
+    支持英文，数字，特殊字符（-_.）
+    
+    暂不支持
+  microservice_version
+    string    VPC通道后端服务器组的版本，仅VPC通道类型为微服务时支持。
+  microservice_port
+    integer    VPC通道后端服务器组的端口号，仅VPC通道类型为微服务时支持。端口号为0时后端服务器组下的所有地址沿用原来负载端口继承逻辑。
+  microservice_labels.[N].label_name
+    string    标签名称。
+    
+    以字母或者数字开头和结尾，由字母、数字、连接符('-')、下划线('_')、点号('.')组成且63个字符之内。
+  microservice_labels.[N].label_value
+    string    标签值。
+    
+    以字母或者数字开头和结尾，由字母、数字、连接符('-')、下划线('_')、点号('.')组成且63个字符之内。
+  member_group_id
+    string    VPC通道后端服务器组编号
+  create_time
+    string    VPC通道后端服务器组创建时间
+  update_time
+    string    VPC通道后端服务器组更新时间
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_time": "2020-07-23T07:24:33Z",
+  "dict_code": "",
+  "member_group_id": "105c6902457144a4820dff8b1ad63331",
+  "member_group_name": "vpc_member_group",
+  "member_group_remark": "",
+  "update_time": "2020-07-23T07:24:33Z"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2012",
+  "error_msg": "Invalid parameter value,parameterName:id. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3023",
+  "error_msg": "The VPC channel does not exist,id:56a7d7358e1b42459c9d730d65b14e59"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

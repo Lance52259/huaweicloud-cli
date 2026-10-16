@@ -1,0 +1,173 @@
+# ListInstanceWebhookJobs
+
+List Trigger Execution Jobs
+
+- Service: SWR (SWR)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/instances/{{instance_id}}/namespaces/{{namespace_name}}/webhook/policies/{{policy_id}}/jobs`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Enterprise Repository Instance ID
+  --namespace_name
+    required    string    path    Namespace Name
+  --policy_id
+    required    integer    path    Trigger Policy ID
+  --limit
+    optional    integer    query    Number of results to return, default is 10, maximum is 100. **Note: offset and limit parameters must be used together, offset must be 0 or a multiple of limit.**
+  --offset
+    optional    integer    query    Starting index, default value is 0. **Note: offset and limit parameters must be used together, offset must be 0 or a multiple of limit.**
+  --status
+    optional    string    query    Status, optional values: Initialized, Pending, InProgress, Succeed, Failed, Stopped
+```
+
+## Examples
+
+1. Run `hcloud SWR ListInstanceWebhookJobs --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SWR ListInstanceWebhookJobs --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "instance_id": "value",
+    "namespace_name": "value",
+    "policy_id": 1,
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "status": "value"
+  }
+}
+```
+
+```bash
+hcloud SWR ListInstanceWebhookJobs --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  jobs.[N].id
+    integer    Task ID
+  jobs.[N].policy_id
+    integer    Webhook policy ID
+  jobs.[N].event_type
+    string    Event type
+  jobs.[N].notify_type
+    string    Notification type
+  jobs.[N].status
+    string    Task status
+  jobs.[N].status_text
+    string    Status reason
+  jobs.[N].job_detail
+    string    Task details
+  jobs.[N].created_at
+    string    Creation time
+  jobs.[N].updated_at
+    string    Update time
+  total
+    integer    Total number of webhook policy execution tasks
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "jobs": [
+    {
+      "created_at": "2020-12-02T00:28:06.145239Z",
+      "event_type": "SCANNING_COMPLETED",
+      "id": 30173,
+      "job_detail": "",
+      "notify_type": "http",
+      "policy_id": 16,
+      "status": "running",
+      "updated_at": "2020-12-04T09:16:56.339681Z"
+    },
+    {
+      "created_at": "2020-12-02T00:28:02.112598Z",
+      "event_type": "PULL_ARTIFACT",
+      "id": 30038,
+      "job_detail": "",
+      "notify_type": "http",
+      "policy_id": 16,
+      "status": "error",
+      "updated_at": "2020-12-04T09:16:56.333639Z"
+    }
+  ],
+  "total": 2
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

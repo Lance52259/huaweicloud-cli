@@ -1,0 +1,124 @@
+# CreateReassignmentTask
+
+This API is used to submit a partition reassignment task to a Kafka instance or estimate the partition reassignment duration.
+
+- Service: Kafka (Kafka)
+- API Version: v2
+- Request: `POST /v2/kafka/{{project_id}}/instances/{{instance_id}}/reassign`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Instance ID.
+  --reassignments.[N].topic
+    required    string    body    Topic name
+  --execute_at
+    optional    integer    body    **Definition**
+    Schedule time. The value is a UNIX timestamp, in ms.
+    **Constraints**
+    [N/A](tag:hws,hws_eu,hws_hk,ocb,hws_ocb,ctc,g42,hk_g42,tm,hk_tm,dt,ax,sbc,hk_sbc,srg,fcs,cmcc)[Huawei Cloud Stack does not support this parameter.](tag:hcs)
+  --is_schedule
+    optional    boolean    body    **Definition**
+    Whether to schedule the task. If no, the **is_schedule** and **execute_at** fields can be left empty. If yes, **is_schedule** is true and **execute_at** must be specified.
+    **Constraints**
+    [N/A](tag:hws,hws_eu,hws_hk,ocb,hws_ocb,ctc,g42,hk_g42,tm,hk_tm,dt,ax,sbc,hk_sbc,srg,fcs,cmcc)[Huawei Cloud Stack does not support this parameter.](tag:hcs)
+  --reassignments.[N].assignment.[N].partition
+    optional    integer    body    Partition number in manual assignment.
+  --reassignments.[N].assignment.[N].partition_brokers.[N]
+    optional    array<integer>    body    List of brokers to be assigned to a partition in manual assignment.
+  --reassignments.[N].brokers.[N]
+    optional    array<integer>    body    List of brokers to which partitions are reassigned. This parameter is mandatory in automatic assignment.
+  --reassignments.[N].replication_factor
+    optional    integer    body    Replication factor, which can be specified in automatic assignment.
+  --throttle
+    optional    integer    body    Partition reassignment threshold.
+  --time_estimate
+    optional    boolean    body    **Definition**
+    Set **true** to perform time estimation tasks and **false** to perform partition reassignment tasks.
+    **Constraints**
+    [N/A](tag:hws,hws_eu,hws_hk,ocb,hws_ocb,ctc,g42,hk_g42,tm,hk_tm,dt,ax,sbc,hk_sbc,srg,fcs,cmcc)[Huawei Cloud Stack does not support this parameter.](tag:hcs)
+```
+
+## Examples
+
+1. Run `hcloud Kafka CreateReassignmentTask --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Kafka CreateReassignmentTask --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "execute_at": 1,
+    "is_schedule": true,
+    "reassignments": [
+      {
+        "assignment": [
+          {
+            "partition": 1,
+            "partition_brokers": [
+              {}
+            ]
+          }
+        ],
+        "brokers": [
+          {}
+        ],
+        "replication_factor": 1,
+        "topic": "value"
+      }
+    ],
+    "throttle": 1,
+    "time_estimate": true
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Kafka CreateReassignmentTask --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Task ID. Only **job_id** is returned for a partition reassignment task.
+  reassignment_time
+    integer    Estimated time, in seconds. Only **reassignment_time** is returned for a time estimation task.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "job_id": "8a2c259182ab0e9d0182ab1882560009",
+  "reassignment_time": 10
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

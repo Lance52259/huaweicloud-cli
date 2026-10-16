@@ -1,0 +1,1 @@
+{"Params":null,"Description":"The API is used to query the start time and end time of maintenance time windows.","Request":{"Scheme":"https","Path":"/v2/instances/maintain-windows","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"10d873bd2cef5458a1af8e7b92a97f1d","UpdateTime":0,"CLIVersion":""}

@@ -1,22 +1,22 @@
 go version
 
 if [ -z "${Station}" ]; then
-  echo "ERROR: Station parameter is not set"
-  exit 1
+  echo "WARNING: Station parameter is not set, use default 'cn'"
+  Station=cn
 fi
 
 if [ -z "${Release_Version}" ]; then
-  echo "ERROR: Release_Version parameter is not set"
-  exit 1
+  echo "WARNING: Release_Version parameter is not set, use default '0.0.0'"
+  Release_Version=0.0.0
 fi
 
 if [ -z "${Package_NAME}" ]; then
-  echo "ERROR: Package_NAME parameter is not set"
-  exit 1
+  echo "WARNING: Package_NAME parameter is not set, use default 'huaweicloud-cli'"
+  Package_NAME=huaweicloud-cli
 fi
 
 flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository}
--X hwcloudcli/resource.ApiExplorerDomain=${Api_Url} -X hwcloudcli/util.Environment=${Environment}
+-X hwcloudcli/util.Environment=${Environment}
 -X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.codelabsDomain=${codelabsDomain}
 -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl}
 -X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
@@ -26,31 +26,13 @@ flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.Dep
 -X hwcloudcli/config.stationEndpoint=${stationEndpoint}"
 
 if [ -z "${Go_Proxy}" ]; then
-  echo "ERROR: Go_Proxy parameter is not set"
-  exit 1
+  echo "WARNING: Go_Proxy parameter is not set, keep current GOPROXY"
+else
+  export GOPROXY="${Go_Proxy}"
 fi
-export GOPROXY="${Go_Proxy}"
 export GONOSUMDB=*
 export GOSUMDB=off
 export GOMODCACHE=/home/admin/go_workspace
-
-if [ "${Station}" = "intl" ] || [ "${Station}" = "europe" ]; then
-  mv README-EN.md README.md
-elif [ "${Station}" = "g42" ]; then
-  mv README-G42.md README.md
-elif [ "${Station}" = "ecloud" ]; then
-  mv README-ECLOUD.md README.md
-elif [ "${Station}" = "cae" ]; then
-  mv README-CAE.md README.md
-elif [ "${Station}" = "fe" ]; then
-  mv README-FE.md README.md
-elif [ "${Station}" = "cloud" ]; then
-  mv README-CLOUD.md README.md
-elif [ "${Station}" = "pcloud" ]; then
-  mv README-PCLOUD.md README.md
-else
-  mv README-CN.md README.md
-fi
 
 if [ "${Station}" = "cn" ] || [ "${Station}" = "intl" ] || [ "${Station}" = "europe" ]; then
   cliName="hcloud"

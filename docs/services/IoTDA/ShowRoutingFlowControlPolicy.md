@@ -1,0 +1,82 @@
+# ShowRoutingFlowControlPolicy
+
+应用服务器可调用此接口在物联网平台查询指定数据流转流控策略。
+
+- 云服务：IoTDA（IoTDA）
+- 接口版本：v5
+- 请求方式：`GET /v5/iot/{{project_id}}/routing-rule/flowcontrol-policy/{{policy_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --Instance-Id
+    optional    string    header    **参数说明**：实例ID。物理多租下各实例的唯一标识，一般华为云租户无需携带该参数，仅在物理多租场景下从管理面访问API时需要携带该参数。您可以在IoTDA管理控制台界面，选择左侧导航栏“总览”页签查看当前实例的ID。
+  --policy_id
+    required    string    path    **参数说明**：数据流转流控策略id，用于唯一标识一个数据流转流控策略，在创建数据流转流控策略时由物联网平台分配获得。
+```
+
+## 请求示例
+
+```bash
+hcloud IoTDA ShowRoutingFlowControlPolicy --cli-profile=profileName --project_id=value --policy_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  policy_id
+    string    **参数说明**：数据流转流控策略id，用于唯一标识一个数据流转流控策略，在创建数据流转流控策略时由物联网平台分配获得。
+  policy_name
+    string    **参数说明**：数据流转流控策略名称。
+    **取值范围**：长度不超过256，只允许中文、字母、数字、以及_?'#().,&%@!-等字符的组合。
+  description
+    string    **参数说明**：用户自定义的数据流转流控策略描述。
+    **取值范围**：长度不超过256，只允许中文、字母、数字、以及_?'#().,&%@!-等字符的组合。
+  scope
+    string    **参数说明**：流控策略作用域.
+    **取值范围**：
+    - USER：租户级流控策略。
+    - CHANNEL：转发通道级流控策略。
+    - RULE：转发规则级流控策略。
+    - ACTION：转发动作级流控策略。
+  scope_value
+    string    **参数说明**：流控策略作用域附加值。
+    scope取值为USER时，可不携带该字段，表示租户级流控。
+    scope取值为CHANNEL时，**取值范围**：HTTP_FORWARDING、DIS_FORWARDING、OBS_FORWARDING、AMQP_FORWARDING、DMS_KAFKA_FORWARDING。
+    scope取值为RULE时，该字段为对应的ruleId。
+    scope取值为ACTION时，该字段为对应的actionId。
+  limit
+    integer    **参数说明**：数据转发流控大小。单位为tps，取值范围为1~1000的整数，默认为1000.
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "description": "description",
+  "limit": 10,
+  "policy_id": "adadd5cb-6383-4b5b-a65c-f8c92fdf3c34",
+  "policy_name": "policyName",
+  "scope": "CHANNEL",
+  "scope_value": "HTTP_FORWARDING"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

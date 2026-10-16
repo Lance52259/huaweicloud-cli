@@ -1,0 +1,81 @@
+# ListServiceAgency
+
+check service linked agency
+
+- 云服务：SecMaster（SecMaster）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/agency`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --X-Language
+    optional    string    header    语言
+```
+
+## 请求示例
+
+```bash
+hcloud SecMaster ListServiceAgency/v1 --cli-profile=profileName --project_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  create_agency
+    boolean    当前账号是否已创建云服务关联委托
+  role_descriptions.[N].id
+    string    角色id
+  role_descriptions.[N].display_name
+    string    角色名称
+  role_descriptions.[N].role_description
+    string    角色描述
+  role_descriptions.[N].description
+    string    描述
+  role_descriptions.[N].scope
+    string    角色范围
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_agency": true,
+  "role_descriptions": ""
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "csb.00180004",
+  "error_msg": "Do not have the permission to query agency details. Ask the administrator to add the iam:agencies:getAgency permission."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "csb.00180001",
+  "error_msg": "The system is busy. Please try again later."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

@@ -1,0 +1,162 @@
+# ShowHostedDirectConnect
+
+This API is used to query a hosted connection of a partner.
+
+- Service: DC (DC)
+- API Version: v3
+- Request: `GET /v3/{{project_id}}/dcaas/hosted-connects/{{hosted_connect_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --hosted_connect_id
+    required    string    path    Specifies the hosted connection ID.
+  --fields.[N]
+    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --hosting_id.[N]
+    optional    array<string>    query    Specifies operations connection ID for querying hosted connections.
+  --limit
+    optional    integer    query    Specifies the number of records returned on each page.
+    Value range: 1 to 2000
+  --marker
+    optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
+    This parameter must be used together with **limit**.
+  --sort_dir.[N]
+    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_key
+    optional    string    query    Specifies the sorting field.
+```
+
+## Examples
+
+1. Run `hcloud DC ShowHostedDirectConnect --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DC ShowHostedDirectConnect --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "hosted_connect_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "fields.[N]": [
+      "value1"
+    ],
+    "hosting_id.[N]": [
+      "value1"
+    ],
+    "limit": 1,
+    "marker": "value",
+    "sort_dir.[N]": [
+      "value1"
+    ],
+    "sort_key": "value"
+  }
+}
+```
+
+```bash
+hcloud DC ShowHostedDirectConnect --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  hosted_connect
+    string    -
+  hosted_connect.admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  hosted_connect.apply_time
+    string    Specifies when the hosted connection was requested. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connect.bandwidth
+    integer    Specifies the bandwidth of the hosted connection, in Mbit/s.
+  hosted_connect.create_time
+    string    Specifies when the hosted connection was created. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connect.description
+    string    Provides supplementary information about the hosted connection.
+  hosted_connect.hosting_id
+    string    Specifies the ID of the operations connection on which the hosted connection is created.
+  hosted_connect.id
+    string    Specifies the hosted connection ID.
+  hosted_connect.location
+    string    Specifies information about the Direct Connect location.
+  hosted_connect.name
+    string    Specifies the name of the hosted connection.
+  hosted_connect.peer_location
+    string    Specifies the location of the on-premises facility at the other end of the hosted connection, specific to the street or data center name in a city.
+  hosted_connect.port_type
+    string    Specifies the type of the port used by the hosted connection. The value can be **1G**, **10G**, **40G**, or **100G**.
+  hosted_connect.provider
+    string    Specifies the provider of the leased line.
+  hosted_connect.provider_status
+    string    Specifies the carrier status of the hosted connection. The value can be **ACTIVE** or **DOWN**.
+  hosted_connect.status
+    string    Specifies the status of the hosted connection.
+    
+    - **BUILD**: The hosted connection has been enabled.
+    - **ACTIVE**: The hosted connection is normal.
+    - **DOWN**: The port of the operations connection on which the hosted connection is created goes down. There may be a line fault.
+    - **ERROR**: The hosted connection is abnormal.
+    - **PENDING_DELETE**: The hosted connection is being deleted.
+    - **PENDING_UPDATE**: The hosted connection is being updated.
+    - **PENDING_CREATE**: The hosted connection is being created.
+  hosted_connect.tenant_id
+    string    -
+  hosted_connect.type
+    string    Specifies the type of the connection. The value can be **standard** (a standard connection), **hosting** (an operations connection)[, **onestop_standard** (a full-service standard connection), **onestop_hosted** (a full-service operations connection),](tag:hws) or **hosted** (a hosted connection).
+  hosted_connect.vlan
+    integer    Specifies the VLAN that will be allocated to the hosted connection.
+  request_id
+    string    Specifies the request ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "hosted_connect": {
+    "admin_state_up": true,
+    "apply_time": "2022-04-22T06:36:06.000Z",
+    "bandwidth": 0,
+    "create_time": "2022-04-22T06:36:06.000Z",
+    "description": "string",
+    "hosting_id": "string",
+    "id": "0d0fdf63-f2c4-491c-8866-d504796189be",
+    "location": "string",
+    "name": "string",
+    "peer_location": "string",
+    "port_type": "10G",
+    "provider": "string",
+    "provider_status": "ACTIVE",
+    "status": "BUILD",
+    "tenant_id": "32f7402e18154ce5861c9989df956394",
+    "type": "hosted",
+    "vlan": 0
+  },
+  "request_id": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

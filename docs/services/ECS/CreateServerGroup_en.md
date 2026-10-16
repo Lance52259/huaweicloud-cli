@@ -1,0 +1,108 @@
+# CreateServerGroup
+
+This API is used to create an ECS group.
+
+- Service: ECS (ECS)
+- API Version: v2
+- Request: `POST /v1/{{project_id}}/cloudservers/os-server-groups`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --server_group.name
+    required    string    body    Specifies the ECS group name. The value contains 1 to 255 characters.
+  --server_group.policies.[N]
+    required    array<string>    body    Specifies the policies associated with the ECS group. Options:
+    
+    - anti-affinity: ECSs in this group must be deployed on different hosts.
+    - affinity: ECSs in this group must be deployed on the same host.
+    - soft-anti-affinity: ECSs in this group are deployed on different hosts if possible. If the ECSs cannot be deployed on different hosts, deploy them based on the actual condition for successful ECS creation.
+    - soft-affinity: ECSs in this group are deployed on the same host if possible. If the ECSs cannot be deployed on the same host, deploy them based on the actual condition for successful ECS creation.
+    NOTE:
+    Only anti-affinity policies are supported. You are not advised to use other policies. If other policies are used, creating the ECS group will fail.
+```
+
+## Examples
+
+1. Run `hcloud ECS CreateServerGroup --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ECS CreateServerGroup --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "server_group": {
+      "name": "value",
+      "policies": [
+        {}
+      ]
+    }
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ECS CreateServerGroup --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  server_group.id
+    string    Specifies the ECS group UUID.
+  server_group.members.[N]
+    array<string>    Specifies the ECS group name.
+  server_group.metadata.{*}
+    string    Specifies the ECS group metadata.
+  server_group.name
+    string    Specifies the ECS group name.
+  server_group.policies.[N]
+    array<string>    Specifies the policies associated with the ECS group. Options:
+    
+    anti-affinity: ECSs in this group must be deployed on different hosts.
+    affinity: ECSs in this group must be deployed on the same host.
+    soft-anti-affinity: ECSs in this group are deployed on different hosts if possible. If the ECSs cannot be deployed on different hosts, deploy them based on the actual condition for successful ECS creation.
+    soft-affinity: ECSs in this group are deployed on the same host if possible. If the ECSs cannot be deployed on the same host, deploy them based on the actual condition for successful ECS creation.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "server_group": {
+    "id": "5bbcc3c4-1da2-4437-a48a-66f15b1b13f9",
+    "members": [],
+    "metadata": {},
+    "name": "test",
+    "policies": [
+      "anti-affinity"
+    ]
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

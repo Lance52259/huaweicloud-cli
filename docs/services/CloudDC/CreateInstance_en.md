@@ -1,0 +1,144 @@
+# CreateInstance
+
+This API is used to create an instance with more custom parameters, such as an IP address.
+
+The following scheduling policies are supported:
+1. Scheduling to selected servers 
+2. Random scheduling to idle servers
+
+VPC and AI parameter plane networks can be configured.
+
+This API is asynchronous. The instance creation and startup are not completed immediately. You can call the **ShowInstanceStatus** API to check whether the instance status is **running**. If it is, the instance has been created.
+Constraint: The value of **manage_state** for the instances must be **ready**.
+
+- Service: CloudDC (CloudDC)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/instances`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --image_id
+    required    string    body    The image ID.
+  --name
+    required    string    body    The hostname of an instance. The value can contain 1 to 63 characters, including letters (case-sensitive), digits, underscores (_), hyphens (-), and periods (.).
+  --network_interfaces.[N].subnet_id
+    required    string    body    subnet id
+  --password
+    required    string    body    Default login password for the instance administrator. For Linux, the administrator is **root**. For Windows, the administrator is **Administrator**.
+  --vpc_id
+    required    string    body    VPC ID
+  --description
+    optional    string    body    Description of an iMetal Server, which is an empty character string by default.
+  --metadata.{*}
+    optional    string    body    Metadata for creating an iMetal instance.
+    
+    You can use metadata to customize key-value pairs.
+    
+    Note:
+    If the metadata contains sensitive data, take appropriate measures to protect the sensitive data, for example, restricting the access scope and encrypting the data.
+    A maximum of 10 key-value pairs can be injected.
+    A metadata key consists of 1 to 255 characters, including only uppercase letters, lowercase letters, , digits, spaces, hyphens (-), underscores (_), colons (:), and decimal points (.).
+    A metadata value consists of a maximum of 255 characters.
+  --network_interfaces.[N].ipv4_address
+    optional    string    body    Private IPv4 address of an elastic network interface.
+  --placement.server_id
+    optional    string    body    The specified server.
+```
+
+## Examples
+
+1. Run `hcloud CloudDC CreateInstance --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CloudDC CreateInstance --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "description": "value",
+    "image_id": "value",
+    "metadata": {
+      "{*}": "value"
+    },
+    "name": "value",
+    "network_interfaces": [
+      {
+        "ipv4_address": "value",
+        "subnet_id": "value"
+      }
+    ],
+    "password": "value",
+    "placement": {
+      "server_id": "value"
+    },
+    "vpc_id": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CloudDC CreateInstance --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    The Instance ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 202)
+
+```json
+"string"
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "iMetal.00004000",
+  "error_msg": "error message"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "iMetal.00004000",
+  "error_msg": "error message"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "iMetal.00004000",
+  "error_msg": "error message"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

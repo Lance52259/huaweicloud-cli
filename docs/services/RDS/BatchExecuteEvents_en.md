@@ -1,0 +1,217 @@
+# BatchExecuteEvents
+
+events for operating EG Event Center notifications
+
+- Service: RDS (RDS)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/schedule-events`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Language
+    optional    string    header    **Description**：
+    
+    language type.
+    
+    **Limitations**：
+    
+    None.
+    
+    **Range**：
+    
+    - en-us
+    - zh-cn
+    **Default**：
+    
+    en-us。
+  --event_instances.[N].event_id
+    required    string    body    **Description**：
+    
+    Event ID.
+    
+    **Limitations**：
+    
+    None.
+  --event_instances.[N].instance_id
+    required    string    body    **Description**：
+    
+    Instance ID.
+    
+    **Limitations**：
+    
+    None.
+  --operation_type
+    required    string    body    **Description**：
+    
+    Event operation type: cancel | execute | reservation.
+    
+    **Limitations**：
+    
+    None.
+  --event_schedule_window.end_time
+    optional    string    body    **Description**：
+    
+    End time of the plan execution window.
+    
+    **Limitations**：
+    
+    None.
+  --event_schedule_window.planned_day
+    optional    string    body    **Description**：
+    
+    Planned execution date: yyyy-MM-dd.
+    
+    **Limitations**：
+    
+    None.
+  --event_schedule_window.start_time
+    optional    string    body    **Description**：
+    
+    Start time of the plan execution window.
+    
+    **Limitations**：
+    
+    None.
+```
+
+## Examples
+
+1. Run `hcloud RDS BatchExecuteEvents --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud RDS BatchExecuteEvents --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "event_instances": [
+      {
+        "event_id": "value",
+        "instance_id": "value"
+      }
+    ],
+    "event_schedule_window": {
+      "end_time": "value",
+      "planned_day": "value",
+      "start_time": "value"
+    },
+    "operation_type": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud RDS BatchExecuteEvents --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  results
+    array    **Description**：
+    
+    Event operation response result.
+    
+    **Limitations**：
+    
+    None.
+  results.error_code
+    string    **Description**：
+    
+    Error Code.
+    
+    **Limitations**：
+    
+    None.
+  results.error_msg
+    string    **Description**：
+    
+    Error Message.
+    
+    **Limitations**：
+    
+    None.
+  results.id
+    string    **Description**：
+    
+    Event ID.
+    
+    **Limitations**：
+    
+    None.
+  results.instance_id
+    string    **Description**：
+    
+    Instance ID.
+    
+    **Limitations**：
+    
+    None.
+  results.job_id
+    string    **Description**：
+    
+    Task ID.
+    
+    **Limitations**：
+    
+    None.
+  results.success
+    boolean    **Description**：
+    
+    Success: true|false.
+    
+    **Limitations**：
+    
+    None.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "results": [
+    {
+      "error_code": "string",
+      "error_msg": "string",
+      "id": "string",
+      "instance_id": "string",
+      "job_id": "string",
+      "success": true
+    }
+  ]
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

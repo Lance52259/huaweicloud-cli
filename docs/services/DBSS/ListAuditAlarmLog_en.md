@@ -1,0 +1,243 @@
+# ListAuditAlarmLog
+
+Querying Audit Alarm Information
+
+- Service: DBSS (DBSS)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/{{instance_id}}/audit/alarm-log`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    **Definition**:
+    Instance ID. The value can be obtained from the ID field of the API for querying the instance list.
+    **Constraints**
+    N/A
+    **Range**:
+    The value is subject to the value of the API for querying the instance list. The value contains 32 to 64 characters.
+    **Default Value**:
+    N/A
+  --page
+    required    integer    body    Page number
+  --size
+    required    integer    body    Number of records on each page.
+  --risk.[N]
+    optional    array<string>    body    Risk level. The options are as follows:
+    - **LOW**
+    - **MEDIUM**
+    - **HIGH**
+  --status
+    optional    string    body    Alarm confirmation status.
+    - DONE: confirmed
+    - UNDO: unconfirmed
+  --time.end_time
+    optional    string    body    End time, which must be in pairs with start_time. The format must be yyyy-MM-dd HH:mm:ss. Time when an action occurred, in UTC time.
+  --time.start_time
+    optional    string    body    Start time, which must be in pairs with end_time. The format must be yyyy-MM-dd HH:mm:ss. Time when an action occurred, in UTC time.
+  --time.time_range
+    optional    string    body    Time range. This parameter cannot be used together with start_time and end_time. If they are used together, this parameter has a higher priority. The value can be: Enumerated values:
+    - HALF_HOUR: half an hour
+    - HOUR: 1 hour
+    - THREE_HOUR: 3 hours
+    - TWELVE_HOUR: 12 hours
+    - DAY: 1 day
+    - WEEK: 1 week
+    - MONTH: one month
+  --type
+    optional    string    body    Alarm type. The options are as follows:
+    - RISK_RULE: risk rule
+    - RISK_CPU: Threshold-crossing for CPU usage
+    - RISK_MEMORY: The memory usage exceeds the threshold.
+    - RISK_DISK: Threshold-crossing for disk usage
+    - RISK_DISK_CAPACITY: The disk capacity is less than six months.
+    - RISK_BACKUP: Backup failed.
+    - AUDIT_QPS_OVERFLOW: delay alarm when the traffic exceeds the threshold
+    - RISK_AGENT: The agent is abnormal.
+    - AUDIT_BACKUP_FAILED: Instances failed to be backed up (O&M)
+```
+
+## Examples
+
+1. Run `hcloud DBSS ListAuditAlarmLog --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DBSS ListAuditAlarmLog --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "page": 1,
+    "risk": [
+      {}
+    ],
+    "size": 1,
+    "status": "value",
+    "time": {
+      "end_time": "value",
+      "start_time": "value",
+      "time_range": "value"
+    },
+    "type": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DBSS ListAuditAlarmLog --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  total_num
+    integer    Total records.
+  alarm_log.[N].id
+    string    Alarm ID
+  alarm_log.[N].alarmLife
+    string    Alarm status. The options are as follows:
+    - ON
+    - OFF
+  alarm_log.[N].sendEmail
+    boolean    Email notification
+  alarm_log.[N].alarm_time
+    string    Time when an alarm is generated
+  alarm_log.[N].alarm_type
+    string    Alarm type. The options are as follows:
+    - RISK_RULE: risk rule
+    - RISK_CPU: Threshold-crossing for CPU usage
+    - RISK_MEMORY: The memory usage exceeds the threshold.
+    - RISK_DISK: Threshold-crossing for disk usage
+    - RISK_DISK_CAPACITY: The disk capacity is less than six months.
+    - RISK_BACKUP: Backup failed.
+    - AUDIT_QPS_OVERFLOW: delay alarm when the traffic exceeds the threshold
+    - RISK_AGENT: The agent is abnormal.
+    - AUDIT_BACKUP_FAILED: Instances failed to be backed up (O&M)
+  alarm_log.[N].alarm_fix_time
+    string    Indicates the alarm clearing time.
+  alarm_log.[N].alarm_status
+    string    Alarm confirmation status.
+    - DONE: confirmed
+    - UNDO: unconfirmed
+  alarm_log.[N].alarm_risk
+    string    Alarm risk severity
+    - LOW: low
+    - MEDIUM: medium
+    - HIGH: high
+  alarm_log.[N].alarm_description
+    string    Alarm description
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "alarm_log": [
+    {
+      "alarmLife": "ON",
+      "alarm_description": "DISK USAGE 5%",
+      "alarm_fix_time": null,
+      "alarm_risk": "HIGH",
+      "alarm_status": "UNDO",
+      "alarm_time": "2024-04-25 06:55:00",
+      "alarm_type": "RISK_DISK",
+      "id": "99AJFI8BZEbGVdGbOczC",
+      "sendEmail": true
+    },
+    {
+      "alarmLife": "ON",
+      "alarm_description": "MEMORY USAGE 53.54%",
+      "alarm_fix_time": null,
+      "alarm_risk": "HIGH",
+      "alarm_status": "UNDO",
+      "alarm_time": "2024-04-25 06:55:00",
+      "alarm_type": "RISK_MEMORY",
+      "id": "9tAJFI8BZEbGVdGbOcy4",
+      "sendEmail": true
+    },
+    {
+      "alarmLife": "ON",
+      "alarm_description": "CPU USAGE 1.0%",
+      "alarm_fix_time": null,
+      "alarm_risk": "HIGH",
+      "alarm_status": "UNDO",
+      "alarm_time": "2024-04-25 06:55:00",
+      "alarm_type": "RISK_CPU",
+      "id": "9dAJFI8BZEbGVdGbOcyq",
+      "sendEmail": true
+    }
+  ],
+  "total_num": 3
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

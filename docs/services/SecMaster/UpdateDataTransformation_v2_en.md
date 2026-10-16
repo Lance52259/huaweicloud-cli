@@ -1,0 +1,747 @@
+# UpdateDataTransformation
+
+This API is used to update a data processing job.
+
+- Service: SecMaster (SecMaster)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/workspaces/{{workspace_id}}/siem/data-transformations/{{data_transformation_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --data_transformation_id
+    required    string    path    Data conversion ID.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --belong
+    optional    string    body    Ownership.
+  --cu_quota_amount
+    optional    number    body    Total CU quantity.
+  --data_transformation_name
+    optional    string    body    Data conversion name.
+  --description
+    optional    string    body    Data conversion description.
+  --directory
+    optional    string    body    Directory group.
+  --environment
+    optional    string    body    **Definition**
+    Environment type.
+    - **PROD**: production environment
+    - **TEST**: test environment
+    
+    **Constraints**
+    N/A
+    **Range**
+    - PROD
+    - TEST
+    
+    **Default Value**
+    N/A
+  --job_mode
+    optional    string    body    **Definition**
+    Job mode.
+    - **STREAMING**: streaming processing
+    - **BATCH**: batch processing
+    - **SEARCH**: retrieval
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **STREAMING**
+    - BATCH
+    - SEARCH
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.batch_frequency_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.batch_frequency_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.batch_overtime_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.batch_overtime_strategy_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.batch_overtime_strategy_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.batch_overtime_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.dss_id
+    optional    integer    body    Long integer interval.
+  --job_mode_setting.field_not_null_policy
+    optional    string    body    **Definition**
+    Policy for processing non-empty fields in job tables.
+    
+    **LOOSE**
+    **STRICT**
+    **Constraints**
+    N/A
+    **Value Range**
+    
+    LOOSE
+    STRICT
+    **Default Value**
+    LOOSE
+  --job_mode_setting.search_delay_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.search_delay_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.search_frequency_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.search_frequency_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.search_overtime_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.search_overtime_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.search_period_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.search_period_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.search_table_id
+    optional    string    body    UUID
+  --job_mode_setting.search_table_name
+    optional    string    body    Table name.
+  --job_mode_setting.streaming_checkpoint_ttl_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.streaming_checkpoint_ttl_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.streaming_startup_mode
+    optional    string    body    **Definition**
+    Job startup mode.
+    - **UPGRADE**: startup in upgrade mode
+    - **REFRESH_NEW**: startup in refresh mode
+    
+    **Constraints**
+    N/A
+    **Range**
+    - UPGRADE
+    - REFRESH_NEW
+    
+    **Default Value**
+    N/A
+  --job_mode_setting.streaming_state_ttl_interval
+    optional    integer    body    Integer interval.
+  --job_mode_setting.streaming_state_ttl_unit
+    optional    string    body    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  --output_table_id
+    optional    string    body    UUID
+  --output_table_ids.[N]
+    optional    array<string>    body    UUID
+  --output_table_names.[N]
+    optional    array<string>    body    Table name.
+  --script
+    optional    string    body    Job script.
+  --status
+    optional    string    body    **Definition**
+    Job status.
+    - **ENABLED**
+    - **DISABLED**
+    
+    **Constraints**
+    N/A
+    **Range**
+    - ENABLED
+    - DISABLED
+    
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud SecMaster UpdateDataTransformation/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster UpdateDataTransformation/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "belong": "value",
+    "cu_quota_amount": 1,
+    "data_transformation_name": "value",
+    "description": "value",
+    "directory": "value",
+    "environment": "value",
+    "job_mode": "value",
+    "job_mode_setting": {
+      "batch_frequency_interval": 1,
+      "batch_frequency_unit": "value",
+      "batch_overtime_interval": 1,
+      "batch_overtime_strategy_interval": 1,
+      "batch_overtime_strategy_unit": "value",
+      "batch_overtime_unit": "value",
+      "dss_id": 1,
+      "field_not_null_policy": "value",
+      "search_delay_interval": 1,
+      "search_delay_unit": "value",
+      "search_frequency_interval": 1,
+      "search_frequency_unit": "value",
+      "search_overtime_interval": 1,
+      "search_overtime_unit": "value",
+      "search_period_interval": 1,
+      "search_period_unit": "value",
+      "search_table_id": "value",
+      "search_table_name": "value",
+      "streaming_checkpoint_ttl_interval": 1,
+      "streaming_checkpoint_ttl_unit": "value",
+      "streaming_startup_mode": "value",
+      "streaming_state_ttl_interval": 1,
+      "streaming_state_ttl_unit": "value"
+    },
+    "output_table_id": "value",
+    "output_table_ids": [
+      {}
+    ],
+    "output_table_names": [
+      {}
+    ],
+    "script": "value",
+    "status": "value"
+  },
+  "path": {
+    "data_transformation_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster UpdateDataTransformation/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data_transformation_id
+    string    UUID
+  data_transformation_name
+    string    Data conversion name.
+  script
+    string    Job script.
+  status
+    string    **Definition**
+    Job status.
+    - **ENABLED**
+    - **DISABLED**
+    
+    **Constraints**
+    N/A
+    **Range**
+    - ENABLED
+    - DISABLED
+    
+    **Default Value**
+    N/A
+  directory
+    string    Directory group.
+  description
+    string    Data conversion description.
+  job_mode
+    string    **Definition**
+    Job mode.
+    - **STREAMING**: streaming processing
+    - **BATCH**: batch processing
+    - **SEARCH**: retrieval
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **STREAMING**
+    - BATCH
+    - SEARCH
+    
+    **Default Value**
+    N/A
+  job_mode_setting.batch_overtime_interval
+    integer    Integer interval.
+  job_mode_setting.batch_overtime_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.batch_frequency_interval
+    integer    Integer interval.
+  job_mode_setting.batch_frequency_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.streaming_state_ttl_interval
+    integer    Integer interval.
+  job_mode_setting.streaming_state_ttl_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.streaming_checkpoint_ttl_interval
+    integer    Integer interval.
+  job_mode_setting.streaming_checkpoint_ttl_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.streaming_startup_mode
+    string    **Definition**
+    Job startup mode.
+    - **UPGRADE**: startup in upgrade mode
+    - **REFRESH_NEW**: startup in refresh mode
+    
+    **Constraints**
+    N/A
+    **Range**
+    - UPGRADE
+    - REFRESH_NEW
+    
+    **Default Value**
+    N/A
+  job_mode_setting.batch_overtime_strategy_interval
+    integer    Integer interval.
+  job_mode_setting.batch_overtime_strategy_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.search_delay_interval
+    integer    Integer interval.
+  job_mode_setting.search_delay_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.search_frequency_interval
+    integer    Integer interval.
+  job_mode_setting.search_frequency_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.search_overtime_interval
+    integer    Integer interval.
+  job_mode_setting.search_overtime_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.search_period_interval
+    integer    Integer interval.
+  job_mode_setting.search_period_unit
+    string    **Definition**
+    Time unit.
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**: month
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **MINUTE**
+    - **HOUR**
+    - **DAY**
+    - **MONTH**
+    
+    **Default Value**
+    N/A
+  job_mode_setting.search_table_id
+    string    UUID
+  job_mode_setting.search_table_name
+    string    Table name.
+  job_mode_setting.field_not_null_policy
+    string    **Definition**
+    Policy for processing non-empty fields in job tables.
+    
+    **LOOSE**
+    **STRICT**
+    **Constraints**
+    N/A
+    **Value Range**
+    
+    LOOSE
+    STRICT
+    **Default Value**
+    LOOSE
+  process_status
+    string    **Definition**
+    Job processing status.
+    - **COMPLETED**: completed.
+    - **CREATING**: being created
+    - **UPDATING**: being updated
+    - **ENABLING**: being enabled
+    - **DISABLING**: being disabled
+    - **DELETING**: being deleted
+    - **CREATE_FAILED**: creation failed
+    - **UPDATE_FAILED**: update failed
+    - **ENABLE_FAILED**: enabling failed
+    - **DISABLE_FAILED**: disabling failed
+    - **DELETE_FAILED**: deletion failed
+    - **RECOVERING**: being recovered
+    
+    **Constraints**
+    N/A
+    **Range**
+    - COMPLETED
+    - CREATING
+    - UPDATING
+    - ENABLING
+    - DISABLING
+    - DELETING
+    - CREATE_FAILED
+    - UPDATE_FAILED
+    - ENABLE_FAILED
+    - DISABLE_FAILED
+    - DELETE_FAILED
+    - RECOVERING
+    
+    **Default Value**
+    N/A
+  process_error
+    string    **Definition**
+    Data processing error.
+    - **NONE**
+    
+    **Constraints**
+    N/A
+    **Range**
+    - NONE
+    
+    **Default Value**
+    N/A
+  environment
+    string    **Definition**
+    Environment type.
+    - **PROD**: production environment
+    - **TEST**: test environment
+    
+    **Constraints**
+    N/A
+    **Range**
+    - PROD
+    - TEST
+    
+    **Default Value**
+    N/A
+  output_table_id
+    string    UUID
+  output_table_name
+    string    Table name.
+  output_table_ids.[N]
+    array<string>    UUID
+  output_table_names.[N]
+    array<string>    Table name.
+  create_by
+    string    Creator.
+  create_time
+    integer    Timestamp, in ms.
+  update_by
+    string    Updater.
+  update_time
+    integer    Timestamp, in ms.
+  delete_time
+    integer    Timestamp, in ms.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "create_by": "test_account",
+  "create_time": 1726822643601,
+  "delete_time": 0,
+  "description": "test",
+  "directory": "",
+  "environment": "PROD",
+  "job_mode": "STREAMING",
+  "job_mode_setting": {
+    "field_not_null_policy": "LOOSE",
+    "streaming_checkpoint_ttl_interval": 10,
+    "streaming_checkpoint_ttl_unit": "MINUTE",
+    "streaming_startup_mode": "REFRESH_NEW",
+    "streaming_state_ttl_interval": 10,
+    "streaming_state_ttl_unit": "MINUTE"
+  },
+  "output_table_ids": [
+    "2a750856-48b9-4628-b892-1281febc54f5"
+  ],
+  "output_table_names": [
+    "s_sec_mudi_6"
+  ],
+  "process_error": "NONE",
+  "process_status": "UPDATING",
+  "script": "SELECT * FROM s_sec_test;",
+  "status": "DISABLED",
+  "update_by": "test_user",
+  "update_time": 1768293934298
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

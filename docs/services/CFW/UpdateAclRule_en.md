@@ -1,0 +1,884 @@
+# UpdateAclRule
+
+This API is used to update an ACL rule.
+
+- Service: CFW (CFW)
+- API Version: v1
+- Request: `PUT /v1/{{project_id}}/acl-rule/{{acl_rule_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --acl_rule_id
+    required    string    path    **Definition**:
+    Rule ID, which can be obtained by calling the [API for querying protection rules](ListAclRules.xml). Find the value in **data.records.rule_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**:
+    Enterprise project ID, which is the ID of a project planned based on organizations. You can obtain the enterprise project ID by referring to [Obtaining an Enterprise Project ID](cfw_02_0027.xml). If the enterprise project function is not enabled, the value is **0**.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --fw_instance_id
+    optional    string    query    **Definition**:
+    Firewall ID. It is a unique ID generated after a firewall instance is created. You can obtain the firewall ID by referring to [Obtaining a Firewall ID](cfw_02_0028.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    32-bit UUID
+    **Default Value**:
+    N/A
+  --action_type
+    optional    integer    body    **Definition**:
+    Rule action type, which is used to distinguish the action of a rule on traffic.
+    **Constraints**:
+    Only **0** and **1** are allowed.
+    **Range**:
+    **0**: permit; **1**: deny
+    **Default Value**:
+    N/A
+  --address_type
+    optional    integer    body    **Definition**:
+    Internet protocol type of an IP address, which is specified by the customer.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: IPv4; **1**: IPv6
+    **Default Value**:
+    N/A
+  --applications.[N]
+    optional    array<string>    body    **Definition**:
+    List of protocols that a rule applies to.
+    **Constraints**:
+    N/A
+    **Range**:
+    Rule application type. Its value can be **HTTP**, **HTTPS**, **TLS1**, **DNS**, **SSH**, **MYSQL**, **SMTP**, **RDP**, **RDPS**, **VNC**, **POP3**, **IMAP4**, **SMTPS**, **POP3S**, **FTPS**, **ANY**, or **BGP**.
+    **Default Value**:
+    N/A
+  --description
+    optional    string    body    **Definition**:
+    Rule description, which is used to describe the usage of a rule.
+    **Constraints**:
+    N/A
+    **Range**:
+    Can contain 0 to 255 characters.
+    **Default Value**:
+    N/A
+  --destination.address
+    optional    string    body    **Definition**:
+    IP address information, which is used to specify the IP addresses for a rule.
+    **Constraints**:
+    If **type** is set to **0** (manual input), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.address_group.[N]
+    optional    array<string>    body    **Definition**:
+    Address group ID list, which is used to specify the list of address group IDs referenced by a rule. Its value can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects). In the search criteria, **query_address_set_type** must be set to **0** (user-defined address group).
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.address_group_names.[N].address_set_type
+    optional    integer    body    Address group type: **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+  --destination.address_group_names.[N].name
+    optional    string    body    Name of an associated IP address group, which can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+  --destination.address_group_names.[N].set_id
+    optional    string    body    ID of an associated IP address group, which can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+  --destination.address_set_id
+    optional    string    body    **Definition**:
+    ID of the associated IP address group. You can query the IP address group ID by calling the [API for querying address groups](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **type** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.address_set_name
+    optional    string    body    **Definition**:
+    Name of the associated IP address group. You can query the IP address group name by calling the [API for querying address groups](ListAddressSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **type** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A.
+  --destination.address_set_type
+    optional    integer    body    **Definition**:
+    Address group type, which is used to specify the address group type referenced by a rule.
+    **Constraints**:
+    If **address** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    It value can be **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+    **Default Value**:
+    N/A
+  --destination.address_type
+    optional    integer    body    **Definition**:
+    IP address protocol type, which is used to distinguish different Internet protocols.
+    **Constraints**:
+    If **type** is set to **0** (manual input), this parameter cannot be left blank.
+    **Range**:
+    Address type: **0** (IPv4); **1**: (IPv6)
+    **Default Value**:
+    N/A
+  --destination.domain_address_name
+    optional    string    body    **Definition**:
+    Domain name or domain name group name, which is used to specify the domain name or domain name group name referenced by the rule.
+    **Constraints**:
+    If **type** is set to **2** or **7**, the value cannot be empty and can contain up to 255 characters.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.domain_set_id
+    optional    string    body    **Definition**:
+    Domain group ID, which is used to specify the domain name group referenced by a rule. Its value can be obtained by calling the [API for querying the domain name group list](ListDomainSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    The value cannot be left blank when **type** is set to **4** (domain name group) or **7** (domain name group - application).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.domain_set_name
+    optional    string    body    **Definition**:
+    Domain group name, which is used to specify the domain name group referenced by a rule. Its value can be obtained by calling the [API for querying the domain name group list](ListDomainSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    The value cannot be left blank when **type** is set to **4** (domain name group) or **7** (domain name group - application).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.ip_address.[N]
+    optional    array<string>    body    **Definition**:
+    IP address list, which is used to specify the IP address list referenced by a rule.
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.predefined_group.[N]
+    optional    array<string>    body    **Definition**:
+    ID list of predefined address groups. It is used to specify the predefined address group ID list referenced by a rule. Its value can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects). In the search criteria, **query_address_set_type** must be set to **1** (predefined address group).
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    It value can be **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+    **Default Value**:
+    N/A
+  --destination.region_list.[N].description_cn
+    optional    string    body    **Definition**:
+    Region description in Chinese, which is used only for China regions and can be obtained from the [region information table](cfw_02_0031.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.region_list.[N].description_en
+    optional    string    body    **Definition**:
+    Region description in English, which is used only for non-China regions and can be obtained from the [region information table](cfw_02_0031.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.region_list.[N].region_id
+    optional    string    body    **Definition**:
+    Region ID, which is used to specify the region where a rule is used. You can obtain the region ID by referring to [Obtaining the Names and IDs of an Account, IAM User, Project, User Group, Region, and Agency](cfw_02_0030.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.region_list.[N].region_type
+    optional    integer    body    **Definition**:
+    Area type
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: country; **1**: province; **2**: continent
+    **Default Value**:
+    N/A
+  --destination.region_list_json
+    optional    string    body    **Definition**:
+    JSON value of the rule region list, which is used to specify the region name list referenced by the rule.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --destination.type
+    optional    integer    body    **Definition**:
+    Address input type, which is used to distinguish different input types.
+    **Constraints**:
+    If **type** is set to **0** (Internet rule) or **2** (NAT rule), the **direction** is mandatory.
+    **Range**:
+    **0** (manual input), **1** (associated IP address group), **2** (domain name), **3** (geographical location), **4** (domain name group) **5** (multiple objects), **6** (domain name group - network), **7** (domain name group - application).
+    **Default Value**:
+    N/A
+  --direction
+    optional    integer    body    **Definition**:
+    Rule direction. It can be from the cloud to on-premises, or from on-premises to the cloud.
+    **Constraints**:
+    If **type** is set to **0** (Internet rule) or **2** (NAT rule), the direction is mandatory.
+    **Range**:
+    **0**: inbound (on-premises to cloud); **1**: outbound (cloud to on-premises).
+    **Default Value**:
+    N/A
+  --long_connect_enable
+    optional    integer    body    **Definition**:
+    Specifies whether persistent connections are supported.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: not supported; **1**: supported
+    **Default Value**:
+    N/A
+  --long_connect_time
+    optional    integer    body    **Definition**:
+    Duration (in seconds) of a persistent connection, that is, the maximum duration of a traffic session.
+    **Constraints**:
+    Only numbers are allowed.
+    **Range**:
+    1-86,400,000.
+    **Default Value**:
+    N/A
+  --long_connect_time_hour
+    optional    integer    body    **Definition**:
+    Persistent connection duration (in hours).
+    **Constraints**:
+    Only numbers are allowed.
+    **Range**:
+    0-24,000.
+    **Default Value**:
+    N/A
+  --long_connect_time_minute
+    optional    integer    body    **Definition**:
+    Persistent connection duration (in minutes).
+    **Constraints**:
+    Only numbers are allowed.
+    **Range**:
+    0–60
+    **Default Value**:
+    N/A
+  --long_connect_time_second
+    optional    integer    body    **Definition**:
+    Persistent connection duration (in seconds).
+    **Constraints**:
+    Only numbers are allowed.
+    **Range**:
+    0–60
+    **Default Value**:
+    N/A
+  --name
+    optional    string    body    **Definition**:
+    Rule name, which is defined by a user and is used to identify a rule.
+    **Constraints**:
+    The string lentgh can be 0 to 255 characters.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.custom_service.[N].description
+    optional    string    body    **Definition**:
+    Service (protocol, source port, or destination port) member.
+    **Constraints**:
+    The value must be a string consisting of 0 to 255 characters.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.custom_service.[N].dest_port
+    optional    string    body    **Definition**:
+    Destination port, that is, the port of the session receiver.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.custom_service.[N].name
+    optional    string    body    **Definition**:
+    Service (protocol, source port, or destination port) member.
+    **Constraints**:
+    The value must be a string consisting of 0 to 255 characters.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.custom_service.[N].protocol
+    optional    integer    body    **Definition**:
+    Protocol type, which is used to specify the network protocol of a rule.
+    **Constraints**:
+    If **RuleServiceDto.type** is set to **0**, this parameter cannot be left blank.
+    **Range**:
+    **6** (TCP), **17** (UDP), **1** (ICMP), **58** (ICMPv6), or **-1** (Any).
+    **Default Value**:
+    N/A
+  --service.custom_service.[N].source_port
+    optional    string    body    **Definition**:
+    Source port, that is, the port of the session initiator.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.dest_port
+    optional    string    body    **Definition**:
+    Destination port, that is, the port of the session receiver.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.predefined_group.[N]
+    optional    array<string>    body    **Definition**:
+    ID list of predefined service groups, which is used to specify predefined service groups referenced by a rule. Service group ID, which can be obtained by calling the [API for querying the service group list](ListServiceSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    In the search criteria, **query_service_set_type** must be set to **1** (predefined service group).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.protocol
+    optional    integer    body    **Definition**:
+    Service protocol type, which is used to specify the service protocol type referenced by a rule.
+    **Constraints**:
+    If **type** is set to **0** (manual), this parameter cannot be left blank.
+    **Range**:
+    Protocol type: **6** (TCP), **17** (UDP), **1** (ICMP), **58** (ICMPv6), or **-1** (Any).
+    **Default Value**:
+    N/A
+  --service.protocols.[N]
+    optional    array<integer>    body    **Definition**:
+    Protocol list, which is used to specify the protocol list referenced by a rule.
+    **Constraints**:
+    If **type** is set to **0** (manual), this parameter cannot be left blank.
+    **Range**:
+    Protocol type: **6** (TCP), **17** (UDP), **1** (ICMP), **58** (ICMPv6), or **-1** (Any).
+    **Default Value**:
+    N/A
+  --service.service_group.[N]
+    optional    array<string>    body    **Definition**:
+    Service group ID list, which is used to specify the service groups referenced by a rule. Service group ID, which can be obtained by calling the [API for querying the service group list](ListServiceSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    In the search criteria, **query_service_set_type** must be set to **0** (user-defined service group).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.service_group_names.[N].name
+    optional    string    body    **Definition**:
+    Name of a service (protocol, source port, or destination port) group.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.service_group_names.[N].protocols.[N]
+    optional    array<integer>    body    **Definition**:
+    Protocol List
+    **Constraints**:
+    N/A
+    **Range**:
+    Protocol type: **6** (TCP), **17** (UDP), **1** (ICMP), **58** (ICMPv6), or **-1** (Any).
+    **Default Value**:
+    N/A
+  --service.service_group_names.[N].service_set_type
+    optional    integer    body    **Definition**:
+    Type of a service (protocol, source port, or destination port) group.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: custom service group; **1**: predefined service group
+    **Default Value**:
+    N/A
+  --service.service_group_names.[N].set_id
+    optional    string    body    **Definition**:
+    Service group ID, which can be obtained by calling the [API for querying the service group list](ListServiceSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.service_set_id
+    optional    string    body    **Definition**:
+    Service group ID, which specifies the service group referenced by a rule. The service group ID can be obtained by calling the [API for querying the service group list](ListServiceSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **address** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.service_set_name
+    optional    string    body    **Definition**:
+    Name of a service (protocol, source port, or destination port) group. It specifies the service group referenced by a rule. It can be obtained by calling the [API for querying the service group list](ListServiceSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **address** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.service_set_type
+    optional    integer    body    **Definition**:
+    Service group type, which is used to specify the service group type referenced by a rule.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0** (user-defined service group), **1** (common web service), **2** (common remote login and ping), or **3** (common database).
+    **Default Value**:
+    N/A
+  --service.source_port
+    optional    string    body    **Definition**:
+    Source port, that is, the port of the session initiator.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --service.type
+    optional    integer    body    **Definition**:
+    Service input type, which is used to specify the service input type of a rule.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: manual input; **1**: automatic input
+    **Default Value**:
+    N/A
+  --source.address
+    optional    string    body    **Definition**:
+    IP address information, which is used to specify the IP addresses for a rule.
+    **Constraints**:
+    If **type** is set to **0** (manual input), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.address_group.[N]
+    optional    array<string>    body    **Definition**:
+    Address group ID list, which is used to specify the list of address group IDs referenced by a rule. Its value can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects). In the search criteria, **query_address_set_type** must be set to **0** (user-defined address group).
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.address_group_names.[N].address_set_type
+    optional    integer    body    Address group type: **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+  --source.address_group_names.[N].name
+    optional    string    body    Name of an associated IP address group, which can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+  --source.address_group_names.[N].set_id
+    optional    string    body    ID of an associated IP address group, which can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+  --source.address_set_id
+    optional    string    body    **Definition**:
+    ID of the associated IP address group. You can query the IP address group ID by calling the [API for querying address groups](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **type** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.address_set_name
+    optional    string    body    **Definition**:
+    Name of the associated IP address group. You can query the IP address group name by calling the [API for querying address groups](ListAddressSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    If **type** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A.
+  --source.address_set_type
+    optional    integer    body    **Definition**:
+    Address group type, which is used to specify the address group type referenced by a rule.
+    **Constraints**:
+    If **address** is set to **1** (associated IP address group), this parameter cannot be left blank.
+    **Range**:
+    It value can be **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+    **Default Value**:
+    N/A
+  --source.address_type
+    optional    integer    body    **Definition**:
+    IP address protocol type, which is used to distinguish different Internet protocols.
+    **Constraints**:
+    If **type** is set to **0** (manual input), this parameter cannot be left blank.
+    **Range**:
+    Address type: **0** (IPv4); **1**: (IPv6)
+    **Default Value**:
+    N/A
+  --source.domain_address_name
+    optional    string    body    **Definition**:
+    Domain name or domain name group name, which is used to specify the domain name or domain name group name referenced by the rule.
+    **Constraints**:
+    If **type** is set to **2** or **7**, the value cannot be empty and can contain up to 255 characters.
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.domain_set_id
+    optional    string    body    **Definition**:
+    Domain group ID, which is used to specify the domain name group referenced by a rule. Its value can be obtained by calling the [API for querying the domain name group list](ListDomainSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    The value cannot be left blank when **type** is set to **4** (domain name group) or **7** (domain name group - application).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.domain_set_name
+    optional    string    body    **Definition**:
+    Domain group name, which is used to specify the domain name group referenced by a rule. Its value can be obtained by calling the [API for querying the domain name group list](ListDomainSets.xml). Find the value in **data.records.name** (The period [.] is used to separate different levels of objects).
+    **Constraints**:
+    The value cannot be left blank when **type** is set to **4** (domain name group) or **7** (domain name group - application).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.ip_address.[N]
+    optional    array<string>    body    **Definition**:
+    IP address list, which is used to specify the IP address list referenced by a rule.
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.predefined_group.[N]
+    optional    array<string>    body    **Definition**:
+    ID list of predefined address groups. It is used to specify the predefined address group ID list referenced by a rule. Its value can be obtained by calling the [API for querying the address group list](ListAddressSets.xml). Find the value in **data.records.set_id** (The period [.] is used to separate different levels of objects). In the search criteria, **query_address_set_type** must be set to **1** (predefined address group).
+    **Constraints**:
+    This parameter cannot be left blank when **type** is set to **5** (multiple objects).
+    **Range**:
+    It value can be **0** (user-defined address group), **1** (WAF proxy IP address group), **2** (DDoS back-to-source IP address group), or **3** (NAT64 address group).
+    **Default Value**:
+    N/A
+  --source.region_list.[N].description_cn
+    optional    string    body    **Definition**:
+    Region description in Chinese, which is used only for China regions and can be obtained from the [region information table](cfw_02_0031.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.region_list.[N].description_en
+    optional    string    body    **Definition**:
+    Region description in English, which is used only for non-China regions and can be obtained from the [region information table](cfw_02_0031.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.region_list.[N].region_id
+    optional    string    body    **Definition**:
+    Region ID, which is used to specify the region where a rule is used. You can obtain the region ID by referring to [Obtaining the Names and IDs of an Account, IAM User, Project, User Group, Region, and Agency](cfw_02_0030.xml).
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.region_list.[N].region_type
+    optional    integer    body    **Definition**:
+    Area type
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: country; **1**: province; **2**: continent
+    **Default Value**:
+    N/A
+  --source.region_list_json
+    optional    string    body    **Definition**:
+    JSON value of the rule region list, which is used to specify the region name list referenced by the rule.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --source.type
+    optional    integer    body    **Definition**:
+    Address input type, which is used to distinguish different input types.
+    **Constraints**:
+    If **type** is set to **0** (Internet rule) or **2** (NAT rule), the **direction** is mandatory.
+    **Range**:
+    **0** (manual input), **1** (associated IP address group), **2** (domain name), **3** (geographical location), **4** (domain name group) **5** (multiple objects), **6** (domain name group - network), **7** (domain name group - application).
+    **Default Value**:
+    N/A
+  --status
+    optional    integer    body    **Definition**:
+    Rule status, which is used to determine whether a rule is enabled.
+    **Constraints**:
+    Only **0** and **1** are allowed.
+    **Range**:
+    **0**: disable; **1**: enable
+    **Default Value**:
+    N/A
+  --tag.tag_id
+    optional    string    body    **Definition**:
+    Rule ID
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --tag.tag_key
+    optional    string    body    **Definition**:
+    Rule tag key.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --tag.tag_value
+    optional    string    body    **Definition**:
+    Rule tag value.
+    **Constraints**:
+    N/A
+    **Range**:
+    N/A
+    **Default Value**:
+    N/A
+  --type
+    optional    integer    body    **Definition**:
+    Rule type, which is used to distinguish different protected objects.
+    **Constraints**:
+    N/A
+    **Range**:
+    **0**: Internet border rule. The source and destination addresses must be EIPs or domain names.
+    **1**: Inter-VPC rule. The source and destination addresses must be private IP addresses.
+    **2**: NAT rule. The source address must be a private IP address, and the destination address must be an EIP or a domain name.
+    **Default Value**:
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud CFW UpdateAclRule --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CFW UpdateAclRule --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "action_type": 1,
+    "address_type": 1,
+    "applications": [
+      {}
+    ],
+    "description": "value",
+    "destination": {
+      "address": "value",
+      "address_group": [
+        {}
+      ],
+      "address_group_names": [
+        {
+          "address_set_type": 1,
+          "name": "value",
+          "set_id": "value"
+        }
+      ],
+      "address_set_id": "value",
+      "address_set_name": "value",
+      "address_set_type": 1,
+      "address_type": 1,
+      "domain_address_name": "value",
+      "domain_set_id": "value",
+      "domain_set_name": "value",
+      "ip_address": [
+        {}
+      ],
+      "predefined_group": [
+        {}
+      ],
+      "region_list": [
+        {
+          "description_cn": "value",
+          "description_en": "value",
+          "region_id": "value",
+          "region_type": 1
+        }
+      ],
+      "region_list_json": "value",
+      "type": 1
+    },
+    "direction": 1,
+    "long_connect_enable": 1,
+    "long_connect_time": 1,
+    "long_connect_time_hour": 1,
+    "long_connect_time_minute": 1,
+    "long_connect_time_second": 1,
+    "name": "value",
+    "service": {
+      "custom_service": [
+        {
+          "description": "value",
+          "dest_port": "value",
+          "name": "value",
+          "protocol": 1,
+          "source_port": "value"
+        }
+      ],
+      "dest_port": "value",
+      "predefined_group": [
+        {}
+      ],
+      "protocol": 1,
+      "protocols": [
+        {}
+      ],
+      "service_group": [
+        {}
+      ],
+      "service_group_names": [
+        {
+          "name": "value",
+          "protocols": [
+            {}
+          ],
+          "service_set_type": 1,
+          "set_id": "value"
+        }
+      ],
+      "service_set_id": "value",
+      "service_set_name": "value",
+      "service_set_type": 1,
+      "source_port": "value",
+      "type": 1
+    },
+    "source": {
+      "address": "value",
+      "address_group": [
+        {}
+      ],
+      "address_group_names": [
+        {
+          "address_set_type": 1,
+          "name": "value",
+          "set_id": "value"
+        }
+      ],
+      "address_set_id": "value",
+      "address_set_name": "value",
+      "address_set_type": 1,
+      "address_type": 1,
+      "domain_address_name": "value",
+      "domain_set_id": "value",
+      "domain_set_name": "value",
+      "ip_address": [
+        {}
+      ],
+      "predefined_group": [
+        {}
+      ],
+      "region_list": [
+        {
+          "description_cn": "value",
+          "description_en": "value",
+          "region_id": "value",
+          "region_type": 1
+        }
+      ],
+      "region_list_json": "value",
+      "type": 1
+    },
+    "status": 1,
+    "tag": {
+      "tag_id": "value",
+      "tag_key": "value",
+      "tag_value": "value"
+    },
+    "type": 1
+  },
+  "path": {
+    "acl_rule_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value",
+    "fw_instance_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CFW UpdateAclRule --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data.id
+    string    **Definition**:
+    Rule ID
+    **Range**:
+    N/A
+  data.name
+    string    **Definition**:
+    Rule
+    **Range**:
+    N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "data": {
+    "id": "ceaa0407-b9c8-4dfd-9eca-b6ead2dfd031"
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "CFW.00200005",
+  "error_msg": "Object not found."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

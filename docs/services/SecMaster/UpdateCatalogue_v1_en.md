@@ -1,0 +1,170 @@
+# UpdateCatalogue
+
+This API is used to modify a custom directory.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `PUT /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/catalogues/{{catalogue_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --catalogue_id
+    required    string    path    Directory ID.
+  --workspace_id
+    required    string    path    **Definition**
+    Workspace ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --catalogue_address
+    required    string    body    Directory address.
+  --layout_id
+    required    string    body    Layout ID.
+  --parent_alias_en
+    required    string    body    Level-1 directory alias (English).
+  --parent_alias_zh
+    required    string    body    Level-1 directory alias (Chinese).
+  --second_alias_en
+    required    string    body    Level-2 directory alias (English).
+  --second_alias_zh
+    required    string    body    Level-2 directory alias (Chinese).
+  --second_catalogue
+    required    string    body    Level-2 directory name.
+  --layout_name
+    optional    string    body    Layout name.
+  --publisher_name
+    optional    string    body    Publisher.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster UpdateCatalogue/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster UpdateCatalogue/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "catalogue_address": "value",
+    "layout_id": "value",
+    "layout_name": "value",
+    "parent_alias_en": "value",
+    "parent_alias_zh": "value",
+    "publisher_name": "value",
+    "second_alias_en": "value",
+    "second_alias_zh": "value",
+    "second_catalogue": "value"
+  },
+  "path": {
+    "catalogue_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster UpdateCatalogue/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Error code.
+  data.id
+    string    Directory ID.
+  data.parent_catalogue
+    string    Level-1 directory name.
+  data.second_catalogue
+    string    Level-2 directory name.
+  data.catalogue_status
+    boolean    Whether the directory is built in the system.
+  data.catalogue_address
+    string    Directory address.
+  data.layout_id
+    string    Layout ID.
+  data.layout_name
+    string    Layout name.
+  data.publisher_name
+    string    Publisher.
+  data.is_card_area
+    boolean    Whether to display the card area.
+  data.is_display
+    boolean    Whether to display the directory.
+  data.is_landing_page
+    boolean    Whether the page is a landing page.
+  data.is_navigation
+    boolean    Whether to display the breadcrumb navigation.
+  data.parent_alias_en
+    string    Level-1 directory alias (English).
+  data.parent_alias_zh
+    string    Level-1 directory alias (Chinese).
+  data.second_alias_en
+    string    Level-2 directory alias (English).
+  data.second_alias_zh
+    string    Level-2 directory alias (Chinese).
+  message
+    string    Response information.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+  "data": {
+    "catalogue_address": "/ssa/workspace/soc/custom",
+    "id": "01a09270-33c1-4918-ab74-dc746acb8f8d",
+    "is_card_area": true,
+    "is_display": true,
+    "is_landing_page": false,
+    "is_navigation": true,
+    "layout_id": "7685334e-6fc3-4be1-a8f9-f0cd4cf080dc",
+    "layout_name": "test",
+    "parent_alias_en": "parent_alias_en",
+    "parent_alias_zh": "alias_zh",
+    "parent_catalogue": "parent_catalogue",
+    "publisher_name": "SCC_InfrastructureSecurityService",
+    "second_alias_en": "alias_en",
+    "second_alias_zh": "alias_zh",
+    "second_catalogue": "second"
+  },
+  "message": "Error message"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "code": "SecMaster.20040001",
+  "message": "Parameter error."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,185 @@
+# CreateRetryPolicy
+
+This API is used to create a retry emergency policy.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/policys`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Secmaster-Version
+    required    string    header    Service version, for example, 25.5.0.
+  --workspace_id
+    required    string    path    **Definition**
+    Workspace ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --action_type
+    required    string    query    Operation type. The value can be **create** or **retry**.
+  --data_object.account_scope
+    optional    string    body    Account scope.
+  --data_object.block_age.block_ageing
+    optional    string    body    Aging time. The value is a timestamp, in ms.
+  --data_object.block_age.is_block_ageing
+    optional    boolean    body    Whether to block aging.
+  --data_object.block_target
+    optional    string    body    Policy object.
+  --data_object.defense_policy_list.[N].defense_connection_id
+    optional    string    body    Operation connection ID.
+  --data_object.defense_policy_list.[N].defense_connection_name
+    optional    string    body    Operation connection name.
+  --data_object.defense_policy_list.[N].defense_connection_region_id
+    optional    string    body    Region ID for the defense layer policy.
+  --data_object.defense_policy_list.[N].defense_connection_region_name
+    optional    string    body    Region for the defense layer policy.
+  --data_object.defense_policy_list.[N].defense_type
+    optional    string    body    Defense layer service.
+  --data_object.defense_policy_list.[N].target_enterprise_id
+    optional    string    body    Enterprise project ID.
+  --data_object.defense_policy_list.[N].target_enterprise_name
+    optional    string    body    Enterprise project name.
+  --data_object.defense_policy_list.[N].target_project_id
+    optional    string    body    Project ID for the defense layer policy.
+  --data_object.defense_policy_list.[N].target_project_name
+    optional    string    body    Project ID for the defense layer policy.
+  --data_object.description
+    optional    string    body    Description.
+  --data_object.eps_scope
+    optional    string    body    Enterprise project scope.
+  --data_object.labels
+    optional    string    body    Tag.
+  --data_object.policy_category
+    optional    string    body    Type. The value can be **WHITE** or **BLOCK**. **WHITE**: Objects such as IP addresses will be added to the whitelist. **BLOCK**: The objects such as IP addresses will be added to the blacklist.
+  --data_object.policy_direction
+    optional    string    body    Inbound or outbound.
+  --data_object.policy_type.policy_type
+    optional    string    body    Block type. Options: **User Name**, **Source Ip**, and **Domain Name**.
+  --data_object.region_id
+    optional    string    body    Region ID.
+  --data_object.region_scope
+    optional    string    body    Region range.
+  --data_object.retry_list.[N]
+    optional    array<string>    body    Retry policy ID.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster CreateRetryPolicy/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster CreateRetryPolicy/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "data_object": {
+      "account_scope": "value",
+      "block_age": {
+        "block_ageing": "value",
+        "is_block_ageing": true
+      },
+      "block_target": "value",
+      "defense_policy_list": [
+        {
+          "defense_connection_id": "value",
+          "defense_connection_name": "value",
+          "defense_connection_region_id": "value",
+          "defense_connection_region_name": "value",
+          "defense_type": "value",
+          "target_enterprise_id": "value",
+          "target_enterprise_name": "value",
+          "target_project_id": "value",
+          "target_project_name": "value"
+        }
+      ],
+      "description": "value",
+      "eps_scope": "value",
+      "labels": "value",
+      "policy_category": "value",
+      "policy_direction": "value",
+      "policy_type": {
+        "policy_type": "value"
+      },
+      "region_id": "value",
+      "region_scope": "value",
+      "retry_list": [
+        {}
+      ]
+    }
+  },
+  "path": {
+    "project_id": "value",
+    "workspace_id": "value"
+  },
+  "query": {
+    "action_type": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster CreateRetryPolicy/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Status code.
+  data
+    string    Delivered task ID.
+  message
+    string    Status Information.
+  request_id
+    string    Request ID.
+  success
+    boolean    Request status.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "00000000",
+  "data": "b724da59-81db-4dc9-b059-d519869e9a41",
+  "message": "",
+  "request_id": "",
+  "success": true
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "code": "SecMaster.20040001",
+  "message": "Parameter error."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

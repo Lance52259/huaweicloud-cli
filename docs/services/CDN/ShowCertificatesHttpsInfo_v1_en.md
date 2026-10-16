@@ -1,0 +1,125 @@
+# ShowCertificatesHttpsInfo
+
+Querying All Domain Names Associated with HTTPS Certificates
+
+- Service: CDN (CDN)
+- API Version: v1
+- Request: `GET /v1.0/cdn/domains/https-certificate-info`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_name
+    optional    string    query    Specifies the accelerated domain name.
+  --enterprise_project_id
+    optional    string    query    Enterprise project that the resource belongs to. This parameter is valid only when the enterprise project function is enabled. The value **all** indicates all projects. This parameter is mandatory when you use an IAM user to call this API.
+    
+    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+  --page_number
+    optional    integer    query    Specifies the page number. The value ranges from 1 to 65,535. If this parameter is not set, the default value **1** is used.
+  --page_size
+    optional    integer    query    Specifies the number of records on each page. The value ranges from 1 to 10,000. If this parameter is not set, the default value **30** is used.
+  --user_domain_id
+    optional    string    query    Specifies the domain ID of the domain name's owner.
+```
+
+## Examples
+
+1. Run `hcloud CDN ShowCertificatesHttpsInfo/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CDN ShowCertificatesHttpsInfo/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "query": {
+    "domain_name": "value",
+    "enterprise_project_id": "value",
+    "page_number": 1,
+    "page_size": 1,
+    "user_domain_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CDN ShowCertificatesHttpsInfo/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Specifies the total number of queried records.
+  https.[N].domain_id
+    string    Domain ID.
+  https.[N].domain_name
+    string    Domain name associated with the certificate.
+  https.[N].cert_name
+    string    Certificate name.
+  https.[N].certificate
+    string    Certificate content.
+  https.[N].private_key
+    string    Private key.
+  https.[N].certificate_type
+    integer    Certificate type. Possible values: 0 (your own certificate), 1 (Huawei-managed certificate), and 2 (SCM certificate).
+  https.[N].expiration_time
+    integer    Certificate expiration time.
+  https.[N].https_status
+    integer    Whether HTTPS is enabled. **0**: HTTPS is disabled. **1**: HTTPS is enabled and the origin protocol is the same as that of user requests. **2**: HTTPS is enabled and the origin protocol is HTTP.
+  https.[N].force_redirect_https
+    integer    Whether force redirect to HTTPS is enabled. Possible values: **0** (no) and **1** (yes).
+  https.[N].force_redirect_config.switch
+    integer    Specifies whether to enable forcible redirect. Possible values: **1** (enabled) and **0** (disabled).
+  https.[N].force_redirect_config.redirect_type
+    string    Specifies the protocol to which requests are forcibly redirected. Possible values: **http** and **https**.
+  https.[N].http2
+    integer    Specifies whether to use HTTP/2. Possible values: **1** (yes) and **0** (no).
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "https": [
+    {
+      "cert_name": "cdn_test",
+      "certificate": "-----BEGIN CERTIFICATE-----XX-----END CERTIFICATE-----",
+      "certificate_type": 0,
+      "domain_id": "3e****************************63",
+      "domain_name": "www.example.com",
+      "expiration_time": 1606187416000,
+      "force_redirect_config": {
+        "redirect_type": "http",
+        "switch": 1
+      },
+      "force_redirect_https": 2,
+      "http2": 0,
+      "https_status": 1,
+      "private_key": null
+    }
+  ],
+  "total": 1
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

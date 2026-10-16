@@ -1,0 +1,107 @@
+# ShowDomainProtectPolicy
+
+This API is used to query the operation protection policy.
+
+ The API can be called using both the global endpoint and region-specific endpoints. For IAM endpoints, see [Regions and Endpoints](https://developer.huaweicloud.com/en-us/endpoint?IAM).
+
+- Service: IAM (IAM)
+- API Version: v3
+- Request: `GET /v3.0/OS-SECURITYPOLICY/domains/{{domain_id}}/protect-policy`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID. For details about how to obtain the account ID, see [Obtaining Account, IAM User, Group, Project, and Agency Information](https://support.huaweicloud.com/en-us/api-iam/iam_17_0002.html).
+```
+
+## Examples
+
+```bash
+hcloud IAM ShowDomainProtectPolicy/v3 --cli-profile=profileName --domain_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  protect_policy.allow_user.manage_accesskey
+    boolean    Indicates whether to allow sub-users to manage AKs. The value can be true or false.
+  protect_policy.allow_user.manage_email
+    boolean    Indicates whether a sub-user is allowed to modify the email address. The value can be true or false.
+  protect_policy.allow_user.manage_mobile
+    boolean    Indicates whether a sub-user is allowed to modify the phone number. The value can be true or false.
+  protect_policy.allow_user.manage_password
+    boolean    Indicates whether sub-users are allowed to change their passwords. The value can be true or false.
+  protect_policy.operation_protection
+    boolean    Indicates whether to enable operation protection. The value can be true or false.
+  protect_policy.mobile
+    string    Mobile number used for operation protection verification.
+  protect_policy.admin_check
+    string    Indicates whether to specify personnel for verification. On indicates that the specified person is verified. The scene parameter is mandatory. Off indicates operator authentication.
+  protect_policy.email
+    string    Action Protection verifies the specified email address.
+  protect_policy.scene
+    string    Verification mode of specified personnel for operation protection. This parameter is mandatory when admin_check is set to on. The options are mobile and email.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "protect_policy": {
+    "admin_check": "off",
+    "allow_user": {
+      "manage_accesskey": false,
+      "manage_email": false,
+      "manage_mobile": false,
+      "manage_password": false
+    },
+    "email": "",
+    "mobile": "",
+    "operation_protection": false,
+    "scene": ""
+  }
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "IAM.0002",
+  "error_msg": "You are not authorized to perform the requested action."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "IAM.0004",
+  "error_msg": "Could not find %(target)s: %(target_id)s."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "IAM.0006",
+  "error_msg": "An unexpected error prevented the server from fulfilling your request."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

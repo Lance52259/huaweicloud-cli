@@ -1,0 +1,293 @@
+# ListAlertRuleTemplates
+
+列出告警规则模板
+
+- 云服务：SecMaster（SecMaster）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/workspaces/{{workspace_id}}/siem/alert-rules/templates`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --workspace_id
+    required    string    path    工作空间 ID
+  --limit
+    required    integer    query    条数
+  --offset
+    required    integer    query    偏移量
+  --severity
+    optional    array<string>    query    **参数解释**:
+    告警等级
+    - TIPS 提示
+    - LOW 低危
+    - MEDIUM 中危
+    - HIGH 高危
+    - FATAL 致命
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - TIPS
+    - LOW
+    - MEDIUM
+    - HIGH
+    - FATAL
+    
+    **默认值**
+    不涉及
+  --sort_dir
+    optional    string    query    **参数解释**:
+    目录排序
+    - asc 升序排列
+    - desc 降序排列
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - asc
+    - desc
+    
+    **默认值**
+    不涉及
+  --sort_key
+    optional    string    query    排序字段
+```
+
+## 请求示例
+
+1. 执行 `hcloud SecMaster ListAlertRuleTemplates/v1 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud SecMaster ListAlertRuleTemplates/v1 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "path": {
+    "project_id": "value",
+    "workspace_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "severity": [
+      "value1"
+    ],
+    "sort_dir": "value",
+    "sort_key": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster ListAlertRuleTemplates/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    总数量
+  records.[N].custom_properties.{*}
+    string    自定义扩展信息
+  records.[N].data_source
+    string    数据源
+  records.[N].event_grouping
+    boolean    告警分组
+  records.[N].query
+    string    查询语句
+  records.[N].query_type
+    string    **参数解释**:
+    查询语法类型
+    - SQL查询
+    **约束限制**:
+    不涉及 
+    **取值范围**:
+    - SQL
+    **默认值**: 
+    SQL
+  records.[N].schedule.delay_interval
+    integer    延迟间隔
+  records.[N].schedule.frequency_interval
+    integer    调度间隔
+  records.[N].schedule.frequency_unit
+    string    **参数解释**:
+    调度间隔单位
+    - MINUTE10 10分钟
+    - HOUR 小时
+    - DAY 天
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - MINUTE
+    - HOUR
+    - DAY
+    
+    **默认值**
+    不涉及
+  records.[N].schedule.overtime_interval
+    integer    超时间隔
+  records.[N].schedule.period_interval
+    integer    时间窗口间隔
+  records.[N].schedule.period_unit
+    string    **参数解释**:
+    时间窗口单位
+    - MINUTE10 10分钟
+    - HOUR 小时
+    - DAY 天
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - MINUTE
+    - HOUR
+    - DAY
+    
+    **默认值**
+    不涉及
+  records.[N].severity
+    string    **参数解释**:
+    告警等级
+    - TIPS 提示
+    - LOW 低危
+    - MEDIUM 中危
+    - HIGH 高危
+    - FATAL 致命
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - TIPS
+    - LOW
+    - MEDIUM
+    - HIGH
+    - FATAL
+    
+    **默认值**
+    不涉及
+  records.[N].template_id
+    string    告警规则模板 ID
+  records.[N].template_name
+    string    告警规则模板名称
+  records.[N].triggers.[N].accumulated_times
+    integer    累计次数
+  records.[N].triggers.[N].expression
+    string    表达式
+  records.[N].triggers.[N].mode
+    string    **参数解释**:
+    指标模式
+    - COUNT 数量
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - COUNT
+    
+    **默认值**
+    不涉及
+  records.[N].triggers.[N].operator
+    string    **参数解释**:
+    操作符类型
+    - GT 大于
+    - LT 小于
+    - EQ 等于
+    - NE 不等于
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - GT
+    - LT
+    - EQ
+    - NE
+    
+    **默认值**
+    不涉及
+  records.[N].triggers.[N].severity
+    string    **参数解释**:
+    告警等级
+    - TIPS 提示
+    - LOW 低危
+    - MEDIUM 中危
+    - HIGH 高危
+    - FATAL 致命
+    
+    **约束限制**
+    不涉及
+    **取值范围**:
+    - TIPS
+    - LOW
+    - MEDIUM
+    - HIGH
+    - FATAL
+    
+    **默认值**
+    不涉及
+  records.[N].update_time
+    integer    更新时间
+  records.[N].version
+    string    版本
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "count": 9223372036854776000,
+  "records": [
+    {
+      "custom_properties": {
+        "maintainer": "isap",
+        "references": "https://localhost/references"
+      },
+      "data_source": "sec_hss_vul",
+      "event_grouping": true,
+      "query": "* | select status, count(*) as count group by status",
+      "query_type": "SQL",
+      "schedule": {
+        "delay_interval": 2,
+        "frequency_interval": 5,
+        "frequency_unit": "MINUTE",
+        "overtime_interval": 10,
+        "period_interval": 5,
+        "period_unit": "MINUTE"
+      },
+      "severity": "TIPS",
+      "template_id": "443a0117-1aa4-4595-ad4a-796fad4d4950",
+      "template_name": "Alert rule template",
+      "triggers": [
+        {
+          "expression": 10,
+          "mode": "COUNT",
+          "operator": "GT",
+          "severity": "TIPS"
+        }
+      ],
+      "update_time": 1665221214,
+      "version": "1.0.0"
+    }
+  ]
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

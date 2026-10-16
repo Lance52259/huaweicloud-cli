@@ -1,0 +1,109 @@
+# CreateGrant
+
+- Description: This API is used to create a grant. A grantee can perform operations on a granted key.
+- Note:
+   - The aliases of default master keys (aliases ended with **/default**) cannot be granted.
+
+- Service: KMS (KMS)
+- API Version: v2
+- Request: `POST /v1.0/{{project_id}}/kms/create-grant`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --grantee_principal
+    required    string    body    Indicates the ID of the authorized user. The value is between 1 to 64 bytes and meets the regular expression **^[a-zA-Z0-9]{1,64}$**.
+    Example: 0d0466b00d0466b00d0466b00d0466b0
+  --key_id
+    required    string    body    Key ID. It should be 36 bytes and match the regular expression ^[0-9a-z]{8}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{12}$.
+    Example: 0d0466b0-e727-4d9c-b35d-f84bb474a37f
+  --operations.[N]
+    required    array<string>    body    List of granted operations.
+    Values: **create-datakey**, **create-datakey-without-plaintext**, **encrypt-datakey**, **decrypt-datakey**, **describe-key**, **create-grant**, **retire-grant**, **encrypt-data**, **decrypt-data**
+    A value containing only **create-grant** is invalid.
+     - create-datakey: Creating a DEK
+     - create-datakey-without-plaintext: Creating a Plaintext-free DEK
+     - encrypt-datakey: Encrypting a DEK
+     - decrypt-datakey: Decrypting a DEK
+     - describe-key: Querying Key Details
+     - retire-grant: Creating a Grant
+     - encrypt-data: Encrypting Data
+     - decrypt-data: Decrypting Data
+  --grantee_principal_type
+    optional    string    body    Authorization type. Values: user, domain. The default value is **user**.
+  --name
+    optional    string    body    Grant name. The value can contain 1 to 255 characters and matches the regular expression **^[a-zA-Z0-9:/_-]{1,255}$**.
+  --retiring_principal
+    optional    string    body    Indicates the ID of the retiring user. The value is between 1 to 64 bytes and meets the regular expression **^[a-zA-Z0-9]{1,64}$**.
+    Example: 0d0466b00d0466b00d0466b00d0466b0
+  --sequence
+    optional    string    body    36-byte sequence number of a request message.
+    Example: **919c82d4-8046-4722-9094-35c3c6524cff**
+```
+
+## Examples
+
+1. Run `hcloud KMS CreateGrant --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud KMS CreateGrant --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "grantee_principal": "value",
+    "grantee_principal_type": "value",
+    "key_id": "value",
+    "name": "value",
+    "operations": [
+      {}
+    ],
+    "retiring_principal": "value",
+    "sequence": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud KMS CreateGrant --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  grant_id
+    string    Grant ID, which contains 64 bytes.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "grant_id": "7c9a3286af4fcca5f0a385ad13e1d21a50e27b6dbcab50f37f30f93b8939827d"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

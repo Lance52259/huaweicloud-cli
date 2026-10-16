@@ -1,0 +1,1 @@
+{"Params":null,"Description":"该接口用于获取系统中所有可用的基础大模型及微调模型的详细列表，涵盖模型能力类型、状态及访问参数。","Request":{"Scheme":"https","Path":"/v1/ops/evaluation-models","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":"application/json"},"GroupId":"d0e104239636d44a8393352527265b74","UpdateTime":0,"CLIVersion":""}

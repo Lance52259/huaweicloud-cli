@@ -1,0 +1,93 @@
+# ShowCatalogDetail
+
+查询服务目录。
+
+- 云服务：DataArtsStudio（DataArtsStudio）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/service/servicecatalogs/{{catalog_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --workspace
+    required    string    header    工作空间ID，获取方法请参见[实例ID和工作空间ID](dataartsstudio_02_0350.xml)。
+  --Dlm-Type
+    optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
+  --catalog_id
+    required    string    path    目录编号。
+```
+
+## 请求示例
+
+```bash
+hcloud DataArtsStudio ShowCatalogDetail --cli-profile=profileName --project_id=value --workspace=value --catalog_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  catalog_id
+    string    目录编号
+  name
+    string    名称
+  path
+    string    路径
+  catalog_total
+    integer    子目录数
+  api_total
+    integer    子API数
+  description
+    string    描述
+  create_time
+    integer    创建时间
+  create_user
+    string    创建者
+  update_time
+    integer    更新时间
+  update_user
+    string    更新者
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "api_total": 1,
+  "catalog_id": "2847131b4d5a26c5bd4bfd9d8f63f577",
+  "catalog_total": 1,
+  "create_time": 1578284788000,
+  "create_user": "张三",
+  "description": "this is a demo",
+  "name": "demo",
+  "path": "/demo1/demo2/demo",
+  "update_time": 1578284788000,
+  "update_user": "张三"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DLS.1000",
+  "error_msg": "process failed"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

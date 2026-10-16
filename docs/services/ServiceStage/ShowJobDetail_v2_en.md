@@ -1,0 +1,149 @@
+# ShowJobDetail
+
+This API is used to obtain job details.
+
+- Service: ServiceStage (ServiceStage)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/cas/jobs/{{job_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --job_id
+    required    string    path    Job ID.
+  --desc
+    optional    string    query    Whether query results are displayed in descending order. true indicates desc (descending order), and false indicates asc (ascending order).
+  --instance_id
+    optional    string    query    Component instance ID.
+  --limit
+    optional    integer    query    Number of records to be queried. This parameter is used for pagination query.
+  --offset
+    optional    integer    query    Offset. This parameter is used for pagination query.
+```
+
+## Examples
+
+1. Run `hcloud ServiceStage ShowJobDetail/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ServiceStage ShowJobDetail/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "job_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "desc": "value",
+    "instance_id": "value",
+    "limit": 1,
+    "offset": 1
+  }
+}
+```
+
+```bash
+hcloud ServiceStage ShowJobDetail/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  job
+    string    -
+  job.CREATED_BY
+    string    Creator.
+  job.EXECUTION_STATUS
+    string    Execution status.
+  job.JOB_DESC
+    string    Job description.
+  job.JOB_ID
+    string    Job ID.
+  job.JOB_NAME
+    string    Job name.
+  job.JOB_TYPE
+    string    Type.
+  job.ORDER_ID
+    string    Order ID.
+  job.PROJECT_ID
+    string    Tenant's project ID.
+  job.SERVICE_INSTANCE_ID
+    string    Instance ID.
+  task_count
+    integer    Number of tasks.
+  tasks
+    array    Deployment task list.
+  tasks.CREATED_AT
+    string    Creation time.
+  tasks.LAST_HEALTH_CHECK
+    string    Health check time
+  tasks.MESSAGES
+    string    Message.
+  tasks.OWNER_ID
+    string    Creator ID.
+  tasks.TASK_ID
+    string    Task ID.
+  tasks.TASK_INDEX
+    integer    Task index.
+  tasks.TASK_NAME
+    string    Task name.
+  tasks.TASK_STATUS
+    string    The task status.
+  tasks.TASK_TYPE
+    string    Task type.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "job": {
+    "CREATED_BY": "string",
+    "EXECUTION_STATUS": "RUNNING",
+    "JOB_DESC": "string",
+    "JOB_ID": "string",
+    "JOB_NAME": "string",
+    "JOB_TYPE": "string",
+    "ORDER_ID": "string",
+    "PROJECT_ID": "string",
+    "SERVICE_INSTANCE_ID": "string"
+  },
+  "task_count": 0,
+  "tasks": [
+    {
+      "CREATED_AT": "string",
+      "LAST_HEALTH_CHECK": "string",
+      "MESSAGES": "string",
+      "OWNER_ID": "string",
+      "TASK_ID": "string",
+      "TASK_INDEX": 0,
+      "TASK_NAME": "string",
+      "TASK_STATUS": "RUNNING",
+      "TASK_TYPE": "string"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

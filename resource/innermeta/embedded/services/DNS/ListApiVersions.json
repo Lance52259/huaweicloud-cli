@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询云解析服务支持的所有API版本信息列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"ed5f2bdecbd4bd349d09412d1ff6a6fb","UpdateTime":0,"CLIVersion":""}

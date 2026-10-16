@@ -1,0 +1,226 @@
+# UpdateMergeRequestSetting
+
+This API is used to update the repository merge request settings of a repository.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `PUT /v4/repositories/{{repository_id}}/merge-requests/setting`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --repository_id
+    required    integer    path    **Definition**
+    You can call the API used to [[query all repositories of the user](https://support.huaweicloud.com/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk_ch)[[query all repositories of the user](https://support.huaweicloud.com/eu/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_eu)[query project list](tag:hcs,hcs_sm) to query the project list to obtain the repository ID.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --add_notes_after_merged
+    optional    boolean    body    **Definition**
+    Allow code review and comment for merged or closed MRs.
+  --auto_squash_merge
+    optional    boolean    body    **Definition**
+    Enable Squash merge for new MRs.
+  --can_force_merge
+    optional    boolean    body    **Definition**
+    Allow repo administrator or project manager to forcibly merge code.
+  --can_reopen
+    optional    boolean    body    **Definition**
+    Cannot re-open a closed MR.
+  --delete_source_branch_when_merged
+    optional    boolean    body    **Definition**
+    Delete source branch after merge for new MRs.
+  --disable_approve_by_self
+    optional    boolean    body    **Definition**
+    Cannot approve one's own merge requests.
+  --disable_merge_by_self
+    optional    boolean    body    **Definition**
+    Cannot merge one's own merge requests.
+  --disable_review_by_self
+    optional    boolean    body    **Definition**
+    Cannot review one's own merge requests.
+  --disable_squash_merge
+    optional    boolean    body    **Definition**
+    Forbid squash merge (Forbid to select squash merge when creating an MR).
+  --enable_custom_evaluation
+    optional    boolean    body    **Definition**
+    Enable MR custom evaluation dimension type (MR evaluation settings).
+  --evaluation_merge_gate
+    optional    boolean    body    **Definition**
+    Use score as a merge gate.
+  --evaluation_role
+    optional    integer    body    **Definition**
+    Whether to use the score as a merge gate - roles that participate in the evaluation.
+    29: Developer
+    30: Developer and committer
+    35: Committer
+    40: None
+  --evaluation_types.[N]
+    optional    array<string>    body    **Definition**
+    Evaluation dimension (MR evaluation setting).
+  --mark_auto_merged_mr_as_closed
+    optional    boolean    body    **Definition**
+    Whether to mark the automatically merged MRs as closed.
+  --merge_method
+    optional    string    body    **Definition**
+    Merge method.
+    merge: Merge commit.
+    rebase_merge: Merge commit with semi-linear history.
+    ff: Fast-forward.
+  --merged_commit_author
+    optional    string    body    **Definition**
+    merged_by: Use MR merger to generate Merge Commit.
+    created_by: Use MR creator to generate Merge Commit.
+  --must_relate_issue
+    optional    boolean    body    **Definition**
+    Must be associated with CodeArts Req.
+  --need_all_issues_check_passed
+    optional    boolean    body    **Definition**
+    Must be associated with CodeArts Req - All E2E ticket numbers must pass the verification.
+  --need_relate_issue_branches
+    optional    string    body    **Definition**
+    Must be associated with CodeArts Req - Select the target branch and configure the MR policy (a character string in which branches are separated by commas).
+  --only_allow_merge_if_all_discussions_are_resolved
+    optional    boolean    body    **Definition**
+    Merge after all reviews are resolved.
+  --only_allow_merge_if_vote_bigger_than
+    optional    integer    body    **Definition**
+    Minimum score for merge in the score mode.
+  --only_allow_one_issue_check_passed
+    optional    boolean    body    **Definition**
+    Associate only one ticket number.
+  --only_assignee_can_merge
+    optional    boolean    body    **Definition**:
+    Only mergers can merge MRs.
+  --review_mode
+    optional    string    body    **Definition**
+    Merge method.
+  --squash_merge_with_no_merge_commit
+    optional    boolean    body    **Definition**
+    Do not generate Merge nodes during Squash merge.
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo UpdateMergeRequestSetting/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo UpdateMergeRequestSetting/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "add_notes_after_merged": true,
+    "auto_squash_merge": true,
+    "can_force_merge": true,
+    "can_reopen": true,
+    "delete_source_branch_when_merged": true,
+    "disable_approve_by_self": true,
+    "disable_merge_by_self": true,
+    "disable_review_by_self": true,
+    "disable_squash_merge": true,
+    "enable_custom_evaluation": true,
+    "evaluation_merge_gate": true,
+    "evaluation_role": 1,
+    "evaluation_types": [
+      {}
+    ],
+    "mark_auto_merged_mr_as_closed": true,
+    "merge_method": "value",
+    "merged_commit_author": "value",
+    "must_relate_issue": true,
+    "need_all_issues_check_passed": true,
+    "need_relate_issue_branches": "value",
+    "only_allow_merge_if_all_discussions_are_resolved": true,
+    "only_allow_merge_if_vote_bigger_than": 1,
+    "only_allow_one_issue_check_passed": true,
+    "only_assignee_can_merge": true,
+    "review_mode": "value",
+    "squash_merge_with_no_merge_commit": true
+  },
+  "path": {
+    "repository_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo UpdateMergeRequestSetting/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "add_notes_after_merged": false,
+  "auto_squash_merge": true,
+  "can_force_merge": false,
+  "can_reopen": true,
+  "created_at": "2025-02-25T19:44:44+08:00",
+  "delete_source_branch_when_merged": false,
+  "disable_approve_by_self": false,
+  "disable_merge_by_self": false,
+  "disable_review_by_self": false,
+  "disable_squash_merge": false,
+  "enable_custom_evaluation": true,
+  "evaluation_merge_gate": true,
+  "evaluation_role": 35,
+  "evaluation_types": [
+    {
+      "id": 32,
+      "name": "a"
+    },
+    {
+      "id": 33,
+      "name": "b"
+    }
+  ],
+  "has_evaluation_permission": null,
+  "id": 3223015,
+  "mark_auto_merged_mr_as_closed": false,
+  "merge_method": "ff",
+  "merged_commit_author": "created_by",
+  "must_relate_issue": false,
+  "need_all_issues_check_passed": false,
+  "need_relate_issue_branches": null,
+  "only_allow_merge_if_all_discussions_are_resolved": false,
+  "only_allow_merge_if_vote_bigger_than": 0,
+  "only_allow_one_issue_check_passed": false,
+  "only_assignee_can_merge": true,
+  "repository_id": 2111987241,
+  "review_mode": "vote",
+  "squash_merge_with_no_merge_commit": false,
+  "updated_at": "2025-02-25T20:07:32+08:00"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

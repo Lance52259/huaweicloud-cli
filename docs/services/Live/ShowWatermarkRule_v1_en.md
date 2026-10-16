@@ -1,0 +1,121 @@
+# ShowWatermarkRule
+
+API for Querying Watermark Template Rules
+
+- Service: Live (Live)
+- API Version: v1
+- Request: `GET /v1/{{project_id}}/watermark/rules/{{id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --Access-Control-Allow-External
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-External** must be carried to access the service.
+  --Access-Control-Allow-Internal
+    optional    string    header    Service authentication token. If authentication is enabled for a service, **Access-Control-Allow-Internal** must be carried to access the service.
+  --X-Project-Id
+    optional    string    header    Project ID. This parameter is mandatory for AK/SK authentication.
+  --X-Sdk-Date
+    optional    string    header    Time when the request is sent. This parameter is mandatory for AK/SK authentication.
+  --id
+    required    string    path    Rule ID
+```
+
+## Examples
+
+1. Run `hcloud Live ShowWatermarkRule/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Live ShowWatermarkRule/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Live ShowWatermarkRule/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  rule_name
+    string    Watermark rule name
+  template_id
+    string    Watermark template ID, which contains only digits, letters, and hyphens (-). The ID is generated when a template is created.
+  domain
+    string    Domain name
+  app
+    string    App name. Note: This parameter is optional for Clod Live and mandatory for Media Live.
+  stream
+    string    Stream name. This parameter is optional for OTT.
+  location.location
+    string    Watermark position. The options are **TOPLEFT** (upper left), **TOPRIGHT** (upper right), **BOTTOMLEFT** (lower left), **BOTTOMRIGHT** (lower right), and **RANDOM** (random). If **RANDOM** is used, the watermark will randomly appear on the upper left, upper right, lower left, or lower right of the video.
+  location.x_offset
+    number    Horizontal offset between the watermark and the output video.
+    Options:
+    (1) An integer indicates the offset pixel. The value ranges from 1 to 4,096, in pixels.
+    (2) A decimal indicates the ratio of the horizontal offset to the output video width. The value range is [0, 1).
+    The percentage can contain a maximum of four decimal places.
+  location.y_offset
+    number    Vertical offset between the watermark and the output video.
+    Options:
+    (1) An integer indicates the offset pixel. The value ranges from 1 to 4,096, in pixels.
+    (2) A decimal indicates the ratio of the vertical offset to the output video height. The value range is [0, 1).
+    The percentage can contain a maximum of four decimal places.
+  channel_id
+    string    This parameter is used for OTT. Set this parameter to the channel ID.
+  transcode_template_name
+    string    This parameter is used for OTT. Set this parameter to the name of the transcoding template corresponding to the channel.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "app": "live",
+  "domain": "push.example.com",
+  "location": {
+    "location": "TOPLEFT",
+    "x_offset": 20,
+    "y_offset": 10
+  },
+  "stream": "watermarkStream",
+  "template_id": "70b76xxxxxx34253880af501cdxxxxxx"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "LIVE.100011001",
+  "error_msg": "Request Illegal"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

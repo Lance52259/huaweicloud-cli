@@ -1,0 +1,158 @@
+# ShowProtectedBranch
+
+This API is used to obtain a protected branch.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `GET /v4/repositories/{{repository_id}}/protected-branch`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --repository_id
+    required    integer    path    **Definition**
+    You can call the API used to [[query all repositories of the user](https://support.huaweicloud.com/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk_ch)[[query all repositories of the user](https://support.huaweicloud.com/eu/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_eu)[query project list](tag:hcs,hcs_sm) to query the project list to obtain the repository ID.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --branch_name
+    required    string    query    **Definition:**
+    Protected branch name or wildcard expression.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+```
+
+## Examples
+
+```bash
+hcloud CodeArtsRepo ShowProtectedBranch/v4 --cli-profile=profileName --repository_id=1 --branch_name=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "actions": [
+    {
+      "action": "push",
+      "enable": true,
+      "roles": [
+        {
+          "chinese_name": "Committer",
+          "id": 23836589,
+          "name": "Committer",
+          "related_role_id": "8425999e92974f2980b76b08ad423aa1"
+        },
+        {
+          "chinese_name": "Developer",
+          "id": 23836590,
+          "name": "Developer",
+          "related_role_id": "f2464b129b064a6a988734a73c3f366b"
+        },
+        {
+          "chinese_name": "Project manager",
+          "id": 23836594,
+          "name": "Project manager",
+          "related_role_id": "6115a3ddd9044e288c558d1ae827a732"
+        },
+        {
+          "chinese_name": "Test manager",
+          "id": 23836597,
+          "name": "Test manager",
+          "related_role_id": "24f72d0b611746c3a43da596ea5065f5"
+        }
+      ],
+      "user_teams": [
+        {
+          "id": 247,
+          "name": "team-1"
+        }
+      ],
+      "users": [
+        {
+          "avatar_url": "",
+          "id": 9493,
+          "name": "user",
+          "nick_name": "user",
+          "state": "active",
+          "tenant_name": "tenantName",
+          "username": "84280e40b7974b9eaff329f8e43a5080"
+        }
+      ]
+    },
+    {
+      "action": "merge",
+      "enable": true,
+      "roles": [
+        {
+          "chinese_name": "Committer",
+          "id": 23836589,
+          "name": "Committer",
+          "related_role_id": "8425999e92974f2980b76b08ad423aa1"
+        },
+        {
+          "chinese_name": "Developer",
+          "id": 23836590,
+          "name": "Developer",
+          "related_role_id": "f2464b129b064a6a988734a73c3f366b"
+        },
+        {
+          "chinese_name": "Project administrator",
+          "id": 23836595,
+          "name": "Administrator",
+          "related_role_id": "7a96af96176e4f728f571b8af8551dec"
+        },
+        {
+          "chinese_name": "Test manager",
+          "id": 23836597,
+          "name": "Test manager",
+          "related_role_id": "24f72d0b611746c3a43da596ea5065f5"
+        }
+      ],
+      "user_teams": [
+        {
+          "id": 247,
+          "name": "team-1"
+        }
+      ],
+      "users": [
+        {
+          "avatar_url": "",
+          "id": 9493,
+          "name": "user",
+          "nick_name": "user",
+          "state": "active",
+          "tenant_name": "tenantName",
+          "username": "84280e40b7974b9eaff329f8e43a5080"
+        }
+      ]
+    }
+  ],
+  "id": 2112012344,
+  "name": "t*"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

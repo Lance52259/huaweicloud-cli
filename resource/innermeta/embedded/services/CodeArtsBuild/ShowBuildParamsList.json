@@ -1,0 +1,1 @@
+{"Params":null,"Description":"编辑页获取参数类型的接口","Request":{"Scheme":"https","Path":"/v1/job/build-params","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"abafe3be793f57fa7d8e76e814c895bd","UpdateTime":0,"CLIVersion":""}

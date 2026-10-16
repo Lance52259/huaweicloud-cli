@@ -1,0 +1,115 @@
+# RunImageTaggingSensitive
+
+图像标签敏感场景。
+
+- 云服务：Image（Image）
+- 接口版本：v2
+- 请求方式：`POST /v2/{{project_id}}/image/tagging/sensitive-scene`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --image
+    optional    string    body    与url二选一
+    
+    图像数据，base64编码，要求base64编码后大小不超过10M，最短边至少15px，最长边最大4096px，支持JPG/PNG/BMP格式。
+  --language
+    optional    string    body    zh：返回标签的语言类型为中文。
+    
+    en：返回标签的语言类型为英文。
+    
+    默认值为zh。
+  --limit
+    optional    integer    body    最多返回的tag数（最大为150），默认值： 50。
+  --threshold
+    optional    number    body    置信度的阈值（0~100），低于此置信数的标签，将不会返回。
+    
+    默认值：60。
+  --url
+    optional    string    body    与image二选一
+    
+    图片的URL路径，目前支持：
+    
+    - 公网HTTP/HTTPS URL
+    
+    - 华为云OBS提供的URL，使用OBS数据需要进行授权。包括对服务授权、临时授权、匿名公开授权。详请参见[配置OBS服务的访问权限](https://support.huaweicloud.com/api-image/image_03_0037.html)。
+    
+    > - 接口响应时间依赖于图片的下载时间，如果图片下载时间过长，会返回接口调用失败。
+    > - 请保证被检测图片所在的存储服务稳定可靠，建议您使用华为云OBS存储。
+```
+
+## 请求示例
+
+1. 执行 `hcloud Image RunImageTaggingSensitive --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud Image RunImageTaggingSensitive --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "image": "value",
+    "language": "value",
+    "limit": 1,
+    "threshold": 1,
+    "url": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Image RunImageTaggingSensitive --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+spec 中缺少成功响应结构信息，请补充后重新生成。
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "result": {
+    "tags": [
+      {
+        "confidence": 37.51,
+        "i18n_tag": {
+          "en": "sky",
+          "zh": "天空"
+        }
+      }
+    ]
+  }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIS.0005",
+  "error_msg": "The service does not exist."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

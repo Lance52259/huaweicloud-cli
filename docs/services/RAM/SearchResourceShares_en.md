@@ -1,0 +1,120 @@
+# SearchResourceShares
+
+This API is used to search for the details about the resource share that you have created or that shared with you.
+
+- Service: RAM (RAM)
+- API Version: v1
+- Request: `POST /v1/resource-shares/search`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --X-Security-Token
+    optional    string    header    Security token (session token) for temporary security credentials. This parameter is mandatory when you make an API call using temporary security credentials.
+  --resource_owner
+    required    string    body    Whether the resource share is created by you (self) or shared with you (other-accounts).
+  --limit
+    optional    integer    body    Maximum number of entries that can be displayed on a page.
+  --marker
+    optional    string    body    Page marker.
+  --name
+    optional    string    body    Name of the resource share.
+  --permission_id
+    optional    string    body    Permission ID.
+  --resource_share_ids.[N]
+    optional    array<string>    body    List of resource share IDs.
+  --resource_share_status
+    optional    string    body    Status of the resource share.
+  --tag_filters.[N].key
+    optional    string    body    Identifier or name of the tag key.
+  --tag_filters.[N].values.[N]
+    optional    array<string>    body    List of values for the tag key.
+```
+
+## Examples
+
+1. Run `hcloud RAM SearchResourceShares --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud RAM SearchResourceShares --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "limit": 1,
+    "marker": "value",
+    "name": "value",
+    "permission_id": "value",
+    "resource_owner": "value",
+    "resource_share_ids": [
+      {}
+    ],
+    "resource_share_status": "value",
+    "tag_filters": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ]
+  }
+}
+```
+
+```bash
+hcloud RAM SearchResourceShares --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "page_info": {
+    "current_count": 2000,
+    "next_marker": "string",
+    "previous_marker": "string"
+  },
+  "resource_shares": [
+    {
+      "allow_external_principals": true,
+      "created_at": "2023-01-06T08:24:55.638Z",
+      "description": "string",
+      "id": "string",
+      "name": "string",
+      "owning_account_id": "string",
+      "status": "string",
+      "tags": [
+        {
+          "key": "string",
+          "value": "string"
+        }
+      ],
+      "updated_at": "2023-01-06T08:24:55.638Z"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

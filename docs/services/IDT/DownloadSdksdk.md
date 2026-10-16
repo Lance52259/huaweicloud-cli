@@ -1,0 +1,54 @@
+# DownloadSdksdk
+
+下载SDK
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`GET /rdm_{{appName}}_app/services/rdm/basic/api/customservice/sdk/download`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --versionId
+    required    string    query    版本对象ID
+```
+
+## 请求示例
+
+```bash
+hcloud IDT DownloadSdksdk --cli-profile=profileName --appName=value --versionId=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

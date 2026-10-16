@@ -1,0 +1,220 @@
+# DeleteAnticrawlerRule
+
+This API is used to delete a JavaScript anti-crawler rule.
+
+- Service: WAF (WAF)
+- API Version: v1
+- Request: `DELETE /v1/{{project_id}}/waf/policy/{{policy_id}}/anticrawler/{{rule_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --policy_id
+    required    string    path    **Definition**
+    Protection policy ID. You can call the **ListPolicy** API to obtain the policy ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --rule_id
+    required    string    path    **Definition**
+    ID of a JavaScript anti-crawler rule. You can obtain the rule ID from the **id** field in the response body of the API for querying JavaScript anti-crawler rules (**ListAnticrawlerRules**).
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**
+    Obtain the enterprise project ID by calling the **ListEnterpriseProject** API of Enterprise Project Management Service (EPS). To obtain the resource details in all enterprise projects of a user, set this parameter to **all_granted_eps**.
+    **Constraints**
+    N/A
+    **Range**
+     - **0**: the default enterprise project.
+     - **all_granted_eps**: all enterprise projects.
+     - *A specific enterprise project ID*: Enter a maximum of 36 characters.
+    **Default Value**
+    0
+```
+
+## Examples
+
+```bash
+hcloud WAF DeleteAnticrawlerRule --cli-profile=profileName --project_id=value --policy_id=value --rule_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Rule ID.
+  policyid
+    string    Policy ID.
+  conditions.[N].category
+    string    **Definition**
+    Field type.
+    **Constraints**
+    N/A
+    **Range**
+     - **url**
+     - **user-agent**
+    **Default Value**
+    N/A
+  conditions.[N].logic_operation
+    string    **Definition**
+    Condition matching logic.
+    **Constraints**
+    N/A
+    **Range**
+    - **contain_any**: Include any value.
+    - **not_contain_all**: Exclude any value.
+    - **equal_any**: Equal to any value.
+    - **not_equal_all**: Not equal to any value.
+    - **prefix_any**: Prefix matches any value.
+    - **not_prefix_all**: Prefix does not match any of them.
+    - **suffix_any**: Suffix matches any value.
+    - **not_suffix_all**: Suffix does not match any of them.
+    - **contain**: Contain the content.
+    - **not_contain**: Do not contain the content.
+    - **equal**: Equal to.
+    - **not_equal**: Do not equal to.
+    - **prefix**: Match the prefix.
+    - **not_prefix**: Do not match the prefix.
+    - **suffix**: Match the suffix.
+    - **not_suffix**: Do not match the suffix.
+    - **len_equal**: Length equal to.
+    - **len_not_equal**: Length not equal to.
+    - **len_greater**: Length greater than.
+    - **len_less**: Length less than.
+    - **len_greater_equal**: Length greater than or equal to.
+    - **len_less_equal**: Length less than or equal to.
+    - **regular_match**: Match the regular expression.
+    - **regular_not_match**: Do not match the regular expression.
+    **Default Value**
+    N/A
+  conditions.[N].contents.[N]
+    array<string>    **Definition**
+    Content for the matching logic in the condition list.
+    **Constraints**
+    This parameter is mandatory when the value of **logic_operation** ends with **any** or **all**. Only one matching content is supported.
+    **Range**
+    The value contains 1 to 4096 characters.
+    **Default Value**
+    N/A
+  conditions.[N].value_list_id
+    string    **Definition**
+    ID of the referenced table.
+    **Constraints**
+    This parameter is mandatory when the value of **logic_operation** ends with **any** or **all**. The type of the referenced table must be the same as that of **category**.
+    **Range**
+    Obtain the referenced table ID through the ListValueList API.
+    **Default Value**
+    N/A
+  name
+    string    Rule name.
+  type
+    string    **Definition**
+    Type of the JavaScript-based anti-crawler rule.
+    **Constraints**
+    N/A
+    **Range**
+     - **anticrawler_except_url**: All paths are protected except the one specified in the queried JavaScript-based anti-crawler rule.
+     - **anticrawler_specific_url**: Only the path specified in queried JavaScript-based anti-crawler rule is protected.
+    **Default Value**
+    anticrawler_except_url
+  timestamp
+    integer    Timestamp the rule is created.
+  status
+    integer    **Definition**
+    Rule status, which is used to specify whether a rule is enabled or disabled.
+    **Constraints**
+    N/A
+    **Range**
+     - **0**: disabled
+     - **1**: enabled
+    **Default Value**
+    N/A
+  priority
+    integer    Priority of a rule. A small value indicates a high priority. If two rules are assigned with the same priority, the rule added earlier has higher priority. Value range: 0 to 65,535
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "conditions": [
+    {
+      "category": "url",
+      "contents": [
+        "/test66"
+      ],
+      "logic_operation": "contain"
+    }
+  ],
+  "id": "7e7983bf2c9c41029d642bcbf819346d",
+  "name": "test66",
+  "policyid": "0681f69f94ac408e9688373e45a61fdb",
+  "priority": 50,
+  "status": 1,
+  "timestamp": 1678931492172,
+  "type": "anticrawler_except_url"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,160 @@
+# ShowNetwork
+
+查询网络资源接口用于获取指定网络资源的详情信息。该接口适用于以下场景：当用户需要查看特定网络资源的详细配置、状态或属性时，可通过此接口查询指定网络资源的详细信息。使用该接口的前提条件是用户具有相应的权限，并且指定的网络资源已存在于系统中。查询操作完成后，接口将返回指定网络资源的详细信息，包括资源ID、类型、状态、配置参数等。若指定的网络资源不存在、用户无权限操作或输入参数有误，接口将返回相应的错误信息。
+
+- 云服务：ModelArts（ModelArts）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/networks/{{network_name}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --network_name
+    required    string    path    **参数解释**：网络的ID，取值自网络详情的metadata.name字段。
+    **约束限制**：只能以小写字母开头，数字、中划线组成，不能以中划线结尾，且长度为[36-63]个字符。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+```
+
+## 请求示例
+
+```bash
+hcloud ModelArts ShowNetwork --cli-profile=profileName --project_id=value --network_name=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  apiVersion
+    string    **参数解释**：资源的API版本。
+    **取值范围**：可选值如下：
+    - v1：当前资源版本为v1。
+  kind
+    string    **参数解释**：资源的类型。
+    **取值范围**：可选值如下：
+    - Network：网络。
+  metadata.name
+    string    **参数解释**：网络资源的ID。
+    **取值范围**：不涉及。
+  metadata.creationTimestamp
+    string    **参数解释**：网络的创建时间。例如"2025-11-01T03:49:41Z"。
+    **取值范围**：不涉及。
+  metadata.labels.os.modelarts/name
+    string    **参数解释**：资源池的显示名称。
+    **取值范围**：只能以小写字母开头，数字、中划线组成，不能以中划线结尾，且长度为4-32。
+  metadata.labels.os.modelarts/workspace.id
+    string    **参数解释**：工作空间ID。[获取方法请参见[查询工作空间列表](ListWorkspace.xml)。](tag:hc)
+    **取值范围**：不涉及。
+  metadata.annotations.os.modelarts/description
+    string    **参数解释**：网络的描述信息。
+    **取值范围**：不能包含字符!<>=&"'。
+  spec.cidr
+    string    **参数解释**：网络的cidr值。
+    **取值范围**：
+    - 172.16.0.0/12~24
+    - 192.168.0.0/16~24
+  spec.connection.peerConnectionList.[N].peerVpcId
+    string    **参数解释**：对端的VPC ID。
+    **取值范围**：不涉及。
+  spec.connection.peerConnectionList.[N].peerSubnetId
+    string    **参数解释**：对端的子网ID。
+    **取值范围**：不涉及。
+  spec.connection.peerConnectionList.[N].defaultGateWay
+    boolean    **参数解释**：创建默认路由的开关，默认为false不创建。
+    **取值范围**：不涉及。
+  status.phase
+    string    **参数解释**：网络资源的当前状态。
+    **取值范围**：可选值如下：
+    - Creating：网络创建中。
+    - Active：网络正常。
+    - Abnormal：网络异常。
+  status.connectionStatus.peerConnectionStatus.[N].peerVpcId
+    string    **参数解释**：对端的VPC ID。
+    **取值范围**：不涉及。
+  status.connectionStatus.peerConnectionStatus.[N].peerSubnetId
+    string    **参数解释**：对端的子网ID。
+    **取值范围**：不涉及。
+  status.connectionStatus.peerConnectionStatus.[N].defaultGateWay
+    boolean    **参数解释**：创建默认路由的开关。
+    **取值范围**：默认为false不创建。
+  status.connectionStatus.peerConnectionStatus.[N].phase
+    string    **参数解释**：网络的连接状态。
+    **取值范围**：可选值如下：
+    - Connecting：网络连接中
+    - Active：网络连接正常
+    - Abnormal：网络连接不正常
+  status.connectionStatus.sfsTurboStatus.[N].name
+    string    **参数解释**：sfsTurbo实例的名称。
+    **取值范围**：不涉及。
+  status.connectionStatus.sfsTurboStatus.[N].sfsId
+    string    **参数解释**：sfsTurbo实例的ID。
+    **取值范围**：不涉及。
+  status.connectionStatus.sfsTurboStatus.[N].connectionType
+    string    **参数解释**：关联方式。
+    **取值范围**：可选值如下：
+    - VpcPort：通过挂载网卡直通
+    - Peering：通过对等连接打通
+  status.connectionStatus.sfsTurboStatus.[N].ipAddr
+    string    **参数解释**：SFS Turbo的访问地址。
+    **取值范围**：不涉及。
+  status.connectionStatus.sfsTurboStatus.[N].status
+    string    **参数解释**：与SFS Turbo的连接状态信息。
+    **取值范围**：可选值如下：
+    - Active：SFS连通状态正常
+    - Abnormal：SFS连通状态异常
+    - Creating：SFS连通状态创建关联中
+    - Deleting：SFS连通状态解除关联中
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "apiVersion": "v1",
+  "kind": "Network",
+  "metadata": {
+    "annotations": {},
+    "creationTimestamp": "2022-09-16T09:44:59Z",
+    "labels": {
+      "os.modelarts/name": "network-7a03",
+      "os.modelarts/workspace.id": "0"
+    },
+    "name": "network-7a03-86c13962597848eeb29c5861153a391f"
+  },
+  "spec": {
+    "cidr": "192.168.128.0/17",
+    "connection": {}
+  },
+  "status": {
+    "connectionStatus": {},
+    "phase": "Active"
+  }
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "ModelArts.50025001",
+  "error_msg": "Network not exist."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

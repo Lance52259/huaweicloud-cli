@@ -1,0 +1,211 @@
+# UpdateStandardTemplate
+
+Modify the data standard template.
+
+- Service: DataArtsStudio (DataArtsStudio)
+- API Version: v1
+- Request: `PUT /v2/{{project_id}}/design/standards/templates`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace
+    required    string    header    Workspace ID. For details about how to obtain the workspace ID, see [Instance ID and Workspace ID](dataartsstudio_02_0350.xml).
+  --X-Project-Id
+    optional    string    header    Project ID. For details about how to obtain the project ID, see [Project ID and Account ID](projectid_accountid.xml).
+    
+    This parameter is mandatory for API requests that use AK/SK authentication in multi-project scenarios.
+  --actived
+    required    boolean    body    Indicates whether to display the default item. The default item is displayed and cannot be modified. The value true indicates that the attribute is displayed when the data standard is used (the attribute can be operated during adding, modification, and query). The value false indicates that the attribute is not displayed when the data standard is used.
+  --fd_name
+    required    string    body    Attribute name.
+  --create_by
+    optional    string    body    Creator.
+  --create_time
+    optional    string    body    Creation time, which is read-only. The format complies with RFC3339 and is accurate to seconds. The UTC time zone is yyyy-mm-ddTHH:MM:SSZ, for example, 1970-01-01T00:00:00Z.
+  --description
+    optional    string    body    Attribute description.
+  --descriptionEn
+    optional    string    body    Attribute description in English.
+  --disabled
+    optional    boolean    body    Disable or not.
+  --displayed_name
+    optional    string    body    Frontend display name.
+  --displayed_name_en
+    optional    string    body    Frontend display name in English.
+  --fd_name_en
+    optional    string    body    English name of an attribute.
+  --field_type
+    optional    integer    body    Field type. The value 0 indicates a system field, and the value 1 indicates a customized field.
+  --id
+    optional    string    body    Data standard ID, which is a string
+  --label
+    optional    string    body    Attribute tag.
+  --optional_values
+    optional    string    body    Allowed value.
+  --required
+    optional    boolean    body    Whether the header input parameter is mandatory. true: mandatory; false: optional.
+  --searchable
+    optional    boolean    body    Indicates whether the content can be searched. The value true indicates that the data can be searched on the data standard list page, and the value false indicates that the data cannot be searched on the data standard list page.
+  --update_by
+    optional    string    body    Person who updates the information.
+  --update_time
+    optional    string    body    Update time, which is read-only. The format complies with RFC3339 and is accurate to seconds. The UTC time zone is yyyy-mm-ddTHH:MM:SSZ, for example, 1970-01-01T00:00:00Z.
+```
+
+## Examples
+
+1. Run `hcloud DataArtsStudio UpdateStandardTemplate --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DataArtsStudio UpdateStandardTemplate --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "actived": true,
+    "create_by": "value",
+    "create_time": "value",
+    "description": "value",
+    "descriptionEn": "value",
+    "disabled": true,
+    "displayed_name": "value",
+    "displayed_name_en": "value",
+    "fd_name": "value",
+    "fd_name_en": "value",
+    "field_type": 1,
+    "id": "value",
+    "label": "value",
+    "optional_values": "value",
+    "required": true,
+    "searchable": true,
+    "update_by": "value",
+    "update_time": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DataArtsStudio UpdateStandardTemplate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  data.value.fd_name
+    string    Attribute name.
+  data.value.fd_name_en
+    string    English name of an attribute.
+  data.value.description
+    string    Attribute description.
+  data.value.descriptionEn
+    string    Attribute description in English.
+  data.value.label
+    string    Attribute tag.
+  data.value.disabled
+    boolean    Disable or not.
+  data.value.id
+    string    Data standard ID, which is a string
+  data.value.actived
+    boolean    Indicates whether to display the default item. The default item is displayed and cannot be modified. The value true indicates that the attribute is displayed when the data standard is used (the attribute can be operated during adding, modification, and query). The value false indicates that the attribute is not displayed when the data standard is used.
+  data.value.required
+    boolean    Whether the header input parameter is mandatory. true: mandatory; false: optional.
+  data.value.searchable
+    boolean    Indicates whether the content can be searched. The value true indicates that the data can be searched on the data standard list page, and the value false indicates that the data cannot be searched on the data standard list page.
+  data.value.optional_values
+    string    Allowed value.
+  data.value.field_type
+    integer    Field type. The value 0 indicates a system field, and the value 1 indicates a customized field.
+  data.value.displayed_name
+    string    Frontend display name.
+  data.value.displayed_name_en
+    string    Frontend display name in English.
+  data.value.create_time
+    string    Creation time, which is read-only. The format complies with RFC3339 and is accurate to seconds. The UTC time zone is yyyy-mm-ddTHH:MM:SSZ, for example, 1970-01-01T00:00:00Z.
+  data.value.update_time
+    string    Update time, which is read-only. The format complies with RFC3339 and is accurate to seconds. The UTC time zone is yyyy-mm-ddTHH:MM:SSZ, for example, 1970-01-01T00:00:00Z.
+  data.value.create_by
+    string    Creator.
+  data.value.update_by
+    string    Person who updates the information.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "data": {
+    "value": {
+      "actived": true,
+      "description": "Data Type",
+      "displayed_name": "Data type",
+      "displayed_name_en": "Data type",
+      "fd_name": "dataType",
+      "id": "793889740775657472",
+      "required": true,
+      "searchable": true
+    }
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "data": {},
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "data": {},
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "data": {},
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "data": {},
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

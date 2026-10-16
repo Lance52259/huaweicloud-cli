@@ -59,7 +59,6 @@ jobs:
           echo "package_name=$(yq -r ".stations.\"$STATION\".PackageName // \"\"" $CFG)" >> $GITHUB_OUTPUT
           echo "readme=$(yq -r ".stations.\"$STATION\".README // \"\"" $CFG)" >> $GITHUB_OUTPUT
           echo "depository=$(yq -r ".stations.\"$STATION\".DepositoryUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "api_explorer_domain=$(yq -r ".stations.\"$STATION\".ApiExplorerDomain // \"\"" $CFG)" >> $GITHUB_OUTPUT
           echo "environment=$(yq -r ".stations.\"$STATION\".Environment // \"\"" $CFG)" >> $GITHUB_OUTPUT
           echo "station_val=$(yq -r ".stations.\"$STATION\".Station // \"\"" $CFG)" >> $GITHUB_OUTPUT
           echo "codelabs_domain=$(yq -r ".stations.\"$STATION\".codelabsDomain // \"\"" $CFG)" >> $GITHUB_OUTPUT
@@ -138,7 +137,6 @@ jobs:
           LDFLAGS="-s -bindnow -w \
             -X hwcloudcli/util.CliVersion=${VERSION} \
             -X hwcloudcli/system.DepositoryUrl=${{ needs.get-station.outputs.depository }} \
-            -X hwcloudcli/resource.ApiExplorerDomain=${{ needs.get-station.outputs.api_explorer_domain }} \
             -X hwcloudcli/util.Environment=${{ needs.get-station.outputs.environment }} \
             -X hwcloudcli/util.Station=${{ needs.get-station.outputs.station_val }} \
             -X hwcloudcli/system.codelabsDomain=${{ needs.get-station.outputs.codelabs_domain }} \

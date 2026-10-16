@@ -1,0 +1,137 @@
+# ShowHttpBlockTrustIpRule
+
+This API is used to query an IP address blacklist or whitelist rule.
+
+- Service: EdgeSec (EdgeSec)
+- API Version: v2
+- Request: `GET /v1/edgesec/configuration/http/policies/{{policy_id}}/blocktrustip-rule/{{rule_id}}`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --policy_id
+    required    string    path    Policy ID.
+  --rule_id
+    required    string    path    Protection rule ID.
+```
+
+## Examples
+
+```bash
+hcloud EdgeSec ShowHttpBlockTrustIpRule --cli-profile=profileName --policy_id=value --rule_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  addr
+    string    IP address/address segment
+  description
+    string    Rule description
+  followed_action_id
+    string    Attack penalty rule ID
+  id
+    string    Rule ID.
+  ip_group
+    string    -
+  ip_group.create_time
+    integer    Timestamp when an IP address group is created
+  ip_group.description
+    string    IP address group description
+  ip_group.id
+    string    IP address group ID
+  ip_group.ips
+    array    IP address/address segment list
+  ip_group.name
+    string    IP address group name
+  ip_group.size
+    integer    IP address/address segment size
+  name
+    string    Rule name.
+  policy_id
+    string    ID of the policy to which the rule belongs
+  policy_name
+    string    Name of the policy to which the rule belongs
+  status
+    integer    Rule status:
+    - 0: disabled
+    - 1: enabled
+  timestamp
+    integer    Time when a rule is created
+  white
+    integer    - 0: Block
+    - 1: Allow
+    - 2: Record only
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "addr": "string",
+  "description": "string",
+  "followed_action_id": "string",
+  "id": "string",
+  "ip_group": {
+    "create_time": 0,
+    "description": "string",
+    "id": "string",
+    "ips": [
+      "string"
+    ],
+    "name": "string",
+    "size": 0
+  },
+  "name": "string",
+  "policy_id": "string",
+  "policy_name": "string",
+  "status": 0,
+  "timestamp": 0,
+  "white": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

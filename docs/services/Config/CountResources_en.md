@@ -1,0 +1,119 @@
+# CountResources
+
+This API is used to query the number of resources.
+
+- Service: Config (Config)
+- API Version: v1
+- Request: `GET /v1/resource-manager/domains/{{domain_id}}/resource-count`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Specifies the domain ID.
+  --ep_id.[N]
+    optional    array<string>    query    Specifies the list of enterprise project IDs.
+  --id
+    optional    string    query    Specifies the resource ID.
+  --name
+    optional    string    query    Specifies the resource name.
+  --project_id.[N]
+    optional    array<string>    query    Specifies the project ID.
+  --region_id.[N]
+    optional    array<string>    query    Specifies the region ID list.
+  --tag
+    optional    object    query    Specifies the tag.
+  --type.[N]
+    optional    array<string>    query    Specifies the resource type (provider.type).
+```
+
+## Examples
+
+1. Run `hcloud Config CountResources --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Config CountResources --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "ep_id.[N]": [
+      "value1"
+    ],
+    "id": "value",
+    "name": "value",
+    "project_id.[N]": [
+      "value1"
+    ],
+    "region_id.[N]": [
+      "value1"
+    ],
+    "tag": "value",
+    "type.[N]": [
+      "value1"
+    ]
+  }
+}
+```
+
+```bash
+hcloud Config CountResources --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "total_count": 345
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

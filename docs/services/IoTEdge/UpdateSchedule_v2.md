@@ -1,0 +1,213 @@
+# UpdateSchedule
+
+用户通过北向接口修改边缘节点上调度计划
+
+- 云服务：IoTEdge（IoTEdge）
+- 接口版本：v2
+- 请求方式：`PUT /v2/{{project_id}}/edge-nodes/{{edge_node_id}}/schedules/{{schedule_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --edge_node_id
+    required    string    path    边缘节点ID
+  --schedule_id
+    required    string    path    调度计划id
+  --enabled
+    required    boolean    body    调度计划是否生效
+  --end_time
+    required    integer    body    调度计划结束时间，毫秒级别的时间戳
+  --name
+    required    string    body    调度计划名称
+  --priority
+    required    integer    body    调度计划优先级。
+  --tasks.[N].action
+    required    string    body    任务执行的动作，当前支持SetProperties
+  --tasks.[N].device_ids.[N]
+    required    array<string>    body    设备id数组
+  --tasks.[N].paras
+    required    object    body    对应action的参数
+  --daily.exceptional_dates.invalid_dates.[N]
+    optional    array<string>    body    无效日期
+  --daily.exceptional_dates.valid_dates.[N]
+    optional    array<string>    body    例外日期
+  --daily.time_spans.[N].end
+    optional    string    body    结束时间，不包含日期，为本地时刻，根据网关侧的本地时间进行调度
+  --daily.time_spans.[N].start
+    optional    string    body    开始时间；不包含日期，为本地时刻，根据网关侧的本地时间进行调度
+  --daily.weekdays
+    optional    object    body    描述此任务有效的星期几，为数组。如果为null，则表示start_time-endtime之间，每天都执行；如果为空数组，则表示start_time-endtime之间，每天都不执行；如果为[1, 2]，则表示每周一、二执行。
+  --reset_current_task
+    optional    boolean    body    是否立即执行
+  --start_time
+    optional    integer    body    调度计划起始时间，毫秒级别的时间戳
+```
+
+## 请求示例
+
+1. 执行 `hcloud IoTEdge UpdateSchedule/v2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IoTEdge UpdateSchedule/v2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "daily": {
+      "exceptional_dates": {
+        "invalid_dates": [
+          {}
+        ],
+        "valid_dates": [
+          {}
+        ]
+      },
+      "time_spans": [
+        {
+          "end": "value",
+          "start": "value"
+        }
+      ],
+      "weekdays": "value"
+    },
+    "enabled": true,
+    "end_time": 1,
+    "name": "value",
+    "priority": 1,
+    "reset_current_task": true,
+    "start_time": 1,
+    "tasks": [
+      {
+        "action": "value",
+        "device_ids": [
+          {}
+        ],
+        "paras": "value"
+      }
+    ]
+  },
+  "path": {
+    "edge_node_id": "value",
+    "project_id": "value",
+    "schedule_id": "value"
+  }
+}
+```
+
+```bash
+hcloud IoTEdge UpdateSchedule/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  schedule_id
+    string    调度计划id，租户下唯一
+  node_id
+    string    节点id
+  name
+    string    调度计划名称
+  cycle_type
+    string    调度计划的循环类型
+  enabled
+    boolean    调度计划是否生效
+  reset_current_task
+    boolean    是否立即执行
+  start_time
+    integer    调度计划起始时间，毫秒级别的时间戳
+  end_time
+    integer    调度计划结束时间，毫秒级别的时间戳
+  priority
+    integer    调度计划优先级, 1-16
+  daily.exceptional_dates.valid_dates.[N]
+    array<string>    例外日期
+  daily.exceptional_dates.invalid_dates.[N]
+    array<string>    无效日期
+  daily.time_spans.[N].start
+    string    开始时间；不包含日期，为本地时刻，根据网关侧的本地时间进行调度
+  daily.time_spans.[N].end
+    string    结束时间，不包含日期，为本地时刻，根据网关侧的本地时间进行调度
+  daily.weekdays
+    object    描述此任务有效的星期几，为数组。如果为null，则表示start_time-endtime之间，每天都执行；如果为空数组，则表示start_time-endtime之间，每天都不执行；如果为[1, 2]，则表示每周一、二执行。
+  tasks.[N].device_ids.[N]
+    array<string>    设备id数组
+  tasks.[N].action
+    string    任务执行的动作，当前支持SetProperties
+  tasks.[N].paras
+    object    对应action的参数
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "cycle_type": "daily",
+  "daily": {
+    "exceptional_dates": {
+      "invalid_dates": [
+        "2023-01-02"
+      ],
+      "valid_dates": [
+        "2023-01-01"
+      ]
+    },
+    "time_spans": [
+      {
+        "end": "11:49:00",
+        "start": "11:40:00"
+      }
+    ],
+    "weekdays": [
+      1,
+      2,
+      3
+    ]
+  },
+  "enabled": true,
+  "end_time": 1691572410000,
+  "name": "H1照明控制",
+  "node_id": "node1",
+  "priority": 9,
+  "reset_current_task": false,
+  "schedule_id": "1A",
+  "start_time": 1691572410000,
+  "tasks": [
+    {
+      "action": "SetProperties",
+      "device_ids": [
+        "device1"
+      ],
+      "paras": [
+        {
+          "properties": {
+            "Switch": 1
+          },
+          "service_id": "dataService"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

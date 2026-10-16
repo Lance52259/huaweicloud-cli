@@ -1,0 +1,300 @@
+# UpdatePipeSchema
+
+This API is used to update the pipeline structure.
+
+- Service: SecMaster (SecMaster)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/workspaces/{{workspace_id}}/siem/pipes/{{pipe_id}}/schema`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --pipe_id
+    required    string    path    Pipeline ID.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --columns.[N].column_data_type
+    required    string    body    **Definition**
+    Column data type.
+    - **ROW**: row type
+    - **MAP_STRING**: string mapping type
+    - **MAP_DECIMAL**: decimal mapping type
+    - **TINYINT**: tiny integer
+    - **SMALLINT**: small integer
+    - **INT**: integer
+    - **BIGINT**: long integer
+    - **DECIMAL**: decimal data type
+    - **FLOAT**: single-precision floating point
+    - **DOUBLE**: double-precision floating point
+    - **CHAR**: fixed-length string
+    - **VARCHAR**: variable-length string
+    - **STRING**: string type
+    - **KEYWORD**: keyword type
+    - **BOOLEAN**: boolean type
+    - **DATE**: date type
+    - **TIME**: time type
+    - **TIMESTAMP**: timestamp type
+    - **TIMESTAMP_LTZ**: local timestamp type
+    
+    **Constraints**
+    N/A
+    **Range**
+    - ROW
+    - MAP_STRING
+    - MAP_DECIMAL
+    - TINYINT
+    - SMALLINT
+    - INT
+    - BIGINT
+    - DECIMAL
+    - FLOAT
+    - DOUBLE
+    - CHAR
+    - VARCHAR
+    - STRING
+    - KEYWORD
+    - BOOLEAN
+    - DATE
+    - TIME
+    - TIMESTAMP
+    - TIMESTAMP_LTZ
+    
+    **Default Value**
+    N/A
+  --columns.[N].column_name
+    required    string    body    Table column name.
+  --time_filter
+    required    string    body    Pipeline filtering column.
+  --columns.[N].array
+    optional    boolean    body    Array or not.
+  --columns.[N].column_data_type_setting
+    optional    string    body    Column data type settings.
+  --columns.[N].column_type
+    optional    string    body    **Definition**
+    Column field type.
+    - **PHYSICAL**: physical field
+    - **METADATA**: metadata field
+    - **VIRTUAL_METADATA**: virtual metadata field
+    - **COMPUTED**: computation field
+    
+    **Constraints**
+    N/A
+    **Range**
+    - PHYSICAL
+    - METADATA
+    - VIRTUAL_METADATA
+    - COMPUTED
+    
+    **Default Value**
+    N/A
+  --columns.[N].column_type_setting
+    optional    string    body    Column type settings.
+  --columns.[N].default_value
+    optional    string    body    Default value of a column.
+  --columns.[N].depth
+    optional    integer    body    Column depth.
+  --columns.[N].nullable
+    optional    boolean    body    Whether a column can be empty.
+  --columns.[N].own_name
+    optional    string    body    Column name.
+  --columns.[N].parent_name
+    optional    string    body    Column name.
+  --watermark_column
+    optional    string    body    Pipeline watermark column.
+  --watermark_interval
+    optional    number    body    Pipeline watermark interval.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster UpdatePipeSchema/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster UpdatePipeSchema/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "columns": [
+      {
+        "array": true,
+        "column_data_type": "value",
+        "column_data_type_setting": "value",
+        "column_name": "value",
+        "column_type": "value",
+        "column_type_setting": "value",
+        "default_value": "value",
+        "depth": 1,
+        "nullable": true,
+        "own_name": "value",
+        "parent_name": "value"
+      }
+    ],
+    "time_filter": "value",
+    "watermark_column": "value",
+    "watermark_interval": 1
+  },
+  "path": {
+    "pipe_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster UpdatePipeSchema/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  columns.[N].column_name
+    string    Table column name.
+  columns.[N].column_data_type
+    string    **Definition**
+    Column data type.
+    - **ROW**: row type
+    - **MAP_STRING**: string mapping type
+    - **MAP_DECIMAL**: decimal mapping type
+    - **TINYINT**: tiny integer
+    - **SMALLINT**: small integer
+    - **INT**: integer
+    - **BIGINT**: long integer
+    - **DECIMAL**: decimal data type
+    - **FLOAT**: single-precision floating point
+    - **DOUBLE**: double-precision floating point
+    - **CHAR**: fixed-length string
+    - **VARCHAR**: variable-length string
+    - **STRING**: string type
+    - **KEYWORD**: keyword type
+    - **BOOLEAN**: boolean type
+    - **DATE**: date type
+    - **TIME**: time type
+    - **TIMESTAMP**: timestamp type
+    - **TIMESTAMP_LTZ**: local timestamp type
+    
+    **Constraints**
+    N/A
+    **Range**
+    - ROW
+    - MAP_STRING
+    - MAP_DECIMAL
+    - TINYINT
+    - SMALLINT
+    - INT
+    - BIGINT
+    - DECIMAL
+    - FLOAT
+    - DOUBLE
+    - CHAR
+    - VARCHAR
+    - STRING
+    - KEYWORD
+    - BOOLEAN
+    - DATE
+    - TIME
+    - TIMESTAMP
+    - TIMESTAMP_LTZ
+    
+    **Default Value**
+    N/A
+  columns.[N].column_data_type_setting
+    string    Column data type settings.
+  columns.[N].column_type
+    string    **Definition**
+    Column field type.
+    - **PHYSICAL**: physical field
+    - **METADATA**: metadata field
+    - **VIRTUAL_METADATA**: virtual metadata field
+    - **COMPUTED**: computation field
+    
+    **Constraints**
+    N/A
+    **Range**
+    - PHYSICAL
+    - METADATA
+    - VIRTUAL_METADATA
+    - COMPUTED
+    
+    **Default Value**
+    N/A
+  columns.[N].column_type_setting
+    string    Column type settings.
+  columns.[N].default_value
+    string    Default value of a column.
+  columns.[N].nullable
+    boolean    Whether a column can be empty.
+  columns.[N].array
+    boolean    Array or not.
+  columns.[N].depth
+    integer    Column depth.
+  columns.[N].parent_name
+    string    Column name.
+  columns.[N].own_name
+    string    Column name.
+  watermark_column
+    string    Pipeline watermark column.
+  watermark_interval
+    number    Pipeline watermark interval.
+  time_filter
+    string    Pipeline filtering column.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "columns": [
+    {
+      "array": false,
+      "column_data_type": "TIMESTAMP",
+      "column_data_type_setting": "3",
+      "column_name": "ctime",
+      "column_type": "PHYSICAL",
+      "column_type_setting": "",
+      "depth": 0,
+      "nullable": true,
+      "own_name": "ctime",
+      "parent_name": ""
+    },
+    {
+      "array": false,
+      "column_data_type": "INT",
+      "column_data_type_setting": "",
+      "column_name": "age",
+      "column_type": "PHYSICAL",
+      "column_type_setting": "",
+      "depth": 0,
+      "nullable": true,
+      "own_name": "age",
+      "parent_name": ""
+    }
+  ],
+  "time_filter": "ctime",
+  "watermark_column": "ctime",
+  "watermark_interval": 5
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

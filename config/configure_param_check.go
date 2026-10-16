@@ -79,45 +79,85 @@ func checkNewSet(paramMap common.InputParams) error {
 		} else {
 			autoSetMode(paramMap, common.Agency)
 		}
-	} else if modeValue.Value == string(common.Agency) || modeValue.Value == string(common.AssumeRole) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(modeValue.Value), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+	} else if err := checkAgModeParam(modeValue); err != nil {
+		return err
 	}
 	if ssoExist {
 		if err := AllParamForSsoExist(paramMap); err != nil {
 			return err
 		}
 		autoSetMode(paramMap, common.Sso)
-	} else if modeValue.Value == string(common.Sso) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
-			SsoStartUrl+util.Comma+SsoRegion))
+	} else if err := checkSsoModeParam(modeValue); err != nil {
+		return err
 	}
 	if akSkExist {
 		if err := AllParamForAkSkExist(paramMap); err != nil {
 			return err
 		}
 		autoSetMode(paramMap, common.AkSk)
-	} else if modeValue.Value == string(common.AkSk) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
-			AccessKeyParam+util.Comma+SecretKeyParam))
+	} else if err := checkAkSkModeParam(modeValue); err != nil {
+		return err
 	}
 	if tkExist {
 		autoSetMode(paramMap, common.XAuthToken)
-	} else if modeValue.Value == string(common.XAuthToken) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
+	} else if err := checkTkModeParam(modeValue); err != nil {
+		return err
 	}
-	if !agExist && !akSkExist && !tkExist && !ssoExist && modeValue.Value != string(common.EcsAgency) {
+	if noneAuthAndNotEcsAgency(agExist, akSkExist, tkExist, ssoExist, modeValue) {
 		modeList := GetShowModeList()
-		var ecsAgencyIndex int
-		for i := 0; i < len(modeList); i++ {
-			if modeList[i] == string(common.EcsAgency) {
-				ecsAgencyIndex = i
-				break
-			}
-		}
-		modeList = append(modeList[:ecsAgencyIndex], modeList[ecsAgencyIndex+1:]...)
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR, util.BracketJoined(modeList)))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_AKSK_OR_TOKEN_MUST_ERROR,
+			util.BracketJoined(removeEcsAgency(modeList))))
 	}
 	return nil
+}
+
+// checkAgModeParam 指定Agency/AssumeRole模式但未输入委托参数时返回错误
+func checkAgModeParam(modeValue *common.InputParam) error {
+	if modeValue.Value == string(common.Agency) || modeValue.Value == string(common.AssumeRole) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(modeValue.Value), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+	}
+	return nil
+}
+
+// checkSsoModeParam 指定Sso模式但未输入SSO参数时返回错误
+func checkSsoModeParam(modeValue *common.InputParam) error {
+	if modeValue.Value == string(common.Sso) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
+			SsoStartUrl+util.Comma+SsoRegion))
+	}
+	return nil
+}
+
+// checkAkSkModeParam 指定AKSK模式但未输入AK/SK参数时返回错误
+func checkAkSkModeParam(modeValue *common.InputParam) error {
+	if modeValue.Value == string(common.AkSk) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
+			AccessKeyParam+util.Comma+SecretKeyParam))
+	}
+	return nil
+}
+
+// checkTkModeParam 指定Token模式但未输入Token参数时返回错误
+func checkTkModeParam(modeValue *common.InputParam) error {
+	if modeValue.Value == string(common.XAuthToken) {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
+	}
+	return nil
+}
+
+// noneAuthAndNotEcsAgency 未输入任何认证参数且未指定EcsAgency模式
+func noneAuthAndNotEcsAgency(agExist, akSkExist, tkExist, ssoExist bool, modeValue *common.InputParam) bool {
+	return !(agExist || akSkExist || tkExist || ssoExist) && modeValue.Value != string(common.EcsAgency)
+}
+
+// removeEcsAgency 从模式列表中移除EcsAgency
+func removeEcsAgency(modeList []string) []string {
+	for i := 0; i < len(modeList); i++ {
+		if modeList[i] == string(common.EcsAgency) {
+			return append(modeList[:i], modeList[i+1:]...)
+		}
+	}
+	return modeList
 }
 
 // AllParamForAkSkExist 已知存在AKSK相关参数的情况下,检查与AKSK模式相关的参数是否输入完整

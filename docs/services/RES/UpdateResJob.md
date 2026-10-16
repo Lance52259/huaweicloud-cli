@@ -1,0 +1,754 @@
+# UpdateResJob
+
+修改指定作业的元数据信息。
+
+- 云服务：RES（RES）
+- 接口版本：v1
+- 请求方式：`PUT /v2.0/{{project_id}}/workspaces/{{workspace_id}}/resources/{{resource_id}}/job-instance/{{job_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --job_id
+    required    string    path    作业id
+  --resource_id
+    required    string    path    资源id（数据源id或场景id）
+  --workspace_id
+    required    string    path    工作空间id
+  --category
+    required    string    body    类别：
+    - RECALL，召回作业
+    - DATASOURCE，数据源作业
+    - FILTER，过滤作业
+    - SORTING，排序作业
+    - EVALUATE，效果评估作业
+  --job_name
+    required    string    body    作业名称
+  --job_type
+    required    string    body    作业类型：
+    - WriteUserProfile，用户画像实时导入作业
+    - WriteItemProfile，物品画像实时导入作业
+    - UniversalProcess，行为数据实时导入作业
+    - NearlineRecall，近线召回作业
+    - EncodeProfile，近线特征工程作业
+    - AttributeMatch，属性匹配召回作业
+    - AlsCF，交替最小二乘协同过滤作业
+    - BhvHistory，历史行为记忆召回作业
+    - ItemCf，物品协同过滤召回作业
+    - MenEdit，人工配置候选集作业
+    - Ucb，UCB召回作业
+    - UserCf，用户协同过滤召回作业
+    - WeightBehavior，综合行为热度召回作业
+    - Filter，历史行为过滤作业
+    - AutoPreRank，智能ETL参数生成作业
+    - ETL，离线特征工程作业
+    - LR，LR作业
+    - DEEPFM，DEEPFM作业
+    - AutoGroup，AutoGroup作业
+    - StreamRank，在线训练作业
+    - DataStruct，识别数据结构作业
+    - DataExploration，数据探索作业
+    - DataImport，离线数据导入作业
+    - Evaluate，效果评估作业
+  --description
+    optional    string    body    描述
+  --job_config.algorithm_specify_parameters.active_function
+    optional    string    body    激活函数(DEEPFM需要提供此参数,AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.architecture.[N]
+    optional    array<integer>    body    神经网络结构(DEEPFM需要提供此参数)。
+  --job_config.algorithm_specify_parameters.embed_size.[N]
+    optional    array<integer>    body    各阶隐向量长度(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.fix_structure
+    optional    boolean    body    固定哈希结构(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.hash_compensation.[N]
+    optional    array<number>    body    特征交互层惩罚项系数(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.hash_sizes.[N]
+    optional    array<integer>    body    哈希长度(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.latent_vector_length
+    optional    integer    body    隐向量长度(DEEPFM需要提供此参数)。
+  --job_config.algorithm_specify_parameters.max_order
+    optional    integer    body    最大交互阶数(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.merge_multi_hot
+    optional    boolean    body    融合多值特征(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.mlp_architecture.[N]
+    optional    array<integer>    body    神经网络结构(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.structure_optimizer.decay_rate
+    optional    number    body    衰减因子。
+  --job_config.algorithm_specify_parameters.structure_optimizer.decay_steps
+    optional    number    body    衰减步长。
+  --job_config.algorithm_specify_parameters.structure_optimizer.epsilon
+    optional    number    body    数值稳定常量。
+  --job_config.algorithm_specify_parameters.structure_optimizer.initial_accumulator_value
+    optional    number    body    初始梯度累加和。
+  --job_config.algorithm_specify_parameters.structure_optimizer.lambda1
+    optional    number    body    L1正则项系数。
+  --job_config.algorithm_specify_parameters.structure_optimizer.lambda2
+    optional    number    body    L2正则项系数。
+  --job_config.algorithm_specify_parameters.structure_optimizer.learning_rate
+    optional    number    body    学习率。
+  --job_config.algorithm_specify_parameters.structure_optimizer.type
+    optional    string    body    优化器类型。
+  --job_config.algorithm_specify_parameters.use_wide_part
+    optional    boolean    body    使用线性部分(AutoGroup需要提供此参数)。
+  --job_config.algorithm_specify_parameters.value_keep_probability
+    optional    number    body    神经元值保留概率(DEEPFM需要提供此参数,AutoGroup需要提供此参数)。
+  --job_config.behavior_frequencys.[N].behavior_type
+    optional    string    body    行为类型：
+    - view，曝光
+    - click，点击
+    - collect，收藏
+    - uncollect，取消收藏
+    - search_click，搜索后点击
+    - comment，评论
+    - share，分享
+    - like，点赞
+    - dislike，点衰
+    - grade，评分
+    - consume，消费
+    - use，观看视频/听音乐/阅读
+    - download，下载
+    - tip，打赏
+    - subscribe，关注
+  --job_config.behavior_frequencys.[N].lower_limit
+    optional    integer    body    最小次数。
+  --job_config.behavior_frequencys.[N].time_interval
+    optional    integer    body    时间区间。
+  --job_config.behavior_frequencys.[N].upper_limit
+    optional    integer    body    最大次数。
+  --job_config.behavior_gravity.algo_type
+    optional    string    body    算法类型:
+    - normal，通用
+    - time，时间
+  --job_config.behavior_gravity.view_type
+    optional    string    body    行为次数统计方法：
+    - pv，访问量
+    - uv，独立访客
+  --job_config.behavior_gravity.weaken_factor
+    optional    number    body    衰减因子。
+  --job_config.behavior_logic
+    optional    string    body    行为逻辑过滤（历史行为过滤作业需提供此参数）：
+    - AND，同时满足则过滤
+    - OR， 满足一个则过滤
+  --job_config.category.item_meta_list.[N]
+    optional    array<string>    body    物品特征。
+  --job_config.category.user_meta_list.[N]
+    optional    array<string>    body    用户特征。
+  --job_config.deep_learning_parameters.batch_size
+    optional    integer    body    批量大小。
+  --job_config.deep_learning_parameters.dataset_split_parts
+    optional    integer    body    训练数据集切分数量。
+  --job_config.deep_learning_parameters.early_stop_iterations
+    optional    integer    body    提前终止训练轮数。
+  --job_config.deep_learning_parameters.initial_parameters.initial_method
+    optional    string    body    初始化方法。
+  --job_config.deep_learning_parameters.initial_parameters.max_value
+    optional    number    body    最大值。
+  --job_config.deep_learning_parameters.initial_parameters.mean_value
+    optional    number    body    平均值。
+  --job_config.deep_learning_parameters.initial_parameters.min_value
+    optional    number    body    最小值。
+  --job_config.deep_learning_parameters.initial_parameters.standard_deviation
+    optional    number    body    标准差。
+  --job_config.deep_learning_parameters.max_iterations
+    optional    integer    body    最大迭代轮数。
+  --job_config.deep_learning_parameters.optimize_parameters.decay_rate
+    optional    number    body    衰减因子。
+  --job_config.deep_learning_parameters.optimize_parameters.decay_steps
+    optional    number    body    衰减步长。
+  --job_config.deep_learning_parameters.optimize_parameters.epsilon
+    optional    number    body    数值稳定常量。
+  --job_config.deep_learning_parameters.optimize_parameters.initial_accumulator_value
+    optional    number    body    初始梯度累加和。
+  --job_config.deep_learning_parameters.optimize_parameters.lambda1
+    optional    number    body    L1正则项系数。
+  --job_config.deep_learning_parameters.optimize_parameters.lambda2
+    optional    number    body    L2正则项系数。
+  --job_config.deep_learning_parameters.optimize_parameters.learning_rate
+    optional    number    body    学习率。
+  --job_config.deep_learning_parameters.optimize_parameters.type
+    optional    string    body    优化器类型。
+  --job_config.deep_learning_parameters.regular_parameters.embed_l2_regularization
+    optional    number    body    隐向量层L2正则化系数。
+  --job_config.deep_learning_parameters.regular_parameters.l2_regularization
+    optional    number    body    L2正则项系数。
+  --job_config.deep_learning_parameters.regular_parameters.regular_loss_compute_mode
+    optional    string    body    正则损失计算方式。
+  --job_config.deep_learning_parameters.regular_parameters.structure_l2_regularization
+    optional    number    body    结构化部分L2正则化系数。
+  --job_config.deep_learning_parameters.regular_parameters.wide_l2_regularization
+    optional    number    body    wide部分L2正则化系数。
+  --job_config.deep_learning_parameters.restart_train
+    optional    boolean    body    重新训练。
+  --job_config.features_engineering.item_features.[N].attr.data_type
+    optional    string    body    数据类型。
+  --job_config.features_engineering.item_features.[N].attr.name
+    optional    string    body    名称。
+  --job_config.features_engineering.item_features.[N].attr.other_uses.[N]
+    optional    array<string>    body    其他用途。
+  --job_config.features_engineering.item_features.[N].discrete_method
+    optional    string    body    离散方法：
+    - equal_distance_discrete，等距离散
+    - user_define_discrete，自定义离散
+    - normalize，归一化
+    - null，不离散
+  --job_config.features_engineering.item_features.[N].params
+    optional    object    body    具体处理参数。
+  --job_config.features_engineering.rank_etl_filter.filter_type
+    optional    string    body    行为去重方式：
+    - abs_weight，权重绝对值
+    - date，日期
+  --job_config.features_engineering.rank_etl_filter.is_monday_first
+    optional    boolean    body    周一是否是第一天。
+  --job_config.features_engineering.rank_etl_filter.time_type
+    optional    string    body    时间类型：
+    - day，天
+    - week，周
+    - month，月
+  --job_config.features_engineering.user_features.[N].attr.data_type
+    optional    string    body    数据类型。
+  --job_config.features_engineering.user_features.[N].attr.name
+    optional    string    body    名称。
+  --job_config.features_engineering.user_features.[N].attr.other_uses.[N]
+    optional    array<string>    body    其他用途。
+  --job_config.features_engineering.user_features.[N].discrete_method
+    optional    string    body    离散方法：
+    - equal_distance_discrete，等距离散
+    - user_define_discrete，自定义离散
+    - normalize，归一化
+    - null，不离散
+  --job_config.features_engineering.user_features.[N].params
+    optional    object    body    具体处理参数。
+  --job_config.file_path
+    optional    string    body    文件路径（人工配置候选集作业需要提供此参数）。
+  --job_config.flows.attr_pair_rules_filter.[N].attr_pairs.[N].party_a
+    optional    string    body    被推荐对象的属性名。
+  --job_config.flows.attr_pair_rules_filter.[N].attr_pairs.[N].party_b
+    optional    string    body    被推荐对象的属性名。
+  --job_config.flows.attr_pair_rules_reserve.[N].attr_pairs.[N].party_a
+    optional    string    body    被推荐对象的属性名。
+  --job_config.flows.attr_pair_rules_reserve.[N].attr_pairs.[N].party_b
+    optional    string    body    被推荐对象的属性名。
+  --job_config.flows.attr_value_rules_filter.[N].attr_values_a.[N].name
+    optional    string    body    属性名称。
+  --job_config.flows.attr_value_rules_filter.[N].attr_values_a.[N].value
+    optional    string    body    属性值。
+  --job_config.flows.attr_value_rules_filter.[N].attr_values_b.[N].name
+    optional    string    body    属性名称。
+  --job_config.flows.attr_value_rules_filter.[N].attr_values_b.[N].value
+    optional    string    body    属性值。
+  --job_config.flows.attr_value_rules_reserve.[N].attr_values_a.[N].name
+    optional    string    body    属性名称。
+  --job_config.flows.attr_value_rules_reserve.[N].attr_values_a.[N].value
+    optional    string    body    属性值。
+  --job_config.flows.attr_value_rules_reserve.[N].attr_values_b.[N].name
+    optional    string    body    属性名称。
+  --job_config.flows.attr_value_rules_reserve.[N].attr_values_b.[N].value
+    optional    string    body    属性值。
+  --job_config.flows.attribute_info.num_statistics_type
+    optional    string    body    统计方式：
+    - ORDER，顺序
+    - ABS，绝对值
+  --job_config.flows.attribute_info.numerical_attrs.[N].name
+    optional    string    body    特征名。
+  --job_config.flows.attribute_info.numerical_attrs.[N].weight
+    optional    number    body    权重。
+  --job_config.flows.attribute_info.rank_feature_pairs.[N].feature_name_a
+    optional    string    body    待推荐对象的属性。
+  --job_config.flows.attribute_info.rank_feature_pairs.[N].feature_name_b
+    optional    string    body    被推荐对象的属性。
+  --job_config.flows.attribute_info.rank_feature_pairs.[N].weight
+    optional    number    body    权重。
+  --job_config.flows.bloom_filter_conf.behaviors.[N]
+    optional    array<string>    body    待过滤行为类型。
+  --job_config.flows.bloom_filter_conf.interval
+    optional    integer    body    过滤时间。
+  --job_config.flows.ctr_job
+    optional    string    body    排序作业（使用点击率预估时需要提供此参数）。
+  --job_config.flows.deduplication_list.[N].attributes.[N]
+    optional    array<string>    body    属性。
+  --job_config.flows.filter_sets.[N]
+    optional    array<string>    body    过滤配置信息。
+  --job_config.flows.flow_id
+    optional    string    body    流程id。
+  --job_config.flows.group_attr
+    optional    string    body    分组打散属性。
+  --job_config.flows.pre_deal
+    optional    boolean    body    在排序前去重。
+  --job_config.flows.rank_setting
+    optional    string    body    排序配置信息。
+  --job_config.flows.ratio
+    optional    integer    body    流量占比。
+  --job_config.flows.rules.priority
+    optional    integer    body    优先级。
+  --job_config.flows.rules.rule_ratio
+    optional    integer    body    规则占比。
+  --job_config.flows.rules.table_name
+    optional    string    body    候选集表名。
+  --job_config.flows.toppings.[N]
+    optional    array<string>    body    需要置顶的候选集列表。
+  --job_config.indicators.[N].indicator_name
+    optional    string    body    指标名称：
+    - clickPVRate，点击PV率
+    - clickUVRate，点击UV率
+    - customize，自定义
+  --job_config.indicators.[N].indicator_params.customize_formula.alias
+    optional    string    body    别名。
+  --job_config.indicators.[N].indicator_params.customize_formula.formula
+    optional    string    body    公式。
+  --job_config.indicators.[N].indicator_params.customize_parameter.alias
+    optional    string    body    别名。
+  --job_config.indicators.[N].indicator_params.customize_parameter.behavior_type
+    optional    string    body    行为类型。
+  --job_config.indicators.[N].indicator_params.customize_parameter.deduplication
+    optional    string    body    去重。
+  --job_config.indicators.[N].indicator_params.customize_parameter.threshold
+    optional    number    body    阈值。
+  --job_config.load_profile
+    optional    boolean    body    导入画像（离线数据导入作业需要提供此参数）。
+  --job_config.load_widetable
+    optional    boolean    body    导入宽表（离线数据导入作业需要提供此参数）。
+  --job_config.match_feature_pairs.[N].item_feature_name
+    optional    string    body    物品特征。
+  --job_config.match_feature_pairs.[N].match_count
+    optional    boolean    body    匹配个数度量。
+  --job_config.match_feature_pairs.[N].user_feature_name
+    optional    string    body    用户特征。
+  --job_config.match_feature_pairs.[N].weight
+    optional    number    body    权重。
+  --job_config.match_type
+    optional    string    body    匹配类型（属性匹配召回作业需提供此参数）：
+    - UI，基于用户推荐物品
+    - UU，基于用户推荐用户
+    - II，基于物品推荐物品
+    - IU，基于物品推荐用户
+  --job_config.matrix_factorization.implicit_vector_rank
+    optional    integer    body    隐向量维度。
+  --job_config.matrix_factorization.max_iterator_num
+    optional    integer    body    迭代次数。
+  --job_config.matrix_factorization.regular_param
+    optional    number    body    优化正则化系数。
+  --job_config.max_recommended_num
+    optional    integer    body    最大候选集个数（所有召回作业需提供此参数）。
+  --job_config.nearline_recall_param.itemCF_job_name
+    optional    string    body    物品协同过滤作业名称。
+  --job_config.nearline_recall_param.recall_fileds.[N].name
+    optional    string    body    字段名称。
+  --job_config.nearline_recall_param.recall_fileds.[N].value
+    optional    integer    body    使用字段值的个数。
+  --job_config.nearline_recall_param.retainDays
+    optional    integer    body    保留期(天)。
+  --job_config.nearline_recall_param.timeFeature
+    optional    string    body    时间特征。
+  --job_config.nearline_recall_param.time_limit
+    optional    boolean    body    时间过滤。
+  --job_config.offline_rank_job_name
+    optional    string    body    离线排序作业名称（在线训练任务需要提供此参数）。
+  --job_config.optimizer.decay_rate
+    optional    number    body    衰减因子。
+  --job_config.optimizer.decay_steps
+    optional    number    body    衰减步长。
+  --job_config.optimizer.epsilon
+    optional    number    body    数值稳定常量。
+  --job_config.optimizer.initial_accumulator_value
+    optional    number    body    初始梯度累加和。
+  --job_config.optimizer.lambda1
+    optional    number    body    L1正则项系数。
+  --job_config.optimizer.lambda2
+    optional    number    body    L2正则项系数。
+  --job_config.optimizer.learning_rate
+    optional    number    body    学习率。
+  --job_config.optimizer.type
+    optional    string    body    优化器类型。
+  --job_config.sample_param.divide_type
+    optional    string    body    训练集测试集划分方式：
+    - TIME，时间比例
+    - RAMDOM，个数比例
+  --job_config.sample_param.test_rate
+    optional    number    body    测试数据占比。
+  --job_config.sample_param.train_rate
+    optional    number    body    训练数据占比。
+  --job_config.save_mode
+    optional    string    body    保留已有宽表（离线数据导入作业需要提供此参数）：
+    - append，是
+    - new，否
+    - overwirte，覆盖
+  --job_config.striping.band
+    optional    integer    body    相似程度。
+  --job_config.striping.nearest_neighborhood
+    optional    integer    body    最近领域个数。
+  --job_config.striping.row
+    optional    integer    body    相似距离。
+  --job_config.ucb_param.alpha
+    optional    number    body    折中参数。
+  --job_config.ucb_param.min_used_num
+    optional    integer    body    最小行为次数。
+  --job_config.update_interval
+    optional    integer    body    更新周期（在线训练任务需要提供此参数）。
+  --schedule
+    optional    string    body    调度参数
+```
+
+## 请求示例
+
+1. 执行 `hcloud RES UpdateResJob --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud RES UpdateResJob --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "category": "value",
+    "description": "value",
+    "job_config": {
+      "algorithm_specify_parameters": {
+        "active_function": "value",
+        "architecture": [
+          {}
+        ],
+        "embed_size": [
+          {}
+        ],
+        "fix_structure": true,
+        "hash_compensation": [
+          {}
+        ],
+        "hash_sizes": [
+          {}
+        ],
+        "latent_vector_length": 1,
+        "max_order": 1,
+        "merge_multi_hot": true,
+        "mlp_architecture": [
+          {}
+        ],
+        "structure_optimizer": {
+          "decay_rate": 1,
+          "decay_steps": 1,
+          "epsilon": 1,
+          "initial_accumulator_value": 1,
+          "lambda1": 1,
+          "lambda2": 1,
+          "learning_rate": 1,
+          "type": "value"
+        },
+        "use_wide_part": true,
+        "value_keep_probability": 1
+      },
+      "behavior_frequencys": [
+        {
+          "behavior_type": "value",
+          "lower_limit": 1,
+          "time_interval": 1,
+          "upper_limit": 1
+        }
+      ],
+      "behavior_gravity": {
+        "algo_type": "value",
+        "view_type": "value",
+        "weaken_factor": 1
+      },
+      "behavior_logic": "value",
+      "category": {
+        "item_meta_list": [
+          {}
+        ],
+        "user_meta_list": [
+          {}
+        ]
+      },
+      "deep_learning_parameters": {
+        "batch_size": 1,
+        "dataset_split_parts": 1,
+        "early_stop_iterations": 1,
+        "initial_parameters": {
+          "initial_method": "value",
+          "max_value": 1,
+          "mean_value": 1,
+          "min_value": 1,
+          "standard_deviation": 1
+        },
+        "max_iterations": 1,
+        "optimize_parameters": {
+          "decay_rate": 1,
+          "decay_steps": 1,
+          "epsilon": 1,
+          "initial_accumulator_value": 1,
+          "lambda1": 1,
+          "lambda2": 1,
+          "learning_rate": 1,
+          "type": "value"
+        },
+        "regular_parameters": {
+          "embed_l2_regularization": 1,
+          "l2_regularization": 1,
+          "regular_loss_compute_mode": "value",
+          "structure_l2_regularization": 1,
+          "wide_l2_regularization": 1
+        },
+        "restart_train": true
+      },
+      "features_engineering": {
+        "item_features": [
+          {
+            "attr": {
+              "data_type": "value",
+              "name": "value",
+              "other_uses": [
+                {}
+              ]
+            },
+            "discrete_method": "value",
+            "params": "value"
+          }
+        ],
+        "rank_etl_filter": {
+          "filter_type": "value",
+          "is_monday_first": true,
+          "time_type": "value"
+        },
+        "user_features": [
+          {
+            "attr": {
+              "data_type": "value",
+              "name": "value",
+              "other_uses": [
+                {}
+              ]
+            },
+            "discrete_method": "value",
+            "params": "value"
+          }
+        ]
+      },
+      "file_path": "value",
+      "flows": {
+        "attr_pair_rules_filter": [
+          {
+            "attr_pairs": [
+              {
+                "party_a": "value",
+                "party_b": "value"
+              }
+            ]
+          }
+        ],
+        "attr_pair_rules_reserve": [
+          {
+            "attr_pairs": [
+              {
+                "party_a": "value",
+                "party_b": "value"
+              }
+            ]
+          }
+        ],
+        "attr_value_rules_filter": [
+          {
+            "attr_values_a": [
+              {
+                "name": "value",
+                "value": "value"
+              }
+            ],
+            "attr_values_b": [
+              {
+                "name": "value",
+                "value": "value"
+              }
+            ]
+          }
+        ],
+        "attr_value_rules_reserve": [
+          {
+            "attr_values_a": [
+              {
+                "name": "value",
+                "value": "value"
+              }
+            ],
+            "attr_values_b": [
+              {
+                "name": "value",
+                "value": "value"
+              }
+            ]
+          }
+        ],
+        "attribute_info": {
+          "num_statistics_type": "value",
+          "numerical_attrs": [
+            {
+              "name": "value",
+              "weight": 1
+            }
+          ],
+          "rank_feature_pairs": [
+            {
+              "feature_name_a": "value",
+              "feature_name_b": "value",
+              "weight": 1
+            }
+          ]
+        },
+        "bloom_filter_conf": {
+          "behaviors": [
+            {}
+          ],
+          "interval": 1
+        },
+        "ctr_job": "value",
+        "deduplication_list": [
+          {
+            "attributes": [
+              {}
+            ]
+          }
+        ],
+        "filter_sets": [
+          {}
+        ],
+        "flow_id": "value",
+        "group_attr": "value",
+        "pre_deal": true,
+        "rank_setting": "value",
+        "ratio": 1,
+        "rules": {
+          "priority": 1,
+          "rule_ratio": 1,
+          "table_name": "value"
+        },
+        "toppings": [
+          {}
+        ]
+      },
+      "indicators": [
+        {
+          "indicator_name": "value",
+          "indicator_params": {
+            "customize_formula": {
+              "alias": "value",
+              "formula": "value"
+            },
+            "customize_parameter": {
+              "alias": "value",
+              "behavior_type": "value",
+              "deduplication": "value",
+              "threshold": 1
+            }
+          }
+        }
+      ],
+      "load_profile": true,
+      "load_widetable": true,
+      "match_feature_pairs": [
+        {
+          "item_feature_name": "value",
+          "match_count": true,
+          "user_feature_name": "value",
+          "weight": 1
+        }
+      ],
+      "match_type": "value",
+      "matrix_factorization": {
+        "implicit_vector_rank": 1,
+        "max_iterator_num": 1,
+        "regular_param": 1
+      },
+      "max_recommended_num": 1,
+      "nearline_recall_param": {
+        "itemCF_job_name": "value",
+        "recall_fileds": [
+          {
+            "name": "value",
+            "value": 1
+          }
+        ],
+        "retainDays": 1,
+        "timeFeature": "value",
+        "time_limit": true
+      },
+      "offline_rank_job_name": "value",
+      "optimizer": {
+        "decay_rate": 1,
+        "decay_steps": 1,
+        "epsilon": 1,
+        "initial_accumulator_value": 1,
+        "lambda1": 1,
+        "lambda2": 1,
+        "learning_rate": 1,
+        "type": "value"
+      },
+      "sample_param": {
+        "divide_type": "value",
+        "test_rate": 1,
+        "train_rate": 1
+      },
+      "save_mode": "value",
+      "striping": {
+        "band": 1,
+        "nearest_neighborhood": 1,
+        "row": 1
+      },
+      "ucb_param": {
+        "alpha": 1,
+        "min_used_num": 1
+      },
+      "update_interval": 1
+    },
+    "job_name": "value",
+    "job_type": "value",
+    "schedule": "value"
+  },
+  "path": {
+    "job_id": "value",
+    "project_id": "value",
+    "resource_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud RES UpdateResJob --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    是否成功
+  message
+    string    返回消息
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "is_success": true,
+  "message": "Succeed to update instance."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

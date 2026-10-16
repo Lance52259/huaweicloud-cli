@@ -1,0 +1,164 @@
+# ShowDetailsOfCustomAuthorizersV2
+
+查询自定义认证详情
+
+- 云服务：APIG（APIG）
+- 接口版本：v2
+- 请求方式：`GET /v2/{{project_id}}/apigw/instances/{{instance_id}}/authorizers/{{authorizer_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --authorizer_id
+    required    string    path    自定义认证的编号
+  --instance_id
+    required    string    path    实例ID，在API网关控制台的“实例信息”中获取。
+```
+
+## 请求示例
+
+```bash
+hcloud APIG ShowDetailsOfCustomAuthorizersV2/v2 --cli-profile=profileName --project_id=value --authorizer_id=value --instance_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    自定义认证的名称。
+    长度为3 ~ 64位的字符串，字符串由中文、英文字母、数字、“_”组成，且只能以英文或中文开头。
+  type
+    string    自定义认证类型
+    
+    - FRONTEND：前端
+    - BACKEND：后端
+    
+    不支持修改
+  authorizer_type
+    string    自定义认证的类型。当前只支持函数类型：FUNC。
+  authorizer_uri
+    string    函数地址。
+  network_type
+    string    对接函数的网络架构类型
+    - V1：非VPC网络架构
+    - V2：VPC网络架构
+  authorizer_version
+    string    函数版本。
+    
+    当函数别名URN和函数版本同时传入时，函数版本将被忽略，只会使用函数别名URN
+  authorizer_alias_uri
+    string    函数别名地址。
+    
+    当函数别名URN和函数版本同时传入时，函数版本将被忽略，只会使用函数别名URN
+  identities.[N].name
+    string    参数名称
+  identities.[N].location
+    string    参数位置
+  identities.[N].validation
+    string    参数校验表达式，默认为null，不做校验
+  ttl
+    integer    缓存时间
+  user_data
+    string    用户数据
+  ld_api_id
+    string    自定义后端服务ID。
+    
+    暂不支持
+  need_body
+    boolean    是否发送body
+  id
+    string    自定义认证编号
+  create_time
+    string    创建时间
+  roma_app_id
+    string    自定义认证所属应用编号
+    
+    暂不支持
+  roma_app_name
+    string    自定义认证所属应用名称
+    
+    暂不支持
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "authorizer_alias_uri": "urn:fss:xx-xxx-4:106506b9a92342df9a5025fc12351cfc:function:defau:apigDemo_1592617458814:!v1",
+  "authorizer_type": "FUNC",
+  "authorizer_uri": "urn:fss:xx-xxx-4:106506b9a92342df9a5025fc12351cfc:function:defau:apigDemo_1592617458814",
+  "authorizer_version": "v1",
+  "create_time": "2020-07-31T11:55:43Z",
+  "id": "0d982c1ac3da493dae47627b6439fc5c",
+  "identities": [
+    {
+      "location": "HEADER",
+      "name": "header"
+    }
+  ],
+  "name": "Authorizer_demo",
+  "network_type": "V1",
+  "ttl": 0,
+  "type": "FRONTEND",
+  "user_data": "authorizer_test"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2011",
+  "error_msg": "Invalid parameter value,parameterName:type. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3081",
+  "error_msg": "authorizer with id: 0d982c1ac3da493dae47627b6439fc5c not found"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

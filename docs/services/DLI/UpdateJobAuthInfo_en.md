@@ -1,0 +1,108 @@
+# UpdateJobAuthInfo
+
+This API is used to update cross-source authentication information.
+
+- Service: DLI (DLI)
+- API Version: v1
+- Request: `PUT /v3/{{project_id}}/datasource/auth-infos`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --auth_info_name
+    required    string    body    Certificate Name
+  --keystore_location
+    optional    string    body    OBS path of the keystore configuration file
+  --keystore_password
+    optional    string    body    Password of the keystore configuration file
+  --keytab
+    optional    string    body    OBS path of the keytab configuration file
+  --krb5_conf
+    optional    string    body    Indicates the obs path of the krb5 configuration file.
+  --password
+    optional    string    body    New login password of the user security cluster
+  --truststore_location
+    optional    string    body    OBS path of the truststore configuration file
+  --truststore_password
+    optional    string    body    Password of the truststore configuration file
+  --user_name
+    optional    string    body    New user name for logging in to the user security cluster
+```
+
+## Examples
+
+1. Run `hcloud DLI UpdateJobAuthInfo --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DLI UpdateJobAuthInfo --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "auth_info_name": "value",
+    "keystore_location": "value",
+    "keystore_password": "value",
+    "keytab": "value",
+    "krb5_conf": "value",
+    "password": "value",
+    "truststore_location": "value",
+    "truststore_password": "value",
+    "user_name": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DLI UpdateJobAuthInfo --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "is_success": true,
+  "message": "string"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "DLI.0001",
+  "error_msg": "Connection 503fc86a-5e60-4349-92c2-7e399404fa8a is not exist."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

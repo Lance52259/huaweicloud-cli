@@ -1,0 +1,97 @@
+# ChangeServerImage
+
+修改服务器的镜像。
+> - 服务器的镜像和服务器组的镜像不一样时，支持服务器的镜像切换为服务器组的镜像，并且仅允许同等镜像进行切换，例如：同操作系统，免费镜像切换，同源同价的付费镜像切换。如果服务器组的镜像和服务器的镜像为非同等镜像，建议您直接购买新的服务器，删除或者退订老的服务器。
+
+- 云服务：WorkspaceApp（WorkspaceApp）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/app-servers/{{server_id}}/actions/change-image`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --server_id
+    required    string    path    服务器唯一标识。
+  --image_id
+    required    string    body    镜像id，要求与服务器原有镜像id不相同。
+  --image_type
+    required    string    body    镜像类型：
+    * `gold` - 云市场镜像
+    * `public` - 公共镜像
+    * `private` - 私有镜像
+    * `shared` - 共享镜像
+    * `other` - 其他
+  --os_type
+    required    string    body    系统类型，当前仅支持Windows。
+    * `Linux` -
+    * `Windows` -
+    * `Other` -
+  --image_product_id
+    optional    string    body    镜像的产品id，当镜像是市场镜像时候，该字段必传。
+  --update_access_agent
+    optional    boolean    body    是否自动升级hda版本。
+```
+
+## 请求示例
+
+1. 执行 `hcloud WorkspaceApp ChangeServerImage --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud WorkspaceApp ChangeServerImage --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "image_id": "value",
+    "image_product_id": "value",
+    "image_type": "value",
+    "os_type": "value",
+    "update_access_agent": true
+  },
+  "path": {
+    "project_id": "value",
+    "server_id": "value"
+  }
+}
+```
+
+```bash
+hcloud WorkspaceApp ChangeServerImage --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    任务ID。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "job_id": "575768277444198400"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

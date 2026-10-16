@@ -1,0 +1,143 @@
+# ListStorageGears
+
+This API returns only the supported storage billing tiers. You can specify the actual storage capacity.
+
+- Service: CloudPond (CloudPond)
+- API Version: v2
+- Request: `GET /v2/{{domain_id}}/storage-gears`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID in the path
+  --limit
+    optional    integer    query    Page size
+  --marker
+    optional    string    query    Pagination identifier
+  --pay_mode.[N]
+    optional    array<string>    query    Billing mode
+  --period_num.[N]
+    optional    array<integer>    query    Purchase duration
+  --zone_code
+    optional    string    query    Area code
+```
+
+## Examples
+
+1. Run `hcloud CloudPond ListStorageGears/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CloudPond ListStorageGears/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "marker": "value",
+    "pay_mode.[N]": [
+      "value1"
+    ],
+    "period_num.[N]": [
+      "value1"
+    ],
+    "zone_code": "value"
+  }
+}
+```
+
+```bash
+hcloud CloudPond ListStorageGears/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  page_info
+    string    -
+  page_info.current_count
+    integer    Number of records on the current page
+  page_info.next_marker
+    string    Next page marker
+  storage_gears
+    array    List of supported storage tiers.
+  storage_gears.gear
+    integer    Storage tier, for example, 35 TB.
+  storage_gears.id
+    string    Storage tier ID.
+  storage_gears.product_info
+    string    -
+  storage_gears.product_info.cloud_service_type
+    string    Cloud service type.
+  storage_gears.product_info.resource_spec_code
+    string    Resource code.
+  storage_gears.product_info.resource_type
+    string    Resource type.
+  storage_gears.sale_cycles
+    array    -
+  storage_gears.sale_cycles.pay_mode
+    string    -
+  storage_gears.sale_cycles.period_num
+    integer    The number of sales cycles.
+  storage_gears.sale_cycles.period_type
+    string    -
+  storage_gears.storage_type
+    string    Storage type. SAS: high I/O; SSD: ultra-high I/O [VS_SMALL_CAP, VS_MEDIUM_CAP, VS_LARGE_CAP view storage](tag:cmcc)
+  storage_gears.zone_code
+    string    Deployment area.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "page_info": {
+    "current_count": 10,
+    "next_marker": "d2405633-31ae-41a2-8859-a798388a7917"
+  },
+  "storage_gears": [
+    {
+      "gear": 0,
+      "id": "string",
+      "product_info": {
+        "cloud_service_type": "hws.service.type.ies",
+        "resource_spec_code": "ies.blockstorage.gear1",
+        "resource_type": "hws.resource.type.iesvolume"
+      },
+      "sale_cycles": [
+        {
+          "pay_mode": "FULL",
+          "period_num": 0,
+          "period_type": "year"
+        }
+      ],
+      "storage_type": "string",
+      "zone_code": "string"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

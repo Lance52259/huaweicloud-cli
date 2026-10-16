@@ -1,0 +1,150 @@
+# AddRepositoryWebhook
+
+This API is used to add webhooks under a repository.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `POST /v4/repositories/{{repository_id}}/hooks`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --repository_id
+    required    integer    path    **Definition**
+    You can call the API used to [[query all repositories of the user](https://support.huaweicloud.com/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk)[[query all repositories of the user](https://support.huaweicloud.com/intl/en-us/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_hk_ch)[[query all repositories of the user](https://support.huaweicloud.com/eu/api-codeartsrepo/ListUserAllRepositories.html)](tag:hws_eu)[query project list](tag:hcs,hcs_sm) to query the project list to obtain the repository ID.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  --description
+    optional    string    body    **Definition**
+    Description.
+    **Range**
+    Mandatory. Max. 200 characters.
+  --merge_requests_events
+    optional    boolean    body    **Definition**
+    Whether to enable the MR event.
+  --name
+    optional    string    body    **Definition**
+    Name.
+    **Range**
+    Mandatory. Max. 200 characters.
+  --note_events
+    optional    boolean    body    **Definition**
+    Whether to enable the comment event.
+  --note_plain_text_filter.[N]
+    optional    array<string>    body    **Definition**
+    Filtering rules of event comment text.
+    **Range**
+    0–50 characters for each string. Max. 10 strings.
+  --push_events
+    optional    boolean    body    **Definition**
+    Whether to enable the push event.
+  --push_events_branch_regex_filter
+    optional    string    body    **Definition**
+    Regular expression for push event branches filtering.
+    **Range**
+    Mandatory. Max. 500 characters.
+  --tag_push_events
+    optional    boolean    body    **Definition**
+    Whether to enable the tag push event.
+  --token
+    optional    string    body    **Definition**
+    Token value. When it is used as the return value, the mask is used to replace the actual value.
+    **Range**
+    Mandatory. Max. 2,000 characters.
+  --token_type
+    optional    string    body    **Definition**
+    Token type. The default value is X-Repo-Token.
+    **Range**
+    Mandatory. Max. 200 characters.
+  --url
+    optional    string    body    **Definition**
+    Webhook URL.
+    **Range**
+    Mandatory. Max. 500 characters.
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo AddRepositoryWebhook/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo AddRepositoryWebhook/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "description": "value",
+    "merge_requests_events": true,
+    "name": "value",
+    "note_events": true,
+    "note_plain_text_filter": [
+      {}
+    ],
+    "push_events": true,
+    "push_events_branch_regex_filter": "value",
+    "tag_push_events": true,
+    "token": "value",
+    "token_type": "value",
+    "url": "value"
+  },
+  "path": {
+    "repository_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo AddRepositoryWebhook/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "created_at": "2024-10-15T22:30:24+08:00",
+  "description": "Code check",
+  "id": 2,
+  "merge_requests_events": false,
+  "name": "Code check",
+  "note_events": false,
+  "push_events": true,
+  "push_events_branch_regex_filter": ".*",
+  "tag_push_events": true,
+  "token": "************",
+  "token_type": "X-Repo-Token",
+  "updated_at": "2024-10-15T22:30:24+08:00",
+  "url": "https://demo1.com"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

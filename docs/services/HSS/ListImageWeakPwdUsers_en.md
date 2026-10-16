@@ -1,0 +1,258 @@
+# ListImageWeakPwdUsers
+
+This API is used to list the results of weak passwords checks. Identify CI/CD images by speciying their type and ID. For other types of repositories, specify other parameters like organization name, image name, and version.
+
+- Service: HSS (HSS)
+- API Version: v5
+- Request: `GET /v5/{{project_id}}/image/baseline/weak-password-users`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --region
+    optional    string    header    **Definition**
+    Region ID, which is used to query assets in the required region. For details about how to obtain a region ID, see [Obtaining a Region ID](hss_02_0026.xml).
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 1 to 128 characters.
+    **Default Value**
+    N/A
+  --image_type
+    required    string    query    **Definition**
+    Image type.
+    **Constraints**
+    N/A
+    **Range**
+    - **private_image**: private image repository
+    - **shared_image**: shared image repository
+      - **instance_image**: enterprise image
+    - **registry**: repository image
+    - **cicd **: CI/CD image
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**
+    Enterprise project ID, which is used to filter assets in different enterprise projects. For details, see [Obtaining an Enterprise Project ID](hss_02_0027.xml).
+    To query assets in all enterprise projects, set this parameter to **all_granted_eps**.
+    **Constraints**
+    You need to set this parameter only after the enterprise project function is enabled.
+    **Range**
+    The value can contain 1 to 256 characters.
+    **Default Value**
+    **0**: default enterprise project.
+  --image_id
+    optional    string    query    **Definition**
+    Image ID.
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 65,535 characters.
+    **Default Value**
+    N/A
+  --image_name
+    optional    string    query    **Definition**
+    Image
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 65,535 characters.
+    **Default Value**
+    N/A
+  --instance_id
+    optional    string    query    **Definition**
+    Enterprise repository instance ID. This API is not required for the SWR shared edition.
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 128 characters.
+    **Default Value**
+    N/A
+  --limit
+    optional    integer    query    **Definition**
+    Number of records displayed on each page.
+    **Constraints**
+    N/A
+    **Range**
+    Value range: 10-200
+    **Default Value**
+    10
+  --namespace
+    optional    string    query    **Definition**
+    Organization
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 65,535 characters.
+    **Default Value**
+    N/A
+  --offset
+    optional    integer    query    **Definition**
+    Offset, which specifies the start position of the record to be returned.
+    **Constraints**
+    N/A
+    **Range**
+    The value range is 0 to 2,000,000.
+    **Default Value**
+    The default value is **0**.
+  --tag_name
+    optional    string    query    **Definition**
+    Image tag name
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 65,535 characters.
+    **Default Value**
+    N/A
+  --user_name
+    optional    string    query    **Definition**
+    Name of an account using a weak password.
+    **Constraints**
+    N/A
+    **Range**
+    The value can contain 0 to 32 characters.
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud HSS ListImageWeakPwdUsers --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud HSS ListImageWeakPwdUsers --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value",
+    "image_id": "value",
+    "image_name": "value",
+    "image_type": "value",
+    "instance_id": "value",
+    "limit": 1,
+    "namespace": "value",
+    "offset": 1,
+    "tag_name": "value",
+    "user_name": "value"
+  }
+}
+```
+
+```bash
+hcloud HSS ListImageWeakPwdUsers --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  total_num
+    integer    **Definition**
+    Total number.
+    **Range**
+    Minimum value: 0; maximum value: 2147483647
+  data_list.[N].namespace
+    string    **Definition**
+    Organization name. This parameter is available only for private and shared images.
+    **Range**
+    The value can contain 0 to 65,535 characters.
+  data_list.[N].image_name
+    string    **Definition**
+    Image
+    **Range**
+    The value can contain 0 to 65,535 characters.
+  data_list.[N].image_version
+    string    **Definition**
+    Image tag name
+    **Range**
+    The value can contain 0 to 128 characters.
+  data_list.[N].image_id
+    string    **Definition**
+    Image ID.
+    **Range**
+    The value can contain 0 to 128 characters.
+  data_list.[N].image_type
+    string    **Definition**
+    Repository image type. The options are as follows:
+    **Range**
+    - **SwrPrivate**: SWR private image
+    - **SwrShared**: SWR shared repository
+    - **SwrEnterprise**: SWR enterprise repository
+    - **Harbor**: Harbor repository
+    - **Jfrog**: JFrog repository
+    - **Other**: other repository
+  data_list.[N].latest_scan_time
+    integer    **Definition**
+    Last detection time, in ms.
+    **Range**
+    The value range is 0 to 2,147,483,647.
+  data_list.[N].user_name
+    string    **Definition**
+    Name of an account using a weak password.
+    **Range**
+    The value can contain 0 to 32 characters.
+  data_list.[N].service_type
+    string    **Definition**
+    Account Type
+    **Range**
+    - **system**
+  data_list.[N].duration
+    integer    **Definition**
+    Validity period of a weak password, in days
+    **Range**
+    The value range is 0 to 2,147,483,647.
+  data_list.[N].desensitized_weak_passwords
+    string    **Definition**
+    Masked weak password.
+    **Range**
+    The value can contain 0 to 128 characters.
+  data_list.[N].suggestion
+    string    **Definition**
+    Modification suggestion.
+    **Range**
+    The value can contain 0 to 65,534 characters.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "data_list": [
+    {
+      "duration": 375,
+      "image_name": "webshell-ljx",
+      "image_type": "SwrPrivate",
+      "image_version": "v1",
+      "namespace": "glz",
+      "service_type": "system",
+      "user_name": "test04"
+    }
+  ],
+  "total_num": 1
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

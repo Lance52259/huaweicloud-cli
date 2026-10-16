@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询最近一次的治理成熟度检测的状态。","Request":{"Scheme":"https","Path":"/v1/best-practice/status","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

@@ -1,0 +1,167 @@
+# UpdateDependcy
+
+This API is used to update a specified dependency.
+
+- Service: FunctionGraph (FunctionGraph)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/fgs/dependencies/{{depend_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --depend_id
+    required    string    path    Dependency ID.
+  --depend_type
+    required    string    body    Import mode. Options: obs and zip.
+  --name
+    required    string    body    Dependence name. It can contain a maximum of 96 characters, and must start with a letter and end with a letter or digit. Only letters, digits, underscores (_), periods (.), and hyphens (-) are allowed.
+  --runtime
+    required    string    body    Environment for executing a function. Options:
+    - Java8
+    - Java11
+    - Java17
+    - Python2.7
+    - Python3.6
+    - Python3.9
+    - Python3.10
+    - Go1.8
+    - Go1.x
+    - Node.js6.10
+    - Node.js8.10
+    - Node.js10.16
+    - Node.js12.13
+    - Node.js14.18
+    - Node.js16.17
+    - Node.js18.15
+    - C#(.NET Core 2.0)
+    - C#(.NET Core 2.1)
+    - C#(.NET Core 3.1)
+    - C#(.NET Core 6.0)
+    - Custom
+    - PHP7.3
+    - PHP8.3
+    - Cangjie1.0
+    - http
+    - Custom Image
+  --depend_file
+    optional    string    body    This parameter is mandatory when depend_type is set to zip. It is in the file stream format and must be a ZIP file encoded using Base64. The size of the ZIP file cannot exceed 40 MB. For a larger file, upload it through OBS.
+  --depend_link
+    optional    string    body    URL of the dependency in the OBS console when depend_type is set to obs.
+  --description
+    optional    string    body    Description of the dependency, which can contain a maximum of 512 characters.
+```
+
+## Examples
+
+1. Run `hcloud FunctionGraph UpdateDependcy --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud FunctionGraph UpdateDependcy --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "depend_file": "value",
+    "depend_link": "value",
+    "depend_type": "value",
+    "description": "value",
+    "name": "value",
+    "runtime": "value"
+  },
+  "path": {
+    "depend_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud FunctionGraph UpdateDependcy --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Dependency ID.
+  owner
+    string    Dependency owner.
+  link
+    string    URL of the dependency in the OBS console.
+  runtime
+    string    Environment for executing a function. Options:
+    - Java8
+    - Java11
+    - Java17
+    - Python2.7
+    - Python3.6
+    - Python3.9
+    - Python3.10
+    - Go1.8
+    - Go1.x
+    - Node.js6.10
+    - Node.js8.10
+    - Node.js10.16
+    - Node.js12.13
+    - Node.js14.18
+    - Node.js16.17
+    - Node.js18.15
+    - C#(.NET Core 2.0)
+    - C#(.NET Core 2.1)
+    - C#(.NET Core 3.1)
+    - C#(.NET Core 6.0)
+    - Custom
+    - PHP7.3
+    - PHP8.3
+    - Cangjie1.0
+    - http
+    - Custom Image
+  etag
+    string    Dependency ID.
+  size
+    integer    Dependency size.
+  name
+    string    Dependency name.
+  description
+    string    Dependency description.
+  file_name
+    string    Dependency file name.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "description": "Python library for Kafka operations.",
+  "etag": "83863be4b6c3a86aef995dbc83aae68f",
+  "file_name": "python-kafka.zip",
+  "id": "4f4ae4eb-dcdc-4dd3-bffd-79600bd972b3",
+  "link": "https://{bukcet}.{obs_endpoint}/depends/****/4f4ae4eb-dcdc-4dd3-bffd-79600bd972b3.zip",
+  "name": "python-kafka",
+  "owner": "*****",
+  "runtime": "Python3.6",
+  "size": 577118
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

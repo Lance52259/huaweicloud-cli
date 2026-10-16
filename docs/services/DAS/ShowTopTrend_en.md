@@ -1,0 +1,110 @@
+# ShowTopTrend
+
+Console Get Top Trend New
+
+- Service: DAS (DAS)
+- API Version: v3
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/space/get-top-trend`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Instance ID
+  --end_time
+    required    integer    query    end time (Unix timestamp), unit: milliseconds
+  --engine_type
+    required    string    query    database engine type
+  --object_name
+    required    string    query    database/table object name
+  --object_type
+    required    string    query    database/table object type
+  --start_time
+    required    integer    query    start time (Unix timestamp), unit: milliseconds
+  --database_name
+    optional    string    query    database name
+  --node_id
+    optional    string    query    Node ID
+```
+
+## Examples
+
+1. Run `hcloud DAS ShowTopTrend --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DAS ShowTopTrend --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "database_name": "value",
+    "end_time": 1,
+    "engine_type": "value",
+    "node_id": "value",
+    "object_name": "value",
+    "object_type": "value",
+    "start_time": 1
+  }
+}
+```
+
+```bash
+hcloud DAS ShowTopTrend --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  top_data_list.[N].db_name
+    string    database name
+  top_data_list.[N].table_name
+    string    Table name
+  top_data_list.[N].file
+    number    physical file size, unit MB
+  top_data_list.[N].data
+    number    data space, unit MB
+  top_data_list.[N].free
+    number    fragmentation space, unit MB
+  top_data_list.[N].free_rate
+    number    fragmentation rate
+  top_data_list.[N].index
+    number    index space, unit MB
+  top_data_list.[N].rows_count
+    number    row count
+  top_data_list.[N].time
+    number    collection time (Unix timestamp), unit: milliseconds
+  top_data_list.[N].growth
+    number    growth amount, unit MB
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+"string"
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

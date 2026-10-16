@@ -1,0 +1,156 @@
+# CreateProductOrder
+
+This API is used to place an order based on the billing mode and billing period.
+
+- Service: DSC (DSC)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/period/order`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --charging_mode
+    required    integer    body    Billing mode. The options are as follows: 0: yearly/monthly; 1: pay-per-use; 2: one-off.
+  --cloud_service_type
+    required    string    body    Cloud service type
+  --period_num
+    required    integer    body    Subscription periods
+  --period_type
+    required    integer    body    Subscription period type. The options are as follows: 2: month; 3: year.
+  --product_infos.[N].cloud_service_type
+    required    string    body    Cloud service type
+  --product_infos.[N].product_id
+    required    string    body    Product ID
+  --product_infos.[N].resource_size
+    required    integer    body    Number of databases supported by the product or the number of OBS scans supported by the product
+  --product_infos.[N].resource_size_measure_id
+    required    integer    body    Resource capacity measurement ID. The example values are as follows: 15: mbps (used when bandwidth is purchased), 17: gb (used when EVS disks are purchased), 14: number/time.
+  --product_infos.[N].resource_spec_code
+    required    string    body    Product code
+  --product_infos.[N].resource_type
+    required    string    body    Resource type
+  --region_id
+    required    string    body    ID of the region where the current project is, for example, xx-xx-1.
+  --zone
+    required    string    body    Country/Region
+  --composite_product_id
+    optional    string    body    Package ID
+  --discount_id
+    optional    string    body    Discount ID
+  --is_auto_renew
+    optional    integer    body    Auto-renewal
+  --product_infos.[N].all_resource_names.[N]
+    optional    array<string>    body    Resource list
+  --product_infos.[N].display_id
+    optional    string    body    Display ID
+  --product_infos.[N].product_spec_desc
+    optional    string    body    Product specification description
+  --product_infos.[N].resource_name
+    optional    string    body    Resource name
+  --product_infos.[N].usage_factor
+    optional    string    body    Coefficient in use
+  --product_infos.[N].usage_measure_id
+    optional    integer    body    Capacity measurement ID in use
+  --product_infos.[N].usage_value
+    optional    number    body    Value in use
+  --promotion_activity_id
+    optional    string    body    Promotion ID
+  --promotion_info
+    optional    string    body    Promotion information
+```
+
+## Examples
+
+1. Run `hcloud DSC CreateProductOrder --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DSC CreateProductOrder --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "charging_mode": 1,
+    "cloud_service_type": "value",
+    "composite_product_id": "value",
+    "discount_id": "value",
+    "is_auto_renew": 1,
+    "period_num": 1,
+    "period_type": 1,
+    "product_infos": [
+      {
+        "all_resource_names": [
+          {}
+        ],
+        "cloud_service_type": "value",
+        "display_id": "value",
+        "product_id": "value",
+        "product_spec_desc": "value",
+        "resource_name": "value",
+        "resource_size": 1,
+        "resource_size_measure_id": 1,
+        "resource_spec_code": "value",
+        "resource_type": "value",
+        "usage_factor": "value",
+        "usage_measure_id": 1,
+        "usage_value": 1
+      }
+    ],
+    "promotion_activity_id": "value",
+    "promotion_info": "value",
+    "region_id": "value",
+    "zone": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DSC CreateProductOrder --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  order_id
+    string    Order ID
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "order_id": "xxxxxxxxxxxx"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "dsc.40000011",
+  "error_msg": "Invalid parameter"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

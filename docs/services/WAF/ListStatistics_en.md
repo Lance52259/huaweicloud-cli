@@ -1,0 +1,190 @@
+# ListStatistics
+
+This API is used to query statistics of requests and attacks.
+
+- Service: WAF (WAF)
+- API Version: v1
+- Request: `GET /v1/{{project_id}}/waf/overviews/statistics`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --from
+    required    integer    query    **Definition**
+    Start time (timestamp in milliseconds). This parameter must be used together with **to**.
+    **Constraints**
+    from <= to
+    **Range**
+    The maximum range from **from** to **to** is 30 days.
+    **Default Value**
+    N/A
+  --to
+    required    integer    query    **Definition**
+    End time (timestamp in milliseconds). This parameter must be used together with **from**.
+    **Constraints**
+    The maximum range from **from** to **to** is 30 days.
+    **Range**
+    The end time cannot be later than the end time of the current day.
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    Obtain the enterprise project ID by calling the **ListEnterpriseProject** API of Enterprise Project Management Service (EPS). To obtain the resource details in all enterprise projects of a user, set this parameter to **all_granted_eps**.
+  --hosts
+    optional    array<string>    query    **Definition**
+    ID list of domain names to be queried, which can be obtained by calling the API for querying domain names protected by dedicated WAF engines (ListPremiumHost) or the API for querying domain names protected by cloud WAF (ListHost). If no parameter is specified, data of all domain names is queried.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --instances
+    optional    array<string>    query    **Definition**
+    List of instance IDs for the query. You can obtain it by calling the **ListInstance** API for querying the list of dedicated WAF instances.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud WAF ListStatistics --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud WAF ListStatistics --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value",
+    "from": 1,
+    "hosts": [
+      "value1"
+    ],
+    "instances": [
+      "value1"
+    ],
+    "to": 1
+  }
+}
+```
+
+```bash
+hcloud WAF ListStatistics --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  [N].key
+    string    Type. The options are **ACCESS** (total requests), **CRAWLER** (bot attack protection), **ATTACK** (total attacks), **WEB_ATTACK** (basic web protection), **PRECISE** (precise protection), and **CC** (CC attack protection).
+  [N].num
+    integer    Quantity.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+[
+  {
+    "key": "ACCESS",
+    "num": 1190
+  },
+  {
+    "key": "PRECISE",
+    "num": 0
+  },
+  {
+    "key": "CRAWLER",
+    "num": 10
+  },
+  {
+    "key": "WEB_ATTACK",
+    "num": 22
+  },
+  {
+    "key": "CC",
+    "num": 0
+  },
+  {
+    "key": "ATTACK",
+    "num": 32
+  }
+]
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

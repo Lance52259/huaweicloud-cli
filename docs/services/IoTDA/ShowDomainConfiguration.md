@@ -1,0 +1,78 @@
+# ShowDomainConfiguration
+
+应用服务器可调用此接口在物联网平台查询域配置
+
+- 云服务：IoTDA（IoTDA）
+- 接口版本：v5
+- 请求方式：`GET /v5/iot/{{project_id}}/domain-configurations/{{configuration_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --Instance-Id
+    optional    string    header    **参数说明**：实例ID。物理多租下各实例的唯一标识，建议携带该参数，在使用专业版时必须携带该参数。您可以在IoTDA管理控制台界面，选择左侧导航栏“总览”页签查看当前实例的ID，具体获取方式请参考[[查看实例详情](https://support.huaweicloud.com/usermanual-iothub/iot_01_0079.html#section1)](tag:hws) [[查看实例详情](https://support.huaweicloud.com/intl/zh-cn/usermanual-iothub/iot_01_0079.html#section1)](tag:hws_hk)。
+  --Sp-Auth-Token
+    optional    string    header    **参数说明**：Sp用户Token。通过调用IoBPS服务获取SP用户Token。
+  --configuration_id
+    required    string    path    域配置ID，由平台分配的唯一标识。
+```
+
+## 请求示例
+
+```bash
+hcloud IoTDA ShowDomainConfiguration --cli-profile=profileName --project_id=value --configuration_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 201）字段：
+
+```text
+  configuration_id
+    string    域配置唯一标识ID
+  domain_name
+    string    **参数说明**：自定义域名
+  access_protocol
+    string    **参数说明**：应用协议场景，当前仅支持Device-MQTTS：设备接入MQTTS场景
+  server_certificate_id
+    string    **参数说明**：自定义服务端证书ID
+  server_certificate_config.ocsp_stapling_enable
+    boolean    是否开启服务端OCSP装订
+  server_certificate_config.ocsp_server_ca_id
+    string    ocsp服务器端CA证书id，仅当ocsp服务器为https协议时支持配置。
+  server_certificate_config.ocsp_ssl_enable
+    boolean    访问ocsp服务器是否开启SSL
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 201）
+
+```json
+{
+  "access_protocol": "Device-MQTTS",
+  "domain_name": "iotda-device.cn-north-4.myhuaweicloud.com",
+  "id": "5c90fa7d3c4e4405e8525079",
+  "server_certificate_config": {
+    "ocsp_server_ca_id": "5c90fa7d3c4e4405e8525079",
+    "ocsp_ssl_enable": true,
+    "ocsp_stapling_enable": false
+  },
+  "server_certificate_id": "5c90fa7d3c4e4405e8525079"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

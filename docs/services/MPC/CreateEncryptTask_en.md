@@ -1,0 +1,204 @@
+# CreateEncryptTask
+
+This API is used to create an encryption task. The API has been discarded.
+
+ Constraints:
+ - Only transcoded files are encrypted.
+ - A file to be encrypted must be an .m3u8 or .mpd file.
+
+
+- Service: MPC (MPC)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/encryptions`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Project_Id
+    optional    string    header    Project ID. This parameter is mandatory when AK/SK-based authentication is used. It is same as the project ID in path parameters.
+  --X-Sdk-Date
+    optional    string    header    Time when the request is sent. This parameter is mandatory when AK/SK-based authentication is used.
+  --encryption.dash_encrypt.algorithm
+    optional    string    body    -
+  --encryption.dash_encrypt.drm_name
+    optional    string    body    -
+  --encryption.dash_encrypt.drm_system_id
+    optional    string    body    -
+  --encryption.dash_encrypt.encrypt_audio
+    optional    boolean    body    -
+  --encryption.dash_encrypt.iv
+    optional    string    body    -
+  --encryption.dash_encrypt.key
+    optional    string    body    -
+  --encryption.dash_encrypt.kid
+    optional    string    body    -
+  --encryption.dash_encrypt.manifest
+    optional    string    body    -
+  --encryption.dash_encrypt.pssh
+    optional    string    body    -
+  --encryption.hls_encrypt.algorithm
+    optional    string    body    Encryption algorithm.
+    
+     Possible values are:
+     - AES-128-CTR
+     - AES-128-CBC
+     - SM4CBC
+    
+     Default value: AES-128-CTR
+  --encryption.hls_encrypt.iv
+    optional    string    body    Initial vector, which is a random number in base64Binary format
+  --encryption.hls_encrypt.key
+    optional    string    body    Content encryption key, which is in base64Binary format
+  --encryption.hls_encrypt.url
+    optional    string    body    Address of Key Management Service (KMS) used by the tenant
+  --encryption.multidrm.content_id
+    optional    string    body    example
+  --encryption.multidrm.drm_list.[N]
+    optional    array<string>    body    example
+  --encryption.multidrm.emi
+    optional    integer    body    example
+  --encryption.multidrm.encrypt_audio
+    optional    integer    body    example
+  --encryption.multidrm.streaming_mode
+    optional    string    body    example
+  --encryption.preview_duration
+    optional    integer    body    example
+  --input.bucket
+    optional    string    body    OBS bucket name
+  --input.file_name
+    optional    string    body    Name of an output file.
+    
+     - If this parameter is specified, the output object name is *object/file_name*.
+     - If this parameter is not specified, the output object name is *object/xxx*, where *xxx* is allocated by MPC.
+  --input.location
+    optional    string    body    Region where an OBS bucket is located. It must be the same as the region where MPC is deployed.
+  --input.object
+    optional    string    body    File path.
+    
+     - If this parameter is used for an input, a specific path must be specified.
+     - If this parameter is used for an output, only the directory for storing the outputs needs to be specified.
+  --output.bucket
+    optional    string    body    OBS bucket name
+  --output.file_name
+    optional    string    body    Name of an output file.
+    
+     - If this parameter is specified, the output object name is *object/file_name*.
+     - If this parameter is not specified, the output object name is *object/xxx*, where *xxx* is allocated by MPC.
+  --output.location
+    optional    string    body    Region where an OBS bucket is located. It must be the same as the region where MPC is deployed.
+  --output.object
+    optional    string    body    File path.
+    
+     - If this parameter is used for an input, a specific path must be specified.
+     - If this parameter is used for an output, only the directory for storing the outputs needs to be specified.
+  --user_data
+    optional    string    body    Custom user data
+```
+
+## Examples
+
+1. Run `hcloud MPC CreateEncryptTask --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud MPC CreateEncryptTask --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "encryption": {
+      "dash_encrypt": {
+        "algorithm": "value",
+        "drm_name": "value",
+        "drm_system_id": "value",
+        "encrypt_audio": true,
+        "iv": "value",
+        "key": "value",
+        "kid": "value",
+        "manifest": "value",
+        "pssh": "value"
+      },
+      "hls_encrypt": {
+        "algorithm": "value",
+        "iv": "value",
+        "key": "value",
+        "url": "value"
+      },
+      "multidrm": {
+        "content_id": "value",
+        "drm_list": [
+          {}
+        ],
+        "emi": 1,
+        "encrypt_audio": 1,
+        "streaming_mode": "value"
+      },
+      "preview_duration": 1
+    },
+    "input": {
+      "bucket": "value",
+      "file_name": "value",
+      "location": "value",
+      "object": "value"
+    },
+    "output": {
+      "bucket": "value",
+      "file_name": "value",
+      "location": "value",
+      "object": "value"
+    },
+    "user_data": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud MPC CreateEncryptTask --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 202) fields:
+
+```text
+  task_id
+    string    Task ID
+```
+
+## Output Examples
+
+### Successful response example (HTTP 202)
+
+```json
+{
+  "task_id": 100211
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "MPC.10202",
+  "error_msg": "Invalid request parameter"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,126 @@
+# ShowHisAlarmCsns
+
+This interface is used to query historical alarms by an initial query to obtain the SN list.
+
+|SLA Item|Description |
+|-----|-----|
+|Request success rate|≥99%|
+|Availability|Tier1|
+|Data consistency|Eventually consistent, inconsistent duration < 1 minute|
+|Throughput(tiny2)|1 tps|
+|Throughput(small)|1 tps|
+|Throughput(medium)|1 tps|
+|Throughput(large)|1 tps|
+|TP50 request delay|10000 ms|
+|TP99.9 request delay|120000 ms|
+
+
+- Service: ManageOneOCHCS (ManageOneOCHCS)
+- API Version: v1
+- Request: `POST /rest/fault/v1/history-alarms/csns`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --dataType
+    optional    string    body    This parameter is mandatory only for the POST method of /fmdata/v1/alarms. The value can be current (query current alarms), history (query historical alarms), shielded (query masked alarms), or event (query events).
+  --query.expression
+    optional    string    body    Logical expression of conditions. The expression consists of the following: and, or, not, parentheses, and name of QFilterElement. Currently, only the and relationship is supported. If this tag does not exist, all condition elements are in the and relationship by default.
+  --query.filters.[N].field
+    optional    string    body    Field name corresponding to a condition
+  --query.filters.[N].name
+    optional    string    body    Filter name, which uniquely identifies a filter condition
+  --query.filters.[N].operator
+    optional    string    body    Condition operator. The following operators are supported: "=" (equal to), "<" (less than), "<=" (less than or equal to), ">" (greater than), ">=" (greater than or equal to), "!=" (not equal to), "in" (belongs to a set), "like" (contains a character string), and "between" (between two digits).
+  --query.filters.[N].values.[N]
+    optional    array<string>    body    Condition value
+  --size
+    optional    integer    body    Maximum number of records in the result set. The first N records are returned based on the sorting criteria. If this parameter is not set or is not a positive integer, all records are queried. The maximum number of records in the result set cannot exceed 20,000.
+  --sort.[N].field
+    optional    string    body    Sorting field
+  --sort.[N].order
+    optional    string    body    Ascending or descending order. ASC indicates the ascending order, and DESC indicates the descending order.
+```
+
+## Examples
+
+1. Run `hcloud ManageOneOCHCS ShowHisAlarmCsns --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ManageOneOCHCS ShowHisAlarmCsns --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "dataType": "value",
+    "query": {
+      "expression": "value",
+      "filters": [
+        {
+          "field": "value",
+          "name": "value",
+          "operator": "value",
+          "values": [
+            {}
+          ]
+        }
+      ]
+    },
+    "size": 1,
+    "sort": [
+      {
+        "field": "value",
+        "order": "value"
+      }
+    ]
+  }
+}
+```
+
+```bash
+hcloud ManageOneOCHCS ShowHisAlarmCsns --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "count": 10,
+  "csns": [
+    80301534,
+    80297793,
+    80296264,
+    80296236,
+    80282656,
+    80281893,
+    80280083,
+    80279399,
+    80243521,
+    80243514
+  ],
+  "sizeExceeded": true
+}
+```
+
+## Common Error Codes
+
+No built-in error code data for this service.

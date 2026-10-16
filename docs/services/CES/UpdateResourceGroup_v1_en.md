@@ -1,0 +1,188 @@
+# UpdateResourceGroup
+
+This API is used to update a resource group. With resource groups, you can manage resources by service and view monitoring and alarm information by group.
+
+- Service: CES (CES)
+- API Version: v1
+- Request: `PUT /V1.0/{{project_id}}/resource-groups/{{group_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --group_id
+    required    string    path    **Definition**
+    Resource group ID.
+    **Constraints**
+    N/A
+    **Range**
+    The value starts with **rg** and is followed by 22 characters of letters, digits, or a combination of both.
+    **Default Value**
+    N/A
+  --group_name
+    required    string    body    **Definition**
+    Resource group name.
+    **Constraints**
+    N/A
+    **Range**
+    The value allows 1 to 128 characters. It can only contain letters, digits, hyphens (-), and underscores (_).
+    **Default Value**
+    N/A
+  --relation_ids.[N]
+    optional    array<string>    body    **Definition**
+    Enterprise project ID.
+    **Constraints**
+    N/A
+    **Range**
+    The value can be **0** (default enterprise project ID) or consists of digits, letters, or hyphens (-).
+    **Default Value**
+    N/A
+  --resources.[N].dimensions.[N].name
+    optional    string    body    **Definition**
+    Dimension of a resource. For example, the dimension of an ECS is **instance_id**. A maximum of four dimensions are supported. For details about the dimension names of each resource, see their service documentation. You can navigate there from [[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/en-us/api-ces/ces_03_0059.html)](tag:hc)[[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/intl/en-us/api-ces/ces_03_0059.html)](tag:hk)[[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/eu/api-ces/ces_03_0059.html)](tag:hws_eu)[[Services Interconnected with Cloud Eye](ces_03_0059.xml)](tag:ax,cmcc,ctc,dt,dt_test,hcso_dt,fcs,fcs_vm,mix,g42,hk_g42,hk_sbc,hk_tm,hk_vdf,hws_ocb,ocb,sbc,srg).
+    **Constraints**
+    N/A
+    **Range**
+    The value starts with a letter and allows 1 to 32 characters. It can contain only letters, digits, underscores (_), and hyphens (-).
+    **Default Value**
+    N/A
+  --resources.[N].dimensions.[N].value
+    optional    string    body    **Definition**
+    Resource dimension value, which is an instance ID, for example, **4270ff17-aba3-4138-89fa-820594c39755**.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 256 characters
+    **Default Value**
+    N/A
+  --resources.[N].namespace
+    optional    string    body    **Definition**
+    Namespace of the service. For details, see [[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/en-us/api-ces/ces_03_0059.html)](tag:hc)[[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/intl/en-us/api-ces/ces_03_0059.html)](tag:hk)[[Services Interconnected with Cloud Eye](https://support.huaweicloud.com/eu/api-ces/ces_03_0059.html)](tag:hws_eu)[[Services Interconnected with Cloud Eye](ces_03_0059.xml)](tag:ax,cmcc,ctc,dt,dt_test,hcso_dt,fcs,fcs_vm,mix,g42,hk_g42,hk_sbc,hk_tm,hk_vdf,hws_ocb,ocb,sbc,srg).
+    **Constraints**
+    N/A
+    **Range**
+    The value is in the service.item format. The values of **service** and **item** must start with a letter and contain only letters, digits, and underscores (_). It can contain 3 to 32 characters.
+    **Default Value**
+    N/A
+  --resources.[N].relation_id
+    optional    string    body    **Definition**
+    Association ID.
+    **Constraints**
+    N/A
+    **Range**
+    The value allows 1 to 128 characters. It can contain digits, letters, underscores (_), and hyphens (-).
+    **Default Value**
+    N/A
+  --tags.[N].key
+    optional    string    body    **Definition**
+    TMS tag key specifications.
+    **Constraints**
+    N/A
+    **Range**
+    [1,128]
+    **Default Value**
+    N/A
+  --tags.[N].operator
+    optional    string    body    **Definition**
+    Tag operator, which indicates the relationship between the tag key and value.
+    **Constraints**
+    N/A
+    **Range**
+    - **include**: include
+    - **prefix**: prefix
+    - **suffix**: suffix
+    - **notInclude**: not included
+    - **equal**: equal. If **operator** is **equal** and **value** is an empty string, all tag values of the key are matched.
+    - **all**: all
+    **Default Value**
+    N/A
+  --tags.[N].value
+    optional    string    body    **Definition**
+    TMS tag value specifications.
+    **Constraints**
+    N/A
+    **Range**
+    0 to 43 characters
+    **Default Value**
+    N/A
+  --type
+    optional    string    body    **Definition**
+    Method for adding resources to a resource group.
+    **Constraints**
+    N/A
+    **Range**
+    The value can only be **EPS** (synchronizing resources from enterprise projects) or **TAG** (dynamic tag matching). If this parameter is not specified, resources are manually added.
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud CES UpdateResourceGroup/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CES UpdateResourceGroup/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "group_name": "value",
+    "relation_ids": [
+      {}
+    ],
+    "resources": [
+      {
+        "dimensions": [
+          {
+            "name": "value",
+            "value": "value"
+          }
+        ],
+        "namespace": "value",
+        "relation_id": "value"
+      }
+    ],
+    "tags": [
+      {
+        "key": "value",
+        "operator": "value",
+        "value": "value"
+      }
+    ],
+    "type": "value"
+  },
+  "path": {
+    "group_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CES UpdateResourceGroup/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+No Response information in the spec. Please supplement it and regenerate.
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,1 @@
+{"Params":null,"Description":"返回当前API所有可用的版本（仅针对OpenStack原生接口）。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"d85c80578ad0849a611c1056b63e385c","UpdateTime":0,"CLIVersion":""}

@@ -1,0 +1,260 @@
+# ShowCluster
+
+查询Notebook资源池详情接口用于获取资源池的详细信息。该接口适用于以下场景：当用户需要创建Notebook实例作业时，可通过此接口查询指定集群的详细信息。使用该接口的前提条件是集群已成功纳管且用户具有相应的访问权限。调用该接口后，系统将返回集群的实例ID、名称、Flavor规格、实例状态以及实例可打开的URL等详细信息。若集群不存在、未被纳管或用户无权限访问，接口将返回相应的错误信息。
+
+- 云服务：ModelArts（ModelArts）
+- 接口版本：v1
+- 请求方式：`GET /v1/{{project_id}}/authoring/clusters/{{cluster_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --cluster_id
+    required    string    path    **参数解释**：纳管集群ID。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+```
+
+## 请求示例
+
+```bash
+hcloud ModelArts ShowCluster --cli-profile=profileName --project_id=value --cluster_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  logic_cluster_id
+    string    **参数解释**： 逻辑资源池ID。
+    **取值范围**： 不涉及。
+  status
+    string    **参数解释**：资源池状态。
+    **取值范围**：枚举类型，取值如下：
+    - PENDING：等待中。
+    - INITIALIZING：初始化中。
+    - INITIALIZE_FAILED：初始化失败。
+    - ACTIVE：可用。
+    - DELETING：删除中。
+    - DELETED：已删除。
+    - DELETE_FAILED：删除失败。
+    - MIGRATING：迁移中。
+  pool_id
+    string    **参数解释**：资源池ID。
+    **取值范围**：不涉及。
+  type
+    string    **参数解释**：资源池类型。
+     **取值范围**：枚举类型，取值如下：
+    - MANAGED：公共池。
+    - DEDICATED：专属池。
+  resource_categories
+    string    **参数解释**：资源类别。
+    **取值范围**：枚举类型，取值如下：
+    - GPU
+    - CPU
+    - ASCEND
+  workspace_id
+    string    **参数解释**：工作空间ID。获取方法请参见[[查询工作空间列表](ListWorkspace.xml)](tag:hc,hk)。未创建工作空间时默认值为“0”，存在创建并使用的工作空间，以实际取值为准。
+    **取值范围**：不涉及。
+  create_at
+    string    **参数解释**：实例创建的时间，UTC毫秒。
+    **取值范围**：不涉及。
+  update_at
+    string    **参数解释**：实例最后更新的时间，UTC毫秒。
+    **取值范围**：不涉及。
+  project_id
+    string    **参数解释**：用户项目ID，获取方法请参见[获取项目ID和名称](modelarts_03_0147.xml)。
+    **取值范围**：不涉及。
+  domain_id
+    string    **参数解释**：账号ID。
+    **取值范围**：不涉及。
+  flavors.[N].arch
+    string    **参数解释**：硬件架构类型。
+    **取值范围**：枚举类型，取值如下：
+    - x86_64：X86架构。
+    - aarch64：ARM架构。
+  flavors.[N].billing.code
+    string    **参数解释**：计费码。
+    **取值范围**：不涉及。
+  flavors.[N].billing.unit_num
+    integer    **参数解释**：计费单元。
+    **取值范围**：不涉及。
+  flavors.[N].category
+    string    **参数解释**：处理器类型。
+    **取值范围**：枚举类型，取值如下：
+    - CPU
+    - GPU
+    - ASCEND
+  flavors.[N].description
+    string    **参数解释**：规格描述信息。
+    **取值范围**：不涉及。
+  flavors.[N].evs_max_size
+    string    **参数解释**：规格包含EVS时，EVS存储创建的最大上限(单位：GB)。
+    **取值范围**：不涉及。
+  flavors.[N].evs_sku_code
+    string    **参数解释**：规格包含EVS时，EVS存储的sku编码。
+    **取值范围**：不涉及。
+  flavors.[N].feature
+    string    **参数解释**：规格类别。
+    **取值范围**：枚举类型，取值如下：
+    - DEFAULT：CodeLab规格。
+    - NOTEBOOK：Notebook规格。
+  flavors.[N].free
+    boolean    **参数解释**：是否为免费规格。
+    **取值范围**：布尔类型：
+    - true：免费规格。
+    - false：非免费规格。
+  flavors.[N].grow_support_type
+    string    **参数解释**：支持站点类型。
+    **取值范围**：枚举类型，取值如下：
+    - COMMON：国内与国际站都支持。
+    - NATIONAL：仅在国内站支持。
+    - INTERNATIONAL：仅在国际站支持。
+    - NONE：国内与国际站都不支持。
+  flavors.[N].id
+    string    **参数解释**：规格ID。
+    **取值范围**：不涉及。
+  flavors.[N].memory
+    string    **参数解释**：内存大小。
+    **取值范围**：不涉及。
+  flavors.[N].name
+    string    **参数解释**：规格名称。
+    **取值范围**：不涉及。
+  flavors.[N].sold_out
+    boolean    **参数解释**：是否告罄。
+    **取值范围**：布尔类型：
+    - true：告罄。
+    - false：未告罄。
+  flavors.[N].storages.[N]
+    array<string>    **参数解释**：规格支持的存储类型。
+    **取值范围**：枚举类型，取值如下：
+    - EVS：云硬盘。
+    - OBS：对象存储服务。
+    - OBSFS：并行文件系统。
+    - EFS：弹性文件服务（SFS Turbo）
+  flavors.[N].vcpus
+    integer    **参数解释**：CPU核数。
+    **取值范围**：不涉及。
+  flavors.[N].gpu.type
+    string    **参数解释**：GPU类型。
+    **取值范围**：不涉及。
+  flavors.[N].gpu.gpu
+    number    **参数解释**：GPU卡数。
+    **取值范围**：不涉及。
+  flavors.[N].gpu.gpu_memory
+    string    **参数解释**：GPU内存。
+    **取值范围**：不涉及。
+  flavors.[N].ascend.npu
+    integer    **参数解释**：NPU数量。
+    **取值范围**：不涉及。
+  flavors.[N].ascend.npu_memory
+    string    **参数解释**：NPU内存。
+    **取值范围**：不涉及。
+  flavors.[N].ascend.type
+    string    **参数解释**：NPU类型。
+    **取值范围**：不涉及。
+  flavors.[N].ascend.chip
+    integer    **参数解释**：NPU设备数。
+    **取值范围**：不涉及。
+  flavors.[N].support_eni
+    boolean    **参数解释**：是否支持ENI挂载。
+  is_allow_root
+    boolean    **参数解释**：资源池是否允许实例以root启动。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_at": "string",
+  "domain_id": "string",
+  "flavors": [
+    {
+      "arch": "string",
+      "ascend": {
+        "chip": 1,
+        "npu": 1,
+        "npu_memory": 16,
+        "type": "Ascend-snt9"
+      },
+      "billing": {
+        "code": "modelarts.vm.cpu.obt",
+        "unit_num": 1
+      },
+      "category": "string",
+      "description": "string",
+      "evs_max_size": "string",
+      "evs_sku_code": "string",
+      "feature": "string",
+      "free": true,
+      "gpu": {
+        "gpu": 0,
+        "gpu_memory": "string",
+        "type": "string"
+      },
+      "grow_support_type": "string",
+      "id": "string",
+      "memory": "string",
+      "name": "string",
+      "sold_out": true,
+      "storages": [
+        "string"
+      ],
+      "support_eni": true,
+      "vcpus": 0
+    }
+  ],
+  "is_allow_root": true,
+  "logic_cluster_id": "string",
+  "pool_id": "string",
+  "project_id": "string",
+  "resource_categories": "string",
+  "status": "string",
+  "type": "string",
+  "update_at": "string",
+  "workspace_id": "string"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

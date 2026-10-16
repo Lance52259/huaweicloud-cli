@@ -1,0 +1,100 @@
+# UpdateNetworkInstance
+
+This API is used to update a network instance.
+
+- Service: CC (CC)
+- API Version: v3
+- Request: `PUT /v3/{{domain_id}}/ccaas/network-instances/{{id}}`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID.
+  --id
+    required    string    path    Instance ID.
+  --network_instance.cidrs.[N]
+    optional    array<string>    body    CIDR block routes advertised by the network instance.
+  --network_instance.description
+    optional    string    body    Resource description. Angle brackets (<>) are not allowed.
+  --network_instance.name
+    optional    string    body    Instance name.
+```
+
+## Examples
+
+1. Run `hcloud CC UpdateNetworkInstance/v3 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CC UpdateNetworkInstance/v3 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "network_instance": {
+      "cidrs": [
+        {}
+      ],
+      "description": "value",
+      "name": "value"
+    }
+  },
+  "path": {
+    "domain_id": "value",
+    "id": "value"
+  }
+}
+```
+
+```bash
+hcloud CC UpdateNetworkInstance/v3 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "network_instance": {
+    "cidrs": [
+      "192.168.1.0/24"
+    ],
+    "cloud_connection_id": "XXX",
+    "created_at": "2023-09-20T09:33:15Z",
+    "description": "new description",
+    "domain_id": "XXX",
+    "id": "XXX",
+    "instance_domain_id": "",
+    "instance_id": "0a6904ae-04d2-42ff-91d5-7d421c60a04c",
+    "name": "",
+    "project_id": "XXX",
+    "region_id": "region-abc",
+    "status": "ACTIVE",
+    "type": "vpc",
+    "updated_at": "2023-09-21T03:28:08Z"
+  },
+  "request_id": "1e3cd137d7c27ad139886f23ade736b0"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

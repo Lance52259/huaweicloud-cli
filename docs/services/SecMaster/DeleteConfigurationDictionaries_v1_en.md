@@ -1,0 +1,203 @@
+# DeleteConfigurationDictionaries
+
+This API is used to delete dictionary data.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `DELETE /v1/{{project_id}}/configurations/dictionaries`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Language
+    required    string    header    Current language.
+  --dict_list.[N].dict_id
+    optional    string    body    Dictionary ID.
+  --dict_list.[N].dict_key
+    optional    string    body    Dictionary key.
+  --dict_list.[N].language
+    optional    string    body    Current language.
+  --is_built_in
+    optional    boolean    body    Whether to delete the built-in dictionary. By default, deleting built-in dictionaries is not available externally.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster DeleteConfigurationDictionaries/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster DeleteConfigurationDictionaries/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "dict_list": [
+      {
+        "dict_id": "value",
+        "dict_key": "value",
+        "language": "value"
+      }
+    ],
+    "is_built_in": true
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster DeleteConfigurationDictionaries/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  success_list.[N].id
+    string    uuid
+  success_list.[N].version
+    string    Version number.
+  success_list.[N].dict_id
+    string    Dictionary ID.
+  success_list.[N].dict_key
+    string    Dictionary key.
+  success_list.[N].dict_code
+    string    Dictionary code.
+  success_list.[N].dict_val
+    string    Dictionary value.
+  success_list.[N].dict_pkey
+    string    Parent key associated with the dictionary.
+  success_list.[N].dict_pcode
+    string    Parent code associated with the dictionary.
+  success_list.[N].create_time
+    string    Creation time.
+  success_list.[N].update_time
+    string    Update time.
+  success_list.[N].publish_time
+    string    Release time.
+  success_list.[N].scope
+    string    Domain the dictionary belongs to.
+  success_list.[N].description
+    string    Dictionary description.
+  success_list.[N].extension_field
+    object    Additional field.
+  success_list.[N].project_id
+    string    **Definition**
+    Project ID, which is used to specify the project that a resource belongs to. You can query the resources of a project by project ID. You can obtain the project ID from the API or console. [Obtaining the Project ID](secmaster_03_0014.xml)
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  success_list.[N].language
+    string    Current language.
+  failed_list.[N].id
+    string    uuid
+  failed_list.[N].version
+    string    Version number.
+  failed_list.[N].dict_id
+    string    Dictionary ID.
+  failed_list.[N].dict_key
+    string    Dictionary key.
+  failed_list.[N].dict_code
+    string    Dictionary code.
+  failed_list.[N].dict_val
+    string    Dictionary value.
+  failed_list.[N].dict_pkey
+    string    Parent key associated with the dictionary.
+  failed_list.[N].dict_pcode
+    string    Parent code associated with the dictionary.
+  failed_list.[N].create_time
+    string    Creation time.
+  failed_list.[N].update_time
+    string    Update time.
+  failed_list.[N].publish_time
+    string    Release time.
+  failed_list.[N].scope
+    string    Domain the dictionary belongs to.
+  failed_list.[N].description
+    string    Dictionary description.
+  failed_list.[N].extension_field
+    object    Additional field.
+  failed_list.[N].project_id
+    string    **Definition**
+    Project ID, which is used to specify the project that a resource belongs to. You can query the resources of a project by project ID. You can obtain the project ID from the API or console. [Obtaining the Project ID](secmaster_03_0014.xml)
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  failed_list.[N].language
+    string    Current language.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "failed_list": [
+    {
+      "create_time": "2024-04-26T16:08:09Z+0800",
+      "description": "Alert",
+      "dict_code": "Open",
+      "dict_id": "1",
+      "dict_key": "alert_comments",
+      "dict_pcode": "Open",
+      "dict_pkey": "alert_comments",
+      "dict_val": "Open",
+      "extension_field": "",
+      "id": "02421dc8-6c80-48ed-a705-0f149f8abb77",
+      "language": "zh",
+      "project_id": "15645*****************341da6",
+      "publish_time": "2024-04-26T16:08:09Z+0800",
+      "scope": "ALERT",
+      "update_time": "2024-04-26T16:08:09Z+0800",
+      "version": "1.0.0"
+    }
+  ],
+  "success_list": [
+    {
+      "create_time": "2024-04-26T16:08:09Z+0800",
+      "description": "Alert",
+      "dict_code": "Open",
+      "dict_id": "1",
+      "dict_key": "alert_comments",
+      "dict_pcode": "Open",
+      "dict_pkey": "alert_comments",
+      "dict_val": "Open",
+      "extension_field": "",
+      "id": "02421dc8-6c80-48ed-a705-0f149f8abb77",
+      "language": "zh",
+      "project_id": "15645*****************341da6",
+      "publish_time": "2024-04-26T16:08:09Z+0800",
+      "scope": "ALERT",
+      "update_time": "2024-04-26T16:08:09Z+0800",
+      "version": "1.0.0"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

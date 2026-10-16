@@ -1,0 +1,118 @@
+# CreateAimMsgTemplate
+
+该接口用于用户创建短信模板。
+
+- 云服务：KooMessage（KooMessage）
+- 接口版本：v1
+- 请求方式：`POST /v1/sms/templates`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --signature_id
+    required    string    body    签名ID。
+  --template_content
+    required    string    body    模板内容。
+  --template_name
+    required    string    body    模板名称。
+  --variable_attributes.[N].variable_index
+    required    integer    body    参数索引。
+  --variable_attributes.[N].variable_type
+    required    string    body    参数类型。PHONE：电话号码，NEWTEXT：解析标识，CHARDIGIT：其他号码(如验证码、订单号、密码等)，DATETIME：日期时间，MONEY：金额，TEXT：其他。
+  --app_id
+    optional    string    body    应用ID，默认取签名所属的应用ID。
+  --template_desc
+    optional    string    body    模板描述。
+  --template_type
+    optional    string    body    模板类型。默认取所属签名的签名类型。PROMOTION_TYPE：营销类，NOTIFY_TYPE：通知类。
+  --universal_template
+    optional    string    body    是否为通用模板(暂不支持通用模板)。0：非通用模板，1：通用模板。
+  --variable_attributes.[N].variable_desc
+    optional    string    body    参数描述。变量类型为TEXT（其他）时必填。
+```
+
+## 请求示例
+
+1. 执行 `hcloud KooMessage CreateAimMsgTemplate --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud KooMessage CreateAimMsgTemplate --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "app_id": "value",
+    "signature_id": "value",
+    "template_content": "value",
+    "template_desc": "value",
+    "template_name": "value",
+    "template_type": "value",
+    "universal_template": "value",
+    "variable_attributes": [
+      {
+        "variable_desc": "value",
+        "variable_index": 1,
+        "variable_type": "value"
+      }
+    ]
+  }
+}
+```
+
+```bash
+hcloud KooMessage CreateAimMsgTemplate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  template_id
+    string    模板ID。
+  template_name
+    string    模板名称。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "template_id": "1512***2",
+  "template_name": "模板测试AA"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

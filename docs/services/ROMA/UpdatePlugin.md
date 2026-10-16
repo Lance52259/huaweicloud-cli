@@ -1,0 +1,195 @@
+# UpdatePlugin
+
+修改插件信息。
+- 插件不允许重名
+- 插件不支持修改类型和可见范围
+
+- 云服务：ROMA（ROMA）
+- 接口版本：v2
+- 请求方式：`PUT /v2/{{project_id}}/apic/instances/{{instance_id}}/plugins/{{plugin_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID
+  --plugin_id
+    required    string    path    插件编号
+  --plugin_content
+    required    string    body    插件定义内容，支持json。参考提供的具体模型定义
+    
+    CorsPluginContent：跨域资源共享 定义内容
+    SetRespHeadersContent：HTTP响应头管理 定义内容
+    KafkaLogContent：Kafka日志推送 定义内容
+    BreakerContent：断路器 定义内容
+    RateLimitContent 流量控制 定义内容
+    ThirdAuthContent: 第三方认证 定义内容
+  --plugin_name
+    required    string    body    插件名称。支持汉字，英文，数字，下划线，且只能以英文和汉字开头，3-255字符。
+    > 中文字符必须为UTF-8或者unicode编码。
+  --plugin_scope
+    required    string    body    插件可见范围
+    - global：全局可见
+    - app：集成应用可见
+  --plugin_type
+    required    string    body    插件类型
+    - cors：跨域资源共享
+    - set_resp_headers：HTTP响应头管理
+    - kafka_log：Kafka日志推送 
+    - breaker：断路器
+    - rate_limit: 流量控制
+    - third_auth: 第三方认证
+  --remark
+    optional    string    body    插件描述，255字符。
+    > 中文字符必须为UTF-8或者unicode编码。
+  --roma_app_id
+    optional    string    body    归属集成应用编码，plugin_scope为app时生效
+```
+
+## 请求示例
+
+1. 执行 `hcloud ROMA UpdatePlugin --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud ROMA UpdatePlugin --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "plugin_content": "value",
+    "plugin_name": "value",
+    "plugin_scope": "value",
+    "plugin_type": "value",
+    "remark": "value",
+    "roma_app_id": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "plugin_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ROMA UpdatePlugin --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  plugin_id
+    string    插件编码。
+  plugin_name
+    string    插件名称。支持汉字，英文，数字，下划线，且只能以英文和汉字开头，3-255字符。
+    > 中文字符必须为UTF-8或者unicode编码。
+  plugin_type
+    string    插件类型
+    - cors：跨域资源共享
+    - set_resp_headers：HTTP响应头管理
+    - kafka_log：Kafka日志推送
+    - breaker：断路器
+    - rate_limit: 流量控制
+    - third_auth: 第三方认证
+  plugin_scope
+    string    插件可见范围
+    - global：全局可见
+    - app：集成应用可见
+  plugin_content
+    string    插件定义内容，支持json。参考提供的具体模型定义
+    
+    CorsPluginContent：跨域资源共享 定义内容
+    SetRespHeadersContent：HTTP响应头管理 定义内容
+    KafkaLogContent：Kafka日志推送 定义内容
+    BreakerContent：断路器 定义内容
+    RateLimitContent 流量控制 定义内容
+    ThirdAuthContent: 第三方认证 定义内容
+  remark
+    string    插件描述，255字符。
+    > 中文字符必须为UTF-8或者unicode编码。
+  create_time
+    string    创建时间。
+  update_time
+    string    更新时间。
+  roma_app_id
+    string    归属集成应用编码，plugin_scope为app时生效
+  roma_app_name
+    string    API归属的集成应用名称
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_time": "2022-11-02T12:31:23.353Z",
+  "plugin_content": "{\\\"allow_origin\\\":\\\"*\\\",\\\"allow_methods\\\":\\\"GET,POST,PUT,DELETE,HEAD,PATCH\\\",\\\"allow_headers\\\":\\\"Content-Type,Accept,Accept-Ranges,Cache-Control\\\",\\\"expose_headers\\\":\\\"X-Request-Id,X-Apig-Latency\\\",\\\"max_age\\\":600,\\\"allow_credentials\\\":false}",
+  "plugin_id": "5b729aa252764739b3s237ef0d66dc63",
+  "plugin_name": "跨域插件",
+  "plugin_scope": "global",
+  "plugin_type": "cors",
+  "remark": "CORS跨域资源访问",
+  "update_time": "2022-11-02T12:31:23.353Z"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.3326",
+  "error_msg": "The plugin name already exists"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3068",
+  "error_msg": "Plugin b294018ee0554156a875b3513e02e5b9 does not exist"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

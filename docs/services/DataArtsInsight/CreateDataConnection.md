@@ -1,0 +1,197 @@
+# CreateDataConnection
+
+数据源新增
+
+- 云服务：DataArtsInsight（DataArtsInsight）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/connections`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --X-Workspace-Id
+    required    string    header    工作空间ID，即控制台的项目ID。
+  --database_name
+    required    string    body    数据库名
+  --name
+    required    string    body    数据源名称
+  --source
+    required    string    body    数据源来源：rds,dws,mrs,gaussdb,public,restapi,dli
+  --type
+    required    string    body    数据源类型；MYSQL,POSTGRESQL,DWS,OPENGAUSS,DLI,CLICKHOUSE,API,DORIS
+  --cluster.id
+    optional    string    body    关联云实例ID
+  --config.auth_type
+    optional    string    body    验证方式；AKSK、TOKEN
+  --config.connect_type
+    optional    string    body    资源类型（连接方式）default、other
+  --config.ds_ak
+    optional    string    body    用户ak（验证方式为AKSK时必填）
+  --config.ds_project_id
+    optional    string    body    DLI队列归属rpojectId
+  --config.ds_sk
+    optional    string    body    用户sk（验证方式为AKSK时必填）
+  --config.protocol
+    optional    string    body    协议：REST
+  --config.queue_name
+    optional    string    body    SQL队列
+  --config.region_id
+    optional    string    body    DLI归属regionId；当前不支持跨region，值只能是当前regionId
+  --config.request_method
+    optional    string    body    请求方式：GET、POST
+  --config.request_params.[N].alias_name
+    optional    string    body    参数别名
+  --config.request_params.[N].field_type
+    optional    string    body    参数类型 String、Long、Decimal、List<String>、List<Long>、List<Decimal>、DateTime、Bool、PageIndex、PageNum
+  --config.request_params.[N].location
+    optional    string    body    位置
+  --config.request_params.[N].param_name
+    optional    string    body    参数名称
+  --config.request_params.[N].param_source
+    optional    string    body    参数来源 custom、user、userGroup
+  --config.request_params.[N].tag_id
+    optional    string    body    标签ID，当param_source为user时必填
+  --config.request_params.[N].type
+    optional    boolean    body    是否加密
+  --config.request_params.[N].value.[N]
+    optional    array<string>    body    参数值
+  --config.request_url
+    optional    string    body    API数据源时，请求url
+  --config.resp_param.[N].alias_name
+    optional    string    body    参数别名
+  --config.resp_param.[N].field_type
+    optional    string    body    参数类型；String、Long、Decimal、DateTime、Bool
+  --config.resp_param.[N].param_name
+    optional    string    body    参数名称
+  --config.ssl
+    optional    boolean    body    ssl参数配置
+  --config.time_out
+    optional    integer    body    API数据源时，请求超时时间
+  --config.token_key
+    optional    string    body    token key
+  --config.token_value
+    optional    string    body    token value
+  --description
+    optional    string    body    数据源描述信息
+  --host
+    optional    string    body    域名，非集群数据源必填，如mysql
+  --password
+    optional    string    body    密码
+  --port
+    optional    integer    body    端口
+  --region_id
+    optional    string    body    当前region的ID
+  --server_list
+    optional    string    body    集群模式（多实例）必填，如DWS，ClickHouse
+  --user_name
+    optional    string    body    用户名
+```
+
+## 请求示例
+
+1. 执行 `hcloud DataArtsInsight CreateDataConnection --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud DataArtsInsight CreateDataConnection --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "cluster": {
+      "id": "value"
+    },
+    "config": {
+      "auth_type": "value",
+      "connect_type": "value",
+      "ds_ak": "value",
+      "ds_project_id": "value",
+      "ds_sk": "value",
+      "protocol": "value",
+      "queue_name": "value",
+      "region_id": "value",
+      "request_method": "value",
+      "request_params": [
+        {
+          "alias_name": "value",
+          "field_type": "value",
+          "location": "value",
+          "param_name": "value",
+          "param_source": "value",
+          "tag_id": "value",
+          "type": true,
+          "value": [
+            {}
+          ]
+        }
+      ],
+      "request_url": "value",
+      "resp_param": [
+        {
+          "alias_name": "value",
+          "field_type": "value",
+          "param_name": "value"
+        }
+      ],
+      "ssl": true,
+      "time_out": 1,
+      "token_key": "value",
+      "token_value": "value"
+    },
+    "database_name": "value",
+    "description": "value",
+    "host": "value",
+    "name": "value",
+    "password": "value",
+    "port": 1,
+    "region_id": "value",
+    "server_list": "value",
+    "source": "value",
+    "type": "value",
+    "user_name": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DataArtsInsight CreateDataConnection --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  message
+    string    描述
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "message": "3d5ab7eac2af4e738e2430bb444858db"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

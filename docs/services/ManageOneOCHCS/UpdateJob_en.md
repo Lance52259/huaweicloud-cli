@@ -1,0 +1,276 @@
+# UpdateJob
+
+Modify a Job.
+|SLA Item|Definition|
+|-----|-----|
+|Request Success Rate| ≥99.9%|
+|Availability|Tier 1|
+|Data Consistency|Whether data is consistent (the inconsistency duration is shorter than 1 minute).|
+|Throughput|60 times/minute|
+|TP50 request delay|500 ms|
+|TP99.9 request Delay|1000 ms|
+
+
+- Service: ManageOneOCHCS (ManageOneOCHCS)
+- API Version: v1
+- Request: `PUT /rest/moautoops/v1/jobs/{{jobId}}`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --jobId
+    required    string    path    Indicates the job ID.The maximum length is 64 characters.
+  --executeMode
+    optional    string    body    Indicates the execution mode.The options are as follows:
+    * manual (manual execution)
+    * once   (one-time execution)
+    * repeat (periodical execution)
+  --executeNow
+    optional    boolean    body    Indicates whether to execute the task immediately.
+  --executeSingle
+    optional    boolean    body    Indicates whether the orchestration is executed independently.
+  --frequency
+    optional    string    body    This parameter is mandatory when executeMode is set to repeat. The options are as follows:
+    *  hour
+    *  day
+    *  week
+    *  month
+  --fretime
+    optional    integer    body    Indicates the frequency and times.This parameter is mandatory when executeMode is set to repeat. The value ranges are as follows:
+    *  1 to 23 when frequency is set to hour
+    *  1 to 31 when frequency is set to day
+    *  1 to 4 when frequency is set to week
+    *  1, 2, 3, 4, or 6 when frequency is set to month
+  --jobType
+    optional    string    body    Indicates the job type.The job type must be the same as that set when the job is created and cannot be changed.
+  --name
+    optional    string    body    Indicates the job name.The maximum length is 256 characters.
+  --operationId
+    optional    string    body    Indicates the operation ID.The operation ID must be the same as that set when the job is created and cannot be changed.
+  --params.[N].datatype
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --params.[N].fileName
+    optional    string    body    Indicates the file name.The maximum length is 256 characters.
+  --params.[N].hide
+    optional    boolean    body    Indicates whether to hide the parameter.
+  --params.[N].mandatory
+    optional    boolean    body    Indicates whether the parameter is mandatory.
+  --params.[N].paramDesc
+    optional    string    body    Indicates the parameter description.The maximum length is 256 characters.
+  --params.[N].paramId
+    optional    string    body    Indicates the parameter ID.The maximum length is 12 characters.
+  --params.[N].paramName
+    optional    string    body    Indicates the parameter name.The maximum length is 64 characters.
+  --params.[N].paramSeq
+    optional    integer    body    Indicates the parameter sequence number.
+  --params.[N].paramType
+    optional    string    body    Indicates the parameter type.The options are as follows:
+    *  text
+    *  file
+    *  device
+    *  date
+    *  enum
+  --params.[N].paramValue
+    optional    string    body    Indicates the parameter value.The maximum length is 5000 characters.
+  --params.[N].paramValueExt.[N].{*}
+    optional    string    body    Parameter extension information. File parameters include the file name and ID. Enumerated parameters include the enumerated name and ID. Device parameters include the device name, ID, type, IP address, and status.
+  --params.[N].paramValueObtainType
+    optional    integer    body    Indicates the method of obtaining parameter value, default value is 0. The options are as follows:
+    * 0  (fixed value)
+    * 1  (mapping from trigger event parameters)
+  --params.[N].validateRule
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --regionIds.[N]
+    optional    array<string>    body    Region ID set. Set this parameter to the resId parameter values of regions in the CMDB. The value contains a maximum of 5000 characters.
+  --remark
+    optional    string    body    Indicates the remark.The maximum length is 128 characters.
+  --sameParams
+    optional    boolean    body    This parameter can be set to true (all targets share the same input parameters).
+  --startTime
+    optional    integer    body    Indicates the start time.This parameter is mandatory when executeMode is set to once or repeat and the execution time must be later than the current time.
+  --targets.[N].agentId
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].id
+    optional    string    body    Indicates the ID of an execution target.The maximum length is 128 characters.
+  --targets.[N].ip
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].name
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].params.[N].datatype
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].params.[N].fileName
+    optional    string    body    Indicates the file name.The maximum length is 256 characters.
+  --targets.[N].params.[N].hide
+    optional    boolean    body    Indicates whether to hide the parameter.
+  --targets.[N].params.[N].mandatory
+    optional    boolean    body    Indicates whether the parameter is mandatory.
+  --targets.[N].params.[N].paramDesc
+    optional    string    body    Indicates the parameter description.The maximum length is 256 characters.
+  --targets.[N].params.[N].paramId
+    optional    string    body    Indicates the parameter ID.The maximum length is 12 characters.
+  --targets.[N].params.[N].paramName
+    optional    string    body    Indicates the parameter name.The maximum length is 64 characters.
+  --targets.[N].params.[N].paramSeq
+    optional    integer    body    Indicates the parameter sequence number.
+  --targets.[N].params.[N].paramType
+    optional    string    body    Indicates the parameter type.The options are as follows:
+    *  text
+    *  file
+    *  device
+    *  date
+    *  enum
+  --targets.[N].params.[N].paramValue
+    optional    string    body    Indicates the parameter value.The maximum length is 5000 characters.
+  --targets.[N].params.[N].paramValueExt.[N].{*}
+    optional    string    body    Parameter extension information. File parameters include the file name and ID. Enumerated parameters include the enumerated name and ID. Device parameters include the device name, ID, type, IP address, and status.
+  --targets.[N].params.[N].paramValueObtainType
+    optional    integer    body    Indicates the method of obtaining parameter value, default value is 0. The options are as follows:
+    * 0  (fixed value)
+    * 1  (mapping from trigger event parameters)
+  --targets.[N].params.[N].validateRule
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].regionId
+    optional    string    body    BizRegionId of an execution target.The maximum length is 64 characters.
+  --targets.[N].taskStatus
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --targets.[N].type
+    optional    string    body    This parameter is discarded and is not recommended. To use it, contact Huawei engineers.
+  --triggerEvents.[N].alarmGroupId
+    optional    string    body    Alarm group ID. The value contains a maximum of 128 characters.
+  --triggerEvents.[N].alarmId
+    optional    string    body    Alarm ID. The value contains a maximum of 128 characters.
+  --triggerEvents.[N].eventType
+    optional    string    body    Triggering event type. The value contains a maximum of 128 characters. The options are as follows:
+    * alarm: alarm
+```
+
+## Examples
+
+1. Run `hcloud ManageOneOCHCS UpdateJob --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ManageOneOCHCS UpdateJob --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "executeMode": "value",
+    "executeNow": true,
+    "executeSingle": true,
+    "frequency": "value",
+    "fretime": 1,
+    "jobType": "value",
+    "name": "value",
+    "operationId": "value",
+    "params": [
+      {
+        "datatype": "value",
+        "fileName": "value",
+        "hide": true,
+        "mandatory": true,
+        "paramDesc": "value",
+        "paramId": "value",
+        "paramName": "value",
+        "paramSeq": 1,
+        "paramType": "value",
+        "paramValue": "value",
+        "paramValueExt": [
+          {
+            "{*}": "value"
+          }
+        ],
+        "paramValueObtainType": 1,
+        "validateRule": "value"
+      }
+    ],
+    "regionIds": [
+      {}
+    ],
+    "remark": "value",
+    "sameParams": true,
+    "startTime": 1,
+    "targets": [
+      {
+        "agentId": "value",
+        "id": "value",
+        "ip": "value",
+        "name": "value",
+        "params": [
+          {
+            "datatype": "value",
+            "fileName": "value",
+            "hide": true,
+            "mandatory": true,
+            "paramDesc": "value",
+            "paramId": "value",
+            "paramName": "value",
+            "paramSeq": 1,
+            "paramType": "value",
+            "paramValue": "value",
+            "paramValueExt": [
+              {
+                "{*}": "value"
+              }
+            ],
+            "paramValueObtainType": 1,
+            "validateRule": "value"
+          }
+        ],
+        "regionId": "value",
+        "taskStatus": "value",
+        "type": "value"
+      }
+    ],
+    "triggerEvents": [
+      {
+        "alarmGroupId": "value",
+        "alarmId": "value",
+        "eventType": "value"
+      }
+    ]
+  },
+  "path": {
+    "jobId": "value"
+  }
+}
+```
+
+```bash
+hcloud ManageOneOCHCS UpdateJob --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "code": "0",
+  "detail": {
+    "jobId": "7D46AF66AFCB40208CFDDB9CD4E01764"
+  },
+  "message": null,
+  "status": "200"
+}
+```
+
+## Common Error Codes
+
+No built-in error code data for this service.

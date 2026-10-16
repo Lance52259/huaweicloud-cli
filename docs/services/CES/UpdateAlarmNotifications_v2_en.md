@@ -1,0 +1,293 @@
+# UpdateAlarmNotifications
+
+This API is used to modify alarm notification information in an alarm rule.
+
+- Service: CES (CES)
+- API Version: v2
+- Request: `PUT /v2/{{project_id}}/alarms/{{alarm_id}}/notifications`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --alarm_id
+    required    string    path    **Definition**
+    Alarm rule ID.
+    **Constraints**
+    N/A
+    **Range**
+    The value starts with **al** and is followed by 22 characters of letters, digits, or a combination of both.
+    **Default Value**
+    N/A
+  --notification_enabled
+    required    boolean    body    **Definition**
+    Whether to enable alarm notifications. If **notification_enabled** is set to **true**, you must specify either **alarm_notifications** or **ok_notifications**.
+    **Constraints**
+    N/A
+    **Range**
+    A boolean value, which can be:
+    - **true**: enabled.
+    - **false**: disabled.
+    **Default Value**
+    true
+  --alarm_notifications.[N].notification_list.[N]
+    optional    array<string>    body    **Definition**
+    URN of the SMN topic linked to a notification group or recipient.
+    **Constraints**
+    N/A
+    **Range**
+    The value can only contain letters, digits, hyphens (-), underscores (_), and colons (:).
+    **Default Value**
+    N/A
+  --alarm_notifications.[N].type
+    optional    string    body    **Definition**
+    Notification type.
+    **Constraints**
+    N/A
+    **Range**
+    The value can be:
+    - **notification**: notification groups or topic subscriptions
+    - **contact**: cloud account contacts
+    - **contactGroup**: notification groups (deprecated)
+    - **autoscaling**: AS notifications. This value is used only for AS.
+    - **groupwatch**: deprecated
+    - **ecsRecovery**: deprecated
+    - **iecAction**: deprecated
+    **Default Value**
+    N/A
+  --effective_timezone
+    optional    string    body    **Definition**
+    Time zone, for example, **GMT-08:00**, **GMT+08:00**, or **GMT+0:00**.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 16 characters
+    **Default Value**
+    N/A
+  --notification_begin_time
+    optional    string    body    **Definition**
+    Time when alarm notifications were enabled. Example: **00:00**
+    **Constraints**
+    N/A
+    **Range**
+    The value allows 1 to 64 characters and can only contain digits and colons (:).
+    **Default Value**
+    N/A
+  --notification_end_time
+    optional    string    body    **Definition**
+    Time when alarm notifications were disabled. Example: **08:00**
+    **Constraints**
+    N/A
+    **Range**
+    The value allows 1 to 64 characters and can only contain digits and colons (:).
+    **Default Value**
+    N/A
+  --ok_notifications.[N].notification_list.[N]
+    optional    array<string>    body    **Definition**
+    URN of the SMN topic linked to a notification group or recipient.
+    **Constraints**
+    N/A
+    **Range**
+    The value can only contain letters, digits, hyphens (-), underscores (_), and colons (:).
+    **Default Value**
+    N/A
+  --ok_notifications.[N].type
+    optional    string    body    **Definition**
+    Notification type.
+    **Constraints**
+    N/A
+    **Range**
+    The value can be:
+    - **notification**: notification groups or topic subscriptions
+    - **contact**: cloud account contacts
+    - **contactGroup**: notification groups (deprecated)
+    - **autoscaling**: AS notifications. This value is used only for AS.
+    - **groupwatch**: deprecated
+    - **ecsRecovery**: deprecated
+    - **iecAction**: deprecated
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud CES UpdateAlarmNotifications/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CES UpdateAlarmNotifications/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "alarm_notifications": [
+      {
+        "notification_list": [
+          {}
+        ],
+        "type": "value"
+      }
+    ],
+    "effective_timezone": "value",
+    "notification_begin_time": "value",
+    "notification_enabled": true,
+    "notification_end_time": "value",
+    "ok_notifications": [
+      {
+        "notification_list": [
+          {}
+        ],
+        "type": "value"
+      }
+    ]
+  },
+  "path": {
+    "alarm_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CES UpdateAlarmNotifications/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  notification_enabled
+    boolean    **Definition**
+    Whether to enable alarm notifications.
+    **Range**
+    A boolean value.
+    - **true**: enabled
+    - **false**: disabled
+  alarm_notifications.[N].type
+    string    **Definition**
+    Notification type.
+    **Range**
+    The value can be:
+    - **notification**: notification groups or topic subscriptions
+    - **contact**: cloud account contacts
+    - **contactGroup**: notification groups (deprecated)
+    - **autoscaling**: AS notifications. It is used only in AS and is not recommended.
+    - **groupwatch**: deprecated
+    - **ecsRecovery**: deprecated
+    - **iecAction**: deprecated
+  alarm_notifications.[N].notification_list.[N]
+    array<string>    **Definition**
+    URN of the SMN topic linked to a notification group or recipient.
+    **Range**
+    The value can only contain letters, digits, hyphens (-), underscores (_), and colons (:).
+  ok_notifications.[N].type
+    string    **Definition**
+    Notification type.
+    **Range**
+    The value can be:
+    - **notification**: notification groups or topic subscriptions
+    - **contact**: cloud account contacts
+    - **contactGroup**: notification groups (deprecated)
+    - **autoscaling**: AS notifications. It is used only in AS and is not recommended.
+    - **groupwatch**: deprecated
+    - **ecsRecovery**: deprecated
+    - **iecAction**: deprecated
+  ok_notifications.[N].notification_list.[N]
+    array<string>    **Definition**
+    URN of the SMN topic linked to a notification group or recipient.
+    **Range**
+    The value can only contain letters, digits, hyphens (-), underscores (_), and colons (:).
+  notification_begin_time
+    string    **Definition**
+    Time when alarm notifications were enabled. Example: **00:00**
+    **Range**
+    The value allows 1 to 64 characters and can only contain digits and colons (:).
+  notification_end_time
+    string    **Definition**
+    Time when alarm notifications were disabled. Example: **08:00**
+    **Range**
+    The value allows 1 to 64 characters and can only contain digits and colons (:).
+  effective_timezone
+    string    **Definition**
+    Time zone, for example, **GMT-08:00**, **GMT+08:00**, or **GMT+0:00**.
+    **Range**
+    1 to 16 characters
+  notification_manner
+    string    **Definition**
+    Alarm notification method.
+    **Range**
+    - **NOTIFICATION_GROUP**: notification groups.
+    - **TOPIC_SUBSCRIPTION**: topic subscriptions.
+    - **NOTIFICATION_POLICY**: notification policies.
+  notification_policy_ids.[N]
+    array<string>    **Definition**
+    Notification policy ID.
+    **Range**
+    2 to 64 characters. Only letters, digits, and hyphens (-) are allowed.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "alarm_notifications": [
+    {
+      "notification_list": [
+        "urn:smn:cn-north-7:65c438cab60xxxxxxx:CES_notification_group_MGj4AJ03X"
+      ],
+      "type": ""
+    }
+  ],
+  "effective_timezone": "",
+  "notification_begin_time": "00:00",
+  "notification_enabled": true,
+  "notification_end_time": "23:59",
+  "notification_manner": "",
+  "notification_policy_ids": null,
+  "ok_notifications": [
+    {
+      "notification_list": [
+        "urn:smn:cn-north-7:65c438cab60xxxxxxx:CES_notification_group_MGj4AJ03X"
+      ],
+      "type": ""
+    }
+  ]
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "ces.0001",
+  "error_msg": "the request format is invalid",
+  "request_id": "txnEntry-DESKTOP-4LPFH08.txnId-466541d0-f1a6-429b-b747-98d4991671c1.ts-1637909316688.c-95"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "ces.0001",
+  "error_msg": "the request format is invalid",
+  "request_id": "txnEntry-DESKTOP-4LPFH08.txnId-466541d0-f1a6-429b-b747-98d4991671c1.ts-1637909316688.c-95"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

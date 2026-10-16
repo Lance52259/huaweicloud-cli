@@ -1,0 +1,189 @@
+# UpdateGroupWebhook
+
+This API is used to update a Webhook in a repository group.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `PUT /v4/groups/{{group_id}}/hooks/{{hook_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --group_id
+    required    integer    path    **Definition**
+    Repository group ID, which is the numeric ID next to Group ID on the repository group homepage.
+    **Default Value**
+    N/A
+  --hook_id
+    required    integer    path    **Definition**
+    Webhook ID.
+  --name
+    required    string    body    **Definition**
+    Name.
+    **Range**
+    A maximum of 200 characters.
+  --url
+    required    string    body    **Definition**
+    Webhook URL.
+    **Range**
+    A maximum of 500 characters.
+  --description
+    optional    string    body    **Definition**
+    Description.
+    **Range**
+    A maximum of 200 characters.
+  --merge_requests_events
+    optional    boolean    body    **Definition**
+    Whether to enable the merge request event.
+    **Constraints**
+    At least one of the following parameters must be transferred as **true**: **push_events**, **tag_push_events**, **merge_requests_events**, and **note_events**
+  --note_events
+    optional    boolean    body    **Definition**
+    Whether to enable the comment event.
+    **Constraints**
+    At least one of the following parameters must be transferred as **true**: **push_events**, **tag_push_events**, **merge_requests_events**, and **note_events**
+  --note_plain_text_filter.[N]
+    optional    array<string>    body    **Definition**
+    Filtering rules of event comment text.
+    **Range**
+    0 to 50 characters for each string. Max. 10 strings.
+    **Constraints**
+    **note_plain_text_filter** is associated with **note_events**. When **note_events** is set to **true**, the value of **note_plain_text_filter** must be a regular expression.
+  --push_events
+    optional    boolean    body    **Definition**
+    Whether to enable the push event.
+    **Constraints**
+    At least one of the following parameters must be transferred as **true**: **push_events**, **tag_push_events**, **merge_requests_events**, and **note_events**
+  --push_events_branch_regex_filter
+    optional    string    body    **Definition**
+    Regular expression for push event branches filtering.
+    **Range**
+    A maximum of 500 characters.
+    **Constraints**
+    **push_events_branch_regex_filter** is associated with **push_events**. When **push_events** is set to **true**, the value of **push_events_branch_regex_filter** must be a regular expression.
+  --tag_push_events
+    optional    boolean    body    **Definition**
+    Whether to enable the tag push event.
+    **Constraints**
+    At least one of the following parameters must be transferred as **true**: **push_events**, **tag_push_events**, **merge_requests_events**, and **note_events**
+  --token
+    optional    string    body    **Definition**
+    Token value. When it is used as the return value, the mask is used to replace the actual value.
+    **Range**
+    A maximum of 2,000 characters.
+  --token_type
+    optional    string    body    **Definition**
+    Token type. The default value is **X-Repo-Token**.
+    **Range**
+    A maximum of 200 characters.
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo UpdateGroupWebhook/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo UpdateGroupWebhook/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "description": "value",
+    "merge_requests_events": true,
+    "name": "value",
+    "note_events": true,
+    "note_plain_text_filter": [
+      {}
+    ],
+    "push_events": true,
+    "push_events_branch_regex_filter": "value",
+    "tag_push_events": true,
+    "token": "value",
+    "token_type": "value",
+    "url": "value"
+  },
+  "path": {
+    "group_id": 1,
+    "hook_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo UpdateGroupWebhook/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "created_at": "2024-10-15T22:30:24+08:00",
+  "description": "Code check.",
+  "event_cfgs": [
+    {
+      "cfgs": {
+        "compare_type": null,
+        "pattern": ""
+      },
+      "event_type": "cr-comment-added"
+    }
+  ],
+  "id": 1,
+  "merge_requests_events": false,
+  "name": "Code check.",
+  "note_events": false,
+  "project_cfgs": [
+    {
+      "branch": "",
+      "branch_type": null,
+      "project": "",
+      "project_type": 0
+    }
+  ],
+  "push_events": true,
+  "push_events_branch_regex_filter": ".*",
+  "tag_push_events": true,
+  "token": "",
+  "token_type": "X-Repo-Token",
+  "updated_at": "2024-10-15T22:30:24+08:00",
+  "url": "https://demo.com"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "CH.004403",
+  "error_msg": "Insufficient permissions. Apply for the required permissions and try again."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

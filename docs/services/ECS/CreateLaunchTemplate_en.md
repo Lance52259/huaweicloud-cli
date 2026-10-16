@@ -1,0 +1,227 @@
+# CreateLaunchTemplate
+
+Creates a launch template. A new template will be created, and a version with version number 1 will be generated as the default version.
+
+- Service: ECS (ECS)
+- API Version: v2
+- Request: `POST /v3/{{project_id}}/launch-templates`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --launch_template.name
+    required    string    body    Template name
+  --dry_run
+    optional    boolean    body    Preliminary check, only verifies basic information such as permissions.
+  --launch_template.description
+    optional    string    body    Template description
+  --launch_template.template_data.auto_recovery
+    optional    boolean    body    Enable auto recovery
+  --launch_template.template_data.availability_zone_id
+    optional    string    body    AZ
+  --launch_template.template_data.block_device_mappings.[N].attachment.boot_index
+    optional    integer    body    The mounting order of the disk on the virtual machine, 0 indicates the boot disk
+  --launch_template.template_data.block_device_mappings.[N].attachment.delete_on_termination
+    optional    boolean    body    Whether the volume is released together with the instance. By default, the system disk is set to true to be released with the instance, and the data disk is set to false to not be released with the instance.
+  --launch_template.template_data.block_device_mappings.[N].cmk_id
+    optional    string    body    Key ID
+  --launch_template.template_data.block_device_mappings.[N].encrypted
+    optional    boolean    body    Whether encryption is enabled
+  --launch_template.template_data.block_device_mappings.[N].source_id
+    optional    string    body    Virtual machine volume data source type, blank or image_id
+  --launch_template.template_data.block_device_mappings.[N].source_type
+    optional    string    body    Volume device source type
+  --launch_template.template_data.block_device_mappings.[N].volume_size
+    optional    integer    body    Volume size
+  --launch_template.template_data.block_device_mappings.[N].volume_type
+    optional    string    body    Volume type
+  --launch_template.template_data.description
+    optional    string    body    Description
+  --launch_template.template_data.enterprise_project_id
+    optional    string    body    Enterprise Project ID
+  --launch_template.template_data.flavor_id
+    optional    string    body    Specification ID
+  --launch_template.template_data.internet_access.publicip.bandwidth.charge_mode
+    optional    string    body    charge mode
+  --launch_template.template_data.internet_access.publicip.bandwidth.id
+    optional    string    body    Bandwidth ID, When creating an elastic IP of the WHOLE type, you can specify the previously created shared bandwidth.
+  --launch_template.template_data.internet_access.publicip.bandwidth.share_type
+    optional    string    body    Bandwidth type
+  --launch_template.template_data.internet_access.publicip.bandwidth.size
+    optional    integer    body    Bandwidth size
+  --launch_template.template_data.internet_access.publicip.charging_mode
+    optional    string    body    Elastic Public IP billing type
+  --launch_template.template_data.internet_access.publicip.delete_on_termination
+    optional    boolean    body    Is the EIP released together with the instance
+  --launch_template.template_data.internet_access.publicip.publicip_type
+    optional    string    body    Elastic Public IP Type
+  --launch_template.template_data.market_options.market_type
+    optional    string    body    Billing type
+  --launch_template.template_data.market_options.spot_options.block_duration_minutes
+    optional    integer    body    The duration of the purchased bidding instance
+  --launch_template.template_data.market_options.spot_options.instance_interruption_behavior
+    optional    string    body    The bidding instance interruption policy currently supports immediate.
+  --launch_template.template_data.market_options.spot_options.spot_price
+    optional    number    body    Specifies the highest price per hour you accept for a spot ECS.
+  --launch_template.template_data.metadata.{*}
+    optional    string    body    -
+  --launch_template.template_data.name
+    optional    string    body    Name
+  --launch_template.template_data.network_interfaces.[N].attachment.device_index
+    optional    integer    body    Load order, 0 represents the primary network card
+  --launch_template.template_data.network_interfaces.[N].virsubnet_id
+    optional    string    body    Subnet ID
+  --launch_template.template_data.os_profile.enable_monitoring_service
+    optional    boolean    body    Enable host monitoring service
+  --launch_template.template_data.os_profile.iam_agency_name
+    optional    string    body    Agency name. Multiple agencies are actually required.
+  --launch_template.template_data.os_profile.key_name
+    optional    string    body    Key name
+  --launch_template.template_data.os_profile.user_data
+    optional    string    body    Injection script, which may cause large requests and affect the virtual machine table. 1. Conflict with password usage 2. Issue with excessively large text.
+  --launch_template.template_data.security_group_ids.[N]
+    optional    array<string>    body    Security group ID list. Applied to all network interfaces.
+  --launch_template.template_data.tag_options.[N].tags.[N].key
+    optional    string    body    key
+  --launch_template.template_data.tag_options.[N].tags.[N].value
+    optional    string    body    value
+  --launch_template.version_description
+    optional    string    body    Description of the first version of the template
+```
+
+## Examples
+
+1. Run `hcloud ECS CreateLaunchTemplate --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ECS CreateLaunchTemplate --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "dry_run": true,
+    "launch_template": {
+      "description": "value",
+      "name": "value",
+      "template_data": {
+        "auto_recovery": true,
+        "availability_zone_id": "value",
+        "block_device_mappings": [
+          {
+            "attachment": {
+              "boot_index": 1,
+              "delete_on_termination": true
+            },
+            "cmk_id": "value",
+            "encrypted": true,
+            "source_id": "value",
+            "source_type": "value",
+            "volume_size": 1,
+            "volume_type": "value"
+          }
+        ],
+        "description": "value",
+        "enterprise_project_id": "value",
+        "flavor_id": "value",
+        "internet_access": {
+          "publicip": {
+            "bandwidth": {
+              "charge_mode": "value",
+              "id": "value",
+              "share_type": "value",
+              "size": 1
+            },
+            "charging_mode": "value",
+            "delete_on_termination": true,
+            "publicip_type": "value"
+          }
+        },
+        "market_options": {
+          "market_type": "value",
+          "spot_options": {
+            "block_duration_minutes": 1,
+            "instance_interruption_behavior": "value",
+            "spot_price": 1
+          }
+        },
+        "metadata": {
+          "{*}": "value"
+        },
+        "name": "value",
+        "network_interfaces": [
+          {
+            "attachment": {
+              "device_index": 1
+            },
+            "virsubnet_id": "value"
+          }
+        ],
+        "os_profile": {
+          "enable_monitoring_service": true,
+          "iam_agency_name": "value",
+          "key_name": "value",
+          "user_data": "value"
+        },
+        "security_group_ids": [
+          {}
+        ],
+        "tag_options": [
+          {
+            "tags": [
+              {
+                "key": "value",
+                "value": "value"
+              }
+            ]
+          }
+        ]
+      },
+      "version_description": "value"
+    }
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ECS CreateLaunchTemplate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  launch_template_id
+    string    Template ID
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "launch_template_id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

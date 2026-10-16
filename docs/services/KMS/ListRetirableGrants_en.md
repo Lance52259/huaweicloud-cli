@@ -1,0 +1,118 @@
+# ListRetirableGrants
+
+- Description: This API is used to query grants that can be retired.
+
+- Service: KMS (KMS)
+- API Version: v2
+- Request: `POST /v1.0/{{project_id}}/kms/list-retirable-grants`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --limit
+    optional    string    body    Number of returned records of grants that can be retired. If the number of retrieved results is greater than this value, **true** is returned for the response parameter **truncated**, indicating that multiple pages of results are retrieved.
+    The value cannot exceed the maximum number of grants. Example: 100
+  --marker
+    optional    string    body    Start position of pagination query.
+    If **truncated** is **true** in the response, you can send consecutive requests to obtain more records. Set **marker** to the value of **next_marker** in the response. Example: 10
+  --sequence
+    optional    string    body    36-byte sequence number of a request message.
+    Example: 919c82d4-8046-4722-9094-35c3c6524cff
+```
+
+## Examples
+
+```bash
+hcloud KMS ListRetirableGrants --cli-profile=profileName --project_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  grants.[N].key_id
+    string    Key ID.
+  grants.[N].grant_id
+    string    Grant ID, which contains 64 bytes.
+  grants.[N].grantee_principal
+    string    Indicates the ID of the authorized user. The value is between 1 to 64 bytes and meets the regular expression **^[a-zA-Z0-9]{1,64}$**.
+    Example: 0d0466b00d0466b00d0466b00d0466b0
+  grants.[N].grantee_principal_type
+    string    Authorization type.
+    Values: **user** or **domain**
+  grants.[N].operations.[N]
+    array<string>    List of granted operations.
+    Values: **create-datakey**, **create-datakey-without-plaintext**, **encrypt-datakey**, **decrypt-datakey**, **describe-key**, **create-grant**, **retire-grant**, **encrypt-data**, **decrypt-data**
+    A value containing only create-grant is invalid.
+     - create-datakey: Creating a DEK
+     - create-datakey-without-plaintext: Creating a Plaintext-free DEK
+     - encrypt-datakey: Encrypting a DEK
+     - decrypt-datakey: Decrypting a DEK
+     - describe-key: Querying Key Details
+     - retire-grant: Creating a Grant
+     - encrypt-data: Encrypting Data
+     - decrypt-data: Decrypting Data
+  grants.[N].issuing_principal
+    string    Indicates the ID of the user who created the grant. The value is between 1 to 64 bytes and meets the regular expression **^[a-zA-Z0-9]{1,64}$**.
+    Example: 0d0466b00d0466b00d0466b00d0466b0
+  grants.[N].creation_date
+    string    Creation time. The value is a timestamp expressed in the number of seconds since 00:00:00 UTC on January 1, 1970.
+    Example: 1497341531000
+  grants.[N].name
+    string    Grant name. The value can contain 1 to 255 characters and matches the regular expression **^[a-zA-Z0-9:/_-]{1,255}$**.
+  grants.[N].retiring_principal
+    string    Indicates the ID of the retiring user. The value is between 1 to 64 bytes and meets the regular expression **^[a-zA-Z0-9]{1,64}$**.
+    Example: 0d0466b00d0466b00d0466b00d0466b0
+  next_marker
+    string    Value of **marker** used for obtaining the next page of results.
+    If **truncated** is **false**, **next_marker** is left blank.
+  total
+    integer    Total number of retirable grants.
+  truncated
+    string    Whether there is a next page of results:
+     - true: There is a next page.
+     - false: This is the last page.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "grants": [
+    {
+      "creation_date": "1597062260000",
+      "grant_id": "dd3f03e9229a5e47a41be6c27a630e60d5cbdbad2be89465d63109ad034db7d8",
+      "grantee_principal": "13gg44z4g2sglzk0egw0u726zoyzvrs8",
+      "grantee_principal_type": "user",
+      "issuing_principal": "8b961fb414344d59825ba0c8c008c815",
+      "key_id": "737fd52b-36c4-4c91-972e-f6e202de9f6e",
+      "name": "13gg44z4g2sglzk0egw0u726zoyzvrs8",
+      "operations": [
+        "create-datakey",
+        "describe-key"
+      ]
+    }
+  ],
+  "next_marker": "",
+  "total": 1,
+  "truncated": "false"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

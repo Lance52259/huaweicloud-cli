@@ -1,0 +1,143 @@
+# ListIndexUsageDetails
+
+get index usage detail list
+
+- Service: DAS (DAS)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/index-usage/get-index-usage-detail-list`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Instance ID
+  --conditions.[N].field
+    optional    string    body    field column
+  --conditions.[N].max_value
+    optional    number    body    max value
+  --conditions.[N].min_value
+    optional    number    body    min value
+  --cur_page
+    optional    integer    body    current page
+  --object_name
+    optional    string    body    table name
+  --per_page
+    optional    integer    body    page size
+  --sort_asc
+    optional    boolean    body    whether sorting is ascending
+  --sort_field
+    optional    string    body    Sort field
+```
+
+## Examples
+
+1. Run `hcloud DAS ListIndexUsageDetails --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DAS ListIndexUsageDetails --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "conditions": [
+      {
+        "field": "value",
+        "max_value": 1,
+        "min_value": 1
+      }
+    ],
+    "cur_page": 1,
+    "object_name": "value",
+    "per_page": 1,
+    "sort_asc": true,
+    "sort_field": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DAS ListIndexUsageDetails --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  detail_list.[N].table_name
+    string    table name
+  detail_list.[N].index_name
+    string    index name
+  detail_list.[N].ix_type_desc
+    string    index type description
+  detail_list.[N].fragmentation_percentage
+    number    fragmentation rate
+  detail_list.[N].index_size_mb
+    number    space size occupied by index (MB)
+  detail_list.[N].maintenance_operation
+    string    maintenance operation
+  detail_list.[N].page_count
+    integer    space pages occupied by index
+  detail_list.[N].ix_seek_count
+    integer    search count executed by user query
+  detail_list.[N].ix_scan_count
+    integer    scan count of user queries without using index
+  detail_list.[N].ix_key_lookup_count
+    integer    bookmark lookup count executed by user query
+  detail_list.[N].ix_update_count
+    integer    update count executed by user query
+  detail_list.[N].seek_percentage
+    number    lookup percentage
+  detail_list.[N].scan_percentage
+    number    scan percentage
+  detail_list.[N].key_lookup_percentage
+    number    bookmark lookup percentage
+  detail_list.[N].update_percentage
+    number    update percentage
+  detail_list.[N].is_primary_key
+    boolean    whether index is primary key
+  detail_list.[N].is_disabled
+    boolean    whether index is disabled
+  detail_list.[N].column_list
+    string    column
+  detail_list.[N].fill_factor
+    string    fill factor
+  detail_list.[N].create_date
+    integer    Creation time
+  detail_list.[N].stats_last_updated
+    integer    statistics update time
+  total
+    integer    Total count
+  collect_time
+    integer    collection time
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+"string"
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

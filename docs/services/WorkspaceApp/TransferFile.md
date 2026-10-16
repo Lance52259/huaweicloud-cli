@@ -1,0 +1,97 @@
+# TransferFile
+
+云存储文件流转与分享，根据不同的transfer_type实现个人文件上传到共享文件夹，从共享文件夹拉取文件到个人文件夹。
+
+- 云服务：WorkspaceApp（WorkspaceApp）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/cloud-storages/actions/transfer-file`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --file_url
+    required    string    body    待流转文件url。
+  --transfer_type
+    required    integer    body    操作方式, 0:个人->共享, 1:共享->个人。
+  --user_name
+    required    string    body    分享者或接收者的用户标识。
+  --file_acc_code
+    optional    string    body    文件提取码(仅接收文件使用，从分享返回体获取)。
+  --file_code
+    optional    string    body    文件编码(仅接收文件使用，从分享返回体获取)。
+  --file_system_name
+    optional    string    body    文件系统名称。
+  --target_file_url
+    optional    string    body    目标文件url。
+```
+
+## 请求示例
+
+1. 执行 `hcloud WorkspaceApp TransferFile --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud WorkspaceApp TransferFile --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "file_acc_code": "value",
+    "file_code": "value",
+    "file_system_name": "value",
+    "file_url": "value",
+    "target_file_url": "value",
+    "transfer_type": 1,
+    "user_name": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud WorkspaceApp TransferFile --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  file_url
+    string    待流转文件url。
+  file_code
+    string    文件编码。
+  file_acc_code
+    string    文件提取码。
+  file_system_name
+    string    文件系统名称。
+  folder_name
+    string    文件夹名称。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

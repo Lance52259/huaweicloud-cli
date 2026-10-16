@@ -1,0 +1,121 @@
+# DeleteApiAppAuth
+
+This API is used to cancel the authorization of a specified API to an app. The request user must have the update permission on the service to which the API belongs. Same as the URL: /v1/{project_id}/app-auth/{service_id}/apis/{api_id}/auths
+
+- Service: ModelArts (ModelArts)
+- API Version: v1
+- Request: `DELETE /v1/{{project_id}}/services/{{service_id}}/app-auth-apis/{{api_id}}/app-auth-api`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --api_id
+    required    string    path    API ID
+  --service_id
+    required    string    path    ID of the service to which the API belongs
+  --workspace_id
+    optional    string    query    Workspace ID [For details about how to obtain the value, see [Querying the Workspace List](ListWorkspace.xml).](tag:hc) If no workspace is created, the default value is 0. If a workspace is created and used, the actual value prevails.
+  --apps.[N].app_id
+    optional    string    body    App ID, which can be obtained by querying apps
+  --workspace_id
+    optional    string    body    Workspace ID [For details about how to obtain the value, see [Querying the Workspace List](ListWorkspace.xml).](tag:hc) If no workspace is created, the default value is 0. If a workspace is created and used, the actual value prevails.
+```
+
+## Examples
+
+1. Run `hcloud ModelArts DeleteApiAppAuth --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ModelArts DeleteApiAppAuth --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "apps": [
+      {
+        "app_id": "value"
+      }
+    ],
+    "workspace_id": "value"
+  },
+  "path": {
+    "api_id": "value",
+    "project_id": "value",
+    "service_id": "value"
+  },
+  "query": {
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ModelArts DeleteApiAppAuth --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  unauth_result.[N].api_id
+    string    API ID
+  unauth_result.[N].app_id
+    string    App ID, which can be obtained by querying apps
+  unauth_result.[N].auth_id
+    string    Authorization ID, which is empty if the authorization fails
+  unauth_result.[N].reason
+    string    Authorization or authorization cancellation failure reason, which is empty if the authorization is successful
+  unauth_result.[N].success
+    boolean    Whether authorization or authorization cancellation is successful
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "unauth_result": [
+    {
+      "api_id": "logic-api-fe84e858-49ec-41c6-80d7-a34fc22435c2",
+      "app_id": "logic-app-9b9acb40-6df6-4623-9f87-e0dae781d867",
+      "success": true
+    }
+  ]
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

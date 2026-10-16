@@ -1,0 +1,95 @@
+# UpdateInstanceAction
+
+This API is used to query the operations performed on a component instance.
+
+- Service: ServiceStage (ServiceStage)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/cas/applications/{{application_id}}/components/{{component_id}}/instances/{{instance_id}}/action`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --application_id
+    required    string    path    Application ID.
+  --component_id
+    required    string    path    Component ID.
+  --instance_id
+    required    string    path    Component instance ID.
+  --action
+    required    string    body    Operation. Value: start, stop, restart, scale, or rollback.
+  --parameters.hosts.[N]
+    optional    array<string>    body    ECS ID list. This parameter specifies the ECS deployed during VM scaling.
+  --parameters.replica
+    optional    integer    body    Number of instances, which is provided when action is set to scale.
+  --parameters.version
+    optional    string    body    Version number, which is provided when action is set to rollback and can be obtained using the snapshot query API.
+```
+
+## Examples
+
+1. Run `hcloud ServiceStage UpdateInstanceAction/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ServiceStage UpdateInstanceAction/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "action": "value",
+    "parameters": {
+      "hosts": [
+        {}
+      ],
+      "replica": 1,
+      "version": "value"
+    }
+  },
+  "path": {
+    "application_id": "value",
+    "component_id": "value",
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ServiceStage UpdateInstanceAction/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Job ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "job_id": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

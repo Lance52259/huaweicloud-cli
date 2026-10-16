@@ -1,0 +1,216 @@
+# ListBackups
+
+Query the backup list according to specified conditions.
+
+- Service: GaussDBforNoSQL (GaussDBforNoSQL)
+- API Version: v3
+- Request: `GET /v4/{{project_id}}/backups`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --backup_id
+    optional    string    query    Backup ID.
+  --backup_type
+    optional    string    query    Parameter Description:
+    Backup type, case-sensitive.
+    Constraints:
+    Not applicable.
+    Value Range:
+     - The value is "Auto," indicating automatic full backup.
+     - The value is "Manual," indicating a manual full backup.
+     - When no value is passed for this field, by default, all full backups (including database and table-level backups) are queried, including both automatic and manual full backups.
+    Default Value:
+    Not applicable.
+  --begin_time
+    optional    string    query    Parameter Description:
+    Query the start time of the backup, which is in the string format of yyyy-mm-ddThh:mm:ssZ, where T indicates the beginning of a certain time, and Z represents the time zone offset.
+    Constraints:
+    - When "end_time" has a value, "begin_time" is required.
+    Value Range:
+    Not applicable.
+    Default Value:
+    Default is empty.
+  --datastore_type
+    optional    string    query    Parameter Description:
+    Indicates the database type.
+    Constraints:
+    Not applicable.
+    Value Range:
+    Not applicable.
+    Default Value:
+     - cassandra
+     - redis
+     - mongodb
+     - influxdb
+  --end_time
+    optional    string    query    Parameter Description:
+    Query the start and end time of the backup, which is in the string format of yyyy-mm-ddThh:mm:ssZ, where T indicates the beginning of a certain time, and Z indicates the time zone offset.
+    Constraints:
+    - When "begin_time" has a value, "end_time" is required.
+    Value Range:
+    Not applicable.
+    Default Value:
+    Default is empty.
+  --instance_id
+    optional    string    query    Parameter Description:
+    Instance ID, which can be obtained by calling the "Query Instance List" API. If no instance has been requested, you can create one by calling the "Create Instance" API.
+    Constraints:
+    Not applicable.
+    Value Range:
+    Not applicable.
+    Default Value:
+    Not applicable.
+  --limit
+    optional    integer    query    Parameter Description:
+    Query the maximum number of backups.
+    Constraints:
+    Not applicable.
+    Value Range:
+    1~100。
+    Default Value:
+    If this parameter is not specified, the first 100 instance records are queried by default.
+  --offset
+    optional    integer    query    Parameter Description:
+    Index position offset, indicating that the corresponding backup information is queried after offsetting offset records in chronological order starting from the latest backup creation time under the specified project ID.
+    Constraints:
+    The value is greater than or equal to 0.
+    Value Range:
+    The value is greater than or equal to 0.
+    Default Value:
+    If this parameter is not passed, the default query offset is 0, indicating that the query starts from the latest backup created at the corresponding time.
+  --type
+    optional    string    query    Parameter Description:
+    Backup strategy type.
+    Constraints:
+    Not applicable.
+    Value Range:
+    - Instance indicates querying instance-level backups.
+    - DatabaseTable indicates querying database table-level backups.
+    Default Value:
+     Instance。
+```
+
+## Examples
+
+1. Run `hcloud GaussDBforNoSQL ListBackups --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud GaussDBforNoSQL ListBackups --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "project_id": "value"
+  },
+  "query": {
+    "backup_id": "value",
+    "backup_type": "value",
+    "begin_time": "value",
+    "datastore_type": "value",
+    "end_time": "value",
+    "instance_id": "value",
+    "limit": 1,
+    "offset": 1,
+    "type": "value"
+  }
+}
+```
+
+```bash
+hcloud GaussDBforNoSQL ListBackups --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "backups": [
+    {
+      "begin_time": "2019-05-27T03:38:51+0000",
+      "database_tables": [
+        {
+          "database_name": "DATABASE_X",
+          "table_names": [
+            "TABLE_A",
+            "TABLE_B",
+            "TABLE_C"
+          ]
+        },
+        {
+          "database_name": "DATABASE_Y",
+          "table_names": null
+        }
+      ],
+      "datastore": {
+        "type": "cassandra",
+        "version": "3.4"
+      },
+      "description": "backup description",
+      "end_time": "2019-05-27T03:39:51+0000",
+      "id": "43e4feaab48f11e89039fa163ebaa7e4br01",
+      "instance_id": "43e4feaab48f11e89039fa163ebaa7e4br01",
+      "instance_name": "cluster-test",
+      "name": "backup-test",
+      "size": 2803,
+      "status": "COMPLETED",
+      "type": "Auto"
+    },
+    {
+      "begin_time": "2019-05-27T03:38:51+0000",
+      "database_tables": [
+        {
+          "database_name": "DATABASE_X",
+          "table_names": [
+            "TABLE_A",
+            "TABLE_B",
+            "TABLE_C"
+          ]
+        },
+        {
+          "database_name": "DATABASE_Y",
+          "table_names": null
+        }
+      ],
+      "datastore": {
+        "type": "cassandra",
+        "version": "3.4"
+      },
+      "description": "backup description",
+      "end_time": "2019-05-27T03:39:51+0000",
+      "id": "43e4feaab48f11e89039fa163ebaa7e4br02",
+      "instance_id": "43e4feaab48f11e89039fa163ebaa7e4br02",
+      "instance_name": "cluster-test",
+      "name": "backup-test-2",
+      "size": 2803,
+      "status": "COMPLETED",
+      "type": "Manual"
+    }
+  ],
+  "total_count": 4
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

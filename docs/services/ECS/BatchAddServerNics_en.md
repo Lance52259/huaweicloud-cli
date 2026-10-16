@@ -1,0 +1,111 @@
+# BatchAddServerNics
+
+This API is used to add one or multiple NICs to an ECS.
+
+- Service: ECS (ECS)
+- API Version: v2
+- Request: `POST /v1/{{project_id}}/cloudservers/{{server_id}}/nics`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --server_id
+    required    string    path    Specifies the ECS ID.
+  --nics.[N].efi_enable
+    optional    boolean    body    Specifies enables the vRoCE capability of the NIC. Only the slave NIC is supported. The master NIC is not supported.
+  --nics.[N].ip_address
+    optional    string    body    Specifies the IP address. If this parameter is unavailable, the IP address is automatically assigned.
+  --nics.[N].ipv6_bandwidth.id
+    optional    string    body    Specifies the ID of an IPv6 bandwidth.
+  --nics.[N].ipv6_enable
+    optional    boolean    body    Indicates whether to support IPv6 addresses.
+    
+    If this parameter is set to true, the NIC supports IPv6 addresses.
+  --nics.[N].port_id
+    optional    string    body    Network card ID, UUID format. When this field is not empty, it means the specified network card is mounted. port_id and subnet_id cannot be empty at the same time.
+    The network card ID can be queried from the "Query Port List" section of the virtual private cloud.
+    constraint:
+    The network card status must be DOWN.
+    The vpcid of the network card must be consistent with the incoming vpcid.
+    When port_id and subnet_id exist at the same time, port_id is used first. When the selected port_id is not empty, it means that the elastic network card is used at this time, and parameters such as security_groups and ip_address do not take effect.
+  --nics.[N].security_groups.[N].id
+    optional    string    body    Specifies the ID of the security group.
+  --nics.[N].subnet_id
+    optional    string    body    Specifies the information about the NICs to be added to an ECS.
+```
+
+## Examples
+
+1. Run `hcloud ECS BatchAddServerNics --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ECS BatchAddServerNics --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "nics": [
+      {
+        "efi_enable": true,
+        "ip_address": "value",
+        "ipv6_bandwidth": {
+          "id": "value"
+        },
+        "ipv6_enable": true,
+        "port_id": "value",
+        "security_groups": [
+          {
+            "id": "value"
+          }
+        ],
+        "subnet_id": "value"
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value",
+    "server_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ECS BatchAddServerNics --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Specifies the ID of an asynchronous request task.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "job_id": "70a599e0-31e7-49b7-b260-868f441e862b"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

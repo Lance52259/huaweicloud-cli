@@ -1,0 +1,1 @@
+{"Params":null,"Description":"创建新的 API Key，用于数据面访问认证。\nAPI Key 先于 Space 创建，创建后通过 CreateSpace 的 api_key_id 参数绑定到 Space。\n","Request":{"Scheme":"https","Path":"/v1/core/space-keys","Method":"POST","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"d0e104239636d44a8393352527265b74","UpdateTime":0,"CLIVersion":""}

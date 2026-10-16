@@ -1,0 +1,224 @@
+# ExportInstanceDataByIdsfile
+
+根据对象入参导出实例数据
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{appName}}_app/services/rdm/basic/api/file/exportInstanceDataByIds`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --applicationId
+    optional    string    body    租户ID
+  --instanceIds.[N]
+    optional    array<string>    body    实例数据ID
+  --isTotal
+    optional    boolean    body    统计全部
+  --modelName
+    optional    string    body    模型名称
+  --modelNo
+    optional    string    body    模型编码
+  --pageVO.curPage
+    optional    integer    body    当前页
+  --pageVO.pageSize
+    optional    integer    body    每页大小
+  --pageVO.totalPages
+    optional    integer    body    总页数
+  --pageVO.totalRows
+    optional    integer    body    总行数
+  --queryVO.conditions.[N].conditionName
+    optional    string    body    条件名-实体对象属性名
+  --queryVO.conditions.[N].conditionValue
+    optional    string    body    查询条件值(已过时)
+  --queryVO.conditions.[N].conditionValues.[N]
+    optional    array<string>    body    查询条件值，只有operator 为 in的情况是多值，其他情况都是单值
+  --queryVO.conditions.[N].conditions.[N]
+    optional    array<string>    body    查询条件列表。
+  --queryVO.conditions.[N].ignoreStr
+    optional    boolean    body    是否忽略大小写，默认为否
+  --queryVO.conditions.[N].joinTableAlias
+    optional    string    body    关联查询时被关联表的别名
+  --queryVO.conditions.[N].joiner
+    optional    string    body    是否忽略大小写，默认为否
+  --queryVO.conditions.[N].operator
+    optional    string    body    操作符（=，like,in,<,>,>=,<=,<>）
+  --queryVO.conditions.[N].preCondition
+    optional    string    body    当前condition对象的上一层级
+  --queryVO.decrypt
+    optional    boolean    body    是否加密
+  --queryVO.entityType
+    optional    string    body    实体类型
+  --queryVO.filter.conditionName
+    optional    string    body    条件名-实体对象属性名
+  --queryVO.filter.conditionValue
+    optional    string    body    查询条件值(已过时)
+  --queryVO.filter.conditionValues.[N]
+    optional    array<string>    body    查询条件值，只有operator 为 in的情况是多值，其他情况都是单值
+  --queryVO.filter.conditions.[N]
+    optional    array<string>    body    查询条件列表。
+  --queryVO.filter.ignoreStr
+    optional    boolean    body    是否忽略大小写，默认为否
+  --queryVO.filter.joinTableAlias
+    optional    string    body    关联查询时被关联表的别名
+  --queryVO.filter.joiner
+    optional    string    body    是否忽略大小写，默认为否
+  --queryVO.filter.operator
+    optional    string    body    操作符（=，like,in,<,>,>=,<=,<>）
+  --queryVO.filter.preCondition
+    optional    string    body    当前condition对象的上一层级
+  --queryVO.isNeedTotal
+    optional    boolean    body    是否需要查询总记录数
+  --queryVO.isPresentAll
+    optional    boolean    body    是否需要展示所有参考对象信息
+  --queryVO.needPresentDetail.[N]
+    optional    array<string>    body    需要展示详细信息的参考对象
+  --queryVO.orderBy
+    optional    string    body    排序字段
+  --queryVO.orderByTableAlias
+    optional    string    body    排序字段的表别名
+  --queryVO.publicData
+    optional    string    body    多租查询参数
+  --queryVO.sort
+    optional    string    body    排序方向
+  --queryVO.sorts.[N].orderBy
+    optional    string    body    排序字段
+  --queryVO.sorts.[N].sort
+    optional    string    body    排序方式（asc/desc）
+  --queryVO.sorts.[N].sortInfo
+    optional    string    body    排序信息。
+  --queryVO.sorts.[N].sortInfoOrderBy
+    optional    string    body    排序信息字段。
+  --timeZone
+    optional    string    body    timeZone
+```
+
+## 请求示例
+
+1. 执行 `hcloud IDT ExportInstanceDataByIdsfile --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IDT ExportInstanceDataByIdsfile --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "instanceIds": [
+      {}
+    ],
+    "isTotal": true,
+    "modelName": "value",
+    "modelNo": "value",
+    "pageVO": {
+      "curPage": 1,
+      "pageSize": 1,
+      "totalPages": 1,
+      "totalRows": 1
+    },
+    "queryVO": {
+      "conditions": [
+        {
+          "conditionName": "value",
+          "conditionValue": "value",
+          "conditionValues": [
+            {}
+          ],
+          "conditions": [
+            {}
+          ],
+          "ignoreStr": true,
+          "joinTableAlias": "value",
+          "joiner": "value",
+          "operator": "value",
+          "preCondition": "value"
+        }
+      ],
+      "decrypt": true,
+      "entityType": "value",
+      "filter": {
+        "conditionName": "value",
+        "conditionValue": "value",
+        "conditionValues": [
+          {}
+        ],
+        "conditions": [
+          {}
+        ],
+        "ignoreStr": true,
+        "joinTableAlias": "value",
+        "joiner": "value",
+        "operator": "value",
+        "preCondition": "value"
+      },
+      "isNeedTotal": true,
+      "isPresentAll": true,
+      "needPresentDetail": [
+        {}
+      ],
+      "orderBy": "value",
+      "orderByTableAlias": "value",
+      "publicData": "value",
+      "sort": "value",
+      "sorts": [
+        {
+          "orderBy": "value",
+          "sort": "value",
+          "sortInfo": "value",
+          "sortInfoOrderBy": "value"
+        }
+      ]
+    },
+    "timeZone": "value"
+  },
+  "path": {
+    "appName": "value"
+  }
+}
+```
+
+```bash
+hcloud IDT ExportInstanceDataByIdsfile --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+"string"
+```
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

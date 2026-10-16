@@ -1,0 +1,179 @@
+# UpdateScalingGroup
+
+This API is used to modify a specified AS group.When the AS configuration of an AS group is changed, the existing instances created using the original AS configuration are not affected.If no scaling action is being performed, you can modify its subnet, ELB, and AZ configurations.Changing the number of expected instances in an AS group will trigger a scaling action to add or remove instances to or from the AS group. The number of expected instances must be greater than or equal to the minimum number of instances and less than or equal to the maximum number of instances.
+
+- Service: AS (AS)
+- API Version: v1
+- Request: `PUT /autoscaling-api/v1/{{project_id}}/scaling_group/{{scaling_group_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --scaling_group_id
+    required    string    path    Specifies the AS group ID.
+  --available_zones.[N]
+    optional    array<string>    body    Specifies the AZ information. The instances added in a scaling action will be created in a specified AZ. If you do not specify an AZ, the system automatically specifies one.For details, see Regions and Endpoints.You can change the AZ of an AS group only when no scaling action is being performed in the group.
+  --cool_down_time
+    optional    integer    body    Specifies the cooldown period (in seconds). The value ranges from 0 to 86400 and is 300 by default.
+  --delete_publicip
+    optional    boolean    body    Specifies whether to delete the EIP bound to the ECS when deleting the ECS. If you do not want to delete the EIP, set this parameter to false. Then, the system only unbinds the EIP from the ECS and reserves the EIP.true: deletes the EIP bound to the ECS when deleting the ECS. If the EIP is billed on a yearly/monthly basis, it will not be deleted when the ECS is deleted.false: only unbinds the EIP bound to the ECS when deleting the ECS.
+  --delete_volume
+    optional    boolean    body    Specifies whether to delete the data disks attached to the ECS when deleting the ECS. The value can be true or false. The default value is false.true: deletes the data disks attached to the ECS when deleting the ECS. If the data disks are billed a yearly/monthly basis, they will not be deleted when the ECS is deleted.false: only detaches the data disks attached to the ECS when deleting the ECS.
+  --description
+    optional    string    body    Specifies the description of the AS group. The value can contain 1 to 256 characters.
+  --desire_instance_number
+    optional    integer    body    Specifies the expected number of instances.The value ranges from the minimum number of instances to the maximum number of instances.
+  --enterprise_project_id
+    optional    string    body    Specifies the enterprise project ID, which is used to specify the enterprise project to which the AS group belongs.If the value is 0 or left blank, the AS group belongs to the default enterprise project.If the value is a UUID, the AS group belongs to the enterprise project corresponding to the UUID.. For how to obtain an enterprise project ID, see Querying Enterprise Projects(https://support.huaweicloud.com/intl/en-us/api-em/en-us_topic_0121230880.html).If an enterprise project is configured for an AS group, ECSs created in this AS group also belong to this enterprise project. Otherwise, the default enterprise project will be used.NOTE:For details about enterprise project features, see Enterprise Project Management Service(https://support.huaweicloud.com/intl/en-us/usermanual-em/en-us_topic_0131965280.html).
+  --health_periodic_audit_grace_period
+    optional    integer    body    Specifies the grace period for instance health check. The unit is second and value range is 0-86400. The default value is 600.The health check grace period starts after an instance is added to an AS group and is enabled. The AS group will start checking the instance status only after the grace period ends.This parameter is valid only when the instance health check method of the AS group is ELB_AUDIT.
+  --health_periodic_audit_method
+    optional    string    body    Specifies the health check method for instances in the AS group. The health check methods include ELB_AUDIT and NOVA_AUDIT. When load balancing is configured for an AS group, the default value is ELB_AUDIT. Otherwise, the default value is NOVA_AUDIT.ELB_AUDIT: indicates the ELB health check, which takes effect in an AS group with a listener.NOVA_AUDIT: indicates the ECS health check, which is the health check method delivered with AS.
+  --health_periodic_audit_time
+    optional    integer    body    Specifies the health check period for the instances in the AS group. The value can be 1, 5, 15, 60, or 180 in the unit of minutes.If the value is set to 0, health check is performed every 10 seconds.
+  --iam_agency_name
+    optional    string    body    Specifies the agency name, in 1 to 64 characters.If iam_agency_name is set to null, you do not need to modify it.If iam_agency_name is left blank or has a value, you need to modify it.
+  --instance_terminate_policy
+    optional    string    body    Specifies the instance removal policy.OLD_CONFIG_OLD_INSTANCE (default): The earlier-created instances based on the earlier-created AS configurations are removed first.OLD_CONFIG_NEW_INSTANCE: The later-created instances based on the earlier-created AS configurations are removed first.OLD_INSTANCE: The earlier-created instances are removed first.NEW_INSTANCE: The later-created instances are removed first.
+  --lb_listener_id
+    optional    string    body    Specifies the ID of a classic load balancer listener. The system supports the binding of up to six load balancer listeners, the IDs of which are separated using a comma (,). For details about how to obtain the listener ID, see Querying Load Balancers.The value of this parameter can be changed only when all the following conditions are met:No scaling actions are triggered in the AS group.The number of instances in the AS group is 0.The AS group is not in service.
+  --lbaas_listeners.[N].pool_id
+    optional    string    body    Specifies the backend ECS group ID.
+  --lbaas_listeners.[N].protocol_port
+    optional    integer    body    Specifies the backend protocol ID, which is the port on which a backend ECS listens for traffic. The port ID ranges from 1 to 65535.
+  --lbaas_listeners.[N].protocol_version
+    optional    string    body    Specifies ip protocol version.
+  --lbaas_listeners.[N].weight
+    optional    integer    body    Specifies the weight, which determines the portion of requests a backend ECS processes when being compared to other backend ECSs added to the same listener. The value of this parameter ranges from 0 to 100.
+  --max_instance_number
+    optional    integer    body    Specifies the maximum number of instances, which is greater than or equal to the minimum number of instances.
+  --min_instance_number
+    optional    integer    body    Specifies the minimum number of instances.
+  --multi_az_priority_policy
+    optional    string    body    Specifies the priority policy used to select target AZs when adjusting the number of instances in an AS group.EQUILIBRIUM_DISTRIBUTE (default): When adjusting the number of instances, ensure that instances in each AZ in the available_zones list is evenly distributed. If instances cannot be added in the target AZ, select another AZ based on the PICK_FIRST policy.PICK_FIRST: When adjusting the number of instances, target AZs are determined in the order in the available_zones list.
+  --networks.[N].allowed_address_pairs.[N].ip_address
+    optional    string    body    Specifies whether to allow the system to check the source and destination addresses.This function is enabled by default. This parameter cannot be left empty.To disable this function, set the value to 1.1.1.1/0.To enable this function, set a value other than 1.1.1.1/0.
+  --networks.[N].id
+    optional    string    body    Specifies the subnet ID.
+  --networks.[N].ipv6_bandwidth.id
+    optional    string    body    Specifies the ID of the shared bandwidth of an IPv6 address.
+  --networks.[N].ipv6_enable
+    optional    boolean    body    Specifies whether to support IPv6 addresses.true: indicates that the NIC supports IPv6 addresses.false: indicates that the NIC does not support IPv6 addresses. The default value is false.
+  --notifications.[N]
+    optional    array<string>    body    Specifies the notification mode.EMAIL refers to notification by email.This notification mode has been canceled. You are advised to configure the notification function for the AS group. For details, see Notifications.
+  --scaling_configuration_id
+    optional    string    body    Specifies the AS configuration ID, which can be obtained using the API for querying AS configurations. For details, see Querying AS configurations.
+  --scaling_group_name
+    optional    string    body    Specifies the AS group name. The name contains only letters, digits, underscores (_), and hyphens (-), and cannot exceed 64 characters.
+  --security_groups.[N].id
+    optional    string    body    Specifies the security group ID.
+```
+
+## Examples
+
+1. Run `hcloud AS UpdateScalingGroup --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud AS UpdateScalingGroup --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "available_zones": [
+      {}
+    ],
+    "cool_down_time": 1,
+    "delete_publicip": true,
+    "delete_volume": true,
+    "description": "value",
+    "desire_instance_number": 1,
+    "enterprise_project_id": "value",
+    "health_periodic_audit_grace_period": 1,
+    "health_periodic_audit_method": "value",
+    "health_periodic_audit_time": 1,
+    "iam_agency_name": "value",
+    "instance_terminate_policy": "value",
+    "lb_listener_id": "value",
+    "lbaas_listeners": [
+      {
+        "pool_id": "value",
+        "protocol_port": 1,
+        "protocol_version": "value",
+        "weight": 1
+      }
+    ],
+    "max_instance_number": 1,
+    "min_instance_number": 1,
+    "multi_az_priority_policy": "value",
+    "networks": [
+      {
+        "allowed_address_pairs": [
+          {
+            "ip_address": "value"
+          }
+        ],
+        "id": "value",
+        "ipv6_bandwidth": {
+          "id": "value"
+        },
+        "ipv6_enable": true
+      }
+    ],
+    "notifications": [
+      {}
+    ],
+    "scaling_configuration_id": "value",
+    "scaling_group_name": "value",
+    "security_groups": [
+      {
+        "id": "value"
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value",
+    "scaling_group_id": "value"
+  }
+}
+```
+
+```bash
+hcloud AS UpdateScalingGroup --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  scaling_group_id
+    string    Specifies the AS group ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "scaling_group_id": "a8327883-6b07-4497-9c61-68d03ee193a1"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

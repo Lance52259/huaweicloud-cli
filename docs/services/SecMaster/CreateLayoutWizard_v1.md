@@ -1,0 +1,185 @@
+# CreateLayoutWizard
+
+创建页面
+
+- 云服务：SecMaster（SecMaster）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/layouts/{{layout_id}}/wizards`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --layout_id
+    required    string    path    布局ID
+  --workspace_id
+    required    string    path    **参数解释：**
+    工作空间id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --binding_button.[N].button_id
+    optional    string    body    按钮id
+  --binding_button.[N].button_name
+    optional    string    body    按钮名称
+  --boa_version
+    optional    string    body    BOA底座版本
+  --description
+    optional    string    body    描述
+  --id
+    optional    string    body    页面ID
+  --is_binding
+    optional    boolean    body    是否已绑定按钮
+  --layout_id
+    optional    string    body    布局ID
+  --name
+    optional    string    body    页面名称
+  --project_id
+    optional    string    body    租户ID
+  --wizard_json
+    optional    string    body    布局页面相关信息
+  --workspace_id
+    optional    string    body    工作空间ID
+```
+
+## 请求示例
+
+1. 执行 `hcloud SecMaster CreateLayoutWizard/v1 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud SecMaster CreateLayoutWizard/v1 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "binding_button": [
+      {
+        "button_id": "value",
+        "button_name": "value"
+      }
+    ],
+    "boa_version": "value",
+    "description": "value",
+    "id": "value",
+    "is_binding": true,
+    "layout_id": "value",
+    "name": "value",
+    "project_id": "value",
+    "wizard_json": "value",
+    "workspace_id": "value"
+  },
+  "path": {
+    "layout_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster CreateLayoutWizard/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  code
+    string    错误码
+  message
+    string    错误信息
+  request_id
+    string    请求ID
+  success
+    boolean    请求结果
+  data.create_time
+    string    创建时间
+  data.creator_id
+    string    创建者ID
+  data.description
+    string    描述信息
+  data.en_description
+    string    英文描述
+  data.id
+    string    页面ID
+  data.wizard_json
+    string    布局页面相关信息
+  data.name
+    string    页面名称
+  data.en_name
+    string    英文名称
+  data.update_time
+    string    更新时间
+  data.project_id
+    string    租户ID
+  data.workspace_id
+    string    工作空间ID
+  data.is_binding
+    boolean    是否已绑定按钮
+  data.binding_button.[N].button_id
+    string    按钮id
+  data.binding_button.[N].button_name
+    string    按钮名称
+  data.is_built_in
+    boolean    是否为系统页面
+  data.boa_version
+    string    BOA底座版本
+  data.version
+    string    安全云脑版本
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "code": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+  "data": {
+    "boa_version": "v3",
+    "create_time": "2025-06-30T20:01:25Z+0800",
+    "creator_id": "system",
+    "description": "domain",
+    "en_description": "Built-in,Domain",
+    "en_name": "Domain",
+    "id": "fc574642-7a4d-32bb-bb6f-ddcfb74624d9",
+    "is_binding": true,
+    "project_id": "25895222e8744afa985c93dab6341da6",
+    "update_time": "2025-06-30T20:01:25Z+0800",
+    "version": "25.2.0",
+    "wizard_json": "test",
+    "workspace_id": "7e0f8248-5799-465e-9d94-9ff07f4b800d"
+  },
+  "message": "Error message",
+  "success": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "code": "SecMaster.20040001",
+  "message": "Parameter error."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

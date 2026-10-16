@@ -1,0 +1,1501 @@
+# ListHistoryDataTypeDefinitionInheritLink
+
+queryHistoryData
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{appName}}_app/services/rdm/common/api/TypeDefinitionInheritLink/queryHistoryData`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --curPage
+    optional    integer    query    当前页
+  --endIndex
+    optional    integer    query    结束索引
+  --maxPageSize
+    optional    integer    query    最大分页数
+  --pageSize
+    optional    integer    query    每页大小
+  --startIndex
+    optional    integer    query    起始索引
+  --totalPages
+    optional    integer    query    总页数
+  --totalRows
+    optional    integer    query    总行数
+  --applicationId
+    optional    string    body    应用ID
+  --params.endLastModifiedTime.date
+    optional    integer    body    -
+  --params.endLastModifiedTime.hours
+    optional    integer    body    -
+  --params.endLastModifiedTime.minutes
+    optional    integer    body    -
+  --params.endLastModifiedTime.month
+    optional    integer    body    -
+  --params.endLastModifiedTime.nanos
+    optional    integer    body    -
+  --params.endLastModifiedTime.seconds
+    optional    integer    body    -
+  --params.endLastModifiedTime.time
+    optional    integer    body    -
+  --params.endLastModifiedTime.year
+    optional    integer    body    -
+  --params.id
+    optional    integer    body    查询实体对象ID
+  --params.rdmVersion
+    optional    string    body    查询条件：rdm版本号
+  --params.sourceId
+    optional    integer    body    关系实体源端ID
+  --params.sourceRdmVersion
+    optional    string    body    关系实体源端系统版本
+  --params.startLastModifiedTime.date
+    optional    integer    body    -
+  --params.startLastModifiedTime.hours
+    optional    integer    body    -
+  --params.startLastModifiedTime.minutes
+    optional    integer    body    -
+  --params.startLastModifiedTime.month
+    optional    integer    body    -
+  --params.startLastModifiedTime.nanos
+    optional    integer    body    -
+  --params.startLastModifiedTime.seconds
+    optional    integer    body    -
+  --params.startLastModifiedTime.time
+    optional    integer    body    -
+  --params.startLastModifiedTime.year
+    optional    integer    body    -
+  --params.targetId
+    optional    integer    body    关系实体目标端ID
+  --params.targetRdmVersion
+    optional    string    body    关系实体目标端系统版本
+  --params.targetType
+    optional    string    body    单边不确定关系的目标端类型
+```
+
+## 请求示例
+
+1. 执行 `hcloud IDT ListHistoryDataTypeDefinitionInheritLink --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IDT ListHistoryDataTypeDefinitionInheritLink --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "endLastModifiedTime": {
+        "date": 1,
+        "hours": 1,
+        "minutes": 1,
+        "month": 1,
+        "nanos": 1,
+        "seconds": 1,
+        "time": 1,
+        "year": 1
+      },
+      "id": 1,
+      "rdmVersion": "value",
+      "sourceId": 1,
+      "sourceRdmVersion": "value",
+      "startLastModifiedTime": {
+        "date": 1,
+        "hours": 1,
+        "minutes": 1,
+        "month": 1,
+        "nanos": 1,
+        "seconds": 1,
+        "time": 1,
+        "year": 1
+      },
+      "targetId": 1,
+      "targetRdmVersion": "value",
+      "targetType": "value"
+    }
+  },
+  "path": {
+    "appName": "value"
+  },
+  "query": {
+    "curPage": 1,
+    "endIndex": 1,
+    "maxPageSize": 1,
+    "pageSize": 1,
+    "startIndex": 1,
+    "totalPages": 1,
+    "totalRows": 1
+  }
+}
+```
+
+```bash
+hcloud IDT ListHistoryDataTypeDefinitionInheritLink --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  [N].className
+    string    类名称
+  [N].createTime.date
+    integer    -
+  [N].createTime.day
+    integer    -
+  [N].createTime.hours
+    integer    -
+  [N].createTime.minutes
+    integer    -
+  [N].createTime.month
+    integer    -
+  [N].createTime.nanos
+    integer    -
+  [N].createTime.seconds
+    integer    -
+  [N].createTime.time
+    integer    -
+  [N].createTime.timezoneOffset
+    integer    -
+  [N].createTime.year
+    integer    -
+  [N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].id
+    integer    ID
+  [N].lastUpdateTime.date
+    integer    -
+  [N].lastUpdateTime.day
+    integer    -
+  [N].lastUpdateTime.hours
+    integer    -
+  [N].lastUpdateTime.minutes
+    integer    -
+  [N].lastUpdateTime.month
+    integer    -
+  [N].lastUpdateTime.nanos
+    integer    -
+  [N].lastUpdateTime.seconds
+    integer    -
+  [N].lastUpdateTime.time
+    integer    -
+  [N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].lastUpdateTime.year
+    integer    -
+  [N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].rdmDeleteFlag
+    integer    删除标志
+  [N].rdmExtensionType
+    string    扩展类型
+  [N].rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].source.applicationNameEn
+    string    所属应用英文名称
+  [N].source.className
+    string    类名称
+  [N].source.createTime.date
+    integer    -
+  [N].source.createTime.day
+    integer    -
+  [N].source.createTime.hours
+    integer    -
+  [N].source.createTime.minutes
+    integer    -
+  [N].source.createTime.month
+    integer    -
+  [N].source.createTime.nanos
+    integer    -
+  [N].source.createTime.seconds
+    integer    -
+  [N].source.createTime.time
+    integer    -
+  [N].source.createTime.timezoneOffset
+    integer    -
+  [N].source.createTime.year
+    integer    -
+  [N].source.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].source.curLifecycleTemplateAttached.[N]
+    array<object>    当前绑定的生命周期模板信息
+  [N].source.description
+    string    描述
+  [N].source.descriptionEn
+    string    英文描述
+  [N].source.designDefaultUnit.[N]
+    array<object>    设计态默认单位
+  [N].source.displayFlag
+    boolean    是否实例界面展示
+  [N].source.entityClass
+    string    实体类定义
+  [N].source.entityNumber
+    string    编码
+  [N].source.entityRunningVersion
+    string    实体在租户环境运行中的版本
+  [N].source.entityType
+    string    模型业务类型
+  [N].source.entityVersion
+    string    实体大版本
+  [N].source.exaShared
+    boolean    扩展属性存储类型：true-共享，false-独享
+  [N].source.extAttrConfig.[N]
+    array<object>    扩展属性配置列表
+  [N].source.extAttrMap
+    object    -
+  [N].source.extAttrs.[N].className
+    string    类名
+  [N].source.extAttrs.[N].createTime.date
+    integer    -
+  [N].source.extAttrs.[N].createTime.day
+    integer    -
+  [N].source.extAttrs.[N].createTime.hours
+    integer    -
+  [N].source.extAttrs.[N].createTime.minutes
+    integer    -
+  [N].source.extAttrs.[N].createTime.month
+    integer    -
+  [N].source.extAttrs.[N].createTime.nanos
+    integer    -
+  [N].source.extAttrs.[N].createTime.seconds
+    integer    -
+  [N].source.extAttrs.[N].createTime.time
+    integer    -
+  [N].source.extAttrs.[N].createTime.timezoneOffset
+    integer    -
+  [N].source.extAttrs.[N].createTime.year
+    integer    -
+  [N].source.extAttrs.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].source.extAttrs.[N].id
+    integer    ID
+  [N].source.extAttrs.[N].lastUpdateTime.date
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.day
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.hours
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.minutes
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.month
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.nanos
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.seconds
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.time
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].source.extAttrs.[N].lastUpdateTime.year
+    integer    -
+  [N].source.extAttrs.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].source.extAttrs.[N].name
+    string    名称
+  [N].source.extAttrs.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].source.extAttrs.[N].rdmExtensionType
+    string    扩展类型
+  [N].source.extAttrs.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].source.extAttrs.[N].tenant.className
+    string    类名
+  [N].source.extAttrs.[N].tenant.code
+    string    租户编码
+  [N].source.extAttrs.[N].tenant.createTime.date
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.day
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.hours
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.minutes
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.month
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.nanos
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.seconds
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.time
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].source.extAttrs.[N].tenant.createTime.year
+    integer    -
+  [N].source.extAttrs.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].source.extAttrs.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].source.extAttrs.[N].tenant.description
+    string    描述
+  [N].source.extAttrs.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].source.extAttrs.[N].tenant.id
+    integer    ID
+  [N].source.extAttrs.[N].tenant.kiaguid
+    string    KIA密级
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].source.extAttrs.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].source.extAttrs.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].source.extAttrs.[N].tenant.name
+    string    名称
+  [N].source.extAttrs.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].source.extAttrs.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].source.extAttrs.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].source.extAttrs.[N].tenant.securityLevel
+    string    安全密级
+  [N].source.extAttrs.[N].type
+    string    类型
+  [N].source.extAttrs.[N].value
+    object    值
+  [N].source.fullPath
+    string    用于存储当前节点全路径
+  [N].source.graphIndex
+    boolean    是否入图
+  [N].source.graphLabel
+    string    入图标识
+  [N].source.id
+    integer    ID
+  [N].source.inheritAttachTemplate
+    boolean    继承附加模板
+  [N].source.innerModel
+    boolean    是否内部模型
+  [N].source.kiaguid
+    string    KIA密级
+  [N].source.lastUpdateTime.date
+    integer    -
+  [N].source.lastUpdateTime.day
+    integer    -
+  [N].source.lastUpdateTime.hours
+    integer    -
+  [N].source.lastUpdateTime.minutes
+    integer    -
+  [N].source.lastUpdateTime.month
+    integer    -
+  [N].source.lastUpdateTime.nanos
+    integer    -
+  [N].source.lastUpdateTime.seconds
+    integer    -
+  [N].source.lastUpdateTime.time
+    integer    -
+  [N].source.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].source.lastUpdateTime.year
+    integer    -
+  [N].source.leafFlag
+    boolean    是否叶子节点
+  [N].source.lifecycleTemplateAttached.[N]
+    array<object>    实体绑定的生命周期模板信息
+  [N].source.linkxSyncFlag
+    boolean    同步Linkx标识
+  [N].source.locationAttached
+    string    树形节点全路径绑定属性
+  [N].source.logicalNumber
+    string    DMAP实体逻辑编码
+  [N].source.modelType
+    string    实体的类型
+  [N].source.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].source.name
+    string    名称
+  [N].source.nameEn
+    string    英文名称
+  [N].source.parentNode.clazz
+    string    类名称
+  [N].source.parentNode.id
+    integer    ID
+  [N].source.rawFullPath
+    string    用于存储当前节点原始全路径
+  [N].source.rdmDeleteFlag
+    integer    删除标志
+  [N].source.rdmExtensionType
+    string    扩展类型
+  [N].source.rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].source.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].source.relationshipType
+    string    关系实体类型
+  [N].source.rootNode.clazz
+    string    类名称
+  [N].source.rootNode.id
+    integer    ID
+  [N].source.runTimeDefaultUnit.[N]
+    array<object>    运行态默认单位
+  [N].source.securityLevel
+    string    安全密级
+  [N].source.source.clazz
+    string    类名称
+  [N].source.source.id
+    integer    ID
+  [N].source.sourceAlias
+    string    关系类型源实体别名
+  [N].source.tableName
+    string    表名称
+  [N].source.target.clazz
+    string    类名称
+  [N].source.target.id
+    integer    ID
+  [N].source.targetAlias
+    string    关系类型目标实体别名
+  [N].source.tenant.className
+    string    类名称
+  [N].source.tenant.code
+    string    租户编码
+  [N].source.tenant.createTime.date
+    integer    -
+  [N].source.tenant.createTime.day
+    integer    -
+  [N].source.tenant.createTime.hours
+    integer    -
+  [N].source.tenant.createTime.minutes
+    integer    -
+  [N].source.tenant.createTime.month
+    integer    -
+  [N].source.tenant.createTime.nanos
+    integer    -
+  [N].source.tenant.createTime.seconds
+    integer    -
+  [N].source.tenant.createTime.time
+    integer    -
+  [N].source.tenant.createTime.timezoneOffset
+    integer    -
+  [N].source.tenant.createTime.year
+    integer    -
+  [N].source.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].source.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].source.tenant.description
+    string    描述
+  [N].source.tenant.disableFlag
+    boolean    失效标识
+  [N].source.tenant.id
+    integer    ID
+  [N].source.tenant.kiaguid
+    string    KIA密级
+  [N].source.tenant.lastUpdateTime.date
+    integer    -
+  [N].source.tenant.lastUpdateTime.day
+    integer    -
+  [N].source.tenant.lastUpdateTime.hours
+    integer    -
+  [N].source.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].source.tenant.lastUpdateTime.month
+    integer    -
+  [N].source.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].source.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].source.tenant.lastUpdateTime.time
+    integer    -
+  [N].source.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].source.tenant.lastUpdateTime.year
+    integer    -
+  [N].source.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].source.tenant.name
+    string    名称
+  [N].source.tenant.rdmDeleteFlag
+    integer    删除标志
+  [N].source.tenant.rdmExtensionType
+    string    扩展类型
+  [N].source.tenant.rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].source.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].source.tenant.securityLevel
+    string    安全密级
+  [N].source.updateRelation
+    boolean    是否同步更新关系
+  [N].source.versionId
+    string    版本UUID
+  [N].target.applicationNameEn
+    string    所属应用英文名称
+  [N].target.className
+    string    类名称
+  [N].target.createTime.date
+    integer    -
+  [N].target.createTime.day
+    integer    -
+  [N].target.createTime.hours
+    integer    -
+  [N].target.createTime.minutes
+    integer    -
+  [N].target.createTime.month
+    integer    -
+  [N].target.createTime.nanos
+    integer    -
+  [N].target.createTime.seconds
+    integer    -
+  [N].target.createTime.time
+    integer    -
+  [N].target.createTime.timezoneOffset
+    integer    -
+  [N].target.createTime.year
+    integer    -
+  [N].target.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].target.curLifecycleTemplateAttached.[N]
+    array<object>    当前绑定的生命周期模板信息
+  [N].target.description
+    string    描述
+  [N].target.descriptionEn
+    string    英文描述
+  [N].target.designDefaultUnit.[N]
+    array<object>    设计态默认单位
+  [N].target.displayFlag
+    boolean    是否实例界面展示
+  [N].target.entityClass
+    string    实体类定义
+  [N].target.entityNumber
+    string    编码
+  [N].target.entityRunningVersion
+    string    实体在租户环境运行中的版本
+  [N].target.entityType
+    string    模型业务类型
+  [N].target.entityVersion
+    string    实体大版本
+  [N].target.exaShared
+    boolean    扩展属性存储类型：true-共享，false-独享
+  [N].target.extAttrConfig.[N]
+    array<object>    扩展属性配置列表
+  [N].target.extAttrMap
+    object    -
+  [N].target.extAttrs.[N].className
+    string    类名
+  [N].target.extAttrs.[N].createTime.date
+    integer    -
+  [N].target.extAttrs.[N].createTime.day
+    integer    -
+  [N].target.extAttrs.[N].createTime.hours
+    integer    -
+  [N].target.extAttrs.[N].createTime.minutes
+    integer    -
+  [N].target.extAttrs.[N].createTime.month
+    integer    -
+  [N].target.extAttrs.[N].createTime.nanos
+    integer    -
+  [N].target.extAttrs.[N].createTime.seconds
+    integer    -
+  [N].target.extAttrs.[N].createTime.time
+    integer    -
+  [N].target.extAttrs.[N].createTime.timezoneOffset
+    integer    -
+  [N].target.extAttrs.[N].createTime.year
+    integer    -
+  [N].target.extAttrs.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].target.extAttrs.[N].id
+    integer    ID
+  [N].target.extAttrs.[N].lastUpdateTime.date
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.day
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.hours
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.minutes
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.month
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.nanos
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.seconds
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.time
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  [N].target.extAttrs.[N].lastUpdateTime.year
+    integer    -
+  [N].target.extAttrs.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].target.extAttrs.[N].name
+    string    名称
+  [N].target.extAttrs.[N].rdmDeleteFlag
+    integer    是否删除标识
+  [N].target.extAttrs.[N].rdmExtensionType
+    string    扩展类型
+  [N].target.extAttrs.[N].rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].target.extAttrs.[N].tenant.className
+    string    类名
+  [N].target.extAttrs.[N].tenant.code
+    string    租户编码
+  [N].target.extAttrs.[N].tenant.createTime.date
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.day
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.hours
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.minutes
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.month
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.nanos
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.seconds
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.time
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].target.extAttrs.[N].tenant.createTime.year
+    integer    -
+  [N].target.extAttrs.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  [N].target.extAttrs.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].target.extAttrs.[N].tenant.description
+    string    描述
+  [N].target.extAttrs.[N].tenant.disableFlag
+    boolean    失效标识
+  [N].target.extAttrs.[N].tenant.id
+    integer    ID
+  [N].target.extAttrs.[N].tenant.kiaguid
+    string    KIA密级
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.date
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.day
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.month
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.time
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].target.extAttrs.[N].tenant.lastUpdateTime.year
+    integer    -
+  [N].target.extAttrs.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  [N].target.extAttrs.[N].tenant.name
+    string    名称
+  [N].target.extAttrs.[N].tenant.rdmDeleteFlag
+    integer    是否删除标识
+  [N].target.extAttrs.[N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].target.extAttrs.[N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].target.extAttrs.[N].tenant.securityLevel
+    string    安全密级
+  [N].target.extAttrs.[N].type
+    string    类型
+  [N].target.extAttrs.[N].value
+    object    值
+  [N].target.fullPath
+    string    用于存储当前节点全路径
+  [N].target.graphIndex
+    boolean    是否入图
+  [N].target.graphLabel
+    string    入图标识
+  [N].target.id
+    integer    ID
+  [N].target.inheritAttachTemplate
+    boolean    继承附加模板
+  [N].target.innerModel
+    boolean    是否内部模型
+  [N].target.kiaguid
+    string    KIA密级
+  [N].target.lastUpdateTime.date
+    integer    -
+  [N].target.lastUpdateTime.day
+    integer    -
+  [N].target.lastUpdateTime.hours
+    integer    -
+  [N].target.lastUpdateTime.minutes
+    integer    -
+  [N].target.lastUpdateTime.month
+    integer    -
+  [N].target.lastUpdateTime.nanos
+    integer    -
+  [N].target.lastUpdateTime.seconds
+    integer    -
+  [N].target.lastUpdateTime.time
+    integer    -
+  [N].target.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].target.lastUpdateTime.year
+    integer    -
+  [N].target.leafFlag
+    boolean    是否叶子节点
+  [N].target.lifecycleTemplateAttached.[N]
+    array<object>    实体绑定的生命周期模板信息
+  [N].target.linkxSyncFlag
+    boolean    同步Linkx标识
+  [N].target.locationAttached
+    string    树形节点全路径绑定属性
+  [N].target.logicalNumber
+    string    DMAP实体逻辑编码
+  [N].target.modelType
+    string    实体的类型
+  [N].target.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].target.name
+    string    名称
+  [N].target.nameEn
+    string    英文名称
+  [N].target.parentNode.clazz
+    string    类名称
+  [N].target.parentNode.id
+    integer    ID
+  [N].target.rawFullPath
+    string    用于存储当前节点原始全路径
+  [N].target.rdmDeleteFlag
+    integer    删除标志
+  [N].target.rdmExtensionType
+    string    扩展类型
+  [N].target.rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].target.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].target.relationshipType
+    string    关系实体类型
+  [N].target.rootNode.clazz
+    string    类名称
+  [N].target.rootNode.id
+    integer    ID
+  [N].target.runTimeDefaultUnit.[N]
+    array<object>    运行态默认单位
+  [N].target.securityLevel
+    string    安全密级
+  [N].target.source.clazz
+    string    类名称
+  [N].target.source.id
+    integer    ID
+  [N].target.sourceAlias
+    string    关系类型源实体别名
+  [N].target.tableName
+    string    表名称
+  [N].target.target.clazz
+    string    类名称
+  [N].target.target.id
+    integer    ID
+  [N].target.targetAlias
+    string    关系类型目标实体别名
+  [N].target.tenant.className
+    string    类名称
+  [N].target.tenant.code
+    string    租户编码
+  [N].target.tenant.createTime.date
+    integer    -
+  [N].target.tenant.createTime.day
+    integer    -
+  [N].target.tenant.createTime.hours
+    integer    -
+  [N].target.tenant.createTime.minutes
+    integer    -
+  [N].target.tenant.createTime.month
+    integer    -
+  [N].target.tenant.createTime.nanos
+    integer    -
+  [N].target.tenant.createTime.seconds
+    integer    -
+  [N].target.tenant.createTime.time
+    integer    -
+  [N].target.tenant.createTime.timezoneOffset
+    integer    -
+  [N].target.tenant.createTime.year
+    integer    -
+  [N].target.tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].target.tenant.dataSource
+    string    租户使用的数据源名称
+  [N].target.tenant.description
+    string    描述
+  [N].target.tenant.disableFlag
+    boolean    失效标识
+  [N].target.tenant.id
+    integer    ID
+  [N].target.tenant.kiaguid
+    string    KIA密级
+  [N].target.tenant.lastUpdateTime.date
+    integer    -
+  [N].target.tenant.lastUpdateTime.day
+    integer    -
+  [N].target.tenant.lastUpdateTime.hours
+    integer    -
+  [N].target.tenant.lastUpdateTime.minutes
+    integer    -
+  [N].target.tenant.lastUpdateTime.month
+    integer    -
+  [N].target.tenant.lastUpdateTime.nanos
+    integer    -
+  [N].target.tenant.lastUpdateTime.seconds
+    integer    -
+  [N].target.tenant.lastUpdateTime.time
+    integer    -
+  [N].target.tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].target.tenant.lastUpdateTime.year
+    integer    -
+  [N].target.tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].target.tenant.name
+    string    名称
+  [N].target.tenant.rdmDeleteFlag
+    integer    删除标志
+  [N].target.tenant.rdmExtensionType
+    string    扩展类型
+  [N].target.tenant.rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].target.tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].target.tenant.securityLevel
+    string    安全密级
+  [N].target.updateRelation
+    boolean    是否同步更新关系
+  [N].target.versionId
+    string    版本UUID
+  [N].tenant.className
+    string    类名称
+  [N].tenant.code
+    string    租户编码
+  [N].tenant.createTime.date
+    integer    -
+  [N].tenant.createTime.day
+    integer    -
+  [N].tenant.createTime.hours
+    integer    -
+  [N].tenant.createTime.minutes
+    integer    -
+  [N].tenant.createTime.month
+    integer    -
+  [N].tenant.createTime.nanos
+    integer    -
+  [N].tenant.createTime.seconds
+    integer    -
+  [N].tenant.createTime.time
+    integer    -
+  [N].tenant.createTime.timezoneOffset
+    integer    -
+  [N].tenant.createTime.year
+    integer    -
+  [N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三
+  [N].tenant.dataSource
+    string    租户使用的数据源名称
+  [N].tenant.description
+    string    描述
+  [N].tenant.disableFlag
+    boolean    失效标识
+  [N].tenant.id
+    integer    ID
+  [N].tenant.kiaguid
+    string    KIA密级
+  [N].tenant.lastUpdateTime.date
+    integer    -
+  [N].tenant.lastUpdateTime.day
+    integer    -
+  [N].tenant.lastUpdateTime.hours
+    integer    -
+  [N].tenant.lastUpdateTime.minutes
+    integer    -
+  [N].tenant.lastUpdateTime.month
+    integer    -
+  [N].tenant.lastUpdateTime.nanos
+    integer    -
+  [N].tenant.lastUpdateTime.seconds
+    integer    -
+  [N].tenant.lastUpdateTime.time
+    integer    -
+  [N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  [N].tenant.lastUpdateTime.year
+    integer    -
+  [N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三
+  [N].tenant.name
+    string    名称
+  [N].tenant.rdmDeleteFlag
+    integer    删除标志
+  [N].tenant.rdmExtensionType
+    string    扩展类型
+  [N].tenant.rdmOperationType
+    string    操作类型，用于存储MONGO
+  [N].tenant.rdmVersion
+    integer    系统版本，用于存储MONGO
+  [N].tenant.securityLevel
+    string    安全密级
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+[
+  {
+    "className": "string",
+    "createTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "creator": "string",
+    "id": 0,
+    "lastUpdateTime": {
+      "date": 0,
+      "day": 0,
+      "hours": 0,
+      "minutes": 0,
+      "month": 0,
+      "nanos": 0,
+      "seconds": 0,
+      "time": 0,
+      "timezoneOffset": 0,
+      "year": 0
+    },
+    "modifier": "string",
+    "rdmDeleteFlag": 0,
+    "rdmExtensionType": "string",
+    "rdmOperationType": "CASCADE",
+    "rdmVersion": 0,
+    "source": {
+      "applicationNameEn": "string",
+      "className": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "curLifecycleTemplateAttached": [
+        {}
+      ],
+      "description": "string",
+      "descriptionEn": "string",
+      "designDefaultUnit": [
+        {}
+      ],
+      "displayFlag": true,
+      "entityClass": "string",
+      "entityNumber": "string",
+      "entityRunningVersion": "string",
+      "entityType": "string",
+      "entityVersion": "string",
+      "exaShared": true,
+      "extAttrConfig": [
+        {}
+      ],
+      "extAttrMap": {},
+      "extAttrs": [
+        {
+          "className": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "id": 0,
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "tenant": {
+            "className": "string",
+            "code": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "dataSource": "DefaultDataSource",
+            "description": "string",
+            "disableFlag": false,
+            "id": 0,
+            "kiaguid": "string",
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "securityLevel": "string",
+            "tenant": null
+          },
+          "type": "string",
+          "value": {}
+        }
+      ],
+      "fullPath": "string",
+      "graphIndex": false,
+      "graphLabel": "string",
+      "id": 0,
+      "inheritAttachTemplate": true,
+      "innerModel": true,
+      "kiaguid": "string",
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "leafFlag": true,
+      "lifecycleTemplateAttached": [
+        {}
+      ],
+      "linkxSyncFlag": true,
+      "locationAttached": "string",
+      "logicalNumber": "string",
+      "modelType": "string",
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
+      "parentNode": {
+        "clazz": "string",
+        "id": 0
+      },
+      "rawFullPath": "string",
+      "rdmDeleteFlag": 0,
+      "rdmExtensionType": "string",
+      "rdmOperationType": "CASCADE",
+      "rdmVersion": 0,
+      "relationshipType": "string",
+      "rootNode": {
+        "clazz": "string",
+        "id": 0
+      },
+      "runTimeDefaultUnit": [
+        {}
+      ],
+      "securityLevel": "string",
+      "source": {
+        "clazz": "string",
+        "id": 0
+      },
+      "sourceAlias": "string",
+      "tableName": "string",
+      "target": {
+        "clazz": "string",
+        "id": 0
+      },
+      "targetAlias": "string",
+      "tenant": {
+        "className": "string",
+        "code": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "dataSource": "DefaultDataSource",
+        "description": "string",
+        "disableFlag": false,
+        "id": 0,
+        "kiaguid": "string",
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "name": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmOperationType": "CASCADE",
+        "rdmVersion": 0,
+        "securityLevel": "string",
+        "tenant": null
+      },
+      "updateRelation": true,
+      "versionId": "string"
+    },
+    "target": {
+      "applicationNameEn": "string",
+      "className": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "curLifecycleTemplateAttached": [
+        {}
+      ],
+      "description": "string",
+      "descriptionEn": "string",
+      "designDefaultUnit": [
+        {}
+      ],
+      "displayFlag": true,
+      "entityClass": "string",
+      "entityNumber": "string",
+      "entityRunningVersion": "string",
+      "entityType": "string",
+      "entityVersion": "string",
+      "exaShared": true,
+      "extAttrConfig": [
+        {}
+      ],
+      "extAttrMap": {},
+      "extAttrs": [
+        {
+          "className": "string",
+          "createTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "creator": "string",
+          "id": 0,
+          "lastUpdateTime": {
+            "date": 0,
+            "day": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "timezoneOffset": 0,
+            "year": 0
+          },
+          "modifier": "string",
+          "name": "string",
+          "rdmDeleteFlag": 0,
+          "rdmExtensionType": "string",
+          "rdmVersion": 0,
+          "tenant": {
+            "className": "string",
+            "code": "string",
+            "createTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "creator": "string",
+            "dataSource": "DefaultDataSource",
+            "description": "string",
+            "disableFlag": false,
+            "id": 0,
+            "kiaguid": "string",
+            "lastUpdateTime": {
+              "date": 0,
+              "day": 0,
+              "hours": 0,
+              "minutes": 0,
+              "month": 0,
+              "nanos": 0,
+              "seconds": 0,
+              "time": 0,
+              "timezoneOffset": 0,
+              "year": 0
+            },
+            "modifier": "string",
+            "name": "string",
+            "rdmDeleteFlag": 0,
+            "rdmExtensionType": "string",
+            "rdmVersion": 0,
+            "securityLevel": "string",
+            "tenant": null
+          },
+          "type": "string",
+          "value": {}
+        }
+      ],
+      "fullPath": "string",
+      "graphIndex": false,
+      "graphLabel": "string",
+      "id": 0,
+      "inheritAttachTemplate": true,
+      "innerModel": true,
+      "kiaguid": "string",
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "leafFlag": true,
+      "lifecycleTemplateAttached": [
+        {}
+      ],
+      "linkxSyncFlag": true,
+      "locationAttached": "string",
+      "logicalNumber": "string",
+      "modelType": "string",
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
+      "parentNode": {
+        "clazz": "string",
+        "id": 0
+      },
+      "rawFullPath": "string",
+      "rdmDeleteFlag": 0,
+      "rdmExtensionType": "string",
+      "rdmOperationType": "CASCADE",
+      "rdmVersion": 0,
+      "relationshipType": "string",
+      "rootNode": {
+        "clazz": "string",
+        "id": 0
+      },
+      "runTimeDefaultUnit": [
+        {}
+      ],
+      "securityLevel": "string",
+      "source": {
+        "clazz": "string",
+        "id": 0
+      },
+      "sourceAlias": "string",
+      "tableName": "string",
+      "target": {
+        "clazz": "string",
+        "id": 0
+      },
+      "targetAlias": "string",
+      "tenant": {
+        "className": "string",
+        "code": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "dataSource": "DefaultDataSource",
+        "description": "string",
+        "disableFlag": false,
+        "id": 0,
+        "kiaguid": "string",
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "name": "string",
+        "rdmDeleteFlag": 0,
+        "rdmExtensionType": "string",
+        "rdmOperationType": "CASCADE",
+        "rdmVersion": 0,
+        "securityLevel": "string",
+        "tenant": null
+      },
+      "updateRelation": true,
+      "versionId": "string"
+    },
+    "tenant": {
+      "className": "string",
+      "code": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "dataSource": "DefaultDataSource",
+      "description": "string",
+      "disableFlag": false,
+      "id": 0,
+      "kiaguid": "string",
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "modifier": "string",
+      "name": "string",
+      "rdmDeleteFlag": 0,
+      "rdmExtensionType": "string",
+      "rdmOperationType": "CASCADE",
+      "rdmVersion": 0,
+      "securityLevel": "string",
+      "tenant": null
+    }
+  }
+]
+```
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

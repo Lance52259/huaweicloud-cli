@@ -1,0 +1,159 @@
+# ResizeCluster
+
+This interface is used to expand the cluster and can also be used to add idle nodes. By default: it indicates performing an expansion operation.
+The create_node_only field is used to distinguish whether it is **expansion** or **adding idle nodes**:
+- true: only add idle nodes
+- false: indicates performing an expansion operation
+
+- Service: DWS (DWS)
+- API Version: v2
+- Request: `POST /v1.0/{{project_id}}/clusters/{{cluster_id}}/resize`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --cluster_id
+    required    string    path    ID of the cluster to be scaled out.
+  --scale_out.count
+    required    integer    body    Number of nodes to be added
+  --auto_redistribute
+    optional    boolean    body    **Parameter Explanation**:
+    Whether to automatically start redistribution after expansion is complete, default is true. If set to false, redistribution will not occur after expansion, and the cluster task information will be in a "pending redistribution" state, preventing other operations.
+    **Constraints**:
+    Not applicable.
+    **Value Range**:
+    true: Immediate redistribution after expansion.
+    false: No redistribution after expansion, and the cluster task information will be in a "pending redistribution" state.
+    **Default Value**:
+    true
+  --create_node_only
+    optional    boolean    body    **Parameter Explanation**:
+    Whether to add only idle nodes at present.
+    **Constraints**:
+    Not applicable.
+    **Value Range**:
+    true: Add nodes only; if scaling is needed, it must be done separately.
+    false: Add nodes and scale the cluster.
+    **Default Value**:
+    false
+  --logical_cluster_name
+    optional    string    body    **Parameter Explanation**:
+    Name of the logical cluster. This field is required when expanding to a logical cluster.
+    **Constraints**:
+    Not applicable.
+    **Value Range**:
+    Not applicable.
+    **Default Value**:
+    elastic_group
+  --mode
+    optional    string    body    **Definition**
+    Scale-out mode, which can be online or offline. During online scale-out, data can be added, deleted, modified, and queried, and some DDL syntaxes are supported. Errors will be reported for unsupported syntaxes. Online scale-out has less impact on services. In offline mode, services are interrupted for a short period of time and the database is unavailable.
+    **Constraints**
+    N/A
+    **Range**
+    - **insert**: online mode
+    - **read-only**: offline mode
+    
+    **Default Value**
+    read-only
+  --redis_conf.parallel_jobs
+    optional    integer    body    *Parameter Explanation**:
+    Number of parallel jobs, default 4.
+    **Constraints**:
+    Not applicable.
+    **Value Range**:
+    1~200
+    **Default Value**:
+    4
+  --redis_conf.redis_mode
+    optional    string    body    *Parameter Explanation**:
+    Redistribution mode, different modes have different impacts on the business. It is recommended to contact operations staff for evaluation before modifying.
+    **Constraints**:
+    Must be a valid DWS cluster ID.
+    **Value Range**:
+    offLine: offline mode.
+    onLine: online mode.
+    **Default Value**:
+    offLine
+  --scale_out.subnet_id
+    optional    string    body    Subnet ID.
+  --waiting_for_killing
+    optional    integer    body    **Parameter Explanation**:
+    The waiting time for automatic scan and kill tasks.
+    **Constraints**:
+    Supported only with guestAgent plugin version 8.2.1 or above.
+    **Value Range**:
+    30~1200
+    **Default Value**:
+    0, meaning no limit.
+```
+
+## Examples
+
+1. Run `hcloud DWS ResizeCluster --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DWS ResizeCluster --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "auto_redistribute": true,
+    "create_node_only": true,
+    "logical_cluster_name": "value",
+    "mode": "value",
+    "redis_conf": {
+      "parallel_jobs": 1,
+      "redis_mode": "value"
+    },
+    "scale_out": {
+      "count": 1,
+      "subnet_id": "value"
+    },
+    "waiting_for_killing": 1
+  },
+  "path": {
+    "cluster_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DWS ResizeCluster --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  
+    object    Empty response for successful requests.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

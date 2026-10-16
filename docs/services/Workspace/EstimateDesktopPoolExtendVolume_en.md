@@ -1,0 +1,239 @@
+# EstimateDesktopPoolExtendVolume
+
+Queries the price for expanding disk capacity of yearly/monthly desktop pools in batches.
+
+- Service: Workspace (Workspace)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/desktop-pool/periodic/inquiry/extend-volume`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --
+    optional    string    body    -
+  --desktop_ids.[N]
+    optional    array<string>    body    IDs of yearly/monthly desktops. Common desktop IDs and pooled desktop IDs cannot coexist.
+  --desktop_pool_disk_id
+    optional    string    body    ID of the disk to be expanded in the desktop pool.
+  --desktop_pool_id
+    optional    string    body    Desktop pool ID. If both **desktop_pool_id** and **desktop_ids** are set, the value of **desktop_ids** is used. The two parameters cannot be empty at the same time.
+  --handle_type
+    optional    string    body    Processing type.
+    - **ONLY_FOR_EXPAND**: only added desktops
+    - **FOR_EXPAND_AND_IDLE**: added and idle desktops
+    - **FOR_EXPAND_AND_ALL**: added and existing desktops
+  --new_size
+    optional    integer    body    New disk size. The size must be larger than that specified in the current desktop pool template in an entire-pool operation.
+  --promotion_plan_id
+    optional    string    body    Promotion plan ID.
+```
+
+## Examples
+
+1. Run `hcloud Workspace EstimateDesktopPoolExtendVolume --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud Workspace EstimateDesktopPoolExtendVolume --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "": "value",
+    "desktop_ids": [
+      {}
+    ],
+    "desktop_pool_disk_id": "value",
+    "desktop_pool_id": "value",
+    "handle_type": "value",
+    "new_size": 1,
+    "promotion_plan_id": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Workspace EstimateDesktopPoolExtendVolume --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  currency
+    string    Currency, for example, USD.
+  extend_params
+    string    Extended parameter.
+  official_website_rating_result
+    object    Basic rating result.
+  official_website_rating_result.amount
+    number    Total order amount, that is, the final order amount after discount (reserved instances include only the prepaid part).
+  official_website_rating_result.official_website_amount
+    number    List price (reserved instances include only the prepaid part).
+  official_website_rating_result.original_amount
+    number    Original total order amount, that is, the total order amount before discount (reserved instances include only the prepaid part).
+  official_website_rating_result.official_website_discount_amount
+    number    List price discount (reserved instances include only the prepaid part).
+  official_website_rating_result.optional_discount_amount
+    number    Discount available (reserved instances include only the prepaid part).
+  official_website_rating_result.discount_amount
+    number    Total discount (reserved instances include only the prepaid part).
+  official_website_rating_result.per_amount
+    number    Total installment amount, which is available only when the installment period types of the products for batch price query are the same.
+  official_website_rating_result.per_discount_amount
+    number    Discount of the total installment amount (**perDiscountAmount** = **perOriginalAmount** – **perAmount**).
+  official_website_rating_result.per_original_amount
+    number    Original price of the total installment amount.
+  official_website_rating_result.per_period_type
+    integer    Installment period type. **2**: monthly; **4**: hourly.
+  official_website_rating_result.measure_id
+    integer    Measurement unit.
+  official_website_rating_result.product_rating_results.[N].id
+    string    ID in the request body.
+  official_website_rating_result.product_rating_results.[N].product_id
+    string    Product ID.
+  official_website_rating_result.product_rating_results.[N].amount
+    number    Total amount, that is, the final amount after discount (reserved instances include only the prepaid part).
+  official_website_rating_result.product_rating_results.[N].discount_amount
+    number    Discount (reserved instances include only the prepaid part).
+  official_website_rating_result.product_rating_results.[N].original_amount
+    number    Original total amount, that is, the total amount before discount (reserved instances include only the prepaid part).
+  official_website_rating_result.product_rating_results.[N].official_website_amount
+    number    List price (This field is not available for all APIs. Reserved instances include only the prepaid part.)
+  official_website_rating_result.product_rating_results.[N].official_website_discount_amount
+    number    List price discount (This field is not available for all APIs. Reserved instances include only the prepaid part.)
+  official_website_rating_result.product_rating_results.[N].optional_discount_amount
+    number    Available discount, including commercial discount, partner discount, promotion discount, and coupon discount. (This field is not available for all APIs. Reserved instances include only the prepaid part.)
+  official_website_rating_result.product_rating_results.[N].per_amount
+    number    Total installment amount, which is available only when the installment period types of the products for batch price query are the same.
+  official_website_rating_result.product_rating_results.[N].per_discount_amount
+    number    Discount of the total installment amount (**perDiscountAmount** = **perOriginalAmount** – **perAmount**).
+  official_website_rating_result.product_rating_results.[N].per_original_amount
+    number    Original price of the total installment amount.
+  official_website_rating_result.product_rating_results.[N].per_official_website_amount
+    number    List price for the installment payment amount.
+  official_website_rating_result.product_rating_results.[N].per_official_website_discount_amount
+    number    List price discount of the installment amount, that is, **perOfficialWebsiteDiscountAmount** = **perOriginalAmount** – **perOfficialWebsiteAmount**.
+  official_website_rating_result.product_rating_results.[N].per_optional_discount_amount
+    number    Available discount of the installment amount, including commercial discount, partner discount, promotion discount, and coupon discount. **perOptionalDiscountAmount** = **perOfficialWebsiteAmount** – **perAmount**.
+  official_website_rating_result.product_rating_results.[N].per_period_type
+    integer    Installment period type. **2**: monthly; **4**: hourly.
+  official_website_rating_result.product_rating_results.[N].measure_id
+    integer    Measurement unit.
+  official_website_rating_result.product_rating_results.[N].extend_params
+    string    Extended parameter.
+  optional_discount_rating_results.[N]
+    array<string>    Result.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "currency": "string",
+  "extend_params": "string",
+  "official_website_rating_result": {
+    "amount": 0,
+    "discount_amount": 0,
+    "measure_id": 0,
+    "official_website_amount": 0,
+    "official_website_discount_amount": 0,
+    "optional_discount_amount": 0,
+    "original_amount": 0,
+    "per_amount": 0,
+    "per_discount_amount": 0,
+    "per_original_amount": 0,
+    "per_period_type": 0,
+    "product_rating_results": [
+      {
+        "amount": 0,
+        "discount_amount": 0,
+        "extend_params": "string",
+        "id": "string",
+        "measure_id": 0,
+        "official_website_amount": 0,
+        "official_website_discount_amount": 0,
+        "optional_discount_amount": 0,
+        "original_amount": 0,
+        "per_amount": 0,
+        "per_discount_amount": 0,
+        "per_official_website_amount": 0,
+        "per_official_website_discount_amount": 0,
+        "per_optional_discount_amount": 0,
+        "per_original_amount": 0,
+        "per_period_type": 0,
+        "product_id": "string"
+      }
+    ]
+  },
+  "optional_discount_rating_results": [
+    {
+      "amount": 0,
+      "best_offer": 0,
+      "discount_amount": 0,
+      "discount_id": "string",
+      "discount_name": "string",
+      "discount_ratio": 0,
+      "discount_type": 0,
+      "measure_id": 0,
+      "official_website_amount": 0,
+      "official_website_discount_amount": 0,
+      "optional_discount_amount": 0,
+      "original_amount": 0,
+      "per_amount": 0,
+      "per_discount_amount": 0,
+      "per_official_website_amount": 0,
+      "per_official_website_discount_amount": 0,
+      "per_optional_discount_amount": 0,
+      "per_original_amount": 0,
+      "per_period_type": 0,
+      "product_rating_results": [
+        {
+          "amount": 0,
+          "discount_amount": 0,
+          "extend_params": "string",
+          "id": "string",
+          "measure_id": 0,
+          "official_website_amount": 0,
+          "official_website_discount_amount": 0,
+          "optional_discount_amount": 0,
+          "original_amount": 0,
+          "per_amount": 0,
+          "per_discount_amount": 0,
+          "per_official_website_amount": 0,
+          "per_official_website_discount_amount": 0,
+          "per_optional_discount_amount": 0,
+          "per_original_amount": 0,
+          "per_period_type": 0,
+          "product_id": "string"
+        }
+      ],
+      "promotion_info": "string",
+      "same_ratio_flag": 0
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

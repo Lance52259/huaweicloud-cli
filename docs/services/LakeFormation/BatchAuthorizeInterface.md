@@ -1,0 +1,296 @@
+# BatchAuthorizeInterface
+
+批量授权接口
+
+- 云服务：LakeFormation（LakeFormation）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/instances/{{instance_id}}/policies/grant`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    instance id
+  --effect
+    required    boolean    body    拒绝/允许
+  --permissions.[N]
+    required    array<string>    body    权限列表
+  --principal_list.[N].principal_name
+    required    string    body    主体名
+  --principal_list.[N].principal_source
+    required    string    body    主体来源
+    IAM云用户
+    SAML联邦
+    LDAP ld用户
+    LOCAL 本地用户
+  --principal_list.[N].principal_type
+    required    string    body    主体类型
+    USER用户
+    GROUP组
+    ROLE角色
+    SHARE共享
+    OTHER其它
+  --resource.type
+    required    string    body    resource type
+  --conditions
+    optional    string    body    条件
+  --data_filter
+    optional    string    body    行过滤
+  --data_mask
+    optional    string    body    列掩码
+  --grant_able_permissions.[N]
+    optional    array<string>    body    可传递的权限列表
+  --resource.catalogs.[N].databases.[N].datasets.[N].name
+    optional    string    body    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
+  --resource.catalogs.[N].databases.[N].functions.[N].name
+    optional    string    body    function name
+  --resource.catalogs.[N].databases.[N].name
+    optional    string    body    数据库名
+  --resource.catalogs.[N].databases.[N].tables.[N].columns.column_name.[N]
+    optional    array<string>    body    列名
+  --resource.catalogs.[N].databases.[N].tables.[N].columns.filter
+    optional    string    body    是否排除：Include包含,Exclude排除
+  --resource.catalogs.[N].databases.[N].tables.[N].name
+    optional    string    body    table name
+  --resource.catalogs.[N].name
+    optional    string    body    catalog名
+  --resource.uris.[N]
+    optional    array<string>    body    路径地址
+```
+
+## 请求示例
+
+1. 执行 `hcloud LakeFormation BatchAuthorizeInterface --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud LakeFormation BatchAuthorizeInterface --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "conditions": "value",
+    "data_filter": "value",
+    "data_mask": "value",
+    "effect": true,
+    "grant_able_permissions": [
+      {}
+    ],
+    "permissions": [
+      {}
+    ],
+    "principal_list": [
+      {
+        "principal_name": "value",
+        "principal_source": "value",
+        "principal_type": "value"
+      }
+    ],
+    "resource": {
+      "catalogs": [
+        {
+          "databases": [
+            {
+              "datasets": [
+                {
+                  "name": "value"
+                }
+              ],
+              "functions": [
+                {
+                  "name": "value"
+                }
+              ],
+              "name": "value",
+              "tables": [
+                {
+                  "columns": {
+                    "column_name": [
+                      {}
+                    ],
+                    "filter": "value"
+                  },
+                  "name": "value"
+                }
+              ]
+            }
+          ],
+          "name": "value"
+        }
+      ],
+      "type": "value",
+      "uris": [
+        {}
+      ]
+    }
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud LakeFormation BatchAuthorizeInterface --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  policies.[N].project_id
+    string    项目id
+  policies.[N].instance_id
+    string    实例id
+  policies.[N].principal_type
+    string    主体类型，USER-用户,GROUP-组,ROLE-角色,SHARE-共享,OTHER-其它
+  policies.[N].principal_source
+    string    主体来源，IAM-云,SAML-联邦,LDAP-权限策略,LOCAL-本地,OTHER-其它
+  policies.[N].principal_name
+    string    主体名
+  policies.[N].resource.catalogs.[N].databases.[N].name
+    string    数据库名
+  policies.[N].resource.catalogs.[N].databases.[N].tables.[N].columns.column_name.[N]
+    array<string>    列名
+  policies.[N].resource.catalogs.[N].databases.[N].tables.[N].columns.filter
+    string    是否排除：Include包含,Exclude排除
+  policies.[N].resource.catalogs.[N].databases.[N].tables.[N].name
+    string    table name
+  policies.[N].resource.catalogs.[N].databases.[N].functions.[N].name
+    string    function name
+  policies.[N].resource.catalogs.[N].databases.[N].datasets.[N].name
+    string    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
+  policies.[N].resource.catalogs.[N].name
+    string    catalog名
+  policies.[N].resource.uris.[N]
+    array<string>    路径地址
+  policies.[N].resource.type
+    string    resource type
+  policies.[N].resource_name
+    string    要求用点分格式进行分割
+  policies.[N].permissions.[N]
+    array<string>    权限列表
+  policies.[N].grant_able_permissions.[N]
+    array<string>    可以传递的权限列表
+  policies.[N].created_time
+    integer    创建时间
+  policies.[N].condition
+    string    条件信息
+  policies.[N].obligation
+    string    obligation，义务，当前包含data filter和data mask
+  policies.[N].authorization_paths.[N]
+    array<string>    路径地址
+  page_info.current_count
+    integer    本次返回的对象个数
+  page_info.next_marker
+    string    下一页查询地址
+  page_info.previous_marker
+    string    上一页查询地址
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "page_info": {
+    "current_count": 1
+  },
+  "policies": [
+    {
+      "condition": "",
+      "grant_able_permissions": [],
+      "instance_id": "ef5966a9-ff02-4121-bf3b-b51347844ca1",
+      "obligation": "",
+      "permissions": [
+        "ALTER"
+      ],
+      "principal_name": "test",
+      "principal_source": "IAM",
+      "principal_type": "GROUP",
+      "projectId": "aa2d97d7e62c4b7da3ffdfc11551f878",
+      "resource": {
+        "catalogs": [
+          {
+            "databases": [
+              {
+                "name": "db1"
+              }
+            ],
+            "name": "hive"
+          }
+        ],
+        "type": "DATABASE",
+        "uris": []
+      },
+      "resource_name": "hive.db1"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": "403",
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

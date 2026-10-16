@@ -1,0 +1,124 @@
+# CreateLinkAggregationGroup
+
+This API is used to create a LAG. Before creating a LAG, you need to request connections.
+
+- Service: DC (DC)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/dcaas/link-aggregation-groups`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --link_aggregation_group.admin_state_up
+    optional    boolean    body    Specifies the administrative status of the LAG.
+  --link_aggregation_group.description
+    optional    string    body    Provides supplementary information about the LAG.
+  --link_aggregation_group.direct_connect_ids.[N]
+    optional    array<string>    body    Lists the IDs of connections added to the LAG.
+  --link_aggregation_group.enterprise_project_id
+    optional    string    body    Specifies the ID of the enterprise project that the LAG belongs to.
+  --link_aggregation_group.ies_id
+    optional    string    body    Specifies the ID of the CloudPond site that the LAG belongs to. This parameter is not specified for non-CloudPond sites.
+  --link_aggregation_group.min_up_num
+    optional    integer    body    Specifies the lower threshold of active links in a LAG. When the number of active links is smaller than the lower threshold, the LAG status changes to **Down**.
+  --link_aggregation_group.name
+    optional    string    body    Specifies the LAG name.
+  --link_aggregation_group.region_id
+    optional    string    body    Specifies the ID of the region where the LAG is created.
+  --link_aggregation_group.tags.[N].key
+    optional    string    body    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  --link_aggregation_group.tags.[N].value
+    optional    string    body    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  --link_aggregation_group.tenant_id
+    optional    string    body    Specifies the project ID.
+  --link_aggregation_group.work_mode
+    optional    string    body    Specifies the negotiation mode of the LAG. If this parameter is set to **Manual**, you need to manually specify the load configuration. If this parameter is set to **Static**, the two ends negotiate with each other through LACP.
+```
+
+## Examples
+
+1. Run `hcloud DC CreateLinkAggregationGroup --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DC CreateLinkAggregationGroup --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "link_aggregation_group": {
+      "admin_state_up": true,
+      "description": "value",
+      "direct_connect_ids": [
+        {}
+      ],
+      "enterprise_project_id": "value",
+      "ies_id": "value",
+      "min_up_num": 1,
+      "name": "value",
+      "region_id": "value",
+      "tags": [
+        {
+          "key": "value",
+          "value": "value"
+        }
+      ],
+      "tenant_id": "value",
+      "work_mode": "value"
+    }
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DC CreateLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "link_aggregation_group": {
+    "admin_state_up": null,
+    "apply_time": "2023-06-14T07:29:25.000Z",
+    "create_time": "2023-06-14T07:29:25.000Z",
+    "description": "to idc1",
+    "device_id": "26.151.63.100",
+    "enterprise_project_id": 0,
+    "id": "a7c5ce8a-62a8-433e-94af-d1894effce59",
+    "min_up_num": 1,
+    "name": "Lag01-02",
+    "public_border_group": null,
+    "status": "DOWN",
+    "tenant_id": "ed28c294165741faaeccab26913122a1",
+    "work_mode": "Static"
+  },
+  "request_id": "9a4f4dfc4fb2fc101e65bba07d908535"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

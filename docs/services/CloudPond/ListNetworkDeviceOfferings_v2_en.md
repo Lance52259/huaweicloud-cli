@@ -1,0 +1,167 @@
+# ListNetworkDeviceOfferings
+
+This API is used to query network devices.
+
+- Service: CloudPond (CloudPond)
+- API Version: v2
+- Request: `GET /v2/{{domain_id}}/network-device-offerings`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID in the path
+  --limit
+    optional    integer    query    Page size
+  --marker
+    optional    string    query    Pagination identifier
+  --pay_mode.[N]
+    optional    array<string>    query    Billing mode
+  --period_num.[N]
+    optional    array<integer>    query    Purchase duration
+  --storage_type.[N]
+    optional    array<string>    query    Storage type
+  --zone_code
+    optional    string    query    Area code
+```
+
+## Examples
+
+1. Run `hcloud CloudPond ListNetworkDeviceOfferings/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CloudPond ListNetworkDeviceOfferings/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "marker": "value",
+    "pay_mode.[N]": [
+      "value1"
+    ],
+    "period_num.[N]": [
+      "value1"
+    ],
+    "storage_type.[N]": [
+      "value1"
+    ],
+    "zone_code": "value"
+  }
+}
+```
+
+```bash
+hcloud CloudPond ListNetworkDeviceOfferings/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  offerings
+    array    Offering list.
+  offerings.id
+    string    The network device offering ID
+  offerings.product_info
+    string    -
+  offerings.product_info.cloud_service_type
+    string    Cloud service type.
+  offerings.product_info.resource_spec_code
+    string    Resource code.
+  offerings.product_info.resource_type
+    string    Resource type.
+  offerings.sale_cycles
+    array    -
+  offerings.sale_cycles.pay_mode
+    string    -
+  offerings.sale_cycles.period_num
+    integer    The number of sales cycles.
+  offerings.sale_cycles.period_type
+    string    -
+  offerings.scene_code
+    string    Sales scenario code.
+  offerings.spec
+    string    -
+  offerings.spec.id
+    string    Network device specification ID.
+  offerings.spec.name
+    string    Network device specification name.
+  offerings.spec.performance_type
+    string    Usage
+  offerings.spec.power
+    integer    Device power (W).
+  offerings.spec.unit
+    integer    Device height (U spaces).
+  offerings.status
+    string    -
+  offerings.zone_code
+    string    Area code, which indicates that devices can be purchased and deployed in this area.
+  page_info
+    string    -
+  page_info.current_count
+    integer    Number of records on the current page
+  page_info.next_marker
+    string    Next page marker
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "offerings": [
+    {
+      "id": "string",
+      "product_info": {
+        "cloud_service_type": "hws.service.type.ies",
+        "resource_spec_code": "ies.blockstorage.gear1",
+        "resource_type": "hws.resource.type.iesvolume"
+      },
+      "sale_cycles": [
+        {
+          "pay_mode": "FULL",
+          "period_num": 0,
+          "period_type": "year"
+        }
+      ],
+      "scene_code": "string",
+      "spec": {
+        "id": "string",
+        "name": "string",
+        "performance_type": "string",
+        "power": 0,
+        "unit": 0
+      },
+      "status": "TESTING",
+      "zone_code": "string"
+    }
+  ],
+  "page_info": {
+    "current_count": 10,
+    "next_marker": "d2405633-31ae-41a2-8859-a798388a7917"
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

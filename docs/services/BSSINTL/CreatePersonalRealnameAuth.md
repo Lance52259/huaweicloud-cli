@@ -1,0 +1,91 @@
+# CreatePersonalRealnameAuth
+
+功能描述：个人客户可以进行个人实名认证申请。
+
+- 云服务：BSSINTL（BSSINTL）
+- 接口版本：v2
+- 请求方式：`POST /v2/customers/realname-auths/individual`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --customer_id
+    required    string    body    客户账号ID。您可以调用查询客户列表接口获取customer_id。
+  --identify_type
+    required    integer    body    认证方案： 0：个人证件认证
+  --name
+    required    string    body    姓名。
+  --verified_file_url.[N]
+    required    array<string>    body    个人证件认证时证件附件的文件URL，该URL地址必须按照顺序填写。以护照举例，譬如护照个人资料页文件名称是abc023，手持护照个人资料页是def004，那么这个地方需要按照 abc023 def004 的顺序填写URL（文件名称区分大小写）。 证件附件目前仅仅支持jpg、jpeg、bmp、png、gif、pdf格式，单个文件最大不超过10M。这个URL是相对URL，不需要包含桶名和download目录，只要包含download目录下的子目录和对应文件名称即可。举例如下：如果上传的证件附件在桶中的位置是：https://bucketname.obs.Endpoint.myhuaweicloud.com/download/abc023.jpg，该字段填写abc023.jpg； 如果上传的证件附件在桶中的位置是：https://bucketname.obs.Endpoint.myhuaweicloud.com/download/test/abc023.jpg，该字段填写test/abc023.jpg。
+  --verified_number
+    required    string    body    证件号码。
+  --xaccount_type
+    required    string    body    华为分给合作伙伴的平台标识。 该标识的具体值由华为分配。获取方法请参见如何获取xaccountType的取值。
+  --change_type
+    optional    integer    body    变更类型： -1：首次实名认证
+  --verified_type
+    optional    integer    body    证件类型：3：护照，上传的附件为2张，第1张是护照个人资料页，第2张是手持护照个人资料页； 5：港澳通行证，上传的附件为3张，第1张是港澳居民来往内地通行证正面（人像面），第2张是港澳居民来往内地通行证反面，第3张是手持港澳居民来往内地通行证人像面； 6：台湾通行证，上传的附件为3张，第1张是台湾居民来往大陆通行证正面（人像面），第2张是台湾居民来往大陆通行证反面，第3张是手持台湾居民来往大陆通行证人像面； 9：港澳居民居住证，上传的附件为3张，第1张是港澳居民居住证人像面，第2张是，港澳居民居住证国徽面，第3张是手持港澳居民居住证人像面照片； 10：台湾居民居住证，上传的附件为3张，第1张是台湾居民居住证人像面，第2张是台湾居民居住证国徽面，第3张是手持台湾居民居住证人像面照片。当identify_type=0的时候，该字段需要填写，否则忽略该字段的取值。|
+```
+
+## 请求示例
+
+1. 执行 `hcloud BSSINTL CreatePersonalRealnameAuth --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud BSSINTL CreatePersonalRealnameAuth --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "change_type": 1,
+    "customer_id": "value",
+    "identify_type": 1,
+    "name": "value",
+    "verified_file_url": [
+      {}
+    ],
+    "verified_number": "value",
+    "verified_type": 1,
+    "xaccount_type": "value"
+  }
+}
+```
+
+```bash
+hcloud BSSINTL CreatePersonalRealnameAuth --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  is_review
+    integer    是否需要转人工审核，只有状态码为200才返回该参数： 0：不需要1：需要
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "is_review": 1
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

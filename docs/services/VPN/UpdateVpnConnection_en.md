@@ -1,0 +1,291 @@
+# UpdateVpnConnection
+
+This API is used to update a VPN connection with a specified connection ID.
+
+- Service: VPN (VPN)
+- API Version: v5
+- Request: `PUT /v5/{{project_id}}/vpn-connection/{{vpn_connection_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --vpn_connection_id
+    required    string    path    Specifies a VPN connection ID.
+  --vpn_connection.cgw_id
+    optional    string    body    Specifies the customer gateway ID.
+  --vpn_connection.enable_hub
+    optional    boolean    body    Specifies whether to enable hub.
+  --vpn_connection.ikepolicy.authentication_algorithm
+    optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  --vpn_connection.ikepolicy.dh_group
+    optional    string    body    Specifies a DH group.
+  --vpn_connection.ikepolicy.dpd.interval
+    optional    integer    body    Specifies the DPD idle timeout period.
+  --vpn_connection.ikepolicy.dpd.msg
+    optional    string    body    Specifies the DPD packet format.
+  --vpn_connection.ikepolicy.dpd.timeout
+    optional    integer    body    Specifies the interval for retransmitting DPD packets.
+  --vpn_connection.ikepolicy.encryption_algorithm
+    optional    string    body    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
+  --vpn_connection.ikepolicy.ike_version
+    optional    string    body    Specifies the IKE version.
+  --vpn_connection.ikepolicy.lifetime_seconds
+    optional    integer    body    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
+  --vpn_connection.ikepolicy.local_id
+    optional    string    body    Specifies the local ID.
+  --vpn_connection.ikepolicy.local_id_type
+    optional    string    body    Specifies the local ID type.
+  --vpn_connection.ikepolicy.peer_id
+    optional    string    body    Specifies the customer ID.
+  --vpn_connection.ikepolicy.peer_id_type
+    optional    string    body    Specifies the customer ID type.
+  --vpn_connection.ikepolicy.phase1_negotiation_mode
+    optional    string    body    Specifies the negotiation mode. This field is available when the IKE version is v1.
+  --vpn_connection.ipsecpolicy.authentication_algorithm
+    optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  --vpn_connection.ipsecpolicy.encapsulation_mode
+    optional    string    body    Specifies the encapsulation mode. Currently
+  --vpn_connection.ipsecpolicy.encryption_algorithm
+    optional    string    body    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
+  --vpn_connection.ipsecpolicy.lifetime_seconds
+    optional    integer    body    Specifies the lifetime of a tunnel established over an IPsec connection.
+  --vpn_connection.ipsecpolicy.pfs
+    optional    string    body    Specifies the DH group used by PFS.
+  --vpn_connection.ipsecpolicy.transform_protocol
+    optional    string    body    Specifies the transport mode.
+  --vpn_connection.name
+    optional    string    body    Specifies the VPN connection name.
+  --vpn_connection.peer_subnets.[N]
+    optional    array<string>    body    Specifies a customer CIDR block.
+  --vpn_connection.peer_subnets_v6.[N]
+    optional    array<string>    body    Specifies the customer ipv6 subnet.
+  --vpn_connection.policy_rules.[N].destination.[N]
+    optional    array<string>    body    Specifies a destination CIDR block.
+  --vpn_connection.policy_rules.[N].rule_index
+    optional    integer    body    Specifies a rule ID.
+  --vpn_connection.policy_rules.[N].source
+    optional    string    body    Specifies a source CIDR block.
+  --vpn_connection.policy_rules_v6.[N].destination.[N]
+    optional    array<string>    body    Specifies a destination CIDR block.
+  --vpn_connection.policy_rules_v6.[N].rule_index
+    optional    integer    body    Specifies a rule ID.
+  --vpn_connection.policy_rules_v6.[N].source
+    optional    string    body    Specifies a source CIDR block.
+  --vpn_connection.psk
+    optional    string    body    A pre-shared key must contain at least three types of the following: uppercase letters, lowercase letters, digits, and special characters (~!@#$%^()-_+={ },./:;).
+  --vpn_connection.tunnel_local_address
+    optional    string    body    Specifies the local tunnel interface address.
+  --vpn_connection.tunnel_peer_address
+    optional    string    body    Specifies the peer tunnel interface address.
+```
+
+## Examples
+
+1. Run `hcloud VPN UpdateVpnConnection --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud VPN UpdateVpnConnection --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "vpn_connection": {
+      "cgw_id": "value",
+      "enable_hub": true,
+      "ikepolicy": {
+        "authentication_algorithm": "value",
+        "dh_group": "value",
+        "dpd": {
+          "interval": 1,
+          "msg": "value",
+          "timeout": 1
+        },
+        "encryption_algorithm": "value",
+        "ike_version": "value",
+        "lifetime_seconds": 1,
+        "local_id": "value",
+        "local_id_type": "value",
+        "peer_id": "value",
+        "peer_id_type": "value",
+        "phase1_negotiation_mode": "value"
+      },
+      "ipsecpolicy": {
+        "authentication_algorithm": "value",
+        "encapsulation_mode": "value",
+        "encryption_algorithm": "value",
+        "lifetime_seconds": 1,
+        "pfs": "value",
+        "transform_protocol": "value"
+      },
+      "name": "value",
+      "peer_subnets": [
+        {}
+      ],
+      "peer_subnets_v6": [
+        {}
+      ],
+      "policy_rules": [
+        {
+          "destination": [
+            {}
+          ],
+          "rule_index": 1,
+          "source": "value"
+        }
+      ],
+      "policy_rules_v6": [
+        {
+          "destination": [
+            {}
+          ],
+          "rule_index": 1,
+          "source": "value"
+        }
+      ],
+      "psk": "value",
+      "tunnel_local_address": "value",
+      "tunnel_peer_address": "value"
+    }
+  },
+  "path": {
+    "project_id": "value",
+    "vpn_connection_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VPN UpdateVpnConnection --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "request_id": "038814ab-28f4-448c-8fae-01e15cad7025",
+  "vpn_connection": {
+    "cgw_id": "aee7f7e4-2114-4472-9d8b-bf9cfa283f61",
+    "created_at": "2021-12-22T10:45:45.258+08:00",
+    "dpd": {
+      "interval": 30,
+      "msg": "seq-hash-notify",
+      "timeout": 15
+    },
+    "enable_nqa": true,
+    "enterprise_project_id": "0",
+    "id": "575efd49-a5ef-4a92-a411-8c531e77ed3d",
+    "ikepolicy": {
+      "authentication_algorithm": "sha2-256",
+      "dh_group": "group15",
+      "encryption_algorithm": "aes-128",
+      "ike_version": "v2",
+      "lifetime": {
+        "units": "seconds",
+        "value": 86400
+      },
+      "phase1_negotiation_mode": "main"
+    },
+    "ipsecpolicy": {
+      "authentication_algorithm": "sha2-256",
+      "encapsulation_mode": "tunnel",
+      "encryption_algorithm": "aes-128",
+      "lifetime": {
+        "units": "seconds",
+        "value": 3600
+      },
+      "pfs": "group15",
+      "transform_protocol": "esp"
+    },
+    "local_id": "x.x.x.x",
+    "local_id_type": "ip",
+    "name": "vpn-8245",
+    "peer_id": "x.x.x.x",
+    "peer_id_type": "ip",
+    "peer_subnets": [
+      "192.168.9.0/24",
+      "192.168.111.0/24"
+    ],
+    "policy_rules": null,
+    "project_id": "065803628080d5e72fcac018766843e4",
+    "tags": null,
+    "tunnel_local_address": "169.254.43.1/30",
+    "tunnel_peer_address": "169.254.43.2/30",
+    "type": "route",
+    "updated_at": "2021-12-22T10:45:45.258+08:00",
+    "vgw_id": "377a58e0-b184-4e92-a2d3-804d9fc73cb4",
+    "vgw_ip": "2cc906a2-20a1-490d-9a10-9e9970c470aa"
+  }
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 409)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

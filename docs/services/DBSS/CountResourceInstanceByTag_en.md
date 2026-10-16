@@ -1,0 +1,212 @@
+# CountResourceInstanceByTag
+
+Querying the Number of Resource Instances by Tag
+
+- Service: DBSS (DBSS)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/{{resource_type}}/resource-instances/count`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --resource_type
+    required    string    path    **Definition**:
+    Resource type.
+    **Constraints**:
+    N/A
+    **Value range**:
+     - auditInstance: audit
+    **Default value**:
+    N/A
+  --matches.[N].key
+    optional    string    body    Key. Only resource_name is supported.
+  --matches.[N].value
+    optional    string    body    Value, which is the name of the resource to be matched.
+  --not_tags.[N].key
+    optional    string    body    Key. It can contain a maximum of 128 Unicode characters. The tag key cannot be left blank. (The character set of this parameter is not verified during search.) The key cannot be left blank or set to an empty string. Spaces are not allowed. Before verification or usage, delete the single-byte character (SBC) before and after the key.
+  --not_tags.[N].values.[N]
+    optional    array<string>    body    List of tag values. Each value can contain a maximum of 255 Unicode characters. Before verification and usage, delete SBC spaces before and after the value. The value can be an empty array but cannot be left blank. If **values** is left empty, it indicates any value. The values are in the OR relationship.
+  --not_tags_any.[N].key
+    optional    string    body    Key. It can contain a maximum of 128 Unicode characters. The tag key cannot be left blank. (The character set of this parameter is not verified during search.) The key cannot be left blank or set to an empty string. Spaces are not allowed. Before verification or usage, delete the single-byte character (SBC) before and after the key.
+  --not_tags_any.[N].values.[N]
+    optional    array<string>    body    List of tag values. Each value can contain a maximum of 255 Unicode characters. Before verification and usage, delete SBC spaces before and after the value. The value can be an empty array but cannot be left blank. If **values** is left empty, it indicates any value. The values are in the OR relationship.
+  --sys_tags.[N].key
+    optional    string    body    Key. It can contain a maximum of 128 Unicode characters. The tag key cannot be left blank. (The character set of this parameter is not verified during search.) The key cannot be left blank or set to an empty string. Spaces are not allowed. Before verification or usage, delete the single-byte character (SBC) before and after the key.
+  --sys_tags.[N].values.[N]
+    optional    array<string>    body    List of tag values. Each value can contain a maximum of 255 Unicode characters. Before verification and usage, delete SBC spaces before and after the value. The value can be an empty array but cannot be left blank. If **values** is left empty, it indicates any value. The values are in the OR relationship.
+  --tags.[N].key
+    optional    string    body    Key. It can contain a maximum of 128 Unicode characters. The tag key cannot be left blank. (The character set of this parameter is not verified during search.) The key cannot be left blank or set to an empty string. Spaces are not allowed. Before verification or usage, delete the single-byte character (SBC) before and after the key.
+  --tags.[N].values.[N]
+    optional    array<string>    body    List of tag values. Each value can contain a maximum of 255 Unicode characters. Before verification and usage, delete SBC spaces before and after the value. The value can be an empty array but cannot be left blank. If **values** is left empty, it indicates any value. The values are in the OR relationship.
+  --tags_any.[N].key
+    optional    string    body    Key. It can contain a maximum of 128 Unicode characters. The tag key cannot be left blank. (The character set of this parameter is not verified during search.) The key cannot be left blank or set to an empty string. Spaces are not allowed. Before verification or usage, delete the single-byte character (SBC) before and after the key.
+  --tags_any.[N].values.[N]
+    optional    array<string>    body    List of tag values. Each value can contain a maximum of 255 Unicode characters. Before verification and usage, delete SBC spaces before and after the value. The value can be an empty array but cannot be left blank. If **values** is left empty, it indicates any value. The values are in the OR relationship.
+  --without_any_tag
+    optional    boolean    body    Clusters without any tags. If this field is set to **true**, all resources without tags are queried. In this case, the **tags**, **tags_any**, **not_tags**, and **not_tags_any** fields are ignored.
+```
+
+## Examples
+
+1. Run `hcloud DBSS CountResourceInstanceByTag --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DBSS CountResourceInstanceByTag --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "matches": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "not_tags": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "not_tags_any": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "sys_tags": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "tags": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "tags_any": [
+      {
+        "key": "value",
+        "values": [
+          {}
+        ]
+      }
+    ],
+    "without_any_tag": true
+  },
+  "path": {
+    "project_id": "value",
+    "resource_type": "value"
+  }
+}
+```
+
+```bash
+hcloud DBSS CountResourceInstanceByTag --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Resource id
+  resources.[N].resource_name
+    string    Resource name, which is an empty string by default if the resource does not have a name. If the resource is an EIP, the IP address is returned.
+  resources.[N].resource_detail
+    object    Resource details. This field is reserved for subsequent extension, and its value defaults to an empty string.
+  resources.[N].tags.[N].key
+    string    Key. It can contain a maximum of 128 characters.
+  resources.[N].tags.[N].value
+    string    Value
+  resources.[N].sys_tags.[N].key
+    string    Key. It can contain a maximum of 128 characters.
+  resources.[N].sys_tags.[N].value
+    string    Value. Each value can contain a maximum of 255 characters.
+  total_count
+    integer    Specifies the total number of records.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "total_count": 1000
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    {
+      "error_code": "DBSS.00112233",
+      "error_msg": "DBSS.00112233"
+    }
+  ],
+  "encoded_authorization_message": "DBSS.00112233",
+  "error_code": "DBSS.10020100",
+  "error_msg": "DBSS.00112233"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

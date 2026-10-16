@@ -1,0 +1,171 @@
+# ExportFullSql
+
+Console Full Sql Export
+
+- Service: DAS (DAS)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/fullsql/export`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --end_at
+    required    integer    body    end time (Unix timestamp), unit: milliseconds
+  --start_at
+    required    integer    body    start time (Unix timestamp), unit: milliseconds
+  --affect_max
+    optional    integer    body    maximum affected row count
+  --affect_min
+    optional    integer    body    minimum affected row count
+  --bucket_name
+    optional    string    body    OBS bucket name
+  --client_ip_list.[N]
+    optional    array<string>    body    client IP
+  --cost_max
+    optional    number    body    maximum execution duration (milliseconds)
+  --cost_min
+    optional    number    body    minimum execution duration (milliseconds)
+  --db_list.[N]
+    optional    array<string>    body    database
+  --export_column_list.[N]
+    optional    array<string>    body    exported column name
+  --fuzzy
+    optional    boolean    body    whether fuzzy match
+  --instance_id
+    optional    string    body    Instance ID
+  --keyword
+    optional    string    body    keyword
+  --node_id
+    optional    string    body    Node ID
+  --operation_list.[N]
+    optional    array<string>    body    operation type
+  --return_max
+    optional    integer    body    maximum returned row count
+  --return_min
+    optional    integer    body    minimum returned row count
+  --scan_max
+    optional    integer    body    maximum scanned row count
+  --scan_min
+    optional    integer    body    minimum scanned row count
+  --session_id_list.[N]
+    optional    array<integer>    body    Session ID
+  --status_list.[N]
+    optional    array<integer>    body    execution status (0: success, 1: failure)
+  --task_id
+    optional    integer    body    Task ID
+  --task_ids.[N]
+    optional    array<integer>    body    SQL insight task ID list
+  --thread_id_list.[N]
+    optional    array<integer>    body    Thread ID
+  --time_zone
+    optional    string    body    timezone
+  --trx_id_list.[N]
+    optional    array<integer>    body    TransactionID
+  --user_list.[N]
+    optional    array<string>    body    username
+```
+
+## Examples
+
+1. Run `hcloud DAS ExportFullSql --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DAS ExportFullSql --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "affect_max": 1,
+    "affect_min": 1,
+    "bucket_name": "value",
+    "client_ip_list": [
+      {}
+    ],
+    "cost_max": 1,
+    "cost_min": 1,
+    "db_list": [
+      {}
+    ],
+    "end_at": 1,
+    "export_column_list": [
+      {}
+    ],
+    "fuzzy": true,
+    "instance_id": "value",
+    "keyword": "value",
+    "node_id": "value",
+    "operation_list": [
+      {}
+    ],
+    "return_max": 1,
+    "return_min": 1,
+    "scan_max": 1,
+    "scan_min": 1,
+    "session_id_list": [
+      {}
+    ],
+    "start_at": 1,
+    "status_list": [
+      {}
+    ],
+    "task_id": 1,
+    "task_ids": [
+      {}
+    ],
+    "thread_id_list": [
+      {}
+    ],
+    "time_zone": "value",
+    "trx_id_list": [
+      {}
+    ],
+    "user_list": [
+      {}
+    ]
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DAS ExportFullSql --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  task_id
+    integer    Task ID
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "task_id": 0
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

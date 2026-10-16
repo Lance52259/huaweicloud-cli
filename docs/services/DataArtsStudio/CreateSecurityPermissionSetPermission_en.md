@@ -1,0 +1,186 @@
+# CreateSecurityPermissionSetPermission
+
+Adding Permissions to a Permission Set
+
+- Service: DataArtsStudio (DataArtsStudio)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/security/permission-sets/{{permission_set_id}}/permissions`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace
+    required    string    header    workspace message
+  --permission_set_id
+    required    string    path    permission set id
+  --auto_sync
+    optional    boolean    body    Indicates whether to automatically trigger synchronization. The default value is false.
+  --cluster_id
+    optional    string    body    cluster id
+  --cluster_name
+    optional    string    body    cluster name
+  --column_name
+    optional    string    body    column name
+  --database_name
+    optional    string    body    database name
+  --datasource_type
+    optional    string    body    datasource type, HIVE
+  --dw_id
+    optional    string    body    data connection id
+  --namespace
+    optional    string    body    namespace. It is an invalid parameter and will become unavailable soon.
+  --permission_actions.[N]
+    optional    array<string>    body    permission action,ALL,SELECT,UPDATE,CREATE,DROP,ALTER,INDEX,LOCK,READ,WRITE
+  --permission_type
+    optional    string    body    permission type, DENY, ALLOW
+  --row_level_security
+    optional    string    body    row level security. It is an invalid parameter and will become unavailable soon.
+  --schema_name
+    optional    string    body    schema name
+  --table_name
+    optional    string    body    table name
+  --url
+    optional    string    body    URL. It is used in the MRS storage-compute decoupling scenario or when a location is specified for Hive.
+```
+
+## Examples
+
+1. Run `hcloud DataArtsStudio CreateSecurityPermissionSetPermission --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DataArtsStudio CreateSecurityPermissionSetPermission --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "auto_sync": true,
+    "cluster_id": "value",
+    "cluster_name": "value",
+    "column_name": "value",
+    "database_name": "value",
+    "datasource_type": "value",
+    "dw_id": "value",
+    "namespace": "value",
+    "permission_actions": [
+      {}
+    ],
+    "permission_type": "value",
+    "row_level_security": "value",
+    "schema_name": "value",
+    "table_name": "value",
+    "url": "value"
+  },
+  "path": {
+    "permission_set_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud DataArtsStudio CreateSecurityPermissionSetPermission --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    id
+  permission_set_id
+    string    permission set id
+  project_id
+    string    project id
+  instance_id
+    string    instance id
+  permission_type
+    string    permission type, DENY, ALLOW
+  permission_action
+    string    permission action
+  permission_actions.[N]
+    array<string>    permission action,ALL,SELECT,UPDATE,CREATE,DROP,ALTER,INDEX,LOCK,READ,WRITE
+  permission_action_code
+    integer    permission action code
+  cluster_id
+    string    cluster id
+  cluster_name
+    string    cluster name
+  datasource_type
+    string    datasource type, HIVE
+  database_name
+    string    database name
+  schema_name
+    string    schema name
+  namespace
+    string    namespace
+  table_name
+    string    table name
+  column_name
+    string    column name
+  row_level_security
+    string    row level security
+  sync_status
+    string    sync status,UNKNOWN,NOT_SYNC,SYNCING,SYNC_SUCCESS,SYNC_FAIL
+  sync_msg
+    string    sync message
+  url
+    string    URL
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "cluster_id": "4367f185-79d4-41ae-afd5-54d55176aa68",
+  "cluster_name": "mrs_3x_autotest_do_not_del",
+  "column_name": "*",
+  "database_name": "default",
+  "datasource_type": "HIVE",
+  "id": "511fe36e2cc0e33a094a8bdaa4b73e55",
+  "instance_id": "dd97167b873d4a79b2aad54d4370a3bc",
+  "namespace": null,
+  "permission_action": "SELECT",
+  "permission_action_code": 2,
+  "permission_actions": [
+    "SELECT"
+  ],
+  "permission_set_id": "fea96c90024711b8bf8d6886407b814b",
+  "permission_type": "ALLOW",
+  "project_id": "0833a5737480d53b2f25c010dc1a7b88",
+  "row_level_security": null,
+  "schema_name": null,
+  "sync_msg": null,
+  "sync_status": "NOT_SYNC",
+  "table_name": "*",
+  "url": null
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "DLS.1000",
+  "error_msg": "process failed"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

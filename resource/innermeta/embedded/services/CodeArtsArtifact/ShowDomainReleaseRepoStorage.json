@@ -1,0 +1,1 @@
+{"Params":null,"Description":"查询租户发布库存储容量，包含已使用存储容量、最大存储容量、套餐类型和仓库数量等信息。","Request":{"Scheme":"https","Path":"/devreposerver/v5/storage","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"e0232bac7e4997393aa626e21e12e812","UpdateTime":0,"CLIVersion":""}

@@ -1,0 +1,140 @@
+# CreateCluster
+
+This API is used to create a cryptographic service cluster.
+> After the API is called, the order ID is returned. You need to pay for the order. The cryptographic service cluster can be created only after the order is paid.
+
+- Service: CPCS (CPCS)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/dew/cpcs/cluster`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --az
+    required    string    body    az
+  --charging_mode
+    required    integer    body    Billing mode.
+    - **0**: Yearly/monthly
+  --cluster_name
+    required    string    body    Cluster name.
+  --is_auto_renew
+    required    integer    body    Whether auto-renewal is enabled.
+  --period_num
+    required    integer    body    Billing cycles.
+  --period_product_id
+    required    string    body    Product ID.
+  --period_resource_spec_code
+    required    string    body    Product specification code.
+  --period_type
+    required    integer    body    Billing cycle type.
+    - **2**: monthly
+    - **3**: yearly
+  --region_id
+    required    string    body    Region ID.
+  --service_type
+    required    string    body    Service type.
+    - **ENCRYPT_DECRYPT**: encryption and decryption service
+    - **SIGN_VERIFY**: signature and verification service
+    - **KMS**: Key Management Service (KMS)
+    - **TIMESTAMP**: timestamp service
+    - **COLLA_SIGN**: collaborative signature service
+    - **OTP**: one-time password (OTP) service
+    - **DB_ENCRYPT**: database encryption service
+    - **FILE_ENCRYPT**: file encryption service
+    - **DIGIT_SEAL**: digital signature service
+    - **SSL_VPN**: SSL_VPN service
+    - **IAS**: identity authentication service
+  --share_type
+    required    string    body    Share type.
+    - **EXCLUSIVE**: exclusive application
+    - **SHARED**: shared application
+  --subscription_num
+    required    integer    body    Instance quantity.
+  --app_id
+    optional    string    body    Application ID.
+  --enterprise_project_id
+    optional    string    body    Enterprise project ID.
+  --image_id
+    optional    string    body    Image ID.
+  --promotion_info
+    optional    string    body    Discount.
+  --type
+    optional    string    body    Instance type.
+    - **SINGLE**: single-node
+    - **STANDBY**: primary/standby
+```
+
+## Examples
+
+1. Run `hcloud CPCS CreateCluster --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CPCS CreateCluster --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "app_id": "value",
+    "az": "value",
+    "charging_mode": 1,
+    "cluster_name": "value",
+    "enterprise_project_id": "value",
+    "image_id": "value",
+    "is_auto_renew": 1,
+    "period_num": 1,
+    "period_product_id": "value",
+    "period_resource_spec_code": "value",
+    "period_type": 1,
+    "promotion_info": "value",
+    "region_id": "value",
+    "service_type": "value",
+    "share_type": "value",
+    "subscription_num": 1,
+    "type": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud CPCS CreateCluster --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  order_id
+    string    Cluster order ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "order_id": "a6bbf0be-79f3-4f66-858a-0fdcb96dfcbe"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

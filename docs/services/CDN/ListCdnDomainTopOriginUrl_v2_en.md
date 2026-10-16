@@ -1,0 +1,164 @@
+# ListCdnDomainTopOriginUrl
+
+This API is used to query statistics for the top origin URLs, including the breakdowns of traffic and request count metrics.
+
+- Service: CDN (CDN)
+- API Version: v2
+- Request: `GET /v1.0/cdn/statistics/top-origin-urls`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_name
+    required    string    query    **Definition**
+    Domain name list.
+    > If no data is available for a domain name within the query period, no information about the domain name is returned.
+    
+    **Constraints**
+    You can query only domain names that have been added to CDN.
+    **Range**
+    - **all** indicates that all domain names are queried.
+    - Use commas (,) to separate multiple domain names, for example, **www.test1.com,www.test2.com**.
+    **Default Value**
+    N/A
+  --end_time
+    required    integer    query    **Definition**
+    End timestamp of the query.
+    **Constraints**
+    Both the start time and end time must be specified. The start time is inclusive and the end time is exclusive during query.
+    **Range**
+    - If **interval** is set to **300** (5 minutes), set **end_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
+    - If **interval** is set to **3600** (1 hour), set **end_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
+    - If **interval** is set to **86400** (1 day), set **end_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    **Default Value**
+    N/A
+  --start_time
+    required    integer    query    **Definition**
+    Start timestamp of the query.
+    **Constraints**
+    Both the start time and end time must be specified. The start time is inclusive and the end time is exclusive during query.
+    **Range**
+    - If **interval** is set to **300** (5 minutes), set **start_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
+    - If **interval** is set to **3600** (1 hour), set **start_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
+    - If **interval** is set to **86400** (1 day), set **start_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    **Default Value**
+    N/A
+  --stat_type
+    required    string    query    **Definition**
+    - Metric type.
+    **Constraints**
+    N/A
+    **Range**
+    - **flux**: traffic
+    - **req_num**: number of requests
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**
+    Enterprise project ID.
+    > You can obtain the enterprise project ID by calling the **ListEnterpriseProject** API of EPS.
+    
+    **Constraints**
+    - This parameter is valid only when the enterprise project function is enabled. It specifies the enterprise project to which the resource belongs.
+    - This parameter is mandatory when you use an IAM user to call this API.
+    **Range**
+    **all**: all projects
+    **Default Value**
+    N/A
+  --group_by
+    optional    string    query    **Definition**
+    Data grouping method.
+    **Constraints**
+    N/A
+    **Range**
+    **domain**: by domain name
+    **Default Value**
+    Data is not grouped by default.
+  --include_ratio
+    optional    boolean    query    **Definition**
+    Whether percentage data is included.
+    **Constraints**
+    N/A
+    **Range**
+    - **true**: Percentage data is included.
+    - **false**: Percentage data is not included.
+    **Default Value**
+    **false**: Percentage data is not included.
+```
+
+## Examples
+
+1. Run `hcloud CDN ListCdnDomainTopOriginUrl/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CDN ListCdnDomainTopOriginUrl/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "query": {
+    "domain_name": "value",
+    "end_time": 1,
+    "enterprise_project_id": "value",
+    "group_by": "value",
+    "include_ratio": true,
+    "start_time": 1,
+    "stat_type": "value"
+  }
+}
+```
+
+```bash
+hcloud CDN ListCdnDomainTopOriginUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "top_origin_url_summary": [
+    {
+      "origin_url": "www.xxx.com",
+      "ratio": 0.1,
+      "value": 1000
+    },
+    {
+      "origin_url": "www.yyy.com",
+      "ratio": 0.1024,
+      "value": 1024
+    }
+  ]
+}
+```
+### Error response example (HTTP default)
+
+```json
+{
+  "error": {
+    "error_code": "CDN.0001",
+    "error_msg": "Parameter error."
+  }
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

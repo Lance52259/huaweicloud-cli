@@ -1,0 +1,296 @@
+# CreateIpReputationRule
+
+This API is used to create a threat intelligence access control rule.
+
+- Service: WAF (WAF)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/waf/policy/{{policy_id}}/ip-reputation`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --policy_id
+    required    string    path    **Definition**
+    Protection policy ID. You can call the **ListPolicy** API to obtain the policy ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --enterprise_project_id
+    optional    string    query    **Definition**
+    Obtain the enterprise project ID by calling the **ListEnterpriseProject** API of Enterprise Project Management Service (EPS). To obtain the resource details in all enterprise projects of a user, set this parameter to **all_granted_eps**.
+    **Constraints**
+    N/A
+    **Range**
+     - **0**: the default enterprise project.
+     - **all_granted_eps**: all enterprise projects.
+     - *A specific enterprise project ID*: Enter a maximum of 36 characters.
+    **Default Value**
+    0
+  --action.category
+    required    string    body    **Definition**
+    Action type
+    **Constraints**
+    N/A
+    **Range**
+     - **pass**: WAF allows requests.
+     - **log**: WAF only logs detected attacks.
+     - **block**: WAF blocks detected attacks.
+    **Default Value**
+    N/A
+  --name
+    required    string    body    **Definition**
+    Rule name.
+    **Constraints**
+    Length range: [1, 256]
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --tags.[N]
+    required    array<string>    body    **Definition**
+    Tag item, which is the specific intelligence identifier, for example, Google.
+    **Constraints**
+    N/A
+    **Range**
+    - Dr.Peng
+    - Google
+    - Tencent
+    - MeiTuan
+    - HW
+    - Amazon
+    - AliCloud
+    - Microsoft
+    - VNET
+    **Default Value**
+    N/A
+  --type
+    required    string    body    **Definition**
+    Reputation type (currently, only IDC is supported).
+    **Constraints**
+    N/A
+    **Range**
+    - idc 
+    **Default Value**
+    N/A
+  --description
+    optional    string    body    **Definition**
+    Rule description.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud WAF CreateIpReputationRule --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud WAF CreateIpReputationRule --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "action": {
+      "category": "value"
+    },
+    "description": "value",
+    "name": "value",
+    "tags": [
+      {}
+    ],
+    "type": "value"
+  },
+  "path": {
+    "policy_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud WAF CreateIpReputationRule --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    **Definition**
+    Rule ID, which uniquely identifies a rule.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  policyid
+    string    **Definition**
+    Protection policy ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  name
+    string    **Definition**
+    Rule name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  policyname
+    string    **Definition**
+    Policy name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  timestamp
+    integer    **Definition**
+    Rule creation timestamp (in ms).
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  description
+    string    **Definition**
+    Rule description.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  status
+    integer    **Definition**
+    Rule status. **1**: enabled. **0**: disabled.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  type
+    string    **Definition**
+    Rule type, for example, **idc** indicates the data center IP intelligence type.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  tags.[N]
+    array<string>    **Definition**
+    Tag list, which is the associated intelligence IDs.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  action.category
+    string    **Definition**
+    Action type, for example, **log** indicates that attacks are logged only.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "action": {
+    "category": "log"
+  },
+  "description": "description",
+  "id": "3e57a557e2274f2686416afa77d6438b",
+  "name": "name",
+  "policyid": "6d392034d94c4e8a95a78c98127453b6",
+  "policyname": "",
+  "status": 0,
+  "tags": [
+    "HW",
+    "Google"
+  ],
+  "timestamp": 1657851399563,
+  "type": "idc"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "details": [
+    "string"
+  ],
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

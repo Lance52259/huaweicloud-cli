@@ -1,0 +1,181 @@
+# CreateShipper
+
+This API is used to create a data delivery.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/workspaces/{{workspace_id}}/siem/shippers`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --consumption_type
+    optional    integer    body    Consumption type. **0**: real-time; **1**: scheduling.
+  --dataspace_id
+    optional    string    body    Data space ID.
+  --dataspace_name
+    optional    string    body    Data space name.
+  --domain_id
+    optional    string    body    Tenant ID.
+  --pipe_id
+    optional    string    body    Pipeline ID.
+  --pipe_name
+    optional    string    body    Pipeline name.
+  --project_id
+    optional    string    body    Project ID.
+  --shipper_destination.data_param
+    optional    string    body    Data parameters.
+  --shipper_destination.destination_dataspace
+    optional    string    body    Destination data space ID.
+  --shipper_destination.destination_dataspace_name
+    optional    string    body    Destination data space name.
+  --shipper_destination.destination_identity_role
+    optional    string    body    Destination identity role.
+  --shipper_destination.destination_pipe
+    optional    string    body    Destination pipeline ID.
+  --shipper_destination.destination_pipe_name
+    optional    string    body    Destination pipeline name.
+  --shipper_destination.destination_region
+    optional    string    body    Destination region information.
+  --shipper_destination.destination_shipper_type
+    optional    integer    body    Destination delivery type.
+  --shipper_destination.destination_table
+    optional    string    body    Destination table ID.
+  --shipper_destination.destination_table_name
+    optional    string    body    Destination table name.
+  --shipper_destination.destination_workspace
+    optional    string    body    Destination workspace ID.
+  --shipper_destination.destination_workspace_name
+    optional    string    body    Destination workspace name.
+  --shipper_name
+    optional    string    body    Delivery name.
+  --shipper_source.region
+    optional    string    body    Region information.
+  --shipper_source.source_dataspace
+    optional    string    body    Source data space ID.
+  --shipper_source.source_dataspace_name
+    optional    string    body    Source data space name.
+  --shipper_source.source_identity_role
+    optional    string    body    Source identity role.
+  --shipper_source.source_pipe
+    optional    string    body    Source pipeline ID.
+  --shipper_source.source_pipe_name
+    optional    string    body    Source pipeline name.
+  --shipper_source.source_table
+    optional    string    body    Source table ID.
+  --shipper_source.source_table_name
+    optional    string    body    Source table name.
+  --shipper_source.source_type
+    optional    integer    body    Source type.
+  --shipper_source.source_workspace
+    optional    string    body    Source workspace ID.
+  --shipper_source.source_workspace_name
+    optional    string    body    Source workspace name.
+  --version
+    optional    string    body    Version information.
+  --workspace_id
+    optional    string    body    Workspace ID.
+  --workspace_name
+    optional    string    body    Workspace name.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster CreateShipper/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster CreateShipper/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "consumption_type": 1,
+    "dataspace_id": "value",
+    "dataspace_name": "value",
+    "domain_id": "value",
+    "pipe_id": "value",
+    "pipe_name": "value",
+    "project_id": "value",
+    "shipper_destination": {
+      "data_param": "value",
+      "destination_dataspace": "value",
+      "destination_dataspace_name": "value",
+      "destination_identity_role": "value",
+      "destination_pipe": "value",
+      "destination_pipe_name": "value",
+      "destination_region": "value",
+      "destination_shipper_type": 1,
+      "destination_table": "value",
+      "destination_table_name": "value",
+      "destination_workspace": "value",
+      "destination_workspace_name": "value"
+    },
+    "shipper_name": "value",
+    "shipper_source": {
+      "region": "value",
+      "source_dataspace": "value",
+      "source_dataspace_name": "value",
+      "source_identity_role": "value",
+      "source_pipe": "value",
+      "source_pipe_name": "value",
+      "source_table": "value",
+      "source_table_name": "value",
+      "source_type": 1,
+      "source_workspace": "value",
+      "source_workspace_name": "value"
+    },
+    "version": "value",
+    "workspace_id": "value",
+    "workspace_name": "value"
+  },
+  "path": {
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster CreateShipper/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    integer    Error code. The value 0 indicates a success. Other values indicate an error.
+  data
+    integer    Returned data.
+  msg
+    string    Returned status information.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

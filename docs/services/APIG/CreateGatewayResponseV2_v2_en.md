@@ -1,0 +1,243 @@
+# CreateGatewayResponseV2
+
+This API is used to create a response for an API group.
+
+- Service: APIG (APIG)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/apigw/instances/{{instance_id}}/api-groups/{{group_id}}/gateway-responses`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --group_id
+    required    string    path    API group ID.
+  --instance_id
+    required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --name
+    required    string    body    Response name. Enter 1 to 64 characters. Only letters, digits, hyphens (-), and underscores (_) are allowed.
+  --responses.{*}.body
+    optional    string    body    Response body template.
+  --responses.{*}.headers.[N].key
+    optional    string    body    Key of the custom group response header, which can contain 1 to 128 characters of letters, digits, and hyphens (-).
+  --responses.{*}.headers.[N].value
+    optional    string    body    Value of the custom group response header, which is a string of 1 to 1,024 characters.
+  --responses.{*}.status
+    optional    integer    body    HTTP status code of the response. The value ranges from 200 to 599, but cannot be 444.
+```
+
+## Examples
+
+1. Run `hcloud APIG CreateGatewayResponseV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud APIG CreateGatewayResponseV2/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "name": "value",
+    "responses": {
+      "{*}": {
+        "body": "value",
+        "headers": [
+          {
+            "key": "value",
+            "value": "value"
+          }
+        ],
+        "status": 1
+      }
+    }
+  },
+  "path": {
+    "group_id": "value",
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG CreateGatewayResponseV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "create_time": "2020-08-12T14:52:02.829753306+08:00",
+  "default": false,
+  "id": "e839b367e10f4ab19d1c5008e476b83a",
+  "name": "response_demo",
+  "responses": {
+    "ACCESS_DENIED": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 403
+    },
+    "AUTHORIZER_CONF_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 500
+    },
+    "AUTHORIZER_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 500
+    },
+    "AUTHORIZER_IDENTITIES_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "AUTH_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "AUTH_HEADER_MISSING": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "BACKEND_TIMEOUT": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 504
+    },
+    "BACKEND_UNAVAILABLE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 502
+    },
+    "DEFAULT_4XX": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true
+    },
+    "DEFAULT_5XX": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true
+    },
+    "JWT_AUTH_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "NOT_FOUND": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 404
+    },
+    "OIDC_AUTH_CODE_FLOW_FAIL": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "OIDC_AUTH_GET_DISCOVERY_ERROR": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 400
+    },
+    "OIDC_AUTH_TOKEN_VERIFY_FAIL": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "REQUEST_PARAMETERS_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 400
+    },
+    "THIRD_AUTH_CONF_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 500
+    },
+    "THIRD_AUTH_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "THIRD_AUTH_IDENTITIES_FAILURE": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    },
+    "THROTTLED": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 429
+    },
+    "UNAUTHORIZED": {
+      "body": "{\"error_code\":\"$context.error.code\",\"error_msg\":\"$context.error.message\",\"request_id\":\"$context.requestId\"}",
+      "default": true,
+      "status": 401
+    }
+  },
+  "update_time": "2020-08-12T14:52:02.829753306+08:00"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "APIG.2011",
+  "error_msg": "Invalid parameter value,parameterName:name. Please refer to the support documentation"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "APIG.3001",
+  "error_msg": "API group c77f5e81d9cb4424bf704ef2b0ac7600 does not exist"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

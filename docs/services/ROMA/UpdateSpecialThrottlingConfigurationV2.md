@@ -1,0 +1,146 @@
+# UpdateSpecialThrottlingConfigurationV2
+
+修改某个流控策略下的某个特殊设置。
+
+- 云服务：ROMA（ROMA）
+- 接口版本：v2
+- 请求方式：`PUT /v2/{{project_id}}/apic/instances/{{instance_id}}/throttles/{{throttle_id}}/throttle-specials/{{strategy_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --instance_id
+    required    string    path    实例ID
+  --strategy_id
+    required    string    path    特殊配置的编号
+  --throttle_id
+    required    string    path    流控策略的编号
+  --call_limits
+    required    integer    body    流控时间内特殊对象能够访问API的最大次数限制
+```
+
+## 请求示例
+
+1. 执行 `hcloud ROMA UpdateSpecialThrottlingConfigurationV2 --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud ROMA UpdateSpecialThrottlingConfigurationV2 --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "call_limits": 1
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value",
+    "strategy_id": "value",
+    "throttle_id": "value"
+  }
+}
+```
+
+```bash
+hcloud ROMA UpdateSpecialThrottlingConfigurationV2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    特殊配置的编号
+  call_limits
+    integer    特殊对象在流控时间内能够访问API的最大次数限制
+  apply_time
+    string    设置时间
+  app_name
+    string    作用的APP名称
+  app_id
+    string    作用的APP编号
+  object_id
+    string    特殊对象的身份标识
+  object_type
+    string    特殊对象类型：APP、USER
+  object_name
+    string    [作用的APP或租户的名称](tag:hws,hws_hk,hcs,hcs_sm,fcs,g42)[作用的APP或租户ID](tag:Site)
+  throttle_id
+    string    流控策略编号
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "app_id": "356de8eb7a8742168586e5daf5339965",
+  "app_name": "app_demo",
+  "apply_time": "2020-08-04T02:40:56Z",
+  "call_limits": 200,
+  "id": "a3e9ff8db55544ed9db91d8b048770c0",
+  "object_id": "356de8eb7a8742168586e5daf5339965",
+  "object_name": "app_demo",
+  "object_type": "APP",
+  "throttle_id": "3437448ad06f4e0c91a224183116e965"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "APIG.2003",
+  "error_msg": "The parameter value is too large,parameterName:call_limits. Please refer to the support documentation"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "APIG.3013",
+  "error_msg": "Excluded request throttling configuration a3e9ff8db55544ed9db91d8b048770c0 does not exist"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

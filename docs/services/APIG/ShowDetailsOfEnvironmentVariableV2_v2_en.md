@@ -1,0 +1,87 @@
+# ShowDetailsOfEnvironmentVariableV2
+
+This API is used to query the details of an environment variable.
+
+- Service: APIG (APIG)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/apigw/instances/{{instance_id}}/env-variables/{{env_variable_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --env_variable_id
+    required    string    path    Environment variable ID.
+  --instance_id
+    required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+```
+
+## Examples
+
+```bash
+hcloud APIG ShowDetailsOfEnvironmentVariableV2/v2 --cli-profile=profileName --project_id=value --env_variable_id=value --instance_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "env_id": "7a1ad0c350844ee69479b47df9a881cb",
+  "group_id": "c77f5e81d9cb4424bf704ef2b0ac7600",
+  "id": "25054838a624400bbf2267cf5b3a3f70",
+  "variable_name": "address",
+  "variable_value": "192.168.1.5"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "APIG.3011",
+  "error_msg": "The environment variable does not exist, id: 25054838a624400bbf2267cf5b3a3f70"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

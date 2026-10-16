@@ -1,0 +1,203 @@
+# AssumeAgencyWithSAML
+
+为通过 SAML 身份验证响应（SAML Authentication Response）验证的用户返回一组临时安全凭证。此操作提供了一种机制，可以让外部的 SAML 身份提供商使用信任委托的临时安全凭证华为云访问，而无需使用 IAM 用户的凭证。
+
+**会话持续时间：**
+默认情况下，通过 AssumeAgencyWithSAML 创建的临时安全凭证有效期为一小时。您可以使用可选的 duration_seconds 参数或者 SAML 身份验证响应中 SessionNotOnOrAfter 值和 SessionDuration 值来指定会话的持续时间，最终的会话持续时间以三者中较短的一个为准，且会话的持续时间不能超过委托设置的最大会话时长限制。duration_seconds 取值范围是从 900 秒（15 分钟）到该信任委托设置的最大会话持续时长，最大会话持续时长的取值范围可以从 1 小时到 12 小时。注意：委托链会将您的会话持续时间限制为最多一小时，当您使用 AssumeAgency API 操作来进行委托链的切换时，如果您提供了大于一小时的 duration_seconds 参数值，该操作将会失败。
+
+**权限：**
+调用 AssumeAgencyWithSAML 不需要使用华为云凭证。调用者的身份是通过使用您上传的 SAML 提供商元数据文档中的密钥进行验证的。
+您可以使用 policy 和 policy_ids 参数传递自定义策略和已有的身份策略来限制本次会话获得的临时安全凭证的权限范围，最终获得临时安全凭证的权限是 policy 和 policy_ids 与信任委托身上附加的身份策略的交集。
+
+**标签：**
+在信任委托的信任策略中添加了 sts::tagSession 授权项时，您可以配置您的身份提供商，将属性作为会话标签 (Session Tags) 传递到 SAML 断言中。每个会话标签由一个键（Key）和一个值（Value）组成。您最多可以传递 20 个会话标签。纯文本形式的会话标签键不得超过 128 个字符，值不得超过 255 个字符。您也可以传递与信任委托身上标签同名的会话标签，此时会话标签会覆盖具有相同键的信任委托标签。您可以将会话标签设置为可传递的 (Transitive)，可传递的会话标签在角色链期间会持续保留。
+
+**SAML 配置：**
+在您的应用程序调用 AssumeAgencyWithSAML 之前，您必须使用您的账号在 IAM 中创建 SAML 提供商和信任委托，并在信任委托的信任策略中指定该 SAML 提供商，然后还需要配置您的 SAML 身份提供商以发布 IAM 所需的声明 (Claims)。
+
+- 云服务：STS（STS）
+- 接口版本：v1
+- 请求方式：`POST /v5/agencies/assume-with-saml`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --agency_urn
+    required    string    body    **参数解释**：
+    目标信任委托的URN。
+    
+    **约束限制**：
+    长度范围为[0,1500]。
+    
+    **取值范围**：
+    不涉及。
+    
+    **默认取值**：
+    不涉及。
+  --provider_urn
+    required    string    body    **参数解释**：
+    SAML提供商的URN。
+    
+    **约束限制**：
+    长度范围为[0,1500]。
+    
+    **取值范围**：
+    不涉及。
+    
+    **默认取值**：
+    不涉及。
+  --saml_assertion
+    required    string    body    **参数解释**：
+    由SAML身份提供商提供的Base64编码的SAML身份验证响应。
+    
+    **约束限制**：
+    长度范围为[4,100000]。
+    
+    **取值范围**：
+    不涉及。
+    
+    **默认取值**：
+    不涉及。
+  --duration_seconds
+    optional    integer    body    **参数解释**：
+    获得的临时安全凭证的有效时间（单位：秒）。
+    
+    **约束限制**：
+    获得的临时安全凭证的有效时间（单位：秒）。请注意，该时间需要小于信任委托本身设置的最大会话持续时间。同时最终的会话持续时间以duration_seconds， 
+    SAML身份验证响应中SessionNotOnOrAfter值和SessionDuration值三者中较短的一个为准。
+    
+    **取值范围**：
+    取值范围为[900,43200]。
+    
+    **默认取值**：
+    默认值为3600。
+  --policy
+    optional    string    body    **参数解释**：
+    自定义策略，限制本次会话获得的临时安全凭证的权限范围不会超过该自定义策略指定的权限。
+    
+    **约束限制**：
+    本次会话获得的临时安全凭证的权限范围不会超过该自定义策略指定的权限。
+    长度范围为[2,2048]。
+    
+    **取值范围**：
+    不涉及。
+    
+    **默认取值**：
+    不涉及。
+  --policy_ids.[N]
+    optional    array<string>    body    **参数解释**：
+    预置策略列表，限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
+    
+    **约束限制**：
+    不涉及。
+    
+    **取值范围**：
+    不涉及。
+    
+    **默认取值**：
+    不涉及。
+```
+
+## 请求示例
+
+1. 执行 `hcloud STS AssumeAgencyWithSAML --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud STS AssumeAgencyWithSAML --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "agency_urn": "value",
+    "duration_seconds": 1,
+    "policy": "value",
+    "policy_ids": [
+      {}
+    ],
+    "provider_urn": "value",
+    "saml_assertion": "value"
+  }
+}
+```
+
+```bash
+hcloud STS AssumeAgencyWithSAML --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+spec 中缺少成功响应结构信息，请补充后重新生成。
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "assumed_agency": {
+    "id": "{agency_id}:{agency_session_name}",
+    "urn": "sts::{account_id}::assumed-agency:{agency_name}/{agency_session_name}"
+  },
+  "audience": "https://auth.huaweicloud.com/authui/saml",
+  "credentials": {
+    "access_key_id": "HSTANO...XBS55JLJ3",
+    "expiration": "2022-09-07T03:27:51.158Z",
+    "secret_access_key": "EoWCQrr...SCcw4Whkt2aXKWAr",
+    "security_token": "hQpjbi1XXXXXX...XXXXXKbhBbA0TQ=="
+  },
+  "issuer": "https://demo-idp.com",
+  "name_qualifier": "OB60V...5Ke5EnHU=",
+  "source_identity": "DevUser123",
+  "subject": "demo@example.com",
+  "subject_type": "persistent"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "encoded_authorization_message": "string",
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

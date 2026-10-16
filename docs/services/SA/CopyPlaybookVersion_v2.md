@@ -1,0 +1,191 @@
+# CopyPlaybookVersion
+
+Copy Playbook and version to a new one
+
+- 云服务：SA（SA）
+- 接口版本：v2
+- 请求方式：`POST /v1/{{project_id}}/workspaces/{{workspace_id}}/soc/playbooks/versions/{{version_id}}/clone`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --version_id
+    required    string    path    version Id value
+  --workspace_id
+    required    string    path    ID of workspace
+  --name
+    optional    string    body    名称
+```
+
+## 请求示例
+
+```bash
+hcloud SA CopyPlaybookVersion/v2 --cli-profile=profileName --project_id=value --version_id=value --workspace_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  code
+    string    Error code
+  data
+    string    -
+  data.action_strategy
+    string    Strategy of action. sync or async
+  data.actions
+    array    Information of actions.
+  data.actions.action_id
+    string    action id
+  data.actions.action_type
+    string    Type of action, aopworkflow, Script, Task and so on.
+  data.actions.description
+    string    The description, display only
+  data.actions.id
+    string    Id value
+  data.actions.name
+    string    The name, display only
+  data.actions.playbook_id
+    string    剧本ID
+  data.actions.playbook_version_id
+    string    剧本版本ID
+  data.actions.project_id
+    string    project_id
+  data.actions.sort_order
+    integer    sort_order
+  data.approve_name
+    string    审核者
+  data.create_time
+    string    Create time
+  data.creator_id
+    string    Creator id value
+  data.dataclass_id
+    string    bind dataclass id
+  data.dataclass_name
+    string    数据类名称
+  data.dataobject_create
+    boolean    if trigger when dataobject is created
+  data.dataobject_delete
+    boolean    if trigger when dataobject is deleted
+  data.dataobject_id
+    string    dataobject id
+  data.dataobject_update
+    boolean    if trigger when dataobject is updated
+  data.description
+    string    The description, display only
+  data.enabled
+    boolean    If is enabled, false for disenabled, true for enabled
+  data.id
+    string    Id value
+  data.modifier_id
+    string    Modifier id value
+  data.playbook_id
+    string    Playbook id.
+  data.project_id
+    string    Project id value
+  data.rule_enable
+    boolean    If the condition filter is enabled.
+  data.rule_id
+    string    过滤规则ID
+  data.rules
+    string    -
+  data.rules.id
+    string    Id value
+  data.rules.project_id
+    string    Project id value
+  data.rules.rule
+    string    Project id value
+  data.run_mode
+    string    Run mode of this playbook. automatic, manual
+  data.status
+    string    Status of approvement. editing, approving, unpassed, published
+  data.trigger_type
+    string    Strategy of action. event, timer
+  data.update_time
+    string    Update time
+  data.version
+    string    version
+  data.version_type
+    integer    版本类型
+  message
+    string    Error message
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "code": "SOAR.0000",
+  "data": {
+    "action_strategy": "sync",
+    "actions": [
+      {
+        "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "action_type": "Workflow",
+        "description": "This my XXXX",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "name": "MyXXX",
+        "playbook_id": "string",
+        "playbook_version_id": "string",
+        "project_id": "string",
+        "sort_order": 0
+      }
+    ],
+    "approve_name": "string",
+    "create_time": "2021-01-30T23:00:00Z+0800",
+    "creator_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "dataclass_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "dataclass_name": "string",
+    "dataobject_create": true,
+    "dataobject_delete": true,
+    "dataobject_id": "string",
+    "dataobject_update": true,
+    "description": "This my XXXX",
+    "enabled": true,
+    "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "modifier_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "playbook_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "rule_enable": true,
+    "rule_id": "string",
+    "rules": {
+      "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "rule": "909494e3-558e-46b6-a9eb-07a8e18ca62f"
+    },
+    "run_mode": "automatic",
+    "status": "editing",
+    "trigger_type": "event",
+    "update_time": "2021-01-30T23:00:00Z+0800",
+    "version": "v1.1.1",
+    "version_type": 0
+  },
+  "message": "Error message"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "code": "CSB.20040001",
+  "message": "Parameter error."
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

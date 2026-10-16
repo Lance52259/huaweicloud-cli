@@ -1,0 +1,177 @@
+# ListSiteNetworks
+
+This API is used to query the site network list.
+
+Parameters **marker** and **limit** are used for pagination query. The default value of **limit** is **0**. If **marker** is not specified, the first data record is returned.
+
+- Service: CC (CC)
+- API Version: v3
+- Request: `GET /v3/{{domain_id}}/dcaas/site-networks`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Account ID.
+  --connection_id.[N]
+    optional    array<string>    query    Site-to-site connection ID.
+  --enterprise_project_id.[N]
+    optional    array<string>    query    Enterprise project IDs.
+  --global_connection_bandwidth_id.[N]
+    optional    array<string>    query    Bandwidth package IDs.
+  --global_dc_gateway_id.[N]
+    optional    array<string>    query    Global DC gateway IDs.
+  --id.[N]
+    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --limit
+    optional    integer    query    Number of records returned on each page.
+    The value ranges from 1 to 2000.
+  --marker
+    optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
+  --name.[N]
+    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
+  --sort_dir
+    optional    string    query    Whether the resources are sorted in ascending or descending order. **asc** indicates the ascending order and **desc** indicates the descending order.
+  --sort_key
+    optional    string    query    Field for sorting.
+  --state.[N]
+    optional    array<string>    query    Resource status. Multiple statuses can be queried.
+```
+
+## Examples
+
+1. Run `hcloud CC ListSiteNetworks/v3 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CC ListSiteNetworks/v3 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "connection_id.[N]": [
+      "value1"
+    ],
+    "enterprise_project_id.[N]": [
+      "value1"
+    ],
+    "global_connection_bandwidth_id.[N]": [
+      "value1"
+    ],
+    "global_dc_gateway_id.[N]": [
+      "value1"
+    ],
+    "id.[N]": [
+      "value1"
+    ],
+    "limit": 1,
+    "marker": "value",
+    "name.[N]": [
+      "value1"
+    ],
+    "sort_dir": "value",
+    "sort_key": "value",
+    "state.[N]": [
+      "value1"
+    ]
+  }
+}
+```
+
+```bash
+hcloud CC ListSiteNetworks/v3 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "page_info": {
+    "current_count": 1
+  },
+  "request_id": "0050ea65af7e190d9a791d9e69f28e63",
+  "site_networks": [
+    {
+      "apply_policy_id": "43ad756e-2780-463e-a8ed-27a5bd77b7a7",
+      "connections": [
+        {
+          "bandwidth_size": 20,
+          "cross_region_type": "inter-region",
+          "edge_pair": [
+            {
+              "gateway_id": "8641d7f0-bd0c-49fe-8b70-3649cd7dd9b1",
+              "gateway_type": "GDGW",
+              "id": "1c233723-234c-4b50-8fba-7072b4c6aa1a",
+              "project_id": "XXX",
+              "region_id": "region-abc",
+              "site_code": "region-abc"
+            },
+            {
+              "gateway_id": "8641d7f0-bd0c-49fe-8b70-3649cd7dd9b1",
+              "gateway_type": "GDGW",
+              "id": "1c233723-234c-4b50-8fba-7072b4c6aa11",
+              "project_id": "XXX",
+              "region_id": "region-abc",
+              "site_code": "region-abc"
+            }
+          ],
+          "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+          "id": "1c233723-234c-4b50-8fba-7072b4c6aa1a",
+          "is_bind_bandwidth": false,
+          "is_frozen": false,
+          "state": "AVAILABLE"
+        }
+      ],
+      "created_at": "2023-10-09T10:15:32.134Z",
+      "domain_id": "XXX",
+      "enterprise_project_id": "0",
+      "id": "eb350a5c-06c1-4b12-9ae4-3820f31faaa0",
+      "name": "er-connection",
+      "sites": [
+        {
+          "gateway_id": "1c233723-234c-4b50-8fba-7072b4c6aa1a",
+          "gateway_type": "GDGW",
+          "project_id": "XXX",
+          "region_id": "region-abc",
+          "site_code": "region-abc"
+        },
+        {
+          "gateway_id": "8641d7f0-bd0c-49fe-8b70-3649cd7dd9b1",
+          "gateway_type": "GDGW",
+          "project_id": "XXX",
+          "region_id": "region-abc",
+          "site_code": "region-abc"
+        }
+      ],
+      "state": "AVAILABLE",
+      "topology": "p2p",
+      "updated_at": "2023-10-09T10:15:32.134Z"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

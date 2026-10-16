@@ -1,0 +1,144 @@
+# AddActionRule
+
+This API is used to add an alarm action rule.
+
+- Service: AOM (AOM)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/alert/action-rules`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --notification_template
+    required    string    body    Message template.
+  --project_id
+    required    string    body    Project ID.
+  --rule_name
+    required    string    body    Rule name. 
+    Enter a maximum of 100 characters and do not start or end with a special character. Only letters, digits, and underscores (_) are allowed.
+  --smn_topics.[N].name
+    required    string    body    Name of the topic. Enter 1 to 255 characters starting with a letter or digit. Only letters, digits, hyphens (-), and underscores (_) are allowed.
+  --smn_topics.[N].push_policy
+    required    integer    body    SMN message push policy. Options: 0 and 1.
+  --smn_topics.[N].topic_urn
+    required    string    body    Unique resource identifier of the topic.
+  --type
+    required    string    body    Action type. Default: Notification.
+  --user_name
+    required    string    body    Member account name.
+  --create_time
+    optional    integer    body    Creation time.
+  --desc
+    optional    string    body    Rule description. 
+    Enter a maximum of 1024 characters and do not start or end with an underscore (\_). Only digits, letters, underscores (\_), asterisk (*), and spaces are allowed.
+  --smn_topics.[N].display_name
+    optional    string    body    Topic display name, which will be the name of an email sender. Max.: 192 bytes. This parameter is left blank by default.
+  --smn_topics.[N].status
+    optional    integer    body    Status of the topic subscriber. 0: The topic has been deleted or the subscription list of this topic is empty. 1: The subscription object is in the subscribed state. 2: The subscription object is in the unsubscribed or canceled state.
+  --time_zone
+    optional    string    body    Time zone.
+  --update_time
+    optional    integer    body    Modification time
+```
+
+## Examples
+
+1. Run `hcloud AOM AddActionRule/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud AOM AddActionRule/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "create_time": 1,
+    "desc": "value",
+    "notification_template": "value",
+    "project_id": "value",
+    "rule_name": "value",
+    "smn_topics": [
+      {
+        "display_name": "value",
+        "name": "value",
+        "push_policy": 1,
+        "status": 1,
+        "topic_urn": "value"
+      }
+    ],
+    "time_zone": "value",
+    "type": "value",
+    "update_time": 1,
+    "user_name": "value"
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud AOM AddActionRule/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AOM.08018012",
+  "error_msg": "actionRule already exists",
+  "trace_id": ""
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AOM.0403",
+  "error_msg": "auth failed.",
+  "error_type": "AUTH_FAILED",
+  "trace_id": null
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AOM.0403",
+  "error_msg": "auth failed.",
+  "error_type": "AUTH_FAILED",
+  "trace_id": null
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APM.00000500",
+  "error_msg": "Internal Server Error",
+  "trace_id": ""
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

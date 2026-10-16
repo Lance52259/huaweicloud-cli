@@ -1,0 +1,272 @@
+# CreateDesktop
+
+创建桌面，并将此桌面分配给用户，当桌面创建成功后用户可以登录使用。
+
+- 云服务：Workspace（Workspace）
+- 接口版本：v2
+- 请求方式：`POST /v2/{{project_id}}/desktops`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --desktop_type
+    required    string    body    云桌面类型。
+    - DEDICATED：专属桌面，单用户。
+    - SHARED: 多用户共享桌面。
+  --image_id
+    required    string    body    镜像ID，用于私有镜像创建桌面场景，配合product_id使用。
+  --image_type
+    required    string    body    镜像类型。默认值为private。
+    
+    - private：私有镜像。
+    - gold：公共镜像。
+  --product_id
+    required    string    body    套餐ID。
+  --root_volume.size
+    required    integer    body    磁盘容量，单位GB。系统盘大小范围[80-32760]，数据盘范围[10-32760]，大小为10的倍数。
+  --root_volume.type
+    required    string    body    桌面数据盘对应的磁盘类型，需要与系统所提供的磁盘类型相匹配。
+    
+    -SAS：高IO。
+    -SSD：超高IO。
+    -GPSSD：通用型SSD。
+  --apply_shared_vpc_dedicated_param.address
+    optional    string    body    租户指定的共享Vpc专线地址。
+  --apply_shared_vpc_dedicated_param.availability_zone.[N]
+    optional    array<string>    body    开通服务资源使用的可用分区，默认随机使用2个可用区。
+  --apply_shared_vpc_dedicated_param.port
+    optional    integer    body    租户指定共享Vpc专线地址端口。
+  --availability_zone
+    optional    string    body    可用分区。将桌面创建到指定的可用分区。
+  --buy_type
+    optional    string    body    console页面购买方式。默认值为custom。
+    
+    - speed：快速购买。
+    - custom：自定义购买。
+  --data_volumes.[N].iops
+    optional    integer    body    iops，云硬盘每秒进行读写的操作次数。
+  --data_volumes.[N].kms_id
+    optional    string    body    kms密钥id，对创建的磁盘进行加密。
+  --data_volumes.[N].size
+    optional    integer    body    磁盘容量，单位GB。系统盘大小范围[80-32760]，数据盘范围[10-32760]，大小为10的倍数。
+  --data_volumes.[N].throughput
+    optional    integer    body    吞吐量，云硬盘每秒成功传送的数据量，即读取和写入的数据量。
+  --data_volumes.[N].type
+    optional    string    body    桌面数据盘对应的磁盘类型，需要与系统所提供的磁盘类型相匹配。
+    
+    -SAS：高IO。
+    -SSD：超高IO。
+    -GPSSD：通用型SSD。
+  --desktop_ips.[N]
+    optional    array<string>    body    桌面指定分配的ip地址列表,最小为0，最大为100。
+  --desktop_name
+    optional    string    body    搭配size使用，当size为1时代表桌面名，位数1-15，当size大于1时代表桌面名前缀，位数：1-13。
+  --desktop_name_policy_id
+    optional    string    body    策略id，用于指定生成桌面名称策略，如果指定了桌面名称则优先使用指定的桌面名称。
+  --desktops.[N].computer_name
+    optional    string    body    桌面名，桌面名必须保证唯一。桌面名称只允许输入大写字母、小写字母、中文、数字、中划线，以字母或数字开头、不能以中划线结尾，长度范围为1~15(中文字符长度为2，数字及英文字符长度为1)。
+  --desktops.[N].copy_volume_desktop_id
+    optional    string    body    需要拷贝数据盘的桌面ID，如果指定了该参数，那么copy_volume_ids不能为空。
+  --desktops.[N].copy_volume_ids.[N]
+    optional    array<string>    body    需要拷贝数据盘桌面的磁盘ID列表，如果指定了该参数，copy_volume_desktop_id不能为空，且磁盘必须属于该桌面。
+  --desktops.[N].desktop_name_prefix
+    optional    string    body    桌面名称前缀，不指定"computer_name"时生效。
+  --desktops.[N].domain
+    optional    string    body    用户所属域。
+  --desktops.[N].if_delete_old_desktop
+    optional    boolean    body    是否删除按需旧桌面，值为true时，新发放桌面配置并拷贝磁盘后删除旧桌面
+  --desktops.[N].os_host_name
+    optional    string    body    系统计算机名。
+  --desktops.[N].user_email
+    optional    string    body    合法用户邮箱，桌面创建成功后系统会通过发送邮件的方式通知用户。
+  --desktops.[N].user_group
+    optional    string    body    桌面用户所属的用户组。
+    
+    - sudo：Linux管理员组。
+    - default：Linux默认用户组。
+    - administrators：Windows管理员组。管理员拥有对该桌面的完全访问权，可以做任何需要的更改（禁用操作除外）。
+    - users：Windows标准用户组。标准用户可以使用大多数软件，并可以更改不影响其他用户的系统设置。
+  --desktops.[N].user_name
+    optional    string    body    桌面所属的用户，当桌面创建成功后此用户可以登录该桌面。只允许输入大写字母、小写字母、数字、中划线（-）和下划线（_）。域类型为LITE_AD时，使用小写字母或者大写字母开头，长度范围为[1-20]。当域类型为LOCAL_AD时，用户名可以使用小写字母或者大写字母或者数字开头，长度范围为[1-32]。Windows桌面用户最长支持20个字符，Linux桌面用户最长支持32个字符。
+  --desktops.[N].user_phone
+    optional    string    body    合法用户手机号。
+  --domain
+    optional    string    body    桌面分配的域。
+  --eip.bandwidth_size
+    optional    integer    body    带宽大小。
+  --eip.charge_mode
+    optional    string    body    eip带宽计费模式
+    - TRAFFIC：按流量计费。
+    - BANDWIDTH：按带宽计费。
+  --eip.id
+    optional    string    body    桌面绑定的EIP的id，有值时优先绑定EIP。
+  --eip.type
+    optional    string    body    EIP的类型。
+  --email_notification
+    optional    boolean    body    创建成功后是否发送邮件通知桌面用户，默认为true。
+  --enterprise_project_id
+    optional    string    body    企业项目ID，默认"0。"
+  --hour_package_offering_id
+    optional    string    body    桌面小时包offeringID。
+  --hour_package_product_id
+    optional    string    body    桌面小时包套餐ID。
+  --if_mount_old_desktop_disk
+    optional    boolean    body    是否在发放新桌面时，挂载旧桌面磁盘为数据盘
+  --nics.[N].subnet_id
+    optional    string    body    网卡对应的子网ID。
+  --ou_name
+    optional    string    body    OU名称，在对接AD时使用，需提前在AD中创建OU。
+  --root_volume.iops
+    optional    integer    body    iops，云硬盘每秒进行读写的操作次数。
+  --root_volume.kms_id
+    optional    string    body    kms密钥id，对创建的磁盘进行加密。
+  --root_volume.throughput
+    optional    integer    body    吞吐量，云硬盘每秒成功传送的数据量，即读取和写入的数据量。
+  --security_groups.[N].id
+    optional    string    body    安全组ID。
+  --size
+    optional    integer    body    创建不分配用户的桌面的个数，和desktops不能同时生效，搭配desktop_name使用。
+  --tags.[N].key
+    optional    string    body    标签的键，不能为空，最大长度128个unicode字符。标签的键可以包含任意语种字母、数字、空格和_.:=+-@，但首尾不能含有空格，不能以_sys_开头。
+  --tags.[N].value
+    optional    string    body    标签的值，最大长度43个unicode字符。标签的值可以包含任意语种字母、数字、空格和_.:=+-@，但首尾不能含有空格。
+```
+
+## 请求示例
+
+1. 执行 `hcloud Workspace CreateDesktop --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud Workspace CreateDesktop --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "apply_shared_vpc_dedicated_param": {
+      "address": "value",
+      "availability_zone": [
+        {}
+      ],
+      "port": 1
+    },
+    "availability_zone": "value",
+    "buy_type": "value",
+    "data_volumes": [
+      {
+        "iops": 1,
+        "kms_id": "value",
+        "size": 1,
+        "throughput": 1,
+        "type": "value"
+      }
+    ],
+    "desktop_ips": [
+      {}
+    ],
+    "desktop_name": "value",
+    "desktop_name_policy_id": "value",
+    "desktop_type": "value",
+    "desktops": [
+      {
+        "computer_name": "value",
+        "copy_volume_desktop_id": "value",
+        "copy_volume_ids": [
+          {}
+        ],
+        "desktop_name_prefix": "value",
+        "domain": "value",
+        "if_delete_old_desktop": true,
+        "os_host_name": "value",
+        "user_email": "value",
+        "user_group": "value",
+        "user_name": "value",
+        "user_phone": "value"
+      }
+    ],
+    "domain": "value",
+    "eip": {
+      "bandwidth_size": 1,
+      "charge_mode": "value",
+      "id": "value",
+      "type": "value"
+    },
+    "email_notification": true,
+    "enterprise_project_id": "value",
+    "hour_package_offering_id": "value",
+    "hour_package_product_id": "value",
+    "if_mount_old_desktop_disk": true,
+    "image_id": "value",
+    "image_type": "value",
+    "nics": [
+      {
+        "subnet_id": "value"
+      }
+    ],
+    "ou_name": "value",
+    "product_id": "value",
+    "root_volume": {
+      "iops": 1,
+      "kms_id": "value",
+      "size": 1,
+      "throughput": 1,
+      "type": "value"
+    },
+    "security_groups": [
+      {
+        "id": "value"
+      }
+    ],
+    "size": 1,
+    "tags": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud Workspace CreateDesktop --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    创建云桌面总任务id。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "job_id": "3979904c-7beb-4f34-835f-2fa989a5550a"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

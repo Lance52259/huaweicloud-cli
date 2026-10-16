@@ -1,0 +1,344 @@
+# ListRealTimeSessions
+
+This API is used to query real-time sessions of a DB instance.
+
+- Service: GaussDBforopenGauss (GaussDBforopenGauss)
+- API Version: v3
+- Request: `POST /v3/{{project_id}}/instances/{{instance_id}}/real-time-session`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Language
+    optional    string    header    **Definition**:
+    Language.
+    **Constraints**:
+    N/A
+    **Range**:
+    - zh-cn
+    - en-us
+    
+    **Default Value**:
+    en-us
+  --instance_id
+    required    string    path    **Definition**:
+    Instance ID, this parameter is the unique identifier for the instance created by the user.
+    **Constraints**:
+    N/A
+    **Range**:
+    Can only consist of English letters and numbers, with a length of 36 characters.
+    **Default Value**:
+    N/A
+  --component_id
+    required    string    body    **Definition**：
+    Component ID.
+    **Constraints**：
+    Only the ID of a CN or DN (primary or standby) component deployed on the node specified by node_id is allowed.
+    **Range**：
+    N/A
+    **Default Value**:
+    N/A
+  --node_id
+    required    string    body    **Definition**：
+    Node ID.
+    **Constraints**：
+    This API is suitable only for nodes with CNs or DNs (primary or standby DNs).
+    **Range**：
+    N/A
+    **Default Value**：
+    N/A
+  --query_info.client_ip
+    optional    string    body    **Definition**：
+    IP address of the client.
+    **Constraints**：
+    N/A
+    **Range**：
+    N/A
+    **Default Value**：
+    N/A
+  --query_info.database_name
+    optional    string    body    **Definition**：
+    Database name.
+    **Constraints**：
+    N/A
+    **Range**：
+    N/A
+    **Default Value**：
+    N/A
+  --query_info.user_name
+    optional    string    body    **Definition**：
+    Username.
+    **Constraints**：
+    N/A
+    **Range**：
+    N/A
+    **Default Value**：
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud GaussDBforopenGauss ListRealTimeSessions --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud GaussDBforopenGauss ListRealTimeSessions --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "component_id": "value",
+    "node_id": "value",
+    "query_info": {
+      "client_ip": "value",
+      "database_name": "value",
+      "user_name": "value"
+    }
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud GaussDBforopenGauss ListRealTimeSessions --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  sessions.[N].session_id
+    string    **Definition**：
+    Session ID.
+    **Range**：
+    N/A
+  sessions.[N].pid
+    string    **Definition**：
+    Thread ID.
+    **Range**：
+    N/A
+  sessions.[N].unique_sql_id
+    string    **Definition**：
+    SQL ID.
+    **Range**：
+    N/A
+  sessions.[N].database_name
+    string    **Definition**：
+    Database name.
+    **Range**：
+    N/A
+  sessions.[N].client_ip
+    string    **Definition**：
+    IP address of the client.
+    **Range**：
+    N/A
+  sessions.[N].user_name
+    string    **Definition**：
+    Username.
+    **Range**：
+    N/A
+  sessions.[N].wait
+    string    **Definition**：
+    Whether to wait.
+    **Range**：
+    N/A
+  sessions.[N].block_session
+    string    **Definition**：
+    Blocked session ID.
+    **Range**：
+    N/A
+  sessions.[N].wait_event
+    string    **Definition**：
+    Wait event.
+    **Range**：
+    N/A
+  sessions.[N].state
+    string    **Definition**：
+    Status.
+    **Range**：
+    N/A
+  sessions.[N].query_runtime
+    string    **Definition**：
+    Statement execution duration.
+    **Range**：
+    N/A
+  sessions.[N].query
+    string    **Definition**：
+    SQL text.
+    **Range**：
+    N/A
+  sessions.[N].back_end_start
+    integer    **Definition**：
+    Start time of the session.
+    **Range**：
+    N/A
+  sessions.[N].transaction_start
+    integer    **Definition**：
+    Start time of the transaction.
+    **Range**：
+    N/A
+  sessions.[N].query_start
+    integer    **Definition**：
+    Start time of the statement.
+    **Range**：
+    N/A
+  sessions.[N].application_name
+    string    **Definition**：
+    Application name.
+    **Range**：
+    N/A
+  sessions.[N].exec_time
+    string    **Definition**：
+    Session duration, in seconds.
+    **Range**：
+    N/A
+  sessions.[N].trans_num
+    string    **Definition**：
+    Number of transactions.
+    **Range**：
+    N/A
+  sessions.[N].rollback_num
+    string    **Definition**：
+    Number of rollbacks.
+    **Range**：
+    N/A
+  sessions.[N].sql_num
+    string    **Definition**：
+    Number of SQL statements.
+    **Range**：
+    N/A
+  sessions.[N].client_port
+    string    **Definition**：
+    TCP port number that the client uses for communication with the backend (–1 if a Unix socket is used).
+    **Range**：
+    N/A
+  sessions.[N].query_id
+    string    **Definition**：
+    Query statement ID.
+    **Range**：
+    N/A
+  sessions.[N].transaction_time_cost
+    string    **Definition**：
+    Duration of the last transaction executed by the current user.
+    **Range**：
+    N/A
+  sessions.[N].trace_id
+    string    **Definition**：
+    Trace ID specified by the driver, which is used to identify a request of an application.
+    **Range**：
+    N/A
+  sessions.[N].global_session_id
+    string    **Definition**：
+    ID of the last global session executed by the current user.
+    **Range**：
+    N/A
+  sessions.[N].top_transaction_id
+    string    **Definition**：
+    ID of the last top-level transaction executed by the current user.
+    **Range**：
+    N/A
+  sessions.[N].current_transaction_id
+    string    **Definition**：
+    ID of the last transaction executed by the current user.
+    **Range**：
+    N/A
+  sessions.[N].xlog_quantity_pretty
+    string    **Definition**：
+    Amount of Xlogs used by the last transaction executed by the current user, in readable format.
+    **Range**：
+    N/A
+  sessions.[N].wait_status
+    string    **Definition**：
+    Waiting status of the instance thread.
+    **Range**：
+    N/A
+  sessions.[N].lwt_id
+    string    **Definition**：
+    Lightweight thread ID of the instance.
+    **Range**：
+    N/A
+  sessions.[N].thread_name
+    string    **Definition**：
+    Instance thread name.
+    **Range**：
+    N/A
+  sessions.[N].lock_mode
+    string    **Definition**：
+    Lock wait mode of the instance.
+    **Range**：
+    N/A
+  sessions.[N].parent_session_id
+    string    **Definition**：
+    Parent session ID of the instance.
+    **Range**：
+    N/A
+  sessions.[N].smp_id
+    string    **Definition**：
+    Concurrent thread ID of the instance.
+    **Range**：
+    N/A
+  sessions.[N].lock_tag
+    string    **Definition**：
+    Information about the lock that the instance thread is waiting to obtain.
+    **Range**：
+    N/A
+  sessions.[N].component_name
+    string    **Definition**：
+    Component name.
+    **Range**：
+    N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "sessions": [
+    {
+      "application_name": "gsql",
+      "back_end_start": 1690448618645,
+      "block_session": "",
+      "client_ip": "23.100.74.131",
+      "database_name": "postgres",
+      "exec_time": "97",
+      "pid": "140623987341056",
+      "query": "select pg_sleep(100);",
+      "query_runtime": "00:00:22.641774",
+      "query_start": 1690448618689,
+      "rollback_num": "0",
+      "session_id": "725",
+      "sql_num": "0",
+      "state": "active",
+      "trans_num": "0",
+      "transaction_start": 1690448618689,
+      "unique_sql_id": "3545025713",
+      "user_name": "root",
+      "wait": "f",
+      "wait_event": "none"
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

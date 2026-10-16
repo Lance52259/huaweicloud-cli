@@ -1,0 +1,195 @@
+# UpdateTranscodeTemplate
+
+Modifies a transcoding template
+
+- Service: VOD (VOD)
+- API Version: v1
+- Request: `PUT /v2/{{project_id}}/asset/template/transcodings`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Sdk-Date
+    optional    string    header    Time when the request is sent. This parameter is mandatory for AK/SK authentication.
+  --group_id
+    required    string    body    Template group name<br/>
+  --additional_manifests.[N].manifest_name_modifier
+    optional    string    body    Index suffix, which can contain only digits, letters, underscores (_), and hyphens (-).
+  --additional_manifests.[N].selected_outputs.[N]
+    optional    array<string>    body    Stream names.A maximum of nine streams are allowed.
+  --common.adaptation
+    optional    string    body    SHORT: adaptive width<br/>
+    LONG: adaptive height<br/>
+    NONE: adaptive width and height<br/>
+  --common.audio_codec
+    optional    string    body    Audio encoding format<br/>
+    AAC: AAC format (default)<br/>
+    HEAAC1: HEAAC1 format<br/>
+    HEAAC2: HEAAC2 format<br/>
+    MP3: MP3 format<br/>
+  --common.format
+    optional    string    body    Format<br/>
+  --common.hls_audio_separate
+    optional    boolean    body    Whether the transcoded audio is stored independently.<br/>
+  --common.hls_interval
+    optional    integer    body    Segment file duration, which defaults to 5 seconds<br/>
+  --common.hls_segment_type
+    optional    string    body    Encapsulation format of fragments. Currently, TS and FMP4 are supported. The default format is TS.<br/>
+  --common.is_black_cut
+    optional    boolean    body    Whether to enable black bar removal<br/>
+  --common.max_iframes_interval
+    optional    integer    body    Maximum interval between I frames, value range: [2, 10]. The default value is 5, unit: seconds.<br/>
+  --common.preset
+    optional    integer    body    Encoding quality level, value range: [0, 2]. The value 0 indicates the default mode, the value 1 indicates that the transcoding efficiency takes precedence, the value 2 indicates that the transcoding quality takes precedence.<br/>
+  --common.pvc
+    optional    boolean    body    High definition low code switch<br/>
+  --common.upsample
+    optional    boolean    body    Upsampling<br/>
+  --common.video_codec
+    optional    string    body    Video encoding format<br/>
+  --description
+    optional    string    body    Template description<br/>
+  --is_auto_encrypt
+    optional    boolean    body    Whether to enable encryption
+  --is_default
+    optional    boolean    body    Whether a default transcoding template is used<br/>
+  --name
+    optional    string    body    Template group name<br/>
+  --quality_info_list.[N].audio.bitrate
+    optional    integer    body    Audio bitrate, in kbit/s<br/>
+  --quality_info_list.[N].audio.channels
+    optional    string    body    Number of audio channels. Possible values are:<br/>
+    AUDIO_CHANNELS_1: mono<br/>
+    AUDIO_CHANNELS_2: stereo<br/>
+    AUDIO_CHANNELS_5_1: 5.1 audio channel<br/>
+  --quality_info_list.[N].audio.sample_rate
+    optional    string    body    Audio sampling rate. Possible values are:<br/>
+    AUDIO_SAMPLE_AUTO (default),
+    AUDIO_SAMPLE_22050: 22050 Hz<br/>
+    AUDIO_SAMPLE_32000: 32000 Hz<br/>
+    AUDIO_SAMPLE_44100: 44100 Hz<br/>
+    AUDIO_SAMPLE_48000: 48000 Hz<br/>
+    AUDIO_SAMPLE_96000: 96000 Hz<br/>
+  --quality_info_list.[N].video.bitrate
+    optional    integer    body    Bitrate, in kbit/s<br/>
+  --quality_info_list.[N].video.frame_rate
+    optional    integer    body    Frame rate (in FPS), which defaults to 0 indicating adaptive frame rate.<br/>
+  --quality_info_list.[N].video.height
+    optional    integer    body    Video height<br/>
+  --quality_info_list.[N].video.quality
+    optional    string    body    Image quality <br/>
+    The default 4K resolution is 3840 x 2160 and the bitrate is 8000 kbit/s.
+    The default 2K resolution is 2560 x 1440 and the bitrate is 7000 kbit/s.
+    The default FULL_HD resolution is 1920 x 1080 and the bitrate is 3000 kbit/s.
+    The default HD resolution is 1280 x 720 and the bitrate is 1000 kbit/s.
+    The default SD resolution is 854 x 480 and the bitrate is 600 kbit/s.
+    The default FLUENT resolution is 480 x 270 and the bitrate is 300 kbit/s.
+  --quality_info_list.[N].video.stream_name
+    optional    string    body    Stream name, which can contain only digits, letters, underscores (_), and hyphens (-).
+    If the stream name is not specified, a stream name is generated in the **video_stream_l**{*index*} format.
+  --quality_info_list.[N].video.width
+    optional    integer    body    Video width<br/>
+  --watermark_template_ids.[N]
+    optional    array<string>    body    ID array of the bound watermark template group<br/>
+```
+
+## Examples
+
+1. Run `hcloud VOD UpdateTranscodeTemplate --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud VOD UpdateTranscodeTemplate --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "additional_manifests": [
+      {
+        "manifest_name_modifier": "value",
+        "selected_outputs": [
+          {}
+        ]
+      }
+    ],
+    "common": {
+      "adaptation": "value",
+      "audio_codec": "value",
+      "format": "value",
+      "hls_audio_separate": true,
+      "hls_interval": 1,
+      "hls_segment_type": "value",
+      "is_black_cut": true,
+      "max_iframes_interval": 1,
+      "preset": 1,
+      "pvc": true,
+      "upsample": true,
+      "video_codec": "value"
+    },
+    "description": "value",
+    "group_id": "value",
+    "is_auto_encrypt": true,
+    "is_default": true,
+    "name": "value",
+    "quality_info_list": [
+      {
+        "audio": {
+          "bitrate": 1,
+          "channels": "value",
+          "sample_rate": "value"
+        },
+        "video": {
+          "bitrate": 1,
+          "frame_rate": 1,
+          "height": 1,
+          "quality": "value",
+          "stream_name": "value",
+          "width": 1
+        }
+      }
+    ],
+    "watermark_template_ids": [
+      {}
+    ]
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VOD UpdateTranscodeTemplate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "VOD.10053",
+  "error_msg": "The request parameter is illegal, illegal field: {xx}."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

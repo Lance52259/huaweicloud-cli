@@ -1,0 +1,163 @@
+# UpdateComponentConfiguration
+
+This API is used to save component configuration.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/workspaces/{{workspace_id}}/components/{{component_id}}/configurations`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --component_id
+    required    string    path    Component ID.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --configuration.[N].config_status
+    optional    string    body    **Definition**
+    Node deployment status.
+    - **UN_SAVED**: to be saved
+    - **SAVE_AND_UN_APPLY**: to be applied
+    - **MOVE_AND_UN_APPLY**: to be removed
+    - **APPLYING**: being applied
+    - **FAIL_APPLY**: failed to be applied
+    - **APPLIED**: applied
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **UN_SAVED**
+    - **SAVE_AND_UN_APPLY**
+    - **MOVE_AND_UN_APPLY**
+    - **APPLYING**
+    - **FAIL_APPLY**
+    - **APPLIED**
+    
+    **Default Value**
+    N/A
+  --configuration.[N].list.[N].file_name
+    optional    string    body    File name.
+  --configuration.[N].list.[N].file_type
+    optional    string    body    **Definition**
+    File type.
+    - **JVM** JVM configuration file type.
+    - **LOG4J2**: Log4j2 log configuration file type
+    - **YML**: YAML configuration file type
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **JVM**
+    - **LOG4J2**
+    - **YML**
+    
+    **Default Value**
+    N/A
+  --configuration.[N].list.[N].node_id
+    optional    string    body    Node ID.
+  --configuration.[N].list.[N].param.{*}
+    optional    string    body    Parameter.
+  --configuration.[N].list.[N].type
+    optional    string    body    **Definition**
+    Configuration type.
+    - **HISTORY**: historical versions
+    - **CURRENT_SAVE**: currently saved
+    - **CURRENT_APPLY**: currently applied
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **HISTORY**
+    - **CURRENT_SAVE**
+    - **CURRENT_APPLY**
+    
+    **Default Value**
+    N/A
+  --configuration.[N].node_id
+    optional    string    body    Node ID.
+  --configuration.[N].node_name
+    optional    string    body    Node name.
+  --configuration.[N].specification
+    optional    string    body    Specifications.
+```
+
+## Examples
+
+1. Run `hcloud SecMaster UpdateComponentConfiguration/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster UpdateComponentConfiguration/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "configuration": [
+      {
+        "config_status": "value",
+        "list": [
+          {
+            "file_name": "value",
+            "file_type": "value",
+            "node_id": "value",
+            "param": {
+              "{*}": "value"
+            },
+            "type": "value"
+          }
+        ],
+        "node_id": "value",
+        "node_name": "value",
+        "specification": "value"
+      }
+    ]
+  },
+  "path": {
+    "component_id": "value",
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster UpdateComponentConfiguration/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  message
+    string    Result details.
+  result
+    string    Result.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "result": "success"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

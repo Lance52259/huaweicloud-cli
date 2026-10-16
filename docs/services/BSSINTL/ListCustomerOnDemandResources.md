@@ -1,0 +1,146 @@
+# ListCustomerOnDemandResources
+
+功能描述：客户在伙伴销售平台查询已开通的按需资源
+
+- 云服务：BSSINTL（BSSINTL）
+- 接口版本：v2
+- 请求方式：`POST /v2/partners/sub-customers/on-demand-resources/query`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --X-Language
+    optional    string    header    语言。中文：zh_CN英文：en_US缺省为zh_CN。
+  --customer_id
+    required    string    body    客户账号ID。 您可以调用查询客户列表接口获取customer_id。
+  --effective_time_begin
+    optional    string    body    生效时间的开始时间。 UTC时间，格式：yyyy-MM-dd'T'HH:mm:ss'Z'，如“2019-05-06T08:05:01Z”。 其中，HH范围是0～23，mm和ss范围是0～59。
+  --effective_time_end
+    optional    string    body    生效时间的结束时间 UTC时间，格式：yyyy-MM-dd'T'HH:mm:ss'Z'，如“2019-05-06T08:05:01Z”。 其中，HH范围是0～23，mm和ss范围是0～59。
+  --indirect_partner_id
+    optional    string    body    云经销商ID。如果需要查询云经销商子客户的按需资源列表，必须携带该字段，除此之外，此参数不做处理。否则只能查询自己的子客户按需资源。
+  --limit
+    optional    integer    body    一次查询的条数，默认值为10。
+  --offset
+    optional    integer    body    偏移量，从0开始。默认值为0。  说明： offset用于分页处理，如不涉及分页，请使用默认值0。offset表示相对于满足条件的第一个数据的偏移量。如offset = 1，则返回满足条件的第二个数据至最后一个数据。 例如，满足查询条件的结果共10条数据，limit取值为10，offset取值为1，则返回的数据为2~10，第一条数据不返回。
+  --region_code
+    optional    string    body    云服务区编码，例如：“ap-southeast-1”。具体请参见地区和终端节点对应云服务的“区域”列的值。
+  --resource_ids.[N]
+    optional    array<string>    body    资源ID批量查询。 用于查询指定资源ID对应的资源。 最多支持同时传递50个ID的列表。
+  --service_type_code
+    optional    string    body    云服务类型编码，例如OBS的云服务类型编码为“hws.service.type.obs”。您可以调用查询云服务类型列表接口获取。
+  --status
+    optional    integer    body    资源状态： 1：正常（已开通）2：宽限期3：冻结中4：变更中5：正在关闭6：已关闭
+```
+
+## 请求示例
+
+1. 执行 `hcloud BSSINTL ListCustomerOnDemandResources --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud BSSINTL ListCustomerOnDemandResources --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "customer_id": "value",
+    "effective_time_begin": "value",
+    "effective_time_end": "value",
+    "indirect_partner_id": "value",
+    "limit": 1,
+    "offset": 1,
+    "region_code": "value",
+    "resource_ids": [
+      {}
+    ],
+    "service_type_code": "value",
+    "status": 1
+  }
+}
+```
+
+```bash
+hcloud BSSINTL ListCustomerOnDemandResources --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].customer_id
+    string    客户账号ID。
+  resources.[N].region_code
+    string    云服务区编码，例如：“ap-southeast-1”。具体请参见地区和终端节点对应云服务的“区域”列的值。
+  resources.[N].availability_zone_code
+    string    所属可用区的编码。
+  resources.[N].service_type_code
+    string    云服务类型编码，例如OBS的云服务类型编码为“hws.service.type.obs”。您可以调用查询云服务类型列表接口获取。
+  resources.[N].resource_type_code
+    string    资源类型编码，例如ECS的VM为“hws.resource.type.vm”。您可以调用查询资源类型列表接口获取。
+  resources.[N].service_type_name
+    string    云服务类型名称。例如ECS的云服务类型名称为“弹性云服务器”。
+  resources.[N].resource_type_name
+    string    资源类型名称。例如ECS的资源类型名称为“云主机”。
+  resources.[N].resource_id
+    string    资源ID。
+  resources.[N].resource_name
+    string    资源实例名称。
+  resources.[N].effective_time
+    string    生效时间。 UTC时间，格式：yyyy-MM-dd'T'HH:mm:ss'Z'，如“2019-05-06T08:05:01Z”。 其中，HH范围是0～23，mm和ss范围是0～59。
+  resources.[N].expire_time
+    string    失效时间。 UTC时间，格式：yyyy-MM-dd'T'HH:mm:ss'Z'，如“2019-05-06T08:05:01Z”。 其中，HH范围是0～23，mm和ss范围是0～59。
+  resources.[N].status
+    integer    资源状态： 1：正常（已开通）2：宽限期3：冻结中4：变更中5：正在关闭6：已关闭
+  resources.[N].resource_spec_code
+    string    云服务产品的资源规格。如果是VM的资源规格，则需要在规格后面添加“.win”或“.linux”，例如“s2.small.1.linux”。
+  resources.[N].resource_info
+    string    按需资源的容量大小。 格式如："resourceInfo": "{\"specSize\":40.0}"
+  resources.[N].product_spec_desc
+    string    产品规格描述。例如： 虚拟机：“通用计算增强型|c6.2xlarge.4|8vCPUs|32GB|linux”硬盘：“云硬盘_SATA_LXH01|40.0GB”
+  total_count
+    integer    查询总数。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "resources": [
+    {
+      "availability_zone_code": "cn-east-2-a",
+      "customer_id": "0846606cf580d45f0fd6c01e10c07540",
+      "effective_time": "2020-04-02T08:56:26Z",
+      "expire_time": "2020-05-02T08:56:26Z",
+      "product_spec_desc": "High IO|40.0GB",
+      "region_code": "cn-east-2",
+      "resource_id": "batch-volume-16380-00024604",
+      "resource_info": "{\"specSize\":2235.0}",
+      "resource_name": "batch-volume",
+      "resource_spec_code": "SATA",
+      "resource_type_code": "hws.resource.type.volume",
+      "service_type_code": "hws.service.type.ebs",
+      "status": 1
+    }
+  ],
+  "total_count": 1
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

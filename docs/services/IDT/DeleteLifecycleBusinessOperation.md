@@ -1,0 +1,285 @@
+# DeleteLifecycleBusinessOperation
+
+根据对象入参删除实例数据
+
+- 云服务：IDT（IDT）
+- 接口版本：v1
+- 请求方式：`POST /rdm_{{appName}}_app/services/rdm/basic/api/LifecycleBusinessOperation/delete`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --tenantId
+    optional    string    header    Tenant Id
+  --appName
+    required    string    path    appName
+  --applicationId
+    optional    string    body    应用ID
+  --params.ids.[N]
+    optional    array<integer>    body    ID列表
+```
+
+## 请求示例
+
+1. 执行 `hcloud IDT DeleteLifecycleBusinessOperation --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud IDT DeleteLifecycleBusinessOperation --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "applicationId": "value",
+    "params": {
+      "ids": [
+        {}
+      ]
+    }
+  },
+  "path": {
+    "appName": "value"
+  }
+}
+```
+
+```bash
+hcloud IDT DeleteLifecycleBusinessOperation --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  queryViewDTOList.[N].businessCode
+    string    业务编码
+  queryViewDTOList.[N].className
+    string    类名称
+  queryViewDTOList.[N].createTime.date
+    integer    -
+  queryViewDTOList.[N].createTime.day
+    integer    -
+  queryViewDTOList.[N].createTime.hours
+    integer    -
+  queryViewDTOList.[N].createTime.minutes
+    integer    -
+  queryViewDTOList.[N].createTime.month
+    integer    -
+  queryViewDTOList.[N].createTime.nanos
+    integer    -
+  queryViewDTOList.[N].createTime.seconds
+    integer    -
+  queryViewDTOList.[N].createTime.time
+    integer    -
+  queryViewDTOList.[N].createTime.timezoneOffset
+    integer    -
+  queryViewDTOList.[N].createTime.year
+    integer    -
+  queryViewDTOList.[N].creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  queryViewDTOList.[N].description
+    string    中文描述
+  queryViewDTOList.[N].descriptionEn
+    string    英文描述
+  queryViewDTOList.[N].disableFlag
+    boolean    失效标识
+  queryViewDTOList.[N].id
+    integer    ID
+  queryViewDTOList.[N].lastUpdateTime.date
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.day
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.hours
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.minutes
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.month
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.nanos
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.seconds
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.time
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.timezoneOffset
+    integer    -
+  queryViewDTOList.[N].lastUpdateTime.year
+    integer    -
+  queryViewDTOList.[N].modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  queryViewDTOList.[N].name
+    string    中文名称
+  queryViewDTOList.[N].nameEn
+    string    英文名称
+  queryViewDTOList.[N].rdmExtensionType
+    string    扩展类型
+  queryViewDTOList.[N].tenant.className
+    string    类名称
+  queryViewDTOList.[N].tenant.code
+    string    租户编码
+  queryViewDTOList.[N].tenant.createTime.date
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.day
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.hours
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.minutes
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.month
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.nanos
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.seconds
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.time
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.timezoneOffset
+    integer    -
+  queryViewDTOList.[N].tenant.createTime.year
+    integer    -
+  queryViewDTOList.[N].tenant.creator
+    string    创建人，格式为“工号+姓名”。例如：00000+张三。
+  queryViewDTOList.[N].tenant.dataSource
+    string    租户使用的数据源名称
+  queryViewDTOList.[N].tenant.description
+    string    描述
+  queryViewDTOList.[N].tenant.disableFlag
+    boolean    失效标识
+  queryViewDTOList.[N].tenant.id
+    integer    ID
+  queryViewDTOList.[N].tenant.lastUpdateTime.date
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.day
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.hours
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.minutes
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.month
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.nanos
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.seconds
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.time
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.timezoneOffset
+    integer    -
+  queryViewDTOList.[N].tenant.lastUpdateTime.year
+    integer    -
+  queryViewDTOList.[N].tenant.modifier
+    string    修改人，格式为“工号+姓名”。例如：00000+张三。
+  queryViewDTOList.[N].tenant.name
+    string    名称
+  queryViewDTOList.[N].tenant.rdmExtensionType
+    string    扩展类型
+  state
+    integer    -
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "queryViewDTOList": [
+    {
+      "businessCode": "string",
+      "className": "string",
+      "createTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "creator": "string",
+      "description": "string",
+      "descriptionEn": "string",
+      "disableFlag": false,
+      "id": 0,
+      "lastUpdateTime": {
+        "date": 0,
+        "day": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "timezoneOffset": 0,
+        "year": 0
+      },
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
+      "rdmExtensionType": "string",
+      "tenant": {
+        "className": "string",
+        "code": "string",
+        "createTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "creator": "string",
+        "dataSource": "DefaultDataSource",
+        "description": "string",
+        "disableFlag": false,
+        "id": 0,
+        "lastUpdateTime": {
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
+        },
+        "modifier": "string",
+        "name": "string",
+        "rdmExtensionType": "string",
+        "tenant": null
+      }
+    }
+  ],
+  "state": 0
+}
+```
+### 成功响应示例（HTTP 201）
+
+```json
+"string"
+```
+
+## 常见错误码
+
+该云服务暂无内置错误码数据。

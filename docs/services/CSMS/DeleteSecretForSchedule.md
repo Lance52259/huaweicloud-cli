@@ -1,0 +1,136 @@
+# DeleteSecretForSchedule
+
+指定延迟删除时间，创建删除凭据的定时任务，可设置7~30天的的延迟删除时间。
+
+- 云服务：CSMS（CSMS）
+- 接口版本：v1
+- 请求方式：`POST /v1/{{project_id}}/secrets/{{secret_name}}/scheduled-deleted-tasks/create`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --secret_name
+    required    string    path    凭据名称。
+  --recovery_window_in_days
+    required    integer    body    创建定时删除凭据的任务，且指定可恢复的天数。
+    
+    约束：7~30。
+    
+    默认值：30。
+```
+
+## 请求示例
+
+```bash
+hcloud CSMS DeleteSecretForSchedule --cli-profile=profileName --project_id=value --secret_name=value --recovery_window_in_days=1
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  secret.id
+    string    凭据的资源标识符。
+  secret.name
+    string    凭据名称。
+  secret.state
+    string    凭据状态，取值如下：
+    
+    ENABLED：表示启用状态
+    
+    DISABLED：表示禁用状态
+    
+    PENDING_DELETE：表示待删除状态
+    
+    FROZEN：表示冻结状态
+  secret.kms_key_id
+    string    用于加密凭据值的KMS主密钥的ID值。
+  secret.description
+    string    凭据的描述信息。
+  secret.create_time
+    integer    凭据创建时间，时间戳，即从1970年1月1日至该时间的总秒数。
+  secret.update_time
+    integer    凭据上次更新时间，时间戳，即从1970年1月1日至该时间的总秒数。
+  secret.scheduled_delete_time
+    integer    凭据计划删除时间，时间戳，即从1970年1月1日至该时间的总秒数。
+    
+    凭据不在删除计划中时，本项值为null。
+  secret.secret_type
+    string    凭据类型
+    
+    - COMMON：通用凭据(默认)。用于应用系统中的各种敏感信息储存。
+    - RDS：RDS凭据 。专门针对RDS的凭据，用于存储RDS的账号信息。（已不支持，使用RDS-FG替代）
+    - RDS-FG：RDS凭据 。专门针对RDS的凭据，用于存储RDS的账号信息。
+    - GaussDB-FG：TaurusDB凭据。专门针对TaurusDB的凭据，用于存储TaurusDB的账号信息。
+  secret.auto_rotation
+    boolean    自动轮转
+    
+    取值：true 开启, false 关闭(默认)
+  secret.rotation_period
+    string    轮转周期
+    
+    约束：6小时-8,760小时 （365天）
+    
+    类型：Integer[unit] ，Integer表示时间长度 。unit表示时间单位，d（天）、h（小时）、m（分钟）、s（秒）。例如 1d 表示一天，24h也表示一天
+    
+    说明：当开启自动轮转时，必须填写该值
+  secret.rotation_config
+    string    轮转配置
+    
+    约束：范围不超过1024个字符。
+    
+    当secret_type为RDS-FG、GaussDB-FG时，配置为{"InstanceId":"","SecretSubType":""}
+    
+    说明：当secret_type为RDS-FG、GaussDB-FG时，必须填写该值
+    
+    InstanceId为实例ID,SecretSubType为轮转子类型，取值为：SingleUser，MultiUser。
+    
+    SingleUser：指定轮转类型为单用户模式轮转，每次轮转将指定账号重置为新的口令。
+    
+    MultiUser：指定轮转类型为双用户模式轮转，SYSCURRENT和SYSPREVIOUS分别引用其中一个账号。凭据轮转时，SYSPREVIOUS引用的账号口令会被重置为新的随机口令，随后凭据交换SYSCURRENT和SYSPREVIOUS对账号的引用。
+  secret.rotation_time
+    integer    轮转时间戳
+  secret.next_rotation_time
+    integer    下一次轮转时间戳
+  secret.event_subscriptions.[N]
+    array<string>    基础事件类型。
+  secret.enterprise_project_id
+    string    企业项目ID
+  secret.rotation_func_urn
+    string    FunctionGraph函数的urn。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "secret": {
+    "create_time": 1581507580000,
+    "description": "description",
+    "id": "bb6a3d22-dc93-47ac-b5bd-88df7ad35f1e",
+    "kms_key_id": "b168fe00ff56492495a7d22974df2d0b",
+    "name": "test",
+    "scheduled_delete_time": 1581507580000,
+    "state": "ENABLED",
+    "update_time": 1581507580000
+  }
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

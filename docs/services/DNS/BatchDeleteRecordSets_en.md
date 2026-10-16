@@ -1,0 +1,268 @@
+# BatchDeleteRecordSets
+
+This API is used to delete record sets in batches.
+The response contains only the record sets that are deleted.
+You can delete record sets in public and private zones in batches.
+
+- Service: DNS (DNS)
+- API Version: v2
+- Request: `DELETE 02 /v2.1/recordsets`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --recordset_ids.[N]
+    required    array<string>    body    **Definition**
+    ID list of record sets to be deleted
+    **Constraints**
+    You can specify a maximum of 100 IDs.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  --zone_type
+    required    string    body    **Definition**
+    Zone type
+    **Constraints**
+    N/A
+    **Range**
+    - **public**: Public zone
+    - **private**: Private zone
+    
+    **Default Value**
+    N/A
+```
+
+## Examples
+
+1. Run `hcloud DNS BatchDeleteRecordSets --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud DNS BatchDeleteRecordSets --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "recordset_ids": [
+      {}
+    ],
+    "zone_type": "value"
+  }
+}
+```
+
+```bash
+hcloud DNS BatchDeleteRecordSets --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 202) fields:
+
+```text
+  recordsets.[N].id
+    string    **Definition**
+    Record set ID
+    **Range**
+    N/A
+  recordsets.[N].name
+    string    **Definition**
+    Record set name
+    **Range**
+    N/A
+  recordsets.[N].description
+    string    **Definition**
+    The description of the record set.
+    **Range**
+    The value can contain a maximum of 255 characters.
+  recordsets.[N].type
+    string    **Definition**
+    Record set type.
+    **Range**
+    - A: maps a domain name to specified IPv4 addresses.
+    - AAAA: maps a domain name to specified IPv6 addresses.
+    - MX: maps domain names to email servers.
+    - CNAME: maps one domain name to another domain name or multiple domain names to one domain name.
+    - TXT: stores text-based information associated with a domain name.
+    - SRV: records the services provided by servers.
+    - NS: specifies the authoritative DNS server of a domain name.
+    - SOA: provides basic information about domain names and details about authoritative servers.
+    - CAA: specifies the CA that issues HTTPS certificates for a domain name to prevent incorrect certificate issuing. It only applies to public domain name resolution.
+    - PTR: maps an IP address back to a domain name. It only applies to private domain name resolution.
+  recordsets.[N].ttl
+    integer    **Definition**
+    Record set caching duration (in seconds) on a local DNS server. The longer the duration is, the slower the update will be applied.
+    **Range**
+    **1** to **2147483647**
+  recordsets.[N].records.[N]
+    array<string>    **Definition**
+    Record set value
+    **Range**
+    N/A
+  recordsets.[N].status
+    string    **Definition**
+    The status of the record set.
+    **Range**
+    - **ACTIVE**: The zone is normal.
+    - **PENDING_CREATE**: The zone is being created.
+    - **PENDING_UPDATE**: The zone is being updated.
+    - **PENDING_DELETE**: The zone is being deleted.
+    - **PENDING_FREEZE**: The zone is being frozen.
+    - **FREEZE**: The zone is frozen.
+    - **ILLEGAL**: The zone is frozen due to abuse.
+    - **POLICE**: The zone is frozen due to security reasons.
+    - **PENDING_DISABLE**: The zone is being disabled.
+    - **DISABLE**: The zone is disabled.
+    - **ERROR**: The zone failed to be created.
+  recordsets.[N].zone_id
+    string    **Definition**
+    Zone ID of the record set
+    **Range**
+    N/A
+  recordsets.[N].zone_name
+    string    **Definition**
+    The zone that hosts the record set.
+    **Range**
+    N/A
+  recordsets.[N].line
+    string    **Definition**
+    Resolution line ID
+    **Range**
+    N/A
+  recordsets.[N].alias_target.resource_type
+    string    **Definition**
+    Services that support domain name aliases
+    **Constraints**
+    N/A
+    **Range**
+    - **cloudsite**: Enterprise Web Portal (EWP)
+    - **waf**: Web Application Firewall (WAF)
+    
+    **Default Value**
+    N/A
+  recordsets.[N].alias_target.resource_domain_name
+    string    **Definition**
+    Domain name of the target service
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  recordsets.[N].created_at
+    string    **Definition**
+    The creation time.
+    Format: *yyyy-MM-dd'T'HH:mm:ss.SSS*
+    **Range**
+    N/A
+  recordsets.[N].updated_at
+    string    **Definition**
+    The update time.
+    Format: *yyyy-MM-dd'T'HH:mm:ss.SSS*
+    **Range**
+    N/A
+  recordsets.[N].health_check_id
+    string    **Definition**
+    Health check ID
+    **Range**
+    N/A
+  recordsets.[N].default
+    boolean    **Definition**
+    Whether the record set is created by default. A default record set cannot be deleted.
+    **Range**
+    N/A
+  recordsets.[N].project_id
+    string    **Definition**
+    ID of the project to which the record set belongs
+    **Range**
+    N/A
+  recordsets.[N].links.self
+    string    Link to the current resource.
+  recordsets.[N].weight
+    integer    **Definition**
+    Weight of the record set
+    **Range**
+    **0** to **1000**
+  metadata.total_count
+    integer    **Definition**
+    Number of resources that meet the filter criteria. The number is irrelevant to **limit** or **offset**.
+    **Range**
+    N/A
+```
+
+## Output Examples
+
+### Successful response example (HTTP 202)
+
+```json
+{
+  "links": {
+    "self": "https://Endpoint/v2.1/recordsets"
+  },
+  "metadata": {
+    "total_count": 2
+  },
+  "recordsets": [
+    {
+      "created_at": "2016-11-17T11:56:03.439",
+      "default": false,
+      "id": "2c9eb155587194ec01587224c9f9014a",
+      "line": "default_view",
+      "links": {
+        "self": "https://Endpoint/v2.1/zones/2c9eb155587194ec01587224c9f90149/recordsets/2c9eb155587194ec01587224c9f9014a"
+      },
+      "name": "example.com.",
+      "project_id": "e55c6f3dc4e34c9f86353b664ae0e70c",
+      "records": [
+        "1.1.1.1"
+      ],
+      "set_id": null,
+      "status": "PENDING_DELETE",
+      "ttl": 300,
+      "type": "A",
+      "updated_at": "2016-11-17T11:56:06.439",
+      "weight": null,
+      "zone_id": "2c9eb155587194ec01587224c9f90149",
+      "zone_name": "example.com."
+    },
+    {
+      "created_at": "2016-11-17T11:56:03.439",
+      "default": false,
+      "id": "2c9eb155587194ec01587224c9f9014c",
+      "line": "default_view",
+      "links": {
+        "self": "https://Endpoint/v2.1/zones/2c9eb155587194ec01587224c9f90149/recordsets/2c9eb155587194ec01587224c9f9014c"
+      },
+      "name": "1.example.com.",
+      "project_id": "e55c6f3dc4e34c9f86353b664ae0e70c",
+      "records": [
+        "2.2.2.2"
+      ],
+      "set_id": null,
+      "status": "PENDING_DELETE",
+      "ttl": 172800,
+      "type": "A",
+      "updated_at": "2016-11-17T11:56:06.439",
+      "weight": null,
+      "zone_id": "2c9eb155587194ec01587224c9f90149",
+      "zone_name": "example.com."
+    }
+  ]
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

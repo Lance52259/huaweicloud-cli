@@ -5,13 +5,13 @@ cliToolName=''
 installFileName=''
 
 if [ -z "${Station}" ]; then
-  echo "ERROR: Station parameter is not set"
-  exit 1
+  echo "WARNING: Station parameter is not set, use default 'cn'"
+  Station=cn
 fi
 
 if [ -z "${Release_Version}" ]; then
-  echo "ERROR: Release_Version parameter is not set"
-  exit 1
+  echo "WARNING: Release_Version parameter is not set, use default '0.0.0'"
+  Release_Version=0.0.0
 fi
 
 echo "${Release_Version}" >> version.txt

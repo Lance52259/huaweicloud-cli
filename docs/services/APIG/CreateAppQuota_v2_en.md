@@ -1,0 +1,134 @@
+# CreateAppQuota
+
+This API is used to create a credential quota.
+
+- Service: APIG (APIG)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/apigw/instances/{{instance_id}}/app-quotas`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --call_limits
+    required    integer    body    Maximum number of times a credential quota can be called.
+  --name
+    required    string    body    Quota name. Start with a letter. Use letters, digits, or underscores (_).
+  --time_interval
+    required    integer    body    Time interval for throttling.
+  --time_unit
+    required    string    body    Time unit. The options are SECOND, MINUTE, HOUR, and DAY.
+  --remark
+    optional    string    body    Parameter description.
+    
+    Brackets (<>) are not supported.
+  --reset_time
+    optional    string    body    Time when the quota is reset for the first time. If this parameter is not specified, the time is calculated based on the first calling time by default.
+```
+
+## Examples
+
+1. Run `hcloud APIG CreateAppQuota/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud APIG CreateAppQuota/v2 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "call_limits": 1,
+    "name": "value",
+    "remark": "value",
+    "reset_time": "value",
+    "time_interval": 1,
+    "time_unit": "value"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud APIG CreateAppQuota/v2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "app_quota_id": "c900c5612dbe451bb43cbcc49cfaf2f3",
+  "call_limits": 1000,
+  "create_time": "2020-09-19T15:27:47.60571141+08:00",
+  "name": "ClientQuota_demo",
+  "reset_time": "2020-09-20 00:00:00",
+  "time_interval": 1,
+  "time_unit": "DAY"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "APIG.3325",
+  "error_msg": "The API quota name already exists"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "APIG.3030",
+  "error_msg": "The instance does not exist;id:f0fa1789-3b76-433b-a787-9892951c620ec"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

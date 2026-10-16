@@ -1,0 +1,188 @@
+# ShowDeviceAuthenticationTemplate
+
+The API is used by an application to query details about a device authentication template with a specified ID on the IoT platform.
+
+- Service: IoTDA (IoTDA)
+- API Version: v5
+- Request: `GET /v5/iot/{{project_id}}/device-authentication-templates/{{template_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --Instance-Id
+    optional    string    header    **Parameter description**: instance ID. This parameter is required only when the API is called from the management plane in the physical multi-tenant scenario. Log in to the IoTDA console and choose **Overview** in the navigation pane to check the instance ID.
+  --Sp-Auth-Token
+    optional    string    header    SP user token. Call the IoBPS service to obtain.
+  --template_id
+    required    string    path    Authentication template ID.
+```
+
+## Examples
+
+```bash
+hcloud IoTDA ShowDeviceAuthenticationTemplate --cli-profile=profileName --project_id=value --template_id=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  template_id
+    string    Authentication template ID.
+  template_name
+    string    Authentication template name.
+  create_time
+    string    Time when an authentication template is created. The value is in the format of yyyyMMdd'T'HHmmss'Z', for example, **20151212T121212Z**.
+  update_time
+    string    Time when the authentication template was last modified. The value is in the format of yyyyMMdd'T'HHmmss'Z', for example, **20151212T121212Z**.
+  description
+    string    Description of an authentication template.
+  status
+    string    **Parameter description**: authentication template status.
+    - **ACTIVE**: The authentication template is enabled.
+    - **INACTIVE**: The authentication template is disabled.
+  template_body.parameters
+    object    **Parameter description**: authentication template parameters. The clientId, username, and device certificate attributes in the MQTT connection parameters are preset on the platform.
+    - **iotda::mqtt::client_id**: client ID in the MQTT connection parameter triplet
+    - **iotda::mqtt::username**: username in the MQTT connection parameter triplet
+    - **iotda::certificate::country**: country/region, C
+    - **iotda::certificate::organization**: organization, O
+    - **iotda::certificate::organizational_unit**: organizational unit, OU
+    - **iotda::certificate::distinguished_name_qualifier**: distinguishable name qualifier, dnQualifier
+    - **iotda::certificate::state_name**: province and city, ST
+    - **iotda::certificate::common_name**: common name, CN
+    - **iotda::certificate::serial_number**: serial number, serialNumber
+    - **iotda::device::secret**: original secret of a device
+  template_body.resources.device_id
+    object    Device ID. The JSON object can obtain the device ID from parameters only by using the function under FunctionDefinition.
+  template_body.resources.timestamp.type
+    string    **UNIX**: Unix timestamp, which is a long integer at the second level. **FORMAT**: time format specified in the format field.
+  template_body.resources.timestamp.pattern
+    string    Date and time format.
+  template_body.resources.timestamp.value
+    object    Timestamp of the device connection. You can use the FunctionDefinition function to generate the timestamp. To disable timestamp verification, leave this field empty (**{}**).
+  template_body.resources.password
+    object    The MQTT authentication password is required for password authentication mode, not for certificate authentication mode. To generate the password from the parameters, use the FunctionDefinition function. The platform verifies that the parsed function result matches the MQTT connection password for successful authentication. The function must contain the device original secret parameter *${iotda::device::secret}* and can be used only in the hash function.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "create_time": "20230810T070547Z",
+  "description": "myTemplate",
+  "status": "ACTIVE",
+  "template_body": {
+    "parameters": {
+      "iotda::device::secret": {
+        "type": "String"
+      },
+      "iotda::mqtt::client_id": {
+        "type": "String"
+      },
+      "iotda::mqtt::username": {
+        "type": "String"
+      }
+    },
+    "resources": {
+      "device_id": {
+        "Fn::SplitSelect": [
+          "${iotda::mqtt::username}",
+          "\u0026",
+          0
+        ]
+      },
+      "password": {
+        "Fn::HmacSHA256": [
+          {
+            "Fn::Sub": [
+              "clientId${clientId}deviceName${deviceName}productKey${productKey}timestamp${timestamp}",
+              {
+                "clientId": {
+                  "Fn::SplitSelect": [
+                    "${iotda::mqtt::client_id}",
+                    "|",
+                    0
+                  ]
+                },
+                "deviceName": {
+                  "Fn::SplitSelect": [
+                    "${iotda::mqtt::username}",
+                    "\u0026",
+                    0
+                  ]
+                },
+                "productKey": {
+                  "Fn::SplitSelect": [
+                    "${iotda::mqtt::username}",
+                    "\u0026",
+                    1
+                  ]
+                },
+                "timestamp": {
+                  "Fn::SplitSelect": [
+                    {
+                      "Fn::SplitSelect": [
+                        "${iotda::mqtt::client_id}",
+                        "|",
+                        2
+                      ]
+                    },
+                    "=",
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "${iotda::device::secret}"
+        ]
+      },
+      "timestamp": {
+        "type": "UNIX",
+        "value": {
+          "Fn::MathDiv": [
+            {
+              "Fn::ParseLong": {
+                "Fn::SplitSelect": [
+                  {
+                    "Fn::SplitSelect": [
+                      "${iotda::mqtt::client_id}",
+                      "|",
+                      2
+                    ]
+                  },
+                  "=",
+                  1
+                ]
+              }
+            },
+            1000
+          ]
+        }
+      }
+    }
+  },
+  "template_id": "5c90fa7d3c4e4405e8525079",
+  "template_name": "myTemplate",
+  "update_time": "20230810T070547Z"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

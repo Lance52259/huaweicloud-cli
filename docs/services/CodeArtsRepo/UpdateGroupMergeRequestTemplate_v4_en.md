@@ -1,0 +1,128 @@
+# UpdateGroupMergeRequestTemplate
+
+Update a merge request template.
+
+- Service: CodeArtsRepo (CodeArtsRepo)
+- API Version: v4
+- Request: `PUT /v4/groups/{{group_id}}/merge-requests/template/{{template_id}}`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --group_id
+    required    integer    path    **Definition**
+    Repository group ID, which is the numeric ID next to Group ID on the repository group homepage.
+    **Default Value**
+    N/A
+  --template_id
+    required    integer    path    **Definition**
+    MR template ID.
+  --template_name
+    required    string    body    **Definition**
+    Template name.
+  --auto_extract_mr_title
+    optional    integer    body    **Definition**
+    Auto extract MR title.
+    0: not extract
+    1: extract commit message
+    2: extract the E2E ticket title
+  --description
+    optional    string    body    **Definition**
+    Description.
+  --is_default
+    optional    boolean    body    **Definition**
+    Whether to set as the default template.
+  --is_wip
+    optional    boolean    body    **Definition**
+    Whether to add [WIP] to the title.
+  --merge_request_title
+    optional    string    body    **Definition**
+    MR title. (This parameter is valid when the MR title is not auto extracted.)
+```
+
+## Examples
+
+1. Run `hcloud CodeArtsRepo UpdateGroupMergeRequestTemplate/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud CodeArtsRepo UpdateGroupMergeRequestTemplate/v4 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "auto_extract_mr_title": 1,
+    "description": "value",
+    "is_default": true,
+    "is_wip": true,
+    "merge_request_title": "value",
+    "template_name": "value"
+  },
+  "path": {
+    "group_id": 1,
+    "template_id": 1
+  }
+}
+```
+
+```bash
+hcloud CodeArtsRepo UpdateGroupMergeRequestTemplate/v4 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "auto_extract_mr_title": 0,
+  "created_at": "2025-03-06T19:56:21+08:00",
+  "creator": {
+    "avatar_url": null,
+    "email": "liujian@example.com",
+    "id": 9124,
+    "name": "example_name",
+    "name_cn": "example_name",
+    "nick_name": "dev",
+    "state": "active",
+    "tenant_name": "example_name",
+    "username": "c369c68f1ff84679b5a8ed904d8bff1c",
+    "web_url": "https://example.com/c369c68f1ff84679b5a8ed904d8bff1c"
+  },
+  "description": "description",
+  "group_id": 2111987241,
+  "id": 2278,
+  "is_default": true,
+  "is_wip": true,
+  "merge_request_title": "title",
+  "template_name": "name",
+  "updated_at": "2025-03-06T19:56:21+08:00"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "DEV.00000003",
+  "error_msg": "Authentication information expired."
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

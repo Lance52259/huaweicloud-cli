@@ -1,0 +1,149 @@
+# ShowAggregateComplianceDetailsByPolicyAssignment
+
+This API is used to query resources evaluated by a specified aggregated assignment and their compliance statuses. An evaluation result contains the evaluated resource and its compliance status.
+
+- Service: RMS (RMS)
+- API Version: v1
+- Request: `POST /v1/resource-manager/domains/{{domain_id}}/aggregators/aggregate-data/policy-states/compliance-details`
+- Global service
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --domain_id
+    required    string    path    Specifies the domain ID.
+  --limit
+    optional    integer    query    Specifies the maximum number of records to return.
+  --marker
+    optional    string    query    Specifies the pagination parameter. You can use the marker value returned in the previous request as the number of the first page of records to return in this request.
+  --account_id
+    required    string    body    Specifies the source account ID.
+  --aggregator_id
+    required    string    body    Specifies the resource aggregator ID.
+  --policy_assignment_name
+    required    string    body    Specifies the assignment name.
+  --compliance_state
+    optional    string    body    Specifies the compliance result.
+  --resource_id
+    optional    string    body    Specifies the resource ID.
+  --resource_name
+    optional    string    body    Specifies the resource name.
+```
+
+## Examples
+
+1. Run `hcloud RMS ShowAggregateComplianceDetailsByPolicyAssignment --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud RMS ShowAggregateComplianceDetailsByPolicyAssignment --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "account_id": "value",
+    "aggregator_id": "value",
+    "compliance_state": "value",
+    "policy_assignment_name": "value",
+    "resource_id": "value",
+    "resource_name": "value"
+  },
+  "path": {
+    "domain_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "marker": "value"
+  }
+}
+```
+
+```bash
+hcloud RMS ShowAggregateComplianceDetailsByPolicyAssignment --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+No successful response structure information in the spec. Please supplement it and regenerate.
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "page_info": {
+    "current_count": 2,
+    "next_marker": "CAESIDdjYTM0NDc4MzBiZDQ5YzliNjMwYTk5NjgwZWFmOTBmGgQ-0aw3"
+  },
+  "policy_states": [
+    {
+      "compliance_state": "NonCompliant",
+      "domain_id": "39f4a9434e0c4bf3806e5aff54adea39",
+      "evaluation_time": 1678790655196,
+      "policy_assignment_id": "64104fff86952b3af614cabb",
+      "policy_assignment_name": "required-tag-check",
+      "policy_definition_id": "5fa9f89b6eed194ccb2c04db",
+      "region_id": "region1",
+      "resource_id": "04d5a1a31c314ebba8c73daa66c6cd12",
+      "resource_name": "group1",
+      "resource_provider": "iam",
+      "resource_type": "groups",
+      "trigger_type": "resource"
+    },
+    {
+      "compliance_state": "NonCompliant",
+      "domain_id": "39f4a9434e0c4bf3806e5aff54adea39",
+      "evaluation_time": 1678790655197,
+      "policy_assignment_id": "64104fff86952b3af614cabb",
+      "policy_assignment_name": "required-tag-check",
+      "policy_definition_id": "5fa9f89b6eed194ccb2c04db",
+      "region_id": "global",
+      "resource_id": "06c113bd3edf40eabc552d29a775b9cf",
+      "resource_name": "group2",
+      "resource_provider": "iam",
+      "resource_type": "groups",
+      "trigger_type": "resource"
+    }
+  ]
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

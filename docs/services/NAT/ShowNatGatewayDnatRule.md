@@ -1,0 +1,122 @@
+# ShowNatGatewayDnatRule
+
+查询指定的DNAT规则详情。
+
+- 云服务：NAT（NAT）
+- 接口版本：v2
+- 请求方式：`GET /v2/{{project_id}}/dnat_rules/{{dnat_rule_id}}`
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --dnat_rule_id
+    required    string    path    DNAT规则的ID。
+```
+
+## 请求示例
+
+```bash
+hcloud NAT ShowNatGatewayDnatRule --cli-profile=profileName --project_id=value --dnat_rule_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  dnat_rule.id
+    string    DNAT规则的ID。
+  dnat_rule.tenant_id
+    string    项目的ID。
+  dnat_rule.description
+    string    DNAT规则的描述。长度范围小于等于255个字符，不能包含“<”和“>”。
+  dnat_rule.port_id
+    string    虚拟机或者裸机的Port ID，对应虚拟私有云场景，与private_ip参数二选一。
+  dnat_rule.private_ip
+    string    用户私有IP地址，对应专线、云连接场景，与port_id参数二选一。
+  dnat_rule.internal_service_port
+    integer    虚拟机或者裸机对外提供服务的协议端口号。
+    取值范围：0~65535。
+  dnat_rule.nat_gateway_id
+    string    公网NAT网关实例的ID。
+  dnat_rule.floating_ip_id
+    string    弹性公网IP的id。
+  dnat_rule.floating_ip_address
+    string    弹性公网IP的IP地址。
+  dnat_rule.external_service_port
+    integer    Floatingip对外提供服务的端口号。
+    取值范围：0~65535。
+  dnat_rule.status
+    string    DNAT规则的状态。
+    取值为：
+    - ACTIVE: 可用
+    - PENDING_CREATE: 创建中
+    - PENDING_UPDATE: 更新中
+    - PENDING_DELETE: 删除中
+    - EIP_FREEZED: EIP冻结
+    - INACTIVE: 不可用
+  dnat_rule.admin_state_up
+    boolean    解冻/冻结状态。
+    取值范围： 
+    - true: 解冻
+    - false: 冻结
+  dnat_rule.internal_service_port_range
+    string    虚拟机或者裸机对外提供服务的协议端口号范围。
+    功能说明：该端口范围与external _service_port_range按顺序实现1:1映射。
+    取值范围：1~65535。
+    约束：只能以’-’字符连接端口范围。
+  dnat_rule.external_service_port_range
+    string    Floatingip对外提供服务的端口号范围。
+    功能说明：该端口范围与internal _service_port_range按顺序实现1:1映射。
+    取值范围：1~65535。
+    约束：只能以’-’字符连接端口范围
+  dnat_rule.protocol
+    string    协议类型，目前支持TCP/tcp、UDP/udp、ANY/any。
+    对应协议号6、17、0。
+  dnat_rule.created_at
+    string    DNAT规则的创建时间，格式是yyyy-mm-dd hh:mm:ss.SSSSSS。
+  dnat_rule.global_eip_id
+    string    全域弹性公网IP的id。
+  dnat_rule.global_eip_address
+    string    全域弹性公网IP的地址。
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "dnat_rule": {
+    "admin_state_up": true,
+    "created_at": "2017-11-15 15:44:42.595173",
+    "description": "my dnat rule 01",
+    "external_service_port": 242,
+    "floating_ip_address": "5.21.11.226",
+    "floating_ip_id": "bf99c679-9f41-4dac-8513-9c9228e713e1",
+    "id": "5b95c675-69c2-4656-ba06-58ff72e1d338",
+    "internal_service_port": 993,
+    "nat_gateway_id": "cda3a125-2406-456c-a11f-598e10578541",
+    "port_id": "9a469561-daac-4c94-88f5-39366e5ea193",
+    "private_ip": "",
+    "protocol": "tcp",
+    "status": "ACTIVE",
+    "tenant_id": "d199ba7e0ba64899b2e81518104b1526d"
+  }
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

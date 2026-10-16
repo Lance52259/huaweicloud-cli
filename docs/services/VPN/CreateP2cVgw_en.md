@@ -1,0 +1,192 @@
+# CreateP2cVgw
+
+This API is used to create a P2C VPN gateway.
+
+- Service: VPN (VPN)
+- API Version: v5
+- Request: `POST /v5/{{project_id}}/p2c-vpn-gateways`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --X-Client-Token
+    optional    string    header    Specifies an idempotence identifier.
+  --p2c_vpn_gateway.connect_subnet
+    required    string    body    Specifies the ID of the VPC subnet used by the P2C VPN gateway.Standard UUID
+  --p2c_vpn_gateway.vpc_id
+    required    string    body    Specifies the ID of the VPC to which the P2C VPN gateway connects.Standard UUID
+  --p2c_vpn_gateway.availability_zone_ids.[N]
+    optional    array<string>    body    Specifies an availability zone by querying the list of available zones.If this parameter is not specified,the P2C VPN gateway automatically selects an available zone.
+  --p2c_vpn_gateway.eip.bandwidth_name
+    optional    string    body    Specifies the bandwidth name.
+  --p2c_vpn_gateway.eip.bandwidth_size
+    optional    integer    body    Specifies the bandwidth size in units of Mbit/s. When the flavor is Professional1, the value must not exceed 300.
+  --p2c_vpn_gateway.eip.charge_mode
+    optional    string    body    Specifies whether the billing is based on traffic or bandwidth.
+     Value range:
+     **bandwidth**: billed by bandwidth
+     **traffic**: billed by traffic
+  --p2c_vpn_gateway.eip.id
+    optional    string    body    Specifies an EIP ID.
+  --p2c_vpn_gateway.eip.type
+    optional    string    body    Specifies the EIP type.
+     The value can be **5_bgp** (dynamic BGP) or **5_sbgp** (static BGP).
+     CN South-Guangzhou: 5_bgp and 5_sbgp
+     CN East-Shanghai1: 5_bgp and 5_sbgp
+     CN East-Shanghai2: 5_bgp and 5_sbgp
+     CN North-Beijing1: 5_bgp and 5_sbgp
+     China-Hong Kong: 5_bgp
+     AP-Bangkok: 5_bgp
+     AP-Singapore: 5_bgp
+     AF-Johannesburg: 5_bgp
+     CN Southwest-Guiyang1: 5_bgp and 5_sbgp
+     CN North-Beijing4: 5_bgp and 5_sbgp
+     LA-Santiago: 5_bgp
+     LA-Sao Paulo1: 5_bgp
+     LA-Mexico City1: 5_bgp
+     LA-Buenos Aires1: 5_bgp
+     LA-Lima1: 5_bgp
+     LA-Santiago2: 5_bgp
+    The configured value must be supported by the system.
+  --p2c_vpn_gateway.enterprise_project_id
+    optional    string    body    Specifies an enterprise project ID.
+  --p2c_vpn_gateway.flavor
+    optional    string    body    Specifies the specification of the P2C VPN gateway.
+  --p2c_vpn_gateway.max_connection_number
+    optional    integer    body    The maximum number of concurrent client connections, and it should not exceed the maximum connection limit of the specification.
+  --p2c_vpn_gateway.name
+    optional    string    body    Specifies the name of a P2C VPN gateway. The value is a string of 1 to 64 characters, including letters, digits, and underscores (_).
+  --p2c_vpn_gateway.tags.[N].key
+    optional    string    body    Specifies a tag key.
+  --p2c_vpn_gateway.tags.[N].value
+    optional    string    body    Specifies a tag value.
+```
+
+## Examples
+
+1. Run `hcloud VPN CreateP2cVgw --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud VPN CreateP2cVgw --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "p2c_vpn_gateway": {
+      "availability_zone_ids": [
+        {}
+      ],
+      "connect_subnet": "value",
+      "eip": {
+        "bandwidth_name": "value",
+        "bandwidth_size": 1,
+        "charge_mode": "value",
+        "id": "value",
+        "type": "value"
+      },
+      "enterprise_project_id": "value",
+      "flavor": "value",
+      "max_connection_number": 1,
+      "name": "value",
+      "tags": [
+        {
+          "key": "value",
+          "value": "value"
+        }
+      ],
+      "vpc_id": "value"
+    }
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VPN CreateP2cVgw --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 201) fields:
+
+```text
+  p2c_vpn_gateway
+    string    Specifies the p2c vpn gateway.
+  p2c_vpn_gateway.id
+    string    Specifies the ID of a P2C VPN gateway.
+  request_id
+    string    Specifies a request ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "p2c_vpn_gateway": {
+    "id": "string"
+  },
+  "request_id": "string"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_msg": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

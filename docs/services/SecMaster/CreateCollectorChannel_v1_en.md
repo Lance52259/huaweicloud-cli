@@ -1,0 +1,210 @@
+# CreateCollectorChannel
+
+This API is used to create a collection channel.
+
+- Service: SecMaster (SecMaster)
+- API Version: v1
+- Request: `POST /v1/{{project_id}}/workspaces/{{workspace_id}}/collector/channels`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --workspace_id
+    required    string    path    Workspace ID.
+  --group_id
+    required    string    body    UUID
+  --parser_id
+    required    string    body    UUID
+  --title
+    required    string    body    Related title.
+  --action
+    optional    string    body    **Definition**
+    Node running status monitoring.
+    - **START**: started
+    - **STOP**: stopped
+    - **REMOVE**: removed
+    - **RESTART**: restarted
+    - **REFRESH**: refreshed
+    - **INSTALL**: being installed
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **START**
+    - **STOP**
+    - **REMOVE**
+    - **RESTART**
+    - **REFRESH**
+    - **INSTALL**
+    
+    **Default Value**
+    N/A
+  --description
+    optional    string    body    Description.
+  --input.[N].connection_module_id
+    optional    string    body    UUID
+  --input.[N].fields.[N].connection_module_id
+    optional    string    body    UUID
+  --input.[N].fields.[N].name
+    optional    string    body    Name.
+  --input.[N].fields.[N].other
+    optional    string    body    Other information.
+  --input.[N].fields.[N].template_field_id
+    optional    string    body    UUID
+  --input.[N].fields.[N].type
+    optional    string    body    Type.
+  --input.[N].fields.[N].value
+    optional    string    body    Value.
+  --input.[N].name
+    optional    string    body    Name.
+  --input.[N].template_id
+    optional    string    body    UUID
+  --nodes.[N].args.[N].key
+    optional    string    body    Key.
+  --nodes.[N].args.[N].value
+    optional    string    body    Value.
+  --nodes.[N].node_id
+    optional    string    body    UUID
+  --nodes.[N].node_status
+    optional    string    body    **Definition**
+    Node status.
+    - **RUN**: running
+    - **STOP**: stopped
+    
+    **Constraints**
+    N/A
+    **Range**
+    - **RUN**
+    - **STOP**
+    
+    **Default Value**
+    N/A
+  --output.[N].connection_module_id
+    optional    string    body    UUID
+  --output.[N].fields.[N].connection_module_id
+    optional    string    body    UUID
+  --output.[N].fields.[N].name
+    optional    string    body    Name.
+  --output.[N].fields.[N].other
+    optional    string    body    Other information.
+  --output.[N].fields.[N].template_field_id
+    optional    string    body    UUID
+  --output.[N].fields.[N].type
+    optional    string    body    Type.
+  --output.[N].fields.[N].value
+    optional    string    body    Value.
+  --output.[N].name
+    optional    string    body    Name.
+  --output.[N].template_id
+    optional    string    body    UUID
+```
+
+## Examples
+
+1. Run `hcloud SecMaster CreateCollectorChannel/v1 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud SecMaster CreateCollectorChannel/v1 --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "action": "value",
+    "description": "value",
+    "group_id": "value",
+    "input": [
+      {
+        "connection_module_id": "value",
+        "fields": [
+          {
+            "connection_module_id": "value",
+            "name": "value",
+            "other": "value",
+            "template_field_id": "value",
+            "type": "value",
+            "value": "value"
+          }
+        ],
+        "name": "value",
+        "template_id": "value"
+      }
+    ],
+    "nodes": [
+      {
+        "args": [
+          {
+            "key": "value",
+            "value": "value"
+          }
+        ],
+        "node_id": "value",
+        "node_status": "value"
+      }
+    ],
+    "output": [
+      {
+        "connection_module_id": "value",
+        "fields": [
+          {
+            "connection_module_id": "value",
+            "name": "value",
+            "other": "value",
+            "template_field_id": "value",
+            "type": "value",
+            "value": "value"
+          }
+        ],
+        "name": "value",
+        "template_id": "value"
+      }
+    ],
+    "parser_id": "value",
+    "title": "value"
+  },
+  "path": {
+    "project_id": "value",
+    "workspace_id": "value"
+  }
+}
+```
+
+```bash
+hcloud SecMaster CreateCollectorChannel/v1 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  success
+    boolean    Created successfully.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "success": true
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

@@ -1,0 +1,168 @@
+# ExecutePublicScript
+
+执行公共脚本。
+脚本入参、超时时间、执行用户、资源受限
+脚本入参支持20个。
+单次下发的机器支持200个。
+单次批次内机器数量最大10个。
+最大批次数量为20批。
+
+- 云服务：COC（COC）
+- 接口版本：v1
+- 请求方式：`POST /v1/job/public-scripts/{{script_uuid}}`
+- 全局服务
+
+## 参数说明
+
+### 系统参数
+
+支持的系统参数见 [model-params.md](../../model-params.md)。
+
+### API 参数
+
+```text
+  --X-Language
+    optional    string    header    国际化标记，zh-cn表示中文，en-us或不传表示英文
+  --x-project-id
+    optional    string    header    项目ID，一个项目对应一个region
+  --x-user-profile
+    optional    string    header    IAM5.0用户信息
+  --script_uuid
+    required    string    path    公共脚本Uuid
+  --execute_batches.[N].batch_index
+    required    integer    body    批次索引，从1开始，未校验：最大值
+  --execute_batches.[N].rotation_strategy
+    required    string    body    暂停继续策略
+  --execute_batches.[N].target_instances.[N].region_id
+    required    string    body    服务器所属region
+  --execute_batches.[N].target_instances.[N].resource_id
+    required    string    body    ecs云服务器ID
+  --execute_param.execute_user
+    required    string    body    脚本执行用户，如：root
+  --execute_param.success_rate
+    required    number    body    成功率，支持小数点后一位
+  --execute_param.timeout
+    required    integer    body    超时时间，单位：秒，取值范围待定，5 < timeout < 1800
+  --execute_batches.[N].target_instances.[N].agent_sn
+    optional    string    body    该参数已废弃，传入该参数不会生效。
+  --execute_batches.[N].target_instances.[N].custom_attributes.[N].key
+    optional    string    body    自定义属性key
+  --execute_batches.[N].target_instances.[N].custom_attributes.[N].value
+    optional    string    body    自定义属性的value
+  --execute_batches.[N].target_instances.[N].project_id
+    optional    string    body    该参数已废弃，传入该参数不会生效。
+  --execute_batches.[N].target_instances.[N].provider
+    optional    string    body    资源提供者：ECS，不传默认为：ECS。请保证一次执行， 每个实例的provider是一致的。后续扩展CCE等
+  --execute_batches.[N].target_instances.[N].type
+    optional    string    body    资源提供者下资源类型，不传默认为CLOUDSERVER
+    CLOUDSERVER:CLOUDSERVER类型
+    约束： 
+    -不允许跨type支持
+  --execute_param.resourceful
+    optional    boolean    body    该参数已废弃，传入该参数不会生效。
+  --execute_param.script_params.[N].param_name
+    optional    string    body    脚本入参的名称,同一个脚本，参数名不能重复
+  --execute_param.script_params.[N].param_order
+    optional    integer    body    该参数已废弃，传入该参数不会生效。
+  --execute_param.script_params.[N].param_refer.param_id
+    optional    string    body    引用参数的唯一主键id
+  --execute_param.script_params.[N].param_refer.param_version
+    optional    string    body    引用参数的版本号
+  --execute_param.script_params.[N].param_refer.refer_type
+    optional    string    body    参数引用类型：PARAM_STORE
+  --execute_param.script_params.[N].param_value
+    optional    string    body    脚本入参的值，默认必填。有引用参数（param_refer不为空）时，允许为空
+    1.参数长度为1-4096位
+    2.可以包含大写字母、小写字母、数字及特殊字符(_-/.* ?:",=+@#\[{]})
+    3.禁止出现连续'.'
+```
+
+## 请求示例
+
+1. 执行 `hcloud COC ExecutePublicScript --skeleton` 获取请求参数的 JSON 文件骨架：
+
+```bash
+hcloud COC ExecutePublicScript --skeleton
+```
+
+2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+
+```json
+{
+  "body": {
+    "execute_batches": [
+      {
+        "batch_index": 1,
+        "rotation_strategy": "value",
+        "target_instances": [
+          {
+            "agent_sn": "value",
+            "custom_attributes": [
+              {
+                "key": "value",
+                "value": "value"
+              }
+            ],
+            "project_id": "value",
+            "provider": "value",
+            "region_id": "value",
+            "resource_id": "value",
+            "type": "value"
+          }
+        ]
+      }
+    ],
+    "execute_param": {
+      "execute_user": "value",
+      "resourceful": true,
+      "script_params": [
+        {
+          "param_name": "value",
+          "param_order": 1,
+          "param_refer": {
+            "param_id": "value",
+            "param_version": "value",
+            "refer_type": "value"
+          },
+          "param_value": "value"
+        }
+      ],
+      "success_rate": 1,
+      "timeout": 1
+    }
+  },
+  "path": {
+    "script_uuid": "value"
+  }
+}
+```
+
+```bash
+hcloud COC ExecutePublicScript --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
+
+## 响应结构
+
+成功响应（HTTP 200）字段：
+
+```text
+  data
+    string    执行公共脚本返回体:execute_uuid
+```
+
+## 输出示例
+
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "data": "SCT2023083109562601af694bf"
+}
+```
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

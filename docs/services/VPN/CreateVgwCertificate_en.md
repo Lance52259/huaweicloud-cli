@@ -1,0 +1,142 @@
+# CreateVgwCertificate
+
+This API is used to import certificates of a tenant's VPN gateway, including the signature certificate, signature private key, encryption certificate, encryption private key, and CA certificate chain. Currently, only SM certificates are supported.
+
+- Service: VPN (VPN)
+- API Version: v5
+- Request: `POST /v5/{{project_id}}/vpn-gateways/{{vgw_id}}/certificate`
+
+## Options
+
+### System Parameters
+
+See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### API Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --vgw_id
+    required    string    path    Specifies a VPN gateway instance ID.
+  --certificate.certificate
+    required    string    body    Specifies the certificate content
+  --certificate.certificate_chain
+    required    string    body    Specifies the VPN gateway's CA certificate content.
+  --certificate.enc_certificate
+    required    string    body    Specifies the content of an SM encryption certificate.
+  --certificate.enc_private_key
+    required    string    body    Specifies the private key of an SM encryption certificate.
+  --certificate.private_key
+    required    string    body    Specifies the certificate private key
+  --certificate.name
+    optional    string    body    Specifies the VPN gateway's certificate name.
+```
+
+## Examples
+
+1. Run `hcloud VPN CreateVgwCertificate --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud VPN CreateVgwCertificate --skeleton
+```
+
+2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+
+```json
+{
+  "body": {
+    "certificate": {
+      "certificate": "value",
+      "certificate_chain": "value",
+      "enc_certificate": "value",
+      "enc_private_key": "value",
+      "name": "value",
+      "private_key": "value"
+    }
+  },
+  "path": {
+    "project_id": "value",
+    "vgw_id": "value"
+  }
+}
+```
+
+```bash
+hcloud VPN CreateVgwCertificate --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
+
+## Output
+
+Successful response (HTTP 201) fields:
+
+```text
+  certificate
+    string    Specifies the certificate.
+  certificate.certificate_chain_expire_time
+    string    Specifies the time when the CA certificate expires.
+  certificate.certificate_chain_serial_number
+    string    Specifies the serial number of the CA certificate.
+  certificate.certificate_chain_subject
+    string    Specifies the CA certificate subject.
+  certificate.certificate_expire_time
+    string    Specifies the certificate expiration time
+  certificate.certificate_serial_number
+    string    Specifies the certificate serial number
+  certificate.certificate_subject
+    string    Specifies the certificate subject
+  certificate.created_at
+    string    Specifies the creation time.
+  certificate.enc_certificate_expire_time
+    string    Specifies the time when an SM encryption certificate expires.
+  certificate.enc_certificate_serial_number
+    string    Specifies the serial number of an SM encryption certificate.
+  certificate.enc_certificate_subject
+    string    Specifies the subject of an SM encryption certificate.
+  certificate.id
+    string    Specifies the certificate ID of the VPN gateway.
+  certificate.issuer
+    string    Specifies the certificate issue
+  certificate.name
+    string    Specifies the certificate name of the VPN gateway.
+  certificate.signature_algorithm
+    string    Specifies the certificate signature algorithm
+  certificate.vgw_id
+    string    Specifies a VPN gateway ID.
+  request_id
+    string    Specifies a request ID.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 201)
+
+```json
+{
+  "certificate": {
+    "certificate_chain_expire_time": "string",
+    "certificate_chain_serial_number": "string",
+    "certificate_chain_subject": "string",
+    "certificate_expire_time": "string",
+    "certificate_serial_number": "string",
+    "certificate_subject": "string",
+    "created_at": "string",
+    "enc_certificate_expire_time": "string",
+    "enc_certificate_serial_number": "string",
+    "enc_certificate_subject": "string",
+    "id": "string",
+    "issuer": "string",
+    "name": "string",
+    "signature_algorithm": "string",
+    "vgw_id": "string"
+  },
+  "request_id": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).
