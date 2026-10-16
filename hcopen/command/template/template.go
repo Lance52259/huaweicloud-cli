@@ -1,5 +1,5 @@
 // Package template
-// Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package template
 
 import (

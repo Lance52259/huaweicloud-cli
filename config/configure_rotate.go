@@ -1,5 +1,5 @@
 // Package config
-// Copyright (c) Huawei Technologies Co., Ltd. 2023-2026. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package config
 
 import (

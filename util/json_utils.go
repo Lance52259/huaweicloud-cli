@@ -1,5 +1,5 @@
 // Package util
-// Copyright (c) Huawei Technologies Co., Ltd. 2020-2024. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package util
 
 import (

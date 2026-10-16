@@ -1,5 +1,5 @@
 // Package cli
-// Copyright (c) Huawei Technologies Co., Ltd. 2022-2023. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package cli
 
 import (
