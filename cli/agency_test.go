@@ -390,7 +390,11 @@ func TestGetAgTokenByAccount(t *testing.T) {
 	err = getAgTokenByAccount(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 
@@ -410,7 +414,11 @@ func TestGetAgTokenByToken(t *testing.T) {
 	err = getAgTokenByToken(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 
@@ -466,8 +474,8 @@ func TestObtainAgencyTokenFromRemote(t *testing.T) {
 	ctx.Command.Request = model.CLIRequest{Body: []string{"testBody"}, HostList: []string{"testHost"}}
 	token, err = obtainAgencyTokenFromRemote(ctx, profile)
 	assert.Len(t, token, 0)
-	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR,
-		`parse "://testHost": missing protocol scheme`)))
+	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR,
+		`missing protocol scheme`)))
 }
 
 func TestConvertAgProfileToTokenProfile(t *testing.T) {
@@ -500,7 +508,11 @@ func TestConvertAgProfileToTokenProfile(t *testing.T) {
 	err = convertAgProfileToTokenProfile(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 	}
 }
 

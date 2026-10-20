@@ -28,9 +28,10 @@ func Run(args []string) {
 // intended for testing. It does not call os.Exit.
 func RunWithFS(args []string, dataFS fs.FS, cwd string) error {
 	rootCmd := buildRootCmdWith(shared.CommandContext{DataFS: dataFS, CWD: cwd})
-	if len(args) > 0 {
-		rootCmd.SetArgs(args)
-	}
+	// 始终显式设置参数，避免 cobra 在 args 为空时回退到 os.Args[1:]，
+	// 否则 `go test -coverprofile=...` 注入的内部参数会被当作用户命令解析
+	// （例如 -coverprofile=dbops_hcopen.out 会被拆成未知子命令 ".out"）。
+	rootCmd.SetArgs(args)
 	return rootCmd.Execute()
 }
 

@@ -173,7 +173,11 @@ func TestSetProfile(t *testing.T) {
 	err = setProfile(ctx, region)
 	assert.NotNil(t, err)
 	if err != nil {
-		assert.Contains(t, err.Error(), util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, util.NullString))
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Fail(t, fmt.Sprintf("expected CliErrorType, got %T", err))
+		}
 		assert.Contains(t, err.Error(), util.GetMessageWithTwoParam(util.MSG_USER_PASSWORD_ACCESS_FAILED_ERROR, util.NullString, util.GetSupportUrl(util.AuthSupport)))
 	}
 

@@ -86,9 +86,9 @@ func TestSendSimpleRequest(t *testing.T) {
 }
 
 func TestIsAllowReqScheme(t *testing.T) {
-	assert.True(t, isAllowReqScheme(HttpsScheme))
-	assert.True(t, isAllowReqScheme("http"))
-	assert.False(t, isAllowReqScheme("test"))
+	assert.True(t, IsAllowReqScheme(HttpsScheme))
+	assert.True(t, IsAllowReqScheme("http"))
+	assert.False(t, IsAllowReqScheme("test"))
 }
 
 // TestSendRequest 验证 SendRequest 对无效 URL 的错误处理
