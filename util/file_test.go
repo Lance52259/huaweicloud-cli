@@ -299,11 +299,10 @@ func TestWriteFileWithLock(t *testing.T) {
 }
 
 func TestCopyFile(t *testing.T) {
-	homePath, err := GetHomePath()
-	assert.Nil(t, err)
+	homePath := t.TempDir()
 	pathSrc := filepath.Join(homePath, "test3.txt")
 	pathDst := filepath.Join(homePath, "test4.txt")
-	err = CopyFile(pathSrc, pathDst)
+	err := CopyFile(pathSrc, pathDst)
 	assert.NotNil(t, err)
 	if err != nil {
 		EqualError(t, err, GetMessage(MSG_FILE_NOT_EXIST_ERROR))

@@ -259,8 +259,8 @@ func TestSetProfileContent(t *testing.T) {
 	assert.Nil(t, err)
 	conf.GetLocalConfiguration()
 	assert.Nil(t, err)
-	if !assert.Len(t, conf.Configuration.Profiles, 2) {
-		return
+	if len(conf.Configuration.Profiles) != 2 {
+		t.Fatal("expected 2 profiles")
 	}
 	ak0, sk0, _, akErr0 := conf.Configuration.Profiles[0].GetAKSKSecToken()
 	ak1, sk1, _, akErr1 := conf.Configuration.Profiles[1].GetAKSKSecToken()

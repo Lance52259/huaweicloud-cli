@@ -4,12 +4,14 @@ package model
 import (
 	"bytes"
 	"fmt"
+	"net/http"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"net/http"
-	"testing"
 )
 
 func TestGetCred(t *testing.T) {
@@ -32,9 +34,7 @@ func TestGetCred(t *testing.T) {
 
 	p.XAuthToken = "tk"
 	err = GetCred(request, &p, common.XAuthToken)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		config.XAuthTokenParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-			util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+	assert.Nil(t, err)
 
 	err = p.SetToken(config.XAuthTokenOldParam, []byte("tk"))
 	assert.Nil(t, err)
@@ -46,9 +46,8 @@ func TestGetCred(t *testing.T) {
 
 	p.AccessKeyId = "ak"
 	err = GetCred(request, &p, common.AkSk)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		config.AccessKeyParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
-			util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
+		string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam)))
 
 	err = p.SetAkAndSk(config.AccessKeyOldParam, config.SecretKeyOldParam, []byte("ak"), []byte("sk"))
 	assert.Nil(t, err)

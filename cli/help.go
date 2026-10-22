@@ -217,7 +217,7 @@ func AssociationService(write io.Writer, cmd *model.Command, operations *model.O
 	split := strings.Split(cmd.Operation, util.RefSeparator)
 	var serviceParamSlice []string
 	for apiName := range operations.ApiList {
-		if !strings.Contains(apiName, strings.ToLower(split[0])) {
+		if !strings.Contains(strings.ToLower(apiName), strings.ToLower(split[0])) {
 			continue
 		}
 		serviceParamSlice = append(serviceParamSlice, apiName)

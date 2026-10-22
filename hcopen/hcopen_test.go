@@ -14,11 +14,7 @@ import (
 
 func ctx(t *testing.T) internal.Context {
 	t.Helper()
-	cwd, err := os.MkdirTemp("", "hcopen-test-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(cwd) })
+	cwd := t.TempDir()
 	return internal.Context{CWD: cwd, DataFS: hcopen.DataRoot()}
 }
 

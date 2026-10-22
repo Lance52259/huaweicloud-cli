@@ -324,10 +324,6 @@ func TestGetAK_NullString(t *testing.T) {
 	assert.Nil(t, ak)
 }
 
-func TestGetAK_Error(t *testing.T) {
-	t.Skip("Plaintext AK/SK does not validate input format; covered by TestGetAK")
-}
-
 func TestGetSK(t *testing.T) {
 	p, err := createProfileForTest(buildConfigParamMap())
 	assert.Nil(t, err)
@@ -361,10 +357,6 @@ func TestGetSK_NullString(t *testing.T) {
 	sk := p.getSK()
 	assert.Nil(t, err)
 	assert.Nil(t, sk)
-}
-
-func TestGetSK_Error(t *testing.T) {
-	t.Skip("Plaintext AK/SK does not validate input format; covered by TestGetSK")
 }
 
 func TestGetSecToken(t *testing.T) {
@@ -403,10 +395,6 @@ func TestGetSecToken_NullString(t *testing.T) {
 	st := p.getSecToken()
 	assert.Nil(t, err)
 	assert.Nil(t, st)
-}
-
-func TestGetSecToken_Error(t *testing.T) {
-	t.Skip("Plaintext SecurityToken does not validate input format; covered by TestGetSecToken")
 }
 
 func TestCheckOldAkSk(t *testing.T) {

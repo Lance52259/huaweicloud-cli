@@ -110,7 +110,7 @@ func TestSystemHelp(t *testing.T) {
 	assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
 	assert.Contains(t, write.String(), "VPC")
 	if !util.IsWindows() {
-		assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template")
+		assert.Contains(t, write.String(), "configure | update | version | auto-complete | log | template")
 		assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
 		assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport)))
 	}

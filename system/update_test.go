@@ -35,6 +35,9 @@ func TestGetFileMode(t *testing.T) {
 }
 
 func TestUpdateCli(t *testing.T) {
+	if os.Getenv("Depository") == "" {
+		t.Skip("skip: requires Depository env (CLI release OBS path)")
+	}
 	for _, fileType := range []string{"zip", "tar.gz"} {
 		err := createOldCLIForTest(fileType)
 		assert.Nil(t, err)
@@ -92,6 +95,9 @@ func createOldCLIForTest(fileType string) error {
 }
 
 func TestDecompressCli(t *testing.T) {
+	if os.Getenv("Depository") == "" {
+		t.Skip("skip: requires Depository env (CLI release OBS path)")
+	}
 	for _, fileType := range []string{"zip", "tar.gz", "test"} {
 		err := createOldCLIForTest(fileType)
 		assert.Nil(t, err)
@@ -183,6 +189,9 @@ func TestGetUpdateFileNameForEnvironment(t *testing.T) {
 }
 
 func TestUpgrade(t *testing.T) {
+	if os.Getenv("Depository") == "" {
+		t.Skip("skip: requires Depository env (CLI release OBS path)")
+	}
 	fileType := "zip"
 	if !util.IsWindows() {
 		fileType = "tar.gz"

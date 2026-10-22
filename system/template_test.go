@@ -95,6 +95,9 @@ func TestParseSamples(t *testing.T) {
 }
 
 func TestTemplateList(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	testParams := common.InputParams{config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
 		util.OutputNumParam: &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		util.QueryParam:     &common.InputParam{Value: "templates[].id", HasParsed: true}}
@@ -112,6 +115,9 @@ func TestTemplateList(t *testing.T) {
 }
 
 func TestTemplateDownload(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	testParams := common.InputParams{}
 	err := templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
@@ -163,6 +169,9 @@ func TestGetTemplatePath(t *testing.T) {
 }
 
 func TestGetTemplateName(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	_, err := getTemplateName("test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -184,6 +193,9 @@ func prepareContextTest(profile *config.Profile) (*model.Context, error) {
 }
 
 func TestDoTemplate(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	context, err := prepareContextTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {

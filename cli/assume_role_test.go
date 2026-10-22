@@ -243,8 +243,7 @@ func TestGetAssumeRoleAKFromResponse_CredBytesPassedToProfile(t *testing.T) {
 func TestParseAKSKFromRsp_NilResponse(t *testing.T) {
 	agProfile := &config.Profile{}
 	err := parseAKSKFromRsp(nil, agProfile)
-	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))
+	assert.ErrorContains(t, err, util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))
 }
 
 // TestParseAKSKFromRsp_Success 验证 parseAKSKFromRsp 在成功响应下解析 AKSK

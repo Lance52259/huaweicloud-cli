@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2024-2026. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package model
 
 import (
@@ -74,7 +74,9 @@ func TestSendCLIRequest_Success(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.True(t, util.IsSuccess(rsp.StatusCode))
 
 	body, _ := io.ReadAll(rsp.Body)
@@ -102,7 +104,9 @@ func TestSendCLIRequest_PostWithBody(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusCreated, rsp.StatusCode)
 
 	body, _ := io.ReadAll(rsp.Body)
@@ -132,7 +136,9 @@ func TestSendCLIRequest_MultiHostFirstFails(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 
 	body, _ := io.ReadAll(rsp.Body)
@@ -160,7 +166,9 @@ func TestSendCLIRequest_AllHostsFail(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusInternalServerError, rsp.StatusCode)
 	rsp.Body.Close()
 }
@@ -187,19 +195,21 @@ func TestSendCLIRequest_WithHeaders(t *testing.T) {
 	defer srv.Close()
 
 	cliRequest := &CLIRequest{
-		Scheme: "http",
-		Method: "GET",
-		Path:   "/test",
+		Scheme:   "http",
+		Method:   "GET",
+		Path:     "/test",
 		HostList: []string{srv.Listener.Addr().String()},
 		Headers: common.InputParams{
-			"X-Auth-Token":  &common.InputParam{Value: "token123"},
+			"X-Auth-Token": &common.InputParam{Value: "token123"},
 			"Content-Type": &common.InputParam{Value: "custom/json"},
 		},
 	}
 
 	rsp, err := SendCLIRequest(cliRequest, nil)
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 	rsp.Body.Close()
 }
@@ -215,9 +225,9 @@ func TestSendCLIRequest_WithCookies(t *testing.T) {
 	defer srv.Close()
 
 	cliRequest := &CLIRequest{
-		Scheme: "http",
-		Method: "GET",
-		Path:   "/test",
+		Scheme:   "http",
+		Method:   "GET",
+		Path:     "/test",
 		HostList: []string{srv.Listener.Addr().String()},
 		Cookie: common.InputParams{
 			"session": &common.InputParam{Value: "abc123"},
@@ -226,7 +236,9 @@ func TestSendCLIRequest_WithCookies(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, nil)
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 	rsp.Body.Close()
 }
@@ -308,7 +320,9 @@ func TestSendCLIRequest_NoSignWhenProfileNil(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{Profile: nil})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 	rsp.Body.Close()
 }
@@ -330,7 +344,9 @@ func TestSendCLIRequest_NoSignWhenXApiExplorerAuthFalse(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, nil)
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 	rsp.Body.Close()
 }
@@ -363,7 +379,9 @@ func TestSendCLIRequest_ResponseBodyClosedOnFailover(t *testing.T) {
 
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 
 	body, _ := io.ReadAll(rsp.Body)
@@ -415,7 +433,9 @@ func TestSendCLIRequest_ReaderBodyMultiHost(t *testing.T) {
 	}
 	rsp, err := SendCLIRequest(cliRequest, &RequestSendConfig{RetryCount: 0, IsTargetApi: false})
 	assert.Nil(t, err)
-	assert.NotNil(t, rsp)
+	if rsp == nil {
+		t.Fatal("expected non-nil response")
+	}
 	assert.Equal(t, http.StatusOK, rsp.StatusCode)
 	rsp.Body.Close()
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/sirupsen/logrus"
@@ -17,22 +18,18 @@ import (
 
 var write = new(bytes.Buffer)
 
-func cleanupConfigTestFiles() {
-	patterns := []string{
-		"config.json",
-	}
-	for _, p := range patterns {
-		_ = os.Remove(p)
-	}
-}
-
 func TestMain(m *testing.M) {
-	common.RootPath = util.NullString
-	common.ConfigPath = "config.json"
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
+	if err != nil {
+		panic(err)
+	}
+	common.RootPath = tempDir
+	common.ConfigPath = filepath.Join(tempDir, "config.json")
 	util.CliLog = logrus.New()
-	cleanupConfigTestFiles()
 	code := m.Run()
-	cleanupConfigTestFiles()
+	if err := os.RemoveAll(tempDir); err != nil {
+		fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+	}
 	os.Exit(code)
 }
 
@@ -308,15 +305,6 @@ func TestDeleteProfile_NotExist(t *testing.T) {
 	conf := createTestConfiguration()
 	deleteProfile(conf, "test02")
 	assert.Len(t, conf.Profiles, 0)
-}
-
-// TestBase64Encode 验证 base64Encode 编码正确
-func TestBase64Encode(t *testing.T) {
-	t.Skip("base64Encode removed with the V2 encryption package")
-}
-
-func TestBase64Decode(t *testing.T) {
-	t.Skip("base64Decode removed with the V2 encryption package")
 }
 
 // TestSetGlobalVarsByConfigureAndCheck 验证 SetGlobalVarsByConfigureAndCheck 在正常配置下设置全局变量

@@ -45,7 +45,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	}
 
 	expectProfile := config.Profile{ProfileName: "test", AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
-		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
+		SkipSecureVerify: util.FalseStr, ConnectTimeout: 5, ReadTimeout: 10}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam,
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
@@ -146,7 +146,7 @@ func TestDoConfigureCmd_set(t *testing.T) {
 	err := ctx.Command.SetCustomProfile(common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}})
 	assert.Nil(t, err)
 	expectProfile := config.Profile{
-		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
+		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.FalseStr}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetToken(config.XAuthTokenParam, []byte(expectProfile.XAuthToken))
 	assert.Nil(t, err)
@@ -174,7 +174,7 @@ func TestDoConfigureCmd_show(t *testing.T) {
   "region": "",
   "projectId": "",
   "domainId": "",
-  "skipSecureVerify": "true",
+  "skipSecureVerify": "false",
   "readTimeout": 10,
   "connectTimeout": 5,
   "retryCount": 0
