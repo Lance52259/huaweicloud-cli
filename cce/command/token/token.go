@@ -22,7 +22,7 @@ func Cmd() *cobra.Command {
 	var stsEndpoint string
 	var tokenOnly bool
 
-	executeToken := func() {
+	executeToken := func() error {
 		var ak, sk, st []byte
 		if accessKey.IsEmpty() {
 			ak = config.GetEnvBytes(config.EnvAccessKey)
@@ -65,7 +65,7 @@ func Cmd() *cobra.Command {
 			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
-			os.Exit(1)
+			return err
 		}
 
 		var out string
@@ -78,10 +78,11 @@ func Cmd() *cobra.Command {
 				if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 					fmt.Print(errMsg)
 				}
-				os.Exit(1)
+				return err
 			}
 		}
 		fmt.Println(out)
+		return nil
 	}
 
 	cmd := &cobra.Command{
@@ -89,8 +90,9 @@ func Cmd() *cobra.Command {
 		Short: "Generate Kubernetes authentication token",
 		Long: `Generate a Kubernetes ExecCredential format authentication token using IAM credentials.
 This token can be used with kubectl or other Kubernetes tools for authentication.`,
-		Run: func(cmd *cobra.Command, args []string) {
-			executeToken()
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return executeToken()
 		},
 	}
 

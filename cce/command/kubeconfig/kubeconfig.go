@@ -26,7 +26,7 @@ func Cmd() *cobra.Command {
 	var external bool
 	var externalTLSVerify bool
 
-	executeKubeconfig := func() {
+	executeKubeconfig := func() error {
 		var ak, sk, st []byte
 		if accessKey.IsEmpty() {
 			ak = config.GetEnvBytes(config.EnvAccessKey)
@@ -69,13 +69,14 @@ func Cmd() *cobra.Command {
 			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
-			os.Exit(1)
+			return err
 		}
 
 		fmt.Printf("Successfully generated/updated kubeconfig at: %s\n", opts.Output)
 		fmt.Printf("Context: %s\n", opts.ContextName)
 		fmt.Printf("Cluster: %s\n", opts.ClusterID)
 		fmt.Printf("User: %s\n", opts.UserName)
+		return nil
 	}
 
 	cmd := &cobra.Command{
@@ -83,8 +84,9 @@ func Cmd() *cobra.Command {
 		Short: "Generate or update kubeconfig file for CCE cluster",
 		Long: `Generate or update a kubeconfig file with CCE authentication.
 Supports multi-cluster management and preserves existing configurations.`,
-		Run: func(cmd *cobra.Command, args []string) {
-			executeKubeconfig()
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return executeKubeconfig()
 		},
 	}
 

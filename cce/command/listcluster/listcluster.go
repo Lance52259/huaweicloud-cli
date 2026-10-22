@@ -20,7 +20,7 @@ func Cmd() *cobra.Command {
 	var cceEndpoint string
 	var projectID string
 
-	executeListCluster := func() {
+	executeListCluster := func() error {
 		var ak, sk, st []byte
 		if accessKey.IsEmpty() {
 			ak = config.GetEnvBytes(config.EnvAccessKey)
@@ -58,18 +58,20 @@ func Cmd() *cobra.Command {
 			if _, werr := fmt.Fprint(os.Stderr, errMsg); werr != nil {
 				fmt.Print(errMsg)
 			}
-			os.Exit(1)
+			return err
 		}
 
 		cluster.FprintClusters(clusters)
+		return nil
 	}
 
 	cmd := &cobra.Command{
-		Use:   "list-cluster",
-		Short: "List CCE clusters",
-		Long:  `List available CCE clusters in the specified region.`,
-		Run: func(cmd *cobra.Command, args []string) {
-			executeListCluster()
+		Use:           "list-cluster",
+		Short:         "List CCE clusters",
+		Long:          `List available CCE clusters in the specified region.`,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return executeListCluster()
 		},
 	}
 
