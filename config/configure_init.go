@@ -10,8 +10,6 @@ import (
 	"strings"
 
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
-	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -23,7 +21,7 @@ func InitConfigure() {
 	}
 	var err error
 	var allCleared bool
-	if util.IsPathExist(common.ConfigPath, common.ConfigExtPath) {
+	if util.IsPathExist(common.ConfigPath) {
 		if !util.IsMutual && !isNeedInit() {
 			return
 		}
@@ -63,13 +61,13 @@ func InitConfigure() {
 
 // 将初始化信息缓存至本地并给出操作提示
 func normalInit(paramMap common.InputParams) {
-	err := normalInitV2(paramMap)
-	if err == nil {
+	if err := normalInitV2(paramMap); err == nil {
 		showInitSuccess()
 		return
+	} else {
+		util.CLIDebug("Configuration initialization failed: " + err.Error())
+		util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CONFIGURATION_INIT_ERROR, err.Error())))
 	}
-	util.CLIDebug("V2 initialization failed: " + err.Error())
-	util.Errorln(util.CliTagError(util.GetMessageWithOneParam(util.MSG_V2_NOT_ACTIVE_SAVE, util.CliShortName)))
 }
 
 func showInitSuccess() {
@@ -85,14 +83,12 @@ func normalInitV2(paramMap common.InputParams) error {
 	_, skParam := GetReservedParamValue(paramMap, SecretKeyOldParam)
 	_, regionParam := GetReservedParamValue(paramMap, RegionOldParam)
 
-	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
+	mgr := NewConfigManager(common.ConfigPath)
 
 	return mgr.Init(InitParams{
-		AccessKeyId:     SecureBytes(akParam.Value),
-		SecretAccessKey: SecureBytes(skParam.Value),
+		AccessKeyId:     akParam.Value,
+		SecretAccessKey: skParam.Value,
 		Region:          regionParam.Value,
-		Algorithm:       v2.AlgorithmAES256GCM,
-		MasterKeySource: securekey.MasterKeySourceKeyring,
 	})
 }
 
@@ -187,31 +183,21 @@ func isNeedInit() bool {
 func removeAllConfigFiles() (bool, error) {
 	var err error
 	allCleared := true
-	for _, path := range []string{common.ConfigPath, common.ConfigExtPath} {
-		writeContentToFile(fixedContentWriter{content: "0"}, path)
-		writeContentToFile(fixedContentWriter{content: "1"}, path)
-		writeContentToFile(randomContentWriter{}, path)
-		if err = os.RemoveAll(path); err != nil {
-			allCleared = false
-			if path == common.ConfigPath {
-				return allCleared, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CLEAR_ERROR, handleClearConfigureError(err, path)))
-			}
-			util.Errorln(handleClearConfigureError(err, path))
-		}
+	path := common.ConfigPath
+	writeContentToFile(fixedContentWriter{content: "0"}, path)
+	writeContentToFile(fixedContentWriter{content: "1"}, path)
+	writeContentToFile(randomContentWriter{}, path)
+	if err = os.RemoveAll(path); err != nil {
+		allCleared = false
+		return allCleared, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_CLEAR_ERROR, handleClearConfigureError(err, path)))
 	}
-	cleanupV2Keychain()
-	cleanupV1LegacyFiles()
 	return allCleared, nil
 }
 
 // 处理删除配置文件的错误
 func handleClearConfigureError(err error, path string) string {
 	if os.IsPermission(err) {
-		if path == common.ConfigPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
-		} else if path == common.ConfigExtPath {
-			return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, common.ConfigExtPath, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
-		}
+		return util.GetMessageWithTwoParam(util.MSG_DELETE_FILE_ERROR, path, util.GetMessage(util.MSG_FILE_PERMISSION_ERROR))
 	}
 	return err.Error()
 }

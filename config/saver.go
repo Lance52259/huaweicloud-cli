@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 )
 
-type SaverV2 struct {
+type Saver struct {
 	configPath  string
 	fileWriter  func(string, []byte) error
 	atomicWrite bool
 }
 
-func NewSaverV2(configPath string) *SaverV2 {
-	return &SaverV2{
+func NewSaver(configPath string) *Saver {
+	return &Saver{
 		configPath: configPath,
 		fileWriter: func(path string, data []byte) error {
 			return os.WriteFile(path, data, 0600)
@@ -24,8 +24,8 @@ func NewSaverV2(configPath string) *SaverV2 {
 	}
 }
 
-func (s *SaverV2) Save(cfg *V2Config) error {
-	data, err := s.marshalConfig(cfg)
+func (s *Saver) Save(cfg *configuration) error {
+	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -36,12 +36,7 @@ func (s *SaverV2) Save(cfg *V2Config) error {
 	return s.fileWriter(s.configPath, data)
 }
 
-func (s *SaverV2) marshalConfig(cfg *V2Config) ([]byte, error) {
-	cfg.ConfigVersion = "2"
-	return json.MarshalIndent(cfg, "", "  ")
-}
-
-func (s *SaverV2) writeConfigFileAtomic(path string, data []byte) error {
+func (s *Saver) writeConfigFileAtomic(path string, data []byte) error {
 	dir := filepath.Dir(path)
 	tmpFile, err := os.CreateTemp(dir, "config-*.tmp")
 	if err != nil {
@@ -76,10 +71,10 @@ func (s *SaverV2) writeConfigFileAtomic(path string, data []byte) error {
 	return nil
 }
 
-func (s *SaverV2) SetFileWriter(writer func(string, []byte) error) {
+func (s *Saver) SetFileWriter(writer func(string, []byte) error) {
 	s.fileWriter = writer
 }
 
-func (s *SaverV2) SetAtomicWrite(atomic bool) {
+func (s *Saver) SetAtomicWrite(atomic bool) {
 	s.atomicWrite = atomic
 }

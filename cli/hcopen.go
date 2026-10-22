@@ -69,7 +69,7 @@ func removeHcopenCliParam(inputCmd []string) []string {
 		"--password=", "--cli-x-auth-token=",
 		"--X-Auth-Token=", "--cli-auth-type=",
 		"--cli-warning=", "--cli-x-project-id=",
-		"--cli-agree-privacy-statement=", "--cli-auth-encrypt=",
+		"--cli-agree-privacy-statement=",
 		"--cli-skip-secure-verify=", "--cli-agency-domain-id=",
 		"--cli-agency-domain-name=", "--cli-agency-name=",
 		"--cli-source-profile=", "--cli-sso-start-url=",

@@ -7,8 +7,6 @@ import (
 	"time"
 
 	"hwcloudcli/common"
-	v2 "hwcloudcli/crypto/v2"
-	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -75,7 +73,6 @@ const (
 	OutputParam            = "cli-output"
 	WarningParam           = "cli-warning"
 	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	AuthEncrypt            = "cli-auth-encrypt"
 	SkipSecureVerify       = "cli-skip-secure-verify"
 	AgDomainId             = "cli-agency-domain-id"
 	AgDomainName           = "cli-agency-domain-name"
@@ -95,7 +92,6 @@ const (
 	TestOperation          = "test"
 	ClearOperation         = "clear"
 	SsoOperation           = "sso"
-	RotateKeyOperation     = "rotate-key"
 	DownloadOperation      = "download"
 	Description            = "Description"
 	Params                 = "Params"
@@ -130,7 +126,7 @@ var (
 	LogCmd                   = []string{SetOperation, ShowOperation}
 	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
 	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, AgreePrivacyStatement, WarningParam, AuthEncrypt}
+	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, AgreePrivacyStatement, WarningParam}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
 	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
 	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
@@ -148,15 +144,14 @@ var (
 	}
 
 	ConfigureOperationHelpMap = map[string]func(io.Writer){
-		InitOperation:      configureInitHelp,
-		SetOperation:       configureSetHelp,
-		ShowOperation:      configureShowHelp,
-		ListOperation:      configureListHelp,
-		DeleteOperation:    configureDeleteHelp,
-		TestOperation:      configureTestHelp,
-		ClearOperation:     configureClearHelp,
-		SsoOperation:       configureSsoHelp,
-		RotateKeyOperation: configureRotateKeyHelp,
+		InitOperation:   configureInitHelp,
+		SetOperation:    configureSetHelp,
+		ShowOperation:   configureShowHelp,
+		ListOperation:   configureListHelp,
+		DeleteOperation: configureDeleteHelp,
+		TestOperation:   configureTestHelp,
+		ClearOperation:  configureClearHelp,
+		SsoOperation:    configureSsoHelp,
 	}
 
 	AKSKConfigureParamMessage = map[string]string{
@@ -221,7 +216,6 @@ var (
 		OutputParam:           GetOutputFormatList,
 		util.OutputNumParam:   GetBoolValueList,
 		AgreePrivacyStatement: GetBoolValueList,
-		AuthEncrypt:           GetBoolValueList,
 		WarningParam:          GetBoolValueList,
 	}
 
@@ -232,18 +226,19 @@ var (
 )
 
 type Conf struct {
-	Configuration *configuration
-	CustomProfile *Profile
-	GetErr        error
+	Configuration   *configuration
+	CustomProfile   *Profile
+	GetErr          error
+	LegacyEncrypted bool // 是否检测到旧版本(V1)加密配置文件
 }
 
 type Profile struct {
 	ProfileName      string          `json:"name"`
 	AuthMode         common.AuthMode `json:"mode"`
-	AccessKeyId      SecureBytes     `json:"accessKeyId"`
-	SecretAccessKey  SecureBytes     `json:"secretAccessKey"`
-	SecurityToken    SecureBytes     `json:"securityToken"`
-	XAuthToken       SecureBytes     `json:"xAuthToken,omitempty"`
+	AccessKeyId      string          `json:"accessKeyId"`
+	SecretAccessKey  string          `json:"secretAccessKey"`
+	SecurityToken    string          `json:"securityToken"`
+	XAuthToken       string          `json:"xAuthToken,omitempty"`
 	ExpiresAt        string          `json:"expiresAt,omitempty"`
 	Region           string          `json:"region"`
 	ProjectId        string          `json:"projectId"`
@@ -286,114 +281,54 @@ type SsoAuth struct {
 }
 
 type StsToken struct {
-	AccessKeyId     SecureBytes `json:"accessKeyId,omitempty"`
-	SecretAccessKey SecureBytes `json:"secretAccessKey,omitempty"`
-	SecurityToken   SecureBytes `json:"securityToken,omitempty"`
-	ExpiresAt       string      `json:"expiresAt,omitempty"`
+	AccessKeyId     string `json:"accessKeyId,omitempty"`
+	SecretAccessKey string `json:"secretAccessKey,omitempty"`
+	SecurityToken   string `json:"securityToken,omitempty"`
+	ExpiresAt       string `json:"expiresAt,omitempty"`
 }
 
 type ClientIdAndSecret struct {
-	ClientId     SecureBytes `json:"clientId,omitempty"`
-	ClientSecret SecureBytes `json:"clientSecret,omitempty"`
-	ExpiresAt    string      `json:"expiresAt,omitempty"`
+	ClientId     string `json:"clientId,omitempty"`
+	ClientSecret string `json:"clientSecret,omitempty"`
+	ExpiresAt    string `json:"expiresAt,omitempty"`
 }
 
 type AccessTokenResult struct {
-	AccessToken SecureBytes `json:"accessToken,omitempty"`
-	ExpiresAt   string      `json:"expiresAt,omitempty"`
+	AccessToken string `json:"accessToken,omitempty"`
+	ExpiresAt   string `json:"expiresAt,omitempty"`
 }
 
 type configuration struct {
-	Crypter              string                  `json:"crypter,omitempty"`
-	AuthEncrypt          string                  `json:"authEncrypt,omitempty"` // 本地存储数据是否加密存储
-	Language             string                  `json:"language"`
-	AgreePrivacy         string                  `json:"agreePrivacy,omitempty"` // 是否同意隐私声明
-	Warning              string                  `json:"warning"`
-	CurrentProfile       string                  `json:"current,omitempty"`
-	Profiles             []Profile               `json:"profiles,omitempty"`
-	ConfigVersion        string                  `json:"configVersion,omitempty"`
-	MasterKeySource      string                  `json:"masterKeySource,omitempty"`
-	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
-	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
-	v2CryptKey           []byte                  // V2 CryptKey 明文，nil 表示 V2 未激活
-	v2Algorithm          v2.EncryptAlgorithm     // V2 加密算法
+	Language        string    `json:"language"`
+	AgreePrivacy    string    `json:"agreePrivacy,omitempty"`
+	Warning         string    `json:"warning"`
+	CurrentProfile  string    `json:"current,omitempty"`
+	Profiles        []Profile `json:"profiles,omitempty"`
+	LegacyEncrypted bool      `json:"-"` // 是否检测到旧版本(V1)加密配置（内存标记，不落盘）
 }
 
-type V2Config struct {
-	ConfigVersion        string                  `json:"configVersion"`
-	LocalDea             string                  `json:"localDea,omitempty"`
-	Crypter              string                  `json:"crypter,omitempty"`
-	MasterKeySource      string                  `json:"masterKeySource"`
-	EncryptAlgorithm     string                  `json:"encryptAlgorithm,omitempty"`
-	MasterPasswordParams *V2MasterPasswordParams `json:"masterPasswordParams,omitempty"`
-	Language             string                  `json:"language"`
-	Current              string                  `json:"current,omitempty"`
-	Profiles             []V2Profile             `json:"profiles,omitempty"`
+// IsLegacyEncrypted 判断当前配置文件是否为旧版本(V1)加密格式
+func (c *configuration) IsLegacyEncrypted() bool {
+	return c != nil && c.LegacyEncrypted
 }
 
-type V2Profile struct {
-	Name            string      `json:"name"`
-	Mode            string      `json:"mode"`
-	AccessKeyId     SecureBytes `json:"accessKeyId"`
-	SecretAccessKey SecureBytes `json:"secretAccessKey"`
-	SecurityToken   SecureBytes `json:"securityToken"`
-	Region          string      `json:"region"`
-	XAuthToken      SecureBytes `json:"xAuthToken,omitempty"`
-	ExpiresAt       string      `json:"expiresAt,omitempty"`
+// IsLegacyEncryptedConfig 判断profile所属配置是否为旧版本(V1)加密格式
+func (p *Profile) IsLegacyEncryptedConfig() bool {
+	return p.config != nil && p.config.IsLegacyEncrypted()
 }
 
-type V2MasterPasswordParams struct {
-	Salt    string `json:"salt"`
-	Time    int    `json:"time"`
-	Memory  int    `json:"memory"`
-	Threads int    `json:"threads"`
-}
-
-type V2ConfigManager struct {
-	masterKeyMgr *securekey.MasterKeyManager
-	loader       *LoaderV2
-	saver        *SaverV2
-	extLoader    *LoaderV2Ext
-	extSaver     *SaverV2Ext
-}
-
-type InitParams struct {
-	AccessKeyId     SecureBytes
-	SecretAccessKey SecureBytes
-	SecurityToken   SecureBytes
-	Region          string
-	Algorithm       v2.EncryptAlgorithm
-	MasterKeySource string
-	MasterPassword  string
+type ConfigManager struct {
+	loader *Loader
+	saver  *Saver
 }
 
 type LoadResult struct {
-	Config    *V2Config
-	ExtConfig *V2ExtConfig
-	CryptKey  []byte
+	Config *configuration
 }
 
-type V2ExtConfig struct {
-	ConfigVersion string         `json:"configVersion"`
-	AgreePrivacy  string         `json:"agreePrivacy,omitempty"`
-	Warning       string         `json:"warning,omitempty"`
-	Profiles      []V2ExtProfile `json:"profiles,omitempty"`
-}
-
-type V2ExtProfile struct {
-	Name             string    `json:"name"`
-	SkipSecureVerify string    `json:"skipSecureVerify"`
-	ReadTimeout      int       `json:"readTimeout"`
-	ConnectTimeout   int       `json:"connectTimeout"`
-	RetryCount       int       `json:"retryCount"`
-	ProjectId        string    `json:"projectId"`
-	DomainId         string    `json:"domainId"`
-	AgencyDomainId   string    `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string    `json:"agencyDomainName,omitempty"`
-	AgencyName       string    `json:"agencyName,omitempty"`
-	SourceProfile    string    `json:"sourceProfile,omitempty"`
-	CustomParam      Customs   `json:"customParam,omitempty"`
-	SsoParam         *SsoParam `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth  `json:"ssoAuth,omitempty"`
-	AuthType         string    `json:"authType,omitempty"`
+type InitParams struct {
+	AccessKeyId     string
+	SecretAccessKey string
+	SecurityToken   string
+	Region          string
 }

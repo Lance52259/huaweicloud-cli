@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"hwcloudcli/common"
-	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -76,30 +75,4 @@ func safeDeleteFile(filepath string) {
 
 func removeConfigFiles() {
 	safeDeleteFile(common.ConfigPath)
-	safeDeleteFile(common.ConfigExtPath)
-	cleanupV2Keychain()
-	cleanupV1LegacyFiles()
-}
-
-func cleanupV2Keychain() {
-	cleanupV2KeychainWithBackend(&securekey.DefaultKeychainBackend{})
-}
-
-// CleanupV2Keychain 删除 keychain 中的 V2 MasterKey 条目
-func CleanupV2Keychain() {
-	cleanupV2Keychain()
-}
-
-func cleanupV2KeychainWithBackend(backend securekey.KeychainBackend) {
-	mgr := securekey.NewMasterKeyManager(backend)
-	if err := mgr.Delete(); err != nil {
-		util.CLIDebug("Keychain cleanup: " + err.Error())
-	}
-}
-
-func cleanupV1LegacyFiles() {
-	safeDeleteFile(common.V1CipherFilePath)
-	if err := os.RemoveAll(common.V1RootFolderPath); err != nil {
-		util.CLIDebug("Failed to remove V1 legacy directory: " + err.Error())
-	}
 }

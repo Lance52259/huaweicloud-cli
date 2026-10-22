@@ -10,6 +10,11 @@ import (
 )
 
 func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.AuthMode) error {
+	// 旧版本(V1)加密配置中的AK/SK等认证信息为密文, 无法用于当前版本签名, 需先重新初始化
+	if currentProfile != nil && currentProfile.IsLegacyEncryptedConfig() &&
+		certMode != common.EcsAgency {
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_LEGACY_ENCRYPTED_CALL_ERROR, util.CliShortName, util.CliShortName))
+	}
 	switch certMode {
 	case common.XAuthToken:
 		token, err := currentProfile.GetToken()

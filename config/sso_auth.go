@@ -9,25 +9,12 @@ import (
 	"hwcloudcli/util"
 )
 
-// SetAccessTokenResult 设置AccessTokenResult的值
+// SetAccessTokenResult 设置 AccessTokenResult 的值（明文存储）
 func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) error {
-	if accessTokenResult == nil || (len(accessTokenResult.AccessToken) == 0 && accessTokenResult.ExpiresAt == util.NullString) {
+	if accessTokenResult == nil || (accessTokenResult.AccessToken == "" && accessTokenResult.ExpiresAt == util.NullString) {
 		return nil
 	}
-	var atVal SecureBytes
-	if len(accessTokenResult.AccessToken) > 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			atVal = SecureBytes(copyBytes(accessTokenResult.AccessToken))
-		} else {
-			var err error
-			encStr, err := p.encryptData(accessTokenResult.AccessToken)
-			if err != nil {
-				util.CliLogInfoAndDebug("Failed to encrypt accessToken. Cause: " + err.Error())
-				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "AccessToken"))
-			}
-			atVal = SecureBytes(encStr)
-		}
-	}
+	atVal := accessTokenResult.AccessToken
 	if p.SsoAuth == nil {
 		p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: atVal, ExpiresAt: accessTokenResult.ExpiresAt}}
 	} else {
@@ -36,57 +23,27 @@ func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) err
 	return nil
 }
 
-// GetAccessToken 获取解密后的AccessToken
+// GetAccessToken 获取明文 AccessToken
 func (p *Profile) GetAccessToken() ([]byte, error) {
-	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil || len(p.SsoAuth.AccessTokenResult.AccessToken) == 0 {
+	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.AccessToken == "" {
 		return nil, nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		return copyBytes(p.SsoAuth.AccessTokenResult.AccessToken), nil
-	}
-	return p.decryptData([]byte(p.SsoAuth.AccessTokenResult.AccessToken))
+	return []byte(p.SsoAuth.AccessTokenResult.AccessToken), nil
 }
 
-// SetStsToken 加密并设置profile SsoAuth的临时StsToken
+// SetStsToken 设置 profile SsoAuth 的临时 StsToken（明文存储）
 func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string) error {
-	var cryptAk, cryptSk, cryptSt SecureBytes
+	var cryptAk, cryptSk, cryptSt string
 	if len(akValue) != 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			cryptAk = SecureBytes(copyBytes(akValue))
-		} else {
-			encStr, err := p.encryptData(akValue)
-			if err != nil {
-				util.CliLogInfoAndDebug("Failed to encrypt AK. Cause: " + err.Error())
-				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.AccessKeyId"))
-			}
-			cryptAk = SecureBytes(encStr)
-		}
+		cryptAk = string(akValue)
 	}
 	if len(skValue) != 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			cryptSk = SecureBytes(copyBytes(skValue))
-		} else {
-			encStr, err := p.encryptData(skValue)
-			if err != nil {
-				util.CliLogInfoAndDebug("Failed to encrypt SK. Cause: " + err.Error())
-				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecretAccessKey"))
-			}
-			cryptSk = SecureBytes(encStr)
-		}
+		cryptSk = string(skValue)
 	}
 	if len(stValue) != 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			cryptSt = SecureBytes(copyBytes(stValue))
-		} else {
-			encStr, err := p.encryptData(stValue)
-			if err != nil {
-				util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
-				return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, "StsToken.SecurityToken"))
-			}
-			cryptSt = SecureBytes(encStr)
-		}
+		cryptSt = string(stValue)
 	}
-	if len(cryptAk) > 0 || len(cryptSk) > 0 || len(cryptSt) > 0 || expiresAt != util.NullString {
+	if cryptAk != "" || cryptSk != "" || cryptSt != "" || expiresAt != util.NullString {
 		if p.SsoAuth == nil {
 			p.SsoAuth = &SsoAuth{StsToken: &StsToken{AccessKeyId: cryptAk, SecretAccessKey: cryptSk, SecurityToken: cryptSt, ExpiresAt: expiresAt}}
 		} else {
@@ -96,43 +53,19 @@ func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string
 	return nil
 }
 
-// GetStsToken 获取profile SsoAuth解密后的临时AKSK
+// GetStsToken 获取 profile SsoAuth 明文的临时 AKSK
 func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
 	if p.SsoAuth == nil || p.SsoAuth.StsToken == nil {
 		return
 	}
-	if len(p.SsoAuth.StsToken.AccessKeyId) > 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			ak = copyBytes(p.SsoAuth.StsToken.AccessKeyId)
-		} else {
-			ak, err = p.decryptData([]byte(p.SsoAuth.StsToken.AccessKeyId))
-			if err != nil {
-				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
-				return
-			}
-		}
+	if p.SsoAuth.StsToken.AccessKeyId != "" {
+		ak = []byte(p.SsoAuth.StsToken.AccessKeyId)
 	}
-
-	if len(p.SsoAuth.StsToken.SecretAccessKey) > 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			sk = copyBytes(p.SsoAuth.StsToken.SecretAccessKey)
-		} else {
-			sk, err = p.decryptData([]byte(p.SsoAuth.StsToken.SecretAccessKey))
-			if err != nil {
-				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
-				return
-			}
-		}
+	if p.SsoAuth.StsToken.SecretAccessKey != "" {
+		sk = []byte(p.SsoAuth.StsToken.SecretAccessKey)
 	}
-	if len(p.SsoAuth.StsToken.SecurityToken) > 0 {
-		if p.config.AuthEncrypt == util.FalseStr {
-			st = copyBytes(p.SsoAuth.StsToken.SecurityToken)
-		} else {
-			st, err = p.decryptData([]byte(p.SsoAuth.StsToken.SecurityToken))
-			if err != nil {
-				err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
-			}
-		}
+	if p.SsoAuth.StsToken.SecurityToken != "" {
+		st = []byte(p.SsoAuth.StsToken.SecurityToken)
 	}
 	return
 }
@@ -159,7 +92,7 @@ func (p *Profile) resetSsoAccountAndAgency() {
 
 // IsClientIdAndSecretValid 判断ClientIdAndSecret是否可用
 func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
-	if cas == nil || len(cas.ClientId) == 0 || len(cas.ClientSecret) == 0 {
+	if cas == nil || cas.ClientId == "" || cas.ClientSecret == "" {
 		return false
 	}
 	expireAtTime, err := strconv.ParseInt(cas.ExpiresAt, 10, 64)

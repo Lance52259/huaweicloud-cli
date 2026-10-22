@@ -34,8 +34,6 @@
 > ⏳ **结果轮询** — Waiter 机制支持异步 API 等待
 >
 > 📡 **离线模式** — 内置元数据
->
-> 🔒 **国密支持** — SM4 加密，满足合规要求
 
 ---
 
@@ -89,7 +87,7 @@ hcloud version
 
 ## ⚡ 快速配置<a id="kuai-su-pei-zhi"></a>
 
-首次使用 KooCLI 时，需要通过交互式命令配置凭据信息。配置完成后，凭据将加密存储在本地配置文件中。
+首次使用 KooCLI 时，需要通过交互式命令配置凭据信息。配置完成后，凭据将以明文形式存储在本地配置文件中。
 
 ```bash
 hcloud configure init
@@ -272,7 +270,7 @@ hcloud configure delete --cli-profile=prod  # 删除配置项
 
 | 文件 | 说明 |
 |------|------|
-| `config.json` | 认证凭据（加密存储），包含 `mode`、`accessKeyId`、`secretAccessKey` 等 |
+| `config.json` | 认证凭据（明文存储），包含 `mode`、`accessKeyId`、`secretAccessKey` 等 |
 | `config_ext.json` | 扩展配置（超时、项目ID、委托信息等） |
 
 <details>
@@ -282,17 +280,14 @@ hcloud configure delete --cli-profile=prod  # 删除配置项
 
 ```json
 {
-   "configVersion": "2",
-   "masterKeySource": "keyring",
-   "encryptAlgorithm": "AES-256-GCM",
    "language": "cn",
    "current": "default",
    "profiles": [
       {
          "name": "default",
          "mode": "AKSK",
-         "accessKeyId": "加密存储的AK",
-         "secretAccessKey": "加密存储的SK",
+         "accessKeyId": "明文存储的AK",
+         "secretAccessKey": "明文存储的SK",
          "securityToken": "",
          "region": "cn-north-1",
          "xAuthToken": "",
@@ -306,7 +301,6 @@ hcloud configure delete --cli-profile=prod  # 删除配置项
 
 ```json
 {
-   "configVersion": "2",
    "warning": "true",
    "profiles": [
       {
@@ -489,21 +483,12 @@ hcloud cce update-kubeconfig --cluster-id=xxx --region=cn-north-1 --project-id=x
 
 CCE 子命令的凭据传递采用**多层安全机制**：
 
-#### 凭据加密存储
+#### 凭据明文存储
 
-KooCLI 使用 V2 加密配置，凭据加密存储在 `~/.hcloud/config.json`：
+KooCLI 将凭据以明文形式存储在 `~/.hcloud/config.json`：
 
-- 密码通过 KDF 生成 32 字节 MasterKey
-- 使用 AES-256-GCM 算法加密凭据
-- MasterKey 默认从 OS 密钥链（如 Windows Credential Manager、macOS Keychain、Linux libsecret）获取
-
-#### OS 密钥链集成
-
-| 操作系统 | 密钥链 |
-|:---------|:-------|
-| Windows | Windows Credential Manager |
-| macOS | Keychain |
-| Linux | libsecret / dbus |
+- 凭据仅存储于用户本机
+- 凭据安全性由用户主机自身的防护能力保障
 
 #### 默认安全手段
 
@@ -683,7 +668,6 @@ rm -rf ~/.hcloud
 | | `hcloud configure clear` | 删除所有配置信息 |
 | | `hcloud configure sso` | SSO 登录 |
 | | `hcloud configure test` | 测试配置项格式 |
-| | `hcloud configure rotate-key` | 轮换配置文件加密密钥 |
 | **工具** | `hcloud version` | 查看版本号 |
 | | `hcloud update` | 更新到最新版本 |
 | | `hcloud auto-complete on` | 开启 Shell 自动补全 |

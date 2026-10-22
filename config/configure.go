@@ -3,40 +3,16 @@
 package config
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"os"
 
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
-func (c *configuration) isV2Active() bool {
-	return c.v2CryptKey != nil
-}
-
-func (c *configuration) setV2Config(cryptKey []byte, algorithm v2.EncryptAlgorithm) {
-	keyCopy := make([]byte, len(cryptKey))
-	copy(keyCopy, cryptKey)
-	util.ClearByteMemory(cryptKey)
-	c.v2CryptKey = keyCopy
-	c.v2Algorithm = algorithm
-}
-
-// DestroyV2Config 清零内存中的 V2 CryptKey 明文
-func (c *configuration) DestroyV2Config() {
-	if c.v2CryptKey != nil {
-		util.ClearByteMemory(c.v2CryptKey)
-		c.v2CryptKey = nil
-	}
-}
-
-// 根据指定算法创建Configuration对象
 func createDefaultConfiguration() *configuration {
 	return &configuration{
-		AuthEncrypt:  util.TrueStr,
 		Language:     util.GetOsLang(),
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
@@ -90,14 +66,6 @@ func (c *configuration) isEmpty() bool {
 	return len(c.Profiles) == 0
 }
 
-func (c *configuration) checkAuthEncrypt(configureFlag bool) error {
-	if configureFlag || util.IsElemInSlice(c.AuthEncrypt, BoolValueList) {
-		return nil
-	}
-	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt))
-}
-
 func NoConfigExistError(errMess string) bool {
 	return errMess == util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)
 }
@@ -126,10 +94,6 @@ func (c *configuration) assignDefaultValue() bool {
 	}
 	if c.Language == util.NullString {
 		c.setLanguage(util.GetOsLang())
-		saveFlag = true
-	}
-	if c.AuthEncrypt == util.NullString {
-		c.setAuthEncrypt(util.TrueStr)
 		saveFlag = true
 	}
 	for i, v := range c.Profiles {
@@ -177,7 +141,7 @@ func deleteProfile(c *configuration, profileName string) {
 
 // ClearAllConfigure 删除所有配置项及其custom参数
 func ClearAllConfigure() {
-	if !util.IsPathExist(common.ConfigPath, common.ConfigExtPath) {
+	if !util.IsPathExist(common.ConfigPath) {
 		util.Infoln(util.GetMessage(util.MSG_NO_CONFIGURE_TO_CLEAR_TIPS))
 		return
 	}
@@ -250,22 +214,6 @@ func AskSkpSecureVerify(isConfig bool) (bool, error) {
 	return skpValue, nil
 }
 
-// 进行base64编码
-func base64Encode(input []byte) []byte {
-	buf := make([]byte, base64.StdEncoding.EncodedLen(len(input)))
-	base64.StdEncoding.Encode(buf, input)
-	return buf
-}
-
-func base64Decode(input []byte) ([]byte, error) {
-	buf := make([]byte, base64.StdEncoding.DecodedLen(len(input)))
-	n, err := base64.StdEncoding.Decode(buf, input)
-	if err != nil {
-		return []byte(util.NullString), util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))
-	}
-	return buf[:n], nil
-}
-
 // SetGlobalVarsByConfigureAndCheck 配置文件读取失败时，使用默认值赋值全局环境变量
 func (c *configuration) SetGlobalVarsByConfigureAndCheck(configureFlag bool) error {
 	// 若configure的属性值取值错误且当前执行configure命令（如：修改或删除原配置文件）时，暂不报错，执行configure命令时处理
@@ -274,9 +222,6 @@ func (c *configuration) SetGlobalVarsByConfigureAndCheck(configureFlag bool) err
 		return err
 	}
 	if err = c.checkAndSetWarnMode(configureFlag); err != nil {
-		return err
-	}
-	if err = c.checkAuthEncrypt(configureFlag); err != nil {
 		return err
 	}
 	return c.checkAgreePrivacy(configureFlag)
@@ -326,5 +271,5 @@ func (c *configuration) modifyCommonConfig(paramMap common.InputParams) error {
 	c.setLangByInputParam(paramMap)
 	c.setAgreeByInputParam(paramMap)
 	c.setWarningByInputParam(paramMap)
-	return c.setAuthEncryptByInputParam(paramMap)
+	return nil
 }

@@ -80,7 +80,7 @@ func TestIsOperationValid(t *testing.T) {
 }
 
 func TestMatchOperation(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: config.SecureBytes("testak"), SecretAccessKey: config.SecureBytes("testsk"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AccessKeyId: "testak", SecretAccessKey: "testsk", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -184,8 +184,8 @@ func TestIsRegionValid(t *testing.T) {
 	err = isRegionValid(ctx.Command, "cn-north-4", util.NullString)
 	assert.Nil(t, err)
 	err = isRegionValid(ctx.Command, "test", util.NullString)
-	assert.True(t, strings.Contains(err.Error(), "cn-north-4"))
-	assert.True(t, strings.Contains(err.Error(), "cn-north-1"))
+	assert.ErrorContains(t, err, "cn-north-4")
+	assert.ErrorContains(t, err, "cn-north-1")
 	ctx.Command.SetHelp(true)
 	err = isRegionValid(ctx.Command, util.NullString, util.NullString)
 	assert.Nil(t, err)

@@ -3,12 +3,7 @@
 package config
 
 import (
-	"encoding/base64"
-	"os"
-
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
-	"hwcloudcli/securekey"
 	"hwcloudcli/util"
 )
 
@@ -33,11 +28,6 @@ func (c *configuration) setAgreePrivacy(agreePrivacy string) {
 // 设置WarnMode的值
 func (c *configuration) setWarning(warning string) {
 	c.Warning = warning
-}
-
-// 设置AuthEncrypt的值
-func (c *configuration) setAuthEncrypt(authEncrypt string) {
-	c.AuthEncrypt = authEncrypt
 }
 
 // 新增配置项时，若原参数中未指定cli-mode，则根据入参判断mode值
@@ -203,58 +193,16 @@ func SetAKSKAuthParam(paramMap common.InputParams, p *Profile) error {
 }
 
 func saveConfiguration(c *configuration) error {
-	if !c.isV2Active() {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_V2_NOT_ACTIVE_SAVE, util.CliShortName))
-	}
-	return saveV2Configuration(c)
-}
-
-func saveV2Configuration(c *configuration) error {
-	cfg, extCfg := ConfigurationToV2(c)
-	extSaver := NewSaverV2Ext(common.ConfigExtPath)
-	if err := extSaver.Save(extCfg); err != nil {
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
-	}
-	saver := NewSaverV2(common.ConfigPath)
-	if err := saver.Save(cfg); err != nil {
-		if rmErr := os.Remove(common.ConfigExtPath); rmErr != nil {
-			util.CLIDebug("Failed to remove ext config after main config save failure: " + rmErr.Error())
-		}
+	saver := NewSaver(common.ConfigPath)
+	if err := saver.Save(c); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SAVE_FILE_ERROR, err.Error()))
 	}
 	return nil
 }
 
+// createConfigureByParam 为无配置文件场景构造一个新的 configuration
 func createConfigureByParam(paramMap common.InputParams) (*configuration, error) {
-	c := createDefaultConfiguration()
-
-	mgr := NewV2ConfigManager(common.ConfigPath, common.ConfigExtPath)
-	masterKey, err := mgr.GetMasterKeyManager().Generate()
-	if err != nil {
-		return nil, err
-	}
-	defer util.ClearByteMemory(masterKey)
-
-	if err = mgr.GetMasterKeyManager().Persist(masterKey); err != nil {
-		return nil, err
-	}
-
-	cryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
-	if err != nil {
-		return nil, err
-	}
-
-	sealedCryptKey, err := v2.SealCryptKey(cryptKey, masterKey)
-	if err != nil {
-		return nil, err
-	}
-
-	c.Crypter = base64.StdEncoding.EncodeToString(sealedCryptKey)
-	c.MasterKeySource = securekey.MasterKeySourceKeyring
-	c.EncryptAlgorithm = string(v2.AlgorithmAES256GCM)
-	c.setV2Config(cryptKey, v2.AlgorithmAES256GCM)
-
-	return c, nil
+	return createDefaultConfiguration(), nil
 }
 
 func continueInCloudShell(conf *Conf, profileName string) (bool, error) {
@@ -307,18 +255,6 @@ func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
 		c.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)
 	}
-}
-
-func (c *configuration) setAuthEncryptByInputParam(paramMap common.InputParams) error {
-	authEncryptKey, authEncryptValue := GetReservedParamValue(paramMap, AuthEncrypt)
-	if authEncryptValue.Value != util.NullString {
-		if authEncryptValue.Value == util.FalseStr {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_INVALID_ERROR, AuthEncrypt))
-		}
-		c.setAuthEncrypt(authEncryptValue.Value)
-		delete(paramMap, authEncryptKey)
-	}
-	return nil
 }
 
 // ModifyProfile 修改配置项

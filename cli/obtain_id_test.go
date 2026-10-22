@@ -11,8 +11,8 @@ import (
 )
 
 func TestSetDomainIdByRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"),
-		SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK",
+		SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -25,7 +25,7 @@ func TestSetDomainIdByRemote(t *testing.T) {
 }
 
 func TestSetProjectIdByRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -39,7 +39,7 @@ func TestSetProjectIdByRemote(t *testing.T) {
 }
 
 func TestGetParentProjectIdFromRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: util.NullString})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: util.NullString})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -60,7 +60,7 @@ func TestGetParentProjectIdFromRemote(t *testing.T) {
 }
 
 func TestGetProjectIdsFromRemote(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -71,7 +71,7 @@ func TestGetProjectIdsFromRemote(t *testing.T) {
 }
 
 func TestCreateProjectId(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -82,7 +82,7 @@ func TestCreateProjectId(t *testing.T) {
 }
 
 func TestGetPublicRegionList(t *testing.T) {
-	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: config.SecureBytes("testAK"), SecretAccessKey: config.SecureBytes("testSK"), Region: "cn-north-7"})
+	ctx, err := prepareContextForTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
 		return

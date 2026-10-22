@@ -62,7 +62,6 @@ hcloud configure set --cli-profile=profileName --cli-region=cn-north-4 --cli-acc
 | --cli-agency-domain-id | string | 否 | 委托方租户 ID |
 | --cli-source-profile | string | 否 | 委托认证依赖的源配置项 |
 | --cli-warning | bool | 否 | 是否显示告警信息 |
-| --cli-auth-encrypt | bool | 否 | 是否加密存储认证信息 |
 | --cli-agree-privacy-statement | bool | 否 | 是否同意隐私声明（部分站点必填） |
 | --cli-sso-start-url | string | 否 | SSO 起始 URL（SSO 站点） |
 | --cli-sso-region | string | 否 | SSO 区域（SSO 站点） |

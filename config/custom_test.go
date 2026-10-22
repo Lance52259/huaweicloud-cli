@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
@@ -22,13 +21,9 @@ func TestSetCustomParam_ConfNotExist(t *testing.T) {
 	assert.False(t, util.IsPathExist(common.ConfigPath))
 }
 
-// TestSetCustomParam_NoProfiles 验证 setCustomParam 在 V2 配置无 profile 时不创建文件
+// TestSetCustomParam_NoProfiles 验证 setCustomParam 在配置无 profile 时不创建文件
 func TestSetCustomParam_NoProfiles(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	setCustomParam(&Conf{Configuration: c}, common.InputParams{})
 	assert.False(t, util.IsPathExist(common.ConfigPath))
 }
@@ -38,7 +33,7 @@ func TestSetCustomParam(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
-	c, err := createConfigurationForTest(util.TrueStr, paramMap)
+	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -49,7 +44,6 @@ func TestSetCustomParam(t *testing.T) {
 		return
 	}
 	defer util.RemovePath(common.ConfigPath)
-	defer util.RemovePath(common.ConfigExtPath)
 	conf := &Conf{Configuration: c}
 	testParams := common.InputParams{ProfileParam: &common.InputParam{Value: "testCustom01", HasParsed: true}}
 	setCustomParam(conf, testParams)
@@ -77,17 +71,22 @@ func TestSetCustomParam(t *testing.T) {
 	assert.True(t, ok)
 	assert.Nil(t, profile.CustomParam)
 
-	util.RemovePath(common.ConfigExtPath)
 	setCustomParam(conf, testParams)
 	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	profile, ok = conf.Configuration.GetProfile(testParams[ProfileParam].Value)
+	assert.True(t, ok)
+	assert.Nil(t, profile.CustomParam)
 }
 
 func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TESTACCESSKEYIDVALUE", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "testSecretAccessKeyIdValueOfNormalLength", HasParsed: true}}
-	c, err := createConfigurationForTest(util.TrueStr, paramMap)
+	c, err := createConfigurationForTest(paramMap)
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +97,7 @@ func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	if p.CustomParam == nil {
 		p.CustomParam = Customs{}
 	}
-	paramValue, err := p.SetEncryptCustomValue("aa", []byte("testA"))
+	paramValue, err := p.SetCustomValue("aa", []byte("testA"))
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +136,6 @@ func TestDeleteProfileCustomParam(t *testing.T) {
 	deleteProfileCustomParam(c, "testCustom", util.NullString)
 	assert.Nil(t, c.Profiles[0].CustomParam)
 	util.RemovePath(common.ConfigPath)
-	util.RemovePath(common.ConfigExtPath)
 }
 
 func TestGetCustomParamValue(t *testing.T) {
@@ -239,8 +237,8 @@ func TestHandleEOFErr(t *testing.T) {
 	assert.True(t, true)
 }
 
-// TestDecryptCustoms_ReEncryptCustoms 验证 decryptCustoms 解密自定义参数后用新 V2 密钥 reEncryptCustoms 重新加密
-func TestDecryptCustoms_ReEncryptCustoms(t *testing.T) {
+// TestCustomParamPlaintextStorage 验证明文存储自定义参数，不再加密
+func TestCustomParamPlaintextStorage(t *testing.T) {
 	c, err := createConfigurationAndAddCustomParamForTest()
 	assert.Nil(t, err)
 	if err != nil {
@@ -250,28 +248,6 @@ func TestDecryptCustoms_ReEncryptCustoms(t *testing.T) {
 	if !got {
 		return
 	}
-	oldA := p.CustomParam["aa"].Value
-	err = p.decryptCustoms()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	assert.Equal(t, "testA", p.CustomParam["aa"].Value)
-	assert.Equal(t, "testB", p.CustomParam["bb"].Value)
-	newCryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.setV2Config(newCryptKey, v2.AlgorithmAES256GCM)
-	p.SetConfiguration(c)
-	err = p.reEncryptCustoms()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	newA := p.CustomParam["aa"].Value
-	assert.NotEqual(t, oldA, newA)
-	assert.Equal(t, len(oldA), len(newA))
 	assert.Equal(t, "testB", p.CustomParam["bb"].Value)
 }

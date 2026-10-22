@@ -5,85 +5,27 @@ package config
 import (
 	"bytes"
 
-	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
-// encryptData 统一加密入口，使用 V2 路径
-func (p *Profile) encryptData(plaintext []byte) ([]byte, error) {
-	return p.encryptV2(plaintext)
-}
-
-func (p *Profile) decryptData(data []byte) ([]byte, error) {
-	return p.decryptV2(data)
-}
-
-func (p *Profile) encryptV2(plaintext []byte) ([]byte, error) {
-	keyCopy := make([]byte, len(p.config.v2CryptKey))
-	copy(keyCopy, p.config.v2CryptKey)
-	defer util.ClearByteMemory(keyCopy)
-	encryptor, err := v2.NewV2Encryptor(keyCopy, p.config.v2Algorithm)
-	if err != nil {
-		return nil, err
-	}
-	defer encryptor.Destroy()
-	ciphertext, err := encryptor.Encrypt(plaintext)
-	if err != nil {
-		return nil, err
-	}
-	return base64Encode(ciphertext), nil
-}
-
-func (p *Profile) decryptV2(data []byte) ([]byte, error) {
-	dataBytes, err := base64Decode(data)
-	if err != nil {
-		return nil, err
-	}
-	keyCopy := make([]byte, len(p.config.v2CryptKey))
-	copy(keyCopy, p.config.v2CryptKey)
-	defer util.ClearByteMemory(keyCopy)
-	decryptor, err := v2.NewV2Decryptor(keyCopy, p.config.v2Algorithm)
-	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_V2_DECRYPT_FAILED, err.Error()))
-	}
-	defer decryptor.Destroy()
-	plaintext, err := decryptor.Decrypt(dataBytes)
-	if err != nil {
-		return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_V2_DECRYPT_FAILED, err.Error()))
-	}
-	return plaintext, nil
-}
-
-// GetToken 获取解密后token
+// GetToken 获取明文 token
 func (p *Profile) GetToken() ([]byte, error) {
 	if len(p.XAuthToken) == 0 {
 		return nil, nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		return copyBytes(p.XAuthToken), nil
-	}
-	return p.decryptData([]byte(p.XAuthToken))
+	return []byte(p.XAuthToken), nil
 }
 
-// SetToken 设置profile的token
+// SetToken 设置 profile 的 token（明文存储）
 func (p *Profile) SetToken(name string, xAuthTokenValue []byte) error {
 	if len(xAuthTokenValue) == 0 {
 		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		p.XAuthToken = SecureBytes(copyBytes(xAuthTokenValue))
-		return nil
-	}
-	cryptData, err := p.encryptData(xAuthTokenValue)
-	if err != nil {
-		util.DebugAndLog("Failed to encrypt token. Cause: " + err.Error())
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, name))
-	}
-	p.XAuthToken = SecureBytes(cryptData)
+	p.XAuthToken = string(xAuthTokenValue)
 	return nil
 }
 
-// SetAkAndSk 设置profile的AK、SK
+// SetAkAndSk 设置profile的AK、SK（明文存储）
 func (p *Profile) SetAkAndSk(akName, skName string, akValue, skValue []byte) error {
 	if err := p.setAK(akName, akValue); err != nil {
 		return err
@@ -91,111 +33,65 @@ func (p *Profile) SetAkAndSk(akName, skName string, akValue, skValue []byte) err
 	return p.setSK(skName, skValue)
 }
 
-// 设置profile的AK
+// 设置profile的AK（明文存储）
 func (p *Profile) setAK(akName string, akValue []byte) error {
 	if len(akValue) == 0 {
 		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		p.AccessKeyId = SecureBytes(copyBytes(akValue))
-		return nil
-	}
-	cryptAk, err := p.encryptData(akValue)
-	if err != nil {
-		util.DebugAndLog("Failed to encrypt AK. Cause: " + err.Error())
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, akName))
-	}
-	p.AccessKeyId = SecureBytes(cryptAk)
+	p.AccessKeyId = string(akValue)
 	return nil
 }
 
-// 设置profile的SK
+// 设置profile的SK（明文存储）
 func (p *Profile) setSK(skName string, skValue []byte) error {
 	if len(skValue) == 0 {
 		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		p.SecretAccessKey = SecureBytes(copyBytes(skValue))
-		return nil
-	}
-	cryptSk, err := p.encryptData(skValue)
-	if err != nil {
-		util.DebugAndLog("Failed to encrypt SK. Cause: " + err.Error())
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, skName))
-	}
-	p.SecretAccessKey = SecureBytes(cryptSk)
+	p.SecretAccessKey = string(skValue)
 	return nil
 }
 
-// SetSecToken 设置profile的临时Token
+// SetSecToken 设置profile的临时Token（明文存储）。
+// 约定: 传入空值表示清除已有临时Token（区别于 SetToken/setAK/setSK 的空值忽略策略, 便于使失效票据失效）。
 func (p *Profile) SetSecToken(stName string, stValue []byte) error {
 	if len(stValue) == 0 {
-		p.SecurityToken = nil
+		p.SecurityToken = ""
 		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		p.SecurityToken = SecureBytes(copyBytes(stValue))
-		return nil
-	}
-	cryptData, err := p.encryptData(stValue)
-	if err != nil {
-		util.CliLogInfoAndDebug("Failed to encrypt security token. Cause: " + err.Error())
-		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, stName))
-	}
-	p.SecurityToken = SecureBytes(cryptData)
+	p.SecurityToken = string(stValue)
 	return nil
 }
 
-// GetAKSKSecToken 获取解密后的AKSK相关参数
+// GetAKSKSecToken 获取明文的AKSK相关参数
 func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
-	ak, err = p.getAK()
-	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, AccessKeyParam, err.Error()))
-		return
-	}
-	sk, err = p.getSK()
-	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecretKeyParam, err.Error()))
-		return
-	}
-	st, err = p.getSecToken()
-	if err != nil {
-		err = util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, SecurityTokenParam, err.Error()))
-	}
+	ak = p.getAK()
+	sk = p.getSK()
+	st = p.getSecToken()
 	return
 }
 
-// 获取解密后的AK
-func (p *Profile) getAK() ([]byte, error) {
+// 获取明文AK
+func (p *Profile) getAK() []byte {
 	if len(p.AccessKeyId) == 0 {
-		return nil, nil
+		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		return copyBytes(p.AccessKeyId), nil
-	}
-	return p.decryptData([]byte(p.AccessKeyId))
+	return []byte(p.AccessKeyId)
 }
 
-// 获取解密后的SK
-func (p *Profile) getSK() ([]byte, error) {
+// 获取明文SK
+func (p *Profile) getSK() []byte {
 	if len(p.SecretAccessKey) == 0 {
-		return nil, nil
+		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		return copyBytes(p.SecretAccessKey), nil
-	}
-	return p.decryptData([]byte(p.SecretAccessKey))
+	return []byte(p.SecretAccessKey)
 }
 
-// 获取解密后的临时Token
-func (p *Profile) getSecToken() ([]byte, error) {
+// 获取明文临时Token
+func (p *Profile) getSecToken() []byte {
 	if len(p.SecurityToken) == 0 {
-		return nil, nil
+		return nil
 	}
-	if p.config.AuthEncrypt == util.FalseStr {
-		return copyBytes(p.SecurityToken), nil
-	}
-	return p.decryptData([]byte(p.SecurityToken))
+	return []byte(p.SecurityToken)
 }
 
 // 如果要修改AK/SK,需要校验之前的AK/SK参数

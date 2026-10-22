@@ -169,7 +169,7 @@ func setCustomCustomProfileTest(paramMap common.InputParams, profileName string)
 	if profile.CustomParam == nil {
 		profile.CustomParam = config.Customs{}
 	}
-	paramValue, err := profile.SetEncryptCustomValue("aa", []byte("test"))
+	paramValue, err := profile.SetCustomValue("aa", []byte("test"))
 	if err != nil {
 		return nil, err
 	}

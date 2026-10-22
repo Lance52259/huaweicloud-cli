@@ -86,7 +86,6 @@ func getConfigParamDescTip() map[string]string {
 		SsoRegion:             util.GetMessage(util.MSG_SSO_REGION_TIPS),
 		SsoAccountName:        util.GetMessage(util.MSG_SSO_ACCOUNT_NAME_TIPS),
 		SsoPermissionSetName:  util.GetMessage(util.MSG_SSO_PERMISSION_SET_NAME_TIPS),
-		AuthEncrypt:           util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr),
 		AgDomainId:            util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS),
 		AgDomainName:          util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS),
 		AgName:                util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS),
@@ -285,7 +284,7 @@ func configureSetHelp(write io.Writer) {
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
-		AgDomainName, AgDomainId, AgName, SourceProfile, WarningParam, AuthEncrypt}
+		AgDomainName, AgDomainId, AgName, SourceProfile, WarningParam}
 	configureSetParams = addPrivacyParamByStation(configureSetParams)
 	return AddSsoParamByStation(configureSetParams)
 }
@@ -362,11 +361,6 @@ func configureClearHelp(write io.Writer) {
 	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS), configureDeleteAllCommand)
 }
 
-func configureRotateKeyHelp(write io.Writer) {
-	configureRotateKeyCommand := util.CliShortName + " configure rotate-key"
-	FormatPrintWithOutParamHelp(write, util.GetMessage(util.MSG_V2_ROTATE_KEY_USAGE_TIPS), configureRotateKeyCommand)
-}
-
 func configureHelpParamPrint(params []string, write io.Writer) {
 	for _, param := range params {
 		if util.IsElemInSlice(param, GetExpiredParams()) {
@@ -421,7 +415,7 @@ func ConfigureHelp(write io.Writer) {
 // GetConfigureCmd 根据不同的station获取configure命令支持的Operation
 func GetConfigureCmd() []string {
 	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation,
-		DeleteOperation, TestOperation, ClearOperation, RotateKeyOperation}
+		DeleteOperation, TestOperation, ClearOperation}
 	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
 		configureCmd = append(configureCmd, SsoOperation)
 	}

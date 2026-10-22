@@ -186,8 +186,6 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AuthEncrypt + `
-    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
   ` + util.ParamPrefix + AgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
@@ -217,8 +215,6 @@ Params:
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
   ` + util.ParamPrefix + WarningParam + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AuthEncrypt + `
-    optional    bool      ` + util.GetMessageWithTwoParam(util.MSG_AUTH_ENCRYPT_USAGE_TIPS, util.BracketJoined(BoolValueList), util.TrueStr) + `
   ` + util.ParamPrefix + AgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `

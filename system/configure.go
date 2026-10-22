@@ -54,8 +54,6 @@ func doConfigCmd(ctx *model.Context, configOpt string) {
 		config.ClearAllConfigure()
 	case config.SsoOperation:
 		sso.GetSsoAuth(ctx.Command.Conf, ctx.InputParams)
-	case config.RotateKeyOperation:
-		config.RotateKey(ctx.Command.Conf)
 	default:
 		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_OPERATION_INVALID_ERROR, ctx.Command.Operation)))
 		config.ConfigureHelp(ctx.Write)

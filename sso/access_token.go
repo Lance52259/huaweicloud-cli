@@ -71,7 +71,7 @@ func obtainAccessTokenFromRsp(rsp *http.Response) (*config.AccessTokenResult, bo
 	if !ok || expireTime == 0 {
 		return nil, false, util.OpenApiTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "Response body has no expires_in."))
 	}
-	return &config.AccessTokenResult{AccessToken: config.SecureBytes(accessToken), ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, false, nil
+	return &config.AccessTokenResult{AccessToken: accessToken, ExpiresAt: strconv.FormatInt(int64(expireTime), 10)}, false, nil
 }
 
 // 判断是否需要继续循环获取AccessToken

@@ -9,15 +9,11 @@ import (
 	"hwcloudcli/util"
 )
 
-// TestSetAccessTokenResult 验证 SetAccessTokenResult 在 V2 加密配置下存储和更新 access token
+// TestSetAccessTokenResult 验证 SetAccessTokenResult 存储和更新 access token
 func TestSetAccessTokenResult(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
-	err = p.SetAccessTokenResult(nil)
+	err := p.SetAccessTokenResult(nil)
 	assert.Nil(t, err)
 
 	accessTokenResult := &AccessTokenResult{ExpiresAt: "1"}
@@ -36,7 +32,7 @@ func TestSetAccessTokenResult(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, "3", p.SsoAuth.AccessTokenResult.ExpiresAt)
 
-	accessTokenResult.AccessToken = SecureBytes("test")
+	accessTokenResult.AccessToken = "test"
 	err = p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	at, err := p.GetAccessToken()
@@ -44,38 +40,29 @@ func TestSetAccessTokenResult(t *testing.T) {
 	assert.Equal(t, "test", string(at))
 }
 
-// TestGetAccessToken 验证 GetAccessToken 在 V2 加密配置下正确解密返回 access token
+// TestGetAccessToken 验证 GetAccessToken 返回 access token
 func TestGetAccessToken(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
-	accessTokenResult := &AccessTokenResult{AccessToken: SecureBytes("test")}
-	err = p.SetAccessTokenResult(accessTokenResult)
+	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	err := p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	at, err := p.GetAccessToken()
 	assert.Nil(t, err)
 	assert.Equal(t, "test", string(at))
 
-	p.SsoAuth.AccessTokenResult.AccessToken = nil
+	p.SsoAuth.AccessTokenResult.AccessToken = ""
 	at, err = p.GetAccessToken()
 	assert.Nil(t, err)
 	assert.Len(t, at, 0)
 }
 
-// TestGetAccessToken_Plaintext 验证 GetAccessToken 在明文模式（AuthEncrypt=false）下直接返回 token
+// TestGetAccessToken_Plaintext 验证 GetAccessToken 直接返回明文 token
 func TestGetAccessToken_Plaintext(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.AuthEncrypt = util.FalseStr
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
-	accessTokenResult := &AccessTokenResult{AccessToken: SecureBytes("test")}
-	err = p.SetAccessTokenResult(accessTokenResult)
+	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	err := p.SetAccessTokenResult(accessTokenResult)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -90,13 +77,9 @@ func TestGetAccessToken_Plaintext(t *testing.T) {
 
 // TestSetStsToken_NullString 验证 SetStsToken 在空值输入时不创建 SsoAuth
 func TestSetStsToken_NullString(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	p := Profile{ProfileName: "DefaultStr", config: c}
-	err = p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
+	err := p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -104,15 +87,11 @@ func TestSetStsToken_NullString(t *testing.T) {
 	assert.Nil(t, p.SsoAuth)
 }
 
-// TestSetStsToken 验证 SetStsToken 在 V2 加密配置下存储 STS token 并正确读取
+// TestSetStsToken 验证 SetStsToken 存储 STS token 并正确读取
 func TestSetStsToken(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	p := Profile{ProfileName: "DefaultStr", config: c}
-	err = p.SetStsToken([]byte("akMsg"), []byte("skMsg"), []byte("stMsg"), "300")
+	err := p.SetStsToken([]byte("akMsg"), []byte("skMsg"), []byte("stMsg"), "300")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -133,31 +112,22 @@ func TestSetStsToken(t *testing.T) {
 
 // TestSetStsToken_PlainText 验证 SetStsToken 在明文模式下直接存储明文 STS token
 func TestSetStsToken_PlainText(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.AuthEncrypt = util.FalseStr
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
-	err = p.SetStsToken([]byte("testAk"), []byte("testSk"), []byte("testSt"), "600")
+	err := p.SetStsToken([]byte("testAk"), []byte("testSk"), []byte("testSt"), "600")
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, SecureBytes("testAk"), p.SsoAuth.StsToken.AccessKeyId)
-	assert.Equal(t, SecureBytes("testSk"), p.SsoAuth.StsToken.SecretAccessKey)
-	assert.Equal(t, SecureBytes("testSt"), p.SsoAuth.StsToken.SecurityToken)
+	assert.Equal(t, "testAk", p.SsoAuth.StsToken.AccessKeyId)
+	assert.Equal(t, "testSk", p.SsoAuth.StsToken.SecretAccessKey)
+	assert.Equal(t, "testSt", p.SsoAuth.StsToken.SecurityToken)
 	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }
 
-// TestGetStsToken 验证 GetStsToken 在 V2 加密配置下正确解密返回 STS token
+// TestGetStsToken 验证 GetStsToken 返回 STS token
 func TestGetStsToken(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
 	ak, sk, st, err := p.GetStsToken()
 	assert.Len(t, ak, 0)
@@ -179,14 +149,9 @@ func TestGetStsToken(t *testing.T) {
 
 // TestGetStsToken_PlainText 验证 GetStsToken 在明文模式下直接返回明文 STS token
 func TestGetStsToken_PlainText(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.AuthEncrypt = util.FalseStr
+	c := createTestConfiguration()
 	p := Profile{ProfileName: DefaultStr, config: c}
-	err = p.SetStsToken([]byte("akTest"), []byte("skTest"), []byte("stTest"), "600")
+	err := p.SetStsToken([]byte("akTest"), []byte("skTest"), []byte("stTest"), "600")
 	assert.Nil(t, err)
 	if err != nil {
 		return

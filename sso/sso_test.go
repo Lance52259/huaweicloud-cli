@@ -127,8 +127,8 @@ func TestGetStsTokenBySso(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName)))
 
 	p.SsoAuth = &config.SsoAuth{
-		StsToken:          &config.StsToken{AccessKeyId: config.SecureBytes("ak"), SecretAccessKey: config.SecureBytes("sk"), SecurityToken: config.SecureBytes("st"), ExpiresAt: fmt.Sprint(now + 600)},
-		AccessTokenResult: &config.AccessTokenResult{AccessToken: config.SecureBytes("st"), ExpiresAt: "test"}}
+		StsToken:          &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st", ExpiresAt: fmt.Sprint(now + 600)},
+		AccessTokenResult: &config.AccessTokenResult{AccessToken: "st", ExpiresAt: "test"}}
 	err = GetStsTokenBySso(conf, &p)
 	assert.Nil(t, err)
 
@@ -136,11 +136,11 @@ func TestGetStsTokenBySso(t *testing.T) {
 	err = GetStsTokenBySso(conf, &p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_CONFIG_NO_SSO_LOGIN_ERROR, p.ProfileName, util.CliShortName, p.ProfileName)))
 
-	p.SsoAuth = &config.SsoAuth{AccessTokenResult: &config.AccessTokenResult{AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(now - 600)}}
+	p.SsoAuth = &config.SsoAuth{AccessTokenResult: &config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now - 600)}}
 	err = GetStsTokenBySso(conf, &p)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_SSO_LOGIN_EXPIRED_ERROR, util.CliShortName, p.ProfileName)))
 
-	err = p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(now + 600)})
+	err = p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now + 600)})
 	p.SsoAuth.AccountId = "test_account_id"
 	p.SsoAuth.AgencyUrn = "test_agency_urn"
 	assert.Nil(t, err)
@@ -169,7 +169,7 @@ func TestGetStsTokenBySso_No_Account_Id_And_No_Account_Name(t *testing.T) {
 	}
 	p, _ := testConf.Configuration.GetProfile("test")
 	p.AuthMode = common.Sso
-	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(nowTime + 600)})
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(nowTime + 600)})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -189,7 +189,7 @@ func TestGetStsTokenBySso_No_Account_Id_Has_Account_Name(t *testing.T) {
 	testProfile, _ := testConf.Configuration.GetProfile("test")
 	testProfile.AuthMode = common.Sso
 	err := testProfile.SetAccessTokenResult(&config.AccessTokenResult{
-		AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
+		AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -210,7 +210,7 @@ func TestGetStsTokenBySso_No_Agency_Urn_And_No_Permission_Set_Name(t *testing.T)
 	p, _ := conf.Configuration.GetProfile("test")
 	p.AuthMode = common.Sso
 	err := p.SetAccessTokenResult(&config.AccessTokenResult{
-		AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
+		AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(time.Now().Unix() + 600)})
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -231,7 +231,7 @@ func TestGetStsTokenBySso_No_Agency_Urn_Has_Permission_Set_Name(t *testing.T) {
 	}
 	p, _ := testConf.Configuration.GetProfile("test")
 	p.AuthMode = common.Sso
-	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: config.SecureBytes("test_access_token"), ExpiresAt: fmt.Sprint(now + 600)})
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_access_token", ExpiresAt: fmt.Sprint(now + 600)})
 	assert.Nil(t, err)
 	if err != nil {
 		return

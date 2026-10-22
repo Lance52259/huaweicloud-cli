@@ -30,7 +30,7 @@ func TestGetCred(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		string(common.XAuthToken), config.XAuthTokenParam)))
 
-	p.XAuthToken = config.SecureBytes("tk")
+	p.XAuthToken = "tk"
 	err = GetCred(request, &p, common.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
 		config.XAuthTokenParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
@@ -44,7 +44,7 @@ func TestGetCred(t *testing.T) {
 	err = GetCred(request, &p, common.XAuthToken)
 	assert.Nil(t, err)
 
-	p.AccessKeyId = config.SecureBytes("ak")
+	p.AccessKeyId = "ak"
 	err = GetCred(request, &p, common.AkSk)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
 		config.AccessKeyParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR,
@@ -78,11 +78,10 @@ func TestGetCred_SSO_DerivedSignAuthType(t *testing.T) {
 	if conf.GetErr != nil {
 		return
 	}
-	conf.Configuration.AuthEncrypt = "false"
 	p := config.Profile{ProfileName: config.DefaultStr}
 	p.AuthType = DerivedSignAuthType
 	p.SetConfiguration(conf.Configuration)
-	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: config.SecureBytes("ak"), SecretAccessKey: config.SecureBytes("sk"), SecurityToken: config.SecureBytes("st")}}
+	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st"}}
 	p.SsoAuth = ssoAuth
 	err = GetCred(r, &p, common.Sso)
 	assert.Nil(t, err)
@@ -102,10 +101,9 @@ func TestGetCred_SSO_no_DerivedSignAuthType(t *testing.T) {
 	if conf.GetErr != nil {
 		return
 	}
-	conf.Configuration.AuthEncrypt = "false"
 	p := config.Profile{ProfileName: config.DefaultStr}
 	p.SetConfiguration(conf.Configuration)
-	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: config.SecureBytes("ak"), SecretAccessKey: config.SecureBytes("sk"), SecurityToken: config.SecureBytes("st")}}
+	ssoAuth := &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak", SecretAccessKey: "sk", SecurityToken: "st"}}
 	p.SsoAuth = ssoAuth
 	p.AuthType = ""
 	err = GetCred(r, &p, common.Sso)
@@ -122,7 +120,7 @@ func TestGetCred_SSO_no_DerivedSignAuthType_error(t *testing.T) {
 	}
 	p := config.Profile{ProfileName: config.DefaultStr}
 	p.SetConfiguration(conf.Configuration)
-	p.SsoAuth = &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: config.SecureBytes("ak")}}
+	p.SsoAuth = &config.SsoAuth{StsToken: &config.StsToken{AccessKeyId: "ak"}}
 	p.AuthType = ""
 	r, err := http.NewRequest(util.GetMethod, "testsso", bytes.NewBuffer([]byte(util.NullString)))
 	assert.Nil(t, err)
@@ -152,4 +150,40 @@ func TestGetCredAKSK(t *testing.T) {
 	err = credAKSK(request, []byte("test"), []byte("test"), []byte("test"))
 	assert.Nil(t, err)
 	assert.Len(t, request.Header, 3)
+}
+
+// TestGetCred_LegacyEncrypted 验证旧版本V1加密配置下业务调用被拦截并提示重新初始化
+func TestGetCred_LegacyEncrypted(t *testing.T) {
+	request, err := http.NewRequest(util.GetMethod, "test", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	conf.Configuration.LegacyEncrypted = true
+
+	p := config.Profile{ProfileName: config.DefaultStr}
+	p.SetConfiguration(conf.Configuration)
+	err = p.SetAkAndSk(config.AccessKeyOldParam, config.SecretKeyOldParam, []byte("testAK"), []byte("testSK"))
+	assert.Nil(t, err)
+
+	err = GetCred(request, &p, common.AkSk)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_LEGACY_ENCRYPTED_CALL_ERROR,
+		util.CliShortName, util.CliShortName)))
+
+	reqNormal, errNormal := http.NewRequest(util.GetMethod, "test", bytes.NewBuffer([]byte(util.NullString)))
+	assert.Nil(t, errNormal)
+	if errNormal != nil {
+		return
+	}
+	normalConf := &config.Conf{}
+	normalConf.CreateConfiguration()
+	p.SetConfiguration(normalConf.Configuration)
+	err = GetCred(reqNormal, &p, common.AkSk)
+	assert.Nil(t, err)
 }

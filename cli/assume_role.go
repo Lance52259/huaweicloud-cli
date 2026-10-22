@@ -183,5 +183,5 @@ func buildTempArProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.AkSk
-	return ctx.Command.Profile.SetKeyForTempConfig(getCtxAuthEncrypt(ctx))
+	return nil
 }

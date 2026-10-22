@@ -177,24 +177,14 @@ func configDictCN() {
 	dictCN[MSG_CONFIG_DESTROYED_ERROR] = "文件可能已被破坏,请您执行`%s configure init`重新初始化配置"
 	dictCN[MSG_CONFIG_TAMPER_ERROR] = "文件内容可能已被篡改,请您执行`%s configure init`重新初始化配置"
 	dictCN[MSG_CONFIG_FORMAT_DESTROYED_ERROR] = "原文件格式错误,文件可能已被破坏,请您执行`%s configure init`重新初始化配置"
+	dictCN[MSG_CONFIG_LEGACY_ENCRYPTED_LOAD_TIPS] = "检测到旧版本加密的配置文件,其中的AK/SK等认证信息为加密内容,当前版本已无法解密使用.请重新执行`%s configure init`或`%s configure set`初始化认证信息,否则调用云服务将认证失败"
+	dictCN[MSG_CONFIG_LEGACY_ENCRYPTED_CALL_ERROR] = "检测到旧版本加密的认证信息,无法用于当前版本调用云服务.请重新执行`%s configure init`或`%s configure set`初始化认证信息后重试"
+	dictCN[MSG_CONFIG_LEGACY_ENCRYPTED_SHOW_TIPS] = "当前配置项的AK/SK等认证信息为旧版本加密内容,无法显示明文.请重新执行`%s configure set`初始化认证信息"
 	dictCN[MSG_WRITE_FOLDER_IN_ROOT_PATH_ERROR] = "在目录%s下写入文件及文件夹失败:%s"
 	dictCN[MSG_READ_FOLDER_IN_ROOT_PATH_ERROR] = "在目录%s下读取文件及文件夹失败:%s"
 	dictCN[MSG_DELETE_FILE_ERROR] = "删除文件%s失败:%s"
 	dictCN[MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR] = "在目录%s下删除文件及文件夹失败:%s"
 	dictCN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s,请配置或在当前命令中指定"
-	dictCN[MSG_V2_MASTER_PASSWORD_INPUT] = "请输入主密码: "
-	dictCN[MSG_V2_MASTER_PASSWORD_WRONG] = "主密码错误,剩余尝试次数: %s"
-	dictCN[MSG_V2_CONFIG_UNRECOVERABLE] = "主密钥丢失,配置无法恢复。配置文件已备份至%s,请执行`%s configure init`重新初始化配置"
-	dictCN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "主密钥丢失,配置无法恢复。配置文件备份失败,请手动备份%s后再执行`%s configure init`重新初始化配置"
-	dictCN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "非交互模式下需要主密码,请执行`%s configure init`重新初始化配置"
-	dictCN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "主密码多次验证失败,配置无法恢复。是否备份当前配置文件？(y/n): "
-	dictCN[MSG_V2_ROTATE_KEY_SUCCESS] = "密钥轮转成功"
-	dictCN[MSG_V2_ROTATE_KEY_NOT_V2] = "当前配置不支持密钥轮转,仅V2加密模式支持"
-	dictCN[MSG_V2_ROTATE_KEY_FAILED] = "密钥轮转失败:%s"
-	dictCN[MSG_V2_ROTATE_KEY_PASSWORD_REQUIRED] = "非交互模式下需要主密码才能轮转密钥"
-	dictCN[MSG_V2_ROTATE_KEY_USAGE_TIPS] = "轮转CryptKey,用现有MasterKey重新封装新CryptKey并重新加密所有凭据"
-	dictCN[MSG_V1_CONFIG_DETECTED] = "检测到旧版配置格式,请使用配置迁移工具升级到V2加密格式,如有需要请执行`%s configure init`"
-	dictCN[MSG_V2_NOT_ACTIVE_SAVE] = "配置未初始化,请执行`%s configure init`初始化配置"
 }
 
 func metaDictCN() {
@@ -278,7 +268,6 @@ func usageDictCN() {
 	dictCN[MSG_OUTPUT_FORMAT_USAGE_TIPS] = "响应数据的输出格式%s"
 	dictCN[MSG_QUERY_USAGE_TIPS] = "筛选响应数据的JMESPath路径"
 	dictCN[MSG_WARNING_USAGE_TIPS] = "是否提示Warning信息%s"
-	dictCN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "配置文件中的认证信息是否加密存储%s,默认值%s"
 	dictCN[MSG_OPERATE_USAGE_TIPS] = "操作%s,默认值%s"
 }
 
@@ -518,5 +507,4 @@ func skeletonDictCN() {
 	dictCN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "解析%s参数的%s层级时异常,请清除缓存文件后重试"
 	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
-	dictCN[MSG_V2_DECRYPT_FAILED] = "解密失败:%s"
 }

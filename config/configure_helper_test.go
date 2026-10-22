@@ -2,22 +2,15 @@
 package config
 
 import (
-	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
-// createTestV2Configuration 创建带V2随机密钥的测试配置
-func createTestV2Configuration() (*configuration, error) {
-	cryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
-	if err != nil {
-		return nil, err
-	}
-	c := &configuration{
-		AuthEncrypt:  util.TrueStr,
+// createTestConfiguration creates a default configuration stub used by tests
+// that need a valid in-memory configuration. AK/SK are stored as plaintext.
+func createTestConfiguration() *configuration {
+	return &configuration{
 		Language:     util.GetOsLang(),
 		AgreePrivacy: GetAgreePrivacyByEnv(),
 		Warning:      util.TrueStr,
 	}
-	c.setV2Config(cryptKey, v2.AlgorithmAES256GCM)
-	return c, nil
 }

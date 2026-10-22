@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"hwcloudcli/common"
-	"hwcloudcli/crypto/v2"
 	"hwcloudcli/util"
 )
 
@@ -164,16 +163,9 @@ func (p *Profile) SetProjectId(projectIdKey, projectIdValue string) error {
 	return nil
 }
 
-// GetProjectId 工具升级时，将原始配置文件中的projectId解密后重新存储
+// GetProjectId 返回明文 projectId
 func (p *Profile) GetProjectId() (string, error) {
-	if p.ProjectId == util.NullString {
-		return util.NullString, nil
-	}
-	text, err := p.decryptData([]byte(p.ProjectId))
-	if err != nil {
-		return util.NullString, err
-	}
-	return string(text), nil
+	return p.ProjectId, nil
 }
 
 // 设置profile的名称
@@ -205,41 +197,20 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 	return nil
 }
 
-// SetEncryptCustomValue 设置加密的custom参数值
-func (p *Profile) SetEncryptCustomValue(paramName string, customValue []byte) (string, error) {
+// SetCustomValue 设置明文的 custom 参数值
+func (p *Profile) SetCustomValue(paramName string, customValue []byte) (string, error) {
 	if len(customValue) == 0 {
 		return util.NullString, nil
 	}
-	cryptData, err := p.encryptData(customValue)
-	if err != nil {
-		util.CLIDebug("Failed to encrypt the custom parameter.")
-		util.CliLogError("Failed to encrypt custom parameter. Cause: " + err.Error())
-		return util.NullString, errors.New(util.GetMessageWithOneParam(util.MSG_SET_CONFIGURE_CONTENT_PARAM_ERROR, paramName))
-	}
-	return string(cryptData), nil
+	return string(customValue), nil
 }
 
-// GetEncryptCustomValue 获取解密后的custom参数值
-func (p *Profile) GetEncryptCustomValue(customValue string) ([]byte, error) {
+// GetCustomValue 获取明文 custom 参数值
+func (p *Profile) GetCustomValue(customValue string) ([]byte, error) {
 	if customValue == util.NullString {
 		return nil, nil
 	}
-	return p.decryptData([]byte(customValue))
-}
-
-// SetKeyForTempConfig 对于无配置使用方式，命令执行过程中构建临时V2 Configuration
-func (p *Profile) SetKeyForTempConfig(authEncrypt string) error {
-	c := &configuration{AuthEncrypt: authEncrypt}
-	if authEncrypt == util.TrueStr {
-		cryptKey, err := v2.GenerateCryptKey(v2.AlgorithmAES256GCM)
-		if err != nil {
-			util.CLIDebug("Failed to generate V2 crypt key for temporary configuration.")
-			return util.CliTagError(err)
-		}
-		c.setV2Config(cryptKey, v2.AlgorithmAES256GCM)
-	}
-	p.SetConfiguration(c)
-	return nil
+	return []byte(customValue), nil
 }
 
 // SetConfiguration 添加配置信息
@@ -318,21 +289,16 @@ func (p *Profile) IsValid() error {
 func (p *Profile) purifyAuthValue() error {
 	p.CustomParam = nil
 	if len(p.AccessKeyId) > 0 {
-		ak, err := p.getAK()
-		if err != nil {
-			return err
-		}
-		p.AccessKeyId = SecureBytes(util.AnonymizePartial(ak))
-		util.ClearByteMemory(ak)
+		p.AccessKeyId = util.AnonymizePartial([]byte(p.AccessKeyId))
 	}
 	if len(p.SecretAccessKey) > 0 {
-		p.SecretAccessKey = SecureBytes(util.AnonymizeAll())
+		p.SecretAccessKey = util.AnonymizeAll()
 	}
 	if len(p.XAuthToken) > 0 {
-		p.XAuthToken = SecureBytes(util.AnonymizeAll())
+		p.XAuthToken = util.AnonymizeAll()
 	}
 	if len(p.SecurityToken) > 0 {
-		p.SecurityToken = SecureBytes(util.AnonymizeAll())
+		p.SecurityToken = util.AnonymizeAll()
 	}
 	if p.SsoAuth == nil {
 		return nil
@@ -344,7 +310,7 @@ func (p *Profile) purifyAuthValue() error {
 	p.SsoAuth.ClientIdAndSecret = nil
 	p.SsoAuth.StsToken = nil
 	if len(p.SsoAuth.AccessTokenResult.AccessToken) > 0 {
-		p.SsoAuth.AccessTokenResult.AccessToken = SecureBytes(util.AnonymizeAll())
+		p.SsoAuth.AccessTokenResult.AccessToken = util.AnonymizeAll()
 	}
 	if p.SsoAuth.AccessTokenResult.ExpiresAt != util.NullString {
 		eaInt, err := strconv.ParseInt(p.SsoAuth.AccessTokenResult.ExpiresAt, 10, 64)

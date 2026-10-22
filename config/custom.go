@@ -99,7 +99,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 		fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_VALUE_TIPS))
 		if valueEncrypt {
 			if originParamValue, err = readAnonymousInputValue(); err == nil {
-				paramValue, err = profile.SetEncryptCustomValue(paramKey, originParamValue)
+				paramValue, err = profile.SetCustomValue(paramKey, originParamValue)
 			}
 		} else {
 			paramValue, err = util.ReadPlainTextInput()
@@ -207,7 +207,7 @@ func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputPa
 	}
 	if custom.IsEncrypted {
 		customParam.IsEncrypt = true
-		value, err := p.GetEncryptCustomValue(custom.Value)
+		value, err := p.GetCustomValue(custom.Value)
 		if err != nil {
 			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}
@@ -225,7 +225,7 @@ func (p *Profile) purifyCustomValue() error {
 		if !customValue.IsEncrypted {
 			continue
 		}
-		_, err := p.GetEncryptCustomValue(customValue.Value)
+		_, err := p.GetCustomValue(customValue.Value)
 		if err != nil {
 			return err
 		}
@@ -249,37 +249,4 @@ func GetCustomProfileByProfileName(conf *Conf, profileName *common.InputParam, p
 	}
 	profileName.HasParsed = true
 	return conf.GetProfileByConf(profileName.Value)
-}
-
-// 解密profile中的custom参数
-func (p *Profile) decryptCustoms() error {
-	var value []byte
-	var err error
-	for paramKey, custom := range p.CustomParam {
-		if !custom.IsEncrypted {
-			continue
-		}
-		value, err = p.GetEncryptCustomValue(custom.Value)
-		if err != nil {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
-		}
-		custom.Value = string(value)
-		util.ClearByteMemory(value)
-	}
-	return nil
-}
-
-// 重新加密profile中的custom参数
-func (p *Profile) reEncryptCustoms() error {
-	var err error
-	for paramKey, custom := range p.CustomParam {
-		if !custom.IsEncrypted {
-			continue
-		}
-		custom.Value, err = p.SetEncryptCustomValue(paramKey, []byte(custom.Value))
-		if err != nil {
-			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
-		}
-	}
-	return nil
 }

@@ -19,14 +19,14 @@ func TestGetDeviceCode(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR, "No client id.")))
 	assert.Nil(t, dc)
 
-	sa.ClientIdAndSecret = &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
+	sa.ClientIdAndSecret = &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
 	dc, err = getDeviceCode(sa, util.NullString)
 	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
 	assert.Nil(t, dc)
 }
 
 func TestPrepareForDeviceCode(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
+	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
 	request, bodyStr, err := prepareForDeviceCode(ca, "https://test.com")
 	assert.Nil(t, err)
 	if err != nil {
@@ -44,7 +44,7 @@ func TestPrepareForDeviceCode(t *testing.T) {
 }
 
 func TestSendRequestForDeviceCode(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
+	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
 	cas, err := sendRequestForDeviceCode(ca, "https://test.com")
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)

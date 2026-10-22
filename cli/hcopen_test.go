@@ -79,7 +79,7 @@ func TestRemoveHcopenCliParamAllFlags(t *testing.T) {
 		"--password=p2", "--cli-x-auth-token=t",
 		"--X-Auth-Token=t2", "--cli-auth-type=token",
 		"--cli-warning=true", "--cli-x-project-id=pid",
-		"--cli-agree-privacy-statement=true", "--cli-auth-encrypt=true",
+		"--cli-agree-privacy-statement=true",
 		"--cli-skip-secure-verify=true", "--cli-agency-domain-id=agid",
 		"--cli-agency-domain-name=agname", "--cli-agency-name=agency",
 		"--cli-source-profile=src", "--cli-sso-start-url=url",

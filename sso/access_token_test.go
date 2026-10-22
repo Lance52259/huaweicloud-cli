@@ -14,7 +14,7 @@ import (
 )
 
 func TestPrepareForAccessToken(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
+	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
 	request, bodyStr, err := prepareForAccessToken(ca, util.NullString, util.NullString)
 	assert.Nil(t, err)
 	if err != nil {
@@ -43,7 +43,7 @@ func TestPrepareForAccessToken(t *testing.T) {
 }
 
 func TestSendRequestForAccessToken(t *testing.T) {
-	ca := &config.ClientIdAndSecret{ClientId: config.SecureBytes("test_client_id"), ClientSecret: config.SecureBytes("test_client_secret")}
+	ca := &config.ClientIdAndSecret{ClientId: "test_client_id", ClientSecret: "test_client_secret"}
 	at, flag, err := sendRequestForAccessToken(ca, util.NullString, util.NullString)
 	if assert.NotNil(t, err) {
 		assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
@@ -91,7 +91,7 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, config.SecureBytes("test_access_token"), at.AccessToken)
+	assert.Equal(t, "test_access_token", at.AccessToken)
 	assert.Equal(t, util.NullString, at.ExpiresAt)
 
 	rsp.Body = io.NopCloser(bytes.NewBufferString(
@@ -101,8 +101,34 @@ func TestObtainAccessTokenFromRsp(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, config.SecureBytes("test_access_token"), at.AccessToken)
+	assert.Equal(t, "test_access_token", at.AccessToken)
 	assert.Equal(t, "600", at.ExpiresAt)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"token_info": {"access_token": 12345,"expires_in": 600}}`))
+	at, flag, err = obtainAccessTokenFromRsp(rsp)
+	if assert.NotNil(t, err) {
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+		}
+	}
+	assert.Nil(t, at)
+	assert.False(t, flag)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"token_info": {"access_token": "test_access_token","expires_in": 0}}`))
+	at, flag, err = obtainAccessTokenFromRsp(rsp)
+	if assert.NotNil(t, err) {
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), util.OpenApiError)
+		} else {
+			assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+		}
+	}
+	assert.Nil(t, at)
+	assert.False(t, flag)
 }
 
 func TestGetAccessTokenRspBodyMap_Success(t *testing.T) {
@@ -189,6 +215,13 @@ func TestGetAccessTokenRspBodyMap_Failed(t *testing.T) {
 	at, flag, err = getAccessTokenRspBodyMap(rsp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
 		`{"error_code": "IIC.1628","error_msg": "Authentication failed"}`)))
+	assert.Nil(t, at)
+	assert.False(t, flag)
+
+	rsp = &http.Response{StatusCode: 400, Body: nil}
+	at, flag, err = getAccessTokenRspBodyMap(rsp)
+	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_CONFIG_SSO_LOGIN_ERROR,
+		util.GetMessage(util.MSG_API_INFO_RESPONSE_BODY_EMPTY_ERROR))))
 	assert.Nil(t, at)
 	assert.False(t, flag)
 }

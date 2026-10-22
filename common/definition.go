@@ -3,34 +3,24 @@
 package common
 
 var (
-	RootPath                   string
-	LogPath                    string
-	MetadataPath               string
-	ConfigPath                 string
-	ConfigExtPath              string
-	ConfigUnrecoverablePath    string
-	ConfigExtUnrecoverablePath string
-	V1CipherFilePath           string
-	V1RootFolderPath           string
+	RootPath     string
+	LogPath      string
+	MetadataPath string
+	ConfigPath   string
 )
 
 const (
-	TimeRecordFile             = "timeRecord.json"
-	logPathName                = "log"
-	configFile                 = "config.json"
-	configExtFile              = "config_ext.json"
-	configUnrecoverableFile    = "config_unrecoverable.json"
-	configExtUnrecoverableFile = "config_ext_unrecoverable.json"
-	v1CipherFile               = "cipher.json"
-	v1RootDir                  = "root"
-	MetaOrigin                 = "metaOrigin"
-	JsonSuffix                 = ".json"
-	BckSuffix                  = ".bck"
-	ApiPosParam                = "api"
-	SystemPosParam             = "sys"
-	SysAndApiPosParam          = "both"
-	CommonFormat               = "common"
-	PasswordFormat             = "password"
+	TimeRecordFile = "timeRecord.json"
+	logPathName    = "log"
+	configFile     = "config.json"
+	MetaOrigin     = "metaOrigin"
+	JsonSuffix     = ".json"
+	BckSuffix      = ".bck"
+	ApiPosParam    = "api"
+	SystemPosParam = "sys"
+	SysAndApiPosParam = "both"
+	CommonFormat   = "common"
+	PasswordFormat = "password"
 )
 
 type AuthMode string

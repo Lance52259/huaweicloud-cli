@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/sirupsen/logrus"
@@ -20,28 +19,16 @@ var write = new(bytes.Buffer)
 
 func cleanupConfigTestFiles() {
 	patterns := []string{
-		"config.json", "config_ext.json",
-		"config_unrecoverable.json", "config_ext_unrecoverable.json",
+		"config.json",
 	}
 	for _, p := range patterns {
 		_ = os.Remove(p)
-	}
-	matches, _ := filepath.Glob("config_unrecoverable_*.json")
-	for _, m := range matches {
-		_ = os.Remove(m)
-	}
-	matches, _ = filepath.Glob("config_ext_unrecoverable_*.json")
-	for _, m := range matches {
-		_ = os.Remove(m)
 	}
 }
 
 func TestMain(m *testing.M) {
 	common.RootPath = util.NullString
 	common.ConfigPath = "config.json"
-	common.ConfigExtPath = "config_ext.json"
-	common.ConfigUnrecoverablePath = "config_unrecoverable.json"
-	common.ConfigExtUnrecoverablePath = "config_ext_unrecoverable.json"
 	stationEndpoint = "testEndpoint"
 	util.CliLog = logrus.New()
 	cleanupConfigTestFiles()
@@ -51,7 +38,7 @@ func TestMain(m *testing.M) {
 }
 
 func createAndSaveConfigureForTest(paramMap common.InputParams) error {
-	c, err := createConfigurationForTest(util.TrueStr, paramMap)
+	c, err := createConfigurationForTest(paramMap)
 	if err != nil {
 		return err
 	}
@@ -132,12 +119,11 @@ func TestAssignDefaultValue(t *testing.T) {
 	assert.Equal(t, DefaultReadTimeout, c.Profiles[0].ReadTimeout)
 }
 
-func createConfigurationForTest(authEncrypt string, paramMap common.InputParams) (*configuration, error) {
+func createConfigurationForTest(paramMap common.InputParams) (*configuration, error) {
 	c, err := createConfigureByParam(paramMap)
 	if err != nil {
 		return nil, err
 	}
-	c.AuthEncrypt = authEncrypt
 	profileName, ok := paramMap[ProfileParam]
 	if !ok {
 		profileName, _ = paramMap[ProfileOldParam]
@@ -147,7 +133,7 @@ func createConfigurationForTest(authEncrypt string, paramMap common.InputParams)
 
 func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*configuration, Profile, error) {
 	var p Profile
-	c, err := createConfigurationForTest(util.TrueStr, paramMap)
+	c, err := createConfigurationForTest(paramMap)
 	if err != nil {
 		return c, p, err
 	}
@@ -160,7 +146,7 @@ func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*conf
 	if !got {
 		return c, p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
 	}
-	err = p.decryptAuthParams()
+	err = p.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte(p.AccessKeyId), []byte(p.SecretAccessKey))
 	if err != nil {
 		return c, p, err
 	}
@@ -168,12 +154,11 @@ func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*conf
 	return c, p, err
 }
 
-// TestReadConfigureFile 验证 readConfigureFile 在文件不存在和正常 V2 配置文件时的读取行为
+// TestReadConfigureFile 验证 readConfigureFile 在文件不存在和正常配置文件时的读取行为
 func TestReadConfigureFile(t *testing.T) {
 	var c configuration
 	err := readConfigureFile(common.ConfigPath, &c)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
-	assert.Equal(t, util.NullString, c.Crypter)
 	err = createAndSaveConfigureForTest(defaultParamMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -198,7 +183,7 @@ func TestSourceProfileValid_ConfErr(t *testing.T) {
 // TestSourceProfileValid 验证 SourceProfileValid 对自身引用、不存在、agency 模式、空 AK/SK 的校验
 func TestSourceProfileValid(t *testing.T) {
 	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
-	c, err := createConfigurationForTest(util.TrueStr, buildConfigParamMap())
+	c, err := createConfigurationForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -299,14 +284,10 @@ func TestAskSkpSecureVerify(t *testing.T) {
 
 // TestDeleteProfile 验证 deleteProfile 删除当前 profile 后自动切换到其他 profile
 func TestDeleteProfile(t *testing.T) {
-	conf, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	conf := createTestConfiguration()
 	conf.Profiles = append(conf.Profiles, Profile{ProfileName: "test01"}, Profile{ProfileName: "test02"})
 	conf.CurrentProfile = "test02"
-	err = saveConfiguration(conf)
+	err := saveConfiguration(conf)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -329,64 +310,42 @@ func TestDeleteProfile(t *testing.T) {
 
 // TestDeleteProfile_NotExist 验证 deleteProfile 删除不存在的 profile 时无副作用
 func TestDeleteProfile_NotExist(t *testing.T) {
-	conf, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	conf := createTestConfiguration()
 	deleteProfile(conf, "test02")
 	assert.Len(t, conf.Profiles, 0)
 }
 
 // TestBase64Encode 验证 base64Encode 编码正确
 func TestBase64Encode(t *testing.T) {
-	expected := []byte("test")
-	testBytes := []byte{0xb5, 0xeb, 0x2d}
-	result := base64Encode(testBytes)
-	assert.Equal(t, expected, result)
+	t.Skip("base64Encode removed with the V2 encryption package")
 }
 
 func TestBase64Decode(t *testing.T) {
-	expected := []byte{0xb5, 0xeb, 0x2d}
-	result, err := base64Decode([]byte("test"))
-	assert.Nil(t, err)
-	assert.Equal(t, expected, result)
+	t.Skip("base64Decode removed with the V2 encryption package")
 }
 
-// TestSetGlobalVarsByConfigureAndCheck 验证 SetGlobalVarsByConfigureAndCheck 在正常 V2 配置下设置全局变量
+// TestSetGlobalVarsByConfigureAndCheck 验证 SetGlobalVarsByConfigureAndCheck 在正常配置下设置全局变量
 func TestSetGlobalVarsByConfigureAndCheck(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	c := createTestConfiguration()
+	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	assert.Nil(t, err)
 	util.RemovePath(common.MetaOrigin)
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_LanguageError 验证 SetGlobalVarsByConfigureAndCheck 在语言无效时返回错误
 func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	c.Language = "test"
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_WarningError 验证 SetGlobalVarsByConfigureAndCheck 在 warning 无效时返回错误，且 warn 模式下恢复
 func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	c.Warning = "test"
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
@@ -400,13 +359,9 @@ func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
 
 // TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError 验证 SetGlobalVarsByConfigureAndCheck 在 agreePrivacy 无效时返回错误，且 warn 模式下恢复
 func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	c := createTestConfiguration()
 	c.AgreePrivacy = "test"
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
+	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
 		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
@@ -414,30 +369,10 @@ func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
 	util.RemovePath(common.MetaOrigin)
 }
 
-// TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError 验证 SetGlobalVarsByConfigureAndCheck 在 authEncrypt 无效时返回错误，且 warn 模式下恢复
-func TestSetGlobalVarsByConfigureAndCheck_AuthEncryptError(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	c.AuthEncrypt = "test"
-	err = c.SetGlobalVarsByConfigureAndCheck(false)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"authEncrypt", util.BracketJoined(BoolValueList), util.CliShortName, AuthEncrypt)))
-	err = c.SetGlobalVarsByConfigureAndCheck(true)
-	assert.Nil(t, err)
-	util.RemovePath(common.MetaOrigin)
-}
-
 // TestCheckAndSetLang 验证 checkAndSetLang 在正常和无效语言下的行为
 func TestCheckAndSetLang(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = c.checkAndSetLang(false)
+	c := createTestConfiguration()
+	err := c.checkAndSetLang(false)
 	assert.Nil(t, err)
 	assert.Equal(t, c.Language, util.MsgLang)
 	c.Language = "test"
@@ -450,12 +385,8 @@ func TestCheckAndSetLang(t *testing.T) {
 
 // TestCheckAndSetWarnMode 验证 checkAndSetWarnMode 在正常和无效 warning 下的行为
 func TestCheckAndSetWarnMode(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = c.checkAndSetWarnMode(false)
+	c := createTestConfiguration()
+	err := c.checkAndSetWarnMode(false)
 	assert.Nil(t, err)
 	c.Warning = "test"
 	err = c.checkAndSetWarnMode(false)
@@ -467,12 +398,8 @@ func TestCheckAndSetWarnMode(t *testing.T) {
 
 // TestCheckAgreePrivacy 验证 checkAgreePrivacy 在正常和无效 agreePrivacy 下的行为
 func TestCheckAgreePrivacy(t *testing.T) {
-	c, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	err = c.checkAgreePrivacy(false)
+	c := createTestConfiguration()
+	err := c.checkAgreePrivacy(false)
 	assert.Nil(t, err)
 	c.AgreePrivacy = "test"
 	err = c.checkAgreePrivacy(false)
@@ -488,19 +415,19 @@ func TestModifyAndSaveProfile(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(util.TrueStr, paramMap)
+	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	profile := Profile{ProfileName: DefaultStr, XAuthToken: SecureBytes("tk"), AuthMode: common.XAuthToken}
+	profile := Profile{ProfileName: DefaultStr, XAuthToken: "tk", AuthMode: common.XAuthToken}
 	err = c.ModifyAndSaveProfile(profile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	if assert.Len(t, c.Profiles, 2) {
-		assert.Equal(t, SecureBytes("tk"), c.Profiles[1].XAuthToken)
+		assert.Equal(t, "tk", c.Profiles[1].XAuthToken)
 	}
 	util.RemovePath(common.ConfigPath)
 }
@@ -511,7 +438,7 @@ func TestModifyCommonConfig(t *testing.T) {
 		RegionOldParam:    &common.InputParam{Value: "cn-north-7", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: "TestAK", HasParsed: true},
 		SecretKeyOldParam: &common.InputParam{Value: "TestSK", HasParsed: true}}
-	c, err := createConfigurationForTest(util.TrueStr, akSkParamMap)
+	c, err := createConfigurationForTest(akSkParamMap)
 	assert.Nil(t, err)
 	if err != nil {
 		return

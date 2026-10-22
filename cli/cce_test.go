@@ -27,7 +27,7 @@ func TestHandleCceCommand(t *testing.T) {
 	assert.Nil(t, ctx.Command.Conf.CustomProfile)
 
 	ctx.Command.Conf.CreateConfiguration()
-	newProfile := config.Profile{ProfileName: "test", XAuthToken: config.SecureBytes("1"), AuthMode: common.XAuthToken}
+	newProfile := config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken}
 	ctx.Command.Conf.Configuration.Profiles = []config.Profile{newProfile}
 	handleCceCommand(ctx, inputParams, inputCmd)
 	assert.NotNil(t, ctx.Command.Conf.CustomProfile)
@@ -94,7 +94,7 @@ func TestGetRegionValue(t *testing.T) {
 		return
 	}
 	inputParams := common.InputParams{"profile": &common.InputParam{Value: "test", HasParsed: true}}
-	newProfile := config.Profile{ProfileName: "test", XAuthToken: config.SecureBytes("1"), AuthMode: common.XAuthToken, Region: "testRegion"}
+	newProfile := config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken, Region: "testRegion"}
 	ctx.Command.Conf.CustomProfile = &newProfile
 	regionValue := getRegionValue(ctx, inputParams)
 	assert.Equal(t, "testRegion", regionValue)
@@ -276,11 +276,10 @@ func TestGetInputProjectId_JsonInput_Path(t *testing.T) {
 }
 
 func TestGetAkSkFromProfileBytes(t *testing.T) {
-	newProfile := &config.Profile{ProfileName: "test", AccessKeyId: config.SecureBytes("1"), SecretAccessKey: config.SecureBytes("2"), SecurityToken: config.SecureBytes("3"),
+	newProfile := &config.Profile{ProfileName: "test", AccessKeyId: "1", SecretAccessKey: "2", SecurityToken: "3",
 		AuthMode: common.AkSk, Region: "testRegion"}
 	conf := config.Conf{}
 	conf.CreateConfiguration()
-	conf.Configuration.AuthEncrypt = "false"
 	newProfile.SetConfiguration(conf.Configuration)
 	ak, sk, st, err := getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
@@ -307,7 +306,7 @@ func TestGetAkSkFromProfileBytes(t *testing.T) {
 	assert.Equal(t, []byte("sk"), sk)
 	assert.Equal(t, []byte("st"), st)
 
-	newProfile = &config.Profile{ProfileName: "test", XAuthToken: config.SecureBytes("1"), AuthMode: common.XAuthToken, Region: "testRegion"}
+	newProfile = &config.Profile{ProfileName: "test", XAuthToken: "1", AuthMode: common.XAuthToken, Region: "testRegion"}
 	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		string(common.XAuthToken), util.BracketJoined(config.GetShowModeList()))))

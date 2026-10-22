@@ -177,24 +177,14 @@ func configDictEN() {
 	dictEN[MSG_CONFIG_DESTROYED_ERROR] = "The file may be damaged. Run `%s configure init` to initialize the configuration."
 	dictEN[MSG_CONFIG_TAMPER_ERROR] = "The file content may be tampered with. Run `%s configure init` to initialize the configuration."
 	dictEN[MSG_CONFIG_FORMAT_DESTROYED_ERROR] = "The file is invalid or may be damaged. Run `%s configure init` to initialize the configuration."
+	dictEN[MSG_CONFIG_LEGACY_ENCRYPTED_LOAD_TIPS] = "A legacy encrypted configuration file was detected. The encrypted AK/SK credentials cannot be decrypted automatically. Re-initialize the credentials by running `%s configure init` or `%s configure set`, otherwise calls to cloud services will fail authentication."
+	dictEN[MSG_CONFIG_LEGACY_ENCRYPTED_CALL_ERROR] = "Legacy encrypted credentials were detected and cannot be used to call cloud services in the current version. Re-initialize the credentials by running `%s configure init` or `%s configure set`, then try again."
+	dictEN[MSG_CONFIG_LEGACY_ENCRYPTED_SHOW_TIPS] = "The current profile uses legacy encrypted credentials that can no longer be displayed in plaintext. Re-initialize the credentials by running `%s configure set`."
 	dictEN[MSG_WRITE_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to write the files and folders in %s. Cause: %s"
 	dictEN[MSG_READ_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to read the files and folders in %s. Cause: %s"
 	dictEN[MSG_DELETE_FILE_ERROR] = "Delete file %s failed. Cause: %s"
 	dictEN[MSG_DELETE_FOLDER_IN_ROOT_PATH_ERROR] = "Failed to delete the files and folders in %s. Cause: %s"
 	dictEN[MSG_AGENCY_PARAM_MISSED_ERROR] = "%s Configure it, or specify it in the current command."
-	dictEN[MSG_V2_MASTER_PASSWORD_INPUT] = "Enter master password: "
-	dictEN[MSG_V2_MASTER_PASSWORD_WRONG] = "Incorrect master password. Attempts remaining: %s"
-	dictEN[MSG_V2_CONFIG_UNRECOVERABLE] = "The master key is lost and the configuration cannot be recovered. Configuration files have been backed up to %s. Run `%s configure init` to reinitialize."
-	dictEN[MSG_V2_CONFIG_UNRECOVERABLE_BACKUP_FAILED] = "The master key is lost and the configuration cannot be recovered. Backup failed. Please manually back up %s, then run `%s configure init` to reinitialize."
-	dictEN[MSG_V2_PASSWORD_REQUIRED_NON_INTERACTIVE] = "Master password is required in non-interactive mode. Run `%s configure init` to reinitialize."
-	dictEN[MSG_V2_CONFIG_BACKUP_CONFIRM] = "Master password verification failed multiple times. The configuration cannot be recovered. Backup the current configuration file? (y/n): "
-	dictEN[MSG_V2_ROTATE_KEY_SUCCESS] = "CryptKey rotation completed successfully"
-	dictEN[MSG_V2_ROTATE_KEY_NOT_V2] = "Key rotation is only supported in V2 encryption mode"
-	dictEN[MSG_V2_ROTATE_KEY_FAILED] = "CryptKey rotation failed: %s"
-	dictEN[MSG_V2_ROTATE_KEY_PASSWORD_REQUIRED] = "Master password is required to rotate key in non-interactive mode"
-	dictEN[MSG_V2_ROTATE_KEY_USAGE_TIPS] = "Rotate CryptKey: re-seal a new CryptKey with the existing MasterKey and re-encrypt all credentials"
-	dictEN[MSG_V1_CONFIG_DETECTED] = "Legacy configuration format detected. Please use the config migration tool to upgrade to V2 encryption, then run `%s configure init` if needed."
-	dictEN[MSG_V2_NOT_ACTIVE_SAVE] = "Configuration is not initialized. Run `%s configure init` to initialize."
 }
 
 func metaDictEN() {
@@ -278,7 +268,6 @@ func usageDictEN() {
 	dictEN[MSG_OUTPUT_FORMAT_USAGE_TIPS] = "Response output format %s."
 	dictEN[MSG_QUERY_USAGE_TIPS] = "JMESPath for filtering response data."
 	dictEN[MSG_WARNING_USAGE_TIPS] = "Whether to display warnings. %s"
-	dictEN[MSG_AUTH_ENCRYPT_USAGE_TIPS] = "Whether the authentication information in the configuration file is encrypted for storage. %s default: %s."
 	dictEN[MSG_OPERATE_USAGE_TIPS] = "Operate. %s default: %s"
 }
 
@@ -517,5 +506,4 @@ func skeletonDictEN() {
 	dictEN[MSG_JSON_SKELETON_PARAM_LEVEL_ERROR] = "An exception occurred when parsing the %s parameter's % level. Clear the cache and try again."
 	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "---------------------------------Delete this line and the following parameter description after completing the skeleton---------------------------------"
 	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate skeleton in JSON format canceled."
-	dictEN[MSG_V2_DECRYPT_FAILED] = "Decryption failed: %s"
 }

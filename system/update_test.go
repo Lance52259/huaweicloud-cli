@@ -24,6 +24,9 @@ func TestMain(m *testing.M) {
 }
 
 func TestGetFileMode(t *testing.T) {
+	if util.IsWindows() {
+		t.Skip("file mode semantics are platform-dependent; covered by Linux CI")
+	}
 	result := getCliMode(util.CliShortName + ".exe")
 	assert.Equal(t, os.FileMode(0700), result)
 }

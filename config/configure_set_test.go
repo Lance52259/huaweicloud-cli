@@ -67,11 +67,7 @@ func TestSetAuthParam(t *testing.T) {
 		XAuthTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 	}
 	testProfile := &Profile{}
-	err := testProfile.SetKeyForTempConfig(util.TrueStr)
-	if err != nil {
-		return
-	}
-	err = setAuthParam(testParams, testProfile)
+	err := setAuthParam(testParams, testProfile)
 	assert.Nil(t, err)
 
 	testParams = common.InputParams{
@@ -107,10 +103,10 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Not_Same(t *testing.T) {
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
 			ClientIdAndSecret: &ClientIdAndSecret{
-				ClientId:     SecureBytes("test"),
-				ClientSecret: SecureBytes("test"),
+				ClientId:     "test",
+				ClientSecret: "test",
 				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
 			AccountId: "test", AgencyUrn: "test"},
 		SsoParam: &SsoParam{StartUrl: "test_old_sso_start_url", SsoRegion: "test_old_sso_region"},
@@ -132,10 +128,10 @@ func TestSetSsoAuthParam_SsoAuth_Is_Not_Null_And_Param_Same(t *testing.T) {
 		SsoRegion:   &common.InputParam{Value: "test_sso_region", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
 			ClientIdAndSecret: &ClientIdAndSecret{
-				ClientId:     SecureBytes("testClientId"),
-				ClientSecret: SecureBytes("testClientSecret"),
+				ClientId:     "testClientId",
+				ClientSecret: "testClientSecret",
 				ExpiresAt:    strconv.Itoa(int(time.Now().Unix() + 600))},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
@@ -156,7 +152,7 @@ func TestSetSsoAuthParam_Account_Name_Param_Not_Same(t *testing.T) {
 		SsoAccountName: &common.InputParam{Value: "test_account_name", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region"},
 	}
@@ -175,7 +171,7 @@ func TestSetSsoAuthParam_Permission_Set_Name_Param_Not_Same(t *testing.T) {
 		SsoPermissionSetName: &common.InputParam{Value: "test_permission_set_name", HasParsed: true},
 	}
 	ssoProfile := &Profile{
-		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: SecureBytes("test")},
+		SsoAuth: &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: "test"},
 			AccountId: "testAccountId", AgencyUrn: "testAgencyUrn"},
 		SsoParam: &SsoParam{StartUrl: "test_sso_start_url", SsoRegion: "test_sso_region",
 			AccountName: "test_account_name"},
@@ -326,39 +322,26 @@ func TestSetAKSKAuthParam(t *testing.T) {
 		SecurityTokenParam: &common.InputParam{Value: "test", HasParsed: true},
 	}
 	akSkProfile := &Profile{}
-	err := akSkProfile.SetKeyForTempConfig(util.TrueStr)
-	if err != nil {
-		return
-	}
-	err = SetAKSKAuthParam(testParam, akSkProfile)
+	err := SetAKSKAuthParam(testParam, akSkProfile)
 	assert.Nil(t, err)
-	aK, err := akSkProfile.getAK()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	aK := akSkProfile.getAK()
 	assert.Equal(t, "test", string(aK))
 	delete(testParam, AccessKeyParam)
 	delete(testParam, SecretKeyParam)
 	testParam[SecurityTokenParam] = &common.InputParam{Value: "test1", HasParsed: true}
 	err = SetAKSKAuthParam(testParam, akSkProfile)
 	assert.Nil(t, err)
-	sT, err := akSkProfile.getSecToken()
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
+	sT := akSkProfile.getSecToken()
 	assert.Equal(t, "test", string(sT))
 }
 
 // TestModifyAndSaveConfiguration 验证 ModifyAndSaveConfiguration 修改配置并持久化，以及无效参数的错误返回
 func TestModifyAndSaveConfiguration(t *testing.T) {
-	conf, err := createTestV2Configuration()
-	assert.Nil(t, err)
+	conf := createTestConfiguration()
 	conf.CurrentProfile = "test"
 	inputParams := buildConfigParamMap()
 	inputParams[LangOldParam] = &common.InputParam{Value: util.LangEn}
-	err = ModifyAndSaveConfiguration(conf, util.NullString, inputParams)
+	err := ModifyAndSaveConfiguration(conf, util.NullString, inputParams)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -417,37 +400,16 @@ func TestSetWarningByInputParam(t *testing.T) {
 	assert.Equal(t, util.NullString, c.Warning)
 }
 
-// TestSetAuthEncryptByInputParam 验证 setAuthEncryptByInputParam 从输入参数设置加密开关并消费参数
-func TestSetAuthEncryptByInputParam(t *testing.T) {
-	c := &configuration{}
-	assert.Equal(t, util.NullString, c.AuthEncrypt)
-	paramMap := common.InputParams{AuthEncrypt: &common.InputParam{Value: util.TrueStr}}
-	err := c.setAuthEncryptByInputParam(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, util.TrueStr, c.AuthEncrypt)
-	assert.Len(t, paramMap, 0)
-}
-
-// TestSetAuthEncryptByInputParam_NoParam 验证 setAuthEncryptByInputParam 在无参数时不修改加密开关
-func TestSetAuthEncryptByInputParam_NoParam(t *testing.T) {
-	c := &configuration{}
-	err := c.setAuthEncryptByInputParam(common.InputParams{})
-	assert.Nil(t, err)
-	assert.Equal(t, util.NullString, c.AuthEncrypt)
-}
-
 // TestSetProfileValue 验证 setProfileValue 对各种参数（模式、AK/SK、超时、projectId、domainId、SSO）的校验和设置
 func TestSetProfileValue(t *testing.T) {
-	config, err := createTestV2Configuration()
-	assert.Nil(t, err)
-	profile := Profile{config: config, AccessKeyId: SecureBytes("ak")}
-	err = setProfileValue(common.InputParams{ModeOldParam: &common.InputParam{Value: "test"}}, &profile)
+	config := createTestConfiguration()
+	profile := Profile{config: config, AccessKeyId: "ak"}
+	err := setProfileValue(common.InputParams{ModeOldParam: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeOldParam,
 		util.BracketJoined(GetShowModeList()))))
 
 	err = setProfileValue(common.InputParams{AccessKeyOldParam: &common.InputParam{Value: "test"}, SecretKeyOldParam: &common.InputParam{Value: "test"}}, &profile)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR,
-		AccessKeyParam, util.GetMessageWithOneParam(util.MSG_CONFIG_READ_FILE_ERROR, util.GetMessageWithOneParam(util.MSG_CONFIG_TAMPER_ERROR, util.CliShortName)))))
+	assert.Nil(t, err)
 
 	err = setProfileValue(common.InputParams{RetryCountOldParam: &common.InputParam{Value: "test"}}, &profile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_OUT_OF_RANGE_ERROR,
@@ -476,11 +438,11 @@ func TestSetProfileValue(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_REQUIRED_UNVALID_ERROR,
 		DomainIdOldParam, util.GetSupportUrl(util.AuthSupport))))
 
-	profile.AccessKeyId = nil
+	profile.AccessKeyId = ""
 	err = setProfileValue(buildConfigParamMap(), &profile)
 	assert.Nil(t, err)
 
-	profile.AccessKeyId = nil
+	profile.AccessKeyId = ""
 	err = setProfileValue(common.InputParams{SsoStartUrl: &common.InputParam{Value: "test_start_url"},
 		SsoRegion: &common.InputParam{Value: "test_sso_region"}}, &profile)
 	assert.Nil(t, err)

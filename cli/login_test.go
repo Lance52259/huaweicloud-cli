@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -114,11 +115,6 @@ func TestReplaceObtainTokenParam(t *testing.T) {
 // TestReplaceExchangeTokenParam 验证 ReplaceExchangeTokenParam 用 V2 临时配置加密交换 token 参数
 func TestReplaceExchangeTokenParam(t *testing.T) {
 	anonymousProfile := &config.Profile{}
-	err := anonymousProfile.SetKeyForTempConfig(util.TrueStr)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	config.IsGlobalService = true
 	paramSlice, err := replaceExchangeTokenParam(anonymousProfile, false)
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
@@ -233,6 +229,30 @@ func TestObtainTokenFromRsp(t *testing.T) {
 	token, err = obtainTokenFromRsp(resp)
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, temp)))
 	assert.Len(t, token, 0)
+
+	resp.Body = &errReader{}
+	token, err = obtainTokenFromRsp(resp)
+	assert.NotNil(t, err)
+	if err != nil {
+		if cliErr, ok := err.(util.CliErrorType); ok {
+			assert.Contains(t, cliErr.GetErrorMessage(), string(util.OpenApiError))
+		} else {
+			assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+		}
+		assert.Contains(t, err.Error(), "simulated read failure")
+	}
+	assert.Len(t, token, 0)
+}
+
+// errReader 模拟 io.ReadAll 失败的 io.Reader
+type errReader struct{}
+
+func (errReader) Read([]byte) (int, error) {
+	return 0, errors.New("simulated read failure")
+}
+
+func (errReader) Close() error {
+	return nil
 }
 
 func TestObtainTokenFromRemote(t *testing.T) {
@@ -273,7 +293,7 @@ func TestObtainTokenFromRemote(t *testing.T) {
 }
 
 func TestExchangeCurrentToken(t *testing.T) {
-	tokenProfile := &config.Profile{AuthMode: common.XAuthToken, XAuthToken: config.SecureBytes("test")}
+	tokenProfile := &config.Profile{AuthMode: common.XAuthToken, XAuthToken: "test"}
 	ctx, err := prepareContextForTest(tokenProfile)
 	assert.Nil(t, err)
 	if err != nil {
@@ -311,8 +331,8 @@ func TestCreateAndSetProfileByAKSK(t *testing.T) {
 
 	expectProfile := &config.Profile{
 		AuthMode:        common.AkSk,
-		AccessKeyId:     config.SecureBytes("testAK"),
-		SecretAccessKey: config.SecureBytes("testSK"),
+		AccessKeyId:     "testAK",
+		SecretAccessKey: "testSK",
 	}
 
 	ctx.Options = common.InputParams{}
@@ -656,7 +676,7 @@ func TestProfileNotExistError(t *testing.T) {
 // TestBuildProfileByEcsAgency 验证 buildProfileByEcsAgency 在无效请求协议下返回错误
 func TestBuildProfileByEcsAgency(t *testing.T) {
 	tempProfile := &config.Profile{Region: "cn-north-7"}
-	err := buildProfileByEcsAgency(tempProfile, util.TrueStr)
+	err := buildProfileByEcsAgency(tempProfile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
 

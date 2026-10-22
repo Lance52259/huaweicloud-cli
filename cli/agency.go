@@ -11,9 +11,9 @@ import (
 	"hwcloudcli/util"
 )
 
-func buildEcsAgProfile(authEncrypt string) (*config.Profile, error) {
+func buildEcsAgProfile() (*config.Profile, error) {
 	agProfile := &config.Profile{AuthMode: common.AkSk}
-	err := buildProfileByEcsAgency(agProfile, authEncrypt)
+	err := buildProfileByEcsAgency(agProfile)
 	return agProfile, err
 }
 
@@ -98,14 +98,6 @@ func buildProfileByAg(ctx *model.Context) error {
 	return getAgToken(ctx)
 }
 
-// 获取当前配置信息中的AuthEncrypt属性值
-func getCtxAuthEncrypt(ctx *model.Context) string {
-	if ctx.Command.Conf == nil || ctx.Command.Conf.Configuration == nil || ctx.Command.Conf.Configuration.AuthEncrypt == util.NullString {
-		return util.TrueStr
-	}
-	return ctx.Command.Conf.Configuration.AuthEncrypt
-}
-
 // 根据命令中的委托相关入参构造临时profile
 func buildTempAgProfile(ctx *model.Context) error {
 	var err error
@@ -118,7 +110,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	return ctx.Command.Profile.SetKeyForTempConfig(getCtxAuthEncrypt(ctx))
+	return nil
 }
 
 // 根据具体入参，获取委托方的token

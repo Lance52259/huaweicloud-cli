@@ -2,7 +2,10 @@
 package cli
 
 import (
+	"bytes"
 	"fmt"
+	"io"
+	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -195,21 +198,16 @@ func TestGetAssumeRoleAKFromResponse_AKSKNoString(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessage(util.MSG_GET_ASSUME_ROLE_AGENCY_CREDENTIAL_FAILED_ERROR)))
 }
 
-// TestGetAssumeRoleAKFromResponse 验证从 AssumeRole 响应解析 AK/SK 并用 V2 临时配置加密存储
+// TestGetAssumeRoleAKFromResponse 验证从 AssumeRole 响应解析 AK/SK 并以明文存入 profile
 func TestGetAssumeRoleAKFromResponse(t *testing.T) {
 	agProfile := &config.Profile{}
 	responseBodyMap := map[string]interface{}{}
-	err := agProfile.SetKeyForTempConfig(util.TrueStr)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	responseBodyMap = map[string]interface{}{
 		"credential": map[string]interface{}{
-			"access":        "TestAK",
-			"secret":        "TestSK",
-			"securitytoken": "TestSecurityToken"}}
-	err = getAssumeRoleAKFromResponse(responseBodyMap, agProfile)
+			"access":        "SensitiveAK",
+			"secret":        "SensitiveSK",
+			"securitytoken": "SensitiveST"}}
+	err := getAssumeRoleAKFromResponse(responseBodyMap, agProfile)
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -219,24 +217,19 @@ func TestGetAssumeRoleAKFromResponse(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "TestAK", string(ak))
-	assert.Equal(t, "TestSK", string(sk))
-	assert.Equal(t, "TestSecurityToken", string(st))
+	assert.Equal(t, "SensitiveAK", string(ak))
+	assert.Equal(t, "SensitiveSK", string(sk))
+	assert.Equal(t, "SensitiveST", string(st))
 }
 
 func TestGetAssumeRoleAKFromResponse_CredBytesPassedToProfile(t *testing.T) {
 	agProfile := &config.Profile{}
-	err := agProfile.SetKeyForTempConfig(util.TrueStr)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
 	responseBodyMap := map[string]interface{}{
 		"credential": map[string]interface{}{
 			"access":        "SensitiveAK",
 			"secret":        "SensitiveSK",
 			"securitytoken": "SensitiveST"}}
-	err = getAssumeRoleAKFromResponse(responseBodyMap, agProfile)
+	err := getAssumeRoleAKFromResponse(responseBodyMap, agProfile)
 	assert.Nil(t, err)
 
 	ak, sk, st, err := agProfile.GetAKSKSecToken()
@@ -244,4 +237,83 @@ func TestGetAssumeRoleAKFromResponse_CredBytesPassedToProfile(t *testing.T) {
 	assert.Equal(t, "SensitiveAK", string(ak))
 	assert.Equal(t, "SensitiveSK", string(sk))
 	assert.Equal(t, "SensitiveST", string(st))
+}
+
+// TestParseAKSKFromRsp_NilResponse 验证 parseAKSKFromRsp 在响应为 nil 时返回 MSG_RESPONSE_EMPTY_ERROR
+func TestParseAKSKFromRsp_NilResponse(t *testing.T) {
+	agProfile := &config.Profile{}
+	err := parseAKSKFromRsp(nil, agProfile)
+	assert.NotNil(t, err)
+	assert.Contains(t, err.Error(), util.GetMessage(util.MSG_RESPONSE_EMPTY_ERROR))
+}
+
+// TestParseAKSKFromRsp_Success 验证 parseAKSKFromRsp 在成功响应下解析 AKSK
+func TestParseAKSKFromRsp_Success(t *testing.T) {
+	agProfile := &config.Profile{}
+	rsp := &http.Response{
+		StatusCode: 200,
+		Body: io.NopCloser(bytes.NewBufferString(
+			`{"credential": {"access": "AK", "secret": "SK", "securitytoken": "ST"}}`)),
+	}
+	err := parseAKSKFromRsp(rsp, agProfile)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, st, gerr := agProfile.GetAKSKSecToken()
+	assert.Nil(t, gerr)
+	if gerr != nil {
+		return
+	}
+	assert.Equal(t, "AK", string(ak))
+	assert.Equal(t, "SK", string(sk))
+	assert.Equal(t, "ST", string(st))
+}
+
+// TestParseAKSKFromRsp_BodyInvalidJSON 验证 parseAKSKFromRsp 在成功状态码下 body 非 JSON 时报错
+func TestParseAKSKFromRsp_BodyInvalidJSON(t *testing.T) {
+	agProfile := &config.Profile{}
+	rsp := &http.Response{
+		StatusCode: 200,
+		Body:       io.NopCloser(bytes.NewBufferString("not a json")),
+	}
+	err := parseAKSKFromRsp(rsp, agProfile)
+	assert.NotNil(t, err)
+	if cliErr, ok := err.(util.CliErrorType); ok {
+		assert.Contains(t, cliErr.GetErrorMessage(), string(util.OpenApiError))
+	} else {
+		assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+	}
+	assert.Contains(t, err.Error(), "invalid character")
+}
+
+// TestParseAKSKFromRsp_FailedStatusNoBody 验证 parseAKSKFromRsp 在非 2xx 且 Body 为 nil 时的错误
+func TestParseAKSKFromRsp_FailedStatusNoBody(t *testing.T) {
+	agProfile := &config.Profile{}
+	rsp := &http.Response{StatusCode: 500, Body: nil}
+	err := parseAKSKFromRsp(rsp, agProfile)
+	assert.NotNil(t, err)
+	if cliErr, ok := err.(util.CliErrorType); ok {
+		assert.Contains(t, cliErr.GetErrorMessage(), string(util.OpenApiError))
+	} else {
+		assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+	}
+	assert.Contains(t, err.Error(), "API response status code is 500")
+}
+
+// TestParseAKSKFromRsp_FailedStatusWithBody 验证 parseAKSKFromRsp 在非 2xx 且 Body 有内容时的错误
+func TestParseAKSKFromRsp_FailedStatusWithBody(t *testing.T) {
+	agProfile := &config.Profile{}
+	rsp := &http.Response{
+		StatusCode: 400,
+		Body:       io.NopCloser(bytes.NewBufferString(`{"error": "bad request"}`)),
+	}
+	err := parseAKSKFromRsp(rsp, agProfile)
+	assert.NotNil(t, err)
+	if cliErr, ok := err.(util.CliErrorType); ok {
+		assert.Contains(t, cliErr.GetErrorMessage(), string(util.OpenApiError))
+	} else {
+		assert.Failf(t, "unexpected error type", "got %T, expected util.CliErrorType", err)
+	}
+	assert.Contains(t, err.Error(), "bad request")
 }
