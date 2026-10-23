@@ -1,4 +1,4 @@
-// Copyright (c) Huawei Technologies Co., Ltd. 2026-2026. All rights reserved.
+// Copyright (c) 2026 Huawei Technologies Co., Ltd.
 package innermeta
 
 import (
@@ -9,9 +9,11 @@ import (
 
 func TestGetServiceErrors(t *testing.T) {
 	errs, err := getErrors("ECS")
-	assert.Nil(t, err)
-	if !assert.NotEmpty(t, errs) {
-		return
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(errs) == 0 {
+		t.Fatal("errs should not be empty")
 	}
 	// 错误码条目含 error_code 字段
 	if m, ok := errs[0].(map[string]interface{}); ok {

@@ -2,8 +2,15 @@
 package sso
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,8 +19,24 @@ import (
 
 	"hwcloudcli/common"
 	"hwcloudcli/config"
+	"hwcloudcli/model"
 	"hwcloudcli/util"
 )
+
+func TestMain(m *testing.M) {
+	_ = common.SetCliNameAndDefaultPath()
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
+	if err != nil {
+		panic(err)
+	}
+	common.RootPath = tempDir
+	common.ConfigPath = filepath.Join(tempDir, "config.json")
+	code := m.Run()
+	if err := os.RemoveAll(tempDir); err != nil {
+		fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+	}
+	os.Exit(code)
+}
 
 func TestBuildSsoEndpointWithRegion(t *testing.T) {
 	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
@@ -243,7 +266,653 @@ func TestValidateBrowserURL(t *testing.T) {
 	assert.NotNil(t, validateBrowserURL("not-a-url"))
 	assert.NotNil(t, validateBrowserURL("ftp://myhuaweicloud.com/file"))
 
-	// url.Parse treats "x&calc.exe" as a valid host, so validation passes.
-	// The primary defense against shell injection is rundll32 (not cmd /c start).
 	assert.Nil(t, validateBrowserURL("https://x&calc.exe"))
+}
+
+func TestCheckSsoOperate(t *testing.T) {
+	result, err := checkSsoOperate(common.InputParams{})
+	assert.Nil(t, err)
+	assert.Equal(t, util.NullString, result)
+
+	paramMap := common.InputParams{
+		config.Operate: &common.InputParam{Value: config.Login, HasParsed: true},
+	}
+	result, err = checkSsoOperate(paramMap)
+	assert.Nil(t, err)
+	assert.Equal(t, config.Login, result)
+
+	paramMap = common.InputParams{
+		config.Operate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
+	}
+	result, err = checkSsoOperate(paramMap)
+	assert.NotNil(t, err)
+	assert.Equal(t, util.NullString, result)
+	if cliErr, ok := err.(util.CliErrorType); ok {
+		assert.Contains(t, cliErr.GetErrorMessage(), util.UseError)
+	}
+}
+
+func TestVisitBrowser_InvalidURL(t *testing.T) {
+	msg := visitBrowser("not-a-valid-url")
+	assert.NotEmpty(t, msg)
+
+	msg = visitBrowser("")
+	assert.NotEmpty(t, msg)
+}
+
+func TestSsoLogout(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	p.SsoAuth = &config.SsoAuth{
+		AccessTokenResult: &config.AccessTokenResult{AccessToken: "test", ExpiresAt: "123"},
+	}
+	ssoLogout(conf, &p)
+	assert.Nil(t, p.SsoAuth)
+}
+
+func TestObtainDeviceCodeFromRsp_UrlValidation(t *testing.T) {
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "dc123","verification_uri_complete": "http://invalid.com","expires_in": 600}`))}
+	dc, err := obtainDeviceCodeFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, dc)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "dc123","verification_uri_complete": "https://oidc.cn-north-7.myhuaweicloud.com/login.html#","expires_in": 600}`))
+	dc, err = obtainDeviceCodeFromRsp(rsp)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "dc123", dc.DeviceCode)
+	assert.Contains(t, dc.VerificationUri, "login.html?locale=")
+	assert.Greater(t, dc.ExpireAt, time.Now().Unix())
+	assert.InDelta(t, dc.ExpireAt, time.Now().Unix()+600, 5)
+}
+
+func TestObtainDeviceCodeFromRsp_MissingDeviceCode(t *testing.T) {
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(
+		`{"verification_uri_complete": "https://test.com","expires_in": 600}`))}
+	dc, err := obtainDeviceCodeFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, dc)
+}
+
+func TestObtainDeviceCodeFromRsp_MissingExpiresIn(t *testing.T) {
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "dc123","verification_uri_complete": "https://test.com"}`))}
+	dc, err := obtainDeviceCodeFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, dc)
+}
+
+func TestObtainDeviceCodeFromRsp_EmptyDeviceCode(t *testing.T) {
+	rsp := &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(
+		`{"device_code": "","verification_uri_complete": "https://test.com","expires_in": 600}`))}
+	dc, err := obtainDeviceCodeFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, dc)
+}
+
+func TestGetStsTokenAndAssignment_ParseErrors(t *testing.T) {
+	now := time.Now().Unix()
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_at", ExpiresAt: fmt.Sprint(now + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_aid"
+	p.SsoAuth.AgencyUrn = "test_urn"
+
+	err = getStsTokenAndAssignment(&p, []byte("test_at"))
+	assert.NotNil(t, err)
+	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
+}
+
+func TestGetSsoToken_WithClientIdAndSecret(t *testing.T) {
+	p := &config.Profile{
+		ProfileName: "test",
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test_client_id",
+				ClientSecret: "test_client_secret",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+			AccessTokenResult: &config.AccessTokenResult{},
+		},
+		SsoParam: &config.SsoParam{
+			StartUrl:  "https://test.com",
+			SsoRegion: "cn-north-7",
+		},
+	}
+	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
+	buildSsoEndpointWithRegion("test_region")
+	err := getSsoToken(p)
+	assert.NotNil(t, err)
+	assert.Contains(t, err.(util.CliErrorType).GetErrorMessage(), util.OpenApiError)
+	identityCenterUrl = util.NullString
+	identityCenterRegionUrl = util.NullString
+}
+
+func TestGetSsoAuth_Logout(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+
+	ssoProfile := config.Profile{
+		ProfileName: "testSSO",
+		AuthMode:    common.Sso,
+		SsoParam: &config.SsoParam{
+			StartUrl:  "https://test.com",
+			SsoRegion: "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{
+			AccessTokenResult: &config.AccessTokenResult{AccessToken: "test", ExpiresAt: "123"},
+		},
+	}
+	conf.Configuration.Profiles = append(conf.Configuration.Profiles, ssoProfile)
+
+	paramMap := common.InputParams{
+		config.ProfileOldParam: &common.InputParam{Value: "testSSO", HasParsed: true},
+		config.Operate:         &common.InputParam{Value: config.Logout, HasParsed: true},
+	}
+
+	GetSsoAuth(conf, paramMap)
+}
+
+func TestGetSsoAuth_LoginWithProfile(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+
+	ssoProfile := config.Profile{
+		ProfileName: "testSSO",
+		AuthMode:    common.Sso,
+		SsoParam: &config.SsoParam{
+			StartUrl:  "https://test.com",
+			SsoRegion: "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test_id",
+				ClientSecret: "test_secret",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+			AccessTokenResult: &config.AccessTokenResult{},
+		},
+	}
+	conf.Configuration.Profiles = append(conf.Configuration.Profiles, ssoProfile)
+
+	paramMap := common.InputParams{
+		config.ProfileOldParam: &common.InputParam{Value: "testSSO", HasParsed: true},
+	}
+
+	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
+	buildSsoEndpointWithRegion("cn-north-7")
+
+	GetSsoAuth(conf, paramMap)
+
+	identityCenterUrl = util.NullString
+	identityCenterRegionUrl = util.NullString
+}
+
+func TestGetSsoAuth_InvalidOperate(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+
+	paramMap := common.InputParams{
+		config.Operate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
+	}
+
+	GetSsoAuth(conf, paramMap)
+}
+
+func TestGetAccountToken_Timeout(t *testing.T) {
+	p := &config.Profile{
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test",
+				ClientSecret: "test",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+		},
+		SsoParam: &config.SsoParam{
+			StartUrl: "https://test.com",
+		},
+	}
+	deviceCode := &DeviceCode{
+		DeviceCode:      "test",
+		VerificationUri: "https://test.com",
+		ExpireAt:        time.Now().Unix() - 1, // Already expired
+	}
+	result, err := getAccountToken(p, deviceCode, "test msg")
+	assert.NotNil(t, err)
+	assert.Nil(t, result)
+}
+
+func TestVisitBrowser_ValidUrl(t *testing.T) {
+	msg := visitBrowser("https://127.0.0.1:1/test")
+	assert.NotEmpty(t, msg)
+}
+
+func TestGetSsoAuth_LoginWithProfileAndNoProfileParam(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+
+	ssoProfile := config.Profile{
+		ProfileName: "testSSO2",
+		AuthMode:    common.Sso,
+		SsoParam: &config.SsoParam{
+			StartUrl:  "https://test.com",
+			SsoRegion: "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test_id",
+				ClientSecret: "test_secret",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+			AccessTokenResult: &config.AccessTokenResult{},
+		},
+	}
+	conf.Configuration.Profiles = append(conf.Configuration.Profiles, ssoProfile)
+	conf.Configuration.CurrentProfile = "testSSO2"
+
+	paramMap := common.InputParams{
+		config.ProfileParam: &common.InputParam{Value: "testSSO2", HasParsed: true},
+	}
+
+	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
+	buildSsoEndpointWithRegion("cn-north-7")
+
+	GetSsoAuth(conf, paramMap)
+
+	identityCenterUrl = util.NullString
+	identityCenterRegionUrl = util.NullString
+}
+
+func TestGetAccountToken_RequestFails(t *testing.T) {
+	p := &config.Profile{
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test",
+				ClientSecret: "test",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+		},
+		SsoParam: &config.SsoParam{
+			StartUrl: "https://test.com",
+		},
+	}
+	deviceCode := &DeviceCode{
+		DeviceCode:      "test",
+		VerificationUri: "https://test.com",
+		ExpireAt:        time.Now().Unix() + 10, // Not expired yet
+	}
+	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
+	buildSsoEndpointWithRegion("test_region")
+	result, err := getAccountToken(p, deviceCode, "test msg")
+	assert.NotNil(t, err)
+	assert.Nil(t, result)
+	identityCenterUrl = util.NullString
+	identityCenterRegionUrl = util.NullString
+}
+
+func TestSsoLogout_SaveError(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	p.SsoAuth = &config.SsoAuth{
+		AccessTokenResult: &config.AccessTokenResult{AccessToken: "test", ExpiresAt: "123"},
+	}
+
+	originalConfigPath := common.ConfigPath
+	common.ConfigPath = "/nonexistent/path/to/config.json"
+	defer func() { common.ConfigPath = originalConfigPath }()
+
+	ssoLogout(conf, &p)
+}
+
+func TestGetSsoAuth_SaveError(t *testing.T) {
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+
+	ssoProfile := config.Profile{
+		ProfileName: "testSSO3",
+		AuthMode:    common.Sso,
+		SsoParam: &config.SsoParam{
+			StartUrl:  "https://test.com",
+			SsoRegion: "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{
+			ClientIdAndSecret: &config.ClientIdAndSecret{
+				ClientId:     "test_id",
+				ClientSecret: "test_secret",
+				ExpiresAt:    fmt.Sprint(time.Now().Unix() + 600),
+			},
+			AccessTokenResult: &config.AccessTokenResult{},
+		},
+	}
+	conf.Configuration.Profiles = append(conf.Configuration.Profiles, ssoProfile)
+
+	paramMap := common.InputParams{
+		config.ProfileOldParam: &common.InputParam{Value: "testSSO3", HasParsed: true},
+	}
+
+	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
+	buildSsoEndpointWithRegion("cn-north-7")
+
+	originalConfigPath := common.ConfigPath
+	common.ConfigPath = "/nonexistent/path/to/config.json"
+	defer func() {
+		common.ConfigPath = originalConfigPath
+		identityCenterUrl = util.NullString
+		identityCenterRegionUrl = util.NullString
+	}()
+
+	GetSsoAuth(conf, paramMap)
+}
+
+func TestGetStsTokenAndAssignment_WithLocalServer(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"agency_credentials":{"access_key_id":"test_aki","secret_access_key":"test_sa","session_token":"test_st","expiration":9999.9}}`)
+	}))
+	defer server.Close()
+
+	cmd := model.NewMiddleCommand(&config.Conf{}, nil)
+	model.BuildSkpSecureVerify(cmd, common.InputParams{})
+	defer func() { model.ClientSkipSecureVerify = nil }()
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	now := time.Now().Unix()
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_at", ExpiresAt: fmt.Sprint(now + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_aid"
+	p.SsoAuth.AgencyUrn = "test_urn"
+
+	_, err = sendRequestForStsToken([]byte("test_at"), "test_aid", "test_urn")
+	if err == nil {
+		err = getStsTokenAndAssignment(&p, []byte("test_at"))
+		assert.Nil(t, err)
+	}
+}
+
+func TestGetStsTokenAndAssignment_MissingFields(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"agency_credentials":{"secret_access_key":"test_sa","session_token":"test_st","expiration":9999.9}}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	now := time.Now().Unix()
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_at", ExpiresAt: fmt.Sprint(now + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_aid"
+	p.SsoAuth.AgencyUrn = "test_urn"
+
+	stsTokenMap, err := sendRequestForStsToken([]byte("test_at"), "test_aid", "test_urn")
+	if err == nil && stsTokenMap != nil {
+		err = getStsTokenAndAssignment(&p, []byte("test_at"))
+		assert.NotNil(t, err) // Should fail because access_key_id is missing
+	}
+}
+
+func TestGetAccountId_WrongAccountName(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"account_list":[{"account_id":"test_aid","account_name":"test_account"}]}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	p := &config.Profile{
+		AuthMode: common.Sso,
+		SsoParam: &config.SsoParam{
+			AccountName: "wrong_account",
+			StartUrl:    "https://test.com",
+			SsoRegion:   "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{},
+	}
+
+	_, err := sendRequestForAccountId([]byte("test_at"))
+	if err == nil {
+		err = getAccountId(p, []byte("test_at"))
+		assert.NotNil(t, err)
+	}
+}
+
+func TestGetAgencyUrn_WrongPermissionSet(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"agency_list":[{"permission_set_name":"test_ps","agency_urn":"test_urn"}]}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	p := &config.Profile{
+		AuthMode: common.Sso,
+		SsoParam: &config.SsoParam{
+			PermissionSetName: "wrong_ps",
+			StartUrl:          "https://test.com",
+			SsoRegion:         "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{},
+	}
+
+	_, err := sendRequestForPermissionSetName([]byte("test_at"), "test_aid")
+	if err == nil {
+		err = getAgencyUrn(p, []byte("test_at"), "test_aid")
+		assert.NotNil(t, err)
+	}
+}
+
+func TestGetAccountId_Success(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"account_list":[{"account_id":"test_aid","account_name":"test_account"}]}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	p := &config.Profile{
+		AuthMode: common.Sso,
+		SsoParam: &config.SsoParam{
+			AccountName: "test_account",
+			StartUrl:    "https://test.com",
+			SsoRegion:   "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{},
+	}
+
+	_, err := sendRequestForAccountId([]byte("test_at"))
+	if err == nil {
+		err = getAccountId(p, []byte("test_at"))
+		assert.Nil(t, err)
+		assert.Equal(t, "test_aid", p.SsoAuth.AccountId)
+	}
+}
+
+func TestGetAgencyUrn_Success(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"agency_list":[{"permission_set_name":"test_ps","agency_urn":"test_urn"}]}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	p := &config.Profile{
+		AuthMode: common.Sso,
+		SsoParam: &config.SsoParam{
+			PermissionSetName: "test_ps",
+			StartUrl:          "https://test.com",
+			SsoRegion:         "cn-north-7",
+		},
+		SsoAuth: &config.SsoAuth{},
+	}
+
+	_, err := sendRequestForPermissionSetName([]byte("test_at"), "test_aid")
+	if err == nil {
+		err = getAgencyUrn(p, []byte("test_at"), "test_aid")
+		assert.Nil(t, err)
+		assert.Equal(t, "test_urn", p.SsoAuth.AgencyUrn)
+	}
+}
+
+func TestGetStsTokenAndAssignment_Success(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		fmt.Fprint(w, `{"agency_credentials":{"access_key_id":"test_aki","secret_access_key":"test_sa","session_token":"test_st","expiration":9999.9}}`)
+	}))
+	defer server.Close()
+
+	_buildSkipSecureVerifyForTest(t)
+
+	identityCenterPortalUrl = strings.TrimPrefix(server.URL, "https://")
+	defer func() { identityCenterPortalUrl = "" }()
+
+	now := time.Now().Unix()
+	conf := &config.Conf{}
+	conf.CreateConfiguration()
+	assert.Nil(t, conf.GetErr)
+	if conf.GetErr != nil {
+		return
+	}
+	p, _ := conf.Configuration.GetProfile("test")
+	p.AuthMode = common.Sso
+	err := p.SetAccessTokenResult(&config.AccessTokenResult{AccessToken: "test_at", ExpiresAt: fmt.Sprint(now + 600)})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SsoAuth.AccountId = "test_aid"
+	p.SsoAuth.AgencyUrn = "test_urn"
+
+	_, err = sendRequestForStsToken([]byte("test_at"), "test_aid", "test_urn")
+	if err == nil {
+		err = getStsTokenAndAssignment(&p, []byte("test_at"))
+		assert.Nil(t, err)
+		if err == nil {
+			assert.NotNil(t, p.SsoAuth.StsToken)
+			assert.Equal(t, "test_aki", p.SsoAuth.StsToken.AccessKeyId)
+		}
+	}
+}
+
+func _buildSkipSecureVerifyForTest(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("y\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	oldStdin := os.Stdin
+	os.Stdin = r
+	defer func() {
+		os.Stdin = oldStdin
+		if err := r.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}()
+
+	cmd := model.NewMiddleCommand(&config.Conf{}, nil)
+	params := common.InputParams{
+		config.SkipSecureVerify: &common.InputParam{Value: util.TrueStr, HasParsed: true},
+	}
+	model.BuildSkpSecureVerify(cmd, params)
+	t.Cleanup(func() { model.ClientSkipSecureVerify = nil })
 }

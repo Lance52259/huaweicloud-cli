@@ -4,13 +4,16 @@ package sso
 import (
 	"bytes"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func TestGetDeviceCode(t *testing.T) {
@@ -91,5 +94,6 @@ func TestObtainDeviceCodeFromRsp(t *testing.T) {
 	}
 	assert.Equal(t, "test_device_code", dc.DeviceCode)
 	assert.Equal(t, "test_verification_uri_complete", dc.VerificationUri)
-	assert.True(t, dc.ExpireAt > 123)
+	assert.Greater(t, dc.ExpireAt, time.Now().Unix())
+	assert.InDelta(t, dc.ExpireAt, time.Now().Unix()+123, 5)
 }
