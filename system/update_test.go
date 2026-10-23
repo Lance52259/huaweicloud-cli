@@ -2,27 +2,41 @@
 package system
 
 import (
+	"archive/tar"
+	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func TestMain(m *testing.M) {
 	DepositoryUrl = os.Getenv("Depository")
 	CliToolUrl = DepositoryUrl + "/cli/"
 	codelabsDomain = os.Getenv("codelabsDomain")
-	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,huaweicloud-cli"
-	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"
-	codelabsTemplateDetailUrl = os.Getenv("codelabsTemplateDetailUrl")
+	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI"
 	_ = common.SetCliNameAndDefaultPath()
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		if err := os.RemoveAll(tempDir); err != nil {
+			fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+		}
+	}()
+	common.RootPath = tempDir
+	common.ConfigPath = filepath.Join(tempDir, "config.json")
 	_ = m.Run()
 }
 
@@ -147,7 +161,7 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestGetUpdateFileName(t *testing.T) {
+func TestGetUpdateFileNameForStation(t *testing.T) {
 	util.Environment = "prod"
 	packageName, fileType, contentType := getUpdateFileName()
 	if !util.IsWindows() {
@@ -234,4 +248,272 @@ func TestCheckUpdateShaValue(t *testing.T) {
 	err := checkUpdateShaValue([]byte("test"), "test")
 	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_UPDATE_GET_SHA_VALUE_ERROR,
 		"http: no Host in request URL")))
+}
+
+func TestUnZipCliPkg_InvalidFileType(t *testing.T) {
+	err := unZipCliPkg("test", "nonexistent_path")
+	assert.NotNil(t, err)
+}
+
+func TestUnZipCliPkg_ZipNonExistentFile(t *testing.T) {
+	err := unZipCliPkg("zip", "nonexistent_file.zip")
+	assert.NotNil(t, err)
+}
+
+func TestUnZipCliPkg_TarGzNonExistentFile(t *testing.T) {
+	err := unZipCliPkg("tar.gz", "nonexistent_file.tar.gz")
+	assert.NotNil(t, err)
+}
+
+func TestPrepareUpdateCliPath(t *testing.T) {
+	tempDir := t.TempDir()
+	tgPath := filepath.Join(tempDir, "hcloud")
+	newCliPath, oldCliPath, err := prepareUpdateCliPath(tgPath)
+	assert.Nil(t, err)
+	assert.Contains(t, newCliPath, ".hcloud.new")
+	assert.Contains(t, oldCliPath, ".hcloud.old")
+}
+
+func TestMoveFileToUserPath(t *testing.T) {
+	moveFileToUserPath()
+}
+
+func TestGetLatestVersion_InvalidUrl(t *testing.T) {
+	originalUrl := CliToolUrl
+	CliToolUrl = "http://invalid.test.example.com.nonexistent/"
+	defer func() { CliToolUrl = originalUrl }()
+	version, err := GetLatestVersion()
+	assert.NotNil(t, err)
+	assert.Equal(t, util.NullString, version)
+}
+
+func TestIsLatestVersion_InvalidUrl(t *testing.T) {
+	originalUrl := CliToolUrl
+	CliToolUrl = "http://invalid.test.example.com.nonexistent/"
+	defer func() { CliToolUrl = originalUrl }()
+	isLatest, err := isLatestVersion()
+	assert.NotNil(t, err)
+	assert.False(t, isLatest)
+}
+
+func TestRenameCli_Success(t *testing.T) {
+	tempDir := t.TempDir()
+	tgPath := filepath.Join(tempDir, "target")
+	oldPath := filepath.Join(tempDir, "old_target")
+	newPath := filepath.Join(tempDir, ".target.new")
+
+	err := os.WriteFile(tgPath, []byte("original"), 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = os.WriteFile(newPath, []byte("new"), 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	err = renameCli(tgPath, oldPath, newPath)
+	assert.Nil(t, err)
+
+	result, err := os.ReadFile(tgPath)
+	assert.Nil(t, err)
+	assert.Equal(t, "new", string(result))
+}
+
+func TestUnZipPkg_WithRealZip(t *testing.T) {
+	tempDir := t.TempDir()
+
+	cliName := "test_cli_binary"
+	cliPath := filepath.Join(tempDir, cliName)
+	err := os.WriteFile(cliPath, []byte("cli binary content"), 0700)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	originalCliHome := util.CliHome
+	originalCliFileAbsPath := util.CliFileAbsPath
+	defer func() {
+		util.CliHome = originalCliHome
+		util.CliFileAbsPath = originalCliFileAbsPath
+	}()
+	util.CliHome = tempDir
+	util.CliFileAbsPath = cliPath
+
+	zipPath := filepath.Join(tempDir, "test_pkg.zip")
+	zipFile, err := os.OpenFile(zipPath, os.O_CREATE|os.O_WRONLY, 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	zipWriter := zip.NewWriter(zipFile)
+
+	cliWriter, err := zipWriter.Create(cliName)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	_, err = cliWriter.Write([]byte("new cli binary"))
+	assert.Nil(t, err)
+
+	mdWriter, err := zipWriter.Create("README.md")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	_, err = mdWriter.Write([]byte("README content"))
+	assert.Nil(t, err)
+
+	if err := zipWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := zipFile.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	err = unZipCliPkg("zip", zipPath)
+	assert.Nil(t, err)
+
+	result, err := os.ReadFile(cliPath)
+	assert.Nil(t, err)
+	assert.Equal(t, "new cli binary", string(result))
+
+	readmePath := filepath.Join(tempDir, "README.md")
+	_, err = os.Stat(readmePath)
+	assert.Nil(t, err)
+
+	if err := os.Remove(readmePath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(tempDir, ".test_cli_binary.old")); err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+}
+
+func TestUnTarGzPkg_WithRealTarGz(t *testing.T) {
+	tempDir := t.TempDir()
+
+	cliName := "test_cli_binary"
+	cliPath := filepath.Join(tempDir, cliName)
+	err := os.WriteFile(cliPath, []byte("cli binary content"), 0700)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+
+	originalCliHome := util.CliHome
+	originalCliFileAbsPath := util.CliFileAbsPath
+	defer func() {
+		util.CliHome = originalCliHome
+		util.CliFileAbsPath = originalCliFileAbsPath
+	}()
+	util.CliHome = tempDir
+	util.CliFileAbsPath = cliPath
+
+	tarGzPath := filepath.Join(tempDir, "test_pkg.tar.gz")
+	f, err := os.OpenFile(tarGzPath, os.O_CREATE|os.O_WRONLY, 0600)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	gzWriter := gzip.NewWriter(f)
+	tarWriter := tar.NewWriter(gzWriter)
+
+	hdr := &tar.Header{
+		Name: cliName,
+		Mode: 0700,
+		Size: int64(len("new cli binary")),
+	}
+	err = tarWriter.WriteHeader(hdr)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	_, err = tarWriter.Write([]byte("new cli binary"))
+	assert.Nil(t, err)
+
+	hdr2 := &tar.Header{
+		Name: "README.md",
+		Mode: 0600,
+		Size: int64(len("README content")),
+	}
+	err = tarWriter.WriteHeader(hdr2)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	_, err = tarWriter.Write([]byte("README content"))
+	assert.Nil(t, err)
+
+	if err := tarWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gzWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	err = unZipCliPkg("tar.gz", tarGzPath)
+	assert.Nil(t, err)
+
+	result, err := os.ReadFile(cliPath)
+	assert.Nil(t, err)
+	assert.Equal(t, "new cli binary", string(result))
+
+	readmePath := filepath.Join(tempDir, "README.md")
+	_, err = os.Stat(readmePath)
+	assert.Nil(t, err)
+
+	if err := os.Remove(readmePath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(tempDir, ".test_cli_binary.old")); err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+}
+
+func TestCliUpgradeError(t *testing.T) {
+	originalUrl := CliToolUrl
+	CliToolUrl = "http://invalid.test.example.com.nonexistent/"
+	defer func() { CliToolUrl = originalUrl }()
+
+	err := upgrade()
+	assert.NotNil(t, err)
+}
+
+func TestCliUpdateHelp(t *testing.T) {
+	write := new(bytes.Buffer)
+	ctx, err := prepareContextTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Write = write
+	ctx.Command.Service = model.UpdateOperate
+	ctx.Command.SetHelp(true)
+	UpdateCli(ctx)
+	assert.NotEqual(t, util.NullString, write.String())
+}
+
+func TestCliUpdateNilCmd(t *testing.T) {
+	ctx := model.NewContext()
+	ctx.Command = nil
+	UpdateCli(ctx)
+}
+
+func TestCliUpdateInvalidOp(t *testing.T) {
+	write := new(bytes.Buffer)
+	ctx, err := prepareContextTest(&config.Profile{})
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ctx.Write = write
+	ctx.Command.Service = model.UpdateOperate
+	ctx.Command.Operation = "invalidOp"
+	UpdateCli(ctx)
+	assert.NotEqual(t, util.NullString, write.String())
 }
