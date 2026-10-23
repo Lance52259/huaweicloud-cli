@@ -4,14 +4,16 @@ package system
 import (
 	"bytes"
 	"fmt"
+	"strconv"
+	"testing"
+	"time"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strconv"
-	"testing"
-	"time"
 )
 
 func TestDoConfigureCmd(t *testing.T) {
@@ -211,4 +213,34 @@ func TestDoConfigureCmd_clear(t *testing.T) {
 	ctx.Command.Operation = config.ClearOperation
 	ctx.InputParams = common.InputParams{}
 	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_init(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.InitOperation
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_sso(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.SsoOperation
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_default(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = "invalidOperation"
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_list(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.ListOperation
+	ctx.InputParams = common.InputParams{}
+	ctx.Write = write
+	DoConfigureCmd(ctx)
+	assert.NotEmpty(t, write.String())
 }
