@@ -8,6 +8,7 @@ This file is the model error code table for all operations of the service CodeAr
 | Deploy.00015903 |  | Non-project member. | Check whether the current user is a project member. |
 | Deploy.00015902 |  | Exceeds ${max_time_range}. | Check whether the time span exceeds the maximum range. |
 | Deploy.00015901 |  | Invalid time range: ${start_date} - ${end_date} | Check the time range. For example, the start time cannot be later than the end time. |
+| Deploy.00010429 |  | Too many requests. Try again later. | Try again later. |
 | Deploy.00011154 |  | No permissions. | Check whether you have the permission to perform this operation. |
 | Deploy.00011001 |  | Duplicate application. | Ensure that the application name is correct and try again. |
 | Deploy.00011020 |  | This application does not exist. | Ensure that the application exists and try again. |
@@ -66,7 +67,7 @@ This file is the model error code table for all operations of the service CodeAr
 | Deploy.00021124 |  | Duplicate IP address. | Ensure all hosts have unique IP addresses in the host cluster and try again. |
 | Deploy.00021132 |  | Test up to 100 hosts at a time. | Ensure that the number of hosts in a connectivity test does not exceed 100 and try again. |
 | Deploy.00021209 |  | Insufficient permissions to copy a host. | Add the permission and try again. |
-| Deploy.00021404 |  | No permission. | Add the permission and try again. |
+| Deploy.00021404 |  | Insufficient permissions. | Add the permission and try again. |
 | Deploy.00021412 |  | Current host cluster not associated with any application. | Associate applications and try again. |
 | Deploy.00021413 |  | Duplicate host under the application. | Ensure that no duplicate host exists in the application and try again. |
 | Deploy.00021414 |  | Query application information failed. | Ensure that the application exists and try again. |

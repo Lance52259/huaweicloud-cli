@@ -8,11 +8,11 @@ Obtains the temporary AK/SK uploaded to an OBS bucket.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -31,7 +31,6 @@ hcloud WorkspaceApp AuthorizeObs --cli-profile=profileName --project_id=value --
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -52,30 +51,14 @@ Successful response (HTTP 200) fields:
     string    Expiration time of the AK/SK and security token.
   policy.version
     string    Version number.
-  policy.statement.policy_statement_id
-    string    The following access policies are supported:
-    **DEFAULT_1**: client access storage (upload and download); cloud access storage (read and write)
-    - **action**: **PutObject**, **DeleteObject**, and **GetObject**
-    - **roam_action**: **PutObject**, **DeleteObject**, and **GetObject**
-    **DEFAULT_2**: client access storage (download); cloud access storage (read and write)
-    - **action**: **GetObject**
-    - **roam_action**: **PutObject**, **DeleteObject**, and **GetObject**
-    **DEFAULT_3**: client access storage (upload); cloud access storage (read and write)
-    - **action**: **PutObject** and **DeleteObject**
-    - **roam_action**: **PutObject**, **DeleteObject**, and **GetObject**
-    **DEFAULT_4**: client access storage (only the list can be viewed, and upload and download are not allowed); cloud access storage (read only)
-    - **action**:
-    - **roam_action**: **GetObject**
-  policy.statement.actions.[N]
-    array<string>    All operation permissions on the client storage.
-    **PutObject**: upload, modify, rename, and move
-    **GetObject**: download
-    **DeleteObject**: delete
-  policy.statement.roam_actions.[N]
-    array<string>    All operation permissions on the cloud storage
-    **PutObject**: upload, modify, rename, and move
-    **GetObject**: download
-    **DeleteObject**: delete
+  policy.statement.effect
+    string    Status (normal or disabled). Options:
+    - **Allow**: normal
+    - **Deny**: disabled.
+  policy.statement.action.[N]
+    array<string>    All granted permissions.
+  policy.statement.resource.[N]
+    array<string>    Accessible resource.
   security_token
     string    Security verification token, which is a string encrypted using the obtained AK and SK.
 ```

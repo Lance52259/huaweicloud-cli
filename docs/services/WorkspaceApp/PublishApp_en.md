@@ -8,11 +8,11 @@ Publishes application in batch. Any name duplicate is not allowed.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -45,6 +45,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Icon address. This field is not used currently.
     > - The default size of an image is 8 KB, that is, 1,024 x 8 bytes.
     > - If the data format is data;image/png;base64,iVBORw0KGgoAAAANS, the actual size is original size x 4/3 + 4 bytes.
+  --items.[N].is_pre_boot
+    optional    boolean    body    Whether to enable session pre-starting.
+  --items.[N].pre_launch_policy
+    optional    integer    body    Pre-starting status. **0**: disabled; **1**: session pre-starting; **3**: application pre-starting.
   --items.[N].publisher
     optional    string    body    Application publisher.
   --items.[N].sandbox_enable
@@ -61,13 +65,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud WorkspaceApp PublishApp --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud WorkspaceApp PublishApp --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud WorkspaceApp PublishApp --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -85,7 +93,9 @@ hcloud WorkspaceApp PublishApp --skeleton
         "icon_index": 1,
         "icon_path": "value",
         "icon_uri": "value",
+        "is_pre_boot": true,
         "name": "value",
+        "pre_launch_policy": 1,
         "publisher": "value",
         "sandbox_enable": true,
         "source_image_ids": [
@@ -104,12 +114,15 @@ hcloud WorkspaceApp PublishApp --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud WorkspaceApp PublishApp --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -167,6 +180,8 @@ Successful response (HTTP 200) fields:
     boolean    Whether to enable application pre-starting. Options:
     - **false**: disabled
     - **true**: enabled
+  items.[N].pre_launch_policy
+    integer    Pre-starting status. **0**: disabled; **1**: session pre-starting; **3**: application pre-starting.
   items.[N].app_extended_info.extended_info.{*}
     string    Key-value pair mapping of extended information
 ```

@@ -8,11 +8,11 @@ This API is used to query the details about a training job.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -28,7 +28,6 @@ hcloud ModelArts ShowTrainingJobDetails --cli-profile=profileName --project_id=v
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -487,6 +486,9 @@ Successful response (HTTP 200) fields:
   spec.resource.pool_id
     string    **Definition**: ID of the resource pool selected for a training job.
     **Range**: N/A
+  spec.resource.pool_name
+    string    **Parameter Description**: Name of the resource pool selected for the training job.
+    **Value Range**: None.
   spec.resource.pool_group_id
     string    **Definition**: ID of the resource pool federation selected for a training job.
     **Range**: N/A

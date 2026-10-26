@@ -51,7 +51,7 @@ This file is the model error code table for all operations of the service SMS. T
 | SMS.0507 | 400 | Source server details deleted. Register it with SMS again. | Register the source server with SMS again. |
 | SMS.0508 | 400 | Failed to obtain commands from source server %s. Cause: %s | Restart the task. |
 | SMS.0509 | 400 | The application failed to start because its side-by-side configuration is incorrect. | Contact technical support. |
-| SMS.0510 | 400 | Failed to update the replication status to %s. | Restart the task. |
+| SMS.0510 | 400 | Failed to update the replication status to %s, Interface: %s %s, Error Cause: %s. | Restart the task. |
 | SMS.0511 | 400 | Failed to obtain the private key. Cause: %s | Contact technical support. |
 | SMS.0512 | 400 | Failed to update task details. | Restart the task. |
 | SMS.0513 | 400 | Failed to add the subtask. | Contact technical support. |
@@ -273,6 +273,7 @@ Ensure that there is at least 500 MB of free space on drive C for installing the
 | SMS.6302 | 400 | No rate limiting information related the task was found. | Reset the rate limit. |
 | SMS.6303 | 400 | The Agent version is too early. Download the latest Agent. | Download the latest Agent. |
 | SMS.6304 | 400 | Obtaining the configuration information failed. | Ensure stable network connectivity and retry the task, or contact technical support. |
+| SMS.6305 | 400 | QoS module at the source server is malfunctioning, thereby precluding the execution of rate limiting. | Ensure that the source QoS module is normal, and then perform rate limiting again. Retry the operation. |
 | SMS.6401 | 400 | The encoding mode is not supported. | Use a correct encoding mode. |
 | SMS.6402 | 400 | The algorithm does not exist. | Ensure that the parameters for accessing the API are correct. |
 | SMS.6403 | 400 | The string cannot be evenly divided into the specified length. | Internal server error. Contact technical support. |

@@ -1,6 +1,6 @@
 # CancelSparkJob
 
-Cancel the running Spark job, This API is synchronous. After a successful call, the job will be terminated and the cancellation result is returned directly.
+Cancel the running Spark job，This API is synchronous. After a successful call, the job will be terminated and the cancellation result is returned directly.
 
 
 - Service: AIDataLake (AIDataLake)
@@ -9,11 +9,11 @@ Cancel the running Spark job, This API is synchronous. After a successful call, 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --job_id
@@ -35,11 +35,9 @@ hcloud AIDataLake CancelSparkJob --cli-profile=profileName --job_id=value --work
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

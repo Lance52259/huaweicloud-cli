@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -28,7 +28,6 @@ hcloud WorkspaceApp ShowServer --cli-profile=profileName --project_id=value --se
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -553,7 +552,7 @@ hcloud WorkspaceApp ShowServer --cli-profile=profileName --project_id=value --se
     
     - effect字段和上面status字段(1冻结、0解冻)配合使用，表示在发起冻结/解冻命令下，云服务达到的冻结效果。
     
-    - 为空时，默认为effect=1（云服务需要能兼容处理，默认当做effect=1）。
+    - 为空时，默认为effect=1（云服务需要能兼容处理，默认当作effect=1）。
     
     - 注：云服务是根据status和effect在真实限制云服务的操作/API等。不是使用下文的scene字段去做云服务操作/API的限制。下文的scene字段，主要用于Console页面的tips、API错误码等客户体验使用。
   freeze.[N].scene

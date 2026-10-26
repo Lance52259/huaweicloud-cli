@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -44,7 +44,6 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -52,53 +51,153 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
 
 ```text
   id
-    string    **参数解释：**
+    string    参数解释：
+    部署ID，在[添加部署](CreateInferDeployment.xml)时即可在返回体中获取，也可通过[查询服务部署列表](ListInferDeployments.xml)获取当前用户拥有的部署，其中deployment_id字段即为部署ID。
+    约束限制：
+    不涉及。
+    取值范围：
     部署ID。
-    **取值范围：**
+    默认取值：
     不涉及。
   name
     string    **参数解释：**
-    部署名称。
-    **取值范围：**
+    服务部署名字
+  deployment_name
+    string    参数解释：
+    服务部署名字。
+  infer_name
+    string    参数解释：
+    部署id（废弃字段）。
+    取值范围：
+    不涉及。
+  description
+    string    参数解释：
+    描述
+    取值范围：
     不涉及。
   pool_id
     string    **参数解释：**
-    资源池ID，查询指定资源池下的服务，默认不过滤。可通过[查询资源池列表](ShowPool.xml)获取。
+    专属资源池ID。
+    **取值范围：**
+    不涉及。
+  framework
+    string    **参数解释：**
+    算法框架。
+    **取值范围：**
+    - COMMON： 普通在线服务。
+  version
+    string    **参数解释：**
+    当前部署版本信息。
+  version_id
+    string    **参数解释：**
+    版本id，可通过查询version列表查询。
+    **取值范围：**
+    不涉及。
+  version_count
+    integer    **参数解释：**
+    服务版本数量。
     **取值范围：**
     不涉及。
   count
     integer    **参数解释：**
-    部署场景下，服务实例数量。
+    服务部署实例数。
+  weight
+    integer    **参数解释：**
+    权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
     **约束限制：**
     不涉及。
     **取值范围：**
-    [1, 128]。
+    [0, 100]。
     **默认取值：**
     不涉及。
+  priority
+    integer    **参数解释：**
+    服务优先级。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    [1, 3]。
+    **默认取值：**
+    不涉及。
+  secret_type
+    string    **参数解释：**
+    凭证类型相关配置，用户可以在此处选择使用的凭证类型（dew，agency）
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - [dew：DEW密钥。](tag:hws,hws_hk,fcs)
+    - agency：临时委托凭证。
+    **默认取值：**
+    不涉及。
+  secret_name
+    string    **参数解释：**
+    凭证名称，用户使用dew类型凭证时可以在此处选择使用的凭证。
+    **取值范围：**
+    1-64个字符，只能包含字母、数字、连字符和下划线。
+  status
+    string    **参数解释：**
+    服务部署状态
+  deploy_type
+    string    **参数解释：**
+    部署类型。
+    **取值范围：**
+    - SINGLE：单机单卡。
+    - MULTI：多机多卡。
+  workload_type
+    string    **参数解释：**
+    工作负载类型。
+    **取值范围：**
+    - LWS
+    - DEPLOYMENT
+    **默认取值：**
+    DEPLOYMENT
+  high_avail_switch
+    boolean    **参数解释：**
+    高可用开关，开启后不同实例的pod将尽量均匀分布到不同的节点上。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true: 高可用开启。
+    - false: 高可用关闭。
   system_log_dump_enable
     boolean    **参数解释：**
     系统日志转储开关。
     **约束限制：**
-    只有NPU资源池有，且逻辑池是没有的。
+    只有NPU资源池有，且逻辑池是没有的
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    false
+  schedule_strategy
+    string    **参数解释：**
+    调度策略。
     **取值范围：**
     不涉及。
-    **默认取值：**
-    false。
   unit_configs.[N].id
     string    **参数解释：**
     实例单元ID。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].name
     string    **参数解释：**
-    实例单元名称。
-    **取值范围：**
+    实例单元角色名称。
+    **约束限制：**
+    最大长度为16字符，且需满足正则：^\[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+    **默认取值：**
     不涉及。
   unit_configs.[N].role
     string    **参数解释：**
     实例单元角色。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - COMMON：表示其他角色。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].custom_spec.gpu
     number    **参数解释：**
     GPU个数。
@@ -146,31 +245,61 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
   unit_configs.[N].flavor
     string    **参数解释：**
-    资源规格，根据所提供版本选择适合业务的规格。当specification为custom时表示自定义规格。由custom_spec指定部署的规格配置。
+    资源规格，根据所提供版本选择适合业务的规格。当specification为custom为自定义规格。由custom_spec指定部署的规格配置。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].flavor_display_name
+    string    **参数解释：**
+    资源规格的显示名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].image.id
     string    **参数解释：**
-    镜像id。
+    镜像ID。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].image.source
     string    **参数解释：**
     镜像类别，标识镜像来源。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - SWR：软件仓库服务。
+    - [IMAGE：[通用镜像]。](tag:hws,hws_hk)
+    **默认取值：**
+    不涉及。
   unit_configs.[N].image.swr_path
     string    **参数解释：**
     镜像地址，source不同取值时，地址为不同值。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].image.category
     string    **参数解释：**
     镜像支持的规格。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - GPU：图形处理器。
     - CPU：中央处理器。
     - ASCEND：昇腾芯片。
+    **默认取值：**
+    CPU。
   unit_configs.[N].models.[N].source
     string    **参数解释：**
     代码来源类别。
@@ -181,22 +310,12 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     - OBS：对象存储服务。
     - OBSFS：OBS的文件系统接口。
     - EFS：弹性文件服务。
-    - [TRAIN：训练作业。](tag:hws)
     - LOCAL：挂载宿主机本地存储目录。
     **默认取值：**
     不涉及。
   unit_configs.[N].models.[N].address
     string    **参数解释：**
     代码来源地址，格式遵循不同存储系统。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
-  unit_configs.[N].models.[N].source_id
-    string    **参数解释：**
-    来源ID。
     **约束限制：**
     不涉及。
     **取值范围：**
@@ -269,76 +388,34 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     支持1-64位字符，可包含字母、中文、数字、中划线、下划线。
     **默认取值：**
     不涉及。
-  unit_configs.[N].files.[N].source
-    string    **参数解释：**
-    代码来源类别。
-    **取值范围：**
-    - OBS：对象存储服务。
-    - OBSFS：OBS的文件系统接口。
-    - EFS：弹性文件服务。
-    - LOCAL：挂载宿主机本地存储目录。
-  unit_configs.[N].files.[N].address
-    string    **参数解释：**
-    代码来源地址，格式遵循不同存储系统。
-    **取值范围：**
-    不涉及。
-  unit_configs.[N].files.[N].mount_path
-    string    **参数解释：**
-    挂载到容器内的路径。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    以(/)开头和结尾，可包含字母、数字、中划线、下划线，整个挂载路径长度不能超过255位。
-    **默认取值：**
-    不涉及。
-  unit_configs.[N].files.[N].host_cache
-    boolean    **参数解释：**
-    是否支持模型本地缓存，默认是不支持。
-    **取值范围：**
-    - true：支持。
-    - false：不支持。
-  unit_configs.[N].files.[N].efs_sub_path
-    string    **参数解释：**
-    当存储类别为EFS时，支持配置子目录。
-    **取值范围：**
-    不涉及。
-  unit_configs.[N].files.[N].read_only
-    boolean    **参数解释：**
-    挂载权限设置，是否只读。
-    **取值范围：**
-    - true：只读。
-    - false：非只读。
-  unit_configs.[N].files.[N].os_warm_up
-    boolean    **参数解释：**
-    OS预热。
-    **取值范围：**
-    - true：预热。
-    - false：不预热。
-  unit_configs.[N].files.[N].source_name
-    string    **参数解释：**
-    预热名称。
-    **约束限制：**
-    os_warm_up为true时必填。
-    **取值范围：**
-    支持1-64位字符，可包含字母、中文、数字、中划线、下划线。
-    **默认取值：**
-    不涉及。
   unit_configs.[N].codes.[N].source
     string    **参数解释：**
     代码来源类别。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - OBS：对象存储服务。
     - OBSFS：OBS的文件系统接口。
     - EFS：弹性文件服务。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].codes.[N].address
     string    **参数解释：**
     代码来源地址，格式遵循不同存储系统。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].codes.[N].source_id
     string    **参数解释：**
     代码来源ID，与address二选一，当且仅当source为EFS时，可以传入sfs turbo的ID。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].codes.[N].mount_path
     string    **参数解释：**
@@ -352,56 +429,179 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
   unit_configs.[N].codes.[N].efs_sub_path
     string    **参数解释：**
     EFS子路径。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].codes.[N].read_only
     boolean    **参数解释：**
     挂载权限设置, 是否只读。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - true：只读。
     - false：非只读。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].source
+    string    **参数解释：**
+    代码来源类别。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    如下参数不区分大小写
+    - OBS：对象存储服务。
+    - OBSFS：OBS的文件系统接口。
+    - EFS：弹性文件服务。
+    - LOCAL：挂载宿主机本地存储目录。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].address
+    string    **参数解释：**
+    代码来源地址，格式遵循不同存储系统。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].mount_path
+    string    **参数解释：**
+    挂载到容器内的路径。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    以(/)开头和结尾，可包含字母、数字、中划线、下划线，整个挂载路径长度不能超过255位。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].host_cache
+    boolean    **参数解释：**
+    是否支持模型本地缓存，默认是不支持。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：支持。
+    - false：不支持。
+    **默认取值：**
+    false。
+  unit_configs.[N].files.[N].efs_sub_path
+    string    **参数解释：**
+    当存储类别为EFS时，支持配置子目录。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].read_only
+    boolean    **参数解释：**
+    挂载权限设置，是否只读。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：只读。
+    - false：非只读。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].os_warm_up
+    boolean    **参数解释：**
+    OS预热。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：预热。
+    - false：不预热。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].files.[N].source_name
+    string    **参数解释：**
+    预热名称。
+    **约束限制：**
+    os_warm_up为true时必填。
+    **取值范围：**
+    支持1-64位字符，可包含字母、中文、数字、中划线、下划线。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].dumps.[N].source
     string    **参数解释：**
-    用户转储来源类别。
+    转储挂载目录来源类别。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - [OBS：对象存储服务。](tag:hws,hws_hk)
     - OBSFS：OBS的文件系统接口。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].dumps.[N].address
     string    **参数解释：**
-    用户转储来源地址，格式遵循不同存储系统。
+    转储挂载目录来源地址，支持https或obs协议的obs地址。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
     不涉及。
   unit_configs.[N].dumps.[N].mount_path
     string    **参数解释：**
     挂载到容器内的路径，要求以/开头，后面可包含中划线，反斜杠，下划线，点号，字母，数字。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     不涉及。
-  unit_configs.[N].dumps.[N].type
-    string    **参数解释：**
-    转储类型。
-    **取值范围：**
-    - DUMP：用户自定义转储。
-    - DUMP_SYS：系统转储。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].count
     integer    **参数解释：**
     配置实例个数。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     不涉及。
-  unit_configs.[N].group_count
-    integer    **参数解释：**
-    单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
-    **取值范围：**
-    [1, 100] 或者为空。
     **默认取值：**
-    默认值为1。
+    不涉及。
+  unit_configs.[N].cpu_affinity
+    boolean    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   unit_configs.[N].cmd
     string    **参数解释：**
     启动命令。
+    **约束限制：**
+    不涉及。
     **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].termination_grace.pre_stop_cmd
+    string    **参数解释：** 停机命令在容器收到停止信号时触发，但必须在停机时间的宽限期内完成，否则容器会被强制停止。您可以通过该命令精细化操作，如关闭数据库连接、释放文件句柄、停止子进程等。
+    **约束限制：**
+    长度不超过255。
+    **取值范围：**
+    - 协议范围：http/https。
+    - 端口范围：1-65535。
+    - 地址范围：仅包含字母、数字、点号（.）、中划线（-)、下划线（_）、斜杠（/）的路径，非斜杠（/）开头。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].termination_grace.termination_grace_period_seconds
+    integer    **参数解释：**
+    该参数表示 Pod 收到停止信号到强制停止的最大时间窗口，用于 Pod 执行清理操作（如关闭连接、释放资源、保存状态等）。
+    **约束限制：**
+    长度不超过255。
+    **取值范围：**
+    - 协议范围：http/https。
+    - 端口范围：1-65535。
+    - 地址范围：仅包含字母、数字、点号（.）、中划线（-)、下划线（_）、斜杠（/）的路径，非斜杠（/）开头。
+    **默认取值：**
     不涉及。
   unit_configs.[N].envs.{*}
     string    **参数解释：**
     环境变量。
+    **约束限制：**
+    变量键长度不大于64，由字母、数字、下划线、中划线、点组成，不能以数字开头。值的输入内容不能存在HTML标签，包括<^>。
   unit_configs.[N].readiness_health.check_method
     string    **参数解释：**
     健康检查方式：HTTP 或者 EXEC（命令行）。
@@ -411,10 +611,11 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    不涉及。
+    创建的时候，check_method不传值，默认：HTTP。
+    更新的时候，check_method不传值，会报错。
   unit_configs.[N].readiness_health.cmd
     string    **参数解释：**
-    当健康检查方式为EXEC时，配置的命令行。
+    当健康检查方式为EXEC时必填，配置的命令行。
     **约束限制：**
     字符长度限制[0, 1024]，不能包含字符：#~^$|%&*<>()'"[]{}
     **取值范围：**
@@ -423,7 +624,7 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
   unit_configs.[N].readiness_health.url
     string    **参数解释：**
-    当健康检查方式为HTTP 时，配置的请求地址。
+    当健康检查方式为HTTP 时必填，配置的请求地址。
     **约束限制：**
     字符长度限制[0, 1024]，首字符为/，后续字符可以是：字母 数字 中划线 下划线 / :
     **取值范围：**
@@ -487,10 +688,11 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    不涉及。
+    创建的时候，check_method不传值，默认：HTTP。
+    更新的时候，check_method不传值，会报错。
   unit_configs.[N].startup_health.cmd
     string    **参数解释：**
-    当健康检查方式为EXEC时，配置的命令行。
+    当健康检查方式为EXEC时必填，配置的命令行。
     **约束限制：**
     字符长度限制[0, 1024]，不能包含字符：#~^$|%&*<>()'"[]{}
     **取值范围：**
@@ -499,7 +701,7 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
   unit_configs.[N].startup_health.url
     string    **参数解释：**
-    当健康检查方式为HTTP 时，配置的请求地址。
+    当健康检查方式为HTTP 时必填，配置的请求地址。
     **约束限制：**
     字符长度限制[0, 1024]，首字符为/，后续字符可以是：字母 数字 中划线 下划线 / :
     **取值范围：**
@@ -563,10 +765,11 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    不涉及。
+    创建的时候，check_method不传值，默认：HTTP。
+    更新的时候，check_method不传值，会报错。
   unit_configs.[N].liveness_health.cmd
     string    **参数解释：**
-    当健康检查方式为EXEC时，配置的命令行。
+    当健康检查方式为EXEC时必填，配置的命令行。
     **约束限制：**
     字符长度限制[0, 1024]，不能包含字符：#~^$|%&*<>()'"[]{}
     **取值范围：**
@@ -575,7 +778,7 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
   unit_configs.[N].liveness_health.url
     string    **参数解释：**
-    当健康检查方式为HTTP 时，配置的请求地址。
+    当健康检查方式为HTTP 时必填，配置的请求地址。
     **约束限制：**
     字符长度限制[0, 1024]，首字符为/，后续字符可以是：字母 数字 中划线 下划线 / :
     **取值范围：**
@@ -633,66 +836,75 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
   unit_configs.[N].port
     integer    **参数解释：**
     端口。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     [1,65535]。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].recovery
     string    **参数解释：**
     自动重建策略，开启后，由于部署配置变更或者故障等原因导致Pod重启时，平台将按策略自动执行重建。若不开启，平台将不会主动干预处理。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - Instance：部署副本重建，故障时重新拉起整个部署。
     - Role：单元重建，当部署单元内的Pod出现故障时，重启该单元内的所有Pod。
     - Pod：Pod重建，故障时重新拉起故障pod。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].npu_reset_enable
     boolean    **参数解释：**
     是否开启恢复策略。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - true：开启恢复策略。
     - false：不开启恢复策略。
+    **默认取值：**
+    不涉及。
+  unit_configs.[N].group_count
+    integer    **参数解释：**
+    单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    [1, 100] 或者为空。
+    **默认取值：**
+    默认值为1。
   unit_configs.[N].affinity.affinity_type
     string    **参数解释：**
     节点亲和类型。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - AFFINITY：亲和。
     - ANTI_AFFINITY：反亲和。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].affinity.required
     boolean    **参数解释：**
     是否设置强亲和。
+    **约束限制：**
+    不涉及。
     **取值范围：**
     - true：设置强亲和。
     - false：不设置强亲和。
+    **默认取值：**
+    不涉及。
   unit_configs.[N].affinity.selection_mode
     string    **参数解释：**
     选择节点方式。
+    **约束限制：**
+    不涉及。
     **取值范围：**
-    IP。
+    IP
+    **默认取值：**
+    不涉及。
   unit_configs.[N].affinity.targets.{*}
     string    **参数解释：**
     通过上述方式选择的列表，长度不能超过20。
-  unit_configs.[N].flavor_display_name
-    string    **参数解释：**
-    规格展示名。仅使用切分规格部署的服务返回有此字段。
-    **取值范围：**
-    不涉及。
-  unit_configs.[N].termination_grace.pre_stop_cmd
-    string    **参数解释：** 停机命令在容器收到停止信号时触发，但必须在停机时间的宽限期内完成，否则容器会被强制停止。您可以通过该命令精细化操作，如关闭数据库连接、释放文件句柄、停止子进程等。
     **约束限制：**
-    长度不超过255。
-    **取值范围：**
-    - 协议范围：http/https。
-    - 端口范围：1-65535。
-    - 地址范围：仅包含字母、数字、点号（.）、中划线（-)、下划线（_）、斜杠（/）的路径，非斜杠（/）开头。
-    **默认取值：**
-    不涉及。
-  unit_configs.[N].termination_grace.termination_grace_period_seconds
-    integer    **参数解释：**
-    该参数表示 Pod 收到停止信号到强制停止的最大时间窗口，用于 Pod 执行清理操作（如关闭连接、释放资源、保存状态等）。
-    **约束限制：**
-    长度不超过255。
-    **取值范围：**
-    - 协议范围：http/https。
-    - 端口范围：1-65535。
-    - 地址范围：仅包含字母、数字、点号（.）、中划线（-)、下划线（_）、斜杠（/）的路径，非斜杠（/）开头。
-    **默认取值：**
     不涉及。
   unit_configs.[N].security_config.user_id
     integer    **参数解释：**
@@ -713,134 +925,18 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     长度不超过128字符。
     **默认取值：**
     不涉及。
-  weight
-    integer    **参数解释：**
-    权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
-    **取值范围：**
-    [0, 100]。
-  traffic_ratio
+  unit_configs.[N].group_policy.schedule_scope
     string    **参数解释：**
-    流量比例，单个部署实例预期接收用户的流量与总流量比值，是由流量权重配置和部署状态计算所得的值。
-    **取值范围：**
-    0.00%~100.00%。
-  secret_type
-    string    **参数解释：**
-    凭证类型相关配置，用户可以在此处选择使用的凭证类型（dew，agency）
+    调度范围，仅A5超节点规格生效。
     **约束限制：**
-    不涉及。
+    - 仅当资源池包含A5(snt9e)规格时有效，非A5规格不执行调度范围校验。
+    - A5规格仅支持LWS工作负载类型，不支持DEPLOYMENT。
+    - A5规格需要Volcano调度插件版本满足要求。
     **取值范围：**
-    - [dew：DEW密钥。](tag:hws,hws_hk,fcs)
-    - agency：临时委托凭证。
+    - HYPERNODE：超节点调度
+    - SLICE：柜级调度
     **默认取值：**
     不涉及。
-  secret_name
-    string    **参数解释：**
-    凭证名称，用户使用dew类型凭证时可以在此处选择使用的凭证。
-    **约束限制：**
-    不涉及。
-  priority
-    integer    **参数解释：**
-    服务优先级。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    [1, 3]。
-    **默认取值：**
-    不涉及。
-  high_avail_switch
-    boolean    **参数解释：**
-    高可用开关，开启后不同实例的pod将尽量均匀分布到不同的节点上。（准备下线，请使用schedule_strategy字段）
-    **取值范围：**
-    - true: 高可用开启
-    - false: 高可用关闭。
-  framework
-    string    **参数解释：**
-    算法框架。
-    **取值范围：**
-    - COMMON： 普通在线服务。
-  version
-    string    **参数解释：**
-    服务版本号，以数字及点号组成，形如1.0.1。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    1.0.0 ~ 99.99.99，长度不超过8位。
-    **默认取值：**
-    不涉及。
-  version_id
-    string    **参数解释：**
-    版本id，可通过查询version列表查询。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
-  status
-    string    **参数解释：**
-    服务当前状态。
-    **取值范围：**
-    - DEPLOYING：部署中。
-    - FAILED：失败。
-    - STOPPED：停止。
-    - RUNNING：运行中。
-    - DELETING：删除中。
-    - STOPPING：停止中。
-    - CONCERNING：告警。
-    - DELETED: 已删除。
-    - RESTARTING: 重启中。
-    - UPGRADING：升级中。
-    - ERROR：异常。
-    - INTERRUPTING：中断中。
-  running_count
-    integer    **参数解释：**
-    部署场景下，服务运行实例数量。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    [1, 128]。
-    **默认取值：**
-    不涉及。
-  deploy_type
-    string    **参数解释：**
-    部署类型。
-    **取值范围：**
-    - SINGLE：单机单卡。
-    - MULTI：多机多卡。
-  mirror_traffic_enable
-    boolean    **参数解释：**
-    是否开启镜像流量。
-    **取值范围：**
-    不涉及。
-  mirror_traffic_weight
-    string    **参数解释：**
-    镜像流量权重。
-    **取值范围：**
-    50。
-  version_count
-    integer    **参数解释：**
-    服务版本数量。
-    **取值范围：**
-    不涉及。
-  workload_type
-    string    **参数解释：**
-    工作负载类型。
-    **取值范围：**
-    不涉及。
-  update_at
-    integer    **参数解释：**
-    更新时间，根据更新时的当前时间自动生成。
-    **取值范围：**
-    毫秒级时间戳，13位数字。
-  lts_state
-    string    **参数解释：**
-    部署对接lts状态。
-    **取值范围：**
-    - ON：开启。
-    - OFF：关闭。
-  infer_name
-    string    **参数解释：**
-    部署ID。
   model.source
     string    **参数解释：**
     代码来源类别。
@@ -864,22 +960,13 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
     **默认取值：**
     不涉及。
-  model.source_id
-    string    **参数解释：**
-    来源ID。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
   model.mount_path
     string    **参数解释：**
-    挂载到容器内的路径，要求以/开头，后面可包含中划线、反斜杠、下划线、点号、字母、数字。
+    挂载到容器内的路径，要求以/开头，后面可包含中划线，反斜杠，下划线，点号，字母，数字。
     **约束限制：**
     不涉及。
     **取值范围：**
-    以(/)开头和结尾，可包含字母、数字、中划线、下划线，整个挂载路径长度不能超过255位。
+    不涉及。
     **默认取值：**
     不涉及。
   model.host_cache
@@ -913,7 +1000,7 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     不涉及。
   model.os_warm_up
     boolean    **参数解释：**
-    OS预热。
+    os预热。
     **约束限制：**
     不涉及。
     **取值范围：**
@@ -931,16 +1018,12 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     **默认取值：**
     不涉及。
   model.asset_id
-    string    **参数解释：**
+    string    参数解释：
     预置资产id。
-    **约束限制：**
-    使用预置资产时必填。
-    **取值范围：**
+    取值范围：
     支持1-64位字符，可包含字母、中文、数字、中划线、下划线。
-    **默认取值：**
-    不涉及。
   advanced_config.deploy_timeout_minutes
-    string    **参数解释：**
+    integer    **参数解释：**
     部署超时时间
   advanced_config.upgrade_config.type
     string    **参数解释：**
@@ -1065,6 +1148,16 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
   advanced_config.custom_metrics_path
     string    **参数解释：**
     自定义监控采集指标地址
+  advanced_config.mooncake_enable
+    boolean    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   advanced_config.port
     integer    **参数解释：**
     容器端口
@@ -1078,21 +1171,59 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     - WS：WebSocket协议。
     - TCP：传输控制协议。
     - NA：不使用任何协议。
-  description
-    string    **参数解释：**
-    部署描述。
-  create_at
-    string    参数解释：
-    创建时间，根据创建时的当前时间自动生成。
-    取值范围：
-    毫秒级时间戳，13位数字，如1609459200000。
-  schedule_strategy
-    string    **参数解释：**
-    调度策略。
+  mirror_traffic_enable
+    boolean    **参数解释：**
+    是否开启镜像流量。
     **取值范围：**
-    - HIGH_AVAILABILITY：高可用调度
-    - HIGH_UTILIZATION：紧凑调度
-    - HIGH_PERFORMANCE：高性能调度
+    不涉及。
+  mirror_traffic_weight
+    integer    **参数解释：**
+    镜像流量权重。
+    **取值范围：**
+    不涉及。
+  user_name
+    string    **参数解释：**
+    用户名。
+    **取值范围：**
+    不涉及。
+  agency_name
+    string    **参数解释：**
+    委托名称。
+    **取值范围：**
+    不涉及。
+  last_used_time
+    string    **参数解释：**
+    最后使用时间。
+    **取值范围：**
+    不涉及。
+  deployment_task_limit.max_concurrent_task
+    integer    **参数解释：**
+    最大并发任务数
+    **约束限制：**
+    不填保留原有值。
+    **取值范围：**
+    [1, 100]。
+    **默认取值：**
+    不涉及
+  frozen_infos.[N].scene
+    string    **参数解释：**冻结场景。可选值如下：
+    - ARREAR：欠费冻结
+    - POLICE：公安冻结
+    - ILLEGAL：违规冻结
+  frozen_infos.[N].effect
+    integer    **参数解释：**冻结后的影响。可选值如下：
+    - 1：冻结后可释放
+    - 2：冻结后不可释放
+  create_at
+    string    **参数解释：**
+    创建时间，根据创建时的当前时间自动生成。
+    **取值范围：**
+    毫秒级时间戳，13位数字
+  update_at
+    string    **参数解释：**
+    更新时间，根据更新时的当前时间自动生成。
+    **取值范围：**
+    毫秒级时间戳，13位数字。
 ```
 
 ## 输出示例
@@ -1113,6 +1244,7 @@ hcloud ModelArts CancelInferDeployment --cli-profile=profileName --project_id=va
     {
       "codes": [],
       "count": 1,
+      "cpu_affinity": false,
       "custom_spec": {
         "cpu": 0.1,
         "memory": 50

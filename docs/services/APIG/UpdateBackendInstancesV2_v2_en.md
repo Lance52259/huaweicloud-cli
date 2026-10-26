@@ -10,11 +10,11 @@ Backend instances cannot be updated for a reference load balance channel.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -29,6 +29,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     If this parameter is not specified, all backends defined by members for the VPC channel are modified.
     
     If this parameter is specified, only the backend instances in the backend server group defined by members are modified. Input parameters of other backend server groups are ignored. For example, if member_group_name=primary is passed, only backend instances of backend server group 105c6902457144a4820dff8b1ad63331 in members are modified.
+  --members.[N]
+    optional    object    body    Backend instances.
   --members.[N].ecs_id
     optional    string    body    Backend server ID.
     
@@ -63,13 +65,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud APIG UpdateBackendInstancesV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud APIG UpdateBackendInstancesV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud APIG UpdateBackendInstancesV2/v2 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -96,16 +102,18 @@ hcloud APIG UpdateBackendInstancesV2/v2 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud APIG UpdateBackendInstancesV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

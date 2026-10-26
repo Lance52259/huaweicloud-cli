@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --repository_id
@@ -27,6 +27,8 @@
     合并请求审核设置id。
   --append_approver_ids.[N]
     optional    array<integer>    body    追加审核人id列表
+  --append_approvers.[N]
+    optional    object    body    追加审核人实体列表
   --append_approvers.[N].avatar_path
     optional    string    body    用户头像路径
   --append_approvers.[N].avatar_url
@@ -64,6 +66,8 @@
     optional    string    body    用户个人首页
   --append_reviewer_ids.[N]
     optional    array<integer>    body    追加检视人id列表
+  --append_reviewers.[N]
+    optional    object    body    追加检视人实体列表
   --append_reviewers.[N].avatar_path
     optional    string    body    用户头像路径
   --append_reviewers.[N].avatar_url
@@ -105,6 +109,8 @@
     optional    integer    body    最小检视人数
   --approver_ids.[N]
     optional    array<integer>    body    审核人id列表
+  --approvers.[N]
+    optional    object    body    审核人实体列表
   --approvers.[N].avatar_path
     optional    string    body    用户头像路径
   --approvers.[N].avatar_url
@@ -144,6 +150,8 @@
     optional    boolean    body    是否开启仅能从以下审核/检视人中追加审核人/检视人
   --assignee_ids.[N]
     optional    array<integer>    body    合并人id列表
+  --assignees.[N]
+    optional    object    body    合并人实体列表
   --assignees.[N].avatar_path
     optional    string    body    用户头像路径
   --assignees.[N].avatar_url
@@ -192,6 +200,8 @@
     optional    boolean    body    推送时是否重置检视门禁状态
   --reviewer_ids.[N]
     optional    array<integer>    body    检视人id列表
+  --reviewers.[N]
+    optional    object    body    检视人实体列表
   --reviewers.[N].avatar_path
     optional    string    body    用户头像路径
   --reviewers.[N].avatar_url
@@ -236,13 +246,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -365,16 +379,18 @@ hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 

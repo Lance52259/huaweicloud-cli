@@ -1,0 +1,46 @@
+# ShowV2TenantImageVersion
+
+查询自定义镜像版本。用户可查询指定镜像版本的详细信息。此接口为同步接口，无配套使用接口和特殊场景。
+
+- 云服务：AIDataLake（AIDataLake）
+- 接口版本：v2
+- 请求方式：`GET /v2/images/{{image_id}}/versions/{{version_id}}`
+
+## 参数说明
+
+### 全局参数
+
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
+
+### 操作参数
+
+```text
+  --image_id
+    required    string    path    **参数解释**：镜像ID。可通过[查询自定义镜像列表]获取镜像ID(ListV2TenantImages.xml)。
+    **约束限制**：不涉及。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
+    **默认取值**：不涉及。
+  --version_id
+    required    string    path    **参数解释**：镜像版本ID。可通过[查询自定义镜像版本列表](ListV2TenantImageVersions.xml)获取镜像版本ID。
+    **约束限制**：不涉及。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
+    **默认取值**：不涉及。
+```
+
+## 请求示例
+
+```bash
+hcloud AIDataLake ShowV2TenantImageVersion --cli-profile=profileName --image_id=value --version_id=value
+```
+
+> **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
+
+## 响应结构
+
+
+## 输出示例
+
+
+## 常见错误码
+
+该云服务完整的错误码表见 [errors.md](errors.md)。

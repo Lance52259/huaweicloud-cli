@@ -13,11 +13,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -26,6 +26,10 @@
     required    string    path    vgw_id
   --dry_run
     optional    boolean    body    是否dry run模式执行
+  --vgw_routetable
+    optional    object    body    -
+  --vgw_routetable.add_routes.[N]
+    optional    object    body    需要添加的路由
   --vgw_routetable.add_routes.[N].description
     optional    string    body    路由描述
   --vgw_routetable.add_routes.[N].destination
@@ -37,6 +41,8 @@
     - vif_peer: 虚拟接口对等体
     - vpc: 虚拟私有云
     - vgw: 虚拟网关
+  --vgw_routetable.del_routes.[N]
+    optional    object    body    需要删除的路由
   --vgw_routetable.del_routes.[N].destination
     optional    string    body    路由子网
   --vgw_routetable.del_routes.[N].nexthop
@@ -46,6 +52,9 @@
     - vif_peer: 虚拟接口对等体
     - vpc: 虚拟私有云
     - vgw: 虚拟网关
+  --vgw_routetable.update_routes.[N]
+    optional    object    body    需要更新的路
+    **仅更新该条路由的附加信息，不执行交换机的路由更新操作。当前支持更新：路由描述-description信息**
   --vgw_routetable.update_routes.[N].description
     optional    string    body    路由描述
   --vgw_routetable.update_routes.[N].destination
@@ -56,13 +65,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud DC UpdateVgwRouteTable --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud DC UpdateVgwRouteTable --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud DC UpdateVgwRouteTable --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -100,12 +113,15 @@ hcloud DC UpdateVgwRouteTable --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud DC UpdateVgwRouteTable --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 

@@ -8,11 +8,11 @@ This API is used to modify a directory.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -21,26 +21,55 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    integer    path    Directory ID.
   --test_suite_id
     required    integer    path    Test project ID.
+  --UpdateDirectoryRequestBody
+    required    object    body    -
   --name
     required    string    body    Directory name.
 ```
 
 ## Examples
 
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CPTS UpdateDirectory --skeleton` to generate the JSON skeleton of the request parameters:
+
 ```bash
-hcloud CPTS UpdateDirectory --cli-profile=profileName --project_id=value --directory_id=1 --test_suite_id=1 --name=value
+hcloud CPTS UpdateDirectory --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "body": {
+    "UpdateDirectoryRequestBody": "value",
+    "name": "value"
+  },
+  "path": {
+    "directory_id": 1,
+    "project_id": "value",
+    "test_suite_id": 1
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud CPTS UpdateDirectory --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

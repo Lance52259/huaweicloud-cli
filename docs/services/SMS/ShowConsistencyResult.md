@@ -9,11 +9,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --task_id
@@ -27,7 +27,6 @@ hcloud SMS ShowConsistencyResult --cli-profile=profileName --task_id=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -47,19 +46,7 @@ hcloud SMS ShowConsistencyResult --cli-profile=profileName --task_id=value
 ```json
 {
   "result_list": [
-    {
-      "check_result": "success",
-      "consistency_result": [
-        {
-          "dir_check": "/root/sync",
-          "num_different_files": 0,
-          "num_target_miss_files": 0,
-          "num_target_more_files": 0,
-          "num_total_files": 1
-        }
-      ],
-      "finished_time": 1736854315000
-    }
+    "{\"finished_time\": 1736854315000,\"check_result\": \"success\",\"consistency_result\": [{\"dir_check\": \"/root/sync\",\"num_total_files\": 1,\"num_different_files\": 0,\"num_target_miss_files\": 0,\"num_target_more_files\": 0}]}"
   ],
   "task_id": "7861c7ab-06c0-4b23-a350-00e5ed361fbb"
 }

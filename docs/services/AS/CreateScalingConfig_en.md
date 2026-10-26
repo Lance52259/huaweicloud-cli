@@ -8,11 +8,11 @@ This API is used to create an AS configuration.An AS configuration is a template
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -93,6 +93,12 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Specifies the ID of the security group.
   --instance_config.server_group_id
     optional    string    body    Specifies the ECS group ID.
+  --instance_config.tag_transmission_policy
+    optional    string    body    Tag transmission policy. OVERRIDE indicates that scaling configuration tags are used during scaling. SUPPRESS indicates that scaling group tags are used during scaling. Default value: SUPPRESS.
+  --instance_config.tags.[N].key
+    optional    string    body    Specifies the tag key. It contains a maximum of 36 Unicode characters. It cannot be left blank (This parameter is not verified in the search process.) A maximum of 10 keys are allowed and the key cannot be left blank or an empty string. Each key must be unique.
+  --instance_config.tags.[N].value
+    optional    string    body    Specifies tag values. A value contains a maximum of 43 Unicode characters. A key contains a maximum of 10 values. Each value of the same key must be unique.
   --instance_config.tenancy
     optional    string    body    Specifies that ECSs are created on DeHs. Options:
     
@@ -113,13 +119,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AS CreateScalingConfig --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AS CreateScalingConfig --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AS CreateScalingConfig --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -177,6 +187,13 @@ hcloud AS CreateScalingConfig --skeleton
         }
       ],
       "server_group_id": "value",
+      "tag_transmission_policy": "value",
+      "tags": [
+        {
+          "key": "value",
+          "value": "value"
+        }
+      ],
       "tenancy": "value",
       "user_data": "value"
     },
@@ -189,12 +206,15 @@ hcloud AS CreateScalingConfig --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AS CreateScalingConfig --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

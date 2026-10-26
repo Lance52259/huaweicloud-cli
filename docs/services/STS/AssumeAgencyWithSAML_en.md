@@ -21,97 +21,102 @@ Before your application can call AssumeAgencyWithSAML, you must create a SAML pr
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --agency_urn
-    required    string    body    **Definition**:
-    URN of a target trust agency.
+    required    string    body    **Definition**
+    URN of the target trust agency, which can be obtained on the **Agencies** page of the new IAM console.
     
-    **Constraints**:
-    The value contains 0 to 1,500 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains a maximum of 1,500 characters.
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --provider_urn
-    required    string    body    **Definition**:
-    URN of the SAML provider.
+    required    string    body    **Definition**
+    URN of the SAML provider, which can be obtained from the **Identity Providers** page on the new IAM console.
     
-    **Constraints**:
-    The value contains 0 to 1,500 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains a maximum of 1,500 characters.
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --saml_assertion
-    required    string    body    **Definition**:
+    required    string    body    **Definition**
     Base64-encoded SAML authentication response provided by the SAML identity provider.
     
-    **Constraints**:
-    The value contains 4 to 100,000 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains 4 to 100,000 characters, including only letters, digits, plus signs (+), and slashes (/). It may optionally end with 0 to 2 equal signs (=).
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --duration_seconds
-    optional    integer    body    **Definition**:
+    optional    integer    body    **Definition**
     Validity period (in seconds) of the obtained temporary security credential.
     
-    **Constraints**:
-    Validity period (in seconds) of the obtained temporary security credential. Note that the duration must be less than the maximum session duration set for the trust agency. The final session duration will be determined as the shortest among **duration_seconds**, the value of **SessionNotOnOrAfter** in the SAML authentication response, and the value of **SessionDuration**.
+    **Constraints**
+    Note that the duration must be less than the maximum session duration set for the trust agency. The final session duration will be determined as the shortest among **duration_seconds**, the value of **SessionNotOnOrAfter** in the SAML authentication response, and the value of **SessionDuration**.
     
-    **Range**:
-    The value ranges from 900 to 43200.
+    **Range**
+    The value ranges from **900** to **43200**.
     
-    **Default Value**:
-    The default value is 3600.
+    **Default Value**
+    The default value is **3600**.
   --policy
-    optional    string    body    **Definition**:
-    Custom policy.
+    optional    string    body    **Definition**
+    Custom policy, which is used to further restrict the permission scope of temporary security credentials.
     
-    **Constraints**:
+    **Constraints**
     The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the custom policy.
-    The value contains 2 to 2,048 characters.
+    The value contains 2 to 4,096 characters.
     
-    **Range**:
-    N/A.
+    **Range**
+    N/A
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --policy_ids.[N]
-    optional    array<string>    body    **Definition**:
-    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permissions specified in the preset policies.
+    optional    array<string>    body    **Definition**
+    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policies.
+    Each element is the ID of a preset policy. The value can contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-). At least one character must be contained.
     
-    **Constraints**:
-    N/A.
+    **Constraints**
+    The array can contain a maximum of 20 elements.
     
-    **Range**:
-    N/A.
+    **Range**
+    N/A
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
 ```
 
 ## Examples
 
-1. Run `hcloud STS AssumeAgencyWithSAML --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud STS AssumeAgencyWithSAML --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud STS AssumeAgencyWithSAML --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -128,16 +133,18 @@ hcloud STS AssumeAgencyWithSAML --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud STS AssumeAgencyWithSAML --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
@@ -149,7 +156,7 @@ No successful response structure information in the spec. Please supplement it a
     "id": "{agency_id}:{agency_session_name}",
     "urn": "sts::{account_id}::assumed-agency:{agency_name}/{agency_session_name}"
   },
-  "audience": "https://auth.huaweicloud.com/authui/saml",
+  "audience": "https://auth.huaweicloud.com/authui/v5/saml",
   "credentials": {
     "access_key_id": "HSTANO...XBS55JLJ3",
     "expiration": "2022-09-07T03:27:51.158Z",

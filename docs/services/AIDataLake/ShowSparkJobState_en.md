@@ -1,6 +1,6 @@
 # ShowSparkJobState
 
-Show Spark Job State, This API is synchronous. Can query by job ID Spark job's current execution status, including queued, running, succeeded, failed, etc. Returns the job's current status immediately after calling.
+Show Spark Job State，This API is synchronous. Can query by job ID Spark job's current execution status, including queued, running, succeeded, failed, etc. Returns the job's current status immediately after calling.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Show Spark Job State, This API is synchronous. Can query by job ID Spark job's c
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --job_id
@@ -34,11 +34,9 @@ hcloud AIDataLake ShowSparkJobState --cli-profile=profileName --job_id=value --w
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

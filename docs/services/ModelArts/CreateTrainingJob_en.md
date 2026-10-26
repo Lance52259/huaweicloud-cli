@@ -8,11 +8,11 @@ This API is used to create a training job.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -215,7 +215,7 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Range**: N/A
     **Default Value**: N/A
   --algorithm.summary.data_sources.[N].nfs.nfs_path
-    optional    string    body    **Definition**: URL of the SFS Turbo file system.
+    optional    string    body    **Definition**: URL of the SFS Turbo file system, for example, **140f956f-c31-*****.150f886f-c37-*****.sfsturbo.internal:/**.
     **Constraints**: N/A.
     **Range**: N/A.
     **Default Value**: N/A.
@@ -278,10 +278,19 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --ftjob_config.train_process
     optional    number    body    Output path of job training
   --metadata.annotations.{*}
-    optional    string    body    Advanced function configuration of a training job. The options are as follows:
-    - "job_template": "Template RL" (heterogeneous job)
-    - "fault-tolerance/job-retry-num": "3" (number of automatic restart times upon a fault).
-    - "jupyter-lab/enable": "true" (jupyterLab training application)
+    optional    string    body    **Definition**: Advanced functions of a training job. Options:
+      - **"job_template"**: **"Template RL"** (heterogeneous job)
+      - **"fault-tolerance/job-retry-num"**: **"3"** (number of automatic restarts upon faults)
+      - **"fault-tolerance/job-unconditional-retry"**: **"true"** (unconditional restart)
+      - **"fault-tolerance/hang-retry"**: **"true"** (restart upon suspension)
+      - **"jupyter-lab/enable"**: **"true"** (JupyterLab training application)
+      - **"tensorboard/enable"**: **"true"** (TensorBoard training application)
+      - **"mindstudio-insight/enable"**: **"true"** (MindStudio Insight training application)
+      - **"fault-tolerance/hccl_op_retry"**: **"true"** (operator re-execution)
+      - **"performance_diagnosis_enabled"**: **"true"** (performance diagnosis)
+      - **"record/code-dir"**: **"OBS directory"** (code backup)
+      - **"fault-tolerance/pod-retry-num"**: **"3"** (number of automatic restarts for pod-level faults)
+    **Constraints**: N/A
   --metadata.description
     optional    string    body    Training job description. The value must contain 0 to 256 characters. The default value is **NULL**.
   --metadata.training_experiment_reference.description
@@ -832,13 +841,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud ModelArts CreateTrainingJob --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud ModelArts CreateTrainingJob --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud ModelArts CreateTrainingJob --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -1318,12 +1331,15 @@ hcloud ModelArts CreateTrainingJob --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud ModelArts CreateTrainingJob --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -1782,6 +1798,9 @@ Successful response (HTTP 201) fields:
   spec.resource.pool_id
     string    **Definition**: ID of the resource pool selected for a training job.
     **Range**: N/A
+  spec.resource.pool_name
+    string    **Parameter Description**: Name of the resource pool selected for the training job.
+    **Value Range**: None.
   spec.resource.pool_group_id
     string    **Definition**: ID of the resource pool federation selected for a training job.
     **Range**: N/A

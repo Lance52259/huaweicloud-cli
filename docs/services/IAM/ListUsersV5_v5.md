@@ -9,13 +9,15 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
+  --access_key_id
+    optional    string    query    永久访问密钥ID，即AK。
   --group_id
     optional    string    query    用户组ID，长度为1到64个字符，只包含字母、数字和"-"的字符串。
   --limit
@@ -26,16 +28,41 @@
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud IAM ListUsersV5/v5 --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud IAM ListUsersV5/v5 --cli-profile=profileName
+hcloud IAM ListUsersV5/v5 --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "query": {
+    "access_key_id": "value",
+    "group_id": "value",
+    "limit": 1,
+    "marker": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud IAM ListUsersV5/v5 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 

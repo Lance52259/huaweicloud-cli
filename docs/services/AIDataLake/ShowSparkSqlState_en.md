@@ -1,6 +1,6 @@
 # ShowSparkSqlState
 
-Show SparkSql Job State, This API is synchronous. Can be obtained through List SparkSql jobs API to get statement_ID, returns the job's current status directly after successful call.
+Show SparkSql Job State，This API is synchronous. Can be obtained through List SparkSql jobs API to get statement_ID, returns the job's current status directly after successful call.
 
 
 - Service: AIDataLake (AIDataLake)
@@ -9,15 +9,15 @@ Show SparkSql Job State, This API is synchronous. Can be obtained through List S
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --statement_id
-    required    string    path    **Parameter Description**: statement id.
+    required    string    path    **Parameter Description**: statement id。
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, underscores.
     **Default Value**: N/A.
@@ -35,11 +35,9 @@ hcloud AIDataLake ShowSparkSqlState --cli-profile=profileName --statement_id=val
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

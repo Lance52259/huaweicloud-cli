@@ -8,11 +8,11 @@ Queries records of sending emails on application group authorization.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -26,20 +26,24 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --mail_send_result
     optional    string    query    Email sending result. The value can be **SUCCESS** or **FAIL**.
   --mail_send_type
-    optional    string    query    Authorization type. Options: **ADD_GROUP_AUTHORIZATION** (email of adding group authorization), **DEL_GROUP_AUTHORIZATION** (email of deleting group authorization).
+    optional    string    query    Authorization type. Options: **ADD_GROUP_AUTHORIZATION** (adding group authorization), **DEL_GROUP_AUTHORIZATION** (deleting group authorization), **ADD_GROUP_AUTHORIZATION_SMS** (SMS of adding group authorization), and **DEL_GROUP_AUTHORIZATION_SMS** (SMS of deleting group authorization).
   --offset
     optional    integer    query    Query offset. The default value is **0**.
 ```
 
 ## Examples
 
-1. Run `hcloud WorkspaceApp ListAuthorizationMailRecord --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud WorkspaceApp ListAuthorizationMailRecord --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud WorkspaceApp ListAuthorizationMailRecord --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -57,12 +61,15 @@ hcloud WorkspaceApp ListAuthorizationMailRecord --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud WorkspaceApp ListAuthorizationMailRecord --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

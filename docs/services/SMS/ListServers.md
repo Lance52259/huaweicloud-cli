@@ -9,11 +9,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --connected
@@ -70,13 +70,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud SMS ListServers --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud SMS ListServers --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud SMS ListServers --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -98,12 +102,15 @@ hcloud SMS ListServers --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -495,7 +502,7 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
         "use_public_ip": true,
         "vm_template_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001"
       },
-      "enterprise_project_id": 0,
+      "enterprise_project_id": "0",
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
@@ -504,7 +511,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "Disk 0",
             "size": 42949672960
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.1",
       "last_visit_time": 1598434312002,
@@ -679,7 +687,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "Disk 0",
             "size": 42949672960
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.154",
       "last_visit_time": 1598434316810,
@@ -846,6 +855,7 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
         "use_public_ip": true,
         "vm_template_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001"
       },
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
@@ -854,7 +864,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "/dev/vda",
             "size": 42949672960
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.77.77",
       "last_visit_time": 1598434308889,
@@ -877,6 +888,7 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
       "connected": false,
       "cpu_quantity": 1,
       "current_task": null,
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
@@ -890,7 +902,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "/dev/vdb",
             "size": 21474836480
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.235",
       "last_visit_time": 1598417521795,
@@ -1042,7 +1055,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "Disk 0",
             "size": 42949672960
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.178.214",
       "last_visit_time": 1598403588140,
@@ -1065,11 +1079,12 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
       "connected": false,
       "cpu_quantity": 4,
       "current_task": null,
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
           {
-            "device_use": "BOOT|OS",
+            "device_use": "BOOT",
             "name": "sda",
             "size": 85899345920
           },
@@ -1078,7 +1093,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "sdb",
             "size": 214748364800
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.1",
       "last_visit_time": 1598369475725,
@@ -1101,11 +1117,12 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
       "connected": false,
       "cpu_quantity": 4,
       "current_task": null,
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
           {
-            "device_use": "BOOT|OS",
+            "device_use": "BOOT",
             "name": "sda",
             "size": 85899345920
           },
@@ -1114,7 +1131,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "sdb",
             "size": 214748364800
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.1",
       "last_visit_time": 1598351693857,
@@ -1137,11 +1155,12 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
       "connected": false,
       "cpu_quantity": 4,
       "current_task": null,
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
           {
-            "device_use": "BOOT|OS",
+            "device_use": "BOOT",
             "name": "sda",
             "size": 85899345920
           },
@@ -1150,7 +1169,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "sdb",
             "size": 214748364800
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.1",
       "last_visit_time": 1598348079781,
@@ -1294,6 +1314,7 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
       "connected": false,
       "cpu_quantity": 1,
       "current_task": null,
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
@@ -1307,7 +1328,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "/dev/vdb",
             "size": 42949672960
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.239",
       "last_visit_time": 1598423828868,
@@ -1474,6 +1496,7 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
         "use_public_ip": true,
         "vm_template_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001"
       },
+      "has_tc": true,
       "id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxx0001",
       "init_target_server": {
         "disks": [
@@ -1487,7 +1510,8 @@ hcloud SMS ListServers --cli-profile=profileName --cli-jsonInput=request.json
             "name": "/dev/vdb",
             "size": 10737418240
           }
-        ]
+        ],
+        "volume_groups": []
       },
       "ip": "192.168.0.65",
       "last_visit_time": 1598434314748,

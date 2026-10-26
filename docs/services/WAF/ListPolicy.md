@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -29,13 +29,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud WAF ListPolicy --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud WAF ListPolicy --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud WAF ListPolicy --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -51,12 +55,15 @@ hcloud WAF ListPolicy --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud WAF ListPolicy --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -122,14 +129,48 @@ hcloud WAF ListPolicy --cli-profile=profileName --cli-jsonInput=request.json
     boolean    防敏感信息泄露规则是否开启
   items.[N].options.bot_enable
     boolean    网站反爬虫总开关是否开启
+  items.[N].options.bot_manager_enable
+    boolean    BOT管理是否开启
   items.[N].options.modulex_enabled
     boolean    modulex智能cc防护是否开启，该特性是公测特性，在公测期间，只支持仅记录模式。
   items.[N].options.followed_action
     boolean    攻击惩罚规则是否开启
   items.[N].options.anticrawler
     boolean    反爬虫规则是否开启
+  items.[N].options.scan_protection
+    boolean    扫描防护总开关是否开启
+  items.[N].options.high_frequency_scan_blocking
+    boolean    高频扫描封禁是否开启
+  items.[N].options.directory_traversal_protection
+    boolean    目录遍历防护是否开启
   items.[N].modulex_options.{*}
     object    智能访问控制防护项相关配置信息，目前该特性还处于公测阶段，只有部分局点支持该特性
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.time_range
+    integer    检测时间范围，单位秒
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.trigger_threshold
+    integer    触发阈值，在检测时间内扫描次数超过该值则触发封禁
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.max_num_triggered_rules
+    integer    最大触发规则数，在检测时间内命中不同防护规则的数量达到该值时触发封禁
+  items.[N].scan_protection_options.high_frequency_scan_blocking_config.blocking_period
+    integer    封禁周期，单位秒
+  items.[N].scan_protection_options.directory_traversal_protection_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  items.[N].scan_protection_options.directory_traversal_protection_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  items.[N].scan_protection_options.directory_traversal_protection_config.time_range
+    integer    检测时间范围，单位秒
+  items.[N].scan_protection_options.directory_traversal_protection_config.num_requests
+    integer    请求数阈值，在检测时间内请求数超过该值则触发防护
+  items.[N].scan_protection_options.directory_traversal_protection_config.not_found_status_percentage
+    integer    404状态码占比阈值，单位为百分比
+  items.[N].scan_protection_options.directory_traversal_protection_config.num_non_existent_directories
+    integer    不存在目录数阈值，在检测时间内探测到不存在目录的数量达到该值时触发防护
+  items.[N].scan_protection_options.directory_traversal_protection_config.blocking_period
+    integer    封禁周期，单位秒
   items.[N].hosts.[N]
     array<string>    与防护策略绑定的防护的域名id数组
   items.[N].bind_host.[N].id
@@ -176,13 +217,37 @@ hcloud WAF ListPolicy --cli-profile=profileName --cli-jsonInput=request.json
         "crawler_scanner": true,
         "crawler_script": false,
         "custom": true,
+        "directory_traversal_protection": true,
         "geoip": true,
+        "high_frequency_scan_blocking": true,
         "ignore": true,
         "modulex_enabled": false,
         "privacy": true,
+        "scan_protection": true,
         "webattack": true,
         "webshell": false,
         "whiteblackip": true
+      },
+      "scan_protection_options": {
+        "directory_traversal_protection_config": {
+          "action": {
+            "category": "log"
+          },
+          "blocking_period": 1800,
+          "not_found_status_percentage": 70,
+          "num_non_existent_directories": 50,
+          "num_requests": 50,
+          "time_range": 10
+        },
+        "high_frequency_scan_blocking_config": {
+          "action": {
+            "category": "log"
+          },
+          "blocking_period": 1800,
+          "max_num_triggered_rules": 2,
+          "time_range": 60,
+          "trigger_threshold": 20
+        }
       },
       "timestamp": 1650527546218
     }

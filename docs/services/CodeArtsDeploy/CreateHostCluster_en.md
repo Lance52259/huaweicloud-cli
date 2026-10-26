@@ -8,11 +8,11 @@ Create a host cluster in the project.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --is_proxy_mode
@@ -23,41 +23,54 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    body    Operating system: windows|linux
   --project_id
     required    string    body    Project ID
+  --ansible_type
+    optional    integer    body    Whether to support switching to the new system，1：yes; 0：no
   --description
     optional    string    body    Description of host cluster
   --slave_cluster_id
     optional    string    body    Specifies the slave cluster ID. If the default value is null, the default slave cluster is used. If the value is user-defined, the slave cluster ID is used.
+  --slave_resource_type
+    optional    string    body    Resource pool type. self-hosted: self-managed resource pool. exclusive: dedicated resource pool.
 ```
 
 ## Examples
 
-1. Run `hcloud CodeArtsDeploy CreateHostCluster --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CodeArtsDeploy CreateHostCluster --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud CodeArtsDeploy CreateHostCluster --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "ansible_type": 1,
     "description": "value",
     "is_proxy_mode": 1,
     "name": "value",
     "os": "value",
     "project_id": "value",
-    "slave_cluster_id": "value"
+    "slave_cluster_id": "value",
+    "slave_resource_type": "value"
   }
 }
 ```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
 
 ```bash
 hcloud CodeArtsDeploy CreateHostCluster --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

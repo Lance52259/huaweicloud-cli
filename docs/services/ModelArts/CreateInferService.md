@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -174,7 +174,7 @@
     optional    string    body    **参数解释：**
     自定义监控采集指标地址
   --group_configs.[N].advanced_config.deploy_timeout_minutes
-    optional    string    body    **参数解释：**
+    optional    integer    body    **参数解释：**
     部署超时时间
   --group_configs.[N].advanced_config.dynamic_routing_enable
     optional    boolean    body    **参数解释：**
@@ -191,6 +191,16 @@
   --group_configs.[N].advanced_config.metric_api_scheme
     optional    string    body    **参数解释：**
     智能路由指标采集scheme
+  --group_configs.[N].advanced_config.mooncake_enable
+    optional    boolean    body    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   --group_configs.[N].advanced_config.port
     optional    integer    body    **参数解释：**
     容器端口
@@ -632,6 +642,12 @@
     不涉及。
     **默认取值：**
     不涉及。
+  --group_configs.[N].unit_configs.[N].cpu_affinity
+    optional    boolean    body    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   --group_configs.[N].unit_configs.[N].custom_spec.arch
     optional    string    body    **参数解释：**
     架构类型。
@@ -816,6 +832,18 @@
     [1, 100] 或者为空。
     **默认取值：**
     默认值为1。
+  --group_configs.[N].unit_configs.[N].group_policy.schedule_scope
+    optional    string    body    **参数解释：**
+    调度范围，仅A5超节点规格生效。
+    **约束限制：**
+    - 仅当资源池包含A5(snt9e)规格时有效，非A5规格不执行调度范围校验。
+    - A5规格仅支持LWS工作负载类型，不支持DEPLOYMENT。
+    - A5规格需要Volcano调度插件版本满足要求。
+    **取值范围：**
+    - HYPERNODE：超节点调度
+    - SLICE：柜级调度
+    **默认取值：**
+    不涉及。
   --group_configs.[N].unit_configs.[N].id
     optional    string    body    **参数解释：**
     实例单元ID。
@@ -873,7 +901,7 @@
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    创建的时候，check_method不传值，默认：check_method。
+    创建的时候，check_method不传值，默认：HTTP。
     更新的时候，check_method不传值，会报错。
   --group_configs.[N].unit_configs.[N].liveness_health.cmd
     optional    string    body    **参数解释：**
@@ -1073,7 +1101,7 @@
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    创建的时候，check_method不传值，默认：check_method。
+    创建的时候，check_method不传值，默认：HTTP。
     更新的时候，check_method不传值，会报错。
   --group_configs.[N].unit_configs.[N].readiness_health.cmd
     optional    string    body    **参数解释：**
@@ -1180,7 +1208,7 @@
     - HTTP：超文本传输协议。
     - EXEC：命令行。
     **默认取值：**
-    创建的时候，check_method不传值，默认：check_method。
+    创建的时候，check_method不传值，默认：HTTP。
     更新的时候，check_method不传值，会报错。
   --group_configs.[N].unit_configs.[N].startup_health.cmd
     optional    string    body    **参数解释：**
@@ -1640,6 +1668,11 @@
     不涉及。
     **默认取值：**
     不涉及。
+  --runtime_config.smart_routing_enable
+    optional    boolean    body    **参数解释：**
+    智能分流开启字段。
+    **取值范围：**
+    [true, false]。
   --schedule.[N].duration
     optional    integer    body    **参数解释：**
     对应的时间单位的数值。
@@ -1750,13 +1783,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud ModelArts CreateInferService --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts CreateInferService --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud ModelArts CreateInferService --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -1769,12 +1806,13 @@ hcloud ModelArts CreateInferService --skeleton
       {
         "advanced_config": {
           "custom_metrics_path": "value",
-          "deploy_timeout_minutes": "value",
+          "deploy_timeout_minutes": 1,
           "dynamic_routing_enable": true,
           "ems_enable": true,
           "metric_api_path": "value",
           "metric_api_port": "value",
           "metric_api_scheme": "value",
+          "mooncake_enable": true,
           "port": 1,
           "protocol": "value",
           "service_secret": {
@@ -1849,6 +1887,7 @@ hcloud ModelArts CreateInferService --skeleton
               }
             ],
             "count": 1,
+            "cpu_affinity": true,
             "custom_spec": {
               "arch": "value",
               "ascend": 1,
@@ -1881,6 +1920,9 @@ hcloud ModelArts CreateInferService --skeleton
             "flavor": "value",
             "flavor_display_name": "value",
             "group_count": 1,
+            "group_policy": {
+              "schedule_scope": "value"
+            },
             "id": "value",
             "image": {
               "category": "value",
@@ -2034,7 +2076,8 @@ hcloud ModelArts CreateInferService --skeleton
             "secret_value": "value"
           }
         ]
-      }
+      },
+      "smart_routing_enable": true
     },
     "schedule": [
       {
@@ -2068,12 +2111,15 @@ hcloud ModelArts CreateInferService --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -2435,6 +2481,11 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
     单个服务任务限制总数。
     **取值范围：**
     [0, 10000]。
+  version.runtime_config.smart_routing_enable
+    boolean    **参数解释：**
+    智能分流开启字段。
+    **取值范围：**
+    [true, false]。
   version.upgrade_config.type
     string    **参数解释：**
     升级类型。
@@ -2786,6 +2837,12 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
     配置实例个数。
     **取值范围：**
     不涉及。
+  version.instance_groups.[N].unit_configs.[N].cpu_affinity
+    boolean    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   version.instance_groups.[N].unit_configs.[N].group_count
     integer    **参数解释：**
     单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
@@ -3112,6 +3169,12 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
     长度不超过128字符。
     **默认取值：**
     不涉及。
+  version.instance_groups.[N].unit_configs.[N].group_policy.schedule_scope
+    string    **参数解释：**
+    调度范围。
+    **取值范围：**
+    HYPERNODE：超节点调度
+    SLICE：柜级调度
   version.instance_groups.[N].weight
     integer    **参数解释：**
     权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
@@ -3339,7 +3402,7 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
     **默认取值：**
     不涉及。
   version.instance_groups.[N].advanced_config.deploy_timeout_minutes
-    string    **参数解释：**
+    integer    **参数解释：**
     部署超时时间
   version.instance_groups.[N].advanced_config.upgrade_config.type
     string    **参数解释：**
@@ -3464,6 +3527,16 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
   version.instance_groups.[N].advanced_config.custom_metrics_path
     string    **参数解释：**
     自定义监控采集指标地址
+  version.instance_groups.[N].advanced_config.mooncake_enable
+    boolean    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   version.instance_groups.[N].advanced_config.port
     integer    **参数解释：**
     容器端口
@@ -3657,12 +3730,12 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
     string    **参数解释：**
     服务提供者的账号id（创建服务时通过X-Auth-Token-Provider请求头解析iam token而来），该值不为空时，该服务的所有更新操作需要在请求头中添加X-Auth-Token-Provider，取值为该账号id的domain级或project级token。
   frozen_infos.[N].scene
-    string    冻结场景。可选值如下：
+    string    **参数解释：**冻结场景。可选值如下：
     - ARREAR：欠费冻结
     - POLICE：公安冻结
     - ILLEGAL：违规冻结
   frozen_infos.[N].effect
-    integer    冻结后的影响。可选值如下：
+    integer    **参数解释：**冻结后的影响。可选值如下：
     - 1：冻结后可释放
     - 2：冻结后不可释放
 ```
@@ -3752,7 +3825,8 @@ hcloud ModelArts CreateInferService --cli-profile=profileName --cli-jsonInput=re
         "group_enable": false,
         "secret_enable": false,
         "secret_volumes": []
-      }
+      },
+      "smart_routing_enable": false
     },
     "upgrade_config": {
       "rolling_update": {

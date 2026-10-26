@@ -8,11 +8,11 @@ A DRF ViewSet for BatchConfig.
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -27,10 +27,16 @@ A DRF ViewSet for BatchConfig.
     required    number    body    -
   --duration
     required    string    body    子任务最大运行时长
+  --evaluation_info
+    required    object    body    评测配置信息
+  --evaluation_info.config
+    required    object    body    内置评测配置信息
   --evaluation_info.config.id
     required    integer    body    项目id
   --evaluation_info.config.name
     required    string    body    项目名称
+  --evaluation_info.image
+    required    object    body    镜像信息
   --evaluation_info.image.id
     required    integer    body    项目id
   --evaluation_info.image.image_id
@@ -45,6 +51,8 @@ A DRF ViewSet for BatchConfig.
     required    string    body    名称
   --repeat_times
     required    integer    body    重复运行次数
+  --scenarios
+    required    object    body    场景信息
   --updated_at
     required    number    body    -
   --url
@@ -61,6 +69,8 @@ A DRF ViewSet for BatchConfig.
     optional    string    body    描述
   --evaluations.[N]
     optional    array<string>    body    关联评测管理项目
+  --msg_notify_method
+    optional    object    body    消息通知
   --msg_notify_method.mail.[N]
     optional    array<string>    body    消息通知邮箱
   --passing_score
@@ -96,13 +106,17 @@ A DRF ViewSet for BatchConfig.
 
 ## 请求示例
 
-1. 执行 `hcloud Octopus CreateSimBatchConfigs --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud Octopus CreateSimBatchConfigs --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud Octopus CreateSimBatchConfigs --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -167,12 +181,15 @@ hcloud Octopus CreateSimBatchConfigs --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud Octopus CreateSimBatchConfigs --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 

@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -215,7 +215,7 @@
     **取值范围**：不涉及。
     **默认取值**：不涉及。
   --algorithm.summary.data_sources.[N].nfs.nfs_path
-    optional    string    body    **参数解释**：sfsTurbo弹性文件系统url。
+    optional    string    body    **参数解释**：sfsTurbo弹性文件系统url，如“140f956f-c31-*****.150f886f-c37-*****.sfsturbo.internal:/”。
     **约束限制**：不涉及。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
@@ -278,10 +278,19 @@
   --ftjob_config.train_process
     optional    number    body    训练作业进度
   --metadata.annotations.{*}
-    optional    string    body    训练作业高级功能配置，可选取值如下：
-    - "job_template": "Template RL"（异构作业）。
-    - "fault-tolerance/job-retry-num": "3"（故障自动重启次数）。
-    - "jupyter-lab/enable": "true"（JupyterLab训练应用程序）
+    optional    string    body    **参数解释**：训练作业高级功能配置。可选取值如下：
+      - "job_template": "Template RL"（异构作业）
+      - "fault-tolerance/job-retry-num": "3"（故障自动重启次数）
+      - "fault-tolerance/job-unconditional-retry": "true"（无条件重启）
+      - "fault-tolerance/hang-retry": "true"（卡死重启）
+      - "jupyter-lab/enable": "true"（JupyterLab训练应用程序）
+      - "tensorboard/enable": "true"（TensorBoard训练应用程序）
+      - "mindstudio-insight/enable": "true"（MindStudio Insight训练应用程序）
+      - "fault-tolerance/hccl_op_retry":"true"（算子重执行）
+      - "performance_diagnosis_enabled":"true"（性能诊断功能）
+      - "record/code-dir": "obs dir"（代码备份功能）
+      - "fault-tolerance/pod-retry-num": "3"（Pod级故障自动重启次数）
+    **约束限制**：不涉及。
   --metadata.description
     optional    string    body    对训练作业的描述，默认为“NULL”，字符串的长度限制为[0, 256]。
   --metadata.training_experiment_reference.description
@@ -832,13 +841,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud ModelArts CreateTrainingJob --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts CreateTrainingJob --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud ModelArts CreateTrainingJob --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -1318,12 +1331,15 @@ hcloud ModelArts CreateTrainingJob --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud ModelArts CreateTrainingJob --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -1787,6 +1803,9 @@ hcloud ModelArts CreateTrainingJob --cli-profile=profileName --cli-jsonInput=req
     **取值范围**：不涉及。
   spec.resource.pool_id
     string    **参数解释**：训练作业选择的资源池ID。
+    **取值范围**：不涉及。
+  spec.resource.pool_name
+    string    **参数解释**：训练作业选择的资源池名称。
     **取值范围**：不涉及。
   spec.resource.pool_group_id
     string    **参数解释**：训练作业选择的资源池联邦ID。

@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -40,7 +40,6 @@ hcloud WAF DeletePolicy --cli-profile=profileName --project_id=value --policy_id
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -104,14 +103,48 @@ hcloud WAF DeletePolicy --cli-profile=profileName --project_id=value --policy_id
     boolean    防敏感信息泄露规则是否开启
   options.bot_enable
     boolean    网站反爬虫总开关是否开启
+  options.bot_manager_enable
+    boolean    BOT管理是否开启
   options.modulex_enabled
     boolean    modulex智能cc防护是否开启，该特性是公测特性，在公测期间，只支持仅记录模式。
   options.followed_action
     boolean    攻击惩罚规则是否开启
   options.anticrawler
     boolean    反爬虫规则是否开启
+  options.scan_protection
+    boolean    扫描防护总开关是否开启
+  options.high_frequency_scan_blocking
+    boolean    高频扫描封禁是否开启
+  options.directory_traversal_protection
+    boolean    目录遍历防护是否开启
   modulex_options.{*}
     object    智能访问控制防护项相关配置信息，目前该特性还处于公测阶段，只有部分局点支持该特性
+  scan_protection_options.high_frequency_scan_blocking_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  scan_protection_options.high_frequency_scan_blocking_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  scan_protection_options.high_frequency_scan_blocking_config.time_range
+    integer    检测时间范围，单位秒
+  scan_protection_options.high_frequency_scan_blocking_config.trigger_threshold
+    integer    触发阈值，在检测时间内扫描次数超过该值则触发封禁
+  scan_protection_options.high_frequency_scan_blocking_config.max_num_triggered_rules
+    integer    最大触发规则数，在检测时间内命中不同防护规则的数量达到该值时触发封禁
+  scan_protection_options.high_frequency_scan_blocking_config.blocking_period
+    integer    封禁周期，单位秒
+  scan_protection_options.directory_traversal_protection_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  scan_protection_options.directory_traversal_protection_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  scan_protection_options.directory_traversal_protection_config.time_range
+    integer    检测时间范围，单位秒
+  scan_protection_options.directory_traversal_protection_config.num_requests
+    integer    请求数阈值，在检测时间内请求数超过该值则触发防护
+  scan_protection_options.directory_traversal_protection_config.not_found_status_percentage
+    integer    404状态码占比阈值，单位为百分比
+  scan_protection_options.directory_traversal_protection_config.num_non_existent_directories
+    integer    不存在目录数阈值，在检测时间内探测到不存在目录的数量达到该值时触发防护
+  scan_protection_options.directory_traversal_protection_config.blocking_period
+    integer    封禁周期，单位秒
   hosts.[N]
     array<string>    与防护策略绑定的防护的域名id数组
   bind_host.[N].id

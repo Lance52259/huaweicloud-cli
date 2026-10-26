@@ -8,11 +8,11 @@ Queries specified server groups.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -28,7 +28,6 @@ hcloud WorkspaceApp ShowServerGroup --cli-profile=profileName --project_id=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -166,13 +165,13 @@ Successful response (HTTP 200) fields:
   product_info.flavor_id
     string    Specification ID.
   product_info.type
-    string    Product type.
-    - **BASE**: basic product package. OS is the only commercial software product in the package. Only this type of package can be used for private images.
+    string    Product types.
+    - **BASE**: basic product package. The package image does not contain other commercial software products except the OS. Only this type of package can be used for private images.
     - **ADVANCED**: advanced product package. The package image contains some commercial software products.
   product_info.architecture
     string    Product architecture. Currently, only x86 is supported.
-    - **x86**
-    - **arm**.
+    - x86
+    - arm
   product_info.cpu
     string    CPU.
   product_info.cpu_desc
@@ -183,6 +182,8 @@ Successful response (HTTP 200) fields:
     boolean    Whether the specifications are of the GPU type.
   product_info.system_disk_type
     string    System disk type.
+    - **SSD**: ultra-high I/O disk.
+    - **SAS**: high I/O disk.
   product_info.system_disk_size
     string    System disk size.
   product_info.gpu_desc
@@ -191,52 +192,58 @@ Successful response (HTTP 200) fields:
     string    Product description.
   product_info.charge_mode
     string    Package ID.
-    - **1**: yearly/monthly
-    - **0**: pay-per-use
+    - **1**: yearly/monthly.
+    - **0**: pay-per-use.
   product_info.contain_data_disk
     boolean    Whether data disks are included in the package billing.
   product_info.resource_type
     string    Resource type.
+    - **hws.resource.type.workspace.volume**: Workspace desktop disk.
+    - **hws.resource.type.workspace.desktop**: Workspace desktop.
+    - **hws.resource.type.workspace.appstream**: Workspace Application Streaming.
+    - **hws.resource.type.workspace.appstreamsession**: Workspace Application Streaming multi-session.
   product_info.cloud_service_type
     string    Cloud service type.
+    - hws.service.type.vdi
+    - hws.service.type.marketplace
   product_info.volume_product_type
     string    Disk type.
-    - **workspace**
+    - workspace
   product_info.sessions
     integer    Maximum number of sessions supported by a package by default.
   product_info.status
-    string    Status of a product package in sales mode. The value is from **cond:operation:status** of ECS.
+    string    Status of a product package in sales mode. The value is obtained from **cond:operation:status** of ECS.
     If this parameter is not set, its default value is **normal**.
-    **normal**: in normal commercial use.
-    **abandon**: offline (not displayed).
-    **sellout**: sold out.
-    **obt**: under open beta testing (OBT).
-    **obt_sellout**: sold out under OBT.
-    **promotion**: recommended (equivalent to normal, also for commercial use).
+    * **normal**: in normal commercial use.
+    * **abandon**: offline (not displayed).
+    * **sellout**: sold out.
+    * **obt**: under OBT.
+    * **obt_sellout**: under OBT but sold out.
+    * **promotion**: recommended (equivalent to **normal**, also for commercial use).
   product_info.cond_operation_az
-    string    Status of a product package in an AZ. This parameter is used together with **status**.
+    string    Status of the product package in an AZ. This parameter is used together with **status**.
     > - This parameter takes effect AZ-wide. If an AZ is not configured in this parameter, the value of the parameter **status** is used by default. Otherwise, this parameter is used.
     > - Format: **az(*xx*)**. The value in parentheses is the flavor status of the AZ. If the parentheses are left blank, the configuration is invalid.
     > - For example, a package is in commercial use in AZ 0 and AZ 3, sold out in AZ 1, in OBT in AZ 2, and out of service in other AZs. Then, configure parameters as follows:
-    > - **status**: **abandon**
-    > - "cond_operation_az": az0(normal), az1(sellout), az2(obt), az3(normal)
-    > - Note: This parameter is mandatory if the flavor status in an AZ is different from the configured status.
+    >   - **status**: **abandon**
+    >   - **cond_operation_az**: **az0(normal), az1(sellout), az2(obt), az3(normal)**
+    > -  Note: This parameter is mandatory if the flavor status in an AZ is different from the configured status.
   product_info.sub_product_list.[N]
-    array<string>    Subproducts of a DeH.
+    array<string>    Subproduct of a dedicated host.
   product_info.domain_ids.[N]
     array<string>    Dedicated **domainId** of the product.
   product_info.package_type
-    string    Package type:
-    - **general**: general package
-    - **dedicated**: dedicated host package
-  product_info.series_type
-    string    Series type.
-    - **d7**
-    - **c7**
+    string    Package type.
+    - **general**: general package.
+    - **dedicated**: dedicated host package.
   product_info.expire_time
-    string    Expiration time of a product package. Products will be gradually brought offline after this time.
+    string    Expiration time of the product package. The product will be gradually brought offline after the expiration time.
   product_info.support_gpu_type
     string    GPU types supported by the product package.
+    - A30
+    - A40
+    - A100
+    - RTX5000
   subnet_name
     string    Subnet name.
   scaling_policy.enable
@@ -280,8 +287,10 @@ Successful response (HTTP 200) fields:
     integer    Maximum number of sessions on a single server.
   route_policy.cpu_threshold
     integer    CPU usage threshold, in percentage.
+  route_policy.gpu_threshold
+    integer    GPU usage threshold, in percentage.
   route_policy.mem_threshold
-    integer    Memory usage threshold (%).
+    integer    Memory usage threshold, in percentage.
   image_product_id
     string    Specifies the product ID of the image.
   image_type

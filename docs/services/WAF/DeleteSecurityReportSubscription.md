@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -35,7 +35,6 @@ hcloud WAF DeleteSecurityReportSubscription --cli-profile=profileName --project_
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -45,6 +44,15 @@ hcloud WAF DeleteSecurityReportSubscription --cli-profile=profileName --project_
   subscription_id
     string    **参数解释：**
     订阅ID，唯一标识当前安全报告订阅。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  report_id
+    string    **参数解释：**
+    报告ID，关联当前订阅的最新安全报告唯一标识。
     **约束限制：**
     不涉及
     **取值范围：**
@@ -84,6 +92,16 @@ hcloud WAF DeleteSecurityReportSubscription --cli-profile=profileName --project_
     - monthly_report ： 月报
     - custom_report ： 自定义
     
+    **默认取值：**
+    不涉及
+  report_status
+    string    **参数解释：**
+    报告开启状态
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - opened：已开启
+    - closed：已关闭
     **默认取值：**
     不涉及
   topic_urn
@@ -207,9 +225,9 @@ hcloud WAF DeleteSecurityReportSubscription --cli-profile=profileName --project_
     仅支持true、false两个布尔值
     **默认取值：**
     true
-  report_content_subscription.top_abnormal_urls_enable
+  report_content_subscription.top_error_pages_enable
     boolean    **参数解释：**
-    是否启用TOP异常URL统计（true表示启用，false表示禁用）。
+    是否启用TOP异常页面统计（true表示启用，false表示禁用）。
     **约束限制：**
     不涉及
     **取值范围：**
@@ -246,6 +264,33 @@ hcloud WAF DeleteSecurityReportSubscription --cli-profile=profileName --project_
   enterprise_project_id
     string    **参数解释：**
     企业项目ID，订阅关联的企业项目唯一标识（is_all_enterprise_project为false时生效）。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  template_eps_id
+    string    **参数解释：**
+    模板企业项目ID，订阅关联的模板企业项目唯一标识。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  is_report_created
+    boolean    **参数解释：**
+    是否已生成报告，标识当前订阅是否已生成过安全报告（true表示已生成，false表示未生成）。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    仅支持true、false两个布尔值
+    **默认取值：**
+    false
+  latest_create_time
+    integer    **参数解释：**
+    最近生成时间，最近一次生成安全报告的时间戳（毫秒级）。
     **约束限制：**
     不涉及
     **取值范围：**

@@ -1,6 +1,6 @@
 # ListAuraStatementRecords
 
-Query SQL execution records. Query SQL execution records under the specified session. Enter workspace_id, session_id, statement_id (optional), status (optional), pagination parameters limit and marker; outputs SQL execution records for this session. This API is synchronous, with no companion API or special scenarios.
+Query SQL execution records. Query SQL execution records under the specified session. Enter workspace_id，session_id，statement_id (optional), status (optional), pagination parameters limit and marker; outputs SQL execution records for this session. This API is synchronous, with no companion API or special scenarios.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Query SQL execution records. Query SQL execution records under the specified ses
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --workspace_id
@@ -28,7 +28,7 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --end_time
     optional    integer    query    **Parameter Description**: Statement record list query end time, this time is statement creation time, timestamp, unit: seconds.
     **Constraints**: N/A.
-    **Value Range**: 1~2147483647.
+    **Value Range**: 1~2147483647。
     **Default Value**: N/A.
   --endpoint_id
     optional    string    query    **Parameter Description**: Parameters for retrieving endpoints by ID.
@@ -38,8 +38,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --limit
     optional    integer    query    **Parameter Description**: Specifies the maximum number of items returned per page.
     **Constraints**: N/A.
-    **Value Range**: 1~100.
-    **Default Value**: 10.
+    **Value Range**: 1~100。
+    **Default Value**: 10。
   --marker
     optional    string    query    **Parameter Description**: Last record ID in the previous page, pass empty value when querying the first page.
     **Constraints**: N/A.
@@ -53,24 +53,24 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --source
     optional    integer    query    **Parameter Description**: SQL execution source.
     **Constraints**: N/A.
-    **Value Range**:
-      - 0: API.
-      - 1: Console.
+    **Value Range**: 
+      - 0：API。
+      - 1：Console。
     **Default Value**: N/A.
   --start_time
     optional    integer    query    **Parameter Description**:  Statement record list query start time, this time is statement creation time, timestamp, unit: seconds.
     **Constraints**: N/A.
-    **Value Range**: 1~2147483647.
+    **Value Range**: 1~2147483647。
     **Default Value**: N/A.
   --statement_id
-    optional    string    query    **Parameter Description**: statement id.
+    optional    string    query    **Parameter Description**: statement id。
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
   --status
     optional    string    query    **Parameter Description**: Status filter, supports one status query, default queries all.
     **Constraints**: N/A.
-    **Value Range**:
+    **Value Range**: 
       - CANCELED: Cancelled.
       - FAILED: Failed.
       - SUCCESSFUL: Success.
@@ -82,13 +82,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AIDataLake ListAuraStatementRecords --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake ListAuraStatementRecords --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AIDataLake ListAuraStatementRecords --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -110,20 +114,21 @@ hcloud AIDataLake ListAuraStatementRecords --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AIDataLake ListAuraStatementRecords --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -68,6 +68,8 @@
     optional    boolean    body    网页防篡改规则是否开启
   --options.bot_enable
     optional    boolean    body    网站反爬虫总开关是否开启
+  --options.bot_manager_enable
+    optional    boolean    body    BOT管理是否开启
   --options.cc
     optional    boolean    body    cc规则是否开启
   --options.common
@@ -84,10 +86,14 @@
     optional    boolean    body    脚本反爬虫是否开启
   --options.custom
     optional    boolean    body    精准防护是否开启
+  --options.directory_traversal_protection
+    optional    boolean    body    目录遍历防护是否开启
   --options.followed_action
     optional    boolean    body    攻击惩罚规则是否开启
   --options.geoip
     optional    boolean    body    地理位置访问控制规则是否开启
+  --options.high_frequency_scan_blocking
+    optional    boolean    body    高频扫描封禁是否开启
   --options.ignore
     optional    boolean    body    全局白名单是否开启
   --options.modulex_enabled
@@ -96,6 +102,8 @@
     optional    boolean    body    精准防护（旧版）是否开启
   --options.privacy
     optional    boolean    body    隐私屏蔽是否开启
+  --options.scan_protection
+    optional    boolean    body    扫描防护总开关是否开启
   --options.webattack
     optional    boolean    body    基础防护是否开启
   --options.webshell
@@ -110,13 +118,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud WAF UpdatePolicy --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud WAF UpdatePolicy --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud WAF UpdatePolicy --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -150,6 +162,7 @@ hcloud WAF UpdatePolicy --skeleton
       "antileakage": true,
       "antitamper": true,
       "bot_enable": true,
+      "bot_manager_enable": true,
       "cc": true,
       "common": true,
       "crawler": true,
@@ -158,12 +171,15 @@ hcloud WAF UpdatePolicy --skeleton
       "crawler_scanner": true,
       "crawler_script": true,
       "custom": true,
+      "directory_traversal_protection": true,
       "followed_action": true,
       "geoip": true,
+      "high_frequency_scan_blocking": true,
       "ignore": true,
       "modulex_enabled": true,
       "precise": true,
       "privacy": true,
+      "scan_protection": true,
       "webattack": true,
       "webshell": true,
       "whiteblackip": true
@@ -182,12 +198,15 @@ hcloud WAF UpdatePolicy --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud WAF UpdatePolicy --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -251,12 +270,20 @@ hcloud WAF UpdatePolicy --cli-profile=profileName --cli-jsonInput=request.json
     boolean    防敏感信息泄露规则是否开启
   options.bot_enable
     boolean    网站反爬虫总开关是否开启
+  options.bot_manager_enable
+    boolean    BOT管理是否开启
   options.modulex_enabled
     boolean    modulex智能cc防护是否开启，该特性是公测特性，在公测期间，只支持仅记录模式。
   options.followed_action
     boolean    攻击惩罚规则是否开启
   options.anticrawler
     boolean    反爬虫规则是否开启
+  options.scan_protection
+    boolean    扫描防护总开关是否开启
+  options.high_frequency_scan_blocking
+    boolean    高频扫描封禁是否开启
+  options.directory_traversal_protection
+    boolean    目录遍历防护是否开启
   modulex_options.{*}
     object    智能访问控制防护项相关配置信息，目前该特性还处于公测阶段，只有部分局点支持该特性
   hosts.[N]
@@ -310,12 +337,36 @@ hcloud WAF UpdatePolicy --cli-profile=profileName --cli-jsonInput=request.json
     "crawler_scanner": true,
     "crawler_script": false,
     "custom": true,
+    "directory_traversal_protection": true,
     "geoip": true,
+    "high_frequency_scan_blocking": true,
     "ignore": true,
     "privacy": true,
+    "scan_protection": true,
     "webattack": true,
     "webshell": false,
     "whiteblackip": false
+  },
+  "scan_protection_options": {
+    "directory_traversal_protection_config": {
+      "action": {
+        "category": "log"
+      },
+      "blocking_period": 1800,
+      "not_found_status_percentage": 70,
+      "num_non_existent_directories": 50,
+      "num_requests": 50,
+      "time_range": 10
+    },
+    "high_frequency_scan_blocking_config": {
+      "action": {
+        "category": "log"
+      },
+      "blocking_period": 1800,
+      "max_num_triggered_rules": 2,
+      "time_range": 60,
+      "trigger_threshold": 20
+    }
   },
   "timestamp": 1650529538732
 }
