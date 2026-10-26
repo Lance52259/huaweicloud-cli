@@ -8,11 +8,11 @@ Create an application.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --create_type
@@ -23,6 +23,12 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    body    Application name
   --project_id
     required    string    body    Project ID
+  --agency_urn
+    optional    string    body    agency URN
+  --arrange_infos.[N].ansible_type
+    optional    integer    body    Whether to support switching to the new system，1：yes; 0：no
+  --arrange_infos.[N].deploy_system
+    optional    string    body    Deployment system. deployTemplate: Deployment template.
   --arrange_infos.[N].operation_list.[N].code
     optional    string    body    Download URL
   --arrange_infos.[N].operation_list.[N].description
@@ -47,6 +53,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Application group ID
   --slave_cluster_id
     optional    string    body    Slave cluster id
+  --slave_resource_type
+    optional    string    body    slave resource type
+  --timeout
+    optional    integer    body    Task execution timeout duration
   --trigger.artifact_source_system
     optional    string    body    When a task can be triggered only by the pipeline, source information transferred by the pipeline only supports CodeArts Artifact.
   --trigger.artifact_type
@@ -57,19 +67,26 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud CodeArtsDeploy CreateApp --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CodeArtsDeploy CreateApp --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud CodeArtsDeploy CreateApp --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "agency_urn": "value",
     "arrange_infos": [
       {
+        "ansible_type": 1,
+        "deploy_system": "value",
         "operation_list": [
           {
             "code": "value",
@@ -92,6 +109,8 @@ hcloud CodeArtsDeploy CreateApp --skeleton
     "name": "value",
     "project_id": "value",
     "slave_cluster_id": "value",
+    "slave_resource_type": "value",
+    "timeout": 1,
     "trigger": {
       "artifact_source_system": "value",
       "artifact_type": "value",
@@ -101,12 +120,15 @@ hcloud CodeArtsDeploy CreateApp --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud CodeArtsDeploy CreateApp --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

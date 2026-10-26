@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -44,7 +44,6 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -387,6 +386,12 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
     配置实例个数。
     **取值范围：**
     不涉及。
+  unit_configs.[N].cpu_affinity
+    boolean    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   unit_configs.[N].group_count
     integer    **参数解释：**
     单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
@@ -713,6 +718,12 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
     长度不超过128字符。
     **默认取值：**
     不涉及。
+  unit_configs.[N].group_policy.schedule_scope
+    string    **参数解释：**
+    调度范围。
+    **取值范围：**
+    HYPERNODE：超节点调度
+    SLICE：柜级调度
   weight
     integer    **参数解释：**
     权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
@@ -940,7 +951,7 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
     **默认取值：**
     不涉及。
   advanced_config.deploy_timeout_minutes
-    string    **参数解释：**
+    integer    **参数解释：**
     部署超时时间
   advanced_config.upgrade_config.type
     string    **参数解释：**
@@ -1065,6 +1076,16 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
   advanced_config.custom_metrics_path
     string    **参数解释：**
     自定义监控采集指标地址
+  advanced_config.mooncake_enable
+    boolean    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   advanced_config.port
     integer    **参数解释：**
     容器端口
@@ -1113,6 +1134,7 @@ hcloud ModelArts StartInferDeployment --cli-profile=profileName --project_id=val
     {
       "codes": [],
       "count": 1,
+      "cpu_affinity": false,
       "custom_spec": {
         "cpu": 0.1,
         "memory": 50

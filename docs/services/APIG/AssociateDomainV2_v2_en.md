@@ -10,11 +10,11 @@ An API group can be bound with a maximum of five domain names. After you bind a 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -23,6 +23,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    path    API group ID.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --UrlDomainCreate
+    required    object    body    -
   --ingress_http_port
     optional    integer    body    Inbound HTTP port bound to the domain name. -1 indicates that no port is available and the protocol is not supported. In this case, you can use the default port 80. Other valid ports must be included in the HTTP inbound ports of the gateway. The value ranges from 1024 to 49151. 
     
@@ -45,17 +47,22 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud APIG AssociateDomainV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud APIG AssociateDomainV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud APIG AssociateDomainV2/v2 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "UrlDomainCreate": "value",
     "ingress_http_port": 1,
     "ingress_https_port": 1,
     "is_http_redirect_to_https": true,
@@ -70,16 +77,18 @@ hcloud APIG AssociateDomainV2/v2 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud APIG AssociateDomainV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

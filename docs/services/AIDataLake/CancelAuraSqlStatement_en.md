@@ -1,6 +1,6 @@
 # CancelAuraSqlStatement
 
-Cancel SQL statement execution. Users can cancel SQL statement execution through this API, input is SQL Session id, statement ID, returns the operation result. This API is synchronous, with no companion API or special scenarios.
+Cancel SQL statement execution. Users can cancel SQL statement execution through this API, input is SQL Session id、statement ID, returns the operation result. This API is synchronous, with no companion API or special scenarios.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Cancel SQL statement execution. Users can cancel SQL statement execution through
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --session_id
@@ -21,7 +21,7 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
   --statement_id
-    required    string    path    **Parameter Description**: statement id.
+    required    string    path    **Parameter Description**: statement id。
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, underscores.
     **Default Value**: N/A.
@@ -39,15 +39,12 @@ hcloud AIDataLake CancelAuraSqlStatement --cli-profile=profileName --session_id=
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

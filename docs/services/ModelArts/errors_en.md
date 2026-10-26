@@ -1117,4 +1117,83 @@ status cannot be modified. |
 | ModelArts.8928 | 404 | %v not found. | Check resource name or ID. |
 | ModelArts.8929 | 403 | service %v quota exceeded %v. | Please upgrade quota or contact admin. |
 | ModelArts.8196 | 400 | Up to 10 scaling rules can be added. | Reduce the number of added rules or delete existing rules. |
+| ModelArts.2002 | 400 | output_model parameter must be configured for asset publishing. | Please configure the output_model parameter. |
+| ModelArts.6927 | 400 | The format of mount path {0} is invalid. The mount path consists of "/[a-zA-Z0-9_-]". | Invalid parameter. Handle the parameter according to the error information. |
+| ModelArts.2968 | 500 | ModelArts Studio service exception : %s. | The ModelArts Studio service call is abnormal. Please contact technical support with the error information. |
+| ModelArts.2924 | 400 | the access of user swr is exception | Please check the user agency authorization is enough |
+| ModelArts.2969 | 400 | Invalid command options for obsfs mount. error : %s | Please check command options for obsfs mount. |
+| ModelArts.2925 | 400 | The network between the sfsTurbo storage and resource pool(id :%s)is abnormal. please check it | Please check whether the resource pool uses the ENI network to associate sfsturbo. |
+| ModelArts.2966 | 422 | The environment variable (%s) is system-defined and cannot be modified | Please remove the corresponding environment variables |
+| ModelArts.2922 | 429 | %s Service Rate Limiting | Please try again later, or contact the relevant personnel to raise the threshold. |
+| ModelArts.2923 | 400 | Your account may have insufficient balance to pay the deposit. | Please check whether there are sufficient funds in your account or wait a few minutes and try again. |
+| ModelArts.2967 | 422 | The startup command contains abnormal characters | Please check the startup command and make sure it does not contain 4-byte characters. |
+| ModelArts.2920 | 400 | The job does not support enabling both mindstudio-insight and tensorboard features simultaneously. | Please modify the job's annotations configuration to enable at most one of them. |
+| ModelArts.2921 | 400 | Job is not allowed to set preemptible | Delete the preemptible field in the request |
+| ModelArts.2919 | 400 | The non-billing condition is not met due to the failure of dual-token authentication. | Check the request parameter. |
+| ModelArts.2917 | 403 | The Current job status is not allowed to modify notification | Please ensure that the current status of job value is within the modify range. |
+| ModelArts.2918 | 400 | Affinity type (%s) of the job does not match it (%s) supported by the resource pool. | Modify the affinity type of the job or select another resource pool. |
+| ModelArts.2915 | 400 | Exceeded the maximum number (%d) of training experiments. | Delete unnecessary training experiments and try again. |
+| ModelArts.2916 | 400 | Exceed quota limit of training job. | Please delete historical jobs or apply for an expanded quota. |
+| ModelArts.6713 | 400 | Cannot perform the {0} action, due to {1}. | Please try again later. |
+| ModelArts.6715 | 400 | Cannot find agency record for project and user. | Try again after adding user agency. |
+| ModelArts.6917 | 400 | {0} path {1} does not exist or user does not have permission to access it. | Please check the storage address. |
+| ModelArts.2913 | 400 | The accelerator does not support being used in single-card training. | Select a non-single-card flavor. |
+| ModelArts.2914 | 400 | The affinity group size (%s) is greater than the pool HyperinstanceTypeSize (%s). | Check the affinity group size. The value must be an integer not greater than the value of HyperinstanceTypeSize in the pool, or leave the affinity group level empty. |
+| ModelArts.2911 | 400 | NFS file system mount error : %s. | Please check whether the NFS file system mount configuration is correct |
+| ModelArts.2912 | 400 | Invalid affinity group size : %s. | Check the affinity group size. The value must be a positive integer ranging from 1 to the node count value. |
+| ModelArts.50001002 | 403 | Policy doesn't allow {action} to be performed. {message}
+ | Ensure that the current user has the required permissions for the operation, or contact the administrator to assign the corresponding permissions.
+ |
+| ModelArts.50001001 | 403 | Agency lacks required permissions. {message}
+ | Ensure that the service agency for the current user has the required permissions for the operation, or contact the administrator to reconfigure the agency.
+ |
+| ModelArts.2910 | 400 | Model security parameter error | Check the validity of the information in the request. |
+| ModelArts.2908 | 400 | Failed to delete secret key (%s), error details : %s | Please check if the secret key name is correct or contact the relevant service for processing |
+| ModelArts.2909 | 400 | This pool (%s) does not support this scheduling method | Please use another scheduling method to submit the job. |
+| ModelArts.2906 | 400 | Exceeded the upper limit of created paths. | Check whether the current account has created too many paths. Please delete useless paths. |
+| ModelArts.2907 | 404 | Failed to find secret key (%s), error details : %s | Please check if the secret key name is correct. |
+| ModelArts.8057 | 403 |  | Please navigate to Identity and Access Management and ModelArts Permission Management for configuration. |
+| ModelArts.2904 | 404 | path ID (%s) not found. | Check whether the path id is valid. |
+| ModelArts.2948 | 400 | Get federated pool (%s) failed : %s. | Please check the validity of the federated pool in the request. |
+| ModelArts.2905 | 400 | Duplicate path (path %s). | Change path. |
+| ModelArts.2949 | 400 | Job creation failed : %s. | Please check the validity of the parameters in the request. |
+| ModelArts.2902 | 400 | Pacific file system mount error : %s. | Please check whether the PACIFIC file system mount configuration is correct |
+| ModelArts.2903 | 400 | Banned from federal activities(%s). Reason : %s | Please check the status of current federal jobs. |
+| ModelArts.2947 | 413 | The request body is too long. Maximum limit : %s. | Please reduce the request body size. |
+| ModelArts.2900 | 404 | Knowledge not found | Check whether knowledge base data files exist in the OPS bucket. |
+| ModelArts.2901 | 403 | The flavor (%s) does not support the user group that the current user belongs to. | Please check the user groups to which the current user belongs and the user groups currently supported by the pool |
+| ModelArts.6500 | 500 | An internal error occurred. Please try again later or contact the service administrator for assistance. | Please try again later or contact the service support team for assistance. |
+| ModelArts.2942 | 400 | The configuration does not support hccl op retry. | Check whether the job configuration supports hccl op retry. |
+| ModelArts.2943 | 400 | Invalid request body field '%s' : %s. | Please check if the value and type of this field meet the API requirements. |
+| ModelArts.2940 | 400 | The query range exceeds the maximum allowed range (%d) %d. | Please enter a valid time range. |
+| ModelArts.2941 | 400 | The page query limit exceeds the maximum allowed (%d). | Please enter a valid limit. |
+| ModelArts.2939 | 400 | Start time after than end time. | Please enter valid time params. |
+| ModelArts.2937 | 400 | The current flavor (%s) is no longer available for sale | Please use other flavor on sale to create training jobs. |
+| ModelArts.2938 | 400 | The timestamp parse failed. | Timestamps may contain non-numeric characters or be excessively long, please enter a valid time format. |
+| ModelArts.6978 | 400 | The project_id in the URL does not match the project_id in the token. | Invalid parameter. Handle the parameter according to the error information. |
+| ModelArts.2895 | 400 | The user ID is incorrect or does not belong to the current tenant. | Please check the validity of the user ID or whether it belongs to the current tenant. |
+| ModelArts.2892 | 400 | The configurable quota list %s does not include the quota %s. | Please configure the supported quotas |
+| ModelArts.2893 | 400 | Invalid parameter(the running user id must be an integer within 0-65535) | Modify the running user id to an integer within 0-65535, the default value is 1000 |
+| ModelArts.2935 | 403 | Custom flavor only support the use of regular policy. | Please cancel the use of custom flavor or use regular policy. |
+| ModelArts.2936 | 400 | Unable to obtain failure diagnosis from job that has not failed or terminated. | Please obtain a failure diagnosis on the failed or terminated training job. |
+| ModelArts.2933 | 403 | The resource pool does not allow the current business | Please use the resource pool according to the businesses allowed by the resource pool |
+| ModelArts.6410 | 400 | The number of running SSH jobs (including notebook and debugging training jobs) in the dedicated pool has reached the upper limit. | There are no idle ports. Stop or delete SSH jobs that are no longer used to release ports. |
+| ModelArts.6850 | 400 | The resource's current state does not permit this operation | 1. Check the current state of the resource
+2. Wait until the resource enters an operable state
+3. If the state is stuck abnormally, contact operations support |
+| ModelArts.6411 | 400 | The number of SSH connections of the current resource specification has reached the upper limit. Change the specification or disable SSH remote development and try again. | The number of SSH connections of the current resource specification has reached the upper limit. Change the specification or disable SSH remote development and try again. |
+| ModelArts.2934 | 403 | No permission to operate training job (id : %s) | Check whether you are authorized to perform operations on current training job. |
+| ModelArts.2975 | 422 | The currently selected preset image is not available : %s | Please switch to the appropriate preset image. |
+| ModelArts.2898 | 400 | Inconsistent workspaceID. | Only jobs in the same workspace can be operated at the same time. |
+| ModelArts.2931 | 400 | Invalid environment variable (%s), reason (%s). | Check the validity of the environment variables of the training job. |
+| ModelArts.2932 | 400 | The query range exceeds the maximum allowed range (%d) day. | Please enter a valid time range. |
+| ModelArts.2899 | 400 | Verify knowledge parameter failed, reason(%s). | Check whether the format of the imported data is correct. |
+| ModelArts.2976 | 400 | Job replica count should not exceed pool step size within NoRoCE pool. | Please check the job replica count and pool step size. |
+| ModelArts.2896 | 400 | Token type is not support(%s) | Please check the encryption type of the token currently used, and use the supported token according to the error message |
+| ModelArts.2930 | 403 | The resource pool been selected has logical subpools and does not support creating training job | You can select a different pool, or delete the logical subpool under the selected pool. |
+| ModelArts.2897 | 400 | The number(%d) of jobs exceeds the limit(%d). | Reduce the number of jobs requested. |
+| ModelArts.2928 | 403 | Not allow to start two SCC encryption switching tasks at the same time | You can view the existing SCC encryption switching tasks, or wait for the current SCC encryption switching task to finish. |
+| ModelArts.2929 | 404 | Training job (ID : %s) not found. | Check whether the training job information in the request is valid. |
+| ModelArts.2926 | 403 | Public flavor is not allowed to set preemptible. | Delete the preemptible field in the request. |
+| ModelArts.2927 | 400 | Node affinity is not supported when node binding is not enabled in the logical sub-pool. | Please enable node binding or switch to another resource pool. |
 

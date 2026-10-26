@@ -1,6 +1,6 @@
 # CreateRaySession
 
-Create an interactive session. This is a synchronous API used by interactive tools such as notebooks to connect to a Ray cluster. In the federated user authentication scenario, the credential name corresponding to the federated user identity is returned.
+Create an interactive session. This API is synchronous, used for interactive tools like Notebook to connect to Ray clusters. In federation user authentication scenarios, returns the credential name corresponding to the federation user identity.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Create an interactive session. This is a synchronous API used by interactive too
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --workspace_id
@@ -21,31 +21,35 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
   --endpoint_name
-    required    string    body    **Parameter Description**: Endpoint name.
-    **Constraints**: Follows the RFC 1035 specification, must start with a letter and end with a letter or number.
-    **Value Range**: Length is 1-63 characters, combination of lowercase letters, numbers, and hyphens.
+    required    string    body    **Parameter Description**: Endpoint name。
+    **Constraints**: Follows RFC 1035 specification, starts with a letter, ends with a letter or number。
+    **Value Range**: Length is 1-63 characters, contains lowercase letters, numbers, and hyphens.
     **Default Value**: N/A.
   --name
-    required    string    body    **Parameter Description**: Session name.
+    required    string    body    **Parameter Description**: Session name。
     **Constraints**: N/A.
-    **Value Range**: Length is 1-47 characters, combination of Chinese characters, letters, numbers, hyphens, half-width periods, and spaces.
+    **Value Range**: Length is 1-47 characters, combination of Chinese characters, letters, numbers, hyphens, periods, and spaces。
     **Default Value**: N/A.
   --description
-    optional    string    body    **Parameter Description**: Description information.
+    optional    string    body    **Parameter Description**: Description information。
     **Constraints**: N/A.
-    **Value Range**: 0-1024 characters.
+    **Value Range**: 0-1024 characters。
     **Default Value**: N/A.
 ```
 
 ## Examples
 
-1. Run `hcloud AIDataLake CreateRaySession --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake CreateRaySession --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AIDataLake CreateRaySession --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -60,20 +64,21 @@ hcloud AIDataLake CreateRaySession --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AIDataLake CreateRaySession --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

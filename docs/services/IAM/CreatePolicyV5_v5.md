@@ -9,11 +9,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --policy_document
@@ -67,20 +67,34 @@
   --policy_name
     required    string    body    身份策略名称，长度为1到128个字符，只包含字母、数字、"_"、"+"、"="、"."、"@"和"-"的字符串。
   --description
-    optional    string    body    身份策略描述。
+    optional    string    body    **参数解释**：
+    身份策略描述信息。
+    
+    **约束限制**：
+    不涉及。
+    
+    **取值范围**：
+    长度范围为[0,1000]。
+    
+    **默认取值**：
+    不涉及。
   --path
     optional    string    body    资源路径，默认为空串。由若干段字符串拼接而成，每段先包含一个或多个字母、数字、"."、","、"+"、"@"、"="、"_"或"-"，并以"/"结尾，例如"foo/bar/"。
 ```
 
 ## 请求示例
 
-1. 执行 `hcloud IAM CreatePolicyV5/v5 --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud IAM CreatePolicyV5/v5 --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud IAM CreatePolicyV5/v5 --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -93,16 +107,18 @@ hcloud IAM CreatePolicyV5/v5 --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud IAM CreatePolicyV5/v5 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 

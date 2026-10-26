@@ -568,6 +568,34 @@
       ],
       "operations": [
         {
+          "key": "AddV2TenantImageVersion",
+          "name": "AddV2TenantImageVersion",
+          "info_version": "v2",
+          "cn_json": "AddV2TenantImageVersion.json",
+          "en_json": "AddV2TenantImageVersion_en.json"
+        },
+        {
+          "key": "AttachV2AgencyPolicy",
+          "name": "AttachV2AgencyPolicy",
+          "info_version": "v2",
+          "cn_json": "AttachV2AgencyPolicy.json",
+          "en_json": "AttachV2AgencyPolicy_en.json"
+        },
+        {
+          "key": "BatchCreateV2ResourceTags",
+          "name": "BatchCreateV2ResourceTags",
+          "info_version": "v2",
+          "cn_json": "BatchCreateV2ResourceTags.json",
+          "en_json": "BatchCreateV2ResourceTags_en.json"
+        },
+        {
+          "key": "BatchDeleteV2ResourceTags",
+          "name": "BatchDeleteV2ResourceTags",
+          "info_version": "v2",
+          "cn_json": "BatchDeleteV2ResourceTags.json",
+          "en_json": "BatchDeleteV2ResourceTags_en.json"
+        },
+        {
           "key": "CancelAuraDataframeJob",
           "name": "CancelAuraDataframeJob",
           "info_version": "v2",
@@ -624,6 +652,13 @@
           "en_json": "CloseRaySession_en.json"
         },
         {
+          "key": "CountV2TagResources",
+          "name": "CountV2TagResources",
+          "info_version": "v2",
+          "cn_json": "CountV2TagResources.json",
+          "en_json": "CountV2TagResources_en.json"
+        },
+        {
           "key": "CreateAuraDataframeJob",
           "name": "CreateAuraDataframeJob",
           "info_version": "v2",
@@ -636,13 +671,6 @@
           "info_version": "v2",
           "cn_json": "CreateAuraSqlSession.json",
           "en_json": "CreateAuraSqlSession_en.json"
-        },
-        {
-          "key": "CreateFederation",
-          "name": "CreateFederation",
-          "info_version": "v2",
-          "cn_json": "CreateFederation.json",
-          "en_json": "CreateFederation_en.json"
         },
         {
           "key": "CreateFlinkSavepoint",
@@ -659,11 +687,74 @@
           "en_json": "CreateRaySession_en.json"
         },
         {
-          "key": "DeleteFederation",
-          "name": "DeleteFederation",
+          "key": "CreateV2AccessService",
+          "name": "CreateV2AccessService",
           "info_version": "v2",
-          "cn_json": "DeleteFederation.json",
-          "en_json": "DeleteFederation_en.json"
+          "cn_json": "CreateV2AccessService.json",
+          "en_json": "CreateV2AccessService_en.json"
+        },
+        {
+          "key": "CreateV2Agency",
+          "name": "CreateV2Agency",
+          "info_version": "v2",
+          "cn_json": "CreateV2Agency.json",
+          "en_json": "CreateV2Agency_en.json"
+        },
+        {
+          "key": "CreateV2Compute",
+          "name": "CreateV2Compute",
+          "info_version": "v2",
+          "cn_json": "CreateV2Compute.json",
+          "en_json": "CreateV2Compute_en.json"
+        },
+        {
+          "key": "CreateV2Endpoint",
+          "name": "CreateV2Endpoint",
+          "info_version": "v2",
+          "cn_json": "CreateV2Endpoint.json",
+          "en_json": "CreateV2Endpoint_en.json"
+        },
+        {
+          "key": "CreateV2Network",
+          "name": "CreateV2Network",
+          "info_version": "v2",
+          "cn_json": "CreateV2Network.json",
+          "en_json": "CreateV2Network_en.json"
+        },
+        {
+          "key": "CreateV2NetworkConnection",
+          "name": "CreateV2NetworkConnection",
+          "info_version": "v2",
+          "cn_json": "CreateV2NetworkConnection.json",
+          "en_json": "CreateV2NetworkConnection_en.json"
+        },
+        {
+          "key": "CreateV2RayFederation",
+          "name": "CreateV2RayFederation",
+          "info_version": "v2",
+          "cn_json": "CreateV2RayFederation.json",
+          "en_json": "CreateV2RayFederation_en.json"
+        },
+        {
+          "key": "CreateV2Storage",
+          "name": "CreateV2Storage",
+          "info_version": "v2",
+          "cn_json": "CreateV2Storage.json",
+          "en_json": "CreateV2Storage_en.json"
+        },
+        {
+          "key": "CreateV2TenantImageSnapshot",
+          "name": "CreateV2TenantImageSnapshot",
+          "info_version": "v2",
+          "cn_json": "CreateV2TenantImageSnapshot.json",
+          "en_json": "CreateV2TenantImageSnapshot_en.json"
+        },
+        {
+          "key": "CreateV2Workspace",
+          "name": "CreateV2Workspace",
+          "info_version": "v2",
+          "cn_json": "CreateV2Workspace.json",
+          "en_json": "CreateV2Workspace_en.json"
         },
         {
           "key": "DeleteFlinkSavepoint",
@@ -671,6 +762,97 @@
           "info_version": "v2",
           "cn_json": "DeleteFlinkSavepoint.json",
           "en_json": ""
+        },
+        {
+          "key": "DeleteV2AccessService",
+          "name": "DeleteV2AccessService",
+          "info_version": "v2",
+          "cn_json": "DeleteV2AccessService.json",
+          "en_json": "DeleteV2AccessService_en.json"
+        },
+        {
+          "key": "DeleteV2Agency",
+          "name": "DeleteV2Agency",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Agency.json",
+          "en_json": "DeleteV2Agency_en.json"
+        },
+        {
+          "key": "DeleteV2Agreement",
+          "name": "DeleteV2Agreement",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Agreement.json",
+          "en_json": "DeleteV2Agreement_en.json"
+        },
+        {
+          "key": "DeleteV2Compute",
+          "name": "DeleteV2Compute",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Compute.json",
+          "en_json": "DeleteV2Compute_en.json"
+        },
+        {
+          "key": "DeleteV2Endpoint",
+          "name": "DeleteV2Endpoint",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Endpoint.json",
+          "en_json": "DeleteV2Endpoint_en.json"
+        },
+        {
+          "key": "DeleteV2NetworkConnection",
+          "name": "DeleteV2NetworkConnection",
+          "info_version": "v2",
+          "cn_json": "DeleteV2NetworkConnection.json",
+          "en_json": "DeleteV2NetworkConnection_en.json"
+        },
+        {
+          "key": "DeleteV2RayFederation",
+          "name": "DeleteV2RayFederation",
+          "info_version": "v2",
+          "cn_json": "DeleteV2RayFederation.json",
+          "en_json": "DeleteV2RayFederation_en.json"
+        },
+        {
+          "key": "DeleteV2Storage",
+          "name": "DeleteV2Storage",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Storage.json",
+          "en_json": "DeleteV2Storage_en.json"
+        },
+        {
+          "key": "DeleteV2TenantImage",
+          "name": "DeleteV2TenantImage",
+          "info_version": "v2",
+          "cn_json": "DeleteV2TenantImage.json",
+          "en_json": "DeleteV2TenantImage_en.json"
+        },
+        {
+          "key": "DeleteV2TenantImageSnapshot",
+          "name": "DeleteV2TenantImageSnapshot",
+          "info_version": "v2",
+          "cn_json": "DeleteV2TenantImageSnapshot.json",
+          "en_json": "DeleteV2TenantImageSnapshot_en.json"
+        },
+        {
+          "key": "DeleteV2TenantImageVersion",
+          "name": "DeleteV2TenantImageVersion",
+          "info_version": "v2",
+          "cn_json": "DeleteV2TenantImageVersion.json",
+          "en_json": "DeleteV2TenantImageVersion_en.json"
+        },
+        {
+          "key": "DeleteV2Workspace",
+          "name": "DeleteV2Workspace",
+          "info_version": "v2",
+          "cn_json": "DeleteV2Workspace.json",
+          "en_json": "DeleteV2Workspace_en.json"
+        },
+        {
+          "key": "DetachV2AgencyPolicy",
+          "name": "DetachV2AgencyPolicy",
+          "info_version": "v2",
+          "cn_json": "DetachV2AgencyPolicy.json",
+          "en_json": "DetachV2AgencyPolicy_en.json"
         },
         {
           "key": "ExecuteAuraSqlStatement",
@@ -706,13 +888,6 @@
           "info_version": "v2",
           "cn_json": "ListAuraStatementRecords.json",
           "en_json": "ListAuraStatementRecords_en.json"
-        },
-        {
-          "key": "ListFederations",
-          "name": "ListFederations",
-          "info_version": "v2",
-          "cn_json": "ListFederations.json",
-          "en_json": "ListFederations_en.json"
         },
         {
           "key": "ListFlinkJobAutoscalingHistories",
@@ -764,6 +939,125 @@
           "en_json": "ListSparkSqls_en.json"
         },
         {
+          "key": "ListV2AgreementRule",
+          "name": "ListV2AgreementRule",
+          "info_version": "v2",
+          "cn_json": "ListV2AgreementRule.json",
+          "en_json": "ListV2AgreementRule_en.json"
+        },
+        {
+          "key": "ListV2AllEndpoints",
+          "name": "ListV2AllEndpoints",
+          "info_version": "v2",
+          "cn_json": "ListV2AllEndpoints.json",
+          "en_json": "ListV2AllEndpoints_en.json"
+        },
+        {
+          "key": "ListV2ComputeVersions",
+          "name": "ListV2ComputeVersions",
+          "info_version": "v2",
+          "cn_json": "ListV2ComputeVersions.json",
+          "en_json": "ListV2ComputeVersions_en.json"
+        },
+        {
+          "key": "ListV2Computes",
+          "name": "ListV2Computes",
+          "info_version": "v2",
+          "cn_json": "ListV2Computes.json",
+          "en_json": "ListV2Computes_en.json"
+        },
+        {
+          "key": "ListV2Endpoints",
+          "name": "ListV2Endpoints",
+          "info_version": "v2",
+          "cn_json": "ListV2Endpoints.json",
+          "en_json": "ListV2Endpoints_en.json"
+        },
+        {
+          "key": "ListV2NetworkConnections",
+          "name": "ListV2NetworkConnections",
+          "info_version": "v2",
+          "cn_json": "ListV2NetworkConnections.json",
+          "en_json": "ListV2NetworkConnections_en.json"
+        },
+        {
+          "key": "ListV2Networks",
+          "name": "ListV2Networks",
+          "info_version": "v2",
+          "cn_json": "ListV2Networks.json",
+          "en_json": "ListV2Networks_en.json"
+        },
+        {
+          "key": "ListV2ProjectTags",
+          "name": "ListV2ProjectTags",
+          "info_version": "v2",
+          "cn_json": "ListV2ProjectTags.json",
+          "en_json": "ListV2ProjectTags_en.json"
+        },
+        {
+          "key": "ListV2RayFederations",
+          "name": "ListV2RayFederations",
+          "info_version": "v2",
+          "cn_json": "ListV2RayFederations.json",
+          "en_json": "ListV2RayFederations_en.json"
+        },
+        {
+          "key": "ListV2ResourceTags",
+          "name": "ListV2ResourceTags",
+          "info_version": "v2",
+          "cn_json": "ListV2ResourceTags.json",
+          "en_json": "ListV2ResourceTags_en.json"
+        },
+        {
+          "key": "ListV2StorageVersions",
+          "name": "ListV2StorageVersions",
+          "info_version": "v2",
+          "cn_json": "ListV2StorageVersions.json",
+          "en_json": "ListV2StorageVersions_en.json"
+        },
+        {
+          "key": "ListV2Storages",
+          "name": "ListV2Storages",
+          "info_version": "v2",
+          "cn_json": "ListV2Storages.json",
+          "en_json": "ListV2Storages_en.json"
+        },
+        {
+          "key": "ListV2TagResources",
+          "name": "ListV2TagResources",
+          "info_version": "v2",
+          "cn_json": "ListV2TagResources.json",
+          "en_json": "ListV2TagResources_en.json"
+        },
+        {
+          "key": "ListV2TenantImageSnapshots",
+          "name": "ListV2TenantImageSnapshots",
+          "info_version": "v2",
+          "cn_json": "ListV2TenantImageSnapshots.json",
+          "en_json": "ListV2TenantImageSnapshots_en.json"
+        },
+        {
+          "key": "ListV2TenantImageVersions",
+          "name": "ListV2TenantImageVersions",
+          "info_version": "v2",
+          "cn_json": "ListV2TenantImageVersions.json",
+          "en_json": "ListV2TenantImageVersions_en.json"
+        },
+        {
+          "key": "ListV2TenantImages",
+          "name": "ListV2TenantImages",
+          "info_version": "v2",
+          "cn_json": "ListV2TenantImages.json",
+          "en_json": "ListV2TenantImages_en.json"
+        },
+        {
+          "key": "ListV2Workspaces",
+          "name": "ListV2Workspaces",
+          "info_version": "v2",
+          "cn_json": "ListV2Workspaces.json",
+          "en_json": "ListV2Workspaces_en.json"
+        },
+        {
           "key": "PreviewSparkSqlResult",
           "name": "PreviewSparkSqlResult",
           "info_version": "v2",
@@ -776,6 +1070,13 @@
           "info_version": "v2",
           "cn_json": "ProxyFlinkJobUIAction.json",
           "en_json": ""
+        },
+        {
+          "key": "RegisterV2TenantImage",
+          "name": "RegisterV2TenantImage",
+          "info_version": "v2",
+          "cn_json": "RegisterV2TenantImage.json",
+          "en_json": "RegisterV2TenantImage_en.json"
         },
         {
           "key": "RestartSparkSqlCluster",
@@ -820,6 +1121,13 @@
           "en_json": ""
         },
         {
+          "key": "ShowAuraJobMetricsV2",
+          "name": "ShowAuraJobMetricsV2",
+          "info_version": "v2",
+          "cn_json": "ShowAuraJobMetricsV2.json",
+          "en_json": "ShowAuraJobMetricsV2_en.json"
+        },
+        {
           "key": "ShowAuraSqlSession",
           "name": "ShowAuraSqlSession",
           "info_version": "v2",
@@ -846,13 +1154,6 @@
           "info_version": "v2",
           "cn_json": "ShowAuraStatementQueryMetrics.json",
           "en_json": "ShowAuraStatementQueryMetrics_en.json"
-        },
-        {
-          "key": "ShowFederation",
-          "name": "ShowFederation",
-          "info_version": "v2",
-          "cn_json": "ShowFederation.json",
-          "en_json": "ShowFederation_en.json"
         },
         {
           "key": "ShowFlinkJob",
@@ -888,6 +1189,13 @@
           "info_version": "v2",
           "cn_json": "ShowFlinkSavepoint.json",
           "en_json": ""
+        },
+        {
+          "key": "ShowOpsAuthorization",
+          "name": "ShowOpsAuthorization",
+          "info_version": "v2",
+          "cn_json": "ShowOpsAuthorization.json",
+          "en_json": "ShowOpsAuthorization_en.json"
         },
         {
           "key": "ShowRayJob",
@@ -946,11 +1254,109 @@
           "en_json": "ShowSparkSqlUI_en.json"
         },
         {
-          "key": "UpdateFederation",
-          "name": "UpdateFederation",
+          "key": "ShowV2AccessService",
+          "name": "ShowV2AccessService",
           "info_version": "v2",
-          "cn_json": "UpdateFederation.json",
-          "en_json": "UpdateFederation_en.json"
+          "cn_json": "ShowV2AccessService.json",
+          "en_json": "ShowV2AccessService_en.json"
+        },
+        {
+          "key": "ShowV2Agency",
+          "name": "ShowV2Agency",
+          "info_version": "v2",
+          "cn_json": "ShowV2Agency.json",
+          "en_json": "ShowV2Agency_en.json"
+        },
+        {
+          "key": "ShowV2Agreement",
+          "name": "ShowV2Agreement",
+          "info_version": "v2",
+          "cn_json": "ShowV2Agreement.json",
+          "en_json": "ShowV2Agreement_en.json"
+        },
+        {
+          "key": "ShowV2Compute",
+          "name": "ShowV2Compute",
+          "info_version": "v2",
+          "cn_json": "ShowV2Compute.json",
+          "en_json": "ShowV2Compute_en.json"
+        },
+        {
+          "key": "ShowV2ComputesMetrics",
+          "name": "ShowV2ComputesMetrics",
+          "info_version": "v2",
+          "cn_json": "ShowV2ComputesMetrics.json",
+          "en_json": "ShowV2ComputesMetrics_en.json"
+        },
+        {
+          "key": "ShowV2Endpoint",
+          "name": "ShowV2Endpoint",
+          "info_version": "v2",
+          "cn_json": "ShowV2Endpoint.json",
+          "en_json": "ShowV2Endpoint_en.json"
+        },
+        {
+          "key": "ShowV2EndpointResourceLimit",
+          "name": "ShowV2EndpointResourceLimit",
+          "info_version": "v2",
+          "cn_json": "ShowV2EndpointResourceLimit.json",
+          "en_json": "ShowV2EndpointResourceLimit_en.json"
+        },
+        {
+          "key": "ShowV2EndpointsMetrics",
+          "name": "ShowV2EndpointsMetrics",
+          "info_version": "v2",
+          "cn_json": "ShowV2EndpointsMetrics.json",
+          "en_json": "ShowV2EndpointsMetrics_en.json"
+        },
+        {
+          "key": "ShowV2RayFederation",
+          "name": "ShowV2RayFederation",
+          "info_version": "v2",
+          "cn_json": "ShowV2RayFederation.json",
+          "en_json": "ShowV2RayFederation_en.json"
+        },
+        {
+          "key": "ShowV2Storage",
+          "name": "ShowV2Storage",
+          "info_version": "v2",
+          "cn_json": "ShowV2Storage.json",
+          "en_json": "ShowV2Storage_en.json"
+        },
+        {
+          "key": "ShowV2StorageMetrics",
+          "name": "ShowV2StorageMetrics",
+          "info_version": "v2",
+          "cn_json": "ShowV2StorageMetrics.json",
+          "en_json": "ShowV2StorageMetrics_en.json"
+        },
+        {
+          "key": "ShowV2TenantImage",
+          "name": "ShowV2TenantImage",
+          "info_version": "v2",
+          "cn_json": "ShowV2TenantImage.json",
+          "en_json": "ShowV2TenantImage_en.json"
+        },
+        {
+          "key": "ShowV2TenantImageVersion",
+          "name": "ShowV2TenantImageVersion",
+          "info_version": "v2",
+          "cn_json": "ShowV2TenantImageVersion.json",
+          "en_json": "ShowV2TenantImageVersion_en.json"
+        },
+        {
+          "key": "ShowV2Workspace",
+          "name": "ShowV2Workspace",
+          "info_version": "v2",
+          "cn_json": "ShowV2Workspace.json",
+          "en_json": "ShowV2Workspace_en.json"
+        },
+        {
+          "key": "SignV2Agreement",
+          "name": "SignV2Agreement",
+          "info_version": "v2",
+          "cn_json": "SignV2Agreement.json",
+          "en_json": "SignV2Agreement_en.json"
         },
         {
           "key": "UpdateFlinkJobAutoscalingPolicy",
@@ -958,6 +1364,55 @@
           "info_version": "v2",
           "cn_json": "UpdateFlinkJobAutoscalingPolicy.json",
           "en_json": ""
+        },
+        {
+          "key": "UpdateOpsAuthorization",
+          "name": "UpdateOpsAuthorization",
+          "info_version": "v2",
+          "cn_json": "UpdateOpsAuthorization.json",
+          "en_json": "UpdateOpsAuthorization_en.json"
+        },
+        {
+          "key": "UpdateV2Compute",
+          "name": "UpdateV2Compute",
+          "info_version": "v2",
+          "cn_json": "UpdateV2Compute.json",
+          "en_json": "UpdateV2Compute_en.json"
+        },
+        {
+          "key": "UpdateV2Endpoint",
+          "name": "UpdateV2Endpoint",
+          "info_version": "v2",
+          "cn_json": "UpdateV2Endpoint.json",
+          "en_json": "UpdateV2Endpoint_en.json"
+        },
+        {
+          "key": "UpdateV2RayFederation",
+          "name": "UpdateV2RayFederation",
+          "info_version": "v2",
+          "cn_json": "UpdateV2RayFederation.json",
+          "en_json": "UpdateV2RayFederation_en.json"
+        },
+        {
+          "key": "UpdateV2Storage",
+          "name": "UpdateV2Storage",
+          "info_version": "v2",
+          "cn_json": "UpdateV2Storage.json",
+          "en_json": "UpdateV2Storage_en.json"
+        },
+        {
+          "key": "UpdateV2TenantImageVersion",
+          "name": "UpdateV2TenantImageVersion",
+          "info_version": "v2",
+          "cn_json": "UpdateV2TenantImageVersion.json",
+          "en_json": "UpdateV2TenantImageVersion_en.json"
+        },
+        {
+          "key": "UpdateV2Workspace",
+          "name": "UpdateV2Workspace",
+          "info_version": "v2",
+          "cn_json": "UpdateV2Workspace.json",
+          "en_json": "UpdateV2Workspace_en.json"
         },
         {
           "key": "showRayEndpointUi",
@@ -990,13 +1445,19 @@
         {
           "region_id": "cn-southwest-2",
           "endpoints": [
-            "fabric.cn-southwest-2.myhuaweicloud.com"
+            "fabric-serverless.cn-southwest-2.myhuaweicloud.com"
           ]
         },
         {
           "region_id": "cn-east-4",
           "endpoints": [
-            "fabric.cn-east-4.myhuaweicloud.com"
+            "fabric-serverless.cn-east-4.myhuaweicloud.com"
+          ]
+        },
+        {
+          "region_id": "ap-southeast-1",
+          "endpoints": [
+            "fabric.ap-southeast-1.myhuaweicloud.com"
           ]
         }
       ]
@@ -50434,10 +50895,45 @@
           "en_json": ""
         },
         {
+          "key": "CreateEndpoint",
+          "name": "CreateEndpoint",
+          "info_version": "v1",
+          "cn_json": "CreateEndpoint.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateJob",
+          "name": "CreateJob",
+          "info_version": "v1",
+          "cn_json": "CreateJob.json",
+          "en_json": ""
+        },
+        {
           "key": "CreateMessageNotificationPolicy",
           "name": "CreateMessageNotificationPolicy",
           "info_version": "v1",
           "cn_json": "CreateMessageNotificationPolicy.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateModelDefinition",
+          "name": "CreateModelDefinition",
+          "info_version": "v1",
+          "cn_json": "CreateModelDefinition.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateService",
+          "name": "CreateService",
+          "info_version": "v1",
+          "cn_json": "CreateService.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateWorkspace",
+          "name": "CreateWorkspace",
+          "info_version": "v1",
+          "cn_json": "CreateWorkspace.json",
           "en_json": ""
         },
         {
@@ -50665,6 +51161,13 @@
           "en_json": ""
         },
         {
+          "key": "RegisterCap",
+          "name": "RegisterCap",
+          "info_version": "v1",
+          "cn_json": "RegisterCap.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowAdminHealthCheck",
           "name": "ShowAdminHealthCheck",
           "info_version": "v1",
@@ -50700,6 +51203,13 @@
           "en_json": ""
         },
         {
+          "key": "UpdateCap",
+          "name": "UpdateCap",
+          "info_version": "v1",
+          "cn_json": "UpdateCap.json",
+          "en_json": ""
+        },
+        {
           "key": "UpdateComputes",
           "name": "UpdateComputes",
           "info_version": "v1",
@@ -50707,10 +51217,45 @@
           "en_json": ""
         },
         {
+          "key": "UpdateEndpoint",
+          "name": "UpdateEndpoint",
+          "info_version": "v1",
+          "cn_json": "UpdateEndpoint.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateJob",
+          "name": "UpdateJob",
+          "info_version": "v1",
+          "cn_json": "UpdateJob.json",
+          "en_json": ""
+        },
+        {
           "key": "UpdateMetricsConfig",
           "name": "UpdateMetricsConfig",
           "info_version": "v1",
           "cn_json": "UpdateMetricsConfig.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateModelDefinition",
+          "name": "UpdateModelDefinition",
+          "info_version": "v1",
+          "cn_json": "UpdateModelDefinition.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateService",
+          "name": "UpdateService",
+          "info_version": "v1",
+          "cn_json": "UpdateService.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateWorkspace",
+          "name": "UpdateWorkspace",
+          "info_version": "v1",
+          "cn_json": "UpdateWorkspace.json",
           "en_json": ""
         }
       ],
@@ -50774,6 +51319,13 @@
           "en_json": ""
         },
         {
+          "key": "CreateRoutingInfo",
+          "name": "CreateRoutingInfo",
+          "info_version": "v1",
+          "cn_json": "CreateRoutingInfo.json",
+          "en_json": ""
+        },
+        {
           "key": "DeleteAppInstance",
           "name": "DeleteAppInstance",
           "info_version": "v1",
@@ -50799,6 +51351,20 @@
           "name": "DeleteServiceInstance",
           "info_version": "v1",
           "cn_json": "DeleteServiceInstance.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeployAppInstance",
+          "name": "DeployAppInstance",
+          "info_version": "v1",
+          "cn_json": "DeployAppInstance.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeployServiceInstance",
+          "name": "DeployServiceInstance",
+          "info_version": "v1",
+          "cn_json": "DeployServiceInstance.json",
           "en_json": ""
         },
         {
@@ -50844,6 +51410,13 @@
           "en_json": ""
         },
         {
+          "key": "RunJob",
+          "name": "RunJob",
+          "info_version": "v1",
+          "cn_json": "RunJob.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowAppInstanceDetail",
           "name": "ShowAppInstanceDetail",
           "info_version": "v1",
@@ -50876,6 +51449,20 @@
           "name": "ShowSessionInfo",
           "info_version": "v1",
           "cn_json": "ShowSessionInfo.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateAppInstance",
+          "name": "UpdateAppInstance",
+          "info_version": "v1",
+          "cn_json": "UpdateAppInstance.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateServiceInstance",
+          "name": "UpdateServiceInstance",
+          "info_version": "v1",
+          "cn_json": "UpdateServiceInstance.json",
           "en_json": ""
         }
       ],
@@ -60571,6 +61158,27 @@
       ],
       "operations": [
         {
+          "key": "AssociateAutoSnapshotPolicy",
+          "name": "AssociateAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "AssociateAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchCreateSnapshotGroupTag",
+          "name": "BatchCreateSnapshotGroupTag",
+          "info_version": "v2",
+          "cn_json": "BatchCreateSnapshotGroupTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchCreateSnapshotTags",
+          "name": "BatchCreateSnapshotTags",
+          "info_version": "v2",
+          "cn_json": "BatchCreateSnapshotTags.json",
+          "en_json": ""
+        },
+        {
           "key": "BatchCreateVolumeTags",
           "name": "BatchCreateVolumeTags",
           "info_version": "v2",
@@ -60582,6 +61190,20 @@
           "name": "BatchCreateVolumeTagsDT",
           "info_version": "v2",
           "cn_json": "BatchCreateVolumeTagsDT.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchDeleteSnapshotGroupTag",
+          "name": "BatchDeleteSnapshotGroupTag",
+          "info_version": "v2",
+          "cn_json": "BatchDeleteSnapshotGroupTag.json",
+          "en_json": ""
+        },
+        {
+          "key": "BatchDeleteSnapshotTags",
+          "name": "BatchDeleteSnapshotTags",
+          "info_version": "v2",
+          "cn_json": "BatchDeleteSnapshotTags.json",
           "en_json": ""
         },
         {
@@ -61187,6 +61809,41 @@
           "en_json": ""
         },
         {
+          "key": "CountAutoSnapshotPolicies",
+          "name": "CountAutoSnapshotPolicies",
+          "info_version": "v2",
+          "cn_json": "CountAutoSnapshotPolicies.json",
+          "en_json": ""
+        },
+        {
+          "key": "CountSnapshotChains",
+          "name": "CountSnapshotChains",
+          "info_version": "v2",
+          "cn_json": "CountSnapshotChains.json",
+          "en_json": ""
+        },
+        {
+          "key": "CountSnapshots",
+          "name": "CountSnapshots",
+          "info_version": "v2",
+          "cn_json": "CountSnapshots.json",
+          "en_json": ""
+        },
+        {
+          "key": "CountSnapshotsGroup",
+          "name": "CountSnapshotsGroup",
+          "info_version": "v2",
+          "cn_json": "CountSnapshotsGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateAutoSnapshotPolicy",
+          "name": "CreateAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "CreateAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
           "key": "CreateDisk",
           "name": "CreateDisk",
           "info_version": "v2",
@@ -61206,6 +61863,20 @@
           "info_version": "v2",
           "cn_json": "CreateSnapshot.json",
           "en_json": "CreateSnapshot_en.json"
+        },
+        {
+          "key": "CreateSnapshotGroup",
+          "name": "CreateSnapshotGroup",
+          "info_version": "v2",
+          "cn_json": "CreateSnapshotGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "CreateStandardSnapshot",
+          "name": "CreateStandardSnapshot",
+          "info_version": "v2",
+          "cn_json": "CreateStandardSnapshot.json",
+          "en_json": ""
         },
         {
           "key": "CreateTagsByVolulmeIdDT",
@@ -61229,6 +61900,13 @@
           "en_json": ""
         },
         {
+          "key": "DeleteAutoSnapshotPolicy",
+          "name": "DeleteAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "DeleteAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
           "key": "DeleteImageCache",
           "name": "DeleteImageCache",
           "info_version": "v2",
@@ -61243,6 +61921,20 @@
           "en_json": "DeleteSnapshot_en.json"
         },
         {
+          "key": "DeleteSnapshotGroup",
+          "name": "DeleteSnapshotGroup",
+          "info_version": "v2",
+          "cn_json": "DeleteSnapshotGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "DeleteStandardSnapshot",
+          "name": "DeleteStandardSnapshot",
+          "info_version": "v2",
+          "cn_json": "DeleteStandardSnapshot.json",
+          "en_json": ""
+        },
+        {
           "key": "DeleteVolume",
           "name": "DeleteVolume",
           "info_version": "v2",
@@ -61255,6 +61947,20 @@
           "info_version": "v2",
           "cn_json": "DeleteVolumeInRecycle.json",
           "en_json": "DeleteVolumeInRecycle_en.json"
+        },
+        {
+          "key": "DisassociateAutoSnapshotPolicy",
+          "name": "DisassociateAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "DisassociateAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListAutoSnapshotPolicy",
+          "name": "ListAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "ListAutoSnapshotPolicy.json",
+          "en_json": ""
         },
         {
           "key": "ListDisks",
@@ -61278,11 +61984,46 @@
           "en_json": ""
         },
         {
+          "key": "ListSnapshotChains",
+          "name": "ListSnapshotChains",
+          "info_version": "v2",
+          "cn_json": "ListSnapshotChains.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListSnapshotGroup",
+          "name": "ListSnapshotGroup",
+          "info_version": "v2",
+          "cn_json": "ListSnapshotGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListSnapshotGroupTags",
+          "name": "ListSnapshotGroupTags",
+          "info_version": "v2",
+          "cn_json": "ListSnapshotGroupTags.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListSnapshotTags",
+          "name": "ListSnapshotTags",
+          "info_version": "v2",
+          "cn_json": "ListSnapshotTags.json",
+          "en_json": ""
+        },
+        {
           "key": "ListSnapshots",
           "name": "ListSnapshots",
           "info_version": "v2",
           "cn_json": "ListSnapshots.json",
           "en_json": "ListSnapshots_en.json"
+        },
+        {
+          "key": "ListSnapshotsDetails",
+          "name": "ListSnapshotsDetails",
+          "info_version": "v2",
+          "cn_json": "ListSnapshotsDetails.json",
+          "en_json": ""
         },
         {
           "key": "ListVersions",
@@ -61390,6 +62131,20 @@
           "en_json": ""
         },
         {
+          "key": "RollbackStandardSnapshot",
+          "name": "RollbackStandardSnapshot",
+          "info_version": "v2",
+          "cn_json": "RollbackStandardSnapshot.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowAutoSnapshotPolicy",
+          "name": "ShowAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "ShowAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowDisk",
           "name": "ShowDisk",
           "info_version": "v2",
@@ -61416,6 +62171,20 @@
           "info_version": "v2",
           "cn_json": "ShowSnapshot.json",
           "en_json": "ShowSnapshot_en.json"
+        },
+        {
+          "key": "ShowSnapshotGroup",
+          "name": "ShowSnapshotGroup",
+          "info_version": "v2",
+          "cn_json": "ShowSnapshotGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowStandardSnapshot",
+          "name": "ShowStandardSnapshot",
+          "info_version": "v2",
+          "cn_json": "ShowStandardSnapshot.json",
+          "en_json": ""
         },
         {
           "key": "ShowVersion",
@@ -61467,6 +62236,13 @@
           "en_json": "UnsubscribePostpaidVolume_en.json"
         },
         {
+          "key": "UpdateAutoSnapshotPolicy",
+          "name": "UpdateAutoSnapshotPolicy",
+          "info_version": "v2",
+          "cn_json": "UpdateAutoSnapshotPolicy.json",
+          "en_json": ""
+        },
+        {
           "key": "UpdateRecyclePolicy",
           "name": "UpdateRecyclePolicy",
           "info_version": "v2",
@@ -61479,6 +62255,20 @@
           "info_version": "v2",
           "cn_json": "UpdateSnapshot.json",
           "en_json": "UpdateSnapshot_en.json"
+        },
+        {
+          "key": "UpdateSnapshotGroup",
+          "name": "UpdateSnapshotGroup",
+          "info_version": "v2",
+          "cn_json": "UpdateSnapshotGroup.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateStandardSnapshot",
+          "name": "UpdateStandardSnapshot",
+          "info_version": "v2",
+          "cn_json": "UpdateStandardSnapshot.json",
+          "en_json": ""
         },
         {
           "key": "UpdateTagsByKeyDT",
@@ -67592,6 +68382,13 @@
           "info_version": "v3",
           "cn_json": "ListBackups.json",
           "en_json": "ListBackups_en.json"
+        },
+        {
+          "key": "ListBiactiveInstanceCandidates",
+          "name": "ListBiactiveInstanceCandidates",
+          "info_version": "v3",
+          "cn_json": "ListBiactiveInstanceCandidates.json",
+          "en_json": "ListBiactiveInstanceCandidates_en.json"
         },
         {
           "key": "ListCassandraSlowLogs",
@@ -76976,6 +77773,13 @@
           "info_version": "v3",
           "cn_json": "UpdatePermanentAccessKey_v3.json",
           "en_json": "UpdatePermanentAccessKey_v3_en.json"
+        },
+        {
+          "key": "UpdatePolicyV5/v5",
+          "name": "UpdatePolicyV5",
+          "info_version": "v5",
+          "cn_json": "UpdatePolicyV5_v5.json",
+          "en_json": "UpdatePolicyV5_v5_en.json"
         },
         {
           "key": "UpdateProjectStatus/v3",
@@ -108084,6 +108888,13 @@
           "en_json": "BatchCreateServiceTags_en.json"
         },
         {
+          "key": "BatchDeleteInferDeploymentPod",
+          "name": "BatchDeleteInferDeploymentPod",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteInferDeploymentPod.json",
+          "en_json": ""
+        },
+        {
           "key": "BatchDeleteInferIntranetConnections",
           "name": "BatchDeleteInferIntranetConnections",
           "info_version": "v1",
@@ -108348,6 +109159,13 @@
           "info_version": "v1",
           "cn_json": "CreateHyperCluster.json",
           "en_json": "CreateHyperCluster_en.json"
+        },
+        {
+          "key": "CreateHyperinstanceGroup",
+          "name": "CreateHyperinstanceGroup",
+          "info_version": "v1",
+          "cn_json": "CreateHyperinstanceGroup.json",
+          "en_json": "CreateHyperinstanceGroup_en.json"
         },
         {
           "key": "CreateHyperinstanceTags",
@@ -108693,6 +109511,13 @@
           "en_json": "DeleteHyperinstance_en.json"
         },
         {
+          "key": "DeleteHyperinstanceGroup",
+          "name": "DeleteHyperinstanceGroup",
+          "info_version": "v1",
+          "cn_json": "DeleteHyperinstanceGroup.json",
+          "en_json": "DeleteHyperinstanceGroup_en.json"
+        },
+        {
           "key": "DeleteHyperinstanceTags",
           "name": "DeleteHyperinstanceTags",
           "info_version": "v1",
@@ -108987,6 +109812,13 @@
           "en_json": "GetHyperinstance_en.json"
         },
         {
+          "key": "GetHyperinstanceGroup",
+          "name": "GetHyperinstanceGroup",
+          "info_version": "v1",
+          "cn_json": "GetHyperinstanceGroup.json",
+          "en_json": "GetHyperinstanceGroup_en.json"
+        },
+        {
           "key": "GetHyperinstanceOperation",
           "name": "GetHyperinstanceOperation",
           "info_version": "v1",
@@ -109174,6 +110006,27 @@
           "info_version": "v1",
           "cn_json": "ListHyperinstanceClustersCapacity.json",
           "en_json": "ListHyperinstanceClustersCapacity_en.json"
+        },
+        {
+          "key": "ListHyperinstanceGroup",
+          "name": "ListHyperinstanceGroup",
+          "info_version": "v1",
+          "cn_json": "ListHyperinstanceGroup.json",
+          "en_json": "ListHyperinstanceGroup_en.json"
+        },
+        {
+          "key": "ListHyperinstanceGroupsCapacity",
+          "name": "ListHyperinstanceGroupsCapacity",
+          "info_version": "v1",
+          "cn_json": "ListHyperinstanceGroupsCapacity.json",
+          "en_json": "ListHyperinstanceGroupsCapacity_en.json"
+        },
+        {
+          "key": "ListHyperinstanceServers",
+          "name": "ListHyperinstanceServers",
+          "info_version": "v1",
+          "cn_json": "ListHyperinstanceServers.json",
+          "en_json": "ListHyperinstanceServers_en.json"
         },
         {
           "key": "ListHyperinstances",
@@ -110406,6 +111259,13 @@
           "info_version": "v1",
           "cn_json": "SyncImage.json",
           "en_json": "SyncImage_en.json"
+        },
+        {
+          "key": "UnbindDevServerPublicIP",
+          "name": "UnbindDevServerPublicIP",
+          "info_version": "v1",
+          "cn_json": "UnbindDevServerPublicIP.json",
+          "en_json": "UnbindDevServerPublicIP_en.json"
         },
         {
           "key": "UnbindInferApiKey",
@@ -120510,6 +121370,13 @@
           "info_version": "v1",
           "cn_json": "ListExternalConfigRuleCompliances.json",
           "en_json": "ListExternalConfigRuleCompliances_en.json"
+        },
+        {
+          "key": "ListLandingZoneVersion",
+          "name": "ListLandingZoneVersion",
+          "info_version": "v1",
+          "cn_json": "ListLandingZoneVersion.json",
+          "en_json": "ListLandingZoneVersion_en.json"
         },
         {
           "key": "ListManagedAccounts",
@@ -139361,6 +140228,27 @@
           "en_json": "BatchCreateWhiteblackipRule_en.json"
         },
         {
+          "key": "BatchDeleteAiApps",
+          "name": "BatchDeleteAiApps",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteAiApps.json",
+          "en_json": "BatchDeleteAiApps_en.json"
+        },
+        {
+          "key": "BatchDeleteAiGuardPolicy",
+          "name": "BatchDeleteAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteAiGuardPolicy.json",
+          "en_json": "BatchDeleteAiGuardPolicy_en.json"
+        },
+        {
+          "key": "BatchDeleteAiGuardRule",
+          "name": "BatchDeleteAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteAiGuardRule.json",
+          "en_json": "BatchDeleteAiGuardRule_en.json"
+        },
+        {
           "key": "BatchDeleteAlertNoticeConfig",
           "name": "BatchDeleteAlertNoticeConfig",
           "info_version": "v1",
@@ -139373,6 +140261,20 @@
           "info_version": "v1",
           "cn_json": "BatchDeleteCompositeHosts.json",
           "en_json": "BatchDeleteCompositeHosts_en.json"
+        },
+        {
+          "key": "BatchDeleteCustomAnswers",
+          "name": "BatchDeleteCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteCustomAnswers.json",
+          "en_json": "BatchDeleteCustomAnswers_en.json"
+        },
+        {
+          "key": "BatchDeleteCustomLlm",
+          "name": "BatchDeleteCustomLlm",
+          "info_version": "v1",
+          "cn_json": "BatchDeleteCustomLlm.json",
+          "en_json": "BatchDeleteCustomLlm_en.json"
         },
         {
           "key": "BatchDeletePolicies",
@@ -139389,6 +140291,13 @@
           "en_json": "BatchDeleteRules_en.json"
         },
         {
+          "key": "BatchUpdateAiGuardRuleStatus",
+          "name": "BatchUpdateAiGuardRuleStatus",
+          "info_version": "v1",
+          "cn_json": "BatchUpdateAiGuardRuleStatus.json",
+          "en_json": "BatchUpdateAiGuardRuleStatus_en.json"
+        },
+        {
           "key": "BatchUpdateAntileakageRules",
           "name": "BatchUpdateAntileakageRules",
           "info_version": "v1",
@@ -139401,6 +140310,20 @@
           "info_version": "v1",
           "cn_json": "BatchUpdateAntitamperRules.json",
           "en_json": "BatchUpdateAntitamperRules_en.json"
+        },
+        {
+          "key": "BatchUpdateBotMRuleAction",
+          "name": "BatchUpdateBotMRuleAction",
+          "info_version": "v1",
+          "cn_json": "BatchUpdateBotMRuleAction.json",
+          "en_json": "BatchUpdateBotMRuleAction_en.json"
+        },
+        {
+          "key": "BatchUpdateBotMRuleStatus",
+          "name": "BatchUpdateBotMRuleStatus",
+          "info_version": "v1",
+          "cn_json": "BatchUpdateBotMRuleStatus.json",
+          "en_json": "BatchUpdateBotMRuleStatus_en.json"
         },
         {
           "key": "BatchUpdateCcRules",
@@ -139450,6 +140373,13 @@
           "info_version": "v1",
           "cn_json": "BatchUpdateWhiteblackipRules.json",
           "en_json": "BatchUpdateWhiteblackipRules_en.json"
+        },
+        {
+          "key": "BindAiApps",
+          "name": "BindAiApps",
+          "info_version": "v1",
+          "cn_json": "BindAiApps.json",
+          "en_json": "BindAiApps_en.json"
         },
         {
           "key": "ChangePrepaidCloudWaf",
@@ -139550,6 +140480,34 @@
           "en_json": "CreateAgency_en.json"
         },
         {
+          "key": "CreateAiApp",
+          "name": "CreateAiApp",
+          "info_version": "v1",
+          "cn_json": "CreateAiApp.json",
+          "en_json": "CreateAiApp_en.json"
+        },
+        {
+          "key": "CreateAiGuardPolicy",
+          "name": "CreateAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "CreateAiGuardPolicy.json",
+          "en_json": "CreateAiGuardPolicy_en.json"
+        },
+        {
+          "key": "CreateAiGuardRule",
+          "name": "CreateAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "CreateAiGuardRule.json",
+          "en_json": "CreateAiGuardRule_en.json"
+        },
+        {
+          "key": "CreateAiguardTemplateRule",
+          "name": "CreateAiguardTemplateRule",
+          "info_version": "v1",
+          "cn_json": "CreateAiguardTemplateRule.json",
+          "en_json": "CreateAiguardTemplateRule_en.json"
+        },
+        {
           "key": "CreateAlertNoticeConfig",
           "name": "CreateAlertNoticeConfig",
           "info_version": "v1",
@@ -139578,6 +140536,13 @@
           "en_json": "CreateAntileakageRule_en.json"
         },
         {
+          "key": "CreateBotMTrafficDetectionCondition",
+          "name": "CreateBotMTrafficDetectionCondition",
+          "info_version": "v1",
+          "cn_json": "CreateBotMTrafficDetectionCondition.json",
+          "en_json": "CreateBotMTrafficDetectionCondition_en.json"
+        },
+        {
           "key": "CreateCcRule",
           "name": "CreateCcRule",
           "info_version": "v1",
@@ -139597,6 +140562,20 @@
           "info_version": "v1",
           "cn_json": "CreateCloudWafPostPaidResource.json",
           "en_json": "CreateCloudWafPostPaidResource_en.json"
+        },
+        {
+          "key": "CreateCustomAnswers",
+          "name": "CreateCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "CreateCustomAnswers.json",
+          "en_json": "CreateCustomAnswers_en.json"
+        },
+        {
+          "key": "CreateCustomLlm",
+          "name": "CreateCustomLlm",
+          "info_version": "v1",
+          "cn_json": "CreateCustomLlm.json",
+          "en_json": "CreateCustomLlm_en.json"
         },
         {
           "key": "CreateCustomRule",
@@ -139732,6 +140711,27 @@
           "en_json": "DeleteAgency_en.json"
         },
         {
+          "key": "DeleteAiApp",
+          "name": "DeleteAiApp",
+          "info_version": "v1",
+          "cn_json": "DeleteAiApp.json",
+          "en_json": "DeleteAiApp_en.json"
+        },
+        {
+          "key": "DeleteAiGuardPolicy",
+          "name": "DeleteAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "DeleteAiGuardPolicy.json",
+          "en_json": "DeleteAiGuardPolicy_en.json"
+        },
+        {
+          "key": "DeleteAiGuardRule",
+          "name": "DeleteAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "DeleteAiGuardRule.json",
+          "en_json": "DeleteAiGuardRule_en.json"
+        },
+        {
           "key": "DeleteAlertNoticeConfig",
           "name": "DeleteAlertNoticeConfig",
           "info_version": "v1",
@@ -139760,6 +140760,13 @@
           "en_json": "DeleteAntitamperRule_en.json"
         },
         {
+          "key": "DeleteBotMTrafficDetectionCondition",
+          "name": "DeleteBotMTrafficDetectionCondition",
+          "info_version": "v1",
+          "cn_json": "DeleteBotMTrafficDetectionCondition.json",
+          "en_json": "DeleteBotMTrafficDetectionCondition_en.json"
+        },
+        {
           "key": "DeleteCcRule",
           "name": "DeleteCcRule",
           "info_version": "v1",
@@ -139779,6 +140786,20 @@
           "info_version": "v1",
           "cn_json": "DeleteCloudWafPostPaidResource.json",
           "en_json": "DeleteCloudWafPostPaidResource_en.json"
+        },
+        {
+          "key": "DeleteCustomAnswers",
+          "name": "DeleteCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "DeleteCustomAnswers.json",
+          "en_json": "DeleteCustomAnswers_en.json"
+        },
+        {
+          "key": "DeleteCustomLlm",
+          "name": "DeleteCustomLlm",
+          "info_version": "v1",
+          "cn_json": "DeleteCustomLlm.json",
+          "en_json": "DeleteCustomLlm_en.json"
         },
         {
           "key": "DeleteCustomRule",
@@ -139886,6 +140907,48 @@
           "en_json": "DeleteWhiteBlackIpRule_en.json"
         },
         {
+          "key": "ListAiApps",
+          "name": "ListAiApps",
+          "info_version": "v1",
+          "cn_json": "ListAiApps.json",
+          "en_json": "ListAiApps_en.json"
+        },
+        {
+          "key": "ListAiAppsLogs",
+          "name": "ListAiAppsLogs",
+          "info_version": "v1",
+          "cn_json": "ListAiAppsLogs.json",
+          "en_json": "ListAiAppsLogs_en.json"
+        },
+        {
+          "key": "ListAiGuardInstances",
+          "name": "ListAiGuardInstances",
+          "info_version": "v1",
+          "cn_json": "ListAiGuardInstances.json",
+          "en_json": "ListAiGuardInstances_en.json"
+        },
+        {
+          "key": "ListAiGuardOverviewSummary",
+          "name": "ListAiGuardOverviewSummary",
+          "info_version": "v1",
+          "cn_json": "ListAiGuardOverviewSummary.json",
+          "en_json": "ListAiGuardOverviewSummary_en.json"
+        },
+        {
+          "key": "ListAiGuardPolicy",
+          "name": "ListAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "ListAiGuardPolicy.json",
+          "en_json": "ListAiGuardPolicy_en.json"
+        },
+        {
+          "key": "ListAiGuardRule",
+          "name": "ListAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "ListAiGuardRule.json",
+          "en_json": "ListAiGuardRule_en.json"
+        },
+        {
           "key": "ListAntiTamperPolicyRules",
           "name": "ListAntiTamperPolicyRules",
           "info_version": "v1",
@@ -139935,6 +140998,41 @@
           "en_json": "ListBandwidthTimeline_en.json"
         },
         {
+          "key": "ListBotMRequestDistribution",
+          "name": "ListBotMRequestDistribution",
+          "info_version": "v1",
+          "cn_json": "ListBotMRequestDistribution.json",
+          "en_json": "ListBotMRequestDistribution_en.json"
+        },
+        {
+          "key": "ListBotMRules",
+          "name": "ListBotMRules",
+          "info_version": "v1",
+          "cn_json": "ListBotMRules.json",
+          "en_json": "ListBotMRules_en.json"
+        },
+        {
+          "key": "ListBotMScoreDistribution",
+          "name": "ListBotMScoreDistribution",
+          "info_version": "v1",
+          "cn_json": "ListBotMScoreDistribution.json",
+          "en_json": "ListBotMScoreDistribution_en.json"
+        },
+        {
+          "key": "ListBotMTimeline",
+          "name": "ListBotMTimeline",
+          "info_version": "v1",
+          "cn_json": "ListBotMTimeline.json",
+          "en_json": "ListBotMTimeline_en.json"
+        },
+        {
+          "key": "ListBotMTopnRequest",
+          "name": "ListBotMTopnRequest",
+          "info_version": "v1",
+          "cn_json": "ListBotMTopnRequest.json",
+          "en_json": "ListBotMTopnRequest_en.json"
+        },
+        {
           "key": "ListCcPolicyRules",
           "name": "ListCcPolicyRules",
           "info_version": "v1",
@@ -139961,6 +141059,20 @@
           "info_version": "v1",
           "cn_json": "ListCompositeHosts.json",
           "en_json": "ListCompositeHosts_en.json"
+        },
+        {
+          "key": "ListCustomAnswers",
+          "name": "ListCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "ListCustomAnswers.json",
+          "en_json": "ListCustomAnswers_en.json"
+        },
+        {
+          "key": "ListCustomLlm",
+          "name": "ListCustomLlm",
+          "info_version": "v1",
+          "cn_json": "ListCustomLlm.json",
+          "en_json": "ListCustomLlm_en.json"
         },
         {
           "key": "ListCustomPolicyRules",
@@ -140103,6 +141215,13 @@
           "en_json": "ListOverviewsHostDomains_en.json"
         },
         {
+          "key": "ListPiiCategories",
+          "name": "ListPiiCategories",
+          "info_version": "v1",
+          "cn_json": "ListPiiCategories.json",
+          "en_json": "ListPiiCategories_en.json"
+        },
+        {
           "key": "ListPolicy",
           "name": "ListPolicy",
           "info_version": "v1",
@@ -140208,6 +141327,13 @@
           "en_json": "ListStatistics_en.json"
         },
         {
+          "key": "ListSystemLexicons",
+          "name": "ListSystemLexicons",
+          "info_version": "v1",
+          "cn_json": "ListSystemLexicons.json",
+          "en_json": "ListSystemLexicons_en.json"
+        },
+        {
           "key": "ListThreats",
           "name": "ListThreats",
           "info_version": "v1",
@@ -140299,6 +141425,62 @@
           "en_json": "RenameInstance_en.json"
         },
         {
+          "key": "SetAiAppSetting",
+          "name": "SetAiAppSetting",
+          "info_version": "v1",
+          "cn_json": "SetAiAppSetting.json",
+          "en_json": "SetAiAppSetting_en.json"
+        },
+        {
+          "key": "ShowAiApp",
+          "name": "ShowAiApp",
+          "info_version": "v1",
+          "cn_json": "ShowAiApp.json",
+          "en_json": "ShowAiApp_en.json"
+        },
+        {
+          "key": "ShowAiAppSetting",
+          "name": "ShowAiAppSetting",
+          "info_version": "v1",
+          "cn_json": "ShowAiAppSetting.json",
+          "en_json": "ShowAiAppSetting_en.json"
+        },
+        {
+          "key": "ShowAiGuardAttackDistribution",
+          "name": "ShowAiGuardAttackDistribution",
+          "info_version": "v1",
+          "cn_json": "ShowAiGuardAttackDistribution.json",
+          "en_json": "ShowAiGuardAttackDistribution_en.json"
+        },
+        {
+          "key": "ShowAiGuardLtsConfig",
+          "name": "ShowAiGuardLtsConfig",
+          "info_version": "v1",
+          "cn_json": "ShowAiGuardLtsConfig.json",
+          "en_json": "ShowAiGuardLtsConfig_en.json"
+        },
+        {
+          "key": "ShowAiGuardPolicy",
+          "name": "ShowAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "ShowAiGuardPolicy.json",
+          "en_json": "ShowAiGuardPolicy_en.json"
+        },
+        {
+          "key": "ShowAiGuardRequestTimeline",
+          "name": "ShowAiGuardRequestTimeline",
+          "info_version": "v1",
+          "cn_json": "ShowAiGuardRequestTimeline.json",
+          "en_json": "ShowAiGuardRequestTimeline_en.json"
+        },
+        {
+          "key": "ShowAiGuardRule",
+          "name": "ShowAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "ShowAiGuardRule.json",
+          "en_json": "ShowAiGuardRule_en.json"
+        },
+        {
           "key": "ShowAnticrawlerRule",
           "name": "ShowAnticrawlerRule",
           "info_version": "v1",
@@ -140318,6 +141500,13 @@
           "info_version": "v1",
           "cn_json": "ShowAntitamperRule.json",
           "en_json": "ShowAntitamperRule_en.json"
+        },
+        {
+          "key": "ShowBotMRule",
+          "name": "ShowBotMRule",
+          "info_version": "v1",
+          "cn_json": "ShowBotMRule.json",
+          "en_json": "ShowBotMRule_en.json"
         },
         {
           "key": "ShowCcRule",
@@ -140346,6 +141535,20 @@
           "info_version": "v1",
           "cn_json": "ShowConsoleConfig.json",
           "en_json": "ShowConsoleConfig_en.json"
+        },
+        {
+          "key": "ShowCustomAnswers",
+          "name": "ShowCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "ShowCustomAnswers.json",
+          "en_json": "ShowCustomAnswers_en.json"
+        },
+        {
+          "key": "ShowCustomLlm",
+          "name": "ShowCustomLlm",
+          "info_version": "v1",
+          "cn_json": "ShowCustomLlm.json",
+          "en_json": "ShowCustomLlm_en.json"
         },
         {
           "key": "ShowCustomRule",
@@ -140439,6 +141642,13 @@
           "en_json": "ShowPremiumHost_en.json"
         },
         {
+          "key": "ShowPresignedUrl",
+          "name": "ShowPresignedUrl",
+          "info_version": "v1",
+          "cn_json": "ShowPresignedUrl.json",
+          "en_json": "ShowPresignedUrl_en.json"
+        },
+        {
           "key": "ShowPrivacyRule",
           "name": "ShowPrivacyRule",
           "info_version": "v1",
@@ -140509,6 +141719,55 @@
           "en_json": "UpdateAccessProgress_en.json"
         },
         {
+          "key": "UpdateAiApp",
+          "name": "UpdateAiApp",
+          "info_version": "v1",
+          "cn_json": "UpdateAiApp.json",
+          "en_json": "UpdateAiApp_en.json"
+        },
+        {
+          "key": "UpdateAiAppPolicy",
+          "name": "UpdateAiAppPolicy",
+          "info_version": "v1",
+          "cn_json": "UpdateAiAppPolicy.json",
+          "en_json": "UpdateAiAppPolicy_en.json"
+        },
+        {
+          "key": "UpdateAiAppProtectStatus",
+          "name": "UpdateAiAppProtectStatus",
+          "info_version": "v1",
+          "cn_json": "UpdateAiAppProtectStatus.json",
+          "en_json": "UpdateAiAppProtectStatus_en.json"
+        },
+        {
+          "key": "UpdateAiGuardLtsConfig",
+          "name": "UpdateAiGuardLtsConfig",
+          "info_version": "v1",
+          "cn_json": "UpdateAiGuardLtsConfig.json",
+          "en_json": "UpdateAiGuardLtsConfig_en.json"
+        },
+        {
+          "key": "UpdateAiGuardPolicy",
+          "name": "UpdateAiGuardPolicy",
+          "info_version": "v1",
+          "cn_json": "UpdateAiGuardPolicy.json",
+          "en_json": "UpdateAiGuardPolicy_en.json"
+        },
+        {
+          "key": "UpdateAiGuardRule",
+          "name": "UpdateAiGuardRule",
+          "info_version": "v1",
+          "cn_json": "UpdateAiGuardRule.json",
+          "en_json": "UpdateAiGuardRule_en.json"
+        },
+        {
+          "key": "UpdateAiGuardRuleStatus",
+          "name": "UpdateAiGuardRuleStatus",
+          "info_version": "v1",
+          "cn_json": "UpdateAiGuardRuleStatus.json",
+          "en_json": "UpdateAiGuardRuleStatus_en.json"
+        },
+        {
           "key": "UpdateAlertNoticeConfig",
           "name": "UpdateAlertNoticeConfig",
           "info_version": "v1",
@@ -140544,6 +141803,48 @@
           "en_json": "UpdateAntileakageRule_en.json"
         },
         {
+          "key": "UpdateBotMCategoryStatus",
+          "name": "UpdateBotMCategoryStatus",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMCategoryStatus.json",
+          "en_json": "UpdateBotMCategoryStatus_en.json"
+        },
+        {
+          "key": "UpdateBotMRuleAction",
+          "name": "UpdateBotMRuleAction",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMRuleAction.json",
+          "en_json": "UpdateBotMRuleAction_en.json"
+        },
+        {
+          "key": "UpdateBotMRuleDefenseStrategy",
+          "name": "UpdateBotMRuleDefenseStrategy",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMRuleDefenseStrategy.json",
+          "en_json": "UpdateBotMRuleDefenseStrategy_en.json"
+        },
+        {
+          "key": "UpdateBotMRuleStatus",
+          "name": "UpdateBotMRuleStatus",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMRuleStatus.json",
+          "en_json": "UpdateBotMRuleStatus_en.json"
+        },
+        {
+          "key": "UpdateBotMTenantPolicy",
+          "name": "UpdateBotMTenantPolicy",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMTenantPolicy.json",
+          "en_json": "UpdateBotMTenantPolicy_en.json"
+        },
+        {
+          "key": "UpdateBotMTrafficDetectionCondition",
+          "name": "UpdateBotMTrafficDetectionCondition",
+          "info_version": "v1",
+          "cn_json": "UpdateBotMTrafficDetectionCondition.json",
+          "en_json": "UpdateBotMTrafficDetectionCondition_en.json"
+        },
+        {
           "key": "UpdateCcRule",
           "name": "UpdateCcRule",
           "info_version": "v1",
@@ -140556,6 +141857,20 @@
           "info_version": "v1",
           "cn_json": "UpdateCertificate.json",
           "en_json": "UpdateCertificate_en.json"
+        },
+        {
+          "key": "UpdateCustomAnswers",
+          "name": "UpdateCustomAnswers",
+          "info_version": "v1",
+          "cn_json": "UpdateCustomAnswers.json",
+          "en_json": "UpdateCustomAnswers_en.json"
+        },
+        {
+          "key": "UpdateCustomLlm",
+          "name": "UpdateCustomLlm",
+          "info_version": "v1",
+          "cn_json": "UpdateCustomLlm.json",
+          "en_json": "UpdateCustomLlm_en.json"
         },
         {
           "key": "UpdateCustomRule",

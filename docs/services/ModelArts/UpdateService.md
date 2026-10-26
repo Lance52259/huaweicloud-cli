@@ -8,73 +8,21 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --service_id
     required    string    path    服务ID。
-  --additional_properties.{*}.log_report_channels.[N].configuration.files.[N].file_pattern
-    optional    string    body    **参数解释：**
-    日志文件名称。
-    **约束限制：**
-    只能包含大写字母，小写字母，数字或特殊字符-_*?，不支持.gz .tar .zip后缀类型，长度不能超过 255 个字符。
-    **取值范围：**
-    不涉及
-    **默认取值：**
-    不涉及。
-  --additional_properties.{*}.log_report_channels.[N].configuration.files.[N].log_path
-    optional    string    body    **参数解释：**
-    日志文件路径。
-    **约束限制：**
-    1.路径必须以 / 开头，且第一级目录不能使用通配符，只能包含大写字母，小写字母，数字或特殊符号-_/*?，长度不能超过 512 个字符。
-    2.最多允许三级目录使用通配符进行匹配。
-    **取值范围：**
-    不涉及
-    **默认取值：**
-    不涉及。
   --additional_properties.{*}.log_report_channels.[N].configuration.log_group_id
-    optional    string    body    **参数解释：**
-    日志组ID，用户选择自己已有的日志组，不填时，会自动创建。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
+    optional    string    body    LTS日志组id，长度64。
   --additional_properties.{*}.log_report_channels.[N].configuration.log_stream_id
-    optional    string    body    **参数解释：**
-    日志流id，用户选择自己已有的日志组。不填时，会自动创建。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
-  --additional_properties.{*}.log_report_channels.[N].configuration.status
-    optional    string    body    **参数解释：**
-    日志服务状态。
-    **取值范围：**
-    - ON：开启。
-    - OFF：关闭。
-    **默认取值：**
-    ON。
-  --additional_properties.{*}.log_report_channels.[N].configuration.type
-    optional    string    body    **参数解释：**
-    LTS日志类型。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    - STDOUT：容器标准输出
-    - EVENT：Kubernetes事件
-    - FILE：容器日志文件
-    **默认取值：**
-    不涉及。
+    optional    string    body    LTS日志流id，长度64。
   --additional_properties.{*}.log_report_channels.[N].type
     optional    string    body    日志通道类型（目前支持LTS）。
   --additional_properties.{*}.smn_notification.{*}.events.[N]
@@ -167,13 +115,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud ModelArts UpdateService --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts UpdateService --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud ModelArts UpdateService --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -183,16 +135,8 @@ hcloud ModelArts UpdateService --skeleton
         "log_report_channels": [
           {
             "configuration": {
-              "files": [
-                {
-                  "file_pattern": "value",
-                  "log_path": "value"
-                }
-              ],
               "log_group_id": "value",
-              "log_stream_id": "value",
-              "status": "value",
-              "type": "value"
+              "log_stream_id": "value"
             },
             "type": "value"
           }
@@ -290,16 +234,18 @@ hcloud ModelArts UpdateService --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud ModelArts UpdateService --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 

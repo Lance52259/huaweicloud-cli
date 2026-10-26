@@ -8,17 +8,19 @@ This API is used to verify the API definition, that is, whether the API path or 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --ApiCheckInfoV2
+    required    object    body    -
   --api_id
     optional    string    body    ID of the API to be compared.
   --group_id
@@ -55,17 +57,22 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud APIG CheckApisV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud APIG CheckApisV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud APIG CheckApisV2/v2 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "ApiCheckInfoV2": "value",
     "api_id": "value",
     "group_id": "value",
     "match_mode": "value",
@@ -82,16 +89,18 @@ hcloud APIG CheckApisV2/v2 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud APIG CheckApisV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

@@ -8,19 +8,20 @@ This API is used to query tags of a specific type of resource in a project.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --resource_type
-    required    string    path    Specifies the resource type. The option is as follows:
+    required    string    path    Specifies the resource type. The options are as follows:
     
     scaling_group_tag: indicates that the resource type is AS groups.
+    scaling_configuration_tag: indicates that the resource type is AS configurations.
 ```
 
 ## Examples
@@ -30,7 +31,6 @@ hcloud AS ListScalingTagInfosByTenantId --cli-profile=profileName --project_id=v
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

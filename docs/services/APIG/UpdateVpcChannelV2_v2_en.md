@@ -12,11 +12,11 @@ If the VPC channel is overwritten with an empty backend server group list, all t
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -25,6 +25,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
   --vpc_channel_id
     required    string    path    VPC channel ID.
+  --VpcCreate
+    required    object    body    -
   --balance_strategy
     required    integer    body    Distribution algorithm.
     - 1: Weighted round robin (WRR).
@@ -79,6 +81,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Version of the backend server group. This parameter is supported only when the VPC channel type is microservice.
   --member_groups.[N].reference_vpc_channel_id
     optional    string    body    ID of the reference load balance channel. This parameter is supported only when the VPC channel type is reference (vpc_channel_type=reference).
+  --members.[N]
+    optional    object    body    Backend instances of the VPC channel.
+    
+    This field will not be used to add or update backend instances for a reference load balance channel.
   --members.[N].ecs_id
     optional    string    body    Backend server ID.
     
@@ -181,6 +187,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     If vpc_channel_type is non-empty and type is empty or 0, the value of vpc_channel_type is used to specify the load balance channel type.
     
     When you modify a load balance channel, the channel type will remain unchanged.
+  --vpc_health_config
+    optional    object    body    -
   --vpc_health_config.enable_client_ssl
     optional    boolean    body    Indicates whether to enable two-way authentication. If this function is enabled, the certificate specified in the backend_client_certificate configuration item of the instance is used.
   --vpc_health_config.http_code
@@ -218,17 +226,22 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud APIG UpdateVpcChannelV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud APIG UpdateVpcChannelV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud APIG UpdateVpcChannelV2/v2 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "VpcCreate": "value",
     "balance_strategy": 1,
     "dict_code": "value",
     "member_groups": [
@@ -324,16 +337,18 @@ hcloud APIG UpdateVpcChannelV2/v2 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud APIG UpdateVpcChannelV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

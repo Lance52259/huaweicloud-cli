@@ -8,11 +8,11 @@ This API is used to update MR approving settings.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --repository_id
@@ -27,6 +27,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     Merge request (MR) approving setting ID.
   --append_approver_ids.[N]
     optional    array<integer>    body    ID list of approvers to be added
+  --append_approvers.[N]
+    optional    object    body    Entity list of approvers to be added
   --append_approvers.[N].avatar_path
     optional    string    body    User profile picture path
   --append_approvers.[N].avatar_url
@@ -64,6 +66,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    User homepage
   --append_reviewer_ids.[N]
     optional    array<integer>    body    ID list of reviewers to be added
+  --append_reviewers.[N]
+    optional    object    body    Entity list of reviewers to be added
   --append_reviewers.[N].avatar_path
     optional    string    body    User profile picture path
   --append_reviewers.[N].avatar_url
@@ -105,6 +109,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    integer    body    Minimum number of reviewers
   --approver_ids.[N]
     optional    array<integer>    body    Approver ID list
+  --approvers.[N]
+    optional    object    body    Approver entity list
   --approvers.[N].avatar_path
     optional    string    body    User profile picture path
   --approvers.[N].avatar_url
@@ -144,6 +150,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    boolean    body    Whether to add approvers or reviewers only from the following
   --assignee_ids.[N]
     optional    array<integer>    body    Merger ID list
+  --assignees.[N]
+    optional    object    body    Merger entity list
   --assignees.[N].avatar_path
     optional    string    body    User profile picture path
   --assignees.[N].avatar_url
@@ -192,6 +200,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    boolean    body    Whether to reset review gate status during push
   --reviewer_ids.[N]
     optional    array<integer>    body    Reviewer ID list
+  --reviewers.[N]
+    optional    object    body    Reviewer entity list
   --reviewers.[N].avatar_path
     optional    string    body    User profile picture path
   --reviewers.[N].avatar_url
@@ -236,13 +246,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -365,16 +379,18 @@ hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

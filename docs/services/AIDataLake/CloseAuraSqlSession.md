@@ -10,11 +10,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --session_id
@@ -23,9 +23,9 @@
     **取值范围**：长度为1~36个字符，支持大小写英文字母、数字、连字符。
     **默认取值**：不涉及。
   --workspace_id
-    required    string    path    **参数解释**：工作空间的ID。
+    required    string    path    **参数解释**：工作空间ID，可通过[获取工作空间ID](aidatalake_02_0044.xml)获取。
     **约束限制**：不涉及。
-    **取值范围**：长度为1~36个字符，支持大小写英文字母、数字、连字符。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
 ```
 
@@ -36,15 +36,12 @@ hcloud AIDataLake CloseAuraSqlSession --cli-profile=profileName --session_id=val
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 
-spec 中缺少 Response 信息，请补充后重新生成。
 
 ## 常见错误码
 

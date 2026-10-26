@@ -2,7 +2,7 @@
 
 This API is used to create or delete a tag.
 
-Each AS group can have a maximum of 10 tags added to it.
+Each AS group or AS configuration can have a maximum of 10 tags added to it.
 
 - Service: AS (AS)
 - API Version: v1
@@ -10,11 +10,11 @@ Each AS group can have a maximum of 10 tags added to it.
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -22,9 +22,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --resource_id
     required    string    path    Resource ID
   --resource_type
-    required    string    path    Specifies the resource type. The option is as follows:
+    required    string    path    Specifies the resource type. The options are as follows:
     
     scaling_group_tag: indicates that the resource type is AS groups.
+    scaling_configuration_tag: indicates that the resource type is AS configurations.
   --action
     required    string    body    Specifies the operation ID. The value is case-sensitive and can be any of the following:delete: indicates deleting a tag.create: indicates creating a tag. If the same key value already exists, it will be overwritten.
   --tags.[N].key
@@ -35,13 +36,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AS CreateScalingTagInfo --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AS CreateScalingTagInfo --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AS CreateScalingTagInfo --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -62,20 +67,21 @@ hcloud AS CreateScalingTagInfo --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AS CreateScalingTagInfo --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

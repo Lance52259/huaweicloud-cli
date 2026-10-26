@@ -1,0 +1,1 @@
+{"Params":null,"Description":"This API is used to list versions of the landing zone.","Request":{"Scheme":"https","Path":"/v1/landing-zone/version","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"b7706c4bf596100efd05d43d09cde12b","UpdateTime":0,"CLIVersion":""}

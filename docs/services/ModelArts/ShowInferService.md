@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -35,7 +35,6 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -397,6 +396,11 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
     单个服务任务限制总数。
     **取值范围：**
     [0, 10000]。
+  version.runtime_config.smart_routing_enable
+    boolean    **参数解释：**
+    智能分流开启字段。
+    **取值范围：**
+    [true, false]。
   version.upgrade_config.type
     string    **参数解释：**
     升级类型。
@@ -748,6 +752,12 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
     配置实例个数。
     **取值范围：**
     不涉及。
+  version.instance_groups.[N].unit_configs.[N].cpu_affinity
+    boolean    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   version.instance_groups.[N].unit_configs.[N].group_count
     integer    **参数解释：**
     单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
@@ -1074,6 +1084,12 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
     长度不超过128字符。
     **默认取值：**
     不涉及。
+  version.instance_groups.[N].unit_configs.[N].group_policy.schedule_scope
+    string    **参数解释：**
+    调度范围。
+    **取值范围：**
+    HYPERNODE：超节点调度
+    SLICE：柜级调度
   version.instance_groups.[N].weight
     integer    **参数解释：**
     权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
@@ -1301,7 +1317,7 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
     **默认取值：**
     不涉及。
   version.instance_groups.[N].advanced_config.deploy_timeout_minutes
-    string    **参数解释：**
+    integer    **参数解释：**
     部署超时时间
   version.instance_groups.[N].advanced_config.upgrade_config.type
     string    **参数解释：**
@@ -1426,6 +1442,16 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
   version.instance_groups.[N].advanced_config.custom_metrics_path
     string    **参数解释：**
     自定义监控采集指标地址
+  version.instance_groups.[N].advanced_config.mooncake_enable
+    boolean    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   version.instance_groups.[N].advanced_config.port
     integer    **参数解释：**
     容器端口
@@ -1619,12 +1645,12 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
     string    **参数解释：**
     服务提供者的账号id（创建服务时通过X-Auth-Token-Provider请求头解析iam token而来），该值不为空时，该服务的所有更新操作需要在请求头中添加X-Auth-Token-Provider，取值为该账号id的domain级或project级token。
   frozen_infos.[N].scene
-    string    冻结场景。可选值如下：
+    string    **参数解释：**冻结场景。可选值如下：
     - ARREAR：欠费冻结
     - POLICE：公安冻结
     - ILLEGAL：违规冻结
   frozen_infos.[N].effect
-    integer    冻结后的影响。可选值如下：
+    integer    **参数解释：**冻结后的影响。可选值如下：
     - 1：冻结后可释放
     - 2：冻结后不可释放
 ```
@@ -1768,7 +1794,8 @@ hcloud ModelArts ShowInferService --cli-profile=profileName --project_id=value -
         "group_enable": false,
         "secret_enable": false,
         "secret_volumes": []
-      }
+      },
+      "smart_routing_enable": false
     },
     "upgrade_config": {
       "rolling_update": {

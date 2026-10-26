@@ -1,6 +1,6 @@
 # CancelRayJob
 
-Cancel Job. Mainly used for canceling running Ray Job scenarios. This API is asynchronous. After canceling Job request returns job_ID, at this point the cancellation Job is not immediately complete, need to call[Show Ray Job Details] (ShowRayJob.xml) to query job status, when job status is CANCELED, the cancellation Job succeeded.
+Cancel Job. Mainly used for canceling running Ray Job scenarios. This API is asynchronous. After canceling Job request returns job_ID, at this point the cancellation Job is not immediately complete, need to call[Show Ray Job Details](ShowRayJob.xml) to query job status, when job status is CANCELED, the cancellation Job succeeded.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Cancel Job. Mainly used for canceling running Ray Job scenarios. This API is asy
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --job_id
@@ -34,11 +34,9 @@ hcloud AIDataLake CancelRayJob --cli-profile=profileName --job_id=value --worksp
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

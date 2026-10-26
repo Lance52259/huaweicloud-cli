@@ -1,6 +1,6 @@
 # RunSparkSql
 
-Execute SparkSql Job, this API is asynchronous. After a successful call, it returns the job ID (statement_id),You can query job execution results through the job status API, see[Show SparkSql Job State] (ShowSparkSqlState.xml).
+Execute SparkSql Job, this API is asynchronous. After a successful call, it returns the job ID (statement_id）,You can query job execution results through the job status API, see[Show SparkSql Job State](ShowSparkSqlState.xml)。
 
 
 - Service: AIDataLake (AIDataLake)
@@ -9,11 +9,11 @@ Execute SparkSql Job, this API is asynchronous. After a successful call, it retu
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --X-Client-Token
@@ -57,31 +57,31 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Value Range**: Length is 1-512 characters.
     **Default Value**: N/A.
   --parameters.[N].key
-    optional    string    body    **Parameter Description**: Placeholder key, used to identify parameter positions in SQL statements. e.g.: in SQL statements${key}.
+    optional    string    body    **Parameter Description**: Placeholder key, used to identify parameter positions in SQL statements. e.g.: in SQL statements${key}。
     **Constraints**: N/A.
     **Value Range**: Length is 1-128 characters.
     **Default Value**: N/A.
   --parameters.[N].value
     optional    string    body    **Parameter Description**: Placeholder value, used to replace placeholders in SQL statements. Based on value_type, the value format differs.
-    - STRING: String, e.g.: "xxx".
-    - DECIMAL: Fixed-point number, e.g.: "12.1".
-    - INTEGER: Integer, e.g.: "13".
-    - DATE: Date timestamp, e.g.: "1779188276372".
-    - TIMESTAMP: Timestamp, e.g.: "1779188276372".
+    - STRING: String, e.g.: “xxx”.
+    - DECIMAL: Fixed-point number, e.g.: “12.1”.
+    - INTEGER: Integer, e.g.: “13”.
+    - DATE: Date timestamp, e.g.: “1779188276372”.
+    - TIMESTAMP: Timestamp, e.g.: “1779188276372”.
     **Value Range**: Length is 1-512 characters.
     **Default Value**: N/A.
   --parameters.[N].value_type
     optional    string    body    **Parameter Description**: Placeholder type, used to identify the data type of the placeholder value.
     **Constraints**: N/A.
-    **Value Range**:
+    **Value Range**: 
       - STRING: String type.
       - DECIMAL: Fixed-point number type.
       - INTEGER: Integer type.
       - DATE: Date type.
       - TIMESTAMP: Timestamp type.
-    **Default Value**: STRING.
+    **Default Value**: STRING。
   --spark_config.{*}
-    optional    string    body    **Parameter Description**: User-defined Spark parameter configuration, used to optimize job performance. Format is key/value pairs, Key is the parameter name, Value is the parameter value. e.g.: spark.executor.memory=4g.
+    optional    string    body    **Parameter Description**: User-defined Spark parameter configuration, used to optimize job performance. Format is key/value pairs, Key is the parameter name, Value is the parameter value. e.g.: spark.executor.memory=4g。
     **Constraints**: The number of parameter configuration items cannot exceed 100, and each parameter value length does not exceed 1024 characters.
   --timeout.queued_timeout
     optional    integer    body    **Parameter Description**: Job queue timeout, in minutes. If the job has not started running after this time, the job will be marked as queue timeout and failed.
@@ -93,13 +93,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AIDataLake RunSparkSql --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake RunSparkSql --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AIDataLake RunSparkSql --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -137,16 +141,18 @@ hcloud AIDataLake RunSparkSql --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AIDataLake RunSparkSql --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

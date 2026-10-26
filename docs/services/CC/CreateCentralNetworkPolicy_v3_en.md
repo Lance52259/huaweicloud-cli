@@ -9,11 +9,11 @@ This API is used to add a central network policy. A policy cannot be modified. I
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --central_network_id
@@ -22,14 +22,20 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    path    Account ID.
   --central_network_policy_document.default_plane
     required    string    body    Name of the default central network plane.
+  --central_network_policy_document.planes.[N]
+    required    object    body    List of the central network planes.
   --central_network_policy_document.planes.[N].name
     required    string    body    Instance name.
+  --central_network_policy_document.er_instances.[N]
+    optional    object    body    List of the enterprise routers on a central network.
   --central_network_policy_document.er_instances.[N].enterprise_router_id
     optional    string    body    Enterprise router ID.
   --central_network_policy_document.er_instances.[N].project_id
     optional    string    body    Project ID.
   --central_network_policy_document.er_instances.[N].region_id
     optional    string    body    Region ID.
+  --central_network_policy_document.planes.[N].associate_er_tables.[N]
+    optional    object    body    List of the enterprise routers on a central network.
   --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_id
     optional    string    body    Enterprise router ID.
   --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_table_id
@@ -38,6 +44,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Project ID.
   --central_network_policy_document.planes.[N].associate_er_tables.[N].region_id
     optional    string    body    Region ID.
+  --central_network_policy_document.planes.[N].custom_er_connections.[N]
+    optional    object    body    Custom attachment on an enterprise router added to a central network.
+  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N]
+    optional    object    body    -
   --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_id
     optional    string    body    Enterprise router ID.
   --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_table_id
@@ -48,6 +58,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Region ID.
   --central_network_policy_document.planes.[N].custom_er_connections.[N].index
     optional    integer    body    Connection number.
+  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N]
+    optional    object    body    Whether to exclude the connections to enterprise routers on the central network.
   --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].enterprise_router_id
     optional    string    body    Enterprise router ID.
   --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].project_id
@@ -60,13 +72,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud CC CreateCentralNetworkPolicy/v3 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud CC CreateCentralNetworkPolicy/v3 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud CC CreateCentralNetworkPolicy/v3 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -123,16 +139,18 @@ hcloud CC CreateCentralNetworkPolicy/v3 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud CC CreateCentralNetworkPolicy/v3 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

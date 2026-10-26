@@ -8,11 +8,11 @@ This interface is used to query details about an AS configuration by configurati
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -28,7 +28,6 @@ hcloud AS ShowScalingConfig --cli-profile=profileName --project_id=value --scali
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
@@ -114,6 +113,12 @@ Successful response (HTTP 200) fields:
     string    Specifies the priority policy used when there are multiple flavors and instances to be created using an AS configuration.
   scaling_configuration.instance_config.cpu_options.hw_cpu_threads
     integer    Specifies whether to enable CPU hyper-threading. The value can be 1 or 2.
+  scaling_configuration.instance_config.tags.[N].key
+    string    Specifies the tag key. It contains a maximum of 36 Unicode characters. It cannot be left blank (This parameter is not verified in the search process.) A maximum of 10 keys are allowed and the key cannot be left blank or an empty string. Each key must be unique.
+  scaling_configuration.instance_config.tags.[N].value
+    string    Specifies tag values. A value contains a maximum of 43 Unicode characters. A key contains a maximum of 10 values. Each value of the same key must be unique.
+  scaling_configuration.instance_config.tag_transmission_policy
+    string    Tag transmission policy. OVERRIDE indicates that scaling configuration tags are used during scaling. SUPPRESS indicates that scaling group tags are used during scaling. Default value: SUPPRESS.
   scaling_configuration.create_time
     string    Specifies the time when AS configurations are created. The time format complies with UTC.
   scaling_configuration.scaling_group_id

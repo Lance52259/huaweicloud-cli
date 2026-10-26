@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -63,7 +63,7 @@
     不涉及
   --subscription_type
     required    string    body    **参数解释：**
-    订阅类型，接收安全报告的订阅方式（如slient表示静默订阅）。
+    订阅类型，接收安全报告的订阅方式（如silent表示静默订阅）。
     **约束限制：**
     不涉及
     **取值范围：**
@@ -236,13 +236,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud WAF UpdateSecurityReportSubscription --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud WAF UpdateSecurityReportSubscription --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud WAF UpdateSecurityReportSubscription --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -281,12 +285,15 @@ hcloud WAF UpdateSecurityReportSubscription --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -296,6 +303,15 @@ hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-json
   subscription_id
     string    **参数解释：**
     订阅ID，唯一标识当前安全报告订阅。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  report_id
+    string    **参数解释：**
+    报告ID，关联当前订阅的最新安全报告唯一标识。
     **约束限制：**
     不涉及
     **取值范围：**
@@ -335,6 +351,16 @@ hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-json
     - monthly_report ： 月报
     - custom_report ： 自定义
     
+    **默认取值：**
+    不涉及
+  report_status
+    string    **参数解释：**
+    报告开启状态
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - opened：已开启
+    - closed：已关闭
     **默认取值：**
     不涉及
   topic_urn
@@ -458,9 +484,9 @@ hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-json
     仅支持true、false两个布尔值
     **默认取值：**
     true
-  report_content_subscription.top_abnormal_urls_enable
+  report_content_subscription.top_error_pages_enable
     boolean    **参数解释：**
-    是否启用TOP异常URL统计（true表示启用，false表示禁用）。
+    是否启用TOP异常页面统计（true表示启用，false表示禁用）。
     **约束限制：**
     不涉及
     **取值范围：**
@@ -503,6 +529,33 @@ hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-json
     不涉及
     **默认取值：**
     不涉及
+  template_eps_id
+    string    **参数解释：**
+    模板企业项目ID，订阅关联的模板企业项目唯一标识。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  is_report_created
+    boolean    **参数解释：**
+    是否已生成报告，标识当前订阅是否已生成过安全报告（true表示已生成，false表示未生成）。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    仅支持true、false两个布尔值
+    **默认取值：**
+    false
+  latest_create_time
+    integer    **参数解释：**
+    最近生成时间，最近一次生成安全报告的时间戳（毫秒级）。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
 ```
 
 ## 输出示例
@@ -511,7 +564,37 @@ hcloud WAF UpdateSecurityReportSubscription --cli-profile=profileName --cli-json
 
 ```json
 {
-  "subscription_id": "ae8ee8e1bd9c4ec88dc02c5e8a72c9b7"
+  "enterprise_project_id": "enterprise_project_id_a3689dd280f8",
+  "is_all_enterprise_project": false,
+  "is_report_created": false,
+  "latest_create_time": 0,
+  "report_category": "daily_report",
+  "report_content_subscription": {
+    "attack_type_distribution_enable": false,
+    "bandwidth_statistics_enable": false,
+    "group_by_day_enable": false,
+    "overview_statistics_enable": false,
+    "qps_statistics_enable": false,
+    "request_statistics_enable": false,
+    "response_code_statistics_enable": false,
+    "top_attack_source_ips_enable": false,
+    "top_attack_source_locations_enable": false,
+    "top_attacked_domains_enable": false,
+    "top_attacked_urls_enable": false,
+    "top_error_pages_enable": false
+  },
+  "report_id": "report_id_e091acbf3882",
+  "report_name": "report_name_fb1d7ca750d9",
+  "report_status": "opened",
+  "sending_period": "morning",
+  "stat_period": {
+    "begin_time": 0,
+    "end_time": 0
+  },
+  "subscription_id": "ae8ee8e1bd9c4ec88dc02c5e8a72c9b7",
+  "subscription_type": "smn_topic",
+  "template_eps_id": "template_eps_id_6ad12cb48938",
+  "topic_urn": "topic_urn_3bdad7ad545b"
 }
 ```
 ### 错误响应示例（HTTP 400）

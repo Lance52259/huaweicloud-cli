@@ -1,0 +1,114 @@
+# BatchCreateV2ResourceTags
+
+Batch add resource tags. This API is synchronous, with no companion API. When creating, duplicate key data is not allowed. If the key already exists in the database, the value is overwritten.
+
+- Service: AIDataLake (AIDataLake)
+- API Version: v2
+- Request: `POST /v2/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/create`
+
+## Options
+
+### Global Parameters
+
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### Operation Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --resource_id
+    required    string    path    **Parameter Description**: Tag associated resource ID.
+    **Constraints**: Cannot be empty.
+    **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
+    **Default Value**: N/A.
+  --resource_type
+    required    string    path    **Parameter Description**: Endpoint engine type list.
+    **Constraints**: Cannot be empty.
+    **Value Range**: 
+      - aidatalake-workspace: Workspace.
+      - aidatalake-endpoint-ray: Ray engine endpoint.
+      - aidatalake-endpoint-aura: Aura engine endpoint.
+      - aidatalake-endpoint-spark: Spark engine endpoint.
+      - aidatalake-endpoint-flink: Flink engine endpoint.
+      - aidatalake-compute: Compute resource.
+    **Default Value**: N/A.
+  --sys_tags.[N].key
+    optional    string    body    **Parameter Description**: System tag key.
+    **Constraints**: N/A.
+    **Value Range**: _sys_enterprise_project_id，Enterprise project ID.
+    **Default Value**: N/A.
+  --sys_tags.[N].value
+    optional    string    body    **Parameter Description**: System tag value. Enterprise project ID, for how to obtain, see[Obtain enterprise project ID](aidatalake_02_0042.xml)。
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-64 characters.
+    **Default Value**: N/A.
+  --tags.[N].key
+    optional    string    body    **Parameter Description**: Resource tag key.
+    **Constraints**: N/A.
+    **Value Range**: Length 1-128 characters, multilingual letters, spaces, numbers, underscores, dots, colons, slashes, equals signs, plus signs, minus signs, @Symbol combination.
+    **Default Value**: N/A.
+  --tags.[N].value
+    optional    string    body    **Parameter Description**: Resource tag value.
+    **Constraints**: N/A.
+    **Value Range**: Length 0-255 characters, multilingual letters, spaces, numbers, underscores, dots, colons, slashes, equals signs, plus signs, minus signs, @Symbol combination.
+    **Default Value**: N/A.
+```
+
+## Examples
+
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake BatchCreateV2ResourceTags --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud AIDataLake BatchCreateV2ResourceTags --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "body": {
+    "sys_tags": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ],
+    "tags": [
+      {
+        "key": "value",
+        "value": "value"
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value",
+    "resource_id": "value",
+    "resource_type": "value"
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud AIDataLake BatchCreateV2ResourceTags --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+
+## Output
+
+
+## Output Examples
+
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

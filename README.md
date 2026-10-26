@@ -44,8 +44,6 @@
 | [安装](#an-zhuang) | [快速配置](#kuai-su-pei-zhi) | [基本使用](#ji-ben-shi-yong) |
 | [认证模式](#ren-zheng-mo-shi) | [配置管理](#pei-zhi-guan-li) | [输出与查询](#shu-chu-yu-cha-xun) |
 | [高级功能](#gao-ji-gong-neng) | [CCE集群管理](#cce-ji-qun-guan-li) | [常见问题](#chang-jian-wen-ti) |
-| [系统命令](#xi-tong-ming-ling) | | |
-
 ---
 
 ## 📥 安装<a id="an-zhuang"></a>
@@ -139,6 +137,33 @@ hcloud ECS NovaListServers --cli-profile=default --cli-region=cn-north-1 --limit
 > - `--limit=10` 是**操作参数**（API 特有参数，不同 API 不同）
 > - 全局参数与操作参数无顺序要求，可混合使用
 
+### 云服务命令<a id="yun-fu-wu-ming-ling"></a>
+
+KooCLI提供与华为云OpenAPI对应的云服务操作命令，调用格式为 `hcloud <服务> <操作> [--参数名=参数值 ...]`。
+
+云服务命令的详细用法参考 [云服务命令](docs/README.md)。
+
+### 系统命令<a id="xi-tong-ming-ling"></a>
+
+| 分类 | 命令 | 说明 |
+|:-----|:-----|:-----|
+| **配置** | `hcloud configure init` | 初始化配置项 |
+| | `hcloud configure set` | 修改配置项参数 |
+| | `hcloud configure show` | 查看配置项详情 |
+| | `hcloud configure list` | 列出所有配置项 |
+| | `hcloud configure delete` | 删除配置项 |
+| | `hcloud configure clear` | 删除所有配置信息 |
+| | `hcloud configure sso` | SSO 登录 |
+| | `hcloud configure test` | 测试配置项格式 |
+| **工具** | `hcloud version` | 查看版本号 |
+| | `hcloud update` | 更新到最新版本 |
+| | `hcloud auto-complete on` | 开启 Shell 自动补全 |
+| | `hcloud auto-complete off` | 关闭 Shell 自动补全 |
+| **日志** | `hcloud log set` | 设置日志配置 |
+| | `hcloud log show` | 查看日志配置 |
+| **模板** | `hcloud template list` | 列出可用模板 |
+| | `hcloud template download` | 下载模板 |
+
 ### 交互式模式
 
 ```bash
@@ -146,31 +171,6 @@ hcloud --interactive
 ```
 
 逐步提示选择云服务、API 操作和参数，支持 Tab 自动补全。适合不熟悉命令行的用户。
-
-**全局参数分类：**
-
-| 类别 | 参数 | 说明 |
-|:-----|:-----|:-----|
-| 认证 | `--cli-profile` | 指定配置项名称 |
-| | `--cli-access-key` | 访问密钥 ID（AK/SK 模式） |
-| | `--cli-secret-key` | 秘密访问密钥（AK/SK 模式） |
-| | `--cli-security-token` | 安全令牌（临时凭据） |
-| | `--cli-x-auth-token` | 认证 Token（Token 模式） |
-| 区域 | `--cli-region` | API 调用区域 |
-| | `--cli-project-id` | 项目 ID |
-| | `--cli-domain-id` | 账户 ID |
-| 输出 | `--cli-output` | 输出格式（json/table/tsv） |
-| | `--cli-query` | JMESPath 查询表达式 |
-| | `--cli-output-rows` | 表格输出层级深度 |
-| | `--cli-output-cols` | 表格输出列 |
-| | `--cli-output-num` | 是否打印行号（true/false） |
-| 网络 | `--cli-endpoint` | 自定义服务端点 |
-| | `--cli-connect-timeout` | 连接超时时间（秒） |
-| | `--cli-read-timeout` | 读取超时时间（秒） |
-| 调试 | `--debug` | 开启调试模式 |
-| | `--dryrun` | 试运行，不发送实际请求 |
-| 其他 | `--cli-jsonInput` | JSON 格式输入参数 |
-| | `--cli-lang` | 界面语言（zh-cn/en-us） |
 
 ### Dry-run 模式
 
@@ -653,63 +653,6 @@ rm -rf ~/.hcloud
 3. 检查是否有权限访问该集群
 
 </details>
-
----
-
-## 🛠️ 系统命令<a id="xi-tong-ming-ling"></a>
-
-| 分类 | 命令 | 说明 |
-|:-----|:-----|:-----|
-| **配置** | `hcloud configure init` | 初始化配置项 |
-| | `hcloud configure set` | 修改配置项参数 |
-| | `hcloud configure show` | 查看配置项详情 |
-| | `hcloud configure list` | 列出所有配置项 |
-| | `hcloud configure delete` | 删除配置项 |
-| | `hcloud configure clear` | 删除所有配置信息 |
-| | `hcloud configure sso` | SSO 登录 |
-| | `hcloud configure test` | 测试配置项格式 |
-| **工具** | `hcloud version` | 查看版本号 |
-| | `hcloud update` | 更新到最新版本 |
-| | `hcloud auto-complete on` | 开启 Shell 自动补全 |
-| | `hcloud auto-complete off` | 关闭 Shell 自动补全 |
-| **日志** | `hcloud log set` | 设置日志配置 |
-| | `hcloud log show` | 查看日志配置 |
-| **模板** | `hcloud template list` | 列出可用模板 |
-| | `hcloud template download` | 下载模板 |
-
-> 📖 各系统命令的完整参数说明与使用示例，见 [系统命令文档](docs/system_commands.md)。
-
-<details>
-<summary>📝 日志配置详情</summary>
-
-日志按 `level` 指定的级别记录，单文件达到 `max-file-size` 时滚动切割，最多保留 `max-file-num` 个文件，超过 `retention-period` 天的日志自动清理。
-
-**参数说明：**
-
-| 参数 | 说明 | 默认值 |
-|:-----|:-----|:-------|
-| `level` | 日志级别：info / warning / error | error |
-| `max-file-size` | 单文件大小（MB），1-100 | 20 |
-| `max-file-num` | 保留文件数，0 表示保留所有 | 3 |
-| `retention-period` | 保留天数，0 表示永久保留 | 0 |
-
-所有日志文件统一存储在用户主目录下的配置目录中：
-
-| 参数 | 说明 | 默认值 |
-|:-----|:-----|:-------|
-| `level` | 日志级别：info / warning / error | error |
-| `max-file-size` | 单文件大小（MB），1-100 | 20 |
-| `max-file-num` | 保留文件数，0 表示保留所有 | 3 |
-| `retention-period` | 保留天数，0 表示永久保留 | 0 |
-
-**日志文件路径：**
-
-| Linux | macOS | Windows |
-|:------|:------|:--------|
-| `~/.hcloud/log` | `~/.hcloud/log` | `%USERPROFILE%\.hcloud\log` |
-</details>
-
----
 
 ## 许可证
 

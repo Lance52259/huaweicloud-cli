@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --create_type
@@ -25,6 +25,8 @@
     required    string    body    应用名称
   --project_id
     required    string    body    项目id
+  --agency_urn
+    optional    string    body    委托URN
   --arrange_infos.[N].deploy_system
     optional    string    body    部署系统，deployTemplate：部署模板
   --arrange_infos.[N].id
@@ -49,8 +51,14 @@
     optional    string    body    部署模板实例id
   --description
     optional    string    body    描述
+  --group_id
+    optional    string    body    分组id
   --slave_cluster_id
     optional    string    body    自定义slave资源池id
+  --slave_resource_type
+    optional    string    body    资源池类型
+  --timeout
+    optional    integer    body    任务执行超时时间
   --trigger.artifact_source_system
     optional    string    body    当任务只允许流水线触发执行时，流水线传递的来源信息，当前只有CloudArtifact
   --trigger.artifact_type
@@ -61,17 +69,22 @@
 
 ## 请求示例
 
-1. 执行 `hcloud CodeArtsDeploy UpdateAppInfo --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud CodeArtsDeploy UpdateAppInfo --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud CodeArtsDeploy UpdateAppInfo --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
   "body": {
+    "agency_urn": "value",
     "arrange_infos": [
       {
         "deploy_system": "value",
@@ -93,11 +106,14 @@ hcloud CodeArtsDeploy UpdateAppInfo --skeleton
     ],
     "create_type": "value",
     "description": "value",
+    "group_id": "value",
     "id": "value",
     "is_draft": true,
     "name": "value",
     "project_id": "value",
     "slave_cluster_id": "value",
+    "slave_resource_type": "value",
+    "timeout": 1,
     "trigger": {
       "artifact_source_system": "value",
       "artifact_type": "value",
@@ -107,12 +123,15 @@ hcloud CodeArtsDeploy UpdateAppInfo --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud CodeArtsDeploy UpdateAppInfo --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 

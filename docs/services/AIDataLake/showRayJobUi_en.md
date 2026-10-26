@@ -1,6 +1,6 @@
 # showRayJobUi
 
-Proxy the Ray UI request. This is a synchronous API. Based on the job status, the request is forwarded to the Ray Dashboard (RUNNING state) or the History Server (final state), and the Ray UI page content is returned. Depending on the actual situation, HTML pages, JS/CSS resources, JSON data, and so on may be returned.
+Proxy Ray UI request, synchronous API。Forwards the request to Ray Dashboard (RUNNING status) or History Server (terminal status) based on job status, returns Ray UI page content. Depending on the situation, may return HTML pages, JS/CSS resources, JSON data, etc.。
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Proxy the Ray UI request. This is a synchronous API. Based on the job status, th
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --job_id
@@ -34,15 +34,12 @@ hcloud AIDataLake showRayJobUi --cli-profile=profileName --job_id=value --worksp
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 
-No Response information in the spec. Please supplement it and regenerate.
 
 ## Common Error Codes
 

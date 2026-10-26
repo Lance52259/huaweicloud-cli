@@ -8,11 +8,11 @@ This API is used to modify the information about an API, including its backend i
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
@@ -21,6 +21,10 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     required    string    path    API ID.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
+  --ApiCreate
+    required    object    body    -
+  --ApiCreateBase
+    required    object    body    -
   --auth_type
     required    string    body    API authentication mode. Options:
     - NONE
@@ -63,6 +67,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     - HEADER: AppCode authentication is enabled and the AppCode is located in the header.
   --authorizer_id
     optional    string    body    ID of the frontend custom authorizer
+  --backend_api
+    optional    object    body    -
   --backend_api.authorizer_id
     optional    string    body    Backend custom authorizer ID.
   --backend_api.enable_client_ssl
@@ -227,6 +233,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Response.
   --mock_info.version
     optional    string    body    Function version. It cannot exceed 64 characters.
+  --policy_functions.[N]
+    optional    object    body    FunctionGraph backend policies.
   --policy_functions.[N].alias_urn
     optional    string    body    Function alias URN.
      
@@ -357,6 +365,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    string    body    Function version.
      
     If both a function alias URN and version are passed, the alias URN will be used and the version will be ignored.
+  --policy_https.[N]
+    optional    object    body    Web backend policies.
   --policy_https.[N].authorizer_id
     optional    string    body    Backend custom authorizer ID.
   --policy_https.[N].backend_params.[N].location
@@ -513,6 +523,8 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     - 2: No VPC channel
     - 3: livedata (not supported currently)
     - 4: VPC channel with multiple server groups
+  --policy_mocks.[N]
+    optional    object    body    Mock backend policies.
   --policy_mocks.[N].authorizer_id
     optional    string    body    Backend custom authorizer ID.
   --policy_mocks.[N].backend_params.[N].location
@@ -719,17 +731,23 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud APIG UpdateApiV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud APIG UpdateApiV2/v2 --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud APIG UpdateApiV2/v2 --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "ApiCreate": "value",
+    "ApiCreateBase": "value",
     "auth_opt": {
       "app_code_auth_type": "value"
     },
@@ -960,16 +978,18 @@ hcloud APIG UpdateApiV2/v2 --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud APIG UpdateApiV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

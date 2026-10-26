@@ -1,6 +1,6 @@
 # ListSparkSqls
 
-Query Spark under the workspaceSql job list, This API is synchronous. Supports filtering by job status, creation time, SQL fragments, etc. Returns job list data directly after successful call. Can be obtained through[Show SparkSql Job Details] (ShowSparkSql.xml) API to view job details.
+Query Spark under the workspaceSql job list, This API is synchronous. Supports filtering by job status, creation time, SQL fragments, etc. Returns job list data directly after successful call. Can be obtained through[Show SparkSql Job Details](ShowSparkSql.xml) API to view job details.
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Query Spark under the workspaceSql job list, This API is synchronous. Supports f
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --workspace_id
@@ -46,15 +46,15 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Value Range**: Can only consist of lowercase English letters, numbers and hyphens, must start with a lowercase English letter and end with a lowercase English letter or number, with length of 1-63 characters.
     **Default Value**: N/A.
   --labels
-    optional    string    query    **Parameter Description**: Job tags, used to filter jobs by tags. Format is "key=value", where "=" needs to be URL-encoded as "%3D".
+    optional    string    query    **Parameter Description**: Job tags, used to filter jobs by tags. Format is “key=value”, where “=” needs to be URL-encoded as “%3D”。
     **Constraints**: N/A.
     **Value Range**: Length is1~1024characters.
     **Default Value**: N/A.
   --limit
     optional    integer    query    **Parameter Description**: Query record count, used to specify the number of jobs returned.
     **Constraints**: N/A.
-    **Value Range**: 1~100.
-    **Default Value**: 10.
+    **Value Range**: 1~100。
+    **Default Value**: 10。
   --marker
     optional    string    query    **Parameter Description**: Job ID cursor position, used for pagination.
     **Constraints**: N/A.
@@ -83,13 +83,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AIDataLake ListSparkSqls --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake ListSparkSqls --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AIDataLake ListSparkSqls --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -118,16 +122,18 @@ hcloud AIDataLake ListSparkSqls --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AIDataLake ListSparkSqls --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

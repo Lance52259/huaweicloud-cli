@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -85,6 +85,15 @@
     optional    string    body    安全组ID
   --instance_config.server_group_id
     optional    string    body    云服务器组ID。
+  --instance_config.tag_transmission_policy
+    optional    string    body    标签传递策略，OVERRIDE表示扩容时使用伸缩配置标签，SUPPRESS表示扩容时使用伸缩组标签，默认SUPPRESS
+  --instance_config.tags.[N].key
+    optional    string    body    资源标签键。最大长度36个unicode字符。key不能为空。（搜索时不对此参数做校验）。最多为10个，不能为空或者空字符串。且不能重复。
+  --instance_config.tags.[N].value
+    optional    string    body    资源标签值列表，每个值最大长度43个unicode字符，每个key下最多为10个，同一个key中values不能重复。
+    
+    “*”为系统保留字符，如果value是以“*”开头表示按照“*”后面的值全模糊匹配。不能只传入“*”。
+    如果values为空列表但不可缺省，则表示any_value（查询任意value）。value之间为或的关系。
   --instance_config.tenancy
     optional    string    body    在专属主机上创建弹性云服务器。参数取值为dedicated。
   --instance_config.user_data
@@ -103,13 +112,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud AS CreateScalingConfig --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud AS CreateScalingConfig --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud AS CreateScalingConfig --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -167,6 +180,13 @@ hcloud AS CreateScalingConfig --skeleton
         }
       ],
       "server_group_id": "value",
+      "tag_transmission_policy": "value",
+      "tags": [
+        {
+          "key": "value",
+          "value": "value"
+        }
+      ],
       "tenancy": "value",
       "user_data": "value"
     },
@@ -179,12 +199,15 @@ hcloud AS CreateScalingConfig --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud AS CreateScalingConfig --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 

@@ -1,6 +1,6 @@
 # RunSparkJob
 
-Start Spark Job, this API is asynchronous. Supports Spark Jar jobs, Python jobs and SQL Script job. After calling this API, the job will be submitted to the queue for execution. After returning the job ID, you need to query the job status API to confirm whether the job started successfully. For querying job status, see[Show Spark Job State] (ShowSparkJobState.xml).
+Start Spark Job, this API is asynchronous. Supports Spark Jar jobs, Python jobs and SQL Script job. After calling this API, the job will be submitted to the queue for execution. After returning the job ID, you need to query the job status API to confirm whether the job started successfully. For querying job status, see[Show Spark Job State](ShowSparkJobState.xml)。
 
 
 - Service: AIDataLake (AIDataLake)
@@ -9,11 +9,11 @@ Start Spark Job, this API is asynchronous. Supports Spark Jar jobs, Python jobs 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --X-Client-Token
@@ -31,15 +31,18 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Constraints**: N/A.
     **Value Range**: Can only consist of lowercase English letters, numbers and hyphens, must start with a lowercase English letter and end with a lowercase English letter or number, with length of 1-63 characters.
     **Default Value**: N/A.
+  --job_config
+    required    object    body    **Parameter Description**: Job configuration parameters, used to specify Spark job type and execution parameters. Based on job type automatically selects the corresponding parameter structure: spark_jar_job corresponds to SparkJarParameter, spark_python_job corresponds to SparkPyParameter, spark_sql_scripting_job corresponds to SparkSqlScriptParameter.
+    **Constraints**: N/A.
   --job_config.main_python_file
     required    string    body    **Parameter Description**: Main Python file path, used to specify Python Spark job main file OBS path.
     **Constraints**: N/A.
-    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: "obs://bucket/pyspark/pySpark_udf_python.py".
+    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: “obs://bucket/pyspark/pySpark_udf_python.py”。
     **Default Value**: N/A.
   --job_config.sql_scripting_file
     required    string    body    **Parameter Description**: SQL script file path, used to specify Spark Script SQL job script file OBS path.
     **Constraints**: N/A.
-    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: "obs://bucket/sparksqlscript/script.sql".
+    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: “obs://bucket/sparksqlscript/script.sql”。
     **Default Value**: N/A.
   --name
     required    string    body    **Parameter Description**: Spark job name, used to identify the job.
@@ -94,41 +97,41 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --job_config.main_jar
     optional    string    body    **Parameter Description**: Main Jar package path, used to specify Spark Jar job main class Jar package OBS path. When job type is "spark_jar_job", this parameter is required.
     **Constraints**: N/A.
-    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: "obs://bucket_name/path/to/jar.jar".
+    **Value Range**: Length is 1-512 characters, in OBS path format, e.g.: “obs://bucket_name/path/to/jar.jar”。
     **Default Value**: N/A.
   --job_config.sql_scripting_parameters.[N].key
     optional    string    body    **Parameter Description**: Placeholder key, used to identify the parameter name in SQL scripts.
     **Value Range**: Length is 1-128 characters.
   --job_config.sql_scripting_parameters.[N].value
     optional    string    body    **Parameter Description**: Placeholder value, used to pass the actual parameter value to SQL scripts. Different data type formats are as follows:
-    - STRING: String, e.g.: "xxx".
-    - DECIMAL: Fixed-point number, e.g.: "12.1".
-    - INTEGER: Integer, e.g.: "13".
-    - DATE: Date timestamp, e.g.: "1779188276372".
-    - TIMESTAMP: Timestamp, e.g.: "1779188276372".
+    - STRING: String, e.g.: “xxx”.
+    - DECIMAL: Fixed-point number, e.g.: “12.1”.
+    - INTEGER: Integer, e.g.: “13”.
+    - DATE: Date timestamp, e.g.: “1779188276372”.
+    - TIMESTAMP: Timestamp, e.g.: “1779188276372”.
     **Value Range**: Length is 1-512 characters.
   --job_config.sql_scripting_parameters.[N].value_type
     optional    string    body    **Parameter Description**: Placeholder type, used to identify the data type of the placeholder value.
     **Constraints**: N/A.
-    **Value Range**:
+    **Value Range**: 
       - STRING: String type.
       - DECIMAL: Fixed-point number type.
       - INTEGER: Integer type.
       - DATE: Date type.
       - TIMESTAMP: Timestamp type.
-    **Default Value**: STRING.
+    **Default Value**: STRING。
   --job_config.sql_scripting_result_to_obs
     optional    boolean    body    **Parameter Description**: Result write to OBS flag, used to control whether SQL script job execution results are written to OBS.
     **Constraints**: N/A.
-    **Value Range**:
+    **Value Range**: 
     - true: Results written to OBS.
     - false: Results not written to OBS.
     **Default Value**: N/A.
   --job_config.type
     optional    string    body    **Parameter Description**: Job type.
-    **Constraints**: Fixed value is spark_sql_scripting_job.
+    **Constraints**: Fixed value is spark_sql_scripting_job。
     **Value Range**: N/A.
-    **Default Value**: spark_sql_scripting_job.
+    **Default Value**: spark_sql_scripting_job。
   --labels.[N].key
     optional    string    body    **Parameter Description**: Tag key, used to identify the unique key name of the tag.
     **Constraints**: N/A.
@@ -165,7 +168,7 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    integer    body    **Parameter Description**: CPU core count, in millicores, used to specify CPU resources required for job execution.
     **Constraints**: N/A.
     **Value Range**: Minimum value is 1000, maximum value is 48000.
-    **Default Value**: 1000.
+    **Default Value**: 1000。
   --resource_config.driver_resource_spec.disk
     optional    integer    body    **Parameter Description**: Local disk size, used to specify Spark job Driver and Executor local disk resources.
     **Constraints**: N/A.
@@ -175,17 +178,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    integer    body    **Parameter Description**: Memory size, in MB, used to specify memory resources required for job execution.
     **Constraints**: N/A.
     **Value Range**: Minimum value is 1024, maximum value is 393216.
-    **Default Value**: 4096.
+    **Default Value**: 4096。
   --resource_config.executor_number
     optional    integer    body    **Parameter Description**: Executor count, used to specify Spark job maximum Executor count. If this parameter is configured, dynamic resource allocation is enabled, with minimum Executor count of 1, initial Executor count of 1, and maximum Executor count as the configured value.
     **Constraints**: N/A.
-    **Value Range**: 0~65535.
+    **Value Range**: 0~65535。
     **Default Value**: N/A.
   --resource_config.executor_resource_spec.cpu
     optional    integer    body    **Parameter Description**: CPU core count, in millicores, used to specify CPU resources required for job execution.
     **Constraints**: N/A.
     **Value Range**: Minimum value is 1000, maximum value is 48000.
-    **Default Value**: 1000.
+    **Default Value**: 1000。
   --resource_config.executor_resource_spec.disk
     optional    integer    body    **Parameter Description**: Local disk size, used to specify Spark job Driver and Executor local disk resources.
     **Constraints**: N/A.
@@ -195,26 +198,26 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     optional    integer    body    **Parameter Description**: Memory size, in MB, used to specify memory resources required for job execution.
     **Constraints**: N/A.
     **Value Range**: Minimum value is 1024, maximum value is 393216.
-    **Default Value**: 4096.
+    **Default Value**: 4096。
   --restore_strategy.max_retry
     optional    integer    body    **Parameter Description**: Maximum retry count, used to control the automatic retry count after job failure. If the configured value is greater than 0, failure retry is automatically enabled; if not configured or configured as 0, job failure retry is not enabled.
     **Constraints**: N/A.
-    **Value Range**: 0~65535.
-    **Default Value**: 0.
+    **Value Range**: 0~65535。
+    **Default Value**: 0。
   --restore_strategy.queued_timeout
     optional    integer    body    **Parameter Description**: Queue timeout, used to specify the maximum wait time after job submission, in minutes. If the job has not started running after this time, the job fails.
     **Constraints**: N/A.
-    **Value Range**: 10~180.
-    **Default Value**: 180.
+    **Value Range**: 10~180。
+    **Default Value**: 180。
   --restore_strategy.retry_delay
     optional    integer    body    **Parameter Description**: Retry interval, used to specify the time interval between each retry in the job failure retry mechanism, in seconds.
     **Constraints**: N/A.
-    **Value Range**: 1~3600.
-    **Default Value**: 30.
+    **Value Range**: 1~3600。
+    **Default Value**: 30。
   --restore_strategy.running_timeout
     optional    integer    body    **Parameter Description**: Execution timeout, used to specify the maximum execution duration, in minutes. If the job has not finished after this time, the job will be cancelled and marked as execution timeout.
     **Constraints**: N/A.
-    **Value Range**: 10~525600.
+    **Value Range**: 10~525600。
     **Default Value**: N/A.
   --spark_config.{*}
     optional    string    body    **Parameter Description**: User-defined Spark parameter configuration, used to optimize Spark job performance.
@@ -223,13 +226,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AIDataLake RunSparkJob --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AIDataLake RunSparkJob --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AIDataLake RunSparkJob --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -324,16 +331,18 @@ hcloud AIDataLake RunSparkJob --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AIDataLake RunSparkJob --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

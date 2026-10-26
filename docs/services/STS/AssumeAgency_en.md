@@ -8,11 +8,11 @@ This API is used to obtain a temporary security credential through an agency or 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --X-Security-Token
@@ -28,71 +28,96 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Default Value**:
     N/A
   --agency_session_name
-    required    string    body    **Definition**:
+    required    string    body    **Definition**
     Name of the assumed-agency session.
     
-    **Constraints**:
-    The value contains 2 to 128 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains 2 to 128 characters, including only letters, digits, and the following special characters: _+=,.@-
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --agency_urn
-    required    string    body    **Definition**:
-    URN of a target agency.
+    required    string    body    **Definition**
+    URN of the target agency, which can be obtained on the **Agencies** page of the IAM console.
     
-    **Constraints**:
-    The value contains 0 to 1,500 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains a maximum of 1,500 characters. It consists of five segments separated by colons (:). Segment 1 must contain at least 1 character; Segment 2 must contain 0–255 characters; Segment 3 must contain 1–64 characters; Segment 4 must contain 1–64 characters; Segment 5 must contain at least 1 any character. Segments 1–4 may include letters, digits, and special characters (+/=-_); Segment 2 additionally allows asterisks (*).
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --duration_seconds
-    optional    integer    body    **Definition**:
+    optional    integer    body    **Definition**
     Validity period (in seconds) of the obtained temporary security credential.
     
-    **Constraints**:
-    Note that the duration must be less than the maximum session duration set for the agency and cannot exceed 3,600 seconds when the X-Security-Token header is carried.
+    **Constraints**
+    Note that the duration must be less than the maximum session duration set for the agency (which can be obtained on the **Agencies** page of the IAM console) and cannot exceed 3,600 seconds when the X-Security-Token header is carried.
     
-    **Range**:
-    The value ranges from 900 to 43200.
+    **Range**
+    The value ranges from **900** to **43200**.
     
-    **Default Value**:
-    The default value is 3600.
+    **Default Value**
+    The default value is **3600**.
   --external_id
-    optional    string    body    **Definition**:
+    optional    string    body    **Definition**
     External ID, which prevents confused deputy issues.
     
-    **Constraints**:
-    The value contains 2 to 1,224 characters.
-    
-    **Range**:
-    N/A.
-    
-    **Default Value**:
-    N/A.
-  --policy
-    optional    string    body    **Definition**:
-    Custom policy. The permission scope of the temporary security credential obtained in this session cannot exceed the permissions specified in the custom policy.
-    
-    **Constraints**:
-    The value contains 2 to 2,048 characters.
-    
-    **Range**:
-    N/A.
-    
-    **Default Value**:
-    N/A.
-  --policy_ids.[N]
-    optional    array<string>    body    **Definition**:
-    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permissions specified in the preset policies.
-    
-    **Constraints**:
+    **Constraints**
     N/A
+    
+    **Range**
+    The value contains 2 to 1,224 characters, including only letters, digits, and the following special characters: _+=,.@:/-
+    
+    **Default Value**
+    N/A
+  --policy
+    optional    string    body    **Definition**
+    Custom policy, which is used to further restrict the permission scope of temporary security credentials.
+    
+    **Constraints**
+    The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the custom policy.
+    
+    **Range**
+    The value contains 2 to 4,096 characters.
+    
+    **Default Value**
+    N/A
+  --policy_ids.[N]
+    optional    array<string>    body    **Definition**
+    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policies.
+    Each element is the ID of a preset policy. The value can contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-). At least one character must be contained.
+    
+    **Constraints**
+    The array can contain a maximum of 20 elements.
+    
+    **Range**
+    N/A
+    
+    **Default Value**
+    N/A
+  --provided_contexts.[N].context_assertion
+    optional    string    body    **Definition**:
+    Trusted context assertion that is signed and encrypted.
+    
+    **Constraints**:
+    N/A.
+    
+    **Range**:
+    N/A.
+    
+    **Default Value**:
+    N/A.
+  --provided_contexts.[N].context_provider_urn
+    optional    string    body    **Definition**:
+    URN of the provider that generated the trusted context assertion.
+    
+    **Constraints**:
+    The value can contain up to 1,500 characters. The format consists of five segments separated by ":". Each segment can contain only uppercase and lowercase letters, digits, "+", "/", "=", "-", and "_" (segment 2 can also contain "*"). The length limits are as follows: segment 1 contains at least 1 character, segment 2 contains 0 to 255 characters, segment 3 contains 1 to 64 characters, segment 4 contains 1 to 64 characters, and segment 5 contains at least 1 character (any character).
     
     **Range**:
     N/A.
@@ -100,88 +125,93 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
     **Default Value**:
     N/A.
   --serial_number
-    optional    string    body    **Definition**:
-    Serial number of the MFA device bound to the caller.
+    optional    string    body    **Definition**
+    Serial number of the MFA device bound to the caller. On the IAM console, choose **Users** > **Security Settings** > **Multi-Factor Authentication (MFA)** to obtain the value.
     
-    **Constraints**:
-    The value contains 9 to 256 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value can contain 9 to 256 characters. Only letters, digits, and special characters (_+=/:,.@-) are allowed.
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --source_identity
-    optional    string    body    **Definition**:
-    Identity declared by the initial caller in the call chain.
+    optional    string    body    **Definition**
+    Identity declared by the initial caller in the tracing.
     
-    **Constraints**:
-    The value contains 2 to 64 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value can contain 2 to 64 characters, including only letters, digits, and the following special characters: _+=,.@-
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --tags.[N].key
-    optional    string    body    **Definition**:
+    optional    string    body    **Definition**
     Tag key.
     
-    **Constraints**:
-    The value contains 1 to 128 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    N/A.
+    **Range**
+    The value contains 1 to 128 characters. Only letters, digits, spaces, and the following special 
+    characters are allowed: _.:=+-@/. The value cannot start with &#95;sys&#95;.
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --tags.[N].value
-    optional    string    body    **Definition**:
-    Tag value, which can be an empty string but cannot be null.
+    optional    string    body    **Definition**
+    Tag value.
     
-    **Constraints**:
-    The value contains 0 to 255 characters.
+    **Constraints**
+    N/A
     
-    **Range**:
-    The value can be an empty string but cannot be null.
+    **Range**
+    The value contains 0 to 255 characters. Only letters, digits, spaces, and the following special characters are allowed: _.:/=+-@ The value can be an empty string but cannot be null.
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --token_code
-    optional    string    body    **Definition**:
-    6-digit code of the MFA device bound to the caller.
+    optional    string    body    **Definition**
+    Six-digit number of the MFA device bound to the caller.
     
-    **Constraints**:
-    The value contains 6 characters.
+    **Constraints**
+    Only six digits are allowed.
     
-    **Range**:
-    N/A.
+    **Range**
+    N/A
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
   --transitive_tag_keys.[N]
-    optional    array<string>    body    **Definition**:
+    optional    array<string>    body    **Definition**
     List of tag keys that are continuously transparently transmitted along with the temporary security credential call chain.
     
-    **Constraints**:
-    N/A.
+    **Constraints**
+    The array can contain a maximum of 20 elements.
     
-    **Range**:
-    N/A.
+    **Range**
+    N/A
     
-    **Default Value**:
-    N/A.
+    **Default Value**
+    N/A
 ```
 
 ## Examples
 
-1. Run `hcloud STS AssumeAgency --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud STS AssumeAgency --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud STS AssumeAgency --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -193,6 +223,12 @@ hcloud STS AssumeAgency --skeleton
     "policy": "value",
     "policy_ids": [
       {}
+    ],
+    "provided_contexts": [
+      {
+        "context_assertion": "value",
+        "context_provider_urn": "value"
+      }
     ],
     "serial_number": "value",
     "source_identity": "value",
@@ -210,16 +246,18 @@ hcloud STS AssumeAgency --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud STS AssumeAgency --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

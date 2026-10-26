@@ -8,17 +8,17 @@ This API is used to query resources in a project by tag.By default, resources an
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --resource_type
-    required    string    path    Specifies the resource type. An example value is scaling_group_tag.
+    required    string    path    Specifies the resource type. The options are as follows: scaling_group_tag (AS groups) and scaling_configuration_tag (AS configurations).
   --action
     required    string    body    Specifies the operation, which can be filter or count.filter: indicates that resources are filtered by tag and the resources meeting the search criteria are returned on pages.count: indicates that resources are searched by tag and the number of resources meeting the search criteria is returned.
   --limit
@@ -53,13 +53,17 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud AS ListResourceInstances --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud AS ListResourceInstances --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud AS ListResourceInstances --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
@@ -114,12 +118,15 @@ hcloud AS ListResourceInstances --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud AS ListResourceInstances --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 

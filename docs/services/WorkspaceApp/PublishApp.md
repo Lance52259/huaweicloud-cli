@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -45,6 +45,10 @@
     optional    string    body    图标地址，该字段当前未使用。
     > - 图片的默认大小当前限制为8KB，即1024 * 8字节。
     > - 如果数据格式为data;image/png;base64,iVBORw0KGgoAAAANS时实际大小约为字段约为：size * 4/3 + 4bytes。
+  --items.[N].is_pre_boot
+    optional    boolean    body    是否开启会话预开。
+  --items.[N].pre_launch_policy
+    optional    integer    body    预开状态：0：非预开，1：会话预开，3：应用预开。
   --items.[N].publisher
     optional    string    body    应用发布者。
   --items.[N].sandbox_enable
@@ -61,13 +65,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud WorkspaceApp PublishApp --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud WorkspaceApp PublishApp --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud WorkspaceApp PublishApp --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -85,7 +93,9 @@ hcloud WorkspaceApp PublishApp --skeleton
         "icon_index": 1,
         "icon_path": "value",
         "icon_uri": "value",
+        "is_pre_boot": true,
         "name": "value",
+        "pre_launch_policy": 1,
         "publisher": "value",
         "sandbox_enable": true,
         "source_image_ids": [
@@ -104,12 +114,15 @@ hcloud WorkspaceApp PublishApp --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud WorkspaceApp PublishApp --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -167,6 +180,8 @@ hcloud WorkspaceApp PublishApp --cli-profile=profileName --cli-jsonInput=request
     boolean    是否开启应用预开，取值为：
     - false: 表示关闭应用预开。
     - true: 表示开启应用预开。
+  items.[N].pre_launch_policy
+    integer    预开状态：0：非预开，1：会话预开，3：应用预开。
   items.[N].app_extended_info.extended_info.{*}
     string    扩展信息的键值对映射
 ```

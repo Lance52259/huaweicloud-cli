@@ -11,11 +11,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --X-Client-Token
@@ -24,15 +24,18 @@
     **取值范围**：不涉及。
     **默认取值**：不涉及。
   --workspace_id
-    required    string    path    **参数解释**：工作空间的ID。
+    required    string    path    **参数解释**：工作空间ID，可通过[获取工作空间ID](aidatalake_02_0044.xml)获取。
     **约束限制**：不涉及。
-    **取值范围**：长度为1~36个字符，支持大小写英文字母、数字、连字符。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
   --endpoint_name
     required    string    body    **参数解释**：作业运行的端点名称，用于指定作业执行环境。可通过[查询端点列表](ListV2Endpoints.xml)或[查询所有端点列表](ListV2AllEndpoints.xml)接口获取。
     **约束限制**：不涉及。
     **取值范围**：只能由英文小写字母、数字及中划线组成，以英文小写字母开头，以英文小写字母或数字结尾，且长度为1~63个字符。
     **默认取值**：不涉及。
+  --job_config
+    required    object    body    **参数解释**：作业配置参数，用于指定Flink作业的类型和执行参数。根据作业类型自动选择对应的参数结构：FLINK_SQL_JOB对应FlinkSqlParameter，FLINK_JAR_JOB对应FlinkJarParameter，FLINK_SQL_GATEWAY对应FlinkSqlGatewayParameter。
+    **约束限制**：不涉及。
   --job_config.main_jar
     required    string    body    **参数解释**：JAR作业主类所在JAR包的OBS路径，用于指定作业的入口JAR包。
     **约束限制**：不涉及。
@@ -247,13 +250,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud AIDataLake RunFlinkJob --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud AIDataLake RunFlinkJob --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud AIDataLake RunFlinkJob --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -342,12 +349,15 @@ hcloud AIDataLake RunFlinkJob --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud AIDataLake RunFlinkJob --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 

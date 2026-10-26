@@ -19,13 +19,15 @@ Query the historical performance data based on the enumerated value of the range
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
+  --HistoryPerfDataRequest
+    required    object    body    -
   --indicator_ids.[N]
     required    array<integer>    body    Indicates the ID list of the monitoring indicators. You can obtain the monitoring indicators ID list from the indicator_ids field in the response of the 8.13 Obtaining Monitoring Indicators Supported by a Monitored Object Type interface under the "Performance Monitoring" section. The API URL is /rest/performance/v1/mgr-svc/obj-types/{obj-type-id}/indicators.
   --obj_ids.[N]
@@ -54,17 +56,22 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
 
 ## Examples
 
-1. Run `hcloud ManageOneOCHCS ShowHistoryPerfData --skeleton` to generate the JSON skeleton of the request parameters:
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud ManageOneOCHCS ShowHistoryPerfData --skeleton` to generate the JSON skeleton of the request parameters:
 
 ```bash
 hcloud ManageOneOCHCS ShowHistoryPerfData --skeleton
 ```
 
-2. Fill in the parameter values according to the skeleton, save it as `request.json` (including path/query/body sections), and pass it via `--cli-jsonInput`:
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
 
 ```json
 {
   "body": {
+    "HistoryPerfDataRequest": "value",
     "begin_time": 1,
     "end_time": 1,
     "ext_dimensions": [
@@ -93,16 +100,18 @@ hcloud ManageOneOCHCS ShowHistoryPerfData --skeleton
 }
 ```
 
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
 ```bash
 hcloud ManageOneOCHCS ShowHistoryPerfData --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

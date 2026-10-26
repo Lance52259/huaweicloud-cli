@@ -9,11 +9,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --central_network_id
@@ -22,14 +22,20 @@
     required    string    path    账号ID。
   --central_network_policy_document.default_plane
     required    string    body    中心网络默认平面的名称。
+  --central_network_policy_document.planes.[N]
+    required    object    body    中心网络平面列表。
   --central_network_policy_document.planes.[N].name
     required    string    body    实例名称。
+  --central_network_policy_document.er_instances.[N]
+    optional    object    body    中心网络ER实例列表。
   --central_network_policy_document.er_instances.[N].enterprise_router_id
     optional    string    body    企业路由器的ID。
   --central_network_policy_document.er_instances.[N].project_id
     optional    string    body    实例所属项目ID。
   --central_network_policy_document.er_instances.[N].region_id
     optional    string    body    RegionID。
+  --central_network_policy_document.planes.[N].associate_er_tables.[N]
+    optional    object    body    关联的中心网络ER实例列表。
   --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_id
     optional    string    body    企业路由器的ID。
   --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_table_id
@@ -38,6 +44,10 @@
     optional    string    body    实例所属项目ID。
   --central_network_policy_document.planes.[N].associate_er_tables.[N].region_id
     optional    string    body    RegionID。
+  --central_network_policy_document.planes.[N].custom_er_connections.[N]
+    optional    object    body    自定义中心网络的ER实例的连接。
+  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N]
+    optional    object    body    -
   --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_id
     optional    string    body    企业路由器的ID。
   --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_table_id
@@ -48,6 +58,8 @@
     optional    string    body    RegionID。
   --central_network_policy_document.planes.[N].custom_er_connections.[N].index
     optional    integer    body    多连接index编码。
+  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N]
+    optional    object    body    当自动连接所有ER实例时，排除中心网络的ER实例的连接。
   --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].enterprise_router_id
     optional    string    body    企业路由器的ID。
   --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].project_id
@@ -60,13 +72,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud CC CreateCentralNetworkPolicy/v3 --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud CC CreateCentralNetworkPolicy/v3 --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud CC CreateCentralNetworkPolicy/v3 --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -123,16 +139,18 @@ hcloud CC CreateCentralNetworkPolicy/v3 --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud CC CreateCentralNetworkPolicy/v3 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
-spec 中缺少成功响应结构信息，请补充后重新生成。
 
 ## 输出示例
 

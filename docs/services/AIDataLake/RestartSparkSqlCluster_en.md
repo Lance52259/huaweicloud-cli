@@ -1,6 +1,6 @@
 # RestartSparkSqlCluster
 
-Restart SparkSql Cluster. This API is asynchronous. After a successful call, it returns the operation ID (operation_ID). You can query through Show Spark Operator State API to query operation execution results, see[Show Spark Operator State] (ShowSparkOperatorState.xml).
+Restart SparkSql Cluster. This API is asynchronous. After a successful call, it returns the operation ID (operation_ID). You can query through Show Spark Operator State API to query operation execution results, see[Show Spark Operator State](ShowSparkOperatorState.xml)。
 
 - Service: AIDataLake (AIDataLake)
 - API Version: v2
@@ -8,11 +8,11 @@ Restart SparkSql Cluster. This API is asynchronous. After a successful call, it 
 
 ## Options
 
-### System Parameters
+### Global Parameters
 
-See [model-params_en.md](../../model-params_en.md) for the system parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
 
-### API Parameters
+### Operation Parameters
 
 ```text
   --endpoint_name
@@ -28,7 +28,7 @@ See [model-params_en.md](../../model-params_en.md) for the system parameters (re
   --restart_strategy
     required    string    body    **Parameter Description**: Cluster restart policy, used to specify the restart method.
     **Constraints**: N/A.
-    **Value Range**:
+    **Value Range**:         
     - FORCE: Force restart, does not wait for running jobs to complete.
     - GRACEFUL: Graceful restart, waits for all running jobs to complete before restarting.
     **Default Value**: N/A.
@@ -41,11 +41,9 @@ hcloud AIDataLake RestartSparkSqlCluster --cli-profile=profileName --endpoint_na
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
-> For more profile configuration, see the [configure set section in system_commands.md](../../system_commands.md#configure-set).
 
 ## Output
 
-No successful response structure information in the spec. Please supplement it and regenerate.
 
 ## Output Examples
 

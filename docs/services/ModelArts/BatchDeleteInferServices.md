@@ -8,11 +8,11 @@
 
 ## 参数说明
 
-### 系统参数
+### 全局参数
 
-支持的系统参数见 [model-params.md](../../model-params.md)。
+支持的全局参数见 [README.md 的全局参数章节](../../README.md#全局参数)。
 
-### API 参数
+### 操作参数
 
 ```text
   --project_id
@@ -30,13 +30,17 @@
 
 ## 请求示例
 
-1. 执行 `hcloud ModelArts BatchDeleteInferServices --skeleton` 获取请求参数的 JSON 文件骨架：
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts BatchDeleteInferServices --skeleton` 获取请求参数的 JSON 文件骨架：
 
 ```bash
 hcloud ModelArts BatchDeleteInferServices --skeleton
 ```
 
-2. 根据骨架填写参数值后保存为 `request.json`（含 path/query/body 分区），通过 `--cli-jsonInput` 传入：
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
 
 ```json
 {
@@ -51,12 +55,15 @@ hcloud ModelArts BatchDeleteInferServices --skeleton
 }
 ```
 
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
 ```bash
 hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
-> 更多配置项参考 [system_commands.md 的 configure set 章节](../../system_commands.md#configure-set)。
 
 ## 响应结构
 
@@ -418,6 +425,11 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
     单个服务任务限制总数。
     **取值范围：**
     [0, 10000]。
+  service_responses.[N].version.runtime_config.smart_routing_enable
+    boolean    **参数解释：**
+    智能分流开启字段。
+    **取值范围：**
+    [true, false]。
   service_responses.[N].version.upgrade_config.type
     string    **参数解释：**
     升级类型。
@@ -769,6 +781,12 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
     配置实例个数。
     **取值范围：**
     不涉及。
+  service_responses.[N].version.instance_groups.[N].unit_configs.[N].cpu_affinity
+    boolean    **参数解释：**
+    表示是否启用绑核加速。
+    **取值范围：**
+    - true：启用绑核加速。
+    - false：不启用绑核加速。
   service_responses.[N].version.instance_groups.[N].unit_configs.[N].group_count
     integer    **参数解释：**
     单元副本数，当部署类型deploy_type为SINGLE或工作负载类型workload_type为DEPLOYMENT时，该参数无效。
@@ -1095,6 +1113,12 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
     长度不超过128字符。
     **默认取值：**
     不涉及。
+  service_responses.[N].version.instance_groups.[N].unit_configs.[N].group_policy.schedule_scope
+    string    **参数解释：**
+    调度范围。
+    **取值范围：**
+    HYPERNODE：超节点调度
+    SLICE：柜级调度
   service_responses.[N].version.instance_groups.[N].weight
     integer    **参数解释：**
     权重百分比，分配到此模型的流量权重，仅当模型部署为在线服务时需要配置。
@@ -1322,7 +1346,7 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
     **默认取值：**
     不涉及。
   service_responses.[N].version.instance_groups.[N].advanced_config.deploy_timeout_minutes
-    string    **参数解释：**
+    integer    **参数解释：**
     部署超时时间
   service_responses.[N].version.instance_groups.[N].advanced_config.upgrade_config.type
     string    **参数解释：**
@@ -1447,6 +1471,16 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
   service_responses.[N].version.instance_groups.[N].advanced_config.custom_metrics_path
     string    **参数解释：**
     自定义监控采集指标地址
+  service_responses.[N].version.instance_groups.[N].advanced_config.mooncake_enable
+    boolean    **参数解释：**
+    Mooncake缓存开关。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：开启Mooncake缓存开关。
+    - false：关闭Mooncake缓存开关。
+    **默认取值：**
+    false
   service_responses.[N].version.instance_groups.[N].advanced_config.port
     integer    **参数解释：**
     容器端口
@@ -1640,12 +1674,12 @@ hcloud ModelArts BatchDeleteInferServices --cli-profile=profileName --cli-jsonIn
     string    **参数解释：**
     服务提供者的账号id（创建服务时通过X-Auth-Token-Provider请求头解析iam token而来），该值不为空时，该服务的所有更新操作需要在请求头中添加X-Auth-Token-Provider，取值为该账号id的domain级或project级token。
   service_responses.[N].frozen_infos.[N].scene
-    string    冻结场景。可选值如下：
+    string    **参数解释：**冻结场景。可选值如下：
     - ARREAR：欠费冻结
     - POLICE：公安冻结
     - ILLEGAL：违规冻结
   service_responses.[N].frozen_infos.[N].effect
-    integer    冻结后的影响。可选值如下：
+    integer    **参数解释：**冻结后的影响。可选值如下：
     - 1：冻结后可释放
     - 2：冻结后不可释放
 ```
