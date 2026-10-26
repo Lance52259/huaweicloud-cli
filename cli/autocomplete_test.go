@@ -99,7 +99,7 @@ func TestGetSysCommandPromptSuggest_Configure(t *testing.T) {
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
 	result := getSysCommandPromptSuggest(ctx, config.GetConfigureSetParams())
-	assert.Len(t, result, len(config.GetConfigureSetParams())-3)
+	assert.Len(t, result, len(config.GetConfigureSetParams())-2)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.CustomParam, Description: util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(config.BoolValueList))})
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.ProfileParam, Description: util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS)})
 
@@ -127,7 +127,7 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 
 	ctx.InputParams = common.InputParams{"--deBug": &common.InputParam{Value: util.NullString, IsCustom: false}, config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
 	result = getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-7)
+	assert.Len(t, result, len(getSysParams())-3)
 	assert.NotContains(t, result, prompt.Suggest{Text: util.ParamPrefix + util.Debug, Description: util.GetMessage(util.MSG_DEBUG_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.RegionParam, Description: util.GetMessage(util.MSG_REGION_USAGE_TIPS)})
 	assert.NotContains(t, result, prompt.Suggest{Text: config.UserNameParam, Description: util.GetMessage(util.MSG_USERNAME_USAGE_TIPS)})
@@ -150,7 +150,7 @@ func TestGetSysCommandPromptSuggest(t *testing.T) {
 	}
 	ctx.InputParams = params
 	result = getSysCommandPromptSuggest(ctx, getSysParams())
-	assert.Len(t, result, len(getSysParams())-7)
+	assert.Len(t, result, len(getSysParams())-3)
 	assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.AccessKeyParam,
 		Description: util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName)})
 	util.InteractiveMode = tempInteractive
@@ -365,8 +365,8 @@ func TestGetSystemCommandParam_Configure(t *testing.T) {
 				suggests = []prompt.Suggest{}
 			}
 			if val == config.SetOperation {
-				assert.Equal(t, 1, len(suggests)-len(result))
-				assert.NotContains(t, result, prompt.Suggest{Text: config.XAuthTokenParam, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
+				assert.Equal(t, 0, len(suggests)-len(result))
+				assert.Contains(t, result, prompt.Suggest{Text: util.ParamPrefix + config.XAuthTokenParam, Description: util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS)})
 			} else {
 				assert.EqualValues(t, suggests, result)
 			}
@@ -424,10 +424,8 @@ func TestGetSystemParam(t *testing.T) {
 	}
 	assert.Equal(t, append(expectResult, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)}), param)
 
-	util.Station = "europe"
 	param = complete.getSystemParam(ctx)
-	assert.Equal(t, expectResult, param)
-	util.Station = "cn"
+	assert.Equal(t, append(expectResult, prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)}), param)
 
 	complete = Complete{Args: []string{model.AutoCompleteOperate}, CurrentArgs: util.NullString}
 	expectResult = []prompt.Suggest{

@@ -125,7 +125,6 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 		return
 	}
 	assert.Equal(t, util.FalseStr, cmd.Conf.Configuration.AgreePrivacy)
-	util.Station = "intl"
 	err = os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	if err != nil {
@@ -142,7 +141,6 @@ func TestSetGlobalModeFromConfiguration(t *testing.T) {
 	if err != nil {
 		return
 	}
-	util.Station = "cn"
 	cmd.Conf.CreateConfiguration()
 	assert.Nil(t, cmd.Conf.GetErr)
 	if cmd.Conf.GetErr != nil {
@@ -259,20 +257,7 @@ func TestSetDefaultGlobalVars(t *testing.T) {
 }
 
 func TestGetSysCommand(t *testing.T) {
-	util.Station = "ecloud"
 	result := GetSysCommand()
-	assert.Len(t, result, 5)
-	assert.NotContains(t, result, ObsOperate)
-	assert.NotContains(t, result, TemplateOperate)
-
-	util.Station = "g42"
-	result = GetSysCommand()
-	assert.Len(t, result, 5)
-	assert.NotContains(t, result, ObsOperate)
-	assert.NotContains(t, result, TemplateOperate)
-
-	util.Station = "cn"
-	result = GetSysCommand()
 	assert.Len(t, result, 6)
 	assert.NotContains(t, result, ObsOperate)
 	assert.Contains(t, result, TemplateOperate)
@@ -287,24 +272,11 @@ func TestGetSystemParamMap(t *testing.T) {
 	assert.Contains(t, configureParamMap, config.SsoOperation)
 }
 
-func TestGetSystemParamMap_G42(t *testing.T) {
-	util.Station = "g42"
+func TestGetSystemParamMap_NoSso(t *testing.T) {
 	result := GetSystemParamMap()
 	assert.Len(t, result, 4)
 	configureParamMap, ok := result[ConfigureOperate]
 	assert.True(t, ok)
 	assert.Len(t, configureParamMap, 8)
 	assert.Contains(t, configureParamMap, config.SsoOperation)
-	util.Station = "cn"
-}
-
-func TestGetSystemParamMap_NoSso(t *testing.T) {
-	util.Station = "europe"
-	result := GetSystemParamMap()
-	assert.Len(t, result, 4)
-	configureParamMap, ok := result[ConfigureOperate]
-	assert.True(t, ok)
-	assert.Len(t, configureParamMap, 7)
-	assert.NotContains(t, configureParamMap, config.SsoOperation)
-	util.Station = "cn"
 }

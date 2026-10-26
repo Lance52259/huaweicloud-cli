@@ -11,7 +11,7 @@
 
 ---
 
->  KooCLI 使用 OpenAPI 方式访问云产品，确保您已经开通了要使用的云产品。您可以在 [华为云 API Explorer](https://apiexplorer.developer.huaweicloud.com/) 查看产品 API 文档。
+>  huaweicloud-cli 使用 OpenAPI 方式访问云产品，确保您已经开通了要使用的云产品。您可以在 [华为云 API Explorer](https://apiexplorer.developer.huaweicloud.com/) 查看产品 API 文档。
 
 ---
 
@@ -85,7 +85,7 @@ hcloud version
 
 ## ⚡ 快速配置<a id="kuai-su-pei-zhi"></a>
 
-首次使用 KooCLI 时，需要通过交互式命令配置凭据信息。配置完成后，凭据将以明文形式存储在本地配置文件中。
+首次使用 huaweicloud-cli 时，需要通过交互式命令配置凭据信息。配置完成后，凭据将以明文形式存储在本地配置文件中。
 
 ```bash
 hcloud configure init
@@ -113,7 +113,7 @@ Region: cn-north-1
 
 ### 命令语法结构
 
-KooCLI 命令遵循以下结构：
+huaweicloud-cli 命令遵循以下结构：
 
 ```
 hcloud <产品> <操作> [全局参数] [操作参数]
@@ -485,7 +485,7 @@ CCE 子命令的凭据传递采用**多层安全机制**：
 
 #### 凭据明文存储
 
-KooCLI 将凭据以明文形式存储在 `~/.hcloud/config.json`：
+huaweicloud-cli 将凭据以明文形式存储在 `~/.hcloud/config.json`：
 
 - 凭据仅存储于用户本机
 - 凭据安全性由用户主机自身的防护能力保障
@@ -627,7 +627,7 @@ sudo cp hcloud /usr/local/hcloud/hcloud
 </details>
 
 <details>
-<summary>如何卸载 KooCLI？</summary>
+<summary>如何卸载 huaweicloud-cli？</summary>
 
 ```bash
 # Linux/macOS

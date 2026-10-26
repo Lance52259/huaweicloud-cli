@@ -91,7 +91,7 @@ func runTemplateExportOne(roadmapID, targetDir, format string, ctx Context) Resu
 	if err := os.MkdirAll(targetDir, 0o755); err != nil {
 		return Result{ExitCode: 1, Stdout: "", Stderr: fmt.Sprintf("failed to create target dir: %v\n", err)}
 	}
-	zipName := fmt.Sprintf("%v-koocli-template.zip", item["id"])
+	zipName := fmt.Sprintf("%v-huaweicloud-cli-template.zip", item["id"])
 	outputPath := filepath.Join(targetDir, zipName)
 	bytes, err := buildTemplateZip(item, outputPath)
 	if err != nil {
@@ -107,7 +107,7 @@ func runTemplateExportOne(roadmapID, targetDir, format string, ctx Context) Resu
 		env := render.CreateEnvelope("template export", templateManifest(), map[string]interface{}{"export": result})
 		return Result{ExitCode: 0, Stdout: render.ToJSON(env), Stderr: ""}
 	}
-	return Result{ExitCode: 0, Stdout: fmt.Sprintf("Exported KooCLI template: %s (%d bytes)\n", outputPath, bytes), Stderr: ""}
+	return Result{ExitCode: 0, Stdout: fmt.Sprintf("Exported huaweicloud-cli template: %s (%d bytes)\n", outputPath, bytes), Stderr: ""}
 }
 
 func runTemplateExportAll(targetDir, format string, ctx Context) Result {
@@ -136,7 +136,7 @@ func runTemplateExportAll(targetDir, format string, ctx Context) Result {
 			results = append(results, map[string]interface{}{"template_id": item["id"], "title": item["title"], "error": err.Error()})
 			continue
 		}
-		zipName := fmt.Sprintf("%v-koocli-template.zip", full["id"])
+		zipName := fmt.Sprintf("%v-huaweicloud-cli-template.zip", full["id"])
 		outputPath := filepath.Join(targetDir, zipName)
 		bytes, err := buildTemplateZip(full, outputPath)
 		if err != nil {
@@ -166,7 +166,7 @@ func runTemplateExportAll(targetDir, format string, ctx Context) Result {
 			lines = append(lines, fmt.Sprintf("  OK   %v (%v bytes)", r["written_to"], r["bytes"]))
 		}
 	}
-	return Result{ExitCode: exitCode, Stdout: fmt.Sprintf("Exported %d KooCLI template(s):\n%s\n", len(results), strings.Join(lines, "\n")), Stderr: ""}
+	return Result{ExitCode: exitCode, Stdout: fmt.Sprintf("Exported %d huaweicloud-cli template(s):\n%s\n", len(results), strings.Join(lines, "\n")), Stderr: ""}
 }
 
 func templateManifest() map[string]interface{} {
@@ -179,8 +179,8 @@ func templateManifest() map[string]interface{} {
 }
 
 func buildTemplateZip(roadmap map[string]interface{}, outputPath string) (int64, error) {
-	readme := generateKooCliReadme(roadmap)
-	script := generateKooCliScript(roadmap)
+	readme := generateHuaweicloudCliReadme(roadmap)
+	script := generateHuaweicloudCliScript(roadmap)
 	roadmapID := path.Base(fmt.Sprintf("%v", roadmap["id"]))
 
 	f, err := os.Create(outputPath)
@@ -223,7 +223,7 @@ func buildTemplateZip(roadmap map[string]interface{}, outputPath string) (int64,
 	return info.Size(), nil
 }
 
-func generateKooCliReadme(roadmap map[string]interface{}) string {
+func generateHuaweicloudCliReadme(roadmap map[string]interface{}) string {
 	title := fmt.Sprintf("%v", roadmap["title"])
 	summary := fmt.Sprintf("%v", roadmap["summary"])
 	difficulty := fmt.Sprintf("%v", roadmap["difficulty"])
@@ -242,7 +242,7 @@ func generateKooCliReadme(roadmap map[string]interface{}) string {
 	sb.WriteString(fmt.Sprintf("**Estimated Time:** %s minutes\n", estimated))
 	sb.WriteString(fmt.Sprintf("**Audience:** %s\n\n", audience))
 	sb.WriteString("## Prerequisites\n\n")
-	sb.WriteString("- KooCLI installed and configured with AK/SK\n")
+	sb.WriteString("- huaweicloud-cli installed and configured with AK/SK\n")
 	sb.WriteString("- Basic knowledge of Huawei Cloud services\n")
 	for _, p := range splitStrings(roadmap["prerequisites"]) {
 		sb.WriteString(fmt.Sprintf("- %s\n", p))
@@ -261,7 +261,7 @@ func generateKooCliReadme(roadmap map[string]interface{}) string {
 	return sb.String()
 }
 
-func generateKooCliScript(roadmap map[string]interface{}) string {
+func generateHuaweicloudCliScript(roadmap map[string]interface{}) string {
 	title := fmt.Sprintf("%v", roadmap["title"])
 	summary := fmt.Sprintf("%v", roadmap["summary"])
 	roadmapID := fmt.Sprintf("%v", roadmap["id"])

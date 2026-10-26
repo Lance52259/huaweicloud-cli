@@ -248,19 +248,6 @@ func BracketJoined(list []string) string {
 	return LeftBracket + strings.Join(list, VerticalLine) + RightBracket
 }
 
-// GetSupportUrl 返回support文档链接
-func GetSupportUrl(usage supportDocUsage) string {
-	supportDoc, ok := SupportDocUrlMap[usage]
-	if !ok {
-		return SupportBaseUrl
-	}
-	supportUrl, ok := supportDoc[Station]
-	if !ok {
-		return SupportBaseUrl
-	}
-	return SupportBaseUrl + supportUrl
-}
-
 // SpinnerDuringBusy 解压时输出动画,提醒用户持续响应中
 func SpinnerDuringBusy(done chan struct{}, massage string) {
 	WarnWithOutLineWrap(massage)

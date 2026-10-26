@@ -1,94 +1,35 @@
-name: Release Specific Station
+name: Release
 
-# 单次打包特定站点
-# 推送 v* tag 自动触发(默认cn)，或通过 workflow_dispatch 选择站点
+# 推送 v* tag 自动触发
 env:
   GO_VERSION: "1.26"
+  CLI_NAME: "hcloud"
+  PACKAGE_NAME: "huaweicloud-cli"
+  DEPOSITORY: "https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com"
+  ENVIRONMENT: "prod"
+  CODELABS_DOMAIN: "https://codelabs.cn-north-4.myhuaweicloud.com"
+  CODELABS_TEMPLATE_DETAIL_URL: "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/"
+  SUPPORT_BASE_URL: "https://support.huaweicloud.com"
+  PRIVACY_STATEMENT_URL: "https://www.huaweicloud.com/declaration/sa_prp.html"
+  DEFAULT_IAM_HOST: "iam.myhuaweicloud.com"
+  ECS_AGENCY_AKSK_URL: "http://169.254.169.254/openstack/latest/securitykey"
+  IDENTITY_CENTER_URL: "oidc.%s.myhuaweicloud.com"
+  IDENTITY_CENTER_PORTAL_URL: ""
+  CLI_SHORT_NAME: "huaweicloud-cli"
+  CLI_TOOL_NAME: "hcloud"
+  INSTALL_FILE_NAME: "hcloud_install.sh"
 
 on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
-    inputs:
-      station:
-        description: "站点选择 (默认: cn 中国站)"
-        required: false
-        default: "cn"
-        type: choice
-        options:
-          - cn
-          - intl
-          - europe
-          - g42
-          - ecloud
-          - cae
-          - fe
-          - pcloud
-          - cloud
 
 permissions:
   contents: write
 
 jobs:
-  # 从 stations.yml 读取站点配置，供其他 job 引用
-  get-station:
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout
-        uses: actions/checkout@v4
-
-      - name: Determine station
-        id: station
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "val=${{ github.event.inputs.station }}" >> $GITHUB_OUTPUT
-          else
-            echo "val=cn" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Load station config
-        id: vars
-        shell: bash
-        run: |
-          CFG=".github/stations.yml"
-          STATION="${{ steps.station.outputs.val }}"
-
-          echo "station_key=$STATION" >> $GITHUB_OUTPUT
-          echo "cli_name=$(yq -r ".stations.\"$STATION\".CliName // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "package_name=$(yq -r ".stations.\"$STATION\".PackageName // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "readme=$(yq -r ".stations.\"$STATION\".README // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "depository=$(yq -r ".stations.\"$STATION\".DepositoryUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "environment=$(yq -r ".stations.\"$STATION\".Environment // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "station_val=$(yq -r ".stations.\"$STATION\".Station // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "codelabs_domain=$(yq -r ".stations.\"$STATION\".codelabsDomain // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "codelabs_template_detail_url=$(yq -r ".stations.\"$STATION\".codelabsTemplateDetailUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "ecs_agency_aksk_url=$(yq -r ".stations.\"$STATION\".ecsAgencyAKSKUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "support_base_url=$(yq -r ".stations.\"$STATION\".SupportBaseUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "console_url=$(yq -r ".stations.\"$STATION\".consoleUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "privacy_statement_url=$(yq -r ".stations.\"$STATION\".PrivacyStatementUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "default_iam_host=$(yq -r ".stations.\"$STATION\".defaultIamHost // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "identity_center_url=$(yq -r ".stations.\"$STATION\".identityCenterUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "identity_center_portal_url=$(yq -r ".stations.\"$STATION\".identityCenterPortalUrl // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "station_endpoint=$(yq -r ".stations.\"$STATION\".stationEndpoint // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "cli_short_name=$(yq -r ".stations.\"$STATION\".cliShortName // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "cli_tool_name=$(yq -r ".stations.\"$STATION\".cliToolName // \"\"" $CFG)" >> $GITHUB_OUTPUT
-          echo "install_file_name=$(yq -r ".stations.\"$STATION\".installFileName // \"\"" $CFG)" >> $GITHUB_OUTPUT
-
-          # Validate required station config
-          if [ -z "$(yq -r ".stations.\"$STATION\".CliName // \"\"" $CFG)" ]; then
-            echo "::error::Station '$STATION' not found in $CFG. Please check .github/stations.yml."
-            exit 1
-          fi
-
-          if [ -z "$(yq -r ".stations.\"$STATION\".PackageName // \"\"" $CFG)" ]; then
-            echo "::error::Station '$STATION' PackageName is empty in $CFG."
-            exit 1
-          fi
-
   # 多平台并行编译
   build:
-    needs: get-station
     strategy:
       fail-fast: false
       matrix:
@@ -136,32 +77,27 @@ jobs:
           VERSION="${{ github.ref_name }}"
           LDFLAGS="-s -bindnow -w \
             -X hwcloudcli/util.CliVersion=${VERSION} \
-            -X hwcloudcli/system.DepositoryUrl=${{ needs.get-station.outputs.depository }} \
-            -X hwcloudcli/util.Environment=${{ needs.get-station.outputs.environment }} \
-            -X hwcloudcli/util.Station=${{ needs.get-station.outputs.station_val }} \
-            -X hwcloudcli/system.codelabsDomain=${{ needs.get-station.outputs.codelabs_domain }} \
-            -X hwcloudcli/system.codelabsTemplateDetailUrl=${{ needs.get-station.outputs.codelabs_template_detail_url }} \
-            -X hwcloudcli/cli.ecsAgencyAKSKUrl=${{ needs.get-station.outputs.ecs_agency_aksk_url }} \
-            -X hwcloudcli/util.SupportBaseUrl=${{ needs.get-station.outputs.support_base_url }} \
-            -X hwcloudcli/cli.consoleUrl=${{ needs.get-station.outputs.console_url }} \
-            -X hwcloudcli/util.PrivacyStatementUrl=${{ needs.get-station.outputs.privacy_statement_url }} \
-            -X hwcloudcli/cli.defaultIamHost=${{ needs.get-station.outputs.default_iam_host }} \
-            -X hwcloudcli/sso.identityCenterUrl=${{ needs.get-station.outputs.identity_center_url }} \
-            -X hwcloudcli/sso.identityCenterPortalUrl=${{ needs.get-station.outputs.identity_center_portal_url }} \
-            -X hwcloudcli/config.stationEndpoint=${{ needs.get-station.outputs.station_endpoint }}"
+            -X hwcloudcli/system.DepositoryUrl=${{ env.DEPOSITORY }} \
+            -X hwcloudcli/util.Environment=${{ env.ENVIRONMENT }} \
+            -X hwcloudcli/system.codelabsDomain=${{ env.CODELABS_DOMAIN }} \
+            -X hwcloudcli/system.codelabsTemplateDetailUrl=${{ env.CODELABS_TEMPLATE_DETAIL_URL }} \
+            -X hwcloudcli/util.SupportBaseUrl=${{ env.SUPPORT_BASE_URL }} \
+            -X hwcloudcli/util.PrivacyStatementUrl=${{ env.PRIVACY_STATEMENT_URL }} \
+            -X hwcloudcli/cli.defaultIamHost=${{ env.DEFAULT_IAM_HOST }} \
+            -X hwcloudcli/cli.ecsAgencyAKSKUrl=${{ env.ECS_AGENCY_AKSK_URL }} \
+            -X hwcloudcli/sso.identityCenterUrl=${{ env.IDENTITY_CENTER_URL }} \
+            -X hwcloudcli/sso.identityCenterPortalUrl=${{ env.IDENTITY_CENTER_PORTAL_URL }}"
 
-          OUTPUT="${{ needs.get-station.outputs.cli_name }}${{ matrix.platform.target_ext }}"
+          OUTPUT="${{ env.CLI_NAME }}${{ matrix.platform.target_ext }}"
           go build -trimpath -buildmode=pie -ldflags "${LDFLAGS}" -o "${OUTPUT}" ./cmd/hcloud
-
-          cp "${{ needs.get-station.outputs.readme }}" README.md
 
           # beta/gamma 环境追加文件名后缀
           cli_env_suffix=""
-          if [ "${{ needs.get-station.outputs.environment }}" = "beta" ] || [ "${{ needs.get-station.outputs.environment }}" = "gamma" ]; then
-            cli_env_suffix="-${{ needs.get-station.outputs.environment }}"
-          fi
+          case "${{ env.ENVIRONMENT }}" in
+            beta|gamma) cli_env_suffix="-${{ env.ENVIRONMENT }}" ;;
+          esac
 
-          ASSET_NAME="${{ needs.get-station.outputs.package_name }}-${{ matrix.platform.os }}-${{ matrix.platform.arch }}${cli_env_suffix}"
+          ASSET_NAME="${{ env.PACKAGE_NAME }}-${{ matrix.platform.os }}-${{ matrix.platform.arch }}${cli_env_suffix}"
           if [ "${{ matrix.platform.os }}" = "windows" ]; then
             zip "${ASSET_NAME}.zip" "${OUTPUT}" README.md OpenSourceSoftwareNotice.md
             sha256sum "${ASSET_NAME}.zip" > "${ASSET_NAME}.zip.sha256"
@@ -180,7 +116,7 @@ jobs:
 
   # 聚合打包并上传到 GitHub Release
   aggregate:
-    needs: [get-station, build]
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: checkout
@@ -198,9 +134,8 @@ jobs:
         id: install
         shell: bash
         run: |
-          STATION="${{ needs.get-station.outputs.station_key }}"
-          PACKAGE_NAME="${{ needs.get-station.outputs.package_name }}"
-          INSTALL_FILE="${{ needs.get-station.outputs.install_file_name }}"
+          PACKAGE_NAME="${{ env.PACKAGE_NAME }}"
+          INSTALL_FILE="${{ env.INSTALL_FILE_NAME }}"
 
           # 生成 version.txt
           echo "${{ github.ref_name }}" > version.txt
@@ -208,21 +143,18 @@ jobs:
           # 基于 install.sh 模板生成安装脚本
           sed "s|{GITHUB_REPO}|${{ github.repository }}|g" install.sh > "${INSTALL_FILE}"
           sed -i "s|{PACKAGE_NAME}|${PACKAGE_NAME}|g" "${INSTALL_FILE}"
-          sed -i "s|{SHORT_CLI_NAME}|${{ needs.get-station.outputs.cli_short_name }}|g" "${INSTALL_FILE}"
-          sed -i "s|{CLI_TOOL_NAME}|${{ needs.get-station.outputs.cli_tool_name }}|g" "${INSTALL_FILE}"
+          sed -i "s|{SHORT_CLI_NAME}|${{ env.CLI_SHORT_NAME }}|g" "${INSTALL_FILE}"
+          sed -i "s|{CLI_TOOL_NAME}|${{ env.CLI_TOOL_NAME }}|g" "${INSTALL_FILE}"
 
           # beta/gamma 环境处理
-          ENVIRONMENT="${{ needs.get-station.outputs.environment }}"
-          if [ "${ENVIRONMENT}" = "beta" ]; then
-            sed -i "s|-amd64\.|&-beta.|g; s|-arm64\.|&-beta.|g; s|-darwin\.|&-beta.|g" "${INSTALL_FILE}"
-            sed -i "s|curl -L|curl --insecure -L|g" "${INSTALL_FILE}"
-          elif [ "${ENVIRONMENT}" = "gamma" ]; then
-            sed -i "s|-amd64\.|&-gamma.|g; s|-arm64\.|&-gamma.|g; s|-darwin\.|&-gamma.|g" "${INSTALL_FILE}"
+          ENVIRONMENT="${{ env.ENVIRONMENT }}"
+          if [ "${ENVIRONMENT}" = "beta" ] || [ "${ENVIRONMENT}" = "gamma" ]; then
+            sed -i "s|-amd64\.|&-${ENVIRONMENT}.|g; s|-arm64\.|&-${ENVIRONMENT}.|g; s|-darwin\.|&-${ENVIRONMENT}.|g" "${INSTALL_FILE}"
             sed -i "s|curl -L|curl --insecure -L|g" "${INSTALL_FILE}"
           fi
 
-          # 聚合打包: 所有产物 + version.txt + 安装脚本，聚合包名包含站点标识
-          AGGREGATE_TAR="${PACKAGE_NAME}-${STATION}-${{ github.ref_name }}.tar.gz"
+          # 聚合打包: 所有产物 + version.txt + 安装脚本
+          AGGREGATE_TAR="${PACKAGE_NAME}-${{ github.ref_name }}.tar.gz"
           find "${PACKAGE_NAME}"-* version.txt "${INSTALL_FILE}" -type f > tmp.list 2>/dev/null || true
           if [ -s tmp.list ]; then
             tar -T tmp.list -czf "${AGGREGATE_TAR}"

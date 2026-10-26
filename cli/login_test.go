@@ -587,6 +587,9 @@ func TestSetProfileFromConfig_ecsAgency(t *testing.T) {
 	if err != nil {
 		return
 	}
+	originUrl := ecsAgencyAKSKUrl
+	ecsAgencyAKSKUrl = ""
+	defer func() { ecsAgencyAKSKUrl = originUrl }()
 	err = setProfileFromConfig(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
 }
@@ -628,19 +631,12 @@ func TestBuildIamServiceHost(t *testing.T) {
 	iamCmd.Request = model.CLIRequest{
 		Scheme: model.HttpsScheme, XApiExplorerAuth: true, ContentType: "application/json;charset=UTF-8"}
 	iamCmd.SetAutoComplete(util.InteractiveMode)
-	util.Station = "g42"
-	host := buildIamServiceHost(iamCmd, "wrong-region")
+
+	host := buildIamServiceHost(iamCmd, "cn-north-7")
 	assert.Len(t, host, 1)
 	if len(host) == 1 {
 		assert.Equal(t, defaultIamHost, host[0])
 	}
-	util.Station = "intl"
-	host = buildIamServiceHost(iamCmd, "cn-north-7")
-	assert.Len(t, host, 1)
-	if len(host) == 1 {
-		assert.Equal(t, defaultIamHost, host[0])
-	}
-	util.Station = "cn"
 	host = buildIamServiceHost(iamCmd, "wrong-region")
 	assert.Len(t, host, 1)
 	if len(host) == 1 {
@@ -675,6 +671,9 @@ func TestProfileNotExistError(t *testing.T) {
 
 // TestBuildProfileByEcsAgency 验证 buildProfileByEcsAgency 在无效请求协议下返回错误
 func TestBuildProfileByEcsAgency(t *testing.T) {
+	originUrl := ecsAgencyAKSKUrl
+	ecsAgencyAKSKUrl = ""
+	defer func() { ecsAgencyAKSKUrl = originUrl }()
 	tempProfile := &config.Profile{Region: "cn-north-7"}
 	err := buildProfileByEcsAgency(tempProfile)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR, util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))
@@ -706,6 +705,9 @@ func TestBuildTempProfileByParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 
 	ctx.Options = common.InputParams{config.ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true}}
+	originUrl := ecsAgencyAKSKUrl
+	ecsAgencyAKSKUrl = ""
+	defer func() { ecsAgencyAKSKUrl = originUrl }()
 	err = buildTempProfileByParams(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_GET_ECS_AGENCY_CREDENTIAL_RESPONSE_ERROR,
 		util.GetMessageWithOneParam(util.MSG_INVALID_REQUEST_PROTOCOL_ERROR, util.NullString))))

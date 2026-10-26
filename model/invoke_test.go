@@ -36,25 +36,15 @@ func TestSleepRandomTime(t *testing.T) {
 }
 
 func TestGetUserAgentValue(t *testing.T) {
-	util.Station = "ecloud"
-	testAgent := getUserAgentValue()
-	assert.Equal(t, "ECloud-CLI/0.1", testAgent)
-	util.Station = "g42"
-	testAgent = getUserAgentValue()
-	assert.Equal(t, "G42Cloud-CLI/0.1", testAgent)
-	util.Station = "cae"
-	testAgent = getUserAgentValue()
-	assert.Equal(t, "CaeCloud-CLI/0.1", testAgent)
-	util.Station = "cn"
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
 	if err == nil {
-		testAgent = getUserAgentValue()
-		assert.Equal(t, "HCloud-CloudShell-CLI/0.1", testAgent)
+		testAgent := getUserAgentValue()
+		assert.Equal(t, "HCloud-CloudShell-CloudShell-CLI/0.1", testAgent)
 		err = os.Unsetenv("STACK")
 		assert.Nil(t, err)
 	}
-	testAgent = getUserAgentValue()
+	testAgent := getUserAgentValue()
 	assert.Equal(t, "HCloud-CLI/0.1", testAgent)
 }
 

@@ -91,18 +91,6 @@ func TestCheckNewSet_AgencyModeMissingParameter(t *testing.T) {
 		AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
 }
 
-func TestCheckNewSet_AgencyMode(t *testing.T) {
-	util.Station = "g42"
-	paramMap := common.InputParams{
-		AgDomainId:    &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
-		AgName:        &common.InputParam{Value: "test", HasParsed: true},
-		SourceProfile: &common.InputParam{Value: "test", HasParsed: true}}
-	err := checkNewSet(paramMap)
-	assert.Nil(t, err)
-	assert.Equal(t, string(common.Agency), paramMap[ModeParam].Value)
-	util.Station = "cn"
-}
-
 func TestCheckNewSet_AssumeRoleMode(t *testing.T) {
 	paramMap := common.InputParams{
 		AgDomainId:    &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},

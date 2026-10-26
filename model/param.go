@@ -80,19 +80,17 @@ func CheckIsReservedParam(targetParam string) (isCliSysParam, isSysParam bool) {
 	return false, false
 }
 
-// 构建不同站点支持的非cli-的系统参数
+// 构建非cli-开头的系统参数
 func buildSysNoCliParams() []string {
 	sysNoCliParams := []string{config.RegionOldParam, config.AccessKeyOldParam, config.SecretKeyOldParam, config.DomainIdOldParam,
 		config.ProfileOldParam, config.ProjectIdOldParam, config.ModeOldParam, config.JsonInputOldParam, config.OutputColsOldParam,
 		config.OutputRowsOldParam, config.OutputNumOldParam, config.ReadTimeoutOldParam, config.ConnectTimeoutOldParam,
 		config.RetryCountOldParam, config.XAuthTokenOldParam, config.SecurityTokenOldParam, config.JsonFilterOldParam}
-	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		sysNoCliParams = append(sysNoCliParams, config.AccountAuthentication...)
-	}
+	sysNoCliParams = append(sysNoCliParams, config.AccountAuthentication...)
 	return sysNoCliParams
 }
 
-// 构建不同站点支持的cli-的系统参数
+// 构建cli-开头的系统参数
 func buildSysCliParams() []string {
 	sysCliParams := []string{config.OutputParam, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
 		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam,
@@ -328,9 +326,7 @@ func GetCertifySysParams() []string {
 	certifySysParams := []string{config.AccessKeyOldParam, config.SecretKeyOldParam, config.DomainIdOldParam, config.XAuthTokenOldParam,
 		config.SecurityTokenOldParam, config.ProjectIdOldParam, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
 		config.AgName, config.SourceProfile}
-	if !util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		certifySysParams = append(certifySysParams, config.AccountAuthentication...)
-	}
+	certifySysParams = append(certifySysParams, config.AccountAuthentication...)
 	return certifySysParams
 }
 

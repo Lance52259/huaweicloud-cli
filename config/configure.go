@@ -25,10 +25,6 @@ func GetAgreePrivacyByEnv() string {
 	if util.CheckCloudShell() || util.CheckHcloudToolkit() {
 		return util.TrueStr
 	}
-	// AX云站点不涉及隐私声明
-	if util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
-		return util.NullString
-	}
 	return util.FalseStr
 }
 
@@ -84,7 +80,7 @@ func GetAgreePrivacyByTimeRecord() string {
 
 func (c *configuration) assignDefaultValue() bool {
 	var saveFlag bool
-	if c.AgreePrivacy == util.NullString && !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
+	if c.AgreePrivacy == util.NullString {
 		c.setAgreePrivacy(GetAgreePrivacyByTimeRecord())
 		saveFlag = true
 	}
@@ -252,8 +248,7 @@ func (c *configuration) checkAndSetWarnMode(configureFlag bool) error {
 }
 
 func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
-	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) ||
-		util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
+	if configureFlag || util.IsElemInSlice(c.AgreePrivacy, BoolValueList) {
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,

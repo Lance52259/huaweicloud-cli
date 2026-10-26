@@ -136,7 +136,7 @@ func ConfirmAccessToNetwork(conf *Conf) bool {
 }
 
 func isAgreePrivacy(conf *Conf) bool {
-	return conf.Configuration.AgreePrivacy == util.TrueStr || util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation)
+	return conf.Configuration.AgreePrivacy == util.TrueStr
 }
 
 func hasAgreePrivacy() bool {

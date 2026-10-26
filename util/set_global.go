@@ -11,16 +11,8 @@ import (
 
 // SetCliName 设置CLI的名称、短名
 func SetCliName() {
-	var ok bool
-	CliShortName, ok = CLiShortNameMap[Station]
-	if !ok {
-		CliShortName = "hcloud"
-	}
-
-	CliName, ok = CLiNameMap[Station]
-	if !ok {
-		CliName = "KooCLI"
-	}
+	CliShortName = "hcloud"
+	CliName = "huaweicloud-cli"
 }
 
 // SetCliAbsPath 获取当前执行cli工具的绝对路径
@@ -52,15 +44,13 @@ func SetLanguageVars(lang string) {
 
 // 赋值support正确的文档链接以及隐私声明的文档链接
 func setSupportAndPrivacyStatementByLang(lang string) {
-	// 判断站点是否支持双语，需要按需切换语言
-	if IsElemInSlice(Station, ChangeSupportUrlStation) {
-		if lang == LangCn && strings.Contains(SupportBaseUrl, RequestHeaderEn) {
-			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderEn, RequestHeaderCn)
-			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderEn, RequestHeaderCn)
-		} else if lang == LangEn && strings.Contains(SupportBaseUrl, RequestHeaderCn) {
-			SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderCn, RequestHeaderEn)
-			PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderCn, RequestHeaderEn)
-		}
+	// 当前仅保留CN站点,需按用户语言切换文档链接
+	if lang == LangCn && strings.Contains(SupportBaseUrl, RequestHeaderEn) {
+		SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderEn, RequestHeaderCn)
+		PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderEn, RequestHeaderCn)
+	} else if lang == LangEn && strings.Contains(SupportBaseUrl, RequestHeaderCn) {
+		SupportBaseUrl = strings.ReplaceAll(SupportBaseUrl, RequestHeaderCn, RequestHeaderEn)
+		PrivacyStatementUrl = strings.ReplaceAll(PrivacyStatementUrl, RequestHeaderCn, RequestHeaderEn)
 	}
 }
 

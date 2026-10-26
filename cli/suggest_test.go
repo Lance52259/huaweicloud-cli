@@ -87,21 +87,6 @@ func TestBuildConfigureOperateSuggests_InteractiveMode(t *testing.T) {
 	util.InteractiveMode = false
 }
 
-func TestBuildConfigureOperateSuggests_Cae(t *testing.T) {
-	util.Station = "cae"
-	util.InteractiveMode = true
-	suggest := buildConfigureOperateSuggests()
-	assert.Len(t, suggest, 6)
-	if len(suggest) == 6 {
-		assert.NotContains(t, suggest, prompt.Suggest{Text: config.SsoOperation,
-			Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
-		assert.NotContains(t, suggest, prompt.Suggest{Text: config.InitOperation,
-			Description: util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS)})
-	}
-	util.Station = "cn"
-	util.InteractiveMode = false
-}
-
 func TestBuildAutoCompleteOperateSuggests(t *testing.T) {
 	suggest := buildAutoCompleteOperateSuggests()
 	assert.Len(t, suggest, 2)
@@ -124,20 +109,10 @@ func TestBuildSystemCommandSuggest_Cn(t *testing.T) {
 	}
 }
 func TestBuildSystemCommandSuggest_Intl(t *testing.T) {
-	util.Station = "intl"
 	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 5)
-	assert.NotContains(t, suggest, prompt.Suggest{Text: model.TemplateOperate,
+	assert.Len(t, suggest, 6)
+	assert.Contains(t, suggest, prompt.Suggest{Text: model.TemplateOperate,
 		Description: util.GetMessage(util.MSG_TEMPLATE_HELP_TIPS)})
-	util.Station = "cn"
-}
-
-func TestBuildSystemCommandSuggest_Ecloud(t *testing.T) {
-	util.Station = "ecloud"
-	suggest := buildSystemCommandSuggest()
-	assert.Len(t, suggest, 5)
-
-	util.Station = "cn"
 }
 
 func TestBuildTemplateOperateSuggests(t *testing.T) {

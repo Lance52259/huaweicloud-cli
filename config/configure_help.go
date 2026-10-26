@@ -12,38 +12,17 @@ import (
 	"hwcloudcli/util"
 )
 
-// GetShowModeList 根据站点信息构造需要展示的cli-mode列表
+// GetShowModeList 构造需要展示的cli-mode列表
 func GetShowModeList() []string {
-	var showModeList []string
-	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		// 华为云、G42云不展示token、委托认证模式
-		showModeList = []string{string(common.AkSk), string(common.EcsAgency)}
-	} else {
-		showModeList = []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
-	}
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		// G42云支持SSO模式
-		showModeList = append(showModeList, string(common.Sso))
-	}
-	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
-		// 华为云中国站、国际站支持AssumeRole模式
-		showModeList = append(showModeList, string(common.AssumeRole))
-	}
+	showModeList := []string{string(common.AkSk), string(common.EcsAgency)}
+	showModeList = append(showModeList, string(common.Sso), string(common.AssumeRole))
 	return showModeList
 }
 
-// GetCheckModeList 根据站点信息构造支持的cli-mode列表
+// GetCheckModeList 构造支持的cli-mode列表
 func GetCheckModeList() []string {
-	var checkModeList []string
-	checkModeList = []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		// G42云支持SSO模式
-		checkModeList = append(checkModeList, string(common.Sso))
-	}
-	if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
-		// 中国站、国际站支持assume role认证方式
-		checkModeList = append(checkModeList, string(common.AssumeRole))
-	}
+	checkModeList := []string{string(common.AkSk), string(common.XAuthToken), string(common.Agency), string(common.EcsAgency)}
+	checkModeList = append(checkModeList, string(common.Sso), string(common.AssumeRole))
 	return checkModeList
 }
 
@@ -258,7 +237,7 @@ func GetUpdateParams() []string {
 	return []string{SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
 
-// GetLogSetParams 根据不同的station获取对应的用于log set命令的参数
+// GetLogSetParams 获取用于log set命令的参数
 func GetLogSetParams() []string {
 	return []string{Level, MaxFileSize, MaxFileNum, RetentionPeriod}
 }
@@ -269,7 +248,7 @@ func configureSsoHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureSsoParams(), write)
 }
 
-// GetConfigureSsoParams 根据不同的station获取对应的用于configure sso命令的参数
+// GetConfigureSsoParams 获取用于configure sso命令的参数
 func GetConfigureSsoParams() []string {
 	return []string{Operate, SkipSecureVerify, ProfileOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam}
 }
@@ -280,31 +259,23 @@ func configureSetHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureSetParams(), write)
 }
 
-// GetConfigureSetParams 根据不同的station获取对应的用于configure set命令的参数
+// GetConfigureSetParams 获取用于configure set命令的参数
 func GetConfigureSetParams() []string {
 	configureSetParams := []string{ProfileOldParam, ModeOldParam, RegionOldParam, AccessKeyOldParam, SecretKeyOldParam, XAuthTokenOldParam, SecurityTokenOldParam,
 		LangOldParam, ProjectIdOldParam, DomainIdOldParam, CustomOldParam, ReadTimeoutOldParam, ConnectTimeoutOldParam, RetryCountOldParam, SkipSecureVerify,
 		AgDomainName, AgDomainId, AgName, SourceProfile, WarningParam}
-	configureSetParams = addPrivacyParamByStation(configureSetParams)
-	return AddSsoParamByStation(configureSetParams)
+	configureSetParams = addPrivacyParam(configureSetParams)
+	return AddSsoParam(configureSetParams)
 }
 
-// 根据不同的station添加是否同意隐私声明相关参数
-func addPrivacyParamByStation(params []string) []string {
-	if !util.IsElemInSlice(util.Station, util.NoNeedAgreePrivacyStatementStation) {
-		// 添加是否同意隐私声明相关参数
-		return append(params, AgreePrivacyStatement)
-	}
-	return params
+// 添加是否同意隐私声明相关参数
+func addPrivacyParam(params []string) []string {
+	return append(params, AgreePrivacyStatement)
 }
 
-// AddSsoParamByStation 根据不同的station添加Sso相关参数
-func AddSsoParamByStation(params []string) []string {
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		// 中国站、G42添加Sso相关参数
-		return append(params, SsoAuthentication...)
-	}
-	return params
+// AddSsoParam 添加Sso相关参数
+func AddSsoParam(params []string) []string {
+	return append(params, SsoAuthentication...)
 }
 
 func configureListHelp(write io.Writer) {
@@ -313,7 +284,7 @@ func configureListHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureListParams(), write)
 }
 
-// GetConfigureListParams 根据不同的station获取对应的用于configure list命令的参数
+// GetConfigureListParams 获取用于configure list命令的参数
 func GetConfigureListParams() []string {
 	return []string{CustomOldParam, OutputParam, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
@@ -324,7 +295,7 @@ func configureShowHelp(write io.Writer) {
 	configureHelpParamPrint(GetConfigureShowParams(), write)
 }
 
-// GetConfigureShowParams 根据不同的station获取对应的用于configure show命令的参数
+// GetConfigureShowParams 获取用于configure show命令的参数
 func GetConfigureShowParams() []string {
 	return []string{ProfileOldParam, CustomOldParam, OutputParam, util.QueryParam, OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam}
 }
@@ -347,7 +318,7 @@ func configureDeleteHelp(write io.Writer) {
 	}
 }
 
-// GetConfigureDeleteParams 根据不同的station获取对应的用于configure delete命令的参数
+// GetConfigureDeleteParams 获取用于configure delete命令的参数
 func GetConfigureDeleteParams() []string {
 	return []string{ProfileOldParam, CustomOldParam, CustomKeyOldParam}
 }
@@ -374,17 +345,7 @@ func configureHelpParamPrint(params []string, write io.Writer) {
 }
 
 func GetExpiredParams() []string {
-	expiredParams := []string{OutputRowsOldParam, OutputColsOldParam, JsonFilterOldParam, OutputRowsParam, OutputColsParam, JsonFilterParam}
-	if util.IsElemInSlice(util.Station, util.NoShowPkiTokenStation) {
-		expiredParams = append(expiredParams, []string{XAuthTokenOldParam, XAuthTokenParam, UserNameOldParam, PasswordOldParam, DomainOldParam,
-			UserNameParam, PasswordParam, DomainParam}...)
-		// AssumeRole模式需要委托的参数
-		if !util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
-			expiredParams = append(expiredParams, AgAuthentication...)
-
-		}
-	}
-	return expiredParams
+	return []string{OutputRowsOldParam, OutputColsOldParam, JsonFilterOldParam, OutputRowsParam, OutputColsParam, JsonFilterParam}
 }
 
 // PrintOptionalParamTipWhenHelp 输出系统命令的参数列表的帮助信息
@@ -412,14 +373,10 @@ func ConfigureHelp(write io.Writer) {
 	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_HELP_TIPS), configureCommand, GetConfigureCmd())
 }
 
-// GetConfigureCmd 根据不同的station获取configure命令支持的Operation
+// GetConfigureCmd 获取configure命令支持的Operation
 func GetConfigureCmd() []string {
-	configureCmd := []string{InitOperation, SetOperation, ListOperation, ShowOperation,
-		DeleteOperation, TestOperation, ClearOperation}
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		configureCmd = append(configureCmd, SsoOperation)
-	}
-	return configureCmd
+	return []string{InitOperation, SetOperation, ListOperation, ShowOperation,
+		DeleteOperation, TestOperation, ClearOperation, SsoOperation}
 }
 
 // ShowCliInfo 打印版权信息
@@ -428,15 +385,6 @@ func ShowCliInfo(write io.Writer) {
 }
 
 func getCopyright() string {
-	// 俄电、AX云不打印Copyright
-	if util.IsElemInSlice(util.Station, util.NoNeedCopyrightStation) {
-		return util.NullString
-	}
-	// 定义当前年份
 	year := time.Now().Year()
-	beginYear, ok := util.OnLineYearMap[util.Station]
-	if !ok {
-		beginYear = year
-	}
-	return fmt.Sprintf("Copyright(C) %d-%d %s", beginYear, year, stationEndpoint)
+	return fmt.Sprintf("Copyright(C) %d-%d %s", util.OnLineYear, year, stationEndpoint)
 }

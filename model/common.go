@@ -121,13 +121,8 @@ func setDefaultGlobalVars() {
 
 // GetSysCommand 获取支持的系统命令
 func GetSysCommand() []string {
-	newSystemCommand := []string{ConfigureOperate, UpdateOperate, VersionOperate,
-		AutoCompleteOperate, LogOperate}
-	// 只有中国站支持template命令
-	if util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
-		newSystemCommand = append(newSystemCommand, TemplateOperate)
-	}
-	return newSystemCommand
+	return []string{ConfigureOperate, UpdateOperate, VersionOperate,
+		AutoCompleteOperate, LogOperate, TemplateOperate}
 }
 
 // GetSystemParamMap 获取支持的系统命令对应的参数
@@ -155,9 +150,8 @@ func GetSystemParamMap() map[string]map[string]func() []string {
 		},
 	}
 
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		systemParamMap[ConfigureOperate][config.SsoOperation] = config.GetConfigureSsoParams
-	}
+	// SSO 为通用鉴权能力
+	systemParamMap[ConfigureOperate][config.SsoOperation] = config.GetConfigureSsoParams
 
 	return systemParamMap
 }

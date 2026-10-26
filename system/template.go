@@ -265,13 +265,6 @@ func DoTemplate(ctx *model.Context) {
 	if ctx.Command == nil {
 		return
 	}
-	// 非中国站环境，不提示template命令
-	if !util.IsElemInSlice(util.Station, util.SupportTemplateStation) {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_SERVICE_INVALID_ERROR, ctx.Command.Service)))
-		fmt.Println()
-		util.Infoln(util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
-		return
-	}
 	if !checkMultiCmdInput(ctx.Command, config.TemplateCmd) {
 		templateHelp(ctx.Write)
 		return

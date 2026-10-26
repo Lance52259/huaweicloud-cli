@@ -476,7 +476,7 @@ func TestListConfigure_Custom(t *testing.T) {
 	write.Reset()
 }
 
-// TestListConfigure_Cn 验证 ListConfigure 在 cn 和 g42 station 下输出完整的 V2 配置 JSON
+// TestListConfigure_Cn 验证 ListConfigure 在 cn 下输出完整的 V2 配置 JSON
 func TestListConfigure_Cn(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
 		RegionOldParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}, XAuthTokenParam: &common.InputParam{Value: "TestTK", HasParsed: true},
@@ -514,16 +514,6 @@ func TestListConfigure_Cn(t *testing.T) {
 `, util.AnonymizePartial([]byte(paramMap[AccessKeyOldParam].Value)))
 	assert.Equal(t, except, write.String())
 	write.Reset()
-	util.Station = "g42"
-	conf.Configuration, err = createConfigurationForTest(paramMap)
-	assert.Nil(t, err)
-	if err != nil {
-		return
-	}
-	conf.ListConfigure(common.InputParams{}, write)
-	assert.Equal(t, except, write.String())
-	write.Reset()
-	util.Station = "cn"
 }
 
 // TestCheckConfigureFormat 验证 CheckConfigureFormat 在配置不存在和正常配置下不报错
@@ -559,17 +549,14 @@ func TestGetConfigurationByFile(t *testing.T) {
 	if err != nil {
 		return
 	}
-	util.Station = "test"
 	conf = &Conf{}
 	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if conf.GetErr != nil {
-		util.Station = "cn"
 		util.RemovePath(common.ConfigPath)
 		return
 	}
 	assert.Equal(t, "test", conf.Configuration.CurrentProfile)
-	util.Station = "cn"
 	util.RemovePath(common.ConfigPath)
 }
 

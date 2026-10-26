@@ -2,35 +2,12 @@
 package util
 
 import (
-	"github.com/stretchr/testify/assert"
+	"fmt"
 	"os"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
-
-func TestIsCnStation(t *testing.T) {
-	Station = intlStation
-	assert.False(t, IsCnStation())
-	Station = cnStation
-	assert.True(t, IsCnStation())
-}
-
-func TestIsCloudStation(t *testing.T) {
-	Station = cloudStation
-	flag := IsCloudStation()
-	assert.True(t, flag)
-	Station = cnStation
-	flag = IsCloudStation()
-	assert.False(t, flag)
-}
-
-func TestIsPCloudStation(t *testing.T) {
-	Station = pCloudStation
-	flag := IsPCloudStation()
-	assert.True(t, flag)
-	Station = cnStation
-	flag = IsCloudStation()
-	assert.False(t, flag)
-}
 
 func TestIsBetaEnvironment(t *testing.T) {
 	flag := IsBetaEnvironment()
@@ -89,94 +66,38 @@ func TestIsMacOS(t *testing.T) {
 }
 
 func TestGetPrivacyStatementMessage(t *testing.T) {
-	Station = g42Station
 	SetMessageByLang(LangCn)
 	SetCliName()
-	expected := "G42Cloud CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = eCloudStation
-	SetCliName()
-	expected = "ECLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《移动云隐私权政策》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = caeStation
-	SetCliName()
-	expected = "CaeCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = intlStation
-	SetCliName()
-	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = feStation
-	SetCliName()
-	expected = "FE CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策和Cookie》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = cloudStation
-	SetCliName()
-	expected = "Cloud CLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = europeStation
-	SetCliName()
-	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循隐私声明(地址：).\n同意并继续使用(y)/不同意并退出(N): "
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = pCloudStation
-	SetCliName()
-	assert.Equal(t, NullString, GetPrivacyStatementMessage())
-
-	Station = "test"
-	SetCliName()
-	assert.Equal(t, expected, GetPrivacyStatementMessage())
-
-	Station = cnStation
-	SetCliName()
-	expected = "KooCLI即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策声明》(地址：).\n同意并继续使用(y)/不同意并退出(N): "
+	expected := "huaweicloud-cli即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循《隐私政策声明》(地址：https://www.huaweicloud.com/declaration/sa_prp.html).\n同意并继续使用(y)/不同意并退出(N): "
 	assert.Equal(t, expected, GetPrivacyStatementMessage())
 }
 
 func TestPrintCLILogo(t *testing.T) {
-	printCLILogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	PrintCLILogo(write)
+	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
 	write.Reset()
 }
 
-func TestPrintG42Logo(t *testing.T) {
-	printG42Logo(write)
-	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
-	write.Reset()
-}
+// TestGetUserAgentValue 验证 GetUserAgentValue 在普通环境和 CloudShell 环境下返回不同的 UserAgent
+func TestGetUserAgentValue(t *testing.T) {
+	// 普通环境:返回 "HCloud-CLI/<version>"
+	err := os.Unsetenv(specialEnvFlag)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, fmt.Sprintf("HCloud-CLI/%s", CliVersion), GetUserAgentValue())
 
-func TestPrintECloudLogo(t *testing.T) {
-	printECloudLogo(write)
-	assert.Contains(t, write.String(), "Welcome to ECLI!")
-	write.Reset()
-}
-
-func TestPrintCaeLogo(t *testing.T) {
-	printCaeLogo(write)
-	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
-	write.Reset()
-}
-
-func TestPrintFeLogo(t *testing.T) {
-	printFeLogo(write)
-	assert.Contains(t, write.String(), "Welcome to FE CLI!")
-	write.Reset()
-}
-
-func TestPrintCloudLogo(t *testing.T) {
-	printCloudLogo(write)
-	assert.Contains(t, write.String(), "Welcome to Cloud CLI!")
-	write.Reset()
-}
-
-func TestPrintPCloudLogo(t *testing.T) {
-	printPCloudLogo(write)
-	assert.Contains(t, write.String(), "Welcome to CLI!")
-	write.Reset()
+	// CloudShell 环境:返回 "HCloud-CloudShell-CLI/<version>"
+	err = os.Setenv(specialEnvFlag, cloudShellValue)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, fmt.Sprintf("HCloud-CloudShell-CLI/%s", CliVersion), GetUserAgentValue())
+	err = os.Unsetenv(specialEnvFlag)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
 }

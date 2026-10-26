@@ -1,11 +1,6 @@
 WORK_SPACE=$(cd $(dirname $0)/..; pwd)
 go version
 
-if [ -z "${Station}" ]; then
-  echo "WARNING: Station parameter is not set, use default 'cn'"
-  Station=cn
-fi
-
 if [ -z "${Release_Version}" ]; then
   echo "WARNING: Release_Version parameter is not set, use default '0.0.0'"
   Release_Version=0.0.0
@@ -18,13 +13,13 @@ fi
 
 flags="-X hwcloudcli/util.CliVersion=${Release_Version} -X hwcloudcli/system.DepositoryUrl=${Depository}
 -X hwcloudcli/util.Environment=${Environment}
--X hwcloudcli/util.Station=${Station} -X hwcloudcli/system.codelabsDomain=${codelabsDomain}
+-X hwcloudcli/system.codelabsDomain=${codelabsDomain}
 -X hwcloudcli/system.codelabsTemplateDetailUrl=${CodelabsTemplateDetailUrl}
--X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl} -X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
--X hwcloudcli/cli.consoleUrl=${consoleUrl}
--X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl} -X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
--X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}
--X hwcloudcli/config.stationEndpoint=${stationEndpoint}"
+-X hwcloudcli/util.SupportBaseUrl=${SupportBaseUrl}
+-X hwcloudcli/util.PrivacyStatementUrl=${privacyStatementUrl}
+-X hwcloudcli/cli.defaultIamHost=${defaultIamHost}
+-X hwcloudcli/cli.ecsAgencyAKSKUrl=${ecsAgencyAKSKUrl}
+-X hwcloudcli/sso.identityCenterUrl=${identityCenterUrl} -X hwcloudcli/sso.identityCenterPortalUrl=${identityCenterPortalUrl}"
 
 if [ -z "${Go_Proxy}" ]; then
   echo "WARNING: Go_Proxy parameter is not set, keep current GOPROXY"
@@ -35,11 +30,7 @@ export GONOSUMDB=*
 export GOSUMDB=off
 export GOMODCACHE=/home/admin/go_workspace
 
-if [ "${Station}" = "cn" ] || [ "${Station}" = "intl" ] || [ "${Station}" = "europe" ]; then
-  cliName="hcloud"
-else
-  cliName="${Station}"
-fi
+cliName="hcloud"
 
 cli_env_suffix=""
 if [ "${Environment}" = "beta" ] || [ "${Environment}" = "gamma" ]; then

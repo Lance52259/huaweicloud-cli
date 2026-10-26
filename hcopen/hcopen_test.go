@@ -166,7 +166,7 @@ func TestTemplateExportOne(t *testing.T) {
 	if _, err := os.Stat(written); err != nil {
 		t.Errorf("zip not found: %v", err)
 	}
-	if !strings.HasSuffix(written, "-koocli-template.zip") {
+	if !strings.HasSuffix(written, "-huaweicloud-cli-template.zip") {
 		t.Errorf("zip name=%s", written)
 	}
 }

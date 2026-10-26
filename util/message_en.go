@@ -450,10 +450,6 @@ func agDictEN() {
 func envDictEN() {
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS] = "Privacy Statement"
 	dictEN[MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS] = "Privacy Statement"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_G42_TIPS] = "Privacy Policy"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS] = "Privacy Policy"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "Privacy Notice"
-	dictEN[MSG_PRIVACY_STATEMENT_FOR_FE_TIPS] = "Privacy Policy and Cookies"
 }
 
 func ssoDictEN() {

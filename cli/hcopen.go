@@ -8,7 +8,6 @@ import (
 	"hwcloudcli/hcopen"
 	hcopenCommand "hwcloudcli/hcopen/command"
 	"hwcloudcli/model"
-	"hwcloudcli/util"
 )
 
 func handleHcopenCommand(inputCmd []string) {
@@ -17,9 +16,6 @@ func handleHcopenCommand(inputCmd []string) {
 }
 
 func isHcopenSupportCommand(inputCmd []string) bool {
-	if !util.IsElemInSlice(util.Station, util.SupportHcopenCommandStation) {
-		return false
-	}
 	if len(inputCmd) < 2 {
 		return false
 	}

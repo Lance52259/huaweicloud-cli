@@ -25,10 +25,9 @@ const (
 )
 
 var (
-	ecsAgencyAKSKUrl string
-	defaultIamHost   string
 	iamApiHost       []string
-	consoleUrl       string
+	defaultIamHost   = "iam.myhuaweicloud.com" // 可通过-ldflags -X注入,支持内网测试
+	ecsAgencyAKSKUrl = "http://169.254.169.254/openstack/latest/securitykey" // 可通过-ldflags -X注入,支持内网测试
 )
 
 var (

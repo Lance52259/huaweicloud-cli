@@ -1,11 +1,6 @@
 CID_BUILD_TIME="${CID_BUILD_TIME}"
 Package_NAME="${Package_NAME}"
 
-if [ -z "${Station}" ]; then
-  echo "WARNING: Station parameter is not set, use default 'cn'"
-  Station=cn
-fi
-
 if [ -z "${Package_NAME}" ]; then
   echo "WARNING: Package_NAME parameter is not set, use default 'huaweicloud-cli'"
   Package_NAME=huaweicloud-cli

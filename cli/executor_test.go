@@ -22,7 +22,6 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	defaultIamHost = os.Getenv("defaultIamHost")
 	system.DepositoryUrl = os.Getenv("Depository")
 	_ = system.SetDependencyRequestUrl()
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})

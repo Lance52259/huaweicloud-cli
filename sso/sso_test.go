@@ -30,17 +30,6 @@ func TestGetSsoAuth_Other_GetErr(t *testing.T) {
 	assert.Nil(t, conf.CustomProfile)
 }
 
-func TestGetSsoAuth_Config_Not_Exist_Error_pcloud(t *testing.T) {
-	util.Station = "pcloud"
-	conf := &config.Conf{GetErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
-	GetSsoAuth(conf, nil)
-	assert.NotNil(t, conf.Configuration)
-	assert.Equal(t, util.TrueStr, conf.Configuration.Warning)
-	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
-	assert.Nil(t, conf.CustomProfile)
-	util.Station = "cn"
-}
-
 func TestGetSsoAuth_Config_Not_Exist_Error(t *testing.T) {
 	conf := &config.Conf{GetErr: errors.New(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	GetSsoAuth(conf, nil)

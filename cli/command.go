@@ -38,10 +38,10 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 		return
 	}
 	operationList := getParamMessage(operations)
-	if strings.EqualFold(cmd.Service, model.CceOperate) && util.IsElemInSlice(util.Station, util.SupportCceCommandStation) {
+	if strings.EqualFold(cmd.Service, model.CceOperate) {
 		operationList = append(operationList, getCceOperate()...)
 	}
-	if strings.EqualFold(cmd.Service, model.HcopenOperate) && util.IsElemInSlice(util.Station, util.SupportHcopenCommandStation) {
+	if strings.EqualFold(cmd.Service, model.HcopenOperate) {
 		operationList = append(operationList, getHcopenOperate()...)
 	}
 	util.WritePrint(write, "%s\n", "Available Operations:")

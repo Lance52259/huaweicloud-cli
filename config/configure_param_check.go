@@ -74,11 +74,7 @@ func checkNewSet(paramMap common.InputParams) error {
 		if err := AllParamForAgExist(paramMap); err != nil {
 			return err
 		}
-		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
-			autoSetMode(paramMap, common.AssumeRole)
-		} else {
-			autoSetMode(paramMap, common.Agency)
-		}
+		autoSetMode(paramMap, common.AssumeRole)
 	} else if err := checkAgModeParam(modeValue); err != nil {
 		return err
 	}

@@ -112,7 +112,7 @@ func TestDoConfigureCmdHelp(t *testing.T) {
 	ctx.Command.Operation = "show"
 	ctx.Command.SetHelp(true)
 	DoConfigureCmd(ctx)
-	copyright := "KooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	copyright := "huaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), copyright)
 	assert.Contains(t, ctx.Write.(*bytes.Buffer).String(), DoConfigureCmdExpect)
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -191,21 +191,6 @@ func TestDoConfigureCmd_test(t *testing.T) {
 	ctx.InputParams = common.InputParams{}
 	DoConfigureCmd(ctx)
 	util.RemovePath(common.ConfigPath)
-}
-
-func TestDoConfigureCmd_delete_pcloud(t *testing.T) {
-	util.Station = "pcloud"
-	ctx := prepareConfigForTest()
-	ctx.Command.Operation = config.DeleteOperation
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
-	DoConfigureCmd(ctx)
-	conf := &config.Conf{}
-	conf.GetLocalConfiguration()
-	assert.Nil(t, conf.GetErr)
-	assert.Equal(t, util.NullString, conf.Configuration.AgreePrivacy)
-	assert.Equal(t, util.NullString, conf.Configuration.CurrentProfile)
-	assert.Len(t, conf.Configuration.Profiles, 0)
-	util.Station = "cn"
 }
 
 func TestDoConfigureCmd_delete(t *testing.T) {

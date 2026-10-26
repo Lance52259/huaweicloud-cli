@@ -44,7 +44,7 @@ func RenderHelp() string {
 		"命令:",
 		"  roadmap   学习路径和最佳实践",
 		"  icon      图标资源库",
-		"  template  KooCLI 模板导出",
+		"  template  huaweicloud-cli 模板导出",
 		"",
 		"常用选项:",
 		"  --json            输出 JSON",
@@ -139,7 +139,7 @@ func RenderDownload(download map[string]interface{}) string {
 
 // RenderTemplateList renders a human-readable template catalog.
 func RenderTemplateList(items []interface{}) string {
-	lines := []string{"KooCLI-compatible templates (from roadmaps):"}
+	lines := []string{"huaweicloud-cli-compatible templates (from roadmaps):"}
 	if len(items) == 0 {
 		lines = append(lines, "  (empty)")
 		return strings.Join(lines, "\n") + "\n"

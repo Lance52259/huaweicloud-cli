@@ -2,43 +2,15 @@
 package util
 
 import (
-	"github.com/stretchr/testify/assert"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestSetCliName(t *testing.T) {
-	Station = g42Station
-	SetCliName()
-	assert.Equal(t, "g42", CliShortName)
-	assert.Equal(t, "G42Cloud CLI", CliName)
-	Station = eCloudStation
-	SetCliName()
-	assert.Equal(t, "ecloud", CliShortName)
-	assert.Equal(t, "ECLI", CliName)
-	Station = caeStation
-	SetCliName()
-	assert.Equal(t, "cae", CliShortName)
-	assert.Equal(t, "CaeCLI", CliName)
-	Station = europeStation
 	SetCliName()
 	assert.Equal(t, "hcloud", CliShortName)
-	assert.Equal(t, "KooCLI", CliName)
-	Station = intlStation
-	SetCliName()
-	assert.Equal(t, "hcloud", CliShortName)
-	assert.Equal(t, "KooCLI", CliName)
-	Station = pCloudStation
-	SetCliName()
-	assert.Equal(t, "pcloud", CliShortName)
-	assert.Equal(t, "CLI", CliName)
-	Station = "test"
-	SetCliName()
-	assert.Equal(t, "hcloud", CliShortName)
-	assert.Equal(t, "KooCLI", CliName)
-	Station = cnStation
-	SetCliName()
-	assert.Equal(t, "hcloud", CliShortName)
-	assert.Equal(t, "KooCLI", CliName)
+	assert.Equal(t, "huaweicloud-cli", CliName)
 }
 
 func TestSetCliAbsPath(t *testing.T) {
@@ -49,22 +21,16 @@ func TestSetCliAbsPath(t *testing.T) {
 }
 
 func TestSetLanguageVars(t *testing.T) {
-	Station = "g42"
 	SetLanguageVars(LangCn)
 	assert.Contains(t, RequestHeaderLang, RequestHeaderCn)
-	Station = "cn"
 }
 
 func TestSetSupportAndPrivacyStatementByLang(t *testing.T) {
 	tempPrivacyStatementUrl := PrivacyStatementUrl
 	tempSupportBaseUrl := SupportBaseUrl
-	setSupportAndPrivacyStatementByLang(LangCn)
+
 	SupportBaseUrl = "intl/en-us"
 	PrivacyStatementUrl = "intl/en-us"
-	assert.Equal(t, "intl/en-us", SupportBaseUrl)
-	assert.Equal(t, "intl/en-us", PrivacyStatementUrl)
-
-	Station = "g42"
 	setSupportAndPrivacyStatementByLang(LangCn)
 	assert.Equal(t, "intl/zh-cn", SupportBaseUrl)
 	assert.Equal(t, "intl/zh-cn", PrivacyStatementUrl)
@@ -74,7 +40,7 @@ func TestSetSupportAndPrivacyStatementByLang(t *testing.T) {
 	setSupportAndPrivacyStatementByLang(LangEn)
 	assert.Equal(t, "intl/en-us", SupportBaseUrl)
 	assert.Equal(t, "intl/en-us", PrivacyStatementUrl)
-	Station = "cn"
+
 	PrivacyStatementUrl = tempPrivacyStatementUrl
 	SupportBaseUrl = tempSupportBaseUrl
 }

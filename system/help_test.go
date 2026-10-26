@@ -47,7 +47,7 @@ func TestTemplateOperationHelp(t *testing.T) {
 
 func TestLogOperationHelp(t *testing.T) {
 	LogOperationHelp(write)
-	copyright := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
+	copyright := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year())
 	expect := "\n\nDescription:\n  " + util.GetMessage(util.MSG_LOG_HELP_TIPS) +
 		"\n\nUsage:\n  " + util.CliShortName + " log <operation>\n\nAvailable Operations:\n"
 	if util.IsWindows() {

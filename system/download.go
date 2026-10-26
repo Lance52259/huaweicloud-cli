@@ -158,10 +158,6 @@ func SetDependencyRequestUrl() error {
 }
 
 func isAllowReqUrl(reqUrl string) bool {
-	// 伙伴云暂不校验
-	if !util.IsElemInSlice(util.Station, util.NeedCheckUrlStation) {
-		return true
-	}
 	// 校验请求协议与地址
 	return strings.HasPrefix(reqUrl, model.HttpsScheme) &&
 		(strings.HasSuffix(reqUrl, "huaweicloud.com") || strings.HasSuffix(reqUrl, "huawei.com"))

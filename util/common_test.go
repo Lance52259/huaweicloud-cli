@@ -291,12 +291,12 @@ func TestBracketJoined(t *testing.T) {
 }
 
 func TestGetSupportUrl(t *testing.T) {
-	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Station = g42Station
-	assert.Contains(t, GetSupportUrl(DownloadSupport), "/hcli_02_003.html")
-	Station = intlStation
-	assert.Contains(t, GetSupportUrl(DownloadSupport), "/qs-hcli/hcli_02_003.html")
-	Station = cnStation
+	// 四个文档 usage 均返回 SupportBaseUrl + 对应相对路径
+	assert.Equal(t, SupportBaseUrl+homeSupportUrl, GetSupportUrl(HomeSupport))
+	assert.Equal(t, SupportBaseUrl+downloadSupportUrl, GetSupportUrl(DownloadSupport))
+	assert.Equal(t, SupportBaseUrl+jsonInputSupportUrl, GetSupportUrl(JsonInputSupport))
+	assert.Equal(t, SupportBaseUrl+authSupportUrl, GetSupportUrl(AuthSupport))
+	// 未知 usage 直接返回 SupportBaseUrl,不拼接相对路径
 	assert.Equal(t, SupportBaseUrl, GetSupportUrl(supportDocUsage(-1)))
 }
 

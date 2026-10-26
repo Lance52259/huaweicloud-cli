@@ -421,10 +421,6 @@ func buildProfileByToken(ctx *model.Context) error {
 
 // 通过region获取目标host
 func buildIamServiceHost(cmd *model.Command, regionValue string) []string {
-	if util.IsElemInSlice(util.Station, util.NoIamServiceStation) {
-		util.CLIDebug("The default endpoint will be used.")
-		return []string{defaultIamHost}
-	}
 	endpointList, err := resource.GetMetaReader().GetServiceEndpoints(cmd)
 	if err != nil {
 		util.CliLogError(err)
@@ -478,10 +474,7 @@ func buildTempProfileByParams(ctx *model.Context) error {
 				}
 			}
 		}
-		if util.IsElemInSlice(util.Station, util.SupportAssumeRoleStation) {
-			return buildProfileByAssumeRole(ctx)
-		}
-		return buildProfileByAg(ctx)
+		return buildProfileByAssumeRole(ctx)
 	} else if config.AnyTargetParamExist(config.AkSkAuthentication, ctx.AuthParams) {
 		return buildProfileByAKSK(ctx)
 	} else if config.AnyTargetParamExist(config.AccountAuthentication, ctx.AuthParams) {

@@ -60,9 +60,6 @@ func handleCceCommand(ctx *model.Context, inputParams common.InputParams, inputC
 }
 
 func isCceSupportCommand(inputCmd []string) bool {
-	if !util.IsElemInSlice(util.Station, util.SupportCceCommandStation) {
-		return false
-	}
 	if len(inputCmd) < 3 {
 		return false
 	}

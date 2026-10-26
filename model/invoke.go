@@ -133,10 +133,7 @@ func getMaskingIpData(message string) string {
 }
 
 func getUserAgentValue() string {
-	userAgent, ok := util.UserAgentMap[util.Station]
-	if !ok {
-		userAgent = fmt.Sprintf("Cloud-CLI/%s", util.CliVersion)
-	}
+	userAgent := util.GetUserAgentValue()
 	if util.CheckCloudShell() {
 		return strings.ReplaceAll(userAgent, "-CLI", "-CloudShell-CLI")
 	}

@@ -51,13 +51,12 @@ type ColDefinition struct {
 
 var (
 	MsgLang             = GetOsLang()
-	Station             = cnStation
 	Environment         = betaEnv
-	PrivacyStatementUrl = NullString
-	SupportBaseUrl      = NullString
+	PrivacyStatementUrl = "https://www.huaweicloud.com/declaration/sa_prp.html"
+	SupportBaseUrl      = "https://support.huaweicloud.com"
 	RequestHeaderLang   = RequestHeaderCn
 	CliShortName        = "hcloud"
-	CliName             = "KooCLI"
+	CliName             = "huaweicloud-cli"
 	CliVersion          = "0.1"
 	CliLogFileSuffix    = ".log"
 	IsMutual            = false // 是否是无交互模式
@@ -209,8 +208,6 @@ var (
 		reflect.Uint8:   getBasicKind,
 	}
 )
-
-type supportDocument map[string]string
 
 type supportDocUsage int
 

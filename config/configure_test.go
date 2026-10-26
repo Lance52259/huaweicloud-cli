@@ -29,7 +29,6 @@ func cleanupConfigTestFiles() {
 func TestMain(m *testing.M) {
 	common.RootPath = util.NullString
 	common.ConfigPath = "config.json"
-	stationEndpoint = "testEndpoint"
 	util.CliLog = logrus.New()
 	cleanupConfigTestFiles()
 	code := m.Run()
@@ -45,7 +44,7 @@ func createAndSaveConfigureForTest(paramMap common.InputParams) error {
 	return saveConfiguration(c)
 }
 
-// TestGetAgreePrivacyByEnv 验证 GetAgreePrivacyByEnv 在不同 STACK 环境变量和 station 下的返回值
+// TestGetAgreePrivacyByEnv 验证 GetAgreePrivacyByEnv 在不同 STACK 环境变量下的返回值
 func TestGetAgreePrivacyByEnv(t *testing.T) {
 	err := os.Setenv("STACK", "cloudshell")
 	assert.Nil(t, err)
@@ -63,10 +62,6 @@ func TestGetAgreePrivacyByEnv(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
 
-	util.Station = "pcloud"
-	assert.Equal(t, util.NullString, GetAgreePrivacyByEnv())
-
-	util.Station = "cn"
 	assert.Equal(t, util.FalseStr, GetAgreePrivacyByEnv())
 }
 

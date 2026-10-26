@@ -16,47 +16,33 @@ import (
 )
 
 func TestOptionHelpWithTrueParam(t *testing.T) {
-	util.Station = "ecloud"
-	optionHelp(write, true)
-	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.WarningParam)
-		assert.NotContains(t, write.String(), config.UserNameParam)
-		assert.Contains(t, write.String(), config.XAuthTokenParam)
-		assert.Contains(t, write.String(), config.AgName)
-	}
-	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
-	assert.Contains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
-	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
-	write.Reset()
-
-	util.Station = "g42"
-	optionHelp(write, true)
-	if !util.IsWindows() {
-		assert.NotContains(t, write.String(), config.WarningParam)
-		assert.NotContains(t, write.String(), config.UserNameParam)
-		assert.NotContains(t, write.String(), config.XAuthTokenParam)
-		assert.NotContains(t, write.String(), config.AgName)
-	}
-	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
-	write.Reset()
-
-	util.Station = "cn"
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), util.Help)
 		assert.NotContains(t, write.String(), config.WarningParam)
-		assert.NotContains(t, write.String(), config.UserNameParam)
-		assert.NotContains(t, write.String(), config.XAuthTokenParam)
+		assert.Contains(t, write.String(), config.UserNameParam)
+		assert.Contains(t, write.String(), config.XAuthTokenParam)
 		assert.Contains(t, write.String(), config.AgName)
 	}
 	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
-	assert.NotContains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
+	write.Reset()
+
+	optionHelp(write, true)
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), util.Help)
+		assert.NotContains(t, write.String(), config.WarningParam)
+		assert.Contains(t, write.String(), config.UserNameParam)
+		assert.Contains(t, write.String(), config.XAuthTokenParam)
+		assert.Contains(t, write.String(), config.AgName)
+	}
+	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
+	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_USERNAME_USAGE_TIPS))
+	assert.Contains(t, write.String(), util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS))
 	assert.Contains(t, write.String(), util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS))
 	write.Reset()
 }
@@ -95,12 +81,11 @@ func TestDisplayAvailableServices(t *testing.T) {
 }
 
 func TestGetSysParams(t *testing.T) {
-	util.Station = "ecloud"
 	params := getSysParams()
-	assert.Equal(t, 30, len(params))
-	assert.NotContains(t, params, "cli-username")
+	assert.Equal(t, 33, len(params))
+	assert.Contains(t, params, "cli-username")
 	assert.Contains(t, params, "cli-x-project-id")
-	util.Station = "cn"
+
 	params = getSysParams()
 	assert.Equal(t, 33, len(params))
 	assert.Contains(t, params, "cli-username")
@@ -119,27 +104,17 @@ func TestSystemHelp(t *testing.T) {
 	}
 	ctx.Command.SetHelp(false)
 	ctx.Write = write
-	for _, env := range []string{"g42", "ecloud", "cn"} {
-		util.Station = env
-		util.SetCliName()
-		SystemHelp(ctx)
-		assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
-		assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
-		assert.Contains(t, write.String(), "VPC")
-		if !util.IsWindows() {
-			if env == "cn" {
-				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template")
-			} else if env == "ecloud" {
-				assert.NotContains(t, write.String(), "template")
-				assert.NotContains(t, write.String(), "obs")
-			} else {
-				assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log")
-			}
-			assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
-			assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport)))
-		}
-		ctx.Write.(*bytes.Buffer).Reset()
+	util.SetCliName()
+	SystemHelp(ctx)
+	assert.Contains(t, write.String(), util.CliShortName+" [options] <service> <operation> [--param1=paramValue1 --param2=paramValue2  ...]")
+	assert.Contains(t, write.String(), util.CliShortName+" ECS NovaListServers --cli-region=xxx")
+	assert.Contains(t, write.String(), "VPC")
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), "configure | update | meta | version | auto-complete | log | template")
+		assert.Contains(t, write.String(), util.GetMessageWithThreeParam(util.MSG_CLI_HELP_TIPS, util.CliShortName, util.CliName, util.CliShortName))
+		assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_GET_MORE_INFORMATION_TIPS, util.GetSupportUrl(util.HomeSupport)))
 	}
+	ctx.Write.(*bytes.Buffer).Reset()
 
 	ctx.Command.SetHelp(true)
 	SystemHelp(ctx)
@@ -149,34 +124,12 @@ func TestSystemHelp(t *testing.T) {
 }
 
 func TestPrintLogo(t *testing.T) {
-	util.Station = "g42"
 	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to G42Cloud CLI!")
+	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
 	write.Reset()
 
-	util.Station = "ecloud"
 	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to ECLI!")
-	write.Reset()
-
-	util.Station = "cae"
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to CaeCLI!")
-	write.Reset()
-
-	util.Station = "intl"
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
-	write.Reset()
-
-	util.Station = "europe"
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
-	write.Reset()
-
-	util.Station = "cn"
-	printLogo(write)
-	assert.Contains(t, write.String(), "Welcome to KooCLI!")
+	assert.Contains(t, write.String(), "Welcome to Huaweicloud-CLI!")
 	write.Reset()
 }
 
@@ -304,7 +257,7 @@ func TestCommandPrintHelpInfo(t *testing.T) {
 
 	ctx.Command.Service = "testNotExistService"
 	printHelpInfo(ctx.Command, write)
-	assert.Contains(t, write.String(), "\nKooCLI Version 0.1 Copyright(C) 2020-"+year)
+	assert.Contains(t, write.String(), "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-"+year)
 	assert.Contains(t, write.String(), "\n\nUsage:\n  hcloud testNotExistService <operation> "+
 		"--param1=value1 --param2=value2 ...\n\nService:\n  testNotExistService\n\n")
 	write.Reset()

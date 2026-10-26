@@ -51,10 +51,9 @@ func buildConfigureOperateSuggests() []prompt.Suggest {
 	if util.InteractiveMode {
 		configOperationSuggests = configOperationSuggests[1:]
 	}
-	if util.IsElemInSlice(util.Station, util.SupportSsoStation) {
-		configOperationSuggests = append(configOperationSuggests,
-			prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
-	}
+	// SSO 为通用鉴权能力，直接添加 SSO 操作
+	configOperationSuggests = append(configOperationSuggests,
+		prompt.Suggest{Text: config.SsoOperation, Description: util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS)})
 	return configOperationSuggests
 }
 

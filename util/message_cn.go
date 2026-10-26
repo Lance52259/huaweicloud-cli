@@ -451,10 +451,6 @@ func agDictCN() {
 func envDictCN() {
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_DEFAULT_TIPS] = "隐私声明"
 	dictCN[MSG_PRIVACY_STATEMENT_FOR_HCLOUD_TIPS] = "《隐私政策声明》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_G42_TIPS] = "《隐私声明》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_ECLOUD_TIPS] = "《移动云隐私权政策》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_CAE_TIPS] = "《隐私声明》"
-	dictCN[MSG_PRIVACY_STATEMENT_FOR_FE_TIPS] = "《隐私政策和Cookie》"
 }
 
 func ssoDictCN() {

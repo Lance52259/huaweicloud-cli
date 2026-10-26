@@ -145,9 +145,9 @@ func renderGroupHelp(group string) string {
 		}, "\n")
 	case "template":
 		return strings.Join([]string{
-			"hcopen template - KooCLI 模板导出",
+			"hcopen template - huaweicloud-cli 模板导出",
 			"",
-			"将 roadmap 导出为 KooCLI 兼容的模板 ZIP。",
+			"将 roadmap 导出为 huaweicloud-cli 兼容的模板 ZIP。",
 			"",
 			"用法:",
 			"  hcopen template list",

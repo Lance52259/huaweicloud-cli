@@ -4,14 +4,13 @@ package cli
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestIsHcopenSupportCommand(t *testing.T) {
-	originalStation := util.Station
-	defer func() { util.Station = originalStation }()
 
 	inputCmd := []string{util.CliName, model.HcopenOperate, "roadmap", "list"}
 	assert.True(t, isHcopenSupportCommand(inputCmd))
@@ -27,9 +26,6 @@ func TestIsHcopenSupportCommand(t *testing.T) {
 
 	assert.False(t, isHcopenSupportCommand([]string{}))
 	assert.False(t, isHcopenSupportCommand(nil))
-
-	util.Station = "g42"
-	assert.False(t, isHcopenSupportCommand([]string{util.CliName, model.HcopenOperate, "roadmap"}))
 }
 
 func TestGetHcopenOperate(t *testing.T) {

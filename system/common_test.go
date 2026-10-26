@@ -187,12 +187,6 @@ func TestCheckParams(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
 		config.ModeOldParam, util.BracketJoined(config.GetShowModeList()))))
 
-	util.Station = "fe"
-	err = checkParams(command, param, config.GetConfigureSetParams())
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		config.ModeOldParam, util.BracketJoined(config.GetShowModeList()))))
-	util.Station = "cn"
-
 	param[config.ModeOldParam].Value = string(common.AkSk)
 	param[config.AccessKeyOldParam] = &common.InputParam{Value: "custom.ak", IsCustom: true}
 	err = checkParams(command, param, config.GetConfigureSetParams())

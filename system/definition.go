@@ -16,11 +16,11 @@ const (
 )
 
 var (
-	codelabsDomain              string
-	codelabsTemplateDetailUrl   string // 单个模板网页链接
+	codelabsDomain              = "https://codelabs.cn-north-4.myhuaweicloud.com"
+	codelabsTemplateDetailUrl   = "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/" // 单个模板网页链接
 	CliToolUrl                  string
-	DepositoryUrl               string
-	codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI" // 查询模板列表
+	DepositoryUrl               = "https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com"
+	codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,huaweicloud-cli" // 查询模板列表
 	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"           // 下载模板
 )
 

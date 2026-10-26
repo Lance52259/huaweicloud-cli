@@ -13,34 +13,12 @@ import (
 )
 
 func TestGetShowModeList_Cn(t *testing.T) {
-	util.Station = "cn"
 	modeList := GetShowModeList()
 	assert.Len(t, modeList, 4)
 	assert.Contains(t, modeList, "AssumeRole")
 	assert.Contains(t, modeList, "SSO")
 	assert.Contains(t, modeList, "AKSK")
 	assert.Contains(t, modeList, "ecsAgency")
-}
-
-func TestGetShowModeList_G42(t *testing.T) {
-	util.Station = "g42"
-	modeList := GetShowModeList()
-	assert.Len(t, modeList, 3)
-	assert.Contains(t, modeList, "SSO")
-	assert.Contains(t, modeList, "AKSK")
-	assert.Contains(t, modeList, "ecsAgency")
-	util.Station = "cn"
-}
-
-func TestGetShowModeList_Tm(t *testing.T) {
-	util.Station = "tm"
-	modeList := GetShowModeList()
-	assert.Len(t, modeList, 4)
-	assert.Contains(t, modeList, "agency")
-	assert.Contains(t, modeList, "AKSK")
-	assert.Contains(t, modeList, "ecsAgency")
-	assert.Contains(t, modeList, "token")
-	util.Station = "cn"
 }
 
 func TestGetCheckModeList_Cn(t *testing.T) {
@@ -54,27 +32,15 @@ func TestGetCheckModeList_Cn(t *testing.T) {
 	assert.Contains(t, modeList, "agency")
 }
 
-func TestGetCheckModeList_G42(t *testing.T) {
-	util.Station = "g42"
+func TestGetCheckModeList_Intl(t *testing.T) {
 	modeList := GetCheckModeList()
-	assert.Len(t, modeList, 5)
+	assert.Len(t, modeList, 6)
+	assert.Contains(t, modeList, "AssumeRole")
 	assert.Contains(t, modeList, "SSO")
 	assert.Contains(t, modeList, "AKSK")
 	assert.Contains(t, modeList, "ecsAgency")
 	assert.Contains(t, modeList, "token")
 	assert.Contains(t, modeList, "agency")
-	util.Station = "cn"
-}
-
-func TestGetCheckModeList_Tm(t *testing.T) {
-	util.Station = "tm"
-	modeList := GetCheckModeList()
-	assert.Len(t, modeList, 4)
-	assert.Contains(t, modeList, "agency")
-	assert.Contains(t, modeList, "AKSK")
-	assert.Contains(t, modeList, "ecsAgency")
-	assert.Contains(t, modeList, "token")
-	util.Station = "cn"
 }
 
 func TestIsKeyEmpty(t *testing.T) {
@@ -126,7 +92,7 @@ func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
 
 func TestFormatPrintOperationHelp(t *testing.T) {
 	FormatPrintOperationHelp(write, util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS), "test", []string{})
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-2026 www.huaweicloud.com\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -134,7 +100,7 @@ func TestFormatPrintOperationHelp(t *testing.T) {
 
 func TestConfigureInitHelp(t *testing.T) {
 	configureInitHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-2026 www.huaweicloud.com\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_INIT_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure init\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -175,7 +141,9 @@ Params:
   ` + util.ParamPrefix + ProfileParam + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
   ` + util.ParamPrefix + ModeParam + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + setCmdPartialParams + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenParam + `
+    optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS) + `
+  ` + setCmdPartialParams + `
   ` + util.ParamPrefix + AgDomainName + `
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
   ` + util.ParamPrefix + AgDomainId + `
@@ -194,65 +162,15 @@ Params:
 	write.Reset()
 }
 
-func TestConfigureSetHelp_CaeStation(t *testing.T) {
-	util.Station = "cae"
-	expect := `
-Params:
-  ` + util.ParamPrefix + ProfileParam + `
-    optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
-  ` + util.ParamPrefix + ModeParam + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS,
-		util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenParam + `
-    optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS) + `
-  ` + setCmdPartialParams + `
-  ` + util.ParamPrefix + AgDomainName + `
-    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AgDomainId + `
-    optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AgName + `
-    optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
-  ` + util.ParamPrefix + SourceProfile + `
-    optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
-  ` + util.ParamPrefix + WarningParam + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-`
-	configureSetHelp(write)
-	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
-	assert.Contains(t, write.String(), expect)
-	util.Station = "cn"
-	write.Reset()
-}
-
-func TestConfigureSetHelp_PCloudStation(t *testing.T) {
-	util.Station = "pcloud"
-	expect := util.ParamPrefix + AgreePrivacyStatement + `
-    optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-`
-	configureSetHelp(write)
-	assert.NotContains(t, write.String(), expect)
-	util.Station = "cn"
-	write.Reset()
-}
-
-func TestAddPrivacyParamByStation(t *testing.T) {
-	util.Station = "pcloud"
+func TestAddPrivacyParam(t *testing.T) {
 	var configParam []string
-	pcloudConfigParam := addPrivacyParamByStation(configParam)
-	assert.NotContains(t, pcloudConfigParam, AgreePrivacyStatement)
-	util.Station = "cn"
-	hcloudConfigParam := addPrivacyParamByStation(configParam)
+	hcloudConfigParam := addPrivacyParam(configParam)
 	assert.Contains(t, hcloudConfigParam, AgreePrivacyStatement)
 }
 
-func TestAddSsoParamByStation(t *testing.T) {
-	util.Station = "pcloud"
+func TestAddSsoParam(t *testing.T) {
 	var configParam []string
-	pcloudConfigParam := AddSsoParamByStation(configParam)
-	assert.NotContains(t, pcloudConfigParam, SsoStartUrl)
-	util.Station = "cn"
-	hcloudConfigParam := AddSsoParamByStation(configParam)
+	hcloudConfigParam := AddSsoParam(configParam)
 	assert.Contains(t, hcloudConfigParam, SsoStartUrl)
 }
 
@@ -294,7 +212,7 @@ func TestConfigureDeleteHelp(t *testing.T) {
 
 func TestConfigureTestHelp(t *testing.T) {
 	configureTestHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-2026 www.huaweicloud.com\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_TEST_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure test\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -302,7 +220,7 @@ func TestConfigureTestHelp(t *testing.T) {
 
 func TestConfigureClearHelp(t *testing.T) {
 	configureClearHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-2026 www.huaweicloud.com\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_CLEAR_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure clear\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
@@ -310,7 +228,7 @@ func TestConfigureClearHelp(t *testing.T) {
 
 func TestConfigureSsoHelp(t *testing.T) {
 	configureSsoHelp(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-2026 testEndpoint\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-2026 www.huaweicloud.com\n\n" + Description + util.Colon + util.NewlineSeparator + util.SpaceStr +
 		util.GetMessage(util.MSG_CONFIG_SSO_USAGE_TIPS) + "\n\nUsage:\n  " + util.CliShortName + " configure sso\n"
 	expectParam := `
 Params:
@@ -370,97 +288,18 @@ func TestConfigureHelp(t *testing.T) {
 	write.Reset()
 }
 
-func TestShowCliInfo_G42(t *testing.T) {
-	util.Station = "g42"
+func TestShowCliInfo(t *testing.T) {
 	util.SetCliName()
 	ShowCliInfo(write)
-	expect := "\nG42Cloud CLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_Ecloud(t *testing.T) {
-	util.Station = "ecloud"
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nECLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_Cae(t *testing.T) {
-	util.Station = "cae"
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nCaeCLI Version 0.1 Copyright(C) 2022-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_Cn(t *testing.T) {
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
+	expect := "\nhuaweicloud-cli Version 0.1 Copyright(C) 2020-" + strconv.Itoa(time.Now().Year()) + " www.huaweicloud.com\n\n"
 	assert.Equal(t, expect, write.String())
 	write.Reset()
 }
 
-func TestShowCliInfo_Cloud(t *testing.T) {
-	util.Station = "cloud"
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nCloud CLI Version 0.1 \n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_PCloud(t *testing.T) {
-	util.Station = "pcloud"
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nCLI Version 0.1 \n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_Europe(t *testing.T) {
-	util.Station = "europe"
-	util.SetCliName()
-	ShowCliInfo(write)
-	expect := "\nKooCLI Version 0.1 Copyright(C) 2023-" + strconv.Itoa(time.Now().Year()) + " testEndpoint\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestShowCliInfo_Error_station(t *testing.T) {
-	util.Station = "test"
-	util.SetCliName()
-	ShowCliInfo(write)
-	year := strconv.Itoa(time.Now().Year())
-	expect := "\nKooCLI Version 0.1 Copyright(C) " + year + "-" + year + " testEndpoint\n\n"
-	assert.Equal(t, expect, write.String())
-	write.Reset()
-	util.Station = "cn"
-}
-
-func TestGetCopyright_no_need_station(t *testing.T) {
-	util.Station = "pcloud"
-	util.SetCliName()
-	copyrightStr := getCopyright()
-	assert.Equal(t, util.NullString, copyrightStr)
-	util.Station = "cn"
-}
-
-func TestGetCopyright_need_station(t *testing.T) {
+func TestGetCopyright(t *testing.T) {
 	util.SetCliName()
 	copyrightStr := getCopyright()
 	year := strconv.Itoa(time.Now().Year())
-	expect := "Copyright(C) 2020-" + year + " testEndpoint"
+	expect := "Copyright(C) 2020-" + year + " www.huaweicloud.com"
 	assert.Equal(t, expect, copyrightStr)
 }

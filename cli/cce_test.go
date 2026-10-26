@@ -39,12 +39,9 @@ func TestHandleCceCommand(t *testing.T) {
 }
 
 func TestIsCceSupportCommand(t *testing.T) {
-	inputCmd := []string{util.CliName, "CCE", "list-cluster"}
-	flag := isCceSupportCommand(inputCmd)
-	assert.False(t, flag)
 
-	inputCmd = []string{util.CliName, model.CceOperate}
-	flag = isCceSupportCommand(inputCmd)
+	inputCmd := []string{util.CliName, model.CceOperate}
+	flag := isCceSupportCommand(inputCmd)
 	assert.False(t, flag)
 
 	inputCmd = append(inputCmd, "test")
@@ -54,11 +51,6 @@ func TestIsCceSupportCommand(t *testing.T) {
 	inputCmd[2] = "list-cluster"
 	flag = isCceSupportCommand(inputCmd)
 	assert.True(t, flag)
-
-	util.Station = "g42"
-	flag = isCceSupportCommand(inputCmd)
-	assert.False(t, flag)
-	util.Station = "cn"
 }
 
 func TestGetCceOperate(t *testing.T) {

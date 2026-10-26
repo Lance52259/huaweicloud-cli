@@ -10,13 +10,12 @@ import (
 	"hwcloudcli/util"
 )
 
-var stationEndpoint string // 各站点域名信息,用于打印工具的Copyright
-
 const (
 	DefaultStr             = "default"
 	Ellipsis               = "..."
 	AccessKeyOldParam      = "access-key"
 	SecretKeyOldParam      = "secret-key"
+	stationEndpoint        = "www.huaweicloud.com" // 版权信息声明的站点域名
 	SecurityTokenOldParam  = "security-token"
 	JsonInputOldParam      = "jsonInput"
 	DomainIdOldParam       = "domain-id"

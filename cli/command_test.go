@@ -49,6 +49,8 @@ func TestCommand(t *testing.T) {
 	assert.Equal(t, util.NullString, context.DebugRequest.Path)
 	execute(context, region)
 	assert.Equal(t, "/v1.1/testProjectIdValueOfNormalLength/cloudservers", context.DebugRequest.Path)
+	// execute 流程中 IAM 请求失败时错误响应会写入共享的全局 write buffer,需清理避免污染后续测试断言
+	write.Reset()
 }
 
 func getContextForTest(serviceCmd []string) (*model.Context, *common.InputParam, error) {

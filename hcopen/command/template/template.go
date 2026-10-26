@@ -13,7 +13,7 @@ import (
 func Cmd(ctx shared.CommandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "template",
-		Short: "KooCLI 模板导出",
+		Short: "huaweicloud-cli 模板导出",
 	}
 	pf := cmd.PersistentFlags()
 	pf.String("format", "text", "output format (text|json)")
@@ -33,7 +33,7 @@ func Cmd(ctx shared.CommandContext) *cobra.Command {
 
 	exportCmd := &cobra.Command{
 		Use:   "export <id|all>",
-		Short: "Export a KooCLI-compatible template ZIP",
+		Short: "Export a huaweicloud-cli-compatible template ZIP",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
 			opts := internal.Options{Format: shared.ResolveFormat(c)}

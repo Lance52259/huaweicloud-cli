@@ -46,18 +46,8 @@ func optionHelp(write io.Writer, flag bool) {
 	}
 }
 
-// 构建不同站点支持的系统参数
+// 构建系统参数
 func getSysParams() []string {
-	if util.IsElemInSlice(util.Station, util.NoSupportAccountStation) {
-		// 移动云不支持account认证相关参数
-		return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam,
-			config.EndpointParam, config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam,
-			config.SecurityTokenParam, config.DomainIdParam, config.ProjectIdParam,
-			config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
-			config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-			config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile,
-			config.WaiterParam, config.AuthTypeParam, config.XProjectIdParam}
-	}
 	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam,
 		config.EndpointParam, config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam,
 		config.SecurityTokenParam, config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam,
@@ -121,9 +111,7 @@ func SystemHelp(ctx *model.Context) {
 
 // 打印logo
 func printLogo(write io.Writer) {
-	if printLogoFunc, ok := util.PrintLogoFuncMap[util.Station]; ok {
-		printLogoFunc(write)
-	}
+	util.PrintCLILogo(write)
 }
 
 // 判断句尾是否有句号

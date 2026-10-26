@@ -38,11 +38,11 @@ func TestParseTemplateListBody(t *testing.T) {
 	result, err := parseTemplateListBody(response)
 	assert.Nil(t, err)
 	assert.Equal(t, []interface{}{"HCloud CLI"}, result)
-	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "KooCLI": []interface{}{"KooCLI"}}
+	response["response_body"] = map[string]interface{}{"HCloud CLI": []interface{}{"HCloud CLI"}, "huaweicloud-cli": []interface{}{"huaweicloud-cli"}}
 	result, err = parseTemplateListBody(response)
 	assert.Nil(t, err)
 	assert.Contains(t, result, "HCloud CLI")
-	assert.Contains(t, result, "KooCLI")
+	assert.Contains(t, result, "huaweicloud-cli")
 }
 
 func TestParseSamples(t *testing.T) {
@@ -194,9 +194,7 @@ func TestDoTemplate(t *testing.T) {
 	DoTemplate(context)
 	context.Command = model.NewMiddleCommand(
 		&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
-	util.Station = "intl"
 	DoTemplate(context)
-	util.Station = "cn"
 	context.Command.Service = model.TemplateOperate
 	context.Command.Operation = config.ListOperation
 	context.Command.SetHelp(true)

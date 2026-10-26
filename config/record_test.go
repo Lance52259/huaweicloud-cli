@@ -44,9 +44,7 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 	file := filepath.Join(common.RootPath, common.TimeRecordFile)
 	util.RemovePath(file)
 	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
-	util.Station = "intl"
 	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
-	util.Station = "cn"
 }
 
 func TestSetAgreePrivacyByTimeRecord_Nil(t *testing.T) {
@@ -116,14 +114,6 @@ func createTimeRecordForTest(flag string) error {
 	}
 	timeRecordFilePath := filepath.Join(common.RootPath, common.TimeRecordFile)
 	return os.WriteFile(timeRecordFilePath, reportBytes, 0600)
-}
-
-func TestIsAgreePrivacy(t *testing.T) {
-	conf := &Conf{Configuration: &configuration{}, GetErr: nil}
-	util.Station = "pcloud"
-	flag := isAgreePrivacy(conf)
-	assert.True(t, flag)
-	util.Station = "cn"
 }
 
 func TestResetPromptNetwork(t *testing.T) {

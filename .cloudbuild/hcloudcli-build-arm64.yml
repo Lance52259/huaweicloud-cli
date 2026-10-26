@@ -34,7 +34,7 @@ steps:
     - hwcloud_artifact:
         version: '1.0'
         package:
-          - (huawei|g42|e|cae|fe||p)cloud-cli-linux-arm64.*.tar.gz$
-          - (huawei|g42|e|cae|fe||p)cloud-cli-mac-arm64.*.tar.gz$
+          - huaweicloud-cli-linux-arm64.*.tar.gz$
+          - huaweicloud-cli-mac-arm64.*.tar.gz$
     - sh:
         command: ls | grep -E ".*cms" | xargs cp -t ${WORKSPACE}/output && ls | grep -E ".*sha256" | xargs cp -t ${WORKSPACE}/output

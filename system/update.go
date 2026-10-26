@@ -250,10 +250,7 @@ func checkUpdateShaValue(body []byte, url string) error {
 
 func getUpdateFileName() (string, string, string) {
 	systemType, fileType, contentType := GetDownloadParam()
-	packageNamePrefix, ok := util.PackageNamePrefixMap[util.Station]
-	if !ok {
-		packageNamePrefix = "huaweicloud"
-	}
+	packageNamePrefix := "huaweicloud"
 	if util.IsBetaEnvironment() {
 		return fmt.Sprintf("%s-cli-%s-%s-beta.%s", packageNamePrefix, systemType, runtime.GOARCH, fileType), fileType, contentType
 	} else if util.IsGammaEnvironment() {

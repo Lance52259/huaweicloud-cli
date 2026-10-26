@@ -4,7 +4,6 @@ package system
 import (
 	"bytes"
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
@@ -12,13 +11,17 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestMain(m *testing.M) {
 	DepositoryUrl = os.Getenv("Depository")
 	CliToolUrl = DepositoryUrl + "/cli/"
 	codelabsDomain = os.Getenv("codelabsDomain")
-	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,KooCLI"
+	codelabsListCodeSamples = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,huaweicloud-cli"
+	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"
+	codelabsTemplateDetailUrl = os.Getenv("codelabsTemplateDetailUrl")
 	_ = common.SetCliNameAndDefaultPath()
 	_ = m.Run()
 }
@@ -138,46 +141,9 @@ func TestCheckUpdateCmdParam(t *testing.T) {
 	assert.False(t, result)
 }
 
-func TestGetUpdateFileNameForStation(t *testing.T) {
+func TestGetUpdateFileName(t *testing.T) {
 	util.Environment = "prod"
-	util.Station = "g42"
 	packageName, fileType, contentType := getUpdateFileName()
-	if !util.IsWindows() {
-		assert.Equal(t, "g42cloud-cli-linux-amd64.tar.gz", packageName)
-		assert.Equal(t, "tar.gz", fileType)
-		assert.Equal(t, "application/gzip", contentType)
-	} else {
-		assert.Equal(t, "g42cloud-cli-windows-amd64.zip", packageName)
-		assert.Equal(t, "zip", fileType)
-		assert.Equal(t, "application/zip", contentType)
-	}
-
-	util.Station = "cae"
-	packageName, fileType, contentType = getUpdateFileName()
-	if !util.IsWindows() {
-		assert.Equal(t, "caecloud-cli-linux-amd64.tar.gz", packageName)
-		assert.Equal(t, "tar.gz", fileType)
-		assert.Equal(t, "application/gzip", contentType)
-	} else {
-		assert.Equal(t, "caecloud-cli-windows-amd64.zip", packageName)
-		assert.Equal(t, "zip", fileType)
-		assert.Equal(t, "application/zip", contentType)
-	}
-
-	util.Station = "ecloud"
-	packageName, fileType, contentType = getUpdateFileName()
-	if !util.IsWindows() {
-		assert.Equal(t, "ecloud-cli-linux-amd64.tar.gz", packageName)
-		assert.Equal(t, "tar.gz", fileType)
-		assert.Equal(t, "application/gzip", contentType)
-	} else {
-		assert.Equal(t, "ecloud-cli-windows-amd64.zip", packageName)
-		assert.Equal(t, "zip", fileType)
-		assert.Equal(t, "application/zip", contentType)
-	}
-
-	util.Station = "cn"
-	packageName, fileType, contentType = getUpdateFileName()
 	if !util.IsWindows() {
 		assert.Equal(t, "huaweicloud-cli-linux-amd64.tar.gz", packageName)
 		assert.Equal(t, "tar.gz", fileType)
