@@ -73,8 +73,17 @@ func getParamSuggests(operations *model.OperationList) []prompt.Suggest {
 }
 
 func getParamDescription(definition model.OperationDefinition, fallback string) string {
-	for _, desc := range definition.Suggests {
-		return desc
+	var maxVersion, description string
+	found := false
+	for version, desc := range definition.Suggests {
+		if !found || version > maxVersion {
+			maxVersion = version
+			description = desc
+			found = true
+		}
+	}
+	if found {
+		return description
 	}
 	return fallback
 }

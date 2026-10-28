@@ -4,12 +4,14 @@ package sso
 import (
 	"bytes"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"io"
 	"net/http"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 func TestPrepareForClientIdAndSecret(t *testing.T) {
@@ -59,4 +61,34 @@ func TestObtainClientIdAndSecretFromRsp(t *testing.T) {
 	}
 	assert.Equal(t, "test_client_id", cas.ClientId)
 	assert.Equal(t, "test_client_secret", cas.ClientSecret)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"client_info": {"client_secret": "test_client_secret","client_secret_expires_at": 600}}`))
+	cas, err = obtainClientIdAndSecretFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, cas)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"client_info": {"client_id": "","client_secret": "test_client_secret","client_secret_expires_at": 600}}`))
+	cas, err = obtainClientIdAndSecretFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, cas)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"client_info": {"client_id": "test_client_id","client_secret_expires_at": 600}}`))
+	cas, err = obtainClientIdAndSecretFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, cas)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"client_info": {"client_id": "test_client_id","client_secret": "test_client_secret"}}`))
+	cas, err = obtainClientIdAndSecretFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, cas)
+
+	rsp.Body = io.NopCloser(bytes.NewBufferString(
+		`{"client_info": {"client_id": "test_client_id","client_secret": "test_client_secret","client_secret_expires_at": 0}}`))
+	cas, err = obtainClientIdAndSecretFromRsp(rsp)
+	assert.NotNil(t, err)
+	assert.Nil(t, cas)
 }

@@ -3,9 +3,6 @@ package cli
 
 import (
 	"fmt"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -131,29 +128,6 @@ func TestBuildProfileByAg_SourceProfile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testCreateAndSetProfileByAg")))
 }
 
-// mockIamAuthFailure 将 IAM 请求指向本地 mock 服务，使其返回包含指定 message 的 401 错误。
-// 通过覆盖全局变量 iamApiHost 实现 host 替换（buildIamCommand 在 iamApiHost 为空时才会按 region 重新获取 host）。
-// 测试结束时自动恢复 iamApiHost / ClientSkipSecureVerify 的全局状态。
-func mockIamAuthFailure(t *testing.T, message string) {
-	t.Helper()
-	mock := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusUnauthorized)
-		if _, err := w.Write([]byte(`{"error":{"message":"` + message + `"}}`)); err != nil {
-			util.CLIDebug("Failed to write IAM auth mock response. Cause: " + err.Error())
-		}
-	}))
-	t.Cleanup(mock.Close)
-	origHostList, origSkip := iamApiHost, model.ClientSkipSecureVerify
-	iamApiHost = []string{strings.TrimPrefix(mock.URL, "https://")}
-	model.ClientSkipSecureVerify = &model.SkipSecureVerify{}
-	model.ClientSkipSecureVerify.SetIsSkpSecureVerify(true)
-	// 请求失败时错误响应体可能被写入共享的全局 write buffer,需一并清理,避免污染后续测试断言
-	t.Cleanup(func() {
-		iamApiHost, model.ClientSkipSecureVerify = origHostList, origSkip
-		write.Reset()
-	})
-}
-
 func TestBuildProfileByAg_AKSK(t *testing.T) {
 	ctx, err := prepareContextForAgProfileForTest()
 	assert.Nil(t, err)
@@ -169,7 +143,6 @@ func TestBuildProfileByAg_AKSK(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionParam)))
 
 	ctx.Command.Profile.Region = "cn-north-7"
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = buildProfileByAg(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -190,7 +163,6 @@ func TestBuildProfileByAg_Account(t *testing.T) {
 
 	ctx.AuthParams[config.PasswordParam] = &common.InputParam{Value: "test", HasParsed: true}
 	ctx.AuthParams[config.DomainParam] = &common.InputParam{Value: "test", HasParsed: true}
-	mockIamAuthFailure(t, "Unauthorized")
 	err = buildProfileByAg(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -206,7 +178,6 @@ func TestCreateAndSetProfileByAg_Token(t *testing.T) {
 	}
 	ctx.Command.Profile.Region = "cn-north-7"
 	ctx.AuthParams[config.XAuthTokenParam] = &common.InputParam{Value: "test", HasParsed: true}
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = buildProfileByAg(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -259,7 +230,6 @@ func TestGetAgToken(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILES_NOT_EXIST_ERROR, util.CliShortName)))
 
 	ctx.AuthParams[config.XAuthTokenOldParam] = &test
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -269,7 +239,6 @@ func TestGetAgToken(t *testing.T) {
 	ctx.AuthParams[config.UserNameOldParam] = &test
 	ctx.AuthParams[config.PasswordOldParam] = &test
 	ctx.AuthParams[config.DomainOldParam] = &test
-	mockIamAuthFailure(t, "Unauthorized")
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -278,7 +247,6 @@ func TestGetAgToken(t *testing.T) {
 
 	ctx.AuthParams[config.AccessKeyOldParam] = &test
 	ctx.AuthParams[config.SecretKeyOldParam] = &test
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = getAgToken(ctx)
 	assert.NotNil(t, err)
 	if err != nil {
@@ -367,14 +335,12 @@ func TestGetAgTokenBySourceProfile(t *testing.T) {
 	}
 	ctx, err := prepareConfigureWithProfileForTest(paramMap, &config.Profile{Region: "test"}, "test", "test01")
 	ctx.Command.Conf.CustomProfile = &config.Profile{AgencyDomainName: "test", ProfileName: "test01", AgencyName: "test", AgencyDomainId: "test"}
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
 	if err != nil {
 		assert.Contains(t, err.Error(), "Incorrect IAM authentication information")
 	}
 	ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: "test", HasParsed: true}
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = getAgTokenBySourceProfile(ctx, "test")
 	assert.NotNil(t, err)
 	if err != nil {
@@ -395,7 +361,6 @@ func TestGetAgTokenByAkSk(t *testing.T) {
 
 	ctx.AuthParams[config.AccessKeyOldParam] = &test
 	ctx.AuthParams[config.SecretKeyOldParam] = &test
-	mockIamAuthFailure(t, "Incorrect IAM authentication information")
 	err = getAgTokenByAkSk(ctx)
 	assert.NotNil(t, err)
 	if err != nil {

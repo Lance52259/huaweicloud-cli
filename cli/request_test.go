@@ -24,10 +24,10 @@ func TestBuildBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.Command.Service = "HWCloudCliTest"
-	ctx.Command.Operation = "ImportApiIntoApiGroup/v2"
+	ctx.Command.Service = "VPC"
+	ctx.Command.Operation = "CreateVpc/v2"
 	ctx.Command.IsMultipleVersion = true
-	testParams, err := buildInputParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=br-iaas-odin1"))
+	testParams, err := buildInputParams(ctx.Command, append(paramsForTestBuildBody, "--cli-region=cn-north-4"))
 	assert.Nil(t, err)
 	ctx.InputParams = testParams
 	region, err := constructCommand(ctx)
@@ -35,7 +35,7 @@ func TestBuildBody(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, "br-iaas-odin1", region.Value)
+	assert.Equal(t, "cn-north-4", region.Value)
 	bodyMap := make(map[string]interface{})
 	err = util.ConvertStrToMap(buildBodyTemplateStr, &bodyMap)
 	assert.Nil(t, err)

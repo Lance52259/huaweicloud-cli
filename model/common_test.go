@@ -4,6 +4,7 @@ package model
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -16,6 +17,17 @@ import (
 
 func TestMain(m *testing.M) {
 	_ = common.SetCliNameAndDefaultPath()
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		if err := os.RemoveAll(tempDir); err != nil {
+			fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+		}
+	}()
+	common.RootPath = tempDir
+	common.ConfigPath = filepath.Join(tempDir, "config.json")
 	_ = m.Run()
 }
 
@@ -211,9 +223,15 @@ func TestSetGlobalModeFromConfiguration_configErr(t *testing.T) {
 }
 
 func TestSetDefaultPathAndGlobalMode(t *testing.T) {
+	originalConfigPath := common.ConfigPath
+	testConfigPath := filepath.Join(t.TempDir(), "config.json")
+	common.ConfigPath = testConfigPath
+	defer func() { common.ConfigPath = originalConfigPath }()
+
 	command := NewCommand()
 	inputs := []string{util.CliShortName, VersionOperate}
 	err := SetDefaultPathAndGlobalMode(command, inputs)
+	common.ConfigPath = testConfigPath
 	assert.Nil(t, err)
 	assert.Contains(t, []string{util.LangCn, util.LangEn}, util.MsgLang)
 	assert.Contains(t, common.MetadataPath, common.MetaOrigin)
@@ -237,10 +255,13 @@ func TestSetDefaultPathAndGlobalMode(t *testing.T) {
 	}
 	defer util.RemovePath(common.ConfigPath)
 	err = SetDefaultPathAndGlobalMode(command, inputs)
+	common.ConfigPath = testConfigPath
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
+	command.Conf = &config.Conf{}
+	command.Conf.GetLocalConfiguration()
 	assert.Equal(t, util.LangEn, command.Conf.Configuration.Language)
 	util.SetLanguageVars(util.LangCn)
 }

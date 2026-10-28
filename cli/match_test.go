@@ -194,8 +194,7 @@ func TestIsRegionValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INPUT_VALID_REGION_TIPS)))
 	ctx.Command.Service = "testNotExistService"
 	err = isRegionValid(ctx.Command, "cn-north-4", config.RegionParam)
-	assert.NotNil(t, err)
-	assert.Contains(t, err.Error(), "testNotExistService")
+	assert.ErrorContains(t, err, "testNotExistService")
 }
 
 func TestCheckRegionAndAssignHost(t *testing.T) {

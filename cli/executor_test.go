@@ -27,8 +27,27 @@ func TestMain(m *testing.M) {
 	_ = model.SetDefaultPathAndGlobalMode(model.NewCommand(), []string{})
 	util.SetMessageByLang(util.LangCn)
 	util.SetLanguageVars(util.MsgLang)
+	if iamHost := os.Getenv("defaultIamHost"); iamHost != "" {
+		defaultIamHost = iamHost
+	}
+	if os.Getenv("skipSecurityVerify") == "true" {
+		if model.ClientSkipSecureVerify == nil {
+			model.ClientSkipSecureVerify = &model.SkipSecureVerify{}
+		}
+		model.ClientSkipSecureVerify.SetIsSkpSecureVerify(true)
+	}
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
+	if err != nil {
+		panic(err)
+	}
+	common.RootPath = tempDir
+	common.ConfigPath = filepath.Join(tempDir, "config.json")
 	config.SaveTimeRecord()
-	os.Exit(m.Run())
+	code := m.Run()
+	if err := os.RemoveAll(tempDir); err != nil {
+		fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+	}
+	os.Exit(code)
 }
 
 func TestConstructCommand(t *testing.T) {
@@ -259,6 +278,9 @@ func TestIsDryRun(t *testing.T) {
 }
 
 func TestPromptUpdate(t *testing.T) {
+	if os.Getenv("Depository") == "" {
+		t.Skip("skip: requires Depository env (CLI release OBS path)")
+	}
 	timeRecordFile := config.TimeRecordFile{}
 	timeBytes, err := json.Marshal(timeRecordFile)
 	assert.Nil(t, err)

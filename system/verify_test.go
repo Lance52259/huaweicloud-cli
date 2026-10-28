@@ -2,11 +2,14 @@
 package system
 
 import (
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
-	"testing"
+	"hwcloudcli/util"
 )
 
 func TestCheckMultiCmdInput(t *testing.T) {
@@ -99,4 +102,77 @@ func TestCheckSystemParamKey(t *testing.T) {
 	delete(paramMap, config.ProfileOldParam)
 	configureCmdParamsFunc, ok = configureParamMap["list"]
 	assert.Nil(t, checkSystemParamKey(paramMap, configureCmdParamsFunc()))
+}
+
+func TestCheckSystemParamKey_InvalidParam(t *testing.T) {
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
+	configureCmdParamsFunc, ok := configureParamMap["set"]
+	if assert.True(t, ok) {
+		paramMap := common.InputParams{
+			"invalidParam": &common.InputParam{Value: "test", HasParsed: true},
+		}
+		err := checkSystemParamKey(paramMap, configureCmdParamsFunc())
+		assert.NotNil(t, err)
+	}
+}
+
+func TestCheckSystemParamKey_EmptyValueNotReserved(t *testing.T) {
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
+	configureCmdParamsFunc, ok := configureParamMap["set"]
+	if assert.True(t, ok) {
+		validParams := configureCmdParamsFunc()
+		found := false
+		for _, param := range validParams {
+			if param == config.ModeOldParam || param == config.AccessKeyOldParam {
+				found = true
+				paramMap := common.InputParams{
+					param: &common.InputParam{Value: util.NullString, HasParsed: true},
+				}
+				err := checkSystemParamKey(paramMap, validParams)
+				assert.NotNil(t, err)
+				break
+			}
+		}
+		assert.True(t, found, "Expected validParams to contain ModeOldParam or AccessKeyOldParam")
+	}
+}
+
+func TestCheckSystemParamKey_EmptyValueWithCliCounterpart(t *testing.T) {
+	systemParamMap := model.GetSystemParamMap()
+	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
+	assert.True(t, ok)
+	if !ok {
+		return
+	}
+	configureCmdParamsFunc, ok := configureParamMap["set"]
+	if assert.True(t, ok) {
+		validParams := configureCmdParamsFunc()
+		paramMap := common.InputParams{
+			config.ModeParam:    &common.InputParam{Value: util.NullString, HasParsed: true},
+			config.ModeOldParam: &common.InputParam{Value: util.NullString, HasParsed: true},
+		}
+		err := checkSystemParamKey(paramMap, validParams)
+		assert.NotNil(t, err)
+	}
+}
+
+func TestCheckSystemParamKey_NoSysParam(t *testing.T) {
+	err := checkSystemParamKey(common.InputParams{}, []string{})
+	assert.Nil(t, err)
+
+	paramMap := common.InputParams{
+		"test": &common.InputParam{Value: "test", HasParsed: true},
+	}
+	err = checkSystemParamKey(paramMap, []string{})
+	assert.NotNil(t, err)
 }

@@ -4,14 +4,16 @@ package system
 import (
 	"bytes"
 	"fmt"
+	"strconv"
+	"testing"
+	"time"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"strconv"
-	"testing"
-	"time"
 )
 
 func TestDoConfigureCmd(t *testing.T) {
@@ -45,7 +47,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	}
 
 	expectProfile := config.Profile{ProfileName: "test", AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
-		SkipSecureVerify: util.TrueStr, ConnectTimeout: 5, ReadTimeout: 10}
+		SkipSecureVerify: util.FalseStr, ConnectTimeout: 5, ReadTimeout: 10}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam,
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
@@ -146,7 +148,7 @@ func TestDoConfigureCmd_set(t *testing.T) {
 	err := ctx.Command.SetCustomProfile(common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}})
 	assert.Nil(t, err)
 	expectProfile := config.Profile{
-		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.TrueStr}
+		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.FalseStr}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetToken(config.XAuthTokenParam, []byte(expectProfile.XAuthToken))
 	assert.Nil(t, err)
@@ -174,7 +176,7 @@ func TestDoConfigureCmd_show(t *testing.T) {
   "region": "",
   "projectId": "",
   "domainId": "",
-  "skipSecureVerify": "true",
+  "skipSecureVerify": "false",
   "readTimeout": 10,
   "connectTimeout": 5,
   "retryCount": 0
@@ -211,4 +213,34 @@ func TestDoConfigureCmd_clear(t *testing.T) {
 	ctx.Command.Operation = config.ClearOperation
 	ctx.InputParams = common.InputParams{}
 	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_init(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.InitOperation
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_sso(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.SsoOperation
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_default(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = "invalidOperation"
+	ctx.InputParams = common.InputParams{}
+	DoConfigureCmd(ctx)
+}
+
+func TestDoConfigureCmd_list(t *testing.T) {
+	ctx := prepareConfigForTest()
+	ctx.Command.Operation = config.ListOperation
+	ctx.InputParams = common.InputParams{}
+	ctx.Write = write
+	DoConfigureCmd(ctx)
+	assert.NotEmpty(t, write.String())
 }

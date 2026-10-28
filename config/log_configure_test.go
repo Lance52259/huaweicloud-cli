@@ -4,14 +4,16 @@ package config
 import (
 	"errors"
 	"fmt"
-	"github.com/sirupsen/logrus"
-	"github.com/stretchr/testify/assert"
-	"hwcloudcli/common"
-	"hwcloudcli/util"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sirupsen/logrus"
+	"github.com/stretchr/testify/assert"
+
+	"hwcloudcli/common"
+	"hwcloudcli/util"
 )
 
 var (
@@ -33,7 +35,7 @@ func TestShowLogConfig(t *testing.T) {
 	ShowLogConfig(write)
 	expect := "{\n  \"maxFileSize\": 10,\n  \"maxFileNum\": 3,\n  \"logLevel\": \"info\",\n  \"logRetentionPeriod\": 30\n}\n"
 	assert.Equal(t, expect, write.String())
-	util.RemovePath(util.CliLogConfigName)
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
 	write.Reset()
 }
 
@@ -77,12 +79,11 @@ func TestCheckIntTypeParam(t *testing.T) {
 }
 
 func TestSetLogConfig(t *testing.T) {
-	err := os.WriteFile(util.CliLogConfigName, []byte("test"), 0600)
+	err := os.WriteFile(filepath.Join(common.RootPath, util.CliLogConfigName), []byte("test"), 0600)
 	assert.Nil(t, err)
-	common.RootPath = util.NullString
 	err = SetLogConfig(paramLog)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, util.CliLogConfigName, "invalid character 'e' in literal true (expecting 'r')"))))
-	util.RemovePath(util.CliLogConfigName)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_LOG_CONFIG_READ_ERROR, util.GetMessageWithTwoParam(util.MSG_READ_FILE_ERROR, filepath.Join(common.RootPath, util.CliLogConfigName), "invalid character 'e' in literal true (expecting 'r')"))))
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
 	logParams := common.InputParams{Level: &common.InputParam{Value: "test", IsCustom: false, IsEncrypt: false, HasParsed: false}}
 	err = SetLogConfig(logParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INPUT_VALID_LOG_LEVEL_ERROR, Level, strings.Join(GetLevelList(), util.Comma))))
@@ -101,7 +102,7 @@ func TestSetLogConfig(t *testing.T) {
 
 	err = SetLogConfig(paramLog)
 	assert.Nil(t, err)
-	util.RemovePath(util.CliLogConfigName)
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
 }
 
 func TestGetLogConfig(t *testing.T) {
@@ -113,7 +114,7 @@ func TestGetLogConfig(t *testing.T) {
 	assert.Equal(t, int64(10), result.MaxFileSize)
 	assert.Equal(t, 3, result.MaxFileNum)
 	assert.Equal(t, 30, result.LogRetentionPeriod)
-	util.RemovePath(util.CliLogConfigName)
+	util.RemovePath(filepath.Join(common.RootPath, util.CliLogConfigName))
 }
 
 func TestHandleStatLogConfigErr(t *testing.T) {

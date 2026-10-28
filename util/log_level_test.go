@@ -2,6 +2,7 @@
 package util
 
 import (
+	"fmt"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"os"
@@ -14,11 +15,16 @@ var logFileName string
 var logFileForTest string
 
 func TestMain(m *testing.M) {
-	homePath, err := GetHomePath()
+	tempDir, err := os.MkdirTemp("", "hcloud-test-*")
 	if err != nil {
-		return
+		panic(err)
 	}
-	logPath = filepath.Join(homePath, Separator+CliShortName, "log")
+	defer func() {
+		if err := os.RemoveAll(tempDir); err != nil {
+			fmt.Fprintf(os.Stderr, "cleanup temp dir failed: %v\n", err)
+		}
+	}()
+	logPath = tempDir
 	logFileName = CliShortName + CliLogFileSuffix
 	logFileForTest = filepath.Join(logPath, logFileName)
 	setInfoLevelLogForTest()

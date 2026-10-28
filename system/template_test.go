@@ -3,6 +3,7 @@ package system
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -95,6 +96,9 @@ func TestParseSamples(t *testing.T) {
 }
 
 func TestTemplateList(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	testParams := common.InputParams{config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
 		util.OutputNumParam: &common.InputParam{Value: util.FalseStr, HasParsed: true},
 		util.QueryParam:     &common.InputParam{Value: "templates[].id", HasParsed: true}}
@@ -112,6 +116,9 @@ func TestTemplateList(t *testing.T) {
 }
 
 func TestTemplateDownload(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	testParams := common.InputParams{}
 	err := templateDownload(testParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.TemplateId)))
@@ -163,6 +170,9 @@ func TestGetTemplatePath(t *testing.T) {
 }
 
 func TestGetTemplateName(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	_, err := getTemplateName("test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_NOT_EXIST_ERROR)))
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -184,6 +194,9 @@ func prepareContextTest(profile *config.Profile) (*model.Context, error) {
 }
 
 func TestDoTemplate(t *testing.T) {
+	if os.Getenv("codelabsDomain") == "" {
+		t.Skip("skip: requires codelabsDomain env (codelabs service)")
+	}
 	context, err := prepareContextTest(&config.Profile{AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK", Region: "cn-north-7"})
 	assert.Nil(t, err)
 	if err != nil {
@@ -240,19 +253,13 @@ func TestAssembleTemplateAttribute(t *testing.T) {
 	"templates": [
 		{
 			"description": "testDescription",
-			"detail_url": "testTemplateId",
+			"detail_url": "https://codelabs.developer.huaweicloud.com/api/v1/tenant/code-samples/testTemplateId",
 			"id": "testTemplateId",
 			"title": "测试template"
 		}
 	]
 }`
 	assert.Equal(t, expect, res)
-}
-
-func TestGetTemplateZipFromRemote(t *testing.T) {
-	err := getTemplateZipFromRemote("test", "test")
-	util.EqualError(t, err, fmt.Sprint(util.OpenApiError, util.GetMessageWithOneParam(util.MSG_TEMPLATE_DOWNLOAD_ERROR,
-		`Get "/v1/templates/test/zip/download": unsupported protocol scheme ""`)))
 }
 
 func TestCheckInputPath(t *testing.T) {
@@ -302,4 +309,118 @@ func TestCheckInputPath(t *testing.T) {
 	_, err = checkInputPath(tempPath)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_TEMPLATE_DOWNLOAD_PATH_ERROR)))
 
+}
+
+func TestTemplatesTableOutput(t *testing.T) {
+	templatesJSON := `{"count":1,"templates":[{"id":"1","title":"test","description":"desc","detail_url":"url"}]}`
+	paramMap := common.InputParams{}
+	templatesTableOutput(paramMap, templatesJSON)
+
+	paramMap = common.InputParams{
+		config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
+		util.OutputNumParam:       &common.InputParam{Value: util.FalseStr, HasParsed: true},
+	}
+	templatesTableOutput(paramMap, templatesJSON)
+
+	paramMap = common.InputParams{
+		util.QueryParam:           &common.InputParam{Value: "templates[].id", HasParsed: true},
+		config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
+	}
+	templatesTableOutput(paramMap, templatesJSON)
+}
+
+func TestSendTemplateReqAndCheckResp_InvalidURL(t *testing.T) {
+	req, err := http.NewRequest(util.GetMethod, "http://invalid.test.example.com.nonexistent/path", nil)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	result, err := sendTemplateReqAndCheckResp(req)
+	assert.NotNil(t, err)
+	assert.Nil(t, result)
+}
+
+func TestCheckInputPath_TrailingQuote(t *testing.T) {
+	currentPath, err := os.Getwd()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	tempPath := filepath.Join(currentPath, "test_dir\"")
+	path, err := checkInputPath(tempPath)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotContains(t, path, "\"")
+	util.RemovePath(path)
+}
+
+func TestRemoteTemplateListError(t *testing.T) {
+	originalUrl := codelabsListCodeSamples
+	codelabsListCodeSamples = "http://invalid.test.example.com.nonexistent/path"
+	defer func() { codelabsListCodeSamples = originalUrl }()
+
+	_, err := getTemplateListFromRemote()
+	assert.NotNil(t, err)
+}
+
+func TestExecTemplateDownloadErr(t *testing.T) {
+	err := templateDownload(common.InputParams{})
+	assert.NotNil(t, err)
+
+	testParams := common.InputParams{
+		config.TemplateId: &common.InputParam{Value: "testId", HasParsed: true},
+	}
+	err = templateDownload(testParams)
+	assert.NotNil(t, err)
+}
+
+func TestLookupTemplateNameError(t *testing.T) {
+	originalUrl := codelabsListCodeSamples
+	codelabsListCodeSamples = "http://invalid.test.example.com.nonexistent/path"
+	defer func() { codelabsListCodeSamples = originalUrl }()
+
+	_, err := getTemplateName("testId")
+	assert.NotNil(t, err)
+}
+
+func TestRunDoTemplate(t *testing.T) {
+	context := model.NewContext()
+	context.Write = os.Stdout
+	context.Command = nil
+	DoTemplate(context)
+
+	context.Command = model.NewMiddleCommand(
+		&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)
+	DoTemplate(context)
+
+	context.Command.Service = model.TemplateOperate
+	context.Command.Operation = config.ListOperation
+	context.Command.SetHelp(true)
+	DoTemplate(context)
+
+	context.Command.SetHelp(false)
+	context.InputParams[config.ReadTimeoutParam] = &common.InputParam{Value: "xx", HasParsed: true}
+	DoTemplate(context)
+
+	delete(context.InputParams, config.ReadTimeoutParam)
+	context.InputParams["test"] = &common.InputParam{Value: "xx", HasParsed: true}
+	DoTemplate(context)
+	delete(context.InputParams, "test")
+	DoTemplate(context)
+}
+
+func TestGetTemplateZipFromRemote_PathTraversal(t *testing.T) {
+	err := getTemplateZipFromRemote("../malicious", "test/path")
+	assert.NotNil(t, err)
+	if cliErr, ok := err.(util.CliErrorType); ok {
+		assert.Contains(t, cliErr.GetErrorMessage(), util.CliError)
+	}
+
+	err = getTemplateZipFromRemote("/etc/passwd", "test/path")
+	assert.NotNil(t, err)
+
+	err = getTemplateZipFromRemote(`\windows\system32`, "test/path")
+	assert.NotNil(t, err)
 }

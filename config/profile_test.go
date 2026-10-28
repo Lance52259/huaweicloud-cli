@@ -413,10 +413,6 @@ func TestPurifyAuthValue_XAuthToken(t *testing.T) {
 	assert.Equal(t, util.AnonymousString, p.XAuthToken)
 }
 
-func TestPurifyAuthValue_Ak_Sk_Error(t *testing.T) {
-	t.Skip("purifyAuthValue no longer depends on configuration.AuthEncrypt")
-}
-
 // TestPurifyAuthValue_Ak_Sk_Successful 验证 purifyAuthValue 成功脱敏 AK/SK/SecurityToken
 func TestPurifyAuthValue_Ak_Sk_Successful(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, AccessKeyId: "testAK", SecretAccessKey: "testSK", AuthMode: common.AkSk}

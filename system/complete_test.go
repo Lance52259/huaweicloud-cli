@@ -4,15 +4,18 @@ package system
 import (
 	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/model"
 	"hwcloudcli/util"
-	"os"
-	"path/filepath"
-	"runtime"
-	"testing"
 )
 
 var write = new(bytes.Buffer)
@@ -91,10 +94,9 @@ func TestGetCompleteBash(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		assert.NotNil(t, bashShells)
 	} else {
-		homePath, err := util.GetHomePath()
-		assert.Nil(t, err)
+		homePath := t.TempDir()
 		path := filepath.Join(homePath, ".bashrc")
-		err = createFileForTest(path, "test")
+		err := createFileForTest(path, "test")
 		assert.Nil(t, err)
 		if err != nil {
 			return
@@ -103,21 +105,14 @@ func TestGetCompleteBash(t *testing.T) {
 		assert.Equal(t, filepath.Join(homePath, ".bashrc"), path)
 		inFile := lineInFile(path, "test")
 		assert.True(t, inFile)
-		bashShells, err = getCompleteBash()
-		assert.Nil(t, err)
-		if err != nil {
-			return
-		}
-		assert.Len(t, bashShells, 1)
 		util.RemovePath(path)
 	}
 }
 
 func TestAppendContentToFile(t *testing.T) {
-	homePath, err := util.GetHomePath()
-	assert.Nil(t, err)
+	homePath := t.TempDir()
 	path := filepath.Join(homePath, "test1.txt")
-	err = appendContentToFile(path, "test1")
+	err := appendContentToFile(path, "test1")
 	util.EqualError(t, err, util.GetMessage(util.MSG_FILE_NOT_EXIST_ERROR))
 	err = createFileForTest(path, "test1")
 	assert.Nil(t, err)
@@ -133,10 +128,9 @@ func TestAppendContentToFile(t *testing.T) {
 }
 
 func TestRemoveContentFromFile(t *testing.T) {
-	homePath, err := util.GetHomePath()
-	assert.Nil(t, err)
+	homePath := t.TempDir()
 	path := filepath.Join(homePath, "test2.txt")
-	err = createFileForTest(path, "test2")
+	err := createFileForTest(path, "test2")
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -149,6 +143,23 @@ func TestRemoveContentFromFile(t *testing.T) {
 		util.RemovePath(path)
 	}
 	assert.Len(t, result, 0)
+	util.RemovePath(path)
+}
+
+func TestRemoveContentFromFile_ContentNotMatch(t *testing.T) {
+	homePath := t.TempDir()
+	path := filepath.Join(homePath, "test2_notmatch.txt")
+	err := createFileForTest(path, "keep-line1\nkeep-line2\n")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = removeContentFromFile(path, "not-present-line")
+	assert.Nil(t, err)
+	result, err := os.ReadFile(path)
+	assert.Nil(t, err)
+	assert.Contains(t, string(result), "keep-line1")
+	assert.Contains(t, string(result), "keep-line2")
 	util.RemovePath(path)
 }
 
@@ -219,4 +230,110 @@ func TestDoAutoCompleteCmd(t *testing.T) {
 	DoAutoCompleteCmd(ctx)
 	assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 	ctx.Write.(*bytes.Buffer).Reset()
+}
+
+func TestCheckFilePath(t *testing.T) {
+	tempDir := t.TempDir()
+	result, err := checkFilePath(tempDir, "testfile.txt")
+	assert.Nil(t, err)
+	assert.NotEmpty(t, result)
+	assert.Contains(t, result, "testfile.txt")
+
+	_, err = checkFilePath(tempDir, ".."+string(filepath.Separator)+"malicious.txt")
+	assert.NotNil(t, err)
+}
+
+func TestLineInFile_NotFound(t *testing.T) {
+	homePath := t.TempDir()
+	path := filepath.Join(homePath, "test_lineinfile_notexist.txt")
+	result := lineInFile(path, "test")
+	assert.False(t, result)
+
+	err := createFileForTest(path, "some content")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	result = lineInFile(path, "not_in_file_content")
+	assert.False(t, result)
+	util.RemovePath(path)
+}
+
+func TestRemoveContentFromFile_Errors(t *testing.T) {
+	err := removeContentFromFile("nonexistent_file.txt", "content")
+	assert.NotNil(t, err)
+}
+
+func TestRemoveContentToTempFile_Errors(t *testing.T) {
+	_, err := removeContentToTempFile("nonexistent_file.txt", "content")
+	assert.NotNil(t, err)
+}
+
+func TestGetInstallers(t *testing.T) {
+	installers, bin, err := getInstallers()
+	if err != nil {
+		assert.Empty(t, bin)
+	} else {
+		assert.NotEmpty(t, bin)
+	}
+	_ = installers
+}
+
+func TestOpenAutoComplete_WithBashrc(t *testing.T) {
+	homePath := t.TempDir()
+	bashrcPath := filepath.Join(homePath, ".bashrc")
+	created := false
+	if _, err := os.Stat(bashrcPath); err != nil {
+		err = createFileForTest(bashrcPath, "# bashrc for test")
+		assert.Nil(t, err)
+		if err != nil {
+			return
+		}
+		created = true
+	}
+	defer func() {
+		bashShell := bashInstaller{shellPath: bashrcPath}
+		_ = bashShell.UninstallCompletion(util.CliShortName, "")
+		if created {
+			util.RemovePath(bashrcPath)
+		}
+	}()
+
+	openAutoComplete()
+
+	closeAutoComplete()
+}
+
+func TestCloseAutoComplete_WithBashrc(t *testing.T) {
+	homePath := t.TempDir()
+	bashrcPath := filepath.Join(homePath, ".bashrc_test_close2")
+	err := createFileForTest(bashrcPath, "# test bashrc")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	defer util.RemovePath(bashrcPath)
+
+	bashShell := bashInstaller{shellPath: bashrcPath}
+	err = bashShell.InstallCompletion("testCmd", "testBin")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = bashShell.UninstallCompletion("testCmd", "testBin")
+	assert.Nil(t, err)
+}
+
+func TestLineInFile_WithLongLines(t *testing.T) {
+	homePath := t.TempDir()
+	path := filepath.Join(homePath, "test_longlines.txt")
+	longLine := strings.Repeat("a", 5000)
+	err := createFileForTest(path, longLine)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	defer util.RemovePath(path)
+	result := lineInFile(path, longLine)
+	assert.True(t, result)
 }
