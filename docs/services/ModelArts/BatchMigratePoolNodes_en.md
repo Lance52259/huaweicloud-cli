@@ -177,36 +177,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "fromClusterName": "value",
+    "fromClusterName": "cluster-origin",
     "migrateNodeNames": [
       {}
     ],
     "resourceSpec": {
       "creatingStep": {
-        "step": 1,
-        "type": "value"
+        "step": 0,
+        "type": "string"
       },
       "dataVolumes": [
         {
-          "count": 1,
+          "count": 0,
           "extendParams": {
-            "volumeGroup": "value"
+            "volumeGroup": "string"
           },
-          "size": "value",
-          "volumeType": "value"
+          "size": "string",
+          "volumeType": "string"
         }
       ],
       "extendParams": {
-        "XParameterPlaneSubnet": "value",
-        "dockerBaseSize": "value",
-        "labelPolicyOnExistingNodes": "value",
-        "nodePoolName": "value",
-        "postInstall": "value",
-        "runtime": "value",
-        "tagPolicyOnExistingNodes": "value",
-        "taintPolicyOnExistingNodes": "value"
+        "XParameterPlaneSubnet": "string",
+        "dockerBaseSize": "string",
+        "labelPolicyOnExistingNodes": "string",
+        "nodePoolName": "string",
+        "postInstall": "string",
+        "runtime": "string",
+        "tagPolicyOnExistingNodes": "string",
+        "taintPolicyOnExistingNodes": "string"
       },
-      "flavor": "value",
+      "flavor": "string",
       "labels": {
         "{*}": "value"
       },
@@ -214,43 +214,43 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "securityGroups": [
           {}
         ],
-        "subnet": "value",
-        "vpc": "value"
+        "subnet": "string",
+        "vpc": "string"
       },
-      "nodePool": "value",
+      "nodePool": "string",
       "rootVolume": {
-        "size": "value",
-        "volumeType": "value"
+        "size": "string",
+        "volumeType": "string"
       },
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "taints": [
         {
-          "effect": "value",
-          "key": "value",
-          "value": "value"
+          "effect": "string",
+          "key": "string",
+          "value": "string"
         }
       ],
       "volumeGroupConfigs": [
         {
-          "dockerThinPool": 1,
+          "dockerThinPool": 0,
           "lvmConfig": {
-            "lvType": "value",
-            "path": "value"
+            "lvType": "string",
+            "path": "string"
           },
           "types": [
             {}
           ],
-          "volumeGroup": "value"
+          "volumeGroup": "string"
         }
       ]
     },
-    "toClusterName": "value",
-    "toPoolName": "value"
+    "toClusterName": "cluster-destination",
+    "toPoolName": "string"
   },
   "path": {
     "pool_name": "value",

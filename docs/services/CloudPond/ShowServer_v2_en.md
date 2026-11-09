@@ -36,16 +36,73 @@ hcloud CloudPond ShowServer/v2 --cli-profile=profileName --domain_id=value --ser
 Successful response (HTTP 200) fields:
 
 ```text
-  server
-    string    -
-  server.created_at
-    string    Creation time
+  server.id
+    string    Resource ID.
   server.domain_id
     string    Account ID
   server.edge_site_id
     string    Site ID
-  server.id
-    string    Resource ID.
+  server.name
+    string    Name
+  server.status
+    string    - **PENDING_PAYMENT**: Pending payment
+    - **DELIVERING**: Delivering
+    - **USING**: Using
+  server.offering_id
+    string    Offering ID
+  server.spec.id
+    string    Server specification ID.
+  server.spec.name
+    string    Server specification name
+  server.spec.server_type
+    string    Server type.
+    **COMPUTE**: compute server
+    **NETWORK**: network server
+    **BLOCK_STORAGE**: disk storage server
+  server.spec.flavor_type
+    string    Server resource flavor type.
+  server.spec.performance_type
+    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
+  server.spec.power
+    integer    Rack power (w).
+  server.spec.unit
+    integer    Device height (U spaces).
+  server.spec.vcpus
+    integer    The number of available vCPU cores.
+  server.spec.memory
+    integer    Available memory size (GB).
+  server.spec.storage_capacity
+    integer    Available storage capacity (TiB).
+  server.spec.cpu_name
+    string    Name
+  server.spec.cpu_architecture
+    string    CPU architecture
+  server.market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  server.market_options.prepaid_options.order_id
+    string    Order ID
+  server.market_options.prepaid_options.product_id
+    string    Product ID
+  server.market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  server.market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  server.market_options.strategies.[N].scene
+    string    Resource operations status:
+    **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  server.market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
   server.location
     string    -
   server.location.rack_id
@@ -54,58 +111,8 @@ Successful response (HTTP 200) fields:
     integer    Start U space.
   server.location.unit
     integer    U spaces.
-  server.market_options
-    string    -
-  server.market_options.charge_mode
-    string    -
-  server.market_options.prepaid_options
-    string    -
-  server.market_options.prepaid_options.order_id
-    string    Order ID
-  server.market_options.prepaid_options.pay_mode
-    string    -
-  server.market_options.prepaid_options.product_id
-    string    Product ID
-  server.market_options.strategies
-    array    The list of sales policies.
-  server.market_options.strategies.effect
-    string    -
-  server.market_options.strategies.scene
-    string    -
-  server.market_options.strategies.status
-    string    -
-  server.name
-    string    Name
-  server.offering_id
-    string    Offering ID
-  server.spec
-    string    -
-  server.spec.cpu_architecture
-    string    CPU architecture
-  server.spec.cpu_name
-    string    Name
-  server.spec.flavor_type
-    string    Server resource flavor type.
-  server.spec.id
-    string    Server specification ID.
-  server.spec.memory
-    integer    Available memory size (GB).
-  server.spec.name
-    string    Server specification name
-  server.spec.performance_type
-    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
-  server.spec.power
-    integer    Rack power (w).
-  server.spec.server_type
-    string    -
-  server.spec.storage_capacity
-    integer    Available storage capacity (TiB).
-  server.spec.unit
-    integer    Device height (U spaces).
-  server.spec.vcpus
-    integer    The number of available vCPU cores.
-  server.status
-    string    -
+  server.created_at
+    string    Creation time
   server.updated_at
     string    Update time
 ```

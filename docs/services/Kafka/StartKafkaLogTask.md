@@ -84,9 +84,9 @@ hcloud Kafka StartKafkaLogTask --skeleton
   "body": {
     "log_task_list": [
       {
-        "log_file_name": "value",
-        "log_group_name": "value",
-        "log_stream_name": "value"
+        "log_file_name": "string",
+        "log_group_name": "string",
+        "log_stream_name": "string"
       }
     ]
   },

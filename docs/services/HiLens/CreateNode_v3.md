@@ -74,31 +74,31 @@ hcloud HiLens CreateNode/v3 --skeleton
 {
   "body": {
     "node": {
-      "batch": 1,
-      "description": "value",
+      "batch": 0,
+      "description": "string",
       "enable_gpu": true,
       "enable_npu": true,
-      "event_validity_period": 1,
-      "iam_user_id": "value",
+      "event_validity_period": 0,
+      "iam_user_id": "string",
       "log_configs": [
         {
-          "component": "value",
-          "level": "value",
-          "rotate_num": 1,
-          "rotate_period": "value",
-          "size": 1,
-          "type": "value"
+          "component": "string",
+          "level": "string",
+          "rotate_num": 0,
+          "rotate_period": "string",
+          "size": 0,
+          "type": "string"
         }
       ],
-      "name": "value",
-      "npu_type": "value",
+      "name": "string",
+      "npu_type": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "workspace_id": "value"
+      "workspace_id": "string"
     }
   },
   "path": {

@@ -77,6 +77,114 @@ hcloud DDM ListDdmUsers --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  limit
+    integer    **Parameter Explanation**：
+    
+    Pagination parameter: number of records per page.
+    
+    **Parameter Range**：
+    
+    Greater than 0 and less than or equal to 128.
+  offset
+    integer    **Parameter Explanation**：
+    
+    Pagination parameter: start value.
+    
+    **Parameter Range**：
+    
+     Greater than or equal to 0.
+  total
+    integer    **Parameter Explanation**：
+    
+    Total number of records.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].base_authority.[N]
+    array<string>    **Parameter Explanation**：
+    
+    DDM instance account base permissions.
+    
+    **Parameter Range**：
+    
+    Values can be: CREATE, DROP, ALTER, INDEX, INSERT, DELETE, UPDATE, SELECT.
+  users.[N].created
+    string    **Parameter Explanation**：
+    
+    DDM instance account creation time.
+    
+    The format is yyyy-mm-ddThh:mm:ssZ. Here, T indicates the start of a certain time; Z represents the time zone offset, for example, Beijing time is displayed with an offset of +0800.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].databases.[N].name
+    string    **Parameter Explanation**：
+    
+    Associated logical database name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].description
+    string    **Parameter Explanation**：
+    
+    Account description information.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].expiration_time
+    string    **Parameter Explanation**：
+    
+    DDM instance account creation time.
+    
+    The format is yyyy-mm-ddThh:mm:ssZ. Here, T indicates the start of a certain time; Z represents the time zone offset, for example, Beijing time is displayed with an offset of +0800.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].name
+    string    **Parameter Explanation**：
+    
+    DDM instance account name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].password_last_changed
+    string    **Parameter Explanation**：
+    
+    DDM instance account password last modification time.
+    
+    The format is yyyy-mm-ddThh:mm:ssZ. Here, T indicates the start of a certain time; Z represents the time zone offset, for example, Beijing time is displayed with an offset of +0800.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  users.[N].password_lifetime
+    integer    **Parameter Explanation**：
+    
+    DDM instance account password validity period.
+    
+    **Parameter Range**：
+    
+    Integer value range is 0-65535, unit is days.
+    
+    0 and empty indicate that the password never expires.
+  users.[N].status
+    string    **Parameter Explanation**：
+    
+    DDM instance account status.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

@@ -82,6 +82,57 @@ hcloud CodeArtsRepo ListRepositoryResourcePermissions/v4 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].role_id
+    string    **Definition**:
+    Role ID
+    **Value range**:
+    N/A
+  [N].role_name
+    string    **Definition**:
+    Role name
+    **Value range**:
+    N/A
+  [N].role_name_cn
+    string    **Definition**:
+    Role name (CN)
+    **Value range**:
+    N/A
+  [N].resource_permissions.{*}.permission_id
+    integer    **Definition**:
+    Permission ID
+    **Value range**:
+    N/A
+  [N].resource_permissions.{*}.action
+    string    **Definition**:
+    Permission point
+    **Value range**:
+    N/A
+  [N].resource_permissions.{*}.display_name
+    string    **Definition**:
+    Permission point name (EN)
+    **Value range**:
+    N/A
+  [N].resource_permissions.{*}.display_name_cn
+    string    **Definition**:
+    Permission point name (CN)
+    **Value range**:
+    N/A
+  [N].resource_permissions.{*}.enabled
+    boolean    **Definition**:
+    Status
+    **Value range**:
+    ● true: enabled
+    ● false: disabled
+  [N].resource_permissions.{*}.editable
+    boolean    **Definition**:
+    Whether the permission point can be edited
+    **Value range**:
+    - true: editable
+    - false: not editable
+```
 
 ## Output Examples
 

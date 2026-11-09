@@ -32,6 +32,12 @@ hcloud IdentityCenter GetHaConfiguration --cli-profile=profileName --instance_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  disaster_recovery_choice
+    string    高可用选项，接受高可用或者拒绝高可用功能。
+```
 
 ## 输出示例
 

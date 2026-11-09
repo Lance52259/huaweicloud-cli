@@ -53,8 +53,8 @@ hcloud ProjectMan UpdateIpdIssueComment --skeleton
 ```json
 {
   "body": {
-    "at": "value",
-    "description": "value"
+    "at": "c2d89e38a64a466f8f945f595df4402d",
+    "description": "\u003cp\u003e\u003cspan class=\"ql-mention-link\" data-mention-id=\"ForTest\" title=\"ForTest\" mentionchar=\"@\"\u003e﻿\u003cspan contenteditable=\"false\"\u003e@ForTest\u003c/span\u003e﻿\u003c/span\u003e\u0026nbsp;看下呢\u003c/p\u003e\u003cp\u003e\u003cimg src=\"/api/ipdproject/openapi/v1/projects/99719a734aee4f20aae8c8e3bbd4e365/imgs/7c3150ae977f49869ce7dfe63fbcefc4.png\" image-id=\"img10\" devui-editorx-image=\"true\" style=\"vertical-align: baseline;\"\u003e\u003c/p\u003e"
   },
   "path": {
     "comment_id": "value",

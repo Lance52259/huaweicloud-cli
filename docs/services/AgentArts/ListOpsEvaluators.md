@@ -117,24 +117,24 @@ hcloud AgentArts ListOpsEvaluators --skeleton
 ```json
 {
   "body": {
-    "builtin": true,
+    "builtin": false,
     "filter_option": {
       "filters": {
         "filter_conditions": [
           {}
         ],
-        "logic_op": "value"
+        "logic_op": "And"
       }
     },
     "page_number": 1,
-    "page_size": 1,
+    "page_size": 12,
     "tag_key_exists": [
       {}
     ],
     "tag_key_matches": [
       {}
     ],
-    "tag_match_policy": "value",
+    "tag_match_policy": "string",
     "tag_value_matches": [
       {}
     ]

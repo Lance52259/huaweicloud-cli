@@ -67,6 +67,30 @@ hcloud IdentityCenter ListApplicationInstanceCertificates --cli-profile=profileN
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  application_instance_certificates.[N].algorithm
+    string    证书生成算法
+  application_instance_certificates.[N].certificate
+    string    应用程序证书
+  application_instance_certificates.[N].certificate_id
+    string    应用程序证书Id
+  application_instance_certificates.[N].expiry_date
+    integer    证书过期时间
+  application_instance_certificates.[N].status
+    string    证书状态
+  application_instance_certificates.[N].key_size
+    string    密钥大小
+  application_instance_certificates.[N].issue_date
+    integer    证书生成时间
+  page_info
+    string    分页信息
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

@@ -62,12 +62,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "arguments": "value",
+    "arguments": {},
     "auto_delete": true,
     "durable": true,
     "internal": true,
-    "name": "value",
-    "type": "value"
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "instance_id": "value",

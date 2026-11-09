@@ -65,6 +65,44 @@ hcloud Config ListConformancePacks --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].id
+    string    Specifies the ID of an assignment package.
+  value.[N].name
+    string    Specifies the assignment package name.
+  value.[N].stack_id
+    string    Specifies the unique ID of a resource stack.
+  value.[N].stack_name
+    string    Specifies the name of a resource stack.
+  value.[N].deployment_id
+    string    Specifies the deployment ID.
+  value.[N].created_at
+    string    Specifies the time when an assignment package was created.
+  value.[N].updated_at
+    string    Specifies the time when an assignment package was updated.
+  value.[N].template_key
+    string    The name of a predefined conformance package
+  value.[N].template_uri
+    string    The OBS address of a conformance package
+  value.[N].agency_name
+    string    Specifies the agency name.
+  value.[N].status
+    string    Specifies the deployment status of an assignment package.
+  value.[N].error_message
+    string    Specifies the error message when you failed to deploy or delete an assignment package.
+  value.[N].vars_structure.[N].var_key
+    string    Specifies the name of a parameter.
+  value.[N].vars_structure.[N].var_value
+    object    Specifies the value of a parameter.
+  value.[N].created_by
+    string    Creator
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

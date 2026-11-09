@@ -48,8 +48,8 @@ hcloud CSS UpdateShrinkNodes/v1 --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "migrate_data": "value",
+    "agency_name": "string",
+    "migrate_data": "string",
     "shrink_nodes": [
       {}
     ]

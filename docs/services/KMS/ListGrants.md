@@ -48,10 +48,10 @@ hcloud KMS ListGrants --skeleton
 ```json
 {
   "body": {
-    "key_id": "value",
-    "limit": "value",
-    "marker": "value",
-    "sequence": "value"
+    "key_id": "string",
+    "limit": "string",
+    "marker": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

@@ -44,7 +44,7 @@ hcloud COC CheckScriptRisk --skeleton
 ```json
 {
   "body": {
-    "content": "value"
+    "content": "echo aaa"
   }
 }
 ```

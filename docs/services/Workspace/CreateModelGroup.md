@@ -40,8 +40,8 @@ hcloud Workspace CreateModelGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "用于文本摘要任务的所有可用供应商和模型",
+    "name": "文本摘要模型组",
     "provider_ids": [
       {}
     ]

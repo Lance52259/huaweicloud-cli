@@ -64,22 +64,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "data": [
             {}
           ],
-          "name": "value"
+          "name": "title"
         }
       ],
       "logics": [
         {}
       ]
     },
-    "dataclass_id": "value",
-    "from_date": "value",
+    "dataclass_id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+    "from_date": "2024-01-20T00:00:00.000Z+0800",
     "ids": [
       {}
     ],
-    "limit": 1,
-    "offset": 1,
-    "sort_by": "value",
-    "to_date": "value"
+    "limit": 10,
+    "offset": 0,
+    "sort_by": "create_time",
+    "to_date": "2024-01-26T23:59:59.999Z+0800"
   },
   "path": {
     "project_id": "value",

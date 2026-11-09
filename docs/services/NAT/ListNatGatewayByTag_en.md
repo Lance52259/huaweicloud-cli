@@ -78,17 +78,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "string",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,16 +96,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -113,7 +113,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

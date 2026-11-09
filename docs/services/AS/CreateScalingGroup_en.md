@@ -104,39 +104,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "available_zones": [
       {}
     ],
-    "cool_down_time": 1,
+    "cool_down_time": 0,
     "delete_publicip": true,
     "delete_volume": true,
-    "description": "value",
-    "desire_instance_number": 1,
-    "enterprise_project_id": "value",
-    "health_periodic_audit_grace_period": 1,
-    "health_periodic_audit_method": "value",
-    "health_periodic_audit_time": 1,
-    "iam_agency_name": "value",
-    "instance_terminate_policy": "value",
-    "lb_listener_id": "value",
+    "description": "string",
+    "desire_instance_number": 0,
+    "enterprise_project_id": "string",
+    "health_periodic_audit_grace_period": 0,
+    "health_periodic_audit_method": "ELB_AUDIT",
+    "health_periodic_audit_time": 0,
+    "iam_agency_name": "string",
+    "instance_terminate_policy": "OLD_CONFIG_OLD_INSTANCE",
+    "lb_listener_id": "string",
     "lbaas_listeners": [
       {
-        "pool_id": "value",
-        "protocol_port": 1,
-        "protocol_version": "value",
-        "weight": 1
+        "pool_id": "string",
+        "protocol_port": 0,
+        "protocol_version": "IPV4",
+        "weight": 0
       }
     ],
-    "max_instance_number": 1,
-    "min_instance_number": 1,
-    "multi_az_priority_policy": "value",
+    "max_instance_number": 0,
+    "min_instance_number": 0,
+    "multi_az_priority_policy": "EQUILIBRIUM_DISTRIBUTE",
     "networks": [
       {
         "allowed_address_pairs": [
           {
-            "ip_address": "value"
+            "ip_address": "string"
           }
         ],
-        "id": "value",
+        "id": "3cd35bca-5a10-416f-8994-f79169559870",
         "ipv6_bandwidth": {
-          "id": "value"
+          "id": "string"
         },
         "ipv6_enable": true
       }
@@ -144,20 +144,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "notifications": [
       {}
     ],
-    "scaling_configuration_id": "value",
-    "scaling_group_name": "value",
+    "scaling_configuration_id": "string",
+    "scaling_group_name": "string",
     "security_groups": [
       {
-        "id": "value"
+        "id": "23b7b999-0a30-4b48-ae8f-ee201a88a6ab"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

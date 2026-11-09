@@ -31,6 +31,18 @@ hcloud IdentityCenterStore GetIdentityStoreSummary --cli-profile=profileName --i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  users
+    integer    已创建的用户数量
+  users_quota
+    integer    用户配额
+  groups
+    integer    已创建的用户组数量
+  groups_quota
+    integer    用户组配额
+```
 
 ## 输出示例
 

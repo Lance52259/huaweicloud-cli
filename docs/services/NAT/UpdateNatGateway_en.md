@@ -62,18 +62,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "nat_gateway": {
-      "description": "value",
-      "name": "value",
+      "description": "nat-gateway-description",
+      "name": "nat-gateway-name",
       "prepaid_options": {
         "is_auto_pay": true
       },
       "session_conf": {
-        "icmp_session_expire_time": 1,
-        "tcp_session_expire_time": 1,
-        "tcp_time_wait_time": 1,
-        "udp_session_expire_time": 1
+        "icmp_session_expire_time": 0,
+        "tcp_session_expire_time": 0,
+        "tcp_time_wait_time": 0,
+        "udp_session_expire_time": 0
       },
-      "spec": "value"
+      "spec": "1"
     }
   },
   "path": {

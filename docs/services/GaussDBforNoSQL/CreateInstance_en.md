@@ -452,67 +452,67 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "az1",
     "availability_zone_detail": {
-      "primary_availability_zone": "value",
-      "secondary_availability_zone": "value"
+      "primary_availability_zone": "string",
+      "secondary_availability_zone": "string"
     },
     "backup_strategy": {
-      "keep_days": 1,
-      "start_time": "value"
+      "keep_days": 0,
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
-      "is_auto_pay": "value",
-      "is_auto_renew": "value",
-      "period_num": "value",
-      "period_type": "value"
+      "charge_mode": "prePaid",
+      "is_auto_pay": false,
+      "is_auto_renew": true,
+      "period_num": 1,
+      "period_type": "month"
     },
-    "configuration_id": "value",
+    "configuration_id": "string",
     "datastore": {
-      "storage_engine": "value",
-      "type": "value",
-      "version": "value"
+      "storage_engine": "string",
+      "type": "string",
+      "version": "string"
     },
-    "dedicated_resource_id": "value",
-    "disk_encryption_id": "value",
+    "dedicated_resource_id": "string",
+    "disk_encryption_id": "string",
     "dr_info": {
-      "source_instance_id": "value"
+      "source_instance_id": "string"
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "flavor": [
       {
-        "num": "value",
-        "size": "value",
-        "spec_code": "value",
-        "storage": "value"
+        "num": "string",
+        "size": "string",
+        "spec_code": "string",
+        "storage": "string"
       }
     ],
     "lb_access_control_settings": {
       "enabled": true,
       "ip_groups": [
         {
-          "description": "value",
-          "ip": "value"
+          "description": "some description",
+          "ip": "123.123.123.0/24"
         }
       ],
-      "type": "value"
+      "type": "blackList"
     },
-    "mode": "value",
-    "name": "value",
-    "password": "value",
-    "port": "value",
-    "product_type": "value",
-    "region": "value",
+    "mode": "string",
+    "name": "string",
+    "password": "string",
+    "port": "string",
+    "product_type": "string",
+    "region": "string",
     "restore_info": {
-      "backup_id": "value",
-      "restore_time": 1,
-      "source_instance_id": "value"
+      "backup_id": "string",
+      "restore_time": 0,
+      "source_instance_id": "string"
     },
-    "security_group_id": "value",
-    "ssl_option": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "security_group_id": "string",
+    "ssl_option": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -532,6 +532,191 @@ hcloud GaussDBforNoSQL CreateInstance --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  availability_zone
+    string    **Definition**
+    AZ ID, which is the same as the request parameter
+    **Range**
+    N/A
+  backup_strategy.keep_days
+    string    **Definition**
+    Backup retention days
+    **Range**
+    0-35.
+    - If this parameter is set to 0, the automated backup policy is not set.
+    - If this parameter is not transferred, the automated backup policy is enabled by default. Backup files are stored for 7 days by default.
+  backup_strategy.start_time
+    string    **Definition**
+    Backup time window. Automated backups will be created during the backup time window.
+    **Range**
+    The value cannot be empty. It must be a valid value in the hh:mm-HH:MM format. The current time is specified in UTC.
+    - The HH value must be 1 greater than the hh value.
+    - The values of mm and MM must be the same and must be set to any of the following: 00 or 30.
+    - If this parameter is not specified, the default backup time period is 00:00–01:00.
+    - Example value: 23:00–00:00
+  charge_info.charge_mode
+    string    **Definition**
+    Billing mode
+    **Range**
+    The value cannot be empty. It must be a valid value in the hh:mm-HH:MM format. The current time is specified in UTC.
+    - prePaid: yearly/monthly
+    - postPaid: pay-per-use
+  charge_info.is_auto_pay
+    string    **Definition**
+    Whether the order will be automatically paid after yearly/monthly instances are created. This parameter does not affect the payment mode of automatic renewal.
+    **Range**
+    - true: An order is automatically paid from the account.
+    - false: An order needs to be manually paid. This payment method is used by default.
+  charge_info.is_auto_renew
+    string    **Definition**
+    Whether automatic renewal is enabled for yearly/monthly instances. The renewal period is the same as the original period, and the order will be automatically paid during the renewal.
+    **Range**
+    - true: The subscription is automatically renewed.
+    - false: The subscription is not automatically renewed. The default value is false.
+  charge_info.period_num
+    string    **Definition**
+    Subscription period. This parameter is valid and mandatory only when charge_mode is set to prePaid.
+    **Range**
+    - If period_type is set to month, the parameter value ranges from 1 to 9.
+    - If period_type is set to year, the parameter value ranges from 1 to 3.
+  charge_info.period_type
+    string    **Definition**
+    Subscription type
+    **Range**
+    - month: monthly
+    - year: yearly
+  created
+    string    **Definition**
+    Creation time, which is in the yyyy-mm-dd hh:mm:ss format
+    **Range**
+    N/A
+  datastore.storage_engine
+    string    **Definition**
+    Storage engine
+    **Range**
+    - rocksDB: A GeminiDB Cassandra instance supports RocksDB.
+    - rocksDB: A GeminiDB Mongo instance supports RocksDB.
+    - rocksDB: A GeminiDB Influx instance supports RocksDB.
+    - rocksDB: A GeminiDB Redis instance supports RocksDB.
+  datastore.type
+    string    **Definition**
+    Database type
+    **Range**
+    - GeminiDB Cassandra, GeminiDB Mongo, GeminiDB Influx, and GeminiDB Redis instances are supported.
+    - If you set this parameter to cassandra, GeminiDB Cassandra instances will be created.
+    - If you set this parameter to mongodb, GeminiDB Mongo instances will be created.
+    - If you set this parameter to influxdb, GeminiDB Influx instances will be created.
+    - If you set this parameter to redis, GeminiDB Redis instances will be created.
+    - If you set this parameter to dynamodb, GeminiDB DynamoDB-Compatible instances will be created.
+    - If you set this parameter to hbase, GeminiDB HBase instances will be created.
+  datastore.version
+    string    **Definition**
+    Database version
+    **Range**
+    - 3.11: GeminiDB Cassandra instance 3.11
+    - 4.0: GeminiDB Mongo instance 4.0
+    - 1.8: GeminiDB Influx instance 1.8 with classic storage
+    - 1.7: GeminiDB Influx cluster (performance-enhanced) instance 1.7 with cloud native storage
+    - 1.8: GeminiDB Influx cluster (performance-enhanced) instance 1.8 with classic storage
+    - 5.0: GeminiDB Redis instance 5.0
+    - For a GeminiDB DynamoDB-Compatible instance, the value is null.
+    - For a GeminiDB HBase instance, the value is null.
+  dedicated_resource_id
+    string    **Definition**
+    Dedicated resource ID. This field is returned only for instances created on dedicated resources.
+    **Range**
+    N/A
+  enterprise_project_id
+    string    **Definition**
+    Enterprise project ID. 0 indicates the default enterprise project.
+    **Range**
+    N/A
+  flavor.[N].num
+    string    **Definition**
+    Node quantity
+    **Range**
+    - Each GeminiDB Cassandra instance can contain 3 to 60 nodes.
+    - Each GeminiDB Mongo replica set 4.0 can contain 3 nodes.
+    - Each GeminiDB Influx instance can contain 3 to 16 nodes.
+    - Each GeminiDB Redis instance can contain 3 to 12 nodes.
+  flavor.[N].size
+    string    **Definition**
+    Disk size, which must be an integer, in GB
+    For GeminiDB Cassandra, GeminiDB Mongo, and GeminiDB Influx instances, the minimum storage space is 100 GB, and the maximum limit depends on instance specifications. The maximum and minimum storage space of a GeminiDB Redis instance depends on node quantity and specifications of the instance.
+    **Range**
+    - For details about GeminiDB Cassandra instances, see Instance Specifications.
+    - For details about GeminiDB Mongo instances, see Instance Specifications.
+    - For details about GeminiDB Influx instances, see Instance Specifications.
+    - For details about GeminiDB Redis instances, see Instance Specifications.
+  flavor.[N].spec_code
+    string    **Definition**
+    Resource specification code
+    For the code, see the value of response parameter spec_code in Querying Instance Specifications.
+    **Range**
+    N/A
+  flavor.[N].storage
+    string    **Definition**
+    Disk type
+    **Range**
+    ULTRAHIGH: SSD
+  id
+    string    **Definition**
+    Instance ID
+    **Range**
+    N/A
+  job_id
+    string    **Definition**
+    ID of the workflow for creating an instance. This parameter is returned only when a pay-per-use instance is created.
+    **Range**
+    N/A
+  mode
+    string    **Definition**
+    Instance type, which is the same as the request parameter
+    **Range**
+    N/A
+  name
+    string    **Definition**
+    Instance name, which is the same as the request parameter
+    **Range**
+    N/A
+  order_id
+    string    **Definition**
+    ID of an order for creating an instance. This parameter is returned only for a yearly/monthly instance.
+    **Range**
+    N/A
+  region
+    string    **Definition**
+    Region ID, which is the same as the request parameter
+    **Range**
+    N/A
+  security_group_id
+    string    **Definition**
+    Security group ID, which is the same as the request parameter
+    **Range**
+    N/A
+  ssl_option
+    string    **Definition**
+    Whether SSL is enabled. This parameter functions the same as the request parameter.
+    **Range**
+    N/A
+  status
+    string    **Definition**
+    Instance status
+    **Range**
+    N/A
+  subnet_id
+    string    **Definition**
+    Subnet ID, which is the same as the request parameter
+    **Range**
+    N/A
+  vpc_id
+    string    **Definition**
+    VPC ID, which is the same as the request parameter
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -570,14 +755,6 @@ hcloud GaussDBforNoSQL CreateInstance --cli-profile=profileName --cli-jsonInput=
   "status": "creating",
   "subnet_id": "0e2eda62-1d42-4d64-a9d1-4e9aa9cd994f",
   "vpc_id": "490a4a08-ef4b-44c5-94be-3051ef9e4fce"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

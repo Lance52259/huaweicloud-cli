@@ -43,7 +43,7 @@ hcloud EC GenerateInitialConfiguration --skeleton
 ```json
 {
   "body": {
-    "password": "value"
+    "password": "string"
   },
   "path": {
     "domain_id": "value",
@@ -65,6 +65,18 @@ hcloud EC GenerateInitialConfiguration --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  equipment_id
+    string    智能企业网关设备ID
+  url_config_content
+    string    初始配置URL
+  script_config_content
+    string    初始配置文件
+  expire_at
+    string    URL失效时间
+```
 
 ## 输出示例
 

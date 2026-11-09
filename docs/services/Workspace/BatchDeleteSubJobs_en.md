@@ -40,7 +40,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "delete_by_status": "value",
+    "delete_by_status": "string",
     "job_ids": [
       {}
     ]

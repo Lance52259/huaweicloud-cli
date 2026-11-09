@@ -55,9 +55,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "requests": [
       {
-        "action": "value",
-        "action_id": "value",
-        "resource": "value",
+        "action": "string",
+        "action_id": "string",
+        "resource": "string",
         "service_attributes": {
           "{*}": "value"
         }

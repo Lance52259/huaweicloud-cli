@@ -49,10 +49,10 @@ hcloud EVS CinderAttachVolume --skeleton
 {
   "body": {
     "os-attach": {
-      "host_name": "value",
-      "instance_uuid": "value",
-      "mode": "value",
-      "mountpoint": "value"
+      "host_name": "string",
+      "instance_uuid": "string",
+      "mode": "string",
+      "mountpoint": "string"
     }
   },
   "path": {

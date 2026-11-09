@@ -140,19 +140,19 @@ hcloud DWS ShrinkLogicalCluster --skeleton
       {
         "ring_hosts": [
           {
-            "back_ip": "value",
-            "cpu_cores": 1,
-            "disk_size": 1,
-            "host_name": "value",
-            "memory": 1
+            "back_ip": "string",
+            "cpu_cores": 0,
+            "disk_size": 0,
+            "host_name": "string",
+            "memory": 0
           }
         ],
         "un_shrinkable_cluster_ring": true
       }
     ],
-    "mode": "value",
-    "parallel_jobs": 1,
-    "shrink_node_num": 1
+    "mode": "string",
+    "parallel_jobs": 0,
+    "shrink_node_num": 0
   },
   "path": {
     "cluster_id": "value",

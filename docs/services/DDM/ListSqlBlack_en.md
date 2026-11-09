@@ -61,6 +61,34 @@ hcloud DDM ListSqlBlack --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  sql_black_list_full_check
+    string    **Parameter Explanation.**：
+    
+    Full-match SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  sql_black_list_prefix_check
+    string    **Parameter Explanation.**：
+    
+    Prefix matching for SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  sql_black_list_regex_check
+    string    **Parameter Explanation.**：
+    
+    Regular expression matching of SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

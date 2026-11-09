@@ -47,12 +47,12 @@ hcloud ServiceStage ChangeApplicationConfiguration/v2 --skeleton
     "configuration": {
       "env": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ]
     },
-    "environment_id": "value"
+    "environment_id": "string"
   },
   "path": {
     "application_id": "value",
@@ -78,16 +78,12 @@ hcloud ServiceStage ChangeApplicationConfiguration/v2 --cli-profile=profileName 
 ```text
   application_id
     string    应用ID。
-  configuration
-    object    应用配置信息。
-  configuration.env
-    array    应用组件环境变量。
-  configuration.env.name
-    string    环境变量名称。
-  configuration.env.value
-    string    环境变量取值。
   environment_id
     string    环境ID。
+  configuration.env.[N].name
+    string    环境变量名称。
+  configuration.env.[N].value
+    string    环境变量取值。
 ```
 
 ## 输出示例
@@ -106,6 +102,36 @@ hcloud ServiceStage ChangeApplicationConfiguration/v2 --cli-profile=profileName 
     ]
   },
   "environment_id": "0fa75dfe-0d32-4bc1-848b-8008cf3f2567"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

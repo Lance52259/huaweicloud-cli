@@ -47,7 +47,7 @@ hcloud Workspace CreateDownloadUrl --skeleton
 ```json
 {
   "body": {
-    "region": "value"
+    "region": "cn-north-7"
   },
   "path": {
     "package_id": "value",

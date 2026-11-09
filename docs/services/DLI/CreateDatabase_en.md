@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database_name": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "database_name": "db1",
+    "description": "this is for test",
+    "enterprise_project_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

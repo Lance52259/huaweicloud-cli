@@ -85,12 +85,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
-      "clusterID": "value",
-      "clusterVersion": "value",
-      "targetVersion": "value"
+      "clusterID": "string",
+      "clusterVersion": "string",
+      "targetVersion": "string"
     }
   },
   "path": {

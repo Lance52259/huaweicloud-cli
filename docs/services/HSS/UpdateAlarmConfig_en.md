@@ -69,15 +69,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_level": "value",
-    "alarm_type": "value",
+    "alarm_level": "xxx",
+    "alarm_type": "xxx",
     "daily_alarm": true,
-    "display_name": "value",
+    "display_name": "xxx",
     "ignored_event_class_list": [
       {}
     ],
     "realtime_alarm": true,
-    "topic_urn": "value"
+    "topic_urn": "xxx"
   },
   "path": {
     "project_id": "value"

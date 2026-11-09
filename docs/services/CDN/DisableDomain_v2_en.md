@@ -34,6 +34,85 @@ hcloud CDN DisableDomain/v2 --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  domain.id
+    string    Specifies the domain name ID.
+  domain.domain_name
+    string    Specifies the domain name.
+  domain.business_type
+    string    Specifies the service type of the domain name. Possible values: **web** (website acceleration), **download** (file download acceleration), **video** (VOD acceleration), and **wholeSite** (whole site acceleration).
+  domain.user_domain_id
+    string    Specifies the domain ID of the domain name's owner.
+  domain.domain_status
+    string    Specifies the status of the domain name. Possible values: **online** (CDN enabled), **offline** (CDN disabled), **configuring** (being configured), **configure_failed** (configuration failed), **checking** (being reviewed), **check_failed** (review failed), and **deleting** (being deleted).
+  domain.cname
+    string    Specifies the CNAME record of the domain name.
+  domain.sources.[N].domain_id
+    string    Domain name ID.
+  domain.sources.[N].ip_or_domain
+    string    Non-intranet IP address or domain name of the origin server.
+  domain.sources.[N].origin_type
+    string    Origin server type. Possible values: **ipaddr** (IP address of the origin server), **domain** (domain name of the origin server), and **obs_bucket** (domain name of an OBS bucket).
+  domain.sources.[N].obs_bucket_type
+    string    OBS bucket type.
+      - **private**: private bucket (Users except those authorized by the bucket ACL do not have the permission to access the bucket.)
+      - **public**: public bucket (Any user can read objects in the bucket.)
+  domain.sources.[N].active_standby
+    integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby). A primary origin server is mandatory, whereas a standby origin server is optional.
+  domain.sources.[N].enable_obs_web_hosting
+    integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
+  domain.sources.[N].http_port
+    integer    HTTP port. Default value: **80**.
+  domain.sources.[N].https_port
+    integer    HTTPS port. Default value: **443**.
+  domain.domain_origin_host.domain_id
+    string    Domain name ID.
+  domain.domain_origin_host.origin_host_type
+    string    Host type. Possible values: **accelerate** (Select the acceleration domain name as the retrieval host domain name), **customize** (Use the user-defined domain name as the retrieval host domain name).
+  domain.domain_origin_host.customize_domain
+    string    Custom domain name of the retrieval host.
+  domain.https_status
+    integer    Specifies whether HTTPS acceleration is enabled.
+    0: HTTPS acceleration is disabled.
+    1: HTTPS acceleration is enabled and the protocol for content retrieval is same as the user request.
+    2: HTTPS acceleration is enabled and the protocol for content retrieval is HTTP.
+    3: HTTPS acceleration is enabled and the protocol for content retrieval is HTTP.
+  domain.create_time
+    integer    Specifies the time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  domain.modify_time
+    integer    Specifies the time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  domain.disabled
+    integer    Specifies whether the domain is banned. Possible values: **0** (not banned) and **1** (banned).
+  domain.locked
+    integer    Specifies whether the domain is locked. Possible values: **0** (not locked) and **1** (locked).
+  domain.auto_refresh_preheat
+    integer    Specifies whether automatic refreshing and preheating are enabled. Possible values: **0** (disabled) and **1** (enabled).
+  domain.service_area
+    string    Specifies the CDN service area. Possible values: **mainland_china** (Chinese mainland), **outside_mainland_china** (outside the Chinese mainland), and **global** (global).
+  domain.range_status
+    string    Specifies whether range-based retrieval is enabled.Possible values: **off** (disabled) and **on** (enabled).
+  domain.follow_status
+    string    Specifies whether redirect retrieval is enabled.Possible values: **off** (disabled) and **on** (enabled).
+  domain.origin_status
+    string    Specifies whether content retrieval is disabled.Possible values: **off** (disabled) and **on** (enabled).
+  domain.banned_reason
+    string    Specifies the reason for disabling the domain name.
+    1: This domain name is banned because it contains inappropriate content.
+    2: This domain name is banned because its MIIT license has expired.
+    3: This domain name is banned after being attacked.
+    150: This domain name is banned because it contains pornographic content.
+    151: This domain name is banned because it contains sensitive political content.
+    152: This domain name is banned because it contains violent content.
+    153: This domain name is banned because it contains gambling content.
+  domain.locked_reason
+    string    Specifies the reason for locking the domain name.Possible values: Changing the config, please wait.
+  domain.enterprise_project_id
+    string    ID of the enterprise project to which the resource belongs. This parameter is valid only when the enterprise project function is enabled. If this parameter is not specified, the default project is queried. This parameter is mandatory when you use an IAM user to call this API.
+    
+    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+```
 
 ## Output Examples
 

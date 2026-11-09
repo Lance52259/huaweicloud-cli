@@ -28,7 +28,7 @@
   --name
     optional    string    body    Job名称,只能包含中文、字母、数字、下划线、中划线、点、空格
   --version.cap_white_list.[N]
-    optional    array<string>    body    cap白名单
+    optional    array<string>    body    CapId，32~36位的英文、数字、短横组合
   --version.config.max_concurrent_runs
     optional    integer    body    作业允许的最大并发运行数可选。 Default: 1
   --version.config.max_retries
@@ -99,6 +99,8 @@
     optional    string    body    metastore catalog id，即lakeformation catalog id
   --version.config.spark_job_config.metastore_id
     optional    string    body    metastore的id，即lakeformation实例id
+  --version.config.spark_job_config.metastore_id
+    optional    string    body    Metastore信息，LakeFormation服务的实例Id，即MetaStoreId。
   --version.config.spark_job_config.min_num_executors
     optional    integer    body    executor最少个数
   --version.config.spark_job_config.num_executors
@@ -137,83 +139,83 @@ hcloud DataArtsFabric UpdateJob --skeleton
 ```json
 {
   "body": {
-    "current_endpoint_id": "value",
-    "current_version_id": "value",
-    "description": "value",
-    "name": "value",
+    "current_endpoint_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "current_version_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b7",
+    "description": "description",
+    "name": "name",
     "version": {
       "cap_white_list": [
         {}
       ],
       "config": {
-        "max_concurrent_runs": 1,
-        "max_retries": 1,
+        "max_concurrent_runs": 0,
+        "max_retries": 0,
         "python_job_config": {
           "main_arguments": [
             {}
           ],
-          "main_file_name": "value",
+          "main_file_name": "dir/demo.py",
           "python_packages": [
             {}
           ],
-          "resource_spec": "value",
-          "user_log_path": "value",
-          "working_dir": "value"
+          "resource_spec": "string",
+          "user_log_path": "obs://python-job/log/job1.log",
+          "working_dir": "obs://python-job/"
         },
         "queue": true,
         "ray_job_config": {
-          "entrypoint": "value",
-          "entrypoint_memory": 1,
-          "entrypoint_num_cpus": 1,
-          "entrypoint_num_gpus": 1,
-          "entrypoint_resources": "value",
-          "metadata": "value",
+          "entrypoint": "string",
+          "entrypoint_memory": 0,
+          "entrypoint_num_cpus": 0,
+          "entrypoint_num_gpus": 0,
+          "entrypoint_resources": {},
+          "metadata": {},
           "runtime_env": {
-            "conda": "value",
-            "config": "value",
-            "container": "value",
+            "conda": {},
+            "config": "string",
+            "container": {},
             "env_vars": {
               "{*}": "value"
             },
-            "nsight": "value",
+            "nsight": "string",
             "pip": [
               {}
             ],
             "py_modules": [
               {}
             ],
-            "worker_process_setup_hook": "value",
-            "working_dir": "value"
+            "worker_process_setup_hook": "string",
+            "working_dir": "string"
           },
-          "submission_id": "value"
+          "submission_id": "string"
         },
         "spark_job_config": {
-          "driver_resource_spec": "value",
+          "driver_resource_spec": "string",
           "enable_dynamic_allocation": true,
-          "executor_resource_spec": "value",
+          "executor_resource_spec": "string",
           "main_arguments": [
             {}
           ],
-          "main_class": "value",
-          "main_file_path": "value",
-          "max_num_executors": 1,
-          "metastore_catalog_id": "value",
-          "metastore_id": "value",
-          "min_num_executors": 1,
-          "num_executors": 1,
-          "spark_conf": "value",
-          "user_log_path": "value"
+          "main_class": "string",
+          "main_file_path": "obs://spark-job/demo.py",
+          "max_num_executors": 0,
+          "metastore_catalog_id": "catalog1",
+          "metastore_id": {},
+          "min_num_executors": 0,
+          "num_executors": 0,
+          "spark_conf": "string",
+          "user_log_path": "obs://spark-job/log/job1.log"
         },
-        "timeout_seconds": 1
+        "timeout_seconds": 0
       },
       "dependence_framework": [
         {
-          "name": "value",
-          "version_name": "value"
+          "name": "python",
+          "version_name": 36
         }
       ],
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
@@ -235,9 +237,79 @@ hcloud DataArtsFabric UpdateJob --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  id
+    string    作业Id
+  version_id
+    string    作业版本Id
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 202）
+
+```json
+{
+  "id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+  "version_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b7"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

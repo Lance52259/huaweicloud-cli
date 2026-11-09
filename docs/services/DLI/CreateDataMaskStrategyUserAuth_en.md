@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "white_list": [
       {
-        "strategy_id": "value",
+        "strategy_id": "string",
         "user_ids": [
           {}
         ]

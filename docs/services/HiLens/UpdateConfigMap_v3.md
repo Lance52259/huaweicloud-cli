@@ -67,26 +67,26 @@ hcloud HiLens UpdateConfigMap/v3 --skeleton
     "configmap": {
       "configs": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "created_at": "value",
-      "description": "value",
-      "id": "value",
-      "name": "value",
-      "project_id": "value",
+      "created_at": "string",
+      "description": "string",
+      "id": "string",
+      "name": "string",
+      "project_id": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "type": "value",
-      "updated_at": "value",
-      "workspace_id": "value"
+      "type": "string",
+      "updated_at": "string",
+      "workspace_id": "string"
     },
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "config_map_id": "value",

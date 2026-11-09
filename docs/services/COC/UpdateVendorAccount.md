@@ -71,9 +71,9 @@ hcloud COC UpdateVendorAccount --skeleton
 ```json
 {
   "body": {
-    "account_name": "value",
-    "ak": "value",
-    "sk": "value"
+    "account_name": "string",
+    "ak": "string",
+    "sk": "string"
   },
   "path": {
     "id": "value"

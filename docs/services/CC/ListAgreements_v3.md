@@ -18,12 +18,12 @@
 ```text
   --domain_id
     required    string    path    domain_id
-  --agreement_id.[N]
-    optional    array<string>    query    合约id
-  --agreement_status.[N]
-    optional    array<string>    query    合约状态
-  --agreement_type.[N]
-    optional    array<string>    query    合约类型
+  --agreement_id
+    optional    array    query    合约id
+  --agreement_status
+    optional    array    query    合约状态
+  --agreement_type
+    optional    array    query    合约类型
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -53,17 +53,17 @@ hcloud CC ListAgreements/v3 --skeleton
     "domain_id": "value"
   },
   "query": {
-    "agreement_id.[N]": [
+    "agreement_id": [
       "value1"
     ],
-    "agreement_status.[N]": [
+    "agreement_status": [
       "value1"
     ],
-    "agreement_type.[N]": [
+    "agreement_type": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "page_reverse": true
   }
 }
@@ -86,22 +86,22 @@ hcloud CC ListAgreements/v3 --cli-profile=profileName --cli-jsonInput=request.js
 ```text
   request_id
     string    请求ID。
-  agreements
-    array    -
-  agreements.agreement_id
-    string    合约id
-  agreements.agreement_status
-    string    -
-  agreements.agreement_type
-    string    -
-  agreements.domain_id
+  agreements.[N].domain_id
     string    domain id
-  agreements.signed_time
-    string    签约时间
-  agreements.url
+  agreements.[N].agreement_id
+    string    合约id
+  agreements.[N].agreement_type
+    string    合约类型:
+    - DC_OUT_TRAFFIC_FEE_CONFIRM: 出云流量费确认函
+  agreements.[N].agreement_status
+    string    合约状态:
+    - SIGNED: 已签约
+    - UNSIGNED: 未签约
+    - NOT_READY: 未上线
+  agreements.[N].url
     string    合约url
-  page_info
-    string    -
+  agreements.[N].signed_time
+    string    签约时间
   page_info.next_marker
     string    向后分页标识符。
   page_info.previous_marker
@@ -127,11 +127,8 @@ hcloud CC ListAgreements/v3 --cli-profile=profileName --cli-jsonInput=request.js
     }
   ],
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
-  },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+    "current_count": 1
+  }
 }
 ```
 

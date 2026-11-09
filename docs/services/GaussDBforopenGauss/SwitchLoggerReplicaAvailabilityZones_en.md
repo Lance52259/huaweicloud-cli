@@ -4,7 +4,7 @@ This API is used to select the AZ of the logger node.
 
 - Service: GaussDBforopenGauss (GaussDBforopenGauss)
 - API Version: v3
-- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/switch-logger-replica/availability_zones`
+- Request: `GET /v3/{{project_id}}/instances/{{instance_id}}/switch-logger-replica/availability-zones`
 
 ## Options
 

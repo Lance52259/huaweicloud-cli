@@ -152,6 +152,284 @@ hcloud CodeArtsRepo ListPersonalMergeRequests/v4 --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    MR ID.
+  [N].iid
+    integer    **Definition**
+    No. of the MR located in the current repository.
+  [N].title
+    string    **Definition**
+    MR title.
+  [N].source_branch
+    string    **Definition**
+    MR source branch.
+  [N].target_branch
+    string    **Definition**
+    MR target branch.
+  [N].state
+    string    **Definition**
+    MR status.
+  [N].created_at
+    string    **Definition**
+    Time when an MR was created.
+  [N].updated_at
+    string    **Definition**
+    MR update time.
+  [N].source_repository_id
+    integer    **Definition**
+    MR source repository ID.
+  [N].review_mode
+    string    **Definition**
+    MR review mode.
+  [N].author.id
+    integer    **Definition**
+    User ID.
+  [N].author.name
+    string    **Definition**
+    Username.
+  [N].author.username
+    string    **Definition**
+    Username.
+  [N].author.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].author.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].author.avatar_url
+    string    User profile picture URL
+  [N].author.avatar_path
+    string    User profile picture path
+  [N].author.email
+    string    User email
+  [N].author.name_cn
+    string    Username (CN)
+  [N].author.web_url
+    string    User homepage
+  [N].author.nick_name
+    string    User alias
+  [N].author.tenant_name
+    string    Tenant name
+  [N].author.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].closed_at
+    string    **Definition**
+    Time when an MR was closed.
+  [N].closed_by.id
+    integer    **Definition**
+    User ID.
+  [N].closed_by.name
+    string    **Definition**
+    Username.
+  [N].closed_by.username
+    string    **Definition**
+    Username.
+  [N].closed_by.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].closed_by.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].closed_by.avatar_url
+    string    User profile picture URL
+  [N].closed_by.avatar_path
+    string    User profile picture path
+  [N].closed_by.email
+    string    User email
+  [N].closed_by.name_cn
+    string    Username (CN)
+  [N].closed_by.web_url
+    string    User homepage
+  [N].closed_by.nick_name
+    string    User alias
+  [N].closed_by.tenant_name
+    string    Tenant name
+  [N].closed_by.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].merged_at
+    string    **Definition**
+    Time when an MR was merged.
+  [N].merged_by.id
+    integer    **Definition**
+    User ID.
+  [N].merged_by.name
+    string    **Definition**
+    Username.
+  [N].merged_by.username
+    string    **Definition**
+    Username.
+  [N].merged_by.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].merged_by.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].merged_by.avatar_url
+    string    User profile picture URL
+  [N].merged_by.avatar_path
+    string    User profile picture path
+  [N].merged_by.email
+    string    User email
+  [N].merged_by.name_cn
+    string    Username (CN)
+  [N].merged_by.web_url
+    string    User homepage
+  [N].merged_by.nick_name
+    string    User alias
+  [N].merged_by.tenant_name
+    string    Tenant name
+  [N].merged_by.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].pipeline_status
+    string    **Definition**
+    MR pipeline status.
+  [N].codequality_status
+    string    **Definition**
+    MR code quality status.
+  [N].pipeline_status_with_code_quality
+    string    **Definition**
+    MR pipeline status.
+  [N].notes
+    integer    **Definition**
+    MR review comment.
+  [N].source_repository.id
+    integer    Repository ID.
+  [N].source_repository.description
+    string    Repository description
+  [N].source_repository.name
+    string    Repository name
+  [N].source_repository.name_with_namespace
+    string    Organization name/Organization name.../Repository name
+  [N].source_repository.path
+    string    Repository path
+  [N].source_repository.path_with_namespace
+    string    Complete repository path
+  [N].source_repository.created_at
+    string    Creation time
+  [N].source_repository.updated_at
+    string    Update time.
+  [N].source_repository.archived
+    boolean    Archived or not
+  [N].source_repository.is_kia
+    boolean    Confidential or not
+  [N].source_repository.ssh_url_to_repo
+    string    Repository SSH address
+  [N].source_repository.http_url_to_repo
+    string    Repository HTTP address
+  [N].source_repository.web_url
+    string    Repository page link
+  [N].source_repository.readme_url
+    string    Link to the readme file of the repository
+  [N].source_repository.project_id
+    string    Project ID
+  [N].source_repository.project_name
+    string    Project name
+  [N].source_repository.develop_mode
+    string    Repository development modes: normal and CR
+  [N].source_repository.moderation_result
+    boolean    Approving status
+  [N].target_repository.id
+    integer    Repository ID.
+  [N].target_repository.description
+    string    Repository description
+  [N].target_repository.name
+    string    Repository name
+  [N].target_repository.name_with_namespace
+    string    Organization name/Organization name.../Repository name
+  [N].target_repository.path
+    string    Repository path
+  [N].target_repository.path_with_namespace
+    string    Complete repository path
+  [N].target_repository.created_at
+    string    Creation time
+  [N].target_repository.updated_at
+    string    Update time.
+  [N].target_repository.archived
+    boolean    Archived or not
+  [N].target_repository.is_kia
+    boolean    Confidential or not
+  [N].target_repository.ssh_url_to_repo
+    string    Repository SSH address
+  [N].target_repository.http_url_to_repo
+    string    Repository HTTP address
+  [N].target_repository.web_url
+    string    Repository page link
+  [N].target_repository.readme_url
+    string    Link to the readme file of the repository
+  [N].target_repository.project_id
+    string    Project ID
+  [N].target_repository.project_name
+    string    Project name
+  [N].target_repository.develop_mode
+    string    Repository development modes: normal and CR
+  [N].target_repository.moderation_result
+    boolean    Approving status
+  [N].web_url
+    string    **Definition**
+    MR URL.
+  [N].added_lines
+    integer    **Definition**
+    Lines of code added in an MR.
+  [N].removed_lines
+    integer    **Definition**
+    Lines of code deleted in an MR.
+  [N].merge_request_type
+    string    **Definition**
+    MR review mode.
+  [N].source_git_url
+    string    **Definition**
+    MR Git address.
+  [N].labels.[N].{*}
+    object    -
+  [N].score
+    integer    **Definition**
+    MR score.
+  [N].min_merged_score
+    integer    **Definition**
+    Minimum merge score of an MR.
+  [N].source_product_id
+    string    **Definition**
+    MR source project ID.
+  [N].target_product_id
+    string    **Definition**
+    MR target project ID.
+  [N].product_name
+    string    **Definition**
+    MR project name.
+  [N].notes_count.notes_count
+    integer    Total number of review comments
+  [N].notes_count.unresolved_notes_count
+    integer    Number of unresolved review comments
+  [N].notes_count.already_resolved_count
+    integer    Number of resolved review comments
+  [N].notes_count.need_resolved_count
+    integer    Total number of review comments to be resolved
+  [N].moderation_result
+    boolean    **Definition**
+    MR approving result.
+  [N].moderation_time
+    integer    **Definition**
+    MR approving time.
+  [N].moderation_status
+    integer    **Definition**
+    MR approving status.
+```
 
 ## Output Examples
 

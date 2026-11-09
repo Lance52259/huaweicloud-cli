@@ -46,11 +46,11 @@ hcloud AOM UpdateApp/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "eps_id": "value",
-    "name": "value",
-    "register_type": "value"
+    "description": "string",
+    "display_name": "string",
+    "eps_id": "string",
+    "name": "string",
+    "register_type": "API"
   },
   "path": {
     "application_id": "value"

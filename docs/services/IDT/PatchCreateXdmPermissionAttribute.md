@@ -92,41 +92,41 @@ hcloud IDT PatchCreateXdmPermissionAttribute --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "attributeName": "value",
+        "attributeName": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "displayAttribute": "value",
-        "id": 1,
+        "creator": "string",
+        "displayAttribute": "string",
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "rdmExtensionType": "value",
-        "referenceObjectNameEn": "value",
+        "modifier": "string",
+        "rdmExtensionType": "string",
+        "referenceObjectNameEn": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "typeDefinitionId": "value"
+        "typeDefinitionId": "string"
       }
     ]
   },

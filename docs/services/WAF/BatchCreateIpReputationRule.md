@@ -121,17 +121,17 @@ hcloud WAF BatchCreateIpReputationRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "name",
     "policy_ids": [
       {}
     ],
     "tags": [
       {}
     ],
-    "type": "value"
+    "type": "idc"
   },
   "path": {
     "project_id": "value"

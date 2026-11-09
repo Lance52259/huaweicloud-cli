@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "open_access_control": true
+    "open_access_control": false
   },
   "path": {
     "instance_id": "value",

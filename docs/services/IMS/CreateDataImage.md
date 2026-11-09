@@ -55,19 +55,19 @@ hcloud IMS CreateDataImage --skeleton
 ```json
 {
   "body": {
-    "cmk_id": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "cmk_id": "string",
+    "description": "string",
+    "enterprise_project_id": "string",
     "image_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ],
-    "image_url": "value",
-    "min_disk": 1,
-    "name": "value",
-    "os_type": "value",
+    "image_url": "string",
+    "min_disk": 0,
+    "name": "string",
+    "os_type": "Windows",
     "tags": [
       {}
     ]

@@ -34,6 +34,40 @@ hcloud CodeArtsRepo ShowNotificationSubscriptionsStatus/v4 --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  internal_message.config_source
+    string    **参数解释：**
+    配置源。
+  internal_message.enabled
+    boolean    **参数解释：**
+    开启通知。
+  email.config_source
+    string    **参数解释：**
+    配置源。
+  email.enabled
+    boolean    **参数解释：**
+    开启通知。
+  qyweixin.config_source
+    string    **参数解释：**
+    配置源。
+  qyweixin.enabled
+    boolean    **参数解释：**
+    开启通知。
+  feishu.config_source
+    string    **参数解释：**
+    配置源。
+  feishu.enabled
+    boolean    **参数解释：**
+    开启通知。
+  dingding.config_source
+    string    **参数解释：**
+    配置源。
+  dingding.enabled
+    boolean    **参数解释：**
+    开启通知。
+```
 
 ## 输出示例
 

@@ -81,9 +81,9 @@ hcloud ELB UpdateSystemDefaultDomainConfig/v3 --skeleton
 {
   "body": {
     "loadbalancer": {
-      "private_dns_record_set_ttl": 1,
+      "private_dns_record_set_ttl": 0,
       "private_domain_name_enable": true,
-      "public_dns_record_set_ttl": 1,
+      "public_dns_record_set_ttl": 0,
       "public_domain_name_enable": true
     }
   },

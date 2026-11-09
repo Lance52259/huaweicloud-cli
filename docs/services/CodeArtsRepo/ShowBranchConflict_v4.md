@@ -76,6 +76,20 @@ hcloud CodeArtsRepo ShowBranchConflict/v4 --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  source_repository_id
+    integer    源仓库id
+  target_repository_id
+    integer    目标仓库id
+  source_branch
+    string    源分支
+  target_branch
+    string    目标分支
+  is_conflict
+    boolean    是否有冲突
+```
 
 ## 输出示例
 

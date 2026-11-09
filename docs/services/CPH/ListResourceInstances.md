@@ -83,18 +83,18 @@ hcloud CPH ListResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

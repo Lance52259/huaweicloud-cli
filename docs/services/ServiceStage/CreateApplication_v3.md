@@ -49,15 +49,15 @@ hcloud ServiceStage CreateApplication/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "project_id": "value"
@@ -80,28 +80,26 @@ hcloud ServiceStage CreateApplication/v3 --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    integer    创建时间。
-  creator
-    string    -
-  description
-    string    -
-  enterprise_project_id
-    string    -
   id
-    string    -
-  labels
-    array    -
-  labels.key
-    string    -
-  labels.value
     string    -
   name
     string    -
+  creator
+    string    -
   project_id
     string    -
+  enterprise_project_id
+    string    -
+  create_time
+    integer    创建时间。
   update_time
     integer    修改时间。
+  description
+    string    -
+  labels.[N].key
+    string    -
+  labels.[N].value
+    string    -
 ```
 
 ## 输出示例
@@ -124,6 +122,26 @@ hcloud ServiceStage CreateApplication/v3 --cli-profile=profileName --cli-jsonInp
   "name": "application_name",
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "update_time": 1571110516233
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

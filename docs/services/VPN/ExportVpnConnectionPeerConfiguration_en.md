@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "model": "value",
-    "type": "value",
-    "vendor": "value",
-    "version": "value"
+    "model": "USG",
+    "type": "AR",
+    "vendor": "Huawei",
+    "version": "6655F"
   },
   "path": {
     "project_id": "value",
@@ -73,10 +73,10 @@ hcloud VPN ExportVpnConnectionPeerConfiguration --cli-profile=profileName --cli-
 Successful response (HTTP 200) fields:
 
 ```text
-  peer_config
-    string    The CustomerGateway Configuration
   request_id
     string    Specifies a request ID.
+  peer_config
+    string    The CustomerGateway Configuration
 ```
 
 ## Output Examples

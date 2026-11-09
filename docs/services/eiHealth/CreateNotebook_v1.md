@@ -82,28 +82,28 @@ hcloud eiHealth CreateNotebook/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "flavor": {
       "cpu": 1,
-      "cpu_type": "value",
-      "gpu": 1,
-      "gpu_type": "value",
-      "memory": 1
+      "cpu_type": "X86",
+      "gpu": 0,
+      "gpu_type": "GPU",
+      "memory": 100
     },
     "image": {
       "image_info": {
-        "image_name": "value",
-        "image_tag": "value",
-        "profile": "value",
-        "source_project_name": "value"
+        "image_name": "mul-kernel-cpu-cp27",
+        "image_tag": "3.1.0-latest",
+        "profile": "PY3",
+        "source_project_name": "atelier"
       },
-      "image_type": "value"
+      "image_type": "SYSTEM"
     },
-    "name": "value",
+    "name": "notebook-{@UniqueIndex}",
     "storages": [
       {
-        "mount_path": "value",
-        "path": "value"
+        "mount_path": "/example",
+        "path": "project_name:/example"
       }
     ]
   },

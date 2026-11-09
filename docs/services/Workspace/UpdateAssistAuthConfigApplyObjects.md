@@ -56,16 +56,16 @@ hcloud Workspace UpdateAssistAuthConfigApplyObjects --skeleton
   "body": {
     "add": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER"
       }
     ],
     "delete": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER"
       }
     ]
   },

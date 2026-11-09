@@ -40,7 +40,7 @@ hcloud KooPhone SyncInvokeInstance --skeleton
 ```json
 {
   "body": {
-    "command": "value",
+    "command": "string",
     "instance_ids": [
       {}
     ]

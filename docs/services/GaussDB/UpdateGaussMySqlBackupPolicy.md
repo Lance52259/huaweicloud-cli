@@ -57,10 +57,10 @@ hcloud GaussDB UpdateGaussMySqlBackupPolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "keep_days": 1,
-      "period": "value",
-      "retention_num_backup_level1": 1,
-      "start_time": "value"
+      "keep_days": 0,
+      "period": "string",
+      "retention_num_backup_level1": 0,
+      "start_time": "string"
     }
   },
   "path": {

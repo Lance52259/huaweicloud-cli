@@ -44,11 +44,11 @@ hcloud DAS CancelInstanceProcess --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "postgresql",
     "processes": [
       {
-        "id": 1,
-        "user": "value"
+        "id": 429374,
+        "user": "root"
       }
     ]
   },

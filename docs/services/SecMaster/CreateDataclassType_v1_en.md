@@ -65,17 +65,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "business_code": "value",
-    "category": "value",
-    "category_code": "value",
-    "dataclass_business_code": "value",
-    "description": "value",
+    "business_code": "category_code",
+    "category": "string",
+    "category_code": "category_code",
+    "dataclass_business_code": "string",
+    "description": "my own type",
     "enabled": true,
     "level": 1,
-    "name": "value",
-    "sla": 1,
-    "sub_category": "value",
-    "sub_category_code": "value"
+    "name": "category",
+    "sla": 6400,
+    "sub_category": "string",
+    "sub_category_code": "string"
   },
   "path": {
     "dataclass_id": "value",

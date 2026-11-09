@@ -127,9 +127,9 @@ hcloud GES CreateGraph2/v2 --skeleton
 {
   "body": {
     "graph": {
-      "arch": "value",
-      "capacity_ratio": 1,
-      "crypt_algorithm": "value",
+      "arch": "string",
+      "capacity_ratio": 0,
+      "crypt_algorithm": "string",
       "enable_full_text_index": true,
       "enable_https": true,
       "enable_hyg": true,
@@ -138,40 +138,40 @@ hcloud GES CreateGraph2/v2 --skeleton
       "enable_rbac": true,
       "encryption": {
         "enable": true,
-        "master_key_id": "value"
+        "master_key_id": "string"
       },
-      "graph_size_type_index": "value",
+      "graph_size_type_index": "string",
       "is_dynamic_graph": true,
       "lts_operation_trace": {
-        "audit_log_group_name": "value",
+        "audit_log_group_name": "string",
         "enable_audit": true
       },
-      "name": "value",
-      "product_type": "value",
+      "name": "string",
+      "product_type": "string",
       "public_ip": {
-        "eip_id": "value",
-        "public_bind_type": "value"
+        "eip_id": "string",
+        "public_bind_type": "string"
       },
-      "security_group_id": "value",
-      "sort_key_type": "value",
-      "subnet_id": "value",
+      "security_group_id": "string",
+      "sort_key_type": "string",
+      "subnet_id": "string",
       "sys_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "vertex_id_type": {
-        "id_length": 1,
-        "id_type": "value"
+        "id_length": 0,
+        "id_type": "string"
       },
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

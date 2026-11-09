@@ -33,6 +33,22 @@ hcloud IdentityCenterStore ListSessions --cli-profile=profileName --identity_sto
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  session_list.[N].creation_time
+    integer    会话创建时间
+  session_list.[N].ip_address
+    string    用户IP地址
+  session_list.[N].session_id
+    string    会话ID
+  session_list.[N].session_not_valid_after
+    integer    会话失效时间
+  session_list.[N].user_agent
+    string    用户客户端信息
+  session_list.[N].user_id
+    string    用户唯一标识ID
+```
 
 ## 输出示例
 

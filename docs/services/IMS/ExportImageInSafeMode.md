@@ -44,8 +44,8 @@ hcloud IMS ExportImageInSafeMode --skeleton
 ```json
 {
   "body": {
-    "bucket_url": "value",
-    "file_format": "value",
+    "bucket_url": "string",
+    "file_format": "qcow2",
     "is_quick_export": true
   },
   "path": {

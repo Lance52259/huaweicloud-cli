@@ -55,13 +55,13 @@ hcloud KooMessage ListAimSendReports --skeleton
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "end_time": "value",
-    "limit": 1,
-    "offset": 1,
-    "report_type": "value",
-    "tpl_id": "value",
-    "tpl_name": "value"
+    "begin_time": "string",
+    "end_time": "string",
+    "limit": 10,
+    "offset": 0,
+    "report_type": "1",
+    "tpl_id": "600062095",
+    "tpl_name": "测试模板"
   }
 }
 ```

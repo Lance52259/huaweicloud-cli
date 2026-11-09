@@ -46,11 +46,11 @@ hcloud CodeArtsDeploy UpdateHostCluster --skeleton
 ```json
 {
   "body": {
-    "ansible_type": 1,
-    "description": "value",
-    "name": "value",
-    "slave_cluster_id": "value",
-    "slave_resource_type": "value"
+    "ansible_type": 0,
+    "description": "description",
+    "name": "name",
+    "slave_cluster_id": "1ae4af51177d4687b8812fa82c74cc09",
+    "slave_resource_type": "self-hosted"
   },
   "path": {
     "group_id": "value"

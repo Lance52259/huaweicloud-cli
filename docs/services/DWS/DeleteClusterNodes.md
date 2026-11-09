@@ -67,7 +67,7 @@ hcloud DWS DeleteClusterNodes --skeleton
     "node_list": [
       {}
     ],
-    "operate_type": "value"
+    "operate_type": "string"
   },
   "path": {
     "cluster_id": "value",

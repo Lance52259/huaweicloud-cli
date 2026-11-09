@@ -36,20 +36,14 @@ hcloud ServiceStage ShowApplicationConfiguration/v2 --cli-profile=profileName --
 Successful response (HTTP 200) fields:
 
 ```text
-  configuration
-    array    Application configuration list.
-  configuration.application_id
+  configuration.[N].application_id
     string    Application ID.
-  configuration.configuration
-    object    Application configurations.
-  configuration.configuration.env
-    array    Environment variables of the application component.
-  configuration.configuration.env.name
-    string    Name of the environment variable.
-  configuration.configuration.env.value
-    string    Value of the environment variable.
-  configuration.environment_id
+  configuration.[N].environment_id
     string    Environment ID.
+  configuration.[N].configuration.env.[N].name
+    string    Name of the environment variable.
+  configuration.[N].configuration.env.[N].value
+    string    Value of the environment variable.
 ```
 
 ## Output Examples
@@ -72,6 +66,26 @@ Successful response (HTTP 200) fields:
       "environment_id": "0fa75dfe-0d32-4bc1-848b-8008cf3f2567"
     }
   ]
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

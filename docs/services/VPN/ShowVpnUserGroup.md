@@ -36,24 +36,24 @@ hcloud VPN ShowVpnUserGroup --cli-profile=profileName --project_id=value --group
 成功响应（HTTP 200）字段：
 
 ```text
-  request_id
-    string    请求ID
   user_group
     string    VPN用户组
-  user_group.created_at
-    string    创建时间
-  user_group.description
-    string    用户组描述
   user_group.id
     string    用户组ID
   user_group.name
     string    用户组名称
+  user_group.description
+    string    用户组描述
   user_group.type
     string    用户组类型
-  user_group.updated_at
-    string    更新时间
   user_group.user_number
     integer    用户数量
+  user_group.created_at
+    string    创建时间
+  user_group.updated_at
+    string    更新时间
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

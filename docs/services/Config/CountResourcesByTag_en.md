@@ -49,13 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -81,6 +81,12 @@ hcloud Config CountResourcesByTag --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    The total number of records.
+```
 
 ## Output Examples
 

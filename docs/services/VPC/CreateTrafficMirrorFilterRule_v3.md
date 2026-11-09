@@ -71,17 +71,17 @@ hcloud VPC CreateTrafficMirrorFilterRule/v3 --skeleton
 {
   "body": {
     "traffic_mirror_filter_rule": {
-      "action": "value",
-      "description": "value",
-      "destination_cidr_block": "value",
-      "destination_port_range": "value",
-      "direction": "value",
-      "ethertype": "value",
-      "priority": 1,
-      "protocol": "value",
-      "source_cidr_block": "value",
-      "source_port_range": "value",
-      "traffic_mirror_filter_id": "value"
+      "action": "string",
+      "description": "string",
+      "destination_cidr_block": "string",
+      "destination_port_range": "string",
+      "direction": "string",
+      "ethertype": "string",
+      "priority": 0,
+      "protocol": "string",
+      "source_cidr_block": "string",
+      "source_port_range": "string",
+      "traffic_mirror_filter_id": "string"
     }
   },
   "path": {

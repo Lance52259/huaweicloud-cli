@@ -79,7 +79,7 @@ hcloud ModelArts ChangeTrainingJobDescription --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "endpoints": {
       "ssh": {
         "key_pair_names": [
@@ -97,7 +97,7 @@ hcloud ModelArts ChangeTrainingJobDescription --skeleton
         "events": [
           {}
         ],
-        "topic_urn": "value"
+        "topic_urn": "string"
       },
       "schedule_policy": {
         "preemptible": true,

@@ -48,10 +48,10 @@ hcloud ROMA ResetMessages --skeleton
 ```json
 {
   "body": {
-    "consumer_key": "value",
-    "message_offset": 1,
-    "partition": 1,
-    "topic": "value"
+    "consumer_key": "string",
+    "message_offset": 0,
+    "partition": 0,
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

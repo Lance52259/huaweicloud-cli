@@ -32,6 +32,14 @@ hcloud IAM ListResourceTagsV5/v5 --cli-profile=profileName --resource_id=value -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].tag_key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,64]。
+  tags.[N].tag_value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,128]。
+```
 
 ## 输出示例
 

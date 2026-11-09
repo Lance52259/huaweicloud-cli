@@ -46,14 +46,14 @@ hcloud HiLens BatchCreateNodeTags/v3 --skeleton
   "body": {
     "resources": [
       {
-        "resource_id": "value",
-        "resource_type": "value"
+        "resource_id": "string",
+        "resource_type": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

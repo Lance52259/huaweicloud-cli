@@ -80,11 +80,11 @@ hcloud KooMessage SendAimBatchDifferentMessages --skeleton
 ```json
 {
   "body": {
-    "channel_num": "value",
-    "extend": "value",
+    "channel_num": 8823050234503,
+    "extend": "xxxxxxxd-c1e5-4d6a-b20b-064e9040e0d1",
     "sms_content": [
       {
-        "template_id": "value",
+        "template_id": 15125334,
         "template_params": [
           {}
         ],
@@ -93,7 +93,7 @@ hcloud KooMessage SendAimBatchDifferentMessages --skeleton
         ]
       }
     ],
-    "task_name": "value"
+    "task_name": "xxxxxxbf6-8555-4bd3-87c3-40faf821e36b"
   }
 }
 ```

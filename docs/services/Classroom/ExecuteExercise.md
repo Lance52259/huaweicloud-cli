@@ -46,10 +46,10 @@ hcloud Classroom ExecuteExercise --skeleton
 ```json
 {
   "body": {
-    "code_answer": "value",
-    "notify_url": "value",
-    "output_type": "value",
-    "timeout": 1
+    "code_answer": "string",
+    "notify_url": "string",
+    "output_type": "string",
+    "timeout": 0
   },
   "path": {
     "exercise_id": "value"

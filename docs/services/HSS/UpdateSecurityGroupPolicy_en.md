@@ -109,13 +109,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "policy_id": "value",
-    "policy_name": "value",
+    "policy_id": "07ffd721-1a1a-4e0a-9479-11e72f5049b0",
+    "policy_name": "glz-test",
     "security_groups": [
       {
-        "security_group_description": "value",
-        "security_group_id": "value",
-        "security_group_name": "value"
+        "security_group_description": "Security group for test",
+        "security_group_id": "6daf50f9-88d8-44f8-84d2-4426b255314a",
+        "security_group_name": "gz-test"
       }
     ]
   },

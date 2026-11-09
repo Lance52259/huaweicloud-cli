@@ -68,17 +68,17 @@ hcloud IVS DetectStandardByVideoAndIdCardImage --skeleton
     "data": {
       "req_data": [
         {
-          "actions": "value",
+          "actions": "string",
           "detail": true,
-          "idcard_image1": "value",
-          "idcard_image2": "value",
-          "nod_threshold": 1,
-          "video": "value"
+          "idcard_image1": "string",
+          "idcard_image2": "string",
+          "nod_threshold": 0,
+          "video": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

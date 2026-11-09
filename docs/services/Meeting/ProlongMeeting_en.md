@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "auto": 1,
-    "duration": 1
+    "duration": 15
   },
   "query": {
     "conferenceID": "value"

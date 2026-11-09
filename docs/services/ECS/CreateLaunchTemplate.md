@@ -114,68 +114,68 @@ hcloud ECS CreateLaunchTemplate --skeleton
 ```json
 {
   "body": {
-    "dry_run": true,
+    "dry_run": false,
     "launch_template": {
-      "description": "value",
-      "name": "value",
+      "description": "this template is used for ...",
+      "name": "new-template",
       "template_data": {
-        "auto_recovery": true,
-        "availability_zone_id": "value",
+        "auto_recovery": false,
+        "availability_zone_id": "az1.dc1",
         "block_device_mappings": [
           {
             "attachment": {
-              "boot_index": 1,
-              "delete_on_termination": true
+              "boot_index": 0,
+              "delete_on_termination": false
             },
-            "cmk_id": "value",
-            "encrypted": true,
-            "source_id": "value",
-            "source_type": "value",
-            "volume_size": 1,
-            "volume_type": "value"
+            "cmk_id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67",
+            "encrypted": false,
+            "source_id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67",
+            "source_type": "image",
+            "volume_size": 40,
+            "volume_type": "SATA"
           }
         ],
-        "description": "value",
-        "enterprise_project_id": "value",
-        "flavor_id": "value",
+        "description": "test server",
+        "enterprise_project_id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67",
+        "flavor_id": "c1.2xlarge.2",
         "internet_access": {
           "publicip": {
             "bandwidth": {
-              "charge_mode": "value",
-              "id": "value",
-              "share_type": "value",
-              "size": 1
+              "charge_mode": "traffic",
+              "id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67",
+              "share_type": "PER",
+              "size": 2
             },
-            "charging_mode": "value",
-            "delete_on_termination": true,
-            "publicip_type": "value"
+            "charging_mode": "postPaid",
+            "delete_on_termination": false,
+            "publicip_type": "5_bgp"
           }
         },
         "market_options": {
-          "market_type": "value",
+          "market_type": "postpaid",
           "spot_options": {
-            "block_duration_minutes": 1,
-            "instance_interruption_behavior": "value",
-            "spot_price": 1
+            "block_duration_minutes": 60,
+            "instance_interruption_behavior": "immediate",
+            "spot_price": 3.5
           }
         },
         "metadata": {
           "{*}": "value"
         },
-        "name": "value",
+        "name": "new-server",
         "network_interfaces": [
           {
             "attachment": {
-              "device_index": 1
+              "device_index": 0
             },
-            "virsubnet_id": "value"
+            "virsubnet_id": "e6b99563-xxxx-xxxx-xxxx-1820d4fd2a67"
           }
         ],
         "os_profile": {
-          "enable_monitoring_service": true,
-          "iam_agency_name": "value",
-          "key_name": "value",
-          "user_data": "value"
+          "enable_monitoring_service": false,
+          "iam_agency_name": "new-agency",
+          "key_name": "new-key",
+          "user_data": "XXXXXXXXXXXXXXXX"
         },
         "security_group_ids": [
           {}
@@ -184,14 +184,14 @@ hcloud ECS CreateLaunchTemplate --skeleton
           {
             "tags": [
               {
-                "key": "value",
-                "value": "value"
+                "key": "tag-key",
+                "value": "tag-value"
               }
             ]
           }
         ]
       },
-      "version_description": "value"
+      "version_description": "this template version is used for ..."
     }
   },
   "path": {

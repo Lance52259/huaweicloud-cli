@@ -32,6 +32,14 @@ hcloud RMS ListRegions --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].region_id
+    string    区域ID
+  value.[N].display_name
+    string    区域显示名称
+```
 
 ## 输出示例
 

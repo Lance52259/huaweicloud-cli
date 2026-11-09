@@ -628,127 +628,127 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dry_run": true,
     "server": {
-      "adminPass": "value",
-      "auto_terminate_time": "value",
-      "availability_zone": "value",
-      "batch_create_in_multi_az": true,
+      "adminPass": "Pass@Ecs",
+      "auto_terminate_time": "2020-01-19T03:30:52Z",
+      "availability_zone": "cn-north-1a",
+      "batch_create_in_multi_az": false,
       "count": 1,
       "cpu_options": {
         "hw:cpu_threads": 1
       },
       "data_volumes": [
         {
-          "cluster_id": "value",
-          "cluster_type": "value",
-          "data_image_id": "value",
-          "delete_on_termination": true,
+          "cluster_id": "157ee789-03ea-45b1-a698-76c92660dd83",
+          "cluster_type": "DSS",
+          "data_image_id": "1189efbf-d48b-46ad-a823-94b942e2a000",
+          "delete_on_termination": false,
           "extendparam": {
-            "resourceSpecCode": "value",
-            "resourceType": "value",
-            "snapshotId": "value"
+            "resourceSpecCode": "SAS",
+            "resourceType": "aei",
+            "snapshotId": "ef020653-9742-4d24-8672-10af42c9702b"
           },
-          "hw:passthrough": true,
-          "iops": 1,
+          "hw:passthrough": false,
+          "iops": 0,
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+            "__system__encrypted": "0"
           },
-          "multiattach": true,
-          "shareable": true,
-          "size": 1,
-          "throughput": 1,
-          "volumetype": "value"
+          "multiattach": false,
+          "shareable": false,
+          "size": 40,
+          "throughput": 0,
+          "volumetype": "SAS"
         }
       ],
-      "description": "value",
+      "description": "ecs test server",
       "enclave_options": {
         "enabled": true
       },
       "extendparam": {
-        "CB_CSBS_BACKUP": "value",
-        "chargingMode": 1,
-        "diskPrior": "value",
-        "enterprise_project_id": "value",
-        "interruption_policy": "value",
-        "marketType": "value",
-        "regionID": "value",
-        "spotPrice": "value",
+        "CB_CSBS_BACKUP": "string",
+        "chargingMode": 0,
+        "diskPrior": "string",
+        "enterprise_project_id": "f8e0ecc8-3825-4ee8-9596-fb4258ffdcbb",
+        "interruption_policy": "immediate",
+        "marketType": "spot",
+        "regionID": "cn-north-1",
+        "spotPrice": "0.91",
         "spot_duration_count": 1,
-        "spot_duration_hours": 1,
-        "support_auto_recovery": true
+        "spot_duration_hours": 60,
+        "support_auto_recovery": false
       },
-      "flavorRef": "value",
-      "imageRef": "value",
+      "flavorRef": "s3.xlarge.2",
+      "imageRef": "1189efbf-d48b-46ad-a823-94b942e2a000",
       "isAutoRename": true,
-      "key_name": "value",
+      "key_name": "sshkey-123",
       "metadata": {
         "{*}": "value"
       },
       "metadata_options": {
-        "http_endpoint": "value",
-        "http_tokens": "value"
+        "http_endpoint": "enabled",
+        "http_tokens": "optional"
       },
-      "name": "value",
+      "name": "newserver",
       "nics": [
         {
           "allowed_address_pairs": [
             {
-              "ip_address": "value",
-              "mac_address": "value"
+              "ip_address": "string",
+              "mac_address": "string"
             }
           ],
           "efi_enable": true,
-          "ip_address": "value",
+          "ip_address": " 192.168.0.128",
           "ipv6_bandwidth": {
-            "id": "value"
+            "id": "string"
           },
           "ipv6_enable": true,
-          "port_id": "value",
-          "subnet_id": "value"
+          "port_id": "",
+          "subnet_id": "157ee789-03ea-45b1-a698-76c92660dd83"
         }
       ],
       "os:scheduler_hints": {
-        "dedicated_host_id": "value",
-        "group": "value",
-        "tenancy": "value"
+        "dedicated_host_id": "string",
+        "group": "607ca48f-814c-4293-8706-300564d54620",
+        "tenancy": "string"
       },
       "publicip": {
-        "delete_on_termination": true,
+        "delete_on_termination": false,
         "eip": {
           "bandwidth": {
-            "chargemode": "value",
-            "id": "value",
-            "sharetype": "value",
-            "size": 1
+            "chargemode": "traffic",
+            "id": "157ee789-03ea-45b1-a698-76c926606666",
+            "sharetype": "PER",
+            "size": 10
           },
           "extendparam": {
-            "chargingMode": "value"
+            "chargingMode": "prePaid"
           },
-          "iptype": "value"
+          "iptype": "5_bgp"
         },
-        "id": "value"
+        "id": "507ca48f-814c-4293-8706-300564d56666"
       },
       "root_volume": {
-        "cluster_id": "value",
-        "cluster_type": "value",
+        "cluster_id": "157ee789-03ea-45b1-a698-76c926606666",
+        "cluster_type": "DSS",
         "extendparam": {
-          "resourceSpecCode": "value",
-          "resourceType": "value",
-          "snapshotId": "value"
+          "resourceSpecCode": "SATA",
+          "resourceType": "aei",
+          "snapshotId": "157ee789-03ea-45b1-a698-76c926606666"
         },
-        "hw:passthrough": true,
-        "iops": 1,
+        "hw:passthrough": false,
+        "iops": 0,
         "metadata": {
-          "__system__cmkid": "value",
-          "__system__encrypted": "value"
+          "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+          "__system__encrypted": "0"
         },
-        "size": 1,
-        "throughput": 1,
-        "volumetype": "value"
+        "size": 40,
+        "throughput": 0,
+        "volumetype": "SATA"
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "507ca48f-814c-4293-8706-300564d54620"
         }
       ],
       "security_options": {
@@ -760,15 +760,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       },
       "server_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "test",
+          "value": "test"
         }
       ],
       "tags": [
         {}
       ],
-      "user_data": "value",
-      "vpcid": "value"
+      "user_data": "IyEvYmluL2Jhc2gKL2Jpbi9zdQplY2hvICJJIGFtIGluIHlvdSEiCg==",
+      "vpcid": "0dae26c9-9a70-4392-93f3-87d53115d171"
     }
   },
   "path": {

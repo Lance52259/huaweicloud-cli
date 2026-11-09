@@ -84,6 +84,49 @@ hcloud APIG ListCertificatesV2/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  certs.[N].algorithm_type
+    string    Certificate algorithm type:
+    - RSA
+    - ECC
+    - SM2
+  certs.[N].common_name
+    string    Domain name.
+  certs.[N].create_time
+    string    Creation time.
+  certs.[N].id
+    string    Certificate ID.
+  certs.[N].instance_id
+    string    Gateway ID.
+    
+    - If type is set to global, the default value is common.
+    - If type is set to instance, a gateway ID is displayed.
+  certs.[N].is_has_trusted_root_ca
+    boolean    Whether a trusted root certificate (CA) exists. The value is true if trusted_root_ca exists in the bound certificate.
+  certs.[N].name
+    string    Certificate name.
+  certs.[N].not_after
+    string    Expiration time.
+  certs.[N].project_id
+    string    Project ID.
+  certs.[N].san.[N]
+    array<string>    SAN domain name.
+  certs.[N].signature_algorithm
+    string    Signature algorithm.
+  certs.[N].type
+    string    Certificate type.
+    
+    - global: Global certificate.
+    - instance: Gateway certificate.
+  certs.[N].update_time
+    string    Update time.
+```
 
 ## Output Examples
 

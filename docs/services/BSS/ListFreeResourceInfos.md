@@ -55,13 +55,13 @@ hcloud BSS ListFreeResourceInfos --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "limit": 1,
-    "offset": 1,
-    "order_id": "value",
-    "product_id": "value",
-    "product_name": "value",
-    "region_code": "value",
+    "enterprise_project_id": 0,
+    "limit": 10,
+    "offset": 0,
+    "order_id": "TCB0701025VC5DIOIA7U7A9DLO0A1",
+    "product_id": "00301-46032-0--0_merge",
+    "product_name": "OBS存储包 100GB_包月",
+    "region_code": "cn-north-1",
     "service_type_code_list": [
       {}
     ],

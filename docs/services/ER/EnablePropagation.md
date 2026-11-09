@@ -46,9 +46,9 @@ hcloud ER EnablePropagation --skeleton
 ```json
 {
   "body": {
-    "attachment_id": "value",
+    "attachment_id": "string",
     "route_policy": {
-      "import_policy_id": "value"
+      "import_policy_id": "string"
     }
   },
   "path": {
@@ -71,6 +71,38 @@ hcloud ER EnablePropagation --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  propagation.id
+    string    关联唯一标识
+  propagation.project_id
+    string    项目ID
+  propagation.er_id
+    string    企业路由器id
+  propagation.route_table_id
+    string    路由表唯一标识
+  propagation.attachment_id
+    string    连接唯一标识
+  propagation.resource_type
+    string    连接的类型
+  propagation.resource_id
+    string    连接的资源唯一标识
+  propagation.route_policy.import_policy_id
+    string    入方向Ipv4协议路由策略id
+  propagation.state
+    string    状态
+  propagation.created_at
+    string    资源创建时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  propagation.updated_at
+    string    资源更新时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

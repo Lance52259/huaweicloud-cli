@@ -19,8 +19,6 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --queue_name
     required    string    path    队列名称
-  --properties
-    optional    object    body    待更新属性
   --properties.computeEngine.maxInstance
     optional    integer    body    队列能启动的最大spark driver数量
   --properties.computeEngine.maxPrefetchInstance
@@ -54,18 +52,18 @@ hcloud DLI UpdateQueueProperty --skeleton
   "body": {
     "properties": {
       "computeEngine": {
-        "maxInstance": 1,
+        "maxInstance": 2,
         "maxPrefetchInstance": 1,
         "spark": {
-          "nativeEnabled": "value"
+          "nativeEnabled": "true"
         }
       },
       "job": {
-        "maxConcurrent": 1,
-        "saveJobResultToJobBucket": "value"
+        "maxConcurrent": 32,
+        "saveJobResultToJobBucket": "string"
       },
       "network": {
-        "cidrInVpc": "value"
+        "cidrInVpc": "string"
       }
     }
   },

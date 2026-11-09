@@ -42,10 +42,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "infos": [
       {
-        "instance_id": "value"
+        "instance_id": "12345"
       }
     ],
     "metric_names": [

@@ -45,7 +45,7 @@ hcloud APIG BatchDeleteApisV2/v2 --skeleton
     "apis": [
       {}
     ],
-    "group_id": "value"
+    "group_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -213,24 +213,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "check_name": "value",
-    "check_rule_name": "value",
-    "check_type": "value",
-    "cluster_id": "value",
+    "category": "risk-config",
+    "check_name": "string",
+    "check_rule_name": "string",
+    "check_type": "string",
+    "cluster_id": "string",
     "export_headers": [
       {}
     ],
-    "export_size": 1,
-    "group_id": "value",
-    "host_id": "value",
-    "limit": 1,
-    "offset": 1,
-    "scan_result": "value",
-    "severity": "value",
-    "standard": "value",
-    "statistics_scan_result": "value",
-    "tag": "value"
+    "export_size": 0,
+    "group_id": "string",
+    "host_id": "string",
+    "limit": 0,
+    "offset": 0,
+    "scan_result": "string",
+    "severity": "string",
+    "standard": "string",
+    "statistics_scan_result": "string",
+    "tag": "string"
   },
   "path": {
     "project_id": "value"

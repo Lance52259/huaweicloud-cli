@@ -45,6 +45,28 @@ hcloud CodeArtsRepo ShowRepositoryInheritSettingSource/v4 --cli-profile=profileN
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  source_type
+    string    **参数解释：**
+    设置源类型。
+    **取值范围：**
+    - project，项目。
+    - group，代码组。
+    - repository，仓库。
+  source_id
+    string    **参数解释：**
+    设置源ID。
+    **取值范围：**
+    1-2147483647
+  upward_inherit_editable
+    boolean    **参数解释：**
+    继承设置是否可修改。
+    **取值范围：**
+    - true，可修改。
+    - false，不可修改。
+```
 
 ## 输出示例
 

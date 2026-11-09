@@ -43,12 +43,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "image_id": "value",
+    "image_id": "string",
     "image_tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     },
-    "tag": "value"
+    "tag": "string"
   }
 }
 ```

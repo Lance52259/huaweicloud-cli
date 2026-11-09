@@ -19,22 +19,22 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --er_id
     required    string    path    企业路由器实例ID
-  --id.[N]
-    optional    array<string>    query    根据资源ID查询，可同时查询多个。
+  --id
+    optional    array    query    根据资源ID查询，可同时查询多个。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：0~2000。
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序或降序排列，默认为asc,降序为desc
-  --sort_key.[N]
-    optional    array<string>    query    按关键字排序，默认按照id排序，可选值:id|name|state
-  --state.[N]
-    optional    array<string>    query    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request
-  --vpc_id.[N]
-    optional    array<string>    query    VPC id
+  --sort_dir
+    optional    array    query    返回结果按照升序或降序排列，默认为asc,降序为desc
+  --sort_key
+    optional    array    query    按关键字排序，默认按照id排序，可选值:id|name|state
+  --state
+    optional    array    query    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request
+  --vpc_id
+    optional    array    query    VPC id
 ```
 
 ## 请求示例
@@ -58,21 +58,21 @@ hcloud ER ListVpcAttachments --skeleton
     "project_id": "value"
   },
   "query": {
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ],
-    "vpc_id.[N]": [
+    "vpc_id": [
       "value1"
     ]
   }
@@ -91,6 +91,42 @@ hcloud ER ListVpcAttachments --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  vpc_attachments.[N].id
+    string    VPC连接ID
+  vpc_attachments.[N].name
+    string    VPC连接名称
+  vpc_attachments.[N].vpc_id
+    string    VPC id
+  vpc_attachments.[N].virsubnet_id
+    string    VPC子网id
+  vpc_attachments.[N].auto_create_vpc_routes
+    boolean    默认为false,当设置true时，会自动为VPC配置10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16三条路由，下一跳指向企业路由器。
+  vpc_attachments.[N].state
+    string    VPC连接状态:pending|available|modifying|deleting|deleted|failed|initiating_request|rejected|pending_acceptance|freezed
+  vpc_attachments.[N].created_at
+    string    创建时间
+  vpc_attachments.[N].updated_at
+    string    更新时间
+  vpc_attachments.[N].tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  vpc_attachments.[N].tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  vpc_attachments.[N].description
+    string    VPC连接描述信息
+  vpc_attachments.[N].project_id
+    string    项目ID
+  vpc_attachments.[N].vpc_project_id
+    string    vpc所属项目ID
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

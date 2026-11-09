@@ -36,32 +36,24 @@ hcloud AgentIdentity UpdateTokenVault --cli-profile=profileName --token_vault_id
 成功响应（HTTP 200）字段：
 
 ```text
-  token_vault
-    string    -
-  token_vault.kms_configuration
-    string    -
-  token_vault.kms_configuration.key_type
-    string    -
-  token_vault.kms_configuration.kms_key_id
-    string    -
-  token_vault.policy_engine_configuration
-    string    -
-  token_vault.policy_engine_configuration.mode
-    string    -
-  token_vault.policy_engine_configuration.policy_engine_id
-    string    -
-  token_vault.tags
-    array    自定义标签列表。
-  token_vault.tags.key
-    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
-  token_vault.tags.value
-    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
   token_vault.token_vault_id
-    string    -
-  token_vault.updated_at
-    string    -
+    string    The unique identifier of the token vault.
   token_vault.urn
-    string    -
+    string    TokenVault 对象统一资源标识（URN）。
+  token_vault.kms_configuration.key_type
+    string    The type of KMS key (CustomerManagedKey or ServiceManagedKey).
+  token_vault.kms_configuration.kms_key_id
+    string    The identifier of the KMS key used for the token vault.
+  token_vault.policy_engine_configuration.policy_engine_id
+    string    System-generated unique identifier for the policy engine.
+  token_vault.policy_engine_configuration.mode
+    string    策略集的强制模式。LOG_ONLY - 策略集会根据您的策略评估每个操作并添加工具调用是否允许或拒绝的跟踪，但不强制执行决策。使用此模式在启用强制执行之前测试和验证策略。ENFORCE - 策略集会根据您的策略评估操作并通过允许或拒绝代理操作来强制执行决策。在启用强制执行之前，请在 LOG_ONLY 模式下测试和验证策略，以避免意外拒绝或对生产流量产生不利影响。
+  token_vault.updated_at
+    string    Timestamp in RFC 3339 format (UTC)
+  token_vault.tags.[N].key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
+  token_vault.tags.[N].value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
 ```
 
 ## 输出示例

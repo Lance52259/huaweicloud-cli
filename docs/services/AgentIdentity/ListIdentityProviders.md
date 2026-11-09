@@ -30,28 +30,22 @@ hcloud AgentIdentity ListIdentityProviders --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  identity_providers
-    array    List of identity providers.
-  identity_providers.display_name
+  identity_providers.[N].identity_provider
+    string    Identity provider code.
+  identity_providers.[N].display_name
     string    Display name of the identity provider.
-  identity_providers.identity_provider
-    string    -
-  identity_providers.oauth2_discovery
-    string    -
-  identity_providers.oauth2_discovery.authorization_server_metadata
-    string    -
-  identity_providers.oauth2_discovery.authorization_server_metadata.authorization_endpoint
+  identity_providers.[N].oauth2_discovery.discovery_url
+    string    This URL is used to fetch OpenID Connect configuration.
+  identity_providers.[N].oauth2_discovery.authorization_server_metadata.authorization_endpoint
     string    Authorization endpoint of the authorization server.
-  identity_providers.oauth2_discovery.authorization_server_metadata.issuer
+  identity_providers.[N].oauth2_discovery.authorization_server_metadata.issuer
     string    Issuer identifier of the authorization server.
-  identity_providers.oauth2_discovery.authorization_server_metadata.response_types
-    array    Supported response types.
-  identity_providers.oauth2_discovery.authorization_server_metadata.token_endpoint
+  identity_providers.[N].oauth2_discovery.authorization_server_metadata.token_endpoint
     string    Token endpoint of the authorization server.
-  identity_providers.oauth2_discovery.authorization_server_metadata.token_endpoint_auth_methods
-    array    Client authentication methods supported by the token endpoint.
-  identity_providers.oauth2_discovery.discovery_url
-    string    -
+  identity_providers.[N].oauth2_discovery.authorization_server_metadata.response_types.[N]
+    array<string>    A supported response type.
+  identity_providers.[N].oauth2_discovery.authorization_server_metadata.token_endpoint_auth_methods.[N]
+    array<string>    Token endpoint client authentication method.
 ```
 
 ## 输出示例

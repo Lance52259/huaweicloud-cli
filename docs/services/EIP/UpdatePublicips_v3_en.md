@@ -55,10 +55,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "publicip": {
-      "alias": "value",
-      "associate_instance_id": "value",
-      "associate_instance_type": "value",
-      "description": "value"
+      "alias": "string",
+      "associate_instance_id": "string",
+      "associate_instance_type": "PORT",
+      "description": "description test"
     }
   },
   "path": {

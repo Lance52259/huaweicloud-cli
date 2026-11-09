@@ -44,7 +44,7 @@ hcloud IDT DisableLifecycleBusinessOperation --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}

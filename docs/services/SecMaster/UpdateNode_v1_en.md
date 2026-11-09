@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "custom_label": "value",
-    "data_center": "value",
-    "description": "value",
-    "maintainer": "value",
-    "network_plane": "value"
+    "custom_label": "siteMonitor-m2h6",
+    "data_center": "Option 1",
+    "description": "Description.",
+    "maintainer": "user name (00123456)",
+    "network_plane": "Option 1"
   },
   "path": {
     "node_id": "value",

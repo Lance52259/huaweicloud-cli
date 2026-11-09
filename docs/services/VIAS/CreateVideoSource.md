@@ -81,18 +81,18 @@ hcloud VIAS CreateVideoSource --skeleton
 ```json
 {
   "body": {
-    "access_type": "value",
-    "latitude": "value",
-    "longitude": "value",
+    "access_type": "string",
+    "latitude": "string",
+    "longitude": "string",
     "tag": [
       {}
     ],
-    "type": "value",
-    "type_config": "value",
+    "type": "string",
+    "type_config": "string",
     "video_group_ids": [
       {}
     ],
-    "video_source_name": "value"
+    "video_source_name": "string"
   },
   "path": {
     "project_id": "value"

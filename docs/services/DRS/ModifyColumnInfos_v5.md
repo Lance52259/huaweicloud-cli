@@ -69,16 +69,16 @@ hcloud DRS ModifyColumnInfos/v5 --skeleton
       {
         "column_info_lists": [
           {
-            "column_mapped_name": "value",
-            "column_name": "value",
-            "column_type": "value",
-            "desensitization_algorithm": "value",
-            "key_type": "value",
+            "column_mapped_name": "string",
+            "column_name": "string",
+            "column_type": "string",
+            "desensitization_algorithm": "name",
+            "key_type": "string",
             "partition": true,
             "status": true
           }
         ],
-        "object_id": "value"
+        "object_id": "string"
       }
     ]
   },

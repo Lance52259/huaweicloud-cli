@@ -97,12 +97,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "process_info_list": [
       {
-        "cmdline": "value",
-        "container_id": "value",
-        "file_size": 1,
-        "process_hash": "value",
-        "process_name": "value",
-        "process_path": "value"
+        "cmdline": 33271,
+        "container_id": "cce6666",
+        "file_size": 16155648,
+        "process_hash": "string",
+        "process_name": "string",
+        "process_path": "string"
       }
     ]
   },

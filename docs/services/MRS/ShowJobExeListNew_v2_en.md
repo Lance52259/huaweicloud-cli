@@ -116,6 +116,70 @@ hcloud MRS ShowJobExeListNew/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_list.[N].app_id
+    string    Actual job ID.
+  job_list.[N].arguments
+    string    Running parameters.
+  job_list.[N].elapsed_time
+    integer    Running duration of a job. The unit is millisecond.
+  job_list.[N].finished_time
+    integer    Time when a job is completed. The unit is millisecond.
+  job_list.[N].job_id
+    string    Job ID.
+  job_list.[N].job_name
+    string    Job name. It contains 1 to 64 characters. Only letters, digits, hyphens (-), and underscores (_) are allowed.
+  job_list.[N].job_progress
+    number    Job execution progress.
+  job_list.[N].job_result
+    string    Final result of a job.
+    - FAILED: The job fails to be executed.
+    - KILLED: The job is manually terminated during execution.
+    - UNDEFINED: The job is being executed.
+    - SUCCEEDED: The job has been successfully executed.
+  job_list.[N].job_state
+    string    Execution status of a job.
+    
+    - FAILED: The job fails to be executed.
+    - KILLED: The job is terminated.
+    - NEW: The job is created.
+    - NEW_SAVING: The job has been created and is being saved.
+    - SUBMITTED: The job is submitted.
+    - ACCEPTED: The job is accepted.
+    - RUNNING: The job is running.
+    - FINISHED: The job is completed.
+  job_list.[N].job_type
+    string    Type of a job.
+    
+    - MapReduce
+    - SparkSubmit: Select SparkSubmit when querying SparkPython jobs.
+    - HiveScript
+    - HiveSql
+    - DistCp, importing and exporting data
+    - SparkScript
+    - SparkSql
+    - Flink
+  job_list.[N].launcher_id
+    string    Actual job ID.
+  job_list.[N].properties
+    string    Configuration parameter, which is used to configure **-d** parameters. The parameter contains a maximum of 2,048 characters. It cannot contain special characters ><|'`&!\\ but can be left blank.
+  job_list.[N].queue
+    string    Type of the resource queue used by a job.
+  job_list.[N].started_time
+    integer    Start time to run a job. The unit is millisecond.
+  job_list.[N].submitted_time
+    integer    Time when a job is submitted. The unit is millisecond.
+  job_list.[N].tracking_url
+    string    URL for accessing logs. Currently, only SparkSubmit jobs support this parameter.
+    
+    This parameter accesses the Yarn Web UI via the EIP bound to the cluster. If the EIP is unbound from the cluster on the VPC console, the MRS service data is not updated in a timely manner and the access fails. In this case, you can bind the EIP to the cluster again to rectify the fault.
+  job_list.[N].user
+    string    Name of the user who submits a job.
+  total_record
+    integer    Total record.
+```
 
 ## Output Examples
 

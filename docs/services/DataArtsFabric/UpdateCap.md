@@ -42,7 +42,7 @@
   --version.type
     optional    string    body    类型，比如OBS，未来可以支持其他来源
   --version.used_swr_images.[N]
-    optional    array<string>    body    Cap使用的swr镜像信息。
+    optional    array<string>    body    镜像信息
 ```
 
 ## 请求示例
@@ -62,28 +62,28 @@ hcloud DataArtsFabric UpdateCap --skeleton
 ```json
 {
   "body": {
-    "current_version_id": "value",
-    "description": "value",
+    "current_version_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "description": "string",
     "properties": {
       "{*}": "value"
     },
     "version": {
       "container_softwares": [
         {
-          "name": "value",
-          "version": "value"
+          "name": "jdk",
+          "version": 1.8
         }
       ],
       "dependency_cap_versions": [
         {
-          "cap_id": "value",
-          "cap_version_id": "value"
+          "cap_id": "0b5633ba2b904511ad514346f4d23d4b",
+          "cap_version_id": "0b5633ba2b904511ad514346f4d23d4b"
         }
       ],
-      "description": "value",
-      "name": "value",
-      "path": "value",
-      "type": "value",
+      "description": "string",
+      "name": "v1",
+      "path": "string",
+      "type": "OBS",
       "used_swr_images": [
         {}
       ]
@@ -108,9 +108,220 @@ hcloud DataArtsFabric UpdateCap --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  visibility
+    string    可见性：
+     - PRIVATE：私有
+     - PUBLIC：公共
+     默认为PRIVATE
+  id
+    string    CapId，32~36位的英文、数字、短横组合
+  name
+    string    一个Cap的名称，只能包含中文、字母、数字、下划线、中划线
+  description
+    string    描述
+  current_version.name
+    string    Cap版本号名称
+  current_version.description
+    string    Cap版本描述
+  current_version.type
+    string    类型，比如OBS，未来可以支持其他来源
+  current_version.path
+    string    地址
+  current_version.dependency_cap_versions.[N].cap_id
+    string    CapId，32~36位的英文、数字、短横组合
+  current_version.dependency_cap_versions.[N].cap_version_id
+    string    CapVersionId，32~36位的英文、数字、短横组合
+  current_version.container_softwares.[N].name
+    string    软件名称
+  current_version.container_softwares.[N].version
+    string    软件版本
+  current_version.used_swr_images.[N]
+    array<string>    镜像信息
+  current_version.id
+    string    CapVersionId，32~36位的英文、数字、短横组合
+  current_version.create_time
+    string    创建时间
+  current_version.create_user.domain_name
+    string    账户名称
+  current_version.create_user.domain_id
+    string    账号ID
+  current_version.create_user.user_name
+    string    用户名称
+  current_version.create_user.user_id
+    string    用户ID
+  current_version.error.error_code
+    string    错误码
+  current_version.error.error_msg
+    string    错误描述
+  current_version.error.solution_msg
+    string    解决方案描述
+  current_version.status
+    string    状态。可选值如下：
+    CREATING：创建中
+    NORMAL：正常
+    FAILED:失败
+    DELETING：删除中
+  category
+    string    CAP分类： 1.RAY_CLUSTER：RAY_CLUSTER CAP, 2.KUBERAY_OPERATOR：KUBERAY_OPERATOR CAP, 3.YUANRONG： YuanRong CAP, 4.PODPOOL：Pod Pool CAP, 5.XDS：XDS CAP, 6.COLLECTOR：COLLECTOR CAP
+  format
+    string    CAP格式：包括helm格式和yaml格式，取值范围为helm、yaml。
+  architectures.[N]
+    array<string>    支持架构列表，取值范围：{x86_64, aarch64}，默认值为x86_64
+  devices.[N]
+    array<string>    实例运行需要使用的硬件设备列表，取值范围：{CPU, GPU, NPU}，默认值为CPU
+  properties.{*}
+    string    扩展信息
+  create_time
+    string    创建时间
+  update_time
+    string    更新时间
+  create_user.domain_name
+    string    账户名称
+  create_user.domain_id
+    string    账号ID
+  create_user.user_name
+    string    用户名称
+  create_user.user_id
+    string    用户ID
+  update_user.domain_name
+    string    账户名称
+  update_user.domain_id
+    string    账号ID
+  update_user.user_name
+    string    用户名称
+  update_user.user_id
+    string    用户ID
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 202）
+
+```json
+{
+  "architectures": [
+    "string"
+  ],
+  "category": "RAY_CLUSTER",
+  "create_time": "2023-05-30T12:24:30.401Z",
+  "create_user": {
+    "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "domain_name": "string",
+    "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "user_name": "string"
+  },
+  "current_version": {
+    "container_softwares": [
+      {
+        "name": "jdk",
+        "version": 1.8
+      }
+    ],
+    "create_time": "2023-05-30T12:24:30.401Z",
+    "create_user": {
+      "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+      "domain_name": "string",
+      "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+      "user_name": "string"
+    },
+    "dependency_cap_versions": [
+      {
+        "cap_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "cap_version_id": "0b5633ba2b904511ad514346f4d23d4b"
+      }
+    ],
+    "description": "string",
+    "error": {
+      "error_code": "string",
+      "error_msg": "string",
+      "solution_msg": "string"
+    },
+    "id": "0b5633ba2b904511ad514346f4d23d4b",
+    "name": "v1",
+    "path": "string",
+    "status": "CREATING",
+    "type": "OBS",
+    "used_swr_images": [
+      "string"
+    ]
+  },
+  "description": "string",
+  "devices": [
+    "string"
+  ],
+  "format": "helm",
+  "id": "0b5633ba2b904511ad514346f4d23d4b",
+  "name": "string",
+  "properties": {
+    "{*}": "string"
+  },
+  "update_time": "2023-05-30T12:24:30.401Z",
+  "update_user": {
+    "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "domain_name": "string",
+    "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "user_name": "string"
+  },
+  "visibility": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

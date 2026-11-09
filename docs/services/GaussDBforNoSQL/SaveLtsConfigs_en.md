@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_ids": [
       {}
     ],
-    "log_type": "value",
-    "lts_group_id": "value",
-    "lts_stream_id": "value"
+    "log_type": "slow_log",
+    "lts_group_id": "string",
+    "lts_stream_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -75,14 +75,6 @@ hcloud GaussDBforNoSQL SaveLtsConfigs --cli-profile=profileName --cli-jsonInput=
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

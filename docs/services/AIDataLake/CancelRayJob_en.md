@@ -37,6 +37,13 @@ hcloud AIDataLake CancelRayJob --cli-profile=profileName --job_id=value --worksp
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Parameter Description**: Job ID.
+    **Value Range**: Length is 1-36 characters, combination of English letters, numbers and hyphens.
+```
 
 ## Output Examples
 

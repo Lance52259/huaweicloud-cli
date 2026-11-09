@@ -46,12 +46,12 @@ hcloud CC ListBandwidthPackageLevels/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "level": "value",
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name": "value"
   }
 }
@@ -69,6 +69,38 @@ hcloud CC ListBandwidthPackageLevels/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  bandwidth_package_levels.[N].id
+    string    实例ID。
+  bandwidth_package_levels.[N].level
+    string    带宽包等级。
+  bandwidth_package_levels.[N].name_cn
+    string    实例名称。
+  bandwidth_package_levels.[N].name_en
+    string    实例名称。
+  bandwidth_package_levels.[N].display_priority
+    integer    展示优先级，数值越低，优先级越高。
+    铂金系列优先级范围：1-50。
+    金牌系列优先级范围：51-100。
+    银牌系列优先级范围：101-150。
+    其他：大于151。
+  bandwidth_package_levels.[N].description
+    string    描述。不支持 <>。
+  bandwidth_package_levels.[N].created_at
+    string    创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  bandwidth_package_levels.[N].updated_at
+    string    更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

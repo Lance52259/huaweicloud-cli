@@ -124,19 +124,19 @@ hcloud CCE BatchChangeNodeToPeriod/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "includeResources": [
       {}
     ],
-    "kind": "value",
+    "kind": "string",
     "nodeList": [
       {}
     ],
     "periodOrderParam": {
       "isAutoPay": true,
       "isAutoRenew": true,
-      "periodNum": 1,
-      "periodType": "value"
+      "periodNum": 0,
+      "periodType": "string"
     }
   },
   "path": {

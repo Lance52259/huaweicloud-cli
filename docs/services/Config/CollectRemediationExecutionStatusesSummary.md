@@ -51,9 +51,9 @@ hcloud Config CollectRemediationExecutionStatusesSummary --skeleton
   "body": {
     "resource_keys": [
       {
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value"
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string"
       }
     ]
   },
@@ -80,6 +80,26 @@ hcloud Config CollectRemediationExecutionStatusesSummary --cli-profile=profileNa
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].resource_key.resource_id
+    string    资源ID。
+  value.[N].resource_key.resource_provider
+    string    云服务名称，为兼容部分合规结果中云服务名称为空的场景，可为空字符串。
+  value.[N].resource_key.resource_type
+    string    资源类型，为兼容部分合规结果中资源类型为空的场景，可为空字符串。
+  value.[N].invocation_time
+    string    补救执行的开始时间。
+  value.[N].state
+    string    合规规则修正执行的状态。
+  value.[N].message
+    string    合规规则修正执行的信息。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

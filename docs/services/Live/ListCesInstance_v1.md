@@ -54,15 +54,15 @@ hcloud Live ListCesInstance/v1 --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "namespace": "value",
+    "limit": 100,
+    "namespace": "SYS.LIVE",
     "query": [
       {
-        "dim_name": "value",
-        "id": "value"
+        "dim_name": "medialive_mpc",
+        "id": "string"
       }
     ],
-    "start": 1
+    "start": 0
   },
   "path": {
     "project_id": "value"

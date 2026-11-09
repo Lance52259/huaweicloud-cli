@@ -58,7 +58,7 @@ hcloud KooMessage RegisterPort --skeleton
     "authorization_files": [
       {}
     ],
-    "port": "value",
+    "port": "6e954dcb2ab54763b0d85ffd6bdf1ae18",
     "port_type": 1,
     "sign": [
       {}

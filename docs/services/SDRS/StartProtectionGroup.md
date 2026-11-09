@@ -40,7 +40,7 @@ hcloud SDRS StartProtectionGroup --skeleton
 ```json
 {
   "body": {
-    "start-server-group": "value"
+    "start-server-group": {}
   },
   "path": {
     "project_id": "value",

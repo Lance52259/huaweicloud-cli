@@ -73,53 +73,45 @@ hcloud DLI ListEnhancedConnections --cli-profile=profileName --cli-jsonInput=req
 Successful response (HTTP 200) fields:
 
 ```text
-  connections
-    array    Information about datasource connections.
-  connections.available_queue_info
-    array    Information about the VPC peering connection created for each queue.
-  connections.available_queue_info.err_msg
+  connections.[N].available_queue_info.[N].err_msg
     string    Detailed error message when the status is FAILED.
-  connections.available_queue_info.name
+  connections.[N].available_queue_info.[N].name
     string    Queue name.
-  connections.available_queue_info.peer_id
+  connections.[N].available_queue_info.[N].peer_id
     string    ID of the VPC peering connection.
-  connections.available_queue_info.status
+  connections.[N].available_queue_info.[N].status
     string    Connection status. CREATING: The datasource connection is being created. ACTIVE: The datasource connection is successfully created and properly connected to the destination address. FAILED: The datasource connection fails to be created.
-  connections.available_queue_info.update_time
+  connections.[N].available_queue_info.[N].update_time
     integer    Update time.
-  connections.create_time
+  connections.[N].create_time
     integer    Time when a connection is created. The time is converted to a UTC timestamp.
-  connections.dest_network_id
+  connections.[N].dest_network_id
     string    Subnet ID of the connected service.
-  connections.dest_vpc_id
+  connections.[N].dest_vpc_id
     string    The VPC ID of the connected service.
-  connections.elastic_resource_pools
-    array    Information about the VPC peering connection created for each elastic_resource_pool.
-  connections.elastic_resource_pools.err_msg
+  connections.[N].elastic_resource_pools.[N].err_msg
     string    Detailed error message when the status is FAILED.
-  connections.elastic_resource_pools.name
+  connections.[N].elastic_resource_pools.[N].name
     string    Queue name.
-  connections.elastic_resource_pools.peer_id
+  connections.[N].elastic_resource_pools.[N].peer_id
     string    ID of the VPC peering connection.
-  connections.elastic_resource_pools.status
+  connections.[N].elastic_resource_pools.[N].status
     string    Connection status. CREATING: The datasource connection is being created. ACTIVE: The datasource connection is successfully created and properly connected to the destination address. FAILED: The datasource connection fails to be created.
-  connections.elastic_resource_pools.update_time
+  connections.[N].elastic_resource_pools.[N].update_time
     integer    Update time.
-  connections.hosts
-    array    User-defined host information.
-  connections.hosts.ip
+  connections.[N].hosts.[N].ip
     string    IPv4 address of the host.
-  connections.hosts.name
+  connections.[N].hosts.[N].name
     string    User-defined host name. The value can consist of 128 characters, including digits, letters, underscores (_), hyphens (-), and periods (.). It must start with a letter.
-  connections.id
+  connections.[N].id
     string    Connection ID, which is the UUID of a datasource connection.
-  connections.ipv6_enable
+  connections.[N].ipv6_enable
     boolean    enable IPv6。
-  connections.isPrivis
+  connections.[N].isPrivis
     boolean    If project permission has been assigned to the enhanced datasource connection, the value of this field is false. Otherwise, the value is true.
-  connections.name
+  connections.[N].name
     string    User-defined connection name.
-  connections.status
+  connections.[N].status
     string    Connection status. The options are as follows: 
      ACTIVE: activated 
      DELETED: deleted

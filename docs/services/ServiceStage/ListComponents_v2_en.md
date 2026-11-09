@@ -73,82 +73,70 @@ hcloud ServiceStage ListComponents/v2 --cli-profile=profileName --cli-jsonInput=
 Successful response (HTTP 200) fields:
 
 ```text
-  components
-    array    Component list.
-  components.application_id
-    string    Application ID.
-  components.build
-    string    -
-  components.build.id
-    string    Build ID, which can be obtained from the build list.
-  components.build.parameters
-    object    Environment variable of the build job.
-  components.build.parameters.artifact_namespace
-    string    Build archive organization. Default value: cas_{project_id}.
-  components.build.parameters.build_cmd
-    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
-  components.build.parameters.cluster_id
-    string    Specifies the ID of a cluster to be built.
-  components.build.parameters.dockerfile_path
-    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
-  components.build.parameters.node_label_selector
-    object    key indicates the tag key, and value indicates the tag value.
-  components.category
-    string    -
-  components.create_time
-    integer    Creation time.
-  components.creator
-    string    Creator.
-  components.description
-    string    Component description.
-  components.id
-    string    Component ID.
-  components.name
-    string    Application component name.
-  components.project_id
-    string    Project ID.
-  components.runtime
-    string    -
-  components.source
-    string    -
-  components.source.kind
-    string    -
-  components.source.spec
-    string    -
-  components.source.spec.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  components.source.spec.properties
-    string    -
-  components.source.spec.properties.bucket
-    string    Name of the OBS bucket where the software package is stored.
-  components.source.spec.properties.endpoint
-    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
-  components.source.spec.properties.key
-    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
-  components.source.spec.repo_auth
-    string    Authorization name, which can be obtained from the authorization list.
-  components.source.spec.repo_ref
-    string    Code branch or tag. Default value: master.
-  components.source.spec.repo_type
-    string    -
-  components.source.spec.repo_url
-    string    Code repository URL. Example: https://github.com/example/demo.git.
-  components.source.spec.storage
-    string    Storage mode. Value: swr or obs.
-  components.source.spec.type
-    string    Type. Value: package.
-  components.source.spec.url
-    string    Source code address of the software package. Example: https://{IP}:20202/xxx/xxx.jar.
-  components.source.spec.webUrl
-    string    Address of the software package/source code repository.
-  components.status
-    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
-  components.sub_category
-    string    -
-  components.update_time
-    integer    Update time.
   count
     integer    Number of components.
+  components.[N].id
+    string    Component ID.
+  components.[N].application_id
+    string    Application ID.
+  components.[N].name
+    string    Application component name.
+  components.[N].project_id
+    string    Project ID.
+  components.[N].runtime
+    string    Runtime type.
+  components.[N].category
+    string    Application component types include Webapp, MicroService, and Common.
+  components.[N].sub_category
+    string    Application component sub-type. Webapp sub-types include Web, Magento, and Wordpress. MicroService sub-types include Java Chassis, Go Chassis, Mesher, and SpringCloud. Common sub-type can be empty.
+  components.[N].description
+    string    Component description.
+  components.[N].status
+    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
+  components.[N].source.kind
+    string    Source type. Option: source code or artifact software package.
+  components.[N].source.spec.storage
+    string    Storage mode. Value: swr or obs.
+  components.[N].source.spec.type
+    string    Type. Value: package.
+  components.[N].source.spec.url
+    string    Source code address of the software package. Example: https://{IP}:20202/xxx/xxx.jar.
+  components.[N].source.spec.webUrl
+    string    Address of the software package/source code repository.
+  components.[N].source.spec.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
+  components.[N].source.spec.properties.endpoint
+    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
+  components.[N].source.spec.properties.bucket
+    string    Name of the OBS bucket where the software package is stored.
+  components.[N].source.spec.properties.key
+    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
+  components.[N].source.spec.repo_type
+    string    Code repository. Value: GitHub, GitLab, Gitee, or Bitbucket.
+  components.[N].source.spec.repo_url
+    string    Code repository URL. Example: https://github.com/example/demo.git.
+  components.[N].source.spec.repo_ref
+    string    Code branch or tag. Default value: master.
+  components.[N].source.spec.repo_auth
+    string    Authorization name, which can be obtained from the authorization list.
+  components.[N].build.id
+    string    Build ID, which can be obtained from the build list.
+  components.[N].build.parameters.build_cmd
+    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
+  components.[N].build.parameters.dockerfile_path
+    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
+  components.[N].build.parameters.artifact_namespace
+    string    Build archive organization. Default value: cas_{project_id}.
+  components.[N].build.parameters.cluster_id
+    string    Specifies the ID of a cluster to be built.
+  components.[N].build.parameters.node_label_selector
+    object    key indicates the tag key, and value indicates the tag value.
+  components.[N].creator
+    string    Creator.
+  components.[N].create_time
+    integer    Creation time.
+  components.[N].update_time
+    integer    Update time.
 ```
 
 ## Output Examples
@@ -170,6 +158,16 @@ Successful response (HTTP 200) fields:
     }
   ],
   "count": 10
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

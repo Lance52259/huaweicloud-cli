@@ -46,9 +46,9 @@ hcloud eiHealth UpdateImage/v1 --skeleton
 ```json
 {
   "body": {
-    "chip_type": "value",
-    "description": "value",
-    "type": "value"
+    "chip_type": "X86",
+    "description": "update image info",
+    "type": "APP"
   },
   "path": {
     "eihealth_project_id": "value",

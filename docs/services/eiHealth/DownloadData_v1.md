@@ -46,10 +46,10 @@ hcloud eiHealth DownloadData/v1 --skeleton
 ```json
 {
   "body": {
-    "range_end": 1,
-    "range_start": 1,
-    "type": "value",
-    "url": "value"
+    "range_end": 0,
+    "range_start": 0,
+    "type": "PRIVATE",
+    "url": "https://eihealth-6a713322-72ad-4080-bdcb-acf571576015.obs.cn-north-4.myhuaweicloud.com/test.txt"
   },
   "path": {
     "eihealth_project_id": "value",

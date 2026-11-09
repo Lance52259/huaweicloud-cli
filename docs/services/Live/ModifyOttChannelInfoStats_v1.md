@@ -50,10 +50,10 @@ hcloud Live ModifyOttChannelInfoStats/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "id": "value",
-    "state": "value"
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "id": "channelId",
+    "state": "ON"
   },
   "path": {
     "project_id": "value"

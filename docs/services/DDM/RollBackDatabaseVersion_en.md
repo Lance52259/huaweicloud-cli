@@ -31,6 +31,14 @@ hcloud DDM RollBackDatabaseVersion --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    DDM instance ID.
+  job_id
+    string    Job ID
+```
 
 ## Output Examples
 
@@ -48,6 +56,22 @@ hcloud DDM RollBackDatabaseVersion --cli-profile=profileName --project_id=value 
 {
   "error_code": "DBS.280001",
   "error_msg": "Parameter error."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": {
+    "description": "Error code.",
+    "example": "DBS.200001",
+    "type": "string"
+  },
+  "error_msg": {
+    "description": "Error message.",
+    "example": "Invalid parameter",
+    "type": "string"
+  }
 }
 ```
 

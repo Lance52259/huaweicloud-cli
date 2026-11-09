@@ -83,10 +83,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "private_network_segments": [
       {
-        "az_info": "value",
-        "conf_id": "value",
-        "protect_network": "value",
-        "subnet_name": "value"
+        "az_info": "AZ1",
+        "conf_id": "27cde859-11ab-4114-a886-8d4e65f3abce",
+        "protect_network": "1.1.1.0/25",
+        "subnet_name": "subnet1"
       }
     ]
   },

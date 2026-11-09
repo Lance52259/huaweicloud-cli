@@ -31,6 +31,12 @@ hcloud MRS ListSecurityRuleStatus/v2 --cli-profile=profileName --project_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    Obtaining communication security authorization status details
+```
 
 ## Output Examples
 

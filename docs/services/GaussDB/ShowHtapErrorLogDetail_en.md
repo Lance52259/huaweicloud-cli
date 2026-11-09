@@ -153,12 +153,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
-    "level": "value",
-    "limit": "value",
-    "line_num": "value",
-    "node_id": "value",
-    "start_time": "value"
+    "end_time": "2025-05-12T02:14:27+0100",
+    "level": "WARNING",
+    "limit": 10,
+    "line_num": 1669344916000,
+    "node_id": "aeb9e81135b34197bab8636fc8a1c569no17",
+    "start_time": "2025-05-12T00:14:27+0100"
   },
   "path": {
     "instance_id": "value",

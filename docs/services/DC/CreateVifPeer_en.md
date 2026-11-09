@@ -57,18 +57,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vif_peer": {
-      "address_family": "value",
-      "bgp_asn": 1,
-      "bgp_md5": "value",
-      "description": "value",
-      "local_gateway_ip": "value",
-      "name": "value",
+      "address_family": "string",
+      "bgp_asn": 65000,
+      "bgp_md5": "string",
+      "description": "string",
+      "local_gateway_ip": "string",
+      "name": "peer-ipv4",
       "remote_ep_group": [
         {}
       ],
-      "remote_gateway_ip": "value",
-      "route_mode": "value",
-      "vif_id": "value"
+      "remote_gateway_ip": "string",
+      "route_mode": "bgp",
+      "vif_id": "0d0fdf63-f2c4-491c-8866-d504796189be"
     }
   },
   "path": {
@@ -89,6 +89,54 @@ hcloud DC CreateVifPeer --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  vif_peer.id
+    string    Specifies the resource ID.
+  vif_peer.tenant_id
+    string    Specifies the ID of the project that the virtual interface peer belongs to.
+  vif_peer.name
+    string    Specifies the name of the virtual interface peer.
+  vif_peer.description
+    string    Provides supplementary information about the virtual interface peer.
+  vif_peer.address_family
+    string    Specifies the address family type of the virtual interface, which can be **IPv4** or **IPv6**.
+  vif_peer.local_gateway_ip
+    string    Specifies the address of the virtual interface peer used on the cloud.
+  vif_peer.remote_gateway_ip
+    string    Specifies the address of the virtual interface peer used in the on-premises data center.
+  vif_peer.route_mode
+    string    Specifies the routing mode, which can be **static** or **bgp**.
+  vif_peer.bgp_asn
+    integer    Specifies the ASN of the BGP peer.
+  vif_peer.bgp_md5
+    string    Specifies the MD5 password of the BGP peer.
+  vif_peer.remote_ep_group.[N]
+    array<string>    Specifies the remote subnet list, which records the CIDR blocks used in the on-premises data center.
+  vif_peer.service_ep_group.[N]
+    array<string>    Specifies the list of public network addresses that can be accessed by the on-premises data center. This field is required in the APIs of public network connections.
+  vif_peer.device_id
+    string    Specifies the ID of the device that the virtual interface peer belongs to.
+  vif_peer.bgp_route_limit
+    integer    Specifies the BGP route configuration.
+  vif_peer.bgp_status
+    string    Specifies the BGP protocol status of the virtual interface peer. If the virtual interface peer uses static routing, the status is **null**.
+  vif_peer.status
+    string    Specifies the status of the virtual interface peer.
+  vif_peer.vif_id
+    string    Specifies the ID of the virtual interface corresponding to the virtual interface peer.
+  vif_peer.receive_route_num
+    integer    Specifies the number of received BGP routes if BGP routing is used.
+    
+    If static routing is used, this parameter is meaningless and the value is **-1**.
+    
+    Note: If this parameter cannot be obtained, contact customer service to migrate your ports.
+  vif_peer.enable_nqa
+    boolean    Specifies whether to enable NQA. The value can be **true** or **false**.
+  vif_peer.enable_bfd
+    boolean    Specifies whether to enable BFD. The value can be **true** or **false**.
+```
 
 ## Output Examples
 

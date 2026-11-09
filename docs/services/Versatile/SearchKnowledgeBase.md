@@ -108,14 +108,14 @@ hcloud Versatile SearchKnowledgeBase --skeleton
 ```json
 {
   "body": {
-    "image_mask_policy": "value",
+    "image_mask_policy": "RETAIN_IMAGE_ID",
     "knowledge_base_ids": [
       {}
     ],
-    "query": "value",
-    "search_mode": "value",
-    "similarity_threshold": 1,
-    "top_k": 1
+    "query": "测试检索问题。",
+    "search_mode": "doc",
+    "similarity_threshold": 0,
+    "top_k": 0
   },
   "path": {
     "project_id": "value"

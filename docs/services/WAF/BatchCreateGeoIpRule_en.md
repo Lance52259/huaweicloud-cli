@@ -66,14 +66,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "geoip": "value",
-    "ip_type": "value",
-    "name": "value",
+    "description": "string",
+    "geoip": "string",
+    "ip_type": "v4",
+    "name": "string",
     "policy_ids": [
       {}
     ],
-    "white": 1
+    "white": 0
   },
   "path": {
     "project_id": "value"

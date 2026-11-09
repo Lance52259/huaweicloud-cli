@@ -68,17 +68,17 @@ hcloud DataArtsStudio BatchCreateDesignTableModelsFromLogic --skeleton
 ```json
 {
   "body": {
-    "connection_id": "value",
-    "database": "value",
-    "description": "value",
-    "dw_type": "value",
+    "connection_id": "string",
+    "database": "string",
+    "description": "string",
+    "dw_type": "MRS_HIVE",
     "ids": [
       {}
     ],
-    "queue": "value",
-    "schema": "value",
-    "target_model_id": "value",
-    "target_model_name": "value",
+    "queue": "string",
+    "schema": "string",
+    "target_model_id": "string",
+    "target_model_name": "string",
     "update_exist_tables": true
   },
   "path": {

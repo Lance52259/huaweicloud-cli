@@ -23,7 +23,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --selector.all_supported
     required    boolean    body    Specifies whether to select all supported resources.
   --selector.resource_types.[N]
-    required    array<string>    body    Specifies the resource type list.
+    required    array<string>    body    Specifies the resource type.
   --channel.obs.bucket_name
     optional    string    body    Specifies the OBS bucket name.
   --channel.obs.bucket_prefix
@@ -57,20 +57,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "channel": {
       "obs": {
-        "bucket_name": "value",
-        "bucket_prefix": "value",
-        "region_id": "value"
+        "bucket_name": "string",
+        "bucket_prefix": "string",
+        "region_id": "string"
       },
       "smn": {
-        "project_id": "value",
-        "region_id": "value",
-        "topic_urn": "value"
+        "project_id": "string",
+        "region_id": "string",
+        "topic_urn": "string"
       }
     },
-    "retention_period_in_days": 1,
+    "retention_period_in_days": 0,
     "selector": {
       "all_supported": true,
       "resource_types": [

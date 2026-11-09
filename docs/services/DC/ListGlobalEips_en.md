@@ -19,14 +19,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --connect_gateway_id
     required    string    path    Specifies the connect gateway ID.
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --global_eip_id.[N]
-    optional    array<string>    query    Specifies the global EIP ID.
-  --global_eip_segment_id.[N]
-    optional    array<string>    query    Specifies the ID of the global EIP range.
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --global_eip_id
+    optional    array    query    Specifies the global EIP ID.
+  --global_eip_segment_id
+    optional    array    query    Specifies the ID of the global EIP range.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
@@ -37,12 +37,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Specifies the pagination offset.
   --page_reverse
     optional    boolean    query    Specifies the pagination parameter.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
-  --status.[N]
-    optional    array<string>    query    Specifies the status by which instances are filtered.
+  --status
+    optional    array    query    Specifies the status by which instances are filtered.
 ```
 
 ## Examples
@@ -66,27 +66,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "global_eip_id.[N]": [
+    "global_eip_id": [
       "value1"
     ],
-    "global_eip_segment_id.[N]": [
+    "global_eip_segment_id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "status.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "status": [
       "value1"
     ]
   }
@@ -108,40 +110,36 @@ hcloud DC ListGlobalEips --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  global_eips
-    array    Lists the bound global EIPs.
-  global_eips.address_family
-    string    Specifies the address family of the global EIP.
-  global_eips.cidr
-    string    Specifies the global EIP and its subnet mask.
-  global_eips.created_time
-    string    Specifies the time when the global EIP was bound.
-  global_eips.error_message
-    string    Specifies the cause of the failure to bind the global EIP.
-  global_eips.gcb_id
-    string    Specifies the global connection bandwidth ID.
-  global_eips.global_eip_id
+  request_id
+    string    Specifies the request ID.
+  global_eips.[N].global_eip_id
     string    Specifies the global EIP ID.
-  global_eips.global_eip_segment_id
+  global_eips.[N].global_eip_segment_id
     string    Specifies the ID of the global EIP range.
-  global_eips.ie_vtep_ip
-    string    Specifies the VTEP IP address of the CloudPond cluster.
-  global_eips.status
+  global_eips.[N].status
     string    Specifies whether the global EIP has been bound.
-  global_eips.type
+  global_eips.[N].type
     string    Specifies the global EIP type. The value can be **IP_ADDRESS** or **IP_SEGMENT**.
-  page_info
-    string    -
+  global_eips.[N].error_message
+    string    Specifies the cause of the failure to bind the global EIP.
+  global_eips.[N].cidr
+    string    Specifies the global EIP and its subnet mask.
+  global_eips.[N].address_family
+    string    Specifies the address family of the global EIP.
+  global_eips.[N].ie_vtep_ip
+    string    Specifies the VTEP IP address of the CloudPond cluster.
+  global_eips.[N].created_time
+    string    Specifies the time when the global EIP was bound.
+  global_eips.[N].gcb_id
+    string    Specifies the global connection bandwidth ID.
+  total_count
+    integer    Specifies the total number of records.
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
   page_info.current_count
     integer    Specifies the number of resources in the current list.
   page_info.next_marker
     string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
-  page_info.previous_marker
-    string    Specifies the marker of the previous page. The value is the resource UUID.
-  request_id
-    string    Specifies the request ID.
-  total_count
-    integer    Specifies the total number of records.
 ```
 
 ## Output Examples

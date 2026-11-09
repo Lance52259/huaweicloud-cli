@@ -122,25 +122,25 @@ hcloud EIP CreatePrePaidPublicip/v2 --skeleton
 {
   "body": {
     "bandwidth": {
-      "charge_mode": "value",
-      "id": "value",
-      "name": "value",
-      "share_type": "value",
-      "size": 1
+      "charge_mode": "bandwidth",
+      "id": "string",
+      "name": "string",
+      "share_type": "WHOLE",
+      "size": 0
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "extendParam": {
-      "charge_mode": "value",
+      "charge_mode": "prePaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     },
     "publicip": {
-      "alias": "value",
-      "ip_version": 1,
-      "port_id": "value",
-      "type": "value"
+      "alias": "string",
+      "ip_version": 4,
+      "port_id": "string",
+      "type": "string"
     }
   },
   "path": {

@@ -51,11 +51,11 @@ hcloud KMS EncryptData --skeleton
 ```json
 {
   "body": {
-    "additional_authenticated_data": "value",
-    "encryption_algorithm": "value",
-    "key_id": "value",
-    "plain_text": "value",
-    "sequence": "value"
+    "additional_authenticated_data": "string",
+    "encryption_algorithm": "SYMMETRIC_DEFAULT",
+    "key_id": "string",
+    "plain_text": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

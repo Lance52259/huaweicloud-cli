@@ -44,8 +44,8 @@ hcloud ROMA CreateCommand --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

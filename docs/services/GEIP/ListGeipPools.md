@@ -19,35 +19,37 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
-  --access_site.[N]
-    optional    array<string>    query    -
-  --fields.[N]
-    optional    array<string>    query    -
-  --id.[N]
-    optional    array<string>    query    -
-  --ip_version.[N]
-    optional    array<string>    query    -
-  --isp.[N]
-    optional    array<string>    query    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --access_site
+    optional    array    query    根据接入点过滤
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
+  --id
+    optional    array    query    根据资源ID过滤
+  --ip_version
+    optional    array    query    根据IP版本过滤
+  --isp
+    optional    array    query    根据运营商线路过滤
   --limit
     optional    integer    query    每页条数
   --marker
     optional    string    query    分页起始点
-  --name.[N]
-    optional    array<string>    query    -
+  --name
+    optional    array    query    根据名称过滤
   --offset
     optional    integer    query    分页起始点
   --page_reverse
     optional    boolean    query    翻页方向
-  --sort_dir.[N]
-    optional    array<string>    query    排序的方向，倒序或者正序
-  --sort_key.[N]
-    optional    array<string>    query    按照sort_key指定的字段排序
-  --status.[N]
-    optional    array<string>    query    -
-  --type.[N]
-    optional    array<string>    query    -
+  --sort_dir
+    optional    array    query    排序的方向，倒序或者正序
+  --sort_key
+    optional    array    query    按照sort_key指定的字段排序
+  --status
+    optional    array    query    根据池子状态过滤
+  --type
+    optional    array    query    - 功能说明：根据池子里存的内容过滤
+    - 取值：GEIP-用于分配全域弹性公网IP单地址；GEIP_SEGMENT-用于分配全域弹性公网IP段
 ```
 
 ## 请求示例
@@ -70,38 +72,38 @@ hcloud GEIP ListGeipPools --skeleton
     "domain_id": "value"
   },
   "query": {
-    "access_site.[N]": [
+    "access_site": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "ip_version.[N]": [
+    "ip_version": [
       "value1"
     ],
-    "isp.[N]": [
+    "isp": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
-    "name.[N]": [
+    "name": [
       "value1"
     ],
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "status.[N]": [
+    "status": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -120,6 +122,48 @@ hcloud GEIP ListGeipPools --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  geip_pools.[N].id
+    string    全域弹性公网IP池的ID
+  geip_pools.[N].name
+    string    - 功能说明：全域弹性公网IP池名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+  geip_pools.[N].en_name
+    string    英文名称
+  geip_pools.[N].cn_name
+    string    中文名称
+  geip_pools.[N].status
+    string    状态
+  geip_pools.[N].isp
+    string    全域弹性公网IP所属线路
+  geip_pools.[N].ip_version
+    integer    - 功能说明：全域弹性公网IP池的版本
+    - 取值范围：4、6
+  geip_pools.[N].access_site
+    string    接入点信息
+  geip_pools.[N].type
+    string    类型
+  geip_pools.[N].created_at
+    string    创建时间
+  geip_pools.[N].updated_at
+    string    更新时间
+  geip_pools.[N].allowed_bandwidth_types.[N].type
+    string    全域公网带宽类型名称
+  geip_pools.[N].allowed_bandwidth_types.[N].cn_name
+    string    中文名称
+  geip_pools.[N].allowed_bandwidth_types.[N].en_name
+    string    英文名称
+  page_info.next_marker
+    string    翻页时，作为后一页的marker取值
+  page_info.previous_marker
+    string    翻页时，作为前一页的marker取值
+  page_info.current_count
+    integer    当前页的数据总数
+```
 
 ## 输出示例
 

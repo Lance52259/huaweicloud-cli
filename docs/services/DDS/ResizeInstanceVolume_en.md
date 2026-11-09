@@ -55,11 +55,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "is_auto_pay": true,
     "volume": {
-      "group_id": "value",
+      "group_id": "string",
       "node_ids": [
         {}
       ],
-      "size": "value"
+      "size": "string"
     }
   },
   "path": {

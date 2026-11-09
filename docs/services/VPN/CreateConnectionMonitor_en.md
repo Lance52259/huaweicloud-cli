@@ -17,6 +17,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --connection_monitor
+    required    string    body    Specifies the monitor of vpn connection
   --connection_monitor.vpn_connection_id
     required    string    body    Specifies the ID of the VPN connection to be monitored.
 ```
@@ -24,7 +26,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ## Examples
 
 ```bash
-hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor.vpn_connection_id=value
+hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor=value --connection_monitor.vpn_connection_id=value
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
@@ -36,18 +38,18 @@ Successful response (HTTP 201) fields:
 ```text
   connection_monitor
     string    Specifies the monitor of vpn connection.
-  connection_monitor.destination_ip
-    string    Specifies the destination address to be monitored.
   connection_monitor.id
     string    Specifies the ID of a VPN connection monitor.
-  connection_monitor.proto_type
-    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
-  connection_monitor.source_ip
-    string    Specifies the source address to be monitored.
-  connection_monitor.type
-    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
   connection_monitor.vpn_connection_id
     string    Specifies the ID of the VPN connection to be monitored.
+  connection_monitor.type
+    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
+  connection_monitor.source_ip
+    string    Specifies the source address to be monitored.
+  connection_monitor.destination_ip
+    string    Specifies the destination address to be monitored.
+  connection_monitor.proto_type
+    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
   request_id
     string    Specifies a request ID.
 ```

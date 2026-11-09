@@ -51,7 +51,7 @@ hcloud OSM UpdateNewInstantMessagesRead --skeleton
 ```json
 {
   "body": {
-    "group_id": "value"
+    "group_id": "string"
   },
   "path": {
     "case_id": "value"

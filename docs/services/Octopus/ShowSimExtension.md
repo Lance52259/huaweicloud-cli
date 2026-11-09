@@ -34,42 +34,42 @@ hcloud Octopus ShowSimExtension --cli-profile=profileName --project_id=value --i
 成功响应（HTTP 200）字段：
 
 ```text
-  created_at
-    number    -
-  description
-    string    描述
-  file
-    string    扩展文件信息。
-  file.bucket
-    string    bucket信息。
-  file.created_at
-    number    创建时间。
-  file.filename
-    string    文件名。
-  file.path
-    string    path信息。
-  file.ready
-    boolean    文件状态。完成文件上传状态为true，未完成文件上传状态为false。
-  file.sha256
-    string    文件sha256值。
-  file.updated_at
-    number    更新时间。
-  file.url
-    string    文件资源地址。
-  filename
-    string    文件名称
-  id
-    integer    -
-  mount_path
-    string    加载路径
-  name
-    string    名称
-  status
-    integer    -
-  updated_at
-    number    -
   url
     string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  status
+    integer    -
+  file
+    string    扩展文件信息。
+  file.url
+    string    文件资源地址。
+  file.sha256
+    string    文件sha256值。
+  file.created_at
+    number    创建时间。
+  file.updated_at
+    number    更新时间。
+  file.path
+    string    path信息。
+  file.bucket
+    string    bucket信息。
+  file.filename
+    string    文件名。
+  file.ready
+    boolean    文件状态。完成文件上传状态为true，未完成文件上传状态为false。
+  name
+    string    名称
+  description
+    string    描述
+  filename
+    string    文件名称
+  mount_path
+    string    加载路径
 ```
 
 ## 输出示例

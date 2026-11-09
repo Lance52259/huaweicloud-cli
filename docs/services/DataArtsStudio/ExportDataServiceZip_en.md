@@ -60,15 +60,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_specific_type_str": "value",
-    "authorization_status_type": "value",
-    "create_user": "value",
-    "description": "value",
-    "end_time": "value",
-    "name": "value",
-    "publish_status_type": "value",
-    "start_time": "value",
-    "table_name": "value",
+    "api_specific_type_str": "API_SPECIFIC_TYPE_CONFIGURATION",
+    "authorization_status_type": "NO_AUTHORIZATION_REQUIRED",
+    "create_user": "string",
+    "description": "string",
+    "end_time": "string",
+    "name": "string",
+    "publish_status_type": "PUBLISHED",
+    "start_time": "string",
+    "table_name": "string",
     "tags": [
       {}
     ]

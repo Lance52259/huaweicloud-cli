@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "module_name": "value",
+    "description": "Description",
+    "module_name": "Module Demo",
     "owner": {
-      "user_id": "value"
+      "user_id": "09d75cde5180d4481f91c018e89cb8e2"
     },
     "parent_module_id": 1
   },

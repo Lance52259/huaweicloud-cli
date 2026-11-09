@@ -34,6 +34,20 @@ hcloud RAM ListResourceTypes --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_types.[N].region_id
+    string    资源所在区域名称。
+  resource_types.[N].resource_type
+    string    资源类型名称。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

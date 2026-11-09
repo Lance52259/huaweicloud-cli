@@ -45,7 +45,7 @@ hcloud DataArtsStudio DeployFactoryPackages --skeleton
     "package_ids": [
       {}
     ],
-    "startup_mode": 1
+    "startup_mode": 0
   },
   "path": {
     "project_id": "value"

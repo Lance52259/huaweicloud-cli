@@ -64,10 +64,10 @@ hcloud HSS ChangeIsolatedFile --skeleton
   "body": {
     "data_list": [
       {
-        "file_attr": "value",
-        "file_hash": "value",
-        "file_path": "value",
-        "host_id": "value"
+        "file_attr": "33261",
+        "file_hash": "4845dbb7c2e3e064d88d844cd23883703b02c31dbc7be8cfee84e291eca5cb7e",
+        "file_path": "/root",
+        "host_id": "string"
       }
     ]
   },

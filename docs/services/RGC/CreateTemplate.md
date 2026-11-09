@@ -42,10 +42,10 @@ hcloud RGC CreateTemplate --skeleton
 ```json
 {
   "body": {
-    "template_body": "value",
-    "template_description": "value",
-    "template_name": "value",
-    "template_type": "value"
+    "template_body": "string",
+    "template_description": "string",
+    "template_name": "string",
+    "template_type": "predefined"
   }
 }
 ```
@@ -62,6 +62,16 @@ hcloud RGC CreateTemplate --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  template_id
+    string    模板ID。
+  template_version
+    string    模板版本。
+  template_name
+    string    模板名称。
+```
 
 ## 输出示例
 

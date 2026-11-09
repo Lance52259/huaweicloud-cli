@@ -161,32 +161,32 @@ hcloud AgentArts CreateOpsSynthesisTask --skeleton
 ```json
 {
   "body": {
-    "account_id": "value",
+    "account_id": "string",
     "model_config": {
-      "frequency_penalty": 1,
-      "max_tokens": 1,
-      "model_id": "value",
-      "model_name": "value",
-      "temperature": 1,
-      "top_p": 1
+      "frequency_penalty": 0,
+      "max_tokens": 4096,
+      "model_id": "1749615103",
+      "model_name": "豆包·1.6·自动深度思考",
+      "temperature": 0.1,
+      "top_p": 0.7
     },
-    "name": "value",
-    "sample_count": 1,
-    "scenario_description": "value",
-    "scenario_type": "value",
+    "name": "从现有数据演化生成技术面试题",
+    "sample_count": 50,
+    "scenario_description": "基于现有100条React问答，生成50条更复杂的面试题",
+    "scenario_type": "seed_data",
     "schemas": [
       {
-        "description": "value",
-        "name": "value",
-        "synthesis_requirement": "value"
+        "description": "作为输入投递给评测对象",
+        "name": "input",
+        "synthesis_requirement": "生成技术深度适中、具有实践意义的React问题。"
       }
     ],
     "seed_data": {
-      "dataset_id": "value",
-      "dataset_version_id": "value",
-      "type": "value"
+      "dataset_id": "c3c2571d-a8b0-4447-8b79-a67cac076768",
+      "dataset_version_id": "c3c2571d-a8b0-4447-8b79-a67cac076768",
+      "type": "dataset"
     },
-    "status": "value"
+    "status": "pending"
   }
 }
 ```

@@ -54,13 +54,13 @@ hcloud IVS DetectExtentionByIdCardImage --skeleton
     "data": {
       "req_data": [
         {
-          "idcard_image1": "value",
-          "idcard_image2": "value"
+          "idcard_image1": "string",
+          "idcard_image2": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

@@ -264,53 +264,53 @@ hcloud CCE CreateAutopilotCluster/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
-      "alias": "value",
+      "alias": "string",
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
+      "creationTimestamp": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "uid": "value",
-      "updateTimestamp": "value"
+      "name": "string",
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
       "authentication": {
-        "mode": "value"
+        "mode": "string"
       },
-      "az": "value",
-      "billingMode": 1,
-      "category": "value",
+      "az": "string",
+      "billingMode": 0,
+      "category": "Turbo",
       "clusterTags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "configurationsOverride": [
         {
           "configurations": [
             {
-              "name": "value",
-              "value": "value"
+              "name": "string",
+              "value": {}
             }
           ],
-          "name": "value"
+          "name": "string"
         }
       ],
       "containerNetwork": {
-        "mode": "value"
+        "mode": "eni"
       },
       "customSan": [
         {}
       ],
       "deletionProtection": true,
-      "description": "value",
+      "description": "string",
       "enableAutopilot": true,
       "enableDistMgt": true,
       "enableMasterVolumeEncryption": true,
@@ -319,46 +319,46 @@ hcloud CCE CreateAutopilotCluster/v3 --skeleton
       "eniNetwork": {
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       },
       "extendParam": {
-        "enterpriseProjectId": "value",
-        "upgradefrom": "value"
+        "enterpriseProjectId": "string",
+        "upgradefrom": "string"
       },
-      "flavor": "value",
+      "flavor": "string",
       "hostNetwork": {
-        "subnet": "value",
-        "vpc": "value"
+        "subnet": "string",
+        "vpc": "string"
       },
       "ipv6enable": true,
-      "kubeProxyMode": "value",
-      "kubernetesSvcIpRange": "value",
-      "platformVersion": "value",
+      "kubeProxyMode": "iptables",
+      "kubernetesSvcIpRange": "string",
+      "platformVersion": "string",
       "serviceNetwork": {
-        "IPv4CIDR": "value"
+        "IPv4CIDR": "string"
       },
-      "type": "value",
-      "version": "value"
+      "type": "VirtualMachine",
+      "version": "string"
     },
     "status": {
-      "deleteOption": "value",
-      "deleteStatus": "value",
+      "deleteOption": {},
+      "deleteStatus": {},
       "endpoints": [
         {
-          "type": "value",
-          "url": "value"
+          "type": "string",
+          "url": "string"
         }
       ],
       "isLocked": true,
-      "jobID": "value",
-      "lockScene": "value",
-      "lockSource": "value",
-      "lockSourceId": "value",
-      "message": "value",
-      "phase": "value",
-      "reason": "value"
+      "jobID": "string",
+      "lockScene": "string",
+      "lockSource": "string",
+      "lockSourceId": "string",
+      "message": "string",
+      "phase": "string",
+      "reason": "string"
     }
   },
   "path": {

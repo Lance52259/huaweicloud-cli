@@ -52,7 +52,7 @@ hcloud MetaStudio SetTenantUserConfiguration --skeleton
         "collection_ids": [
           {}
         ],
-        "collection_type": "value"
+        "collection_type": "VOICE"
       }
     ]
   },

@@ -21,6 +21,8 @@
     required    string    path    身份源的全局唯一标识符（ID）
   --group_ids.[N]
     required    array<string>    body    用户组标识符列表
+  --member_id
+    required    string    body    包含组成员标识符的对象
   --member_id.user_id
     required    string    body    身份源中IdentityCenter用户的全局唯一标识符（ID）
 ```
@@ -46,7 +48,7 @@ hcloud IdentityCenterStore IsMemberInGroups --skeleton
       {}
     ],
     "member_id": {
-      "user_id": "value"
+      "user_id": "string"
     }
   },
   "path": {
@@ -67,6 +69,18 @@ hcloud IdentityCenterStore IsMemberInGroups --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  results.[N].group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  results.[N].member_id
+    string    包含组成员标识符的对象
+  results.[N].member_id.user_id
+    string    身份源中IdentityCenter用户的全局唯一标识符（ID）
+  results.[N].membership_exists
+    boolean    一个布尔值，表示用户是否在组中
+```
 
 ## 输出示例
 

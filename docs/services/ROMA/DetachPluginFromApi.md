@@ -45,7 +45,7 @@ hcloud ROMA DetachPluginFromApi --skeleton
 ```json
 {
   "body": {
-    "env_id": "value",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
     "plugin_ids": [
       {}
     ]

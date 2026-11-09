@@ -35,12 +35,10 @@ hcloud CC ListSiteNetworkTags/v3 --cli-profile=profileName --domain_id=value
 ```text
   request_id
     string    请求ID。
-  tags
-    array    分支网络实例的所有标签。
-  tags.key
-    string    -
-  tags.values
-    array    相同键的值列表
+  tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  tags.[N].values.[N]
+    array<string>    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
 ```
 
 ## 输出示例
@@ -49,7 +47,6 @@ hcloud CC ListSiteNetworkTags/v3 --cli-profile=profileName --domain_id=value
 
 ```json
 {
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "tags": [
     {
       "key": "key",

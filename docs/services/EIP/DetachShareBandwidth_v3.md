@@ -46,9 +46,9 @@ hcloud EIP DetachShareBandwidth/v3 --skeleton
   "body": {
     "publicip": {
       "bandwidth": {
-        "charge_mode": "value",
-        "name": "value",
-        "size": 1
+        "charge_mode": "bandwidth",
+        "name": "bandwidth-test",
+        "size": "5"
       }
     }
   },

@@ -83,15 +83,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "is_migrate_user": true,
         "is_set_password": true,
         "is_sync_object_privilege": true,
-        "job_id": "value",
+        "job_id": "string",
         "list": [
           {
-            "account": "value",
-            "comment": "value",
-            "id": "value",
+            "account": "string",
+            "comment": "string",
+            "id": "string",
             "is_set_password": true,
             "is_transfer": true,
-            "password": "value",
+            "password": "string",
             "privileges": [
               {}
             ],
@@ -101,16 +101,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "selected": true
           }
         ],
-        "password": "value",
+        "password": "string",
         "user_roles": [
           {
-            "comment": "value",
+            "comment": "string",
             "inherits_roles": [
               {}
             ],
             "is_transfer": true,
-            "privileges": "value",
-            "role": "value",
+            "privileges": "string",
+            "role": "string",
             "selected": true
           }
         ]

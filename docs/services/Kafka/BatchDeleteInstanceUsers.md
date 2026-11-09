@@ -46,7 +46,7 @@ hcloud Kafka BatchDeleteInstanceUsers --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "delete",
     "users": [
       {}
     ]

@@ -86,42 +86,42 @@ hcloud IoTEdge UpdateEdgeNode/v2 --skeleton
 ```json
 {
   "body": {
-    "automatic_upgrade": "value",
+    "automatic_upgrade": "string",
     "device_data_record": {
-      "age": 1,
-      "disk_quota": 1,
-      "state": "value"
+      "age": 0,
+      "disk_quota": 0,
+      "state": "off"
     },
     "ha_config": {
       "active_standby_config": {
-        "master_interface_name": "value",
-        "slave_interface_name": "value",
-        "virtual_ip_address": "value",
-        "virtual_ipv6_address": "value",
-        "work_node": "value"
+        "master_interface_name": "eth0",
+        "slave_interface_name": "eth0",
+        "virtual_ip_address": "127.0.0.1",
+        "virtual_ipv6_address": "ABCD:EF01:2345:6789:ABCD:EF01:2345:6789",
+        "work_node": "DEFAULT"
       },
-      "ha_type": "value"
+      "ha_type": "ACTIVE_STANDBY"
     },
-    "hardware_model": "value",
+    "hardware_model": "string",
     "log_configs": [
       {
-        "component": "value",
-        "level": "value",
-        "rotate_num": 1,
-        "rotate_period": "value",
-        "size": 1,
-        "type": "value"
+        "component": "string",
+        "level": "string",
+        "rotate_num": 0,
+        "rotate_period": "string",
+        "size": 0,
+        "type": "string"
       }
     ],
-    "metric_report": "value",
-    "name": "value",
-    "npu_library_path": "value",
+    "metric_report": "string",
+    "name": "test-node",
+    "npu_library_path": "/usr/local/Ascend/driver/lib64/",
     "offline_cache_configs": {
-      "capacity": 1,
-      "period": 1,
-      "publish_order": "value"
+      "capacity": 0,
+      "period": 0,
+      "publish_order": "string"
     },
-    "storage_period": 1
+    "storage_period": 0
   },
   "path": {
     "edge_node_id": "value",

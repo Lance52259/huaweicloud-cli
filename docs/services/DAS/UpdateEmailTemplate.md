@@ -60,22 +60,22 @@ hcloud DAS UpdateEmailTemplate --skeleton
 ```json
 {
   "body": {
-    "email": "value",
+    "email": "test@example.com",
     "group_id": [
       {}
     ],
     "health_rank": [
       {}
     ],
-    "inspection_time": "value",
-    "obs_bucket_name": "value",
-    "send_time": "value",
-    "service_uri": "value",
-    "template_id": 1,
-    "template_name": "value",
-    "time_zone": "value",
-    "topic": "value",
-    "topic_urn": "value"
+    "inspection_time": "12:00",
+    "obs_bucket_name": "obs-bucket-test",
+    "send_time": "04:00",
+    "service_uri": "https://console.ulanqab.huawei.com/das?locale=zh-cn\u0026region=cn-north-7",
+    "template_id": 10,
+    "template_name": "test_template_name",
+    "time_zone": "Asia/Shanghai",
+    "topic": "test_topic",
+    "topic_urn": "urn:smn:regionId:8bad8a40e0f7462f8c1676e3f93a8183:test_topic"
   },
   "path": {
     "project_id": "value"

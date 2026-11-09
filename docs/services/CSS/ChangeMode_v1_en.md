@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "admin_pwd": "value",
+    "admin_pwd": "string",
     "authority_enable": true,
     "https_enable": true
   },

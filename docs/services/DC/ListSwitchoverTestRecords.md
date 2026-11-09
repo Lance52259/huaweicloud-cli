@@ -17,18 +17,18 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
+  --fields
+    optional    array    query    显示字段列表
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --resource_id.[N]
-    optional    array<string>    query    通过RESOURCE-ID过虑倒换测试记录信息
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --resource_id
+    optional    array    query    通过RESOURCE-ID过虑倒换测试记录信息
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -53,18 +53,20 @@ hcloud DC ListSwitchoverTestRecords --skeleton
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -81,6 +83,38 @@ hcloud DC ListSwitchoverTestRecords --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    操作请求ID
+  switchover_test_records.[N].id
+    string    倒换测试记录的唯一标识
+  switchover_test_records.[N].tenant_id
+    string    租户ID
+  switchover_test_records.[N].resource_id
+    string    倒换测试的资源对象ID
+  switchover_test_records.[N].resource_type
+    string    倒换测试的资源对象类型
+  switchover_test_records.[N].operation
+    string    shutdown, undo_shutdown表示倒换测试操作类型
+  switchover_test_records.[N].start_time
+    string    倒换测试操作的开始时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  switchover_test_records.[N].end_time
+    string    倒换测试操作的结束时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  switchover_test_records.[N].operate_status
+    string    倒换测试状态记录
+    STARTING: 初始状态
+    INPROGRESS: 配置下发中
+    COMPLETE: 配置下发完成
+    ERROR: 配置下发失败
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
+  page_info.current_count
+    integer    当前列表中资源数量
+  page_info.next_marker
+    string    下一页的marker，值为资源的uuid，为空时表示最后一页
+```
 
 ## 输出示例
 

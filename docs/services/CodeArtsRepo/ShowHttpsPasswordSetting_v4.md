@@ -27,6 +27,15 @@ hcloud CodeArtsRepo ShowHttpsPasswordSetting/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    **参数解释：**
+    是否用https的认证方式 true,false。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

@@ -57,18 +57,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "mapping_id": "value",
+    "mapping_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
     "preprocess_rules": [
       {
-        "action": "value",
-        "expression": "value",
-        "mapper_id": "value",
-        "mapper_type_id": "value",
-        "name": "value"
+        "action": "drop",
+        "expression": "{\"filter\":{\"conditions\":[{\"name\":\"c1\",\"data\":[\"title\",\"==\",\"xxxx\"],\"is_context\":false}],\"logics\":[\"title\"]}}",
+        "mapper_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+        "mapper_type_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+        "name": "test_create"
       }
     ],
-    "project_id": "value",
-    "workspace_id": "value"
+    "project_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "workspace_id": "38173e29-ba56-404e-84d7-71ca33d0e416"
   },
   "path": {
     "project_id": "value",

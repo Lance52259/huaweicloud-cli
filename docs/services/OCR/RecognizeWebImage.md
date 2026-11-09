@@ -83,8 +83,8 @@ hcloud OCR RecognizeWebImage --skeleton
     "extract_type": [
       {}
     ],
-    "image": "value",
-    "url": "value"
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

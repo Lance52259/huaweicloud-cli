@@ -137,17 +137,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "send_period": 1,
-    "send_week_day": 1,
+    "description": "string",
+    "name": "string",
+    "send_period": 0,
+    "send_week_day": 0,
     "statistic_period": {
-      "end_time": 1,
-      "start_time": 1
+      "end_time": 0,
+      "start_time": 0
     },
-    "status": 1,
-    "subscription_type": 1,
-    "topic_urn": "value"
+    "status": 0,
+    "subscription_type": 0,
+    "topic_urn": "string"
   },
   "path": {
     "project_id": "value",

@@ -160,12 +160,24 @@ Successful response (HTTP 200) fields:
   "subnets": [
     {
       "availability_zone": "aa-bb-cc",
+      "available_ip_address_count": 251,
       "cidr": "192.168.20.0/24",
       "cidr_v6": "2001:db8:a583::/64",
       "dhcp_enable": true,
       "dnsList": [
         "114.114.114.114",
         "114.114.115.115"
+      ],
+      "enable_network_address_usage_metrics": false,
+      "extra_dhcp_opts": [
+        {
+          "opt_name": "ntp",
+          "opt_value": "10.100.0.33,10.100.0.34"
+        },
+        {
+          "opt_name": "addresstime",
+          "opt_value": "24h"
+        }
       ],
       "gateway_ip": "192.168.20.1",
       "gateway_ip_v6": "2001:db8:a583::1",
@@ -182,11 +194,19 @@ Successful response (HTTP 200) fields:
     },
     {
       "availability_zone": "aa-bb-cc",
+      "available_ip_address_count": 251,
       "cidr": "192.168.1.0/24",
       "dhcp_enable": true,
       "dnsList": [
         "114.114.114.114",
         "114.114.115.115"
+      ],
+      "enable_network_address_usage_metrics": false,
+      "extra_dhcp_opts": [
+        {
+          "opt_name": "ntp",
+          "opt_value": "10.100.0.33,10.100.0.34"
+        }
       ],
       "gateway_ip": "192.168.1.1",
       "id": "531dec0f-3116-411b-a21b-e612e42349fd",

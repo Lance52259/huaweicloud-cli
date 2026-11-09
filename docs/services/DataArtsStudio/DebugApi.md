@@ -50,10 +50,10 @@ hcloud DataArtsStudio DebugApi --skeleton
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "",
     "paras": {
-      "page_num": "value",
-      "page_size": "value"
+      "page_num": "1",
+      "page_size": "10"
     }
   },
   "path": {

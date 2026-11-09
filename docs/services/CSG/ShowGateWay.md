@@ -31,6 +31,38 @@ hcloud CSG ShowGateWay --cli-profile=profileName --project_id=value --gateway_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    云储存网关ID
+  domainId
+    string    云储存网关所属domainId
+  projectId
+    string    云储存网关所属账号ID
+  name
+    string    云储存网关名称
+  type
+    string    云储存网关类型，如：FILE
+  platform
+    string    云储存网关所属平台
+  ip
+    string    云储存网关IP
+  status
+    string    云储存网关的部署状态
+  version
+    string    云储存网关的版本
+  ntp
+    string    云储存网关的NTP地址
+  dns
+    string    云储存网关的DNS地址
+  createTime
+    string    云储存网关创建时间
+  updateTime
+    string    云储存网关更新时间
+  cacheDisk
+    string    云储存网关的缓存盘名称
+```
 
 ## 输出示例
 

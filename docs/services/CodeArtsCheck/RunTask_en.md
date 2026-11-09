@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_token": "value",
-    "git_branch": "value",
-    "git_url": "value",
-    "username": "value"
+    "access_token": "xLD56Vhd8xxxxxJF3Sd43fT",
+    "git_branch": "master",
+    "git_url": "http://github.*******.git",
+    "username": "test"
   },
   "path": {
     "task_id": "value"

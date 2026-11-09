@@ -53,7 +53,7 @@ hcloud IoTDA ChangeGateway --skeleton
 ```json
 {
   "body": {
-    "gateway_id": "value"
+    "gateway_id": "d4922d8a-6c8e-4396-852c-164aefa6638f"
   },
   "path": {
     "device_id": "value",

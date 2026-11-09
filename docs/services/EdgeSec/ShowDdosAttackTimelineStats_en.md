@@ -69,17 +69,15 @@ hcloud EdgeSec ShowDdosAttackTimelineStats --cli-profile=profileName --cli-jsonI
 Successful response (HTTP 200) fields:
 
 ```text
+  stat_type
+    string    Metric type
   group_by
     string    Group type
   interval
     integer    Time granularity (s)
-  stat_type
-    string    Metric type
-  values
-    array    Value array
-  values.key
+  values.[N].key
     integer    Timestamp, which is left aligned with the time granularity. For example, if the time granularity is 5 minutes and the time range is [19:10,19:15), the timestamp is 19:10.
-  values.value
+  values.[N].value
     integer    Number of attack requests
 ```
 

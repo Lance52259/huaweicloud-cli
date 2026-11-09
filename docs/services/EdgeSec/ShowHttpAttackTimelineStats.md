@@ -78,19 +78,17 @@ hcloud EdgeSec ShowHttpAttackTimelineStats --cli-profile=profileName --cli-jsonI
 成功响应（HTTP 200）字段：
 
 ```text
+  stat_type
+    string    指标类型
   group_by
     string    分组类型
   group_by_value
     string    分组类型对应的具体的值
   interval
     integer    时间粒度(单位：秒)
-  stat_type
-    string    指标类型
-  values
-    array    值数组
-  values.key
+  values.[N].key
     integer    时间戳，按时间粒度向左对齐。例如时间粒度为5分钟级，统计[19:10,19:15)，则该时间戳为19:10时刻时间
-  values.value
+  values.[N].value
     integer    攻击请求数
 ```
 

@@ -35,18 +35,18 @@ hcloud EdgeSec ShowHttpPunishmentRule --cli-profile=profileName --policy_id=valu
 Successful response (HTTP 200) fields:
 
 ```text
-  block_time
-    integer    Blocking duration.
-  category
-    string    Blocking type. The options are as follows: long_ip_block (long-time IP address blocking), long_cookie_block (long-time cookie blocking), long_params_block (long-time parameter blocking), and short_ip_block (short-time IP address blocking). short_cookie_block (short-time cookie blocking) and short_params_block (short-time parameter blocking)
-  description
-    string    Rule description
   id
     string    Rule ID
   policy_id
     string    ID of the policy to which the rule belongs
   timestamp
     integer    Time when a rule is created
+  description
+    string    Rule description
+  category
+    string    Blocking type. The options are as follows: long_ip_block (long-time IP address blocking), long_cookie_block (long-time cookie blocking), long_params_block (long-time parameter blocking), and short_ip_block (short-time IP address blocking). short_cookie_block (short-time cookie blocking) and short_params_block (short-time parameter blocking)
+  block_time
+    integer    Blocking duration.
 ```
 
 ## Output Examples

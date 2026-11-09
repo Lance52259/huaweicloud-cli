@@ -46,11 +46,11 @@ hcloud eiHealth AddDrugDatabaseFile/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "database description",
     "file": {
-      "eihealth_project_id": "value",
-      "source": "value",
-      "url": "value"
+      "eihealth_project_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+      "source": "public",
+      "url": "project:/test/url.csv"
     }
   },
   "path": {

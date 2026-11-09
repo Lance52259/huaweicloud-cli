@@ -48,7 +48,7 @@ hcloud ROMA UpdateBackendInstancesV2 --skeleton
 ```json
 {
   "body": {
-    "member_group_name": "value",
+    "member_group_name": "string",
     "members": [
       {}
     ]

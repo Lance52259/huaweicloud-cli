@@ -56,14 +56,14 @@ hcloud IAM CreateOpenIdConnectConfig/v3 --skeleton
 {
   "body": {
     "openid_connect_config": {
-      "access_mode": "value",
-      "authorization_endpoint": "value",
-      "client_id": "value",
-      "idp_url": "value",
-      "response_mode": "value",
-      "response_type": "value",
-      "scope": "value",
-      "signing_key": "value"
+      "access_mode": "string",
+      "authorization_endpoint": "string",
+      "client_id": "string",
+      "idp_url": "string",
+      "response_mode": "fragment",
+      "response_type": "id_token",
+      "scope": "\"openid\", \"openid email\", \"openid profile\", \"openid email profile\"",
+      "signing_key": "string"
     }
   },
   "path": {

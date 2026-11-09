@@ -76,37 +76,37 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "links": [
       {
-        "connector-name": "value",
-        "creation-date": 1,
-        "creation-user": "value",
+        "connector-name": "generic-jdbc-connector",
+        "creation-date": 1496654788622,
+        "creation-user": "cdm",
         "enabled": true,
         "id": 1,
         "link-config-values": {
           "configs": [
             {
-              "id": 1,
+              "id": 79,
               "inputs": [
                 {
-                  "name": "value",
-                  "type": "value",
-                  "value": "value"
+                  "name": "fromJobConfig.schemaName",
+                  "type": "STRING",
+                  "value": "rf_database"
                 }
               ],
-              "name": "value",
-              "type": "value"
+              "name": "fromJobConfig",
+              "type": "link"
             }
           ],
           "extended-configs": {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           },
           "validators": [
             {}
           ]
         },
-        "name": "value",
-        "update-date": 1,
-        "update-user": "value"
+        "name": "mysql_link",
+        "update-date": 1496654788622,
+        "update-user": "cdm"
       }
     ]
   },

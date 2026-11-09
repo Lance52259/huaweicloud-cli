@@ -68,20 +68,20 @@ hcloud DWR AsyncInvokeApiStartWorkflow/v3 --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
+    "bucket": "string",
     "inputs": {
-      "constraints": "value",
-      "default": "value",
-      "description": "value",
+      "constraints": {},
+      "default": "string",
+      "description": "string",
       "invisible": true,
-      "label": "value",
-      "parameter_name": "value",
-      "parameter_value": "value",
-      "template_parameter_name": "value",
-      "type": "value",
-      "value_type": "value"
+      "label": "string",
+      "parameter_name": "string",
+      "parameter_value": "string",
+      "template_parameter_name": "string",
+      "type": "string",
+      "value_type": "string"
     },
-    "object": "value"
+    "object": "string"
   },
   "path": {
     "graph_name": "value",

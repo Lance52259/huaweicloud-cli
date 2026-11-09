@@ -54,24 +54,24 @@ hcloud ProjectMan RenewRr --skeleton
 ```json
 {
   "body": {
-    "comment": "value",
+    "comment": "string",
     "dst_program": {
-      "name": "value",
-      "program_id": "value"
+      "name": "样例空间",
+      "program_id": "0e7fbbbc472a4693a1835988f2fff76b"
     },
     "fields": [
       {
-        "field_id": "value",
-        "name": "value",
+        "field_id": "1",
+        "name": "subject",
         "value": [
           {}
         ]
       }
     ],
-    "id": "value",
+    "id": "string",
     "src_program": {
-      "name": "value",
-      "program_id": "value"
+      "name": "样例空间",
+      "program_id": "0e7fbbbc472a4693a1835988f2fff76b"
     }
   },
   "path": {

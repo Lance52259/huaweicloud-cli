@@ -33,6 +33,32 @@ hcloud ER ShowRouteTable --cli-profile=profileName --project_id=value --er_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  route_table.id
+    string    路由表的id
+  route_table.name
+    string    路由表名字
+  route_table.description
+    string    描述信息
+  route_table.is_default_association
+    boolean    是否为默认关联的路由表
+  route_table.is_default_propagation
+    boolean    是否为默认传递路由表
+  route_table.state
+    string    路由表状态，支持的状态有pending | available | deleting | deleted | failed
+  route_table.tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  route_table.tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  route_table.created_at
+    string    创建时间
+  route_table.updated_at
+    string    更新时间
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

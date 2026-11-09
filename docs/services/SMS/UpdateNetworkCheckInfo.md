@@ -55,15 +55,15 @@ hcloud SMS UpdateNetworkCheckInfo --skeleton
 ```json
 {
   "body": {
-    "cpu_usage": 1,
+    "cpu_usage": 30,
     "destination_connectivity": true,
     "domain_connectivity": true,
-    "evaluation_result": "value",
-    "loss_percentage": 1,
-    "mem_usage": 1,
-    "migration_speed": 1,
-    "network_delay": 1,
-    "network_jitter": 1
+    "evaluation_result": "1:1:1",
+    "loss_percentage": 0,
+    "mem_usage": 20,
+    "migration_speed": 500,
+    "network_delay": 20,
+    "network_jitter": 10
   },
   "path": {
     "task_id": "value"

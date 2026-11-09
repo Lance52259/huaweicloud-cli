@@ -64,11 +64,11 @@ hcloud DCS CreateOnlineMigrationTask --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "security_group_id": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "description": "string",
+    "name": "dcs-migration-nbxm",
+    "security_group_id": "9df96622-24b7-4813-84b8-ab74552a21d7",
+    "subnet_id": "ef6b7886-f595-485e-ad5d-b6d9e0e7bee1",
+    "vpc_id": "3e76a735-9d03-4da4-af5e-79bee4ad1998"
   },
   "path": {
     "project_id": "value"

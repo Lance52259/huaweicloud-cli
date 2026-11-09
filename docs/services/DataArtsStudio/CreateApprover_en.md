@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "approver_name": "value",
-    "email": "value",
+    "app_name": "string",
+    "approver_name": "string",
+    "email": "string",
     "email_notify": true,
-    "phone_number": "value",
+    "phone_number": "string",
     "sms_notify": true,
-    "user_id": "value"
+    "user_id": "string"
   },
   "path": {
     "project_id": "value"

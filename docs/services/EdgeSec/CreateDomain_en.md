@@ -43,10 +43,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "domain_name": "value",
-    "enterprise_project_id": "value",
-    "policy_id": "value"
+    "description": "test",
+    "domain_name": "xxx.test.com",
+    "enterprise_project_id": "0",
+    "policy_id": "349ddaea671b4a44b9d4ca37c26f7e62"
   }
 }
 ```

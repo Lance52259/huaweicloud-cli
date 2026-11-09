@@ -31,6 +31,16 @@ hcloud DLI DeleteFlinkSqlJobTemplate --cli-profile=profileName --project_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the response is successful. Value true indicates success.
+  message
+    string    Message.
+  template.template_id
+    integer    Template ID.
+```
 
 ## Output Examples
 

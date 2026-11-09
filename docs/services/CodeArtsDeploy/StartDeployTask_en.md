@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "params": [
       {}
     ],
-    "record_id": "value",
-    "trigger_source": "value"
+    "record_id": "12e8b0b2a49f4bbea121b6759b2c930d",
+    "trigger_source": 0
   },
   "path": {
     "task_id": "value"

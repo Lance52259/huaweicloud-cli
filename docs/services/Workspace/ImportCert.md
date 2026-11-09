@@ -63,22 +63,22 @@ hcloud Workspace ImportCert --skeleton
 {
   "body": {
     "crl_configuration": {
-      "crl_url": "value",
+      "crl_url": "ldap:///CN=hcfactory-AD01-HCFACTORY-CA,CN=AD01-hcfactory,CN=CDP,CN=Public%20Key%20Services,CN=Services,CN=Configuration,DC=hcfactory,DC=huawei,DC=com?certificateRevocationList?base?objectClass=cRLDistributionPoint",
       "enable": true,
-      "type": "value",
-      "valid_day": 1
+      "type": "SYSTEM",
+      "valid_day": 3650
     },
     "distinguished_name": {
-      "common_name": "value",
-      "country": "value",
-      "locality": "value",
-      "organization": "value",
-      "organizational_unit": "value",
-      "state": "value"
+      "common_name": "api_test",
+      "country": "CN",
+      "locality": "DongGuan",
+      "organization": "Huawei",
+      "organizational_unit": "Workspace",
+      "state": "GuangDong"
     },
-    "key_algorithm": "value",
-    "pem_code": "value",
-    "transaction_id": "value"
+    "key_algorithm": "RSA-3072",
+    "pem_code": "string",
+    "transaction_id": "string"
   },
   "path": {
     "project_id": "value"

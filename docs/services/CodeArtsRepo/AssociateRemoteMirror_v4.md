@@ -37,6 +37,43 @@ hcloud CodeArtsRepo AssociateRemoteMirror/v4 --cli-profile=profileName --reposit
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    仓库镜像配置ID。
+  repository_id
+    integer    **参数解释：**
+    仓库ID。
+  update_status
+    string    **参数解释：**
+    同步状态。
+  last_update_at
+    string    **参数解释：**
+    最近修改时间。
+  url
+    string    **参数解释：**
+    镜像地址。
+  last_successful_update_at
+    string    **参数解释：**
+    最近同步成功时间。
+  number_of_failures
+    integer    **参数解释：**
+    同步失败次数。
+  mirroring_enabled
+    boolean    **参数解释：**
+    开启定时同步。
+  is_private
+    boolean    **参数解释：**
+    私有镜像。
+  endpoint_uuid
+    string    **参数解释：**
+    拓展点uuid。
+  last_error
+    string    **参数解释：**
+    最近失败信息。
+```
 
 ## 输出示例
 

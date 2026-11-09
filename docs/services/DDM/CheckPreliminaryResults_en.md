@@ -40,19 +40,17 @@ Successful response (HTTP 200) fields:
 ```text
   job_id
     string    job id
-  pre_check_results
-    array    Associated backend DN information
-  pre_check_results.error_detail_message
+  pre_check_results.[N].error_detail_message
     string    error detail message
-  pre_check_results.error_message
+  pre_check_results.[N].error_message
     string    error message
-  pre_check_results.handling_suggestion
+  pre_check_results.[N].handling_suggestion
     string    handling suggestion
-  pre_check_results.name
+  pre_check_results.[N].name
     string    name
-  pre_check_results.note
+  pre_check_results.[N].note
     string    note
-  pre_check_results.status
+  pre_check_results.[N].status
     string    status
 ```
 
@@ -61,19 +59,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "job_id": "string",
-  "pre_check_results": [
-    {
-      "error_detail_message": "string",
-      "error_message": "string",
-      "handling_suggestion": "string",
-      "name": "string",
-      "note": "string",
-      "status": "string"
-    }
-  ]
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -65,13 +65,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -79,16 +79,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "request_id": "value",
+    "request_id": "d6bf8eeb1f2b6e503e88f3dc3024c7e7",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,7 +96,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -123,6 +123,22 @@ hcloud CC ListGcbResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Resource ID.
+  resources.[N].tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  resources.[N].tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  resources.[N].resource_name
+    string    Resource name. This parameter is an empty string by default if there is no resource name.
+  total_count
+    integer    Total records.
+  request_id
+    string    Request ID.
+```
 
 ## Output Examples
 

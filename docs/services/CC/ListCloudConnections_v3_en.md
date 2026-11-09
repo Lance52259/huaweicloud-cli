@@ -20,27 +20,27 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --description.[N]
-    optional    array<string>    query    Description. Multiple descriptions can be queried.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project IDs.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --description
+    optional    array    query    Description. Multiple descriptions can be queried.
+  --enterprise_project_id
+    optional    array    query    Enterprise project IDs.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --name.[N]
-    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
-  --status.[N]
-    optional    array<string>    query    Cloud connection status.
+  --name
+    optional    array    query    The resource name used for query. Multiple names can be specified for query.
+  --status
+    optional    array    query    Cloud connection status.
     
     **ACTIVE**: Cloud connections are available.
-  --type.[N]
-    optional    array<string>    query    Network instance type for filtering cloud connections.
-  --used_scene.[N]
-    optional    array<string>    query    Searching for cloud connections by application scenario
+  --type
+    optional    array    query    Network instance type for filtering cloud connections.
+  --used_scene
+    optional    array    query    Searching for cloud connections by application scenario
 ```
 
 ## Examples
@@ -60,30 +60,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "description.[N]": [
+    "description": [
+      "name"
+    ],
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "id": [
+      "b30ce6acbc8f02d36b43175b950b0fc3"
+    ],
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
+    ],
+    "status": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "type": [
       "value1"
     ],
-    "id.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "status.[N]": [
-      "value1"
-    ],
-    "type.[N]": [
-      "value1"
-    ],
-    "used_scene.[N]": [
+    "used_scene": [
       "value1"
     ]
   }
@@ -102,6 +102,20 @@ hcloud CC ListCloudConnections/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  cloud_connections.[N]
+    array<string>    Cloud connection.
+```
 
 ## Output Examples
 

@@ -47,14 +47,14 @@ hcloud DC UpdateVirtualGateway --skeleton
 {
   "body": {
     "virtual_gateway": {
-      "description": "value",
+      "description": "string",
       "local_ep_group": [
         {}
       ],
       "local_ep_group_ipv6": [
         {}
       ],
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {
@@ -79,48 +79,44 @@ hcloud DC UpdateVirtualGateway --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  request_id
-    string    操作请求ID
-  virtual_gateway
-    string    -
-  virtual_gateway.admin_state_up
-    boolean    管理状态：true或false
-  virtual_gateway.bgp_asn
-    integer    虚拟网关本地的BGP自冶域号(asn)
-  virtual_gateway.description
-    string    虚拟网关的描述
-  virtual_gateway.device_id
-    string    归属的设备ID
-  virtual_gateway.enterprise_project_id
-    string    实例所属企业项目ID
-  virtual_gateway.enterprise_router_id
-    string    虚拟网关接入的ER的ID
   virtual_gateway.id
     string    虚拟网关的ID
-  virtual_gateway.local_ep_group
-    array    虚拟网关到访问云上服务IPv4子网列表，通常是vpc的cidrs
-  virtual_gateway.local_ep_group_ipv6
-    array    预留字段用于虚拟网关到访问云上服务IPv6子网列表，通常是vpc的cidrs
-  virtual_gateway.name
-    string    虚拟网关的名字
-  virtual_gateway.public_border_group
-    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。
-  virtual_gateway.redundant_device_id
-    string    归属的冗余设备ID
-  virtual_gateway.status
-    string    操作状态，合法值是：ACTIVE，DOWN，BUILD，ERROR，PENDING_CREATE，PENDING_UPDATE，PENDING_DELETE
-  virtual_gateway.tags
-    array    标签信息
-  virtual_gateway.tags.key
-    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
-  virtual_gateway.tags.value
-    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
-  virtual_gateway.tenant_id
-    string    实例所属项目ID。
-  virtual_gateway.type
-    string    虚拟网关类型：default
   virtual_gateway.vpc_id
     string    虚拟网关接入的VPC的ID
+  virtual_gateway.enterprise_router_id
+    string    虚拟网关接入的ER的ID
+  virtual_gateway.tenant_id
+    string    实例所属项目ID。
+  virtual_gateway.name
+    string    虚拟网关的名字
+  virtual_gateway.description
+    string    虚拟网关的描述
+  virtual_gateway.type
+    string    虚拟网关类型：default
+  virtual_gateway.local_ep_group.[N]
+    array<string>    虚拟网关到访问云上服务IPv4子网列表，通常是vpc的cidrs
+  virtual_gateway.local_ep_group_ipv6.[N]
+    array<string>    预留字段用于虚拟网关到访问云上服务IPv6子网列表，通常是vpc的cidrs
+  virtual_gateway.admin_state_up
+    boolean    管理状态：true或false
+  virtual_gateway.status
+    string    操作状态，合法值是：ACTIVE，DOWN，BUILD，ERROR，PENDING_CREATE，PENDING_UPDATE，PENDING_DELETE
+  virtual_gateway.bgp_asn
+    integer    虚拟网关本地的BGP自冶域号(asn)
+  virtual_gateway.enterprise_project_id
+    string    实例所属企业项目ID
+  virtual_gateway.device_id
+    string    归属的设备ID
+  virtual_gateway.redundant_device_id
+    string    归属的冗余设备ID
+  virtual_gateway.public_border_group
+    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。
+  virtual_gateway.tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  virtual_gateway.tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  request_id
+    string    操作请求ID
 ```
 
 ## 输出示例

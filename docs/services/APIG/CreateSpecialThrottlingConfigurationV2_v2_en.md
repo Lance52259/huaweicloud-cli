@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "call_limits": 1,
-    "object_id": "value",
-    "object_type": "value"
+    "call_limits": 150,
+    "object_id": "98efd77d10b54eca8170ed30a4a286a4",
+    "object_type": "APP"
   },
   "path": {
     "instance_id": "value",
@@ -76,6 +76,28 @@ hcloud APIG CreateSpecialThrottlingConfigurationV2/v2 --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  app_id
+    string    App ID.
+  app_name
+    string    App name.
+  apply_time
+    string    Throttling period.
+  call_limits
+    integer    Maximum number of times an excluded object can access an API within the throttling period.
+  id
+    string    Excluded configuration ID.
+  object_id
+    string    ID of an object specified in the excluded configuration.
+  object_name
+    string    Name of an app or a tenant to which the excluded configuration applies.
+  object_type
+    string    Excluded object type, which can be APP or USER.
+  throttle_id
+    string    Request throttling policy ID.
+```
 
 ## Output Examples
 

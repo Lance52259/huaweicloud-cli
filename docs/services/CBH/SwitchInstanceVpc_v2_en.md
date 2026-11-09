@@ -60,23 +60,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "network": {
       "private_ip": {
-        "floating_ip": "value",
-        "ip": "value",
-        "slave_ip": "value"
+        "floating_ip": "string",
+        "ip": "string",
+        "slave_ip": "string"
       },
       "public_ip": {
-        "id": "value",
-        "public_eip": "value"
+        "id": "string",
+        "public_eip": "string"
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "subnet_id": "string",
+      "vpc_id": "string"
     },
-    "server_id": "value"
+    "server_id": "string"
   },
   "path": {
     "project_id": "value"

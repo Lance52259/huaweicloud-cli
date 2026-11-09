@@ -79,6 +79,12 @@ hcloud CodeArtsRepo DownloadArchive/v4 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

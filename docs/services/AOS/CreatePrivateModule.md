@@ -86,11 +86,11 @@ hcloud AOS CreatePrivateModule --skeleton
 ```json
 {
   "body": {
-    "module_description": "value",
-    "module_name": "value",
-    "module_uri": "value",
-    "module_version": "value",
-    "version_description": "value"
+    "module_description": "string",
+    "module_name": "string",
+    "module_uri": "string",
+    "module_version": "string",
+    "version_description": "string"
   }
 }
 ```

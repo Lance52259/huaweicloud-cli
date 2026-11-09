@@ -65,6 +65,26 @@ hcloud IAM ListEntitiesForPolicyV5/v5 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy_agencies.[N].agency_id
+    string    Agency or trust agency ID. The value contains 1 to 64 characters, including only letters, digits, and hyphens (-).
+  policy_agencies.[N].attached_at
+    string    Time when an identity policy is attached.
+  policy_groups.[N].group_id
+    string    Group ID. The value contains 1 to 64 characters, including only letters, digits, and hyphens (-).
+  policy_groups.[N].attached_at
+    string    Time when an identity policy is attached.
+  policy_users.[N].user_id
+    string    IAM user ID.
+  policy_users.[N].attached_at
+    string    Time when an identity policy is attached.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

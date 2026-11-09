@@ -45,8 +45,8 @@ hcloud Meeting SetRole --skeleton
 ```json
 {
   "body": {
-    "applyChair": 1,
-    "chairmanPwd": "value"
+    "applyChair": 0,
+    "chairmanPwd": "123456"
   },
   "query": {
     "conferenceID": "value",

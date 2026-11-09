@@ -34,12 +34,10 @@ hcloud VPN ShowVpnConnectionLog --cli-profile=profileName --project_id=value --v
 成功响应（HTTP 200）字段：
 
 ```text
-  logs
-    array    日志
-  logs.raw_message
-    string    日志信息
-  logs.time
+  logs.[N].time
     integer    时间戳
+  logs.[N].raw_message
+    string    日志信息
   request_id
     string    请求ID
 ```

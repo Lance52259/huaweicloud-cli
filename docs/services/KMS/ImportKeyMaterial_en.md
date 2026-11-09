@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "encrypted_key_material": "value",
-    "encrypted_privatekey": "value",
-    "expiration_time": 1,
-    "import_token": "value",
-    "key_id": "value",
-    "sequence": "value"
+    "encrypted_key_material": "string",
+    "encrypted_privatekey": "string",
+    "expiration_time": 0,
+    "import_token": "string",
+    "key_id": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

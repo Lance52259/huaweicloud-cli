@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "character_set": "value",
-    "lc_collate": "value",
-    "lc_ctype": "value",
-    "name": "value",
-    "owner": "value",
-    "template": "value"
+    "character_set": "string",
+    "lc_collate": "string",
+    "lc_ctype": "string",
+    "name": "string",
+    "owner": "string",
+    "template": "string"
   },
   "path": {
     "instance_id": "value",

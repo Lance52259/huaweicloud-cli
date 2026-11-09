@@ -65,24 +65,24 @@ hcloud RMS CreateOrganizationPolicyAssignment --skeleton
       {}
     ],
     "managed_policy_assignment_metadata": {
-      "description": "value",
+      "description": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
-      "policy_definition_id": "value",
+      "period": "One_Hour",
+      "policy_definition_id": "string",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       }
     },
-    "organization_policy_assignment_name": "value"
+    "organization_policy_assignment_name": "string"
   },
   "path": {
     "organization_id": "value"
@@ -102,6 +102,44 @@ hcloud RMS CreateOrganizationPolicyAssignment --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  owner_id
+    string    组织合规规则创建者。
+  organization_id
+    string    组织ID。
+  organization_policy_assignment_urn
+    string    组织合规规则资源唯一标识。
+  organization_policy_assignment_id
+    string    组织合规规则ID。
+  organization_policy_assignment_name
+    string    组织合规规则名称。
+  description
+    string    描述信息。
+  period
+    string    触发周期。
+  policy_filter.region_id
+    string    区域ID
+  policy_filter.resource_provider
+    string    云服务名称
+  policy_filter.resource_type
+    string    资源类型
+  policy_filter.resource_id
+    string    资源ID
+  policy_filter.tag_key
+    string    标签键
+  policy_filter.tag_value
+    string    标签值
+  parameters.{*}.value
+    object    规则参数值
+  policy_definition_id
+    string    策略ID。
+  created_at
+    string    创建时间。
+  updated_at
+    string    更新时间。
+```
 
 ## 输出示例
 

@@ -83,10 +83,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backup_dir": "value",
-    "backup_host_ip": "value",
-    "backup_host_port": 1,
-    "host_id": "value"
+    "backup_dir": "string",
+    "backup_host_ip": "string",
+    "backup_host_port": 0,
+    "host_id": "string"
   },
   "path": {
     "project_id": "value"

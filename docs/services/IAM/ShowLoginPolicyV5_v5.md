@@ -28,6 +28,32 @@ hcloud IAM ShowLoginPolicyV5/v5 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  login_policy.user_validity_period
+    integer    如果IAM用户在该值设置的有效期（天）内未登录，则被停用，不适用于根用户。
+  login_policy.custom_info_for_login
+    string    登录提示信息。
+  login_policy.lockout_duration
+    integer    IAM用户登录锁定时长（分钟）。
+  login_policy.login_failed_times
+    integer    限定时间内登录失败次数。
+  login_policy.period_with_login_failures
+    integer    限定时间长度（分钟）。
+  login_policy.session_timeout
+    integer    登录会话失效时间。
+  login_policy.show_recent_login_info
+    boolean    是否显示最近一次的登录信息。
+  login_policy.allow_address_netmasks.[N].address_netmask
+    string    IP地址或网段，例如"192.168.0.1/24"。
+  login_policy.allow_address_netmasks.[N].description
+    string    描述信息，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+  login_policy.allow_ip_ranges.[N].ip_range
+    string    IP地址区间，例如"0.0.0.0-255.255.255.255"。
+  login_policy.allow_ip_ranges.[N].description
+    string    描述信息，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+```
 
 ## 输出示例
 

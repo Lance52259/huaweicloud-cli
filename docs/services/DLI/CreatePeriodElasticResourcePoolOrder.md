@@ -72,21 +72,21 @@ hcloud DLI CreatePeriodElasticResourcePoolOrder --skeleton
 {
   "body": {
     "auto_renew": true,
-    "charging_mode": 1,
-    "cidr_in_vpc": "value",
-    "description": "value",
-    "elastic_resource_pool_name": "value",
-    "enterprise_project_id": "value",
+    "charging_mode": 0,
+    "cidr_in_vpc": "string",
+    "description": "string",
+    "elastic_resource_pool_name": "string",
+    "enterprise_project_id": "string",
     "label": {
       "{*}": "value"
     },
-    "max_cu": 1,
-    "min_cu": 1,
-    "period_num": 1,
-    "period_type": "value",
+    "max_cu": 0,
+    "min_cu": 0,
+    "period_num": 0,
+    "period_type": "year",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
@@ -109,6 +109,16 @@ hcloud DLI CreatePeriodElasticResourcePoolOrder --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    -
+  message
+    string    -
+  order_id
+    string    -
+```
 
 ## 输出示例
 

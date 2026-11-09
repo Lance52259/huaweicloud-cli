@@ -68,19 +68,19 @@ hcloud eiHealth GenerateComplexCombine/v1 --skeleton
   "body": {
     "ligand": {
       "add_hydrogen": true,
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
     "receptor": {
       "add_hydrogen": true,
       "file": {
         "add_hydrogen": true,
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
       "remove_ion": true,
       "remove_ligand": true,

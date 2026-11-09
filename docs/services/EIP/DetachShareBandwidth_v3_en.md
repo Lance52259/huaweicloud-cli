@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "publicip": {
       "bandwidth": {
-        "charge_mode": "value",
-        "name": "value",
-        "size": 1
+        "charge_mode": "bandwidth",
+        "name": "bandwidth-test",
+        "size": "5"
       }
     }
   },

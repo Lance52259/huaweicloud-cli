@@ -73,9 +73,9 @@ hcloud DNS UpdatePublicZone --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "email": "value",
-    "ttl": 1
+    "description": "string",
+    "email": "string",
+    "ttl": 0
   },
   "path": {
     "zone_id": "value"

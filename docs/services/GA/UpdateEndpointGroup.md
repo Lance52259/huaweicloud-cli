@@ -43,9 +43,9 @@ hcloud GA UpdateEndpointGroup --skeleton
 {
   "body": {
     "endpoint_group": {
-      "description": "value",
-      "name": "value",
-      "traffic_dial_percentage": 1
+      "description": "endpoint-group description",
+      "name": "endpoint-group1",
+      "traffic_dial_percentage": 10
     }
   },
   "path": {
@@ -66,6 +66,53 @@ hcloud GA UpdateEndpointGroup --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  endpoint_group.id
+    string    终端节点组ID。
+  endpoint_group.name
+    string    终端节点组名称，取值范围：1~64个字符之间，只能由数字、字母、中划线和中文组成。
+  endpoint_group.description
+    string    终端节点组描述信息，取值范围：0~255个字符之间，禁止输入字符：<>。
+  endpoint_group.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  endpoint_group.traffic_dial_percentage
+    integer    流量拨分到此组的百分比。
+  endpoint_group.region_id
+    string    终端节点组所属区域ID。
+  endpoint_group.listeners.[N].id
+    string    关联监听器ID。
+  endpoint_group.created_at
+    string    创建时间。
+  endpoint_group.updated_at
+    string    更新时间。
+  endpoint_group.domain_id
+    string    租户ID。
+  endpoint_group.frozen_info.status
+    integer    云服务或资源实例状态，取值：
+    - 0：解冻/正常（云服务恢复正常）。
+    - 1：冻结（资源和数据会保留，但租户无法再正常使用云服务）。
+    - 2：删除/终止（资源和数据将清除）。
+  endpoint_group.frozen_info.effect
+    integer    在冻结/解冻操作下，取值：
+    - 1（默认值）：冻结可释放。
+    - 2：冻结不可释放。
+    - 3：冻结后不可续费。
+  endpoint_group.frozen_info.scene.[N]
+    array<string>    更新云服务状态的业务场景，取值：
+    - ARREAR（默认值）：欠费场景。为正常的运营业务场景，包括包周期资源到期、按需资源扣费失败。
+    - POLICE：公安冻结场景。
+    - ILLEGAL：违规冻结场景。
+    - VERIFY：客户未实名认证冻结场景。
+    - PARTNER：合作伙伴冻结（合作伙伴冻结子客户资源）。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

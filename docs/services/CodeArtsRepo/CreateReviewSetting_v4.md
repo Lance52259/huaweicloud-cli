@@ -98,6 +98,75 @@ hcloud CodeArtsRepo CreateReviewSetting/v4 --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  categories_and_modules_enabled
+    boolean    **参数解释：**
+    是否启用启用检视意见分类与模块。
+  secondary_category_enabled
+    boolean    **参数解释：**
+    是否启用系统预置检视意见分类。
+  primary_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  primary_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  primary_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+  review_default_categories.[N]
+    array<string>    **参数解释：**
+    检视意见分类的key(已勾选)。
+  review_customized_categories.[N]
+    array<string>    **参数解释：**
+    自定义分类。
+  review_modules.[N]
+    array<string>    **参数解释：**
+    检视意见模块。
+  secondary_category_type
+    string    **参数解释：**
+    系统预置检视意见分类类型(启用系统预置检视意见分类时返回，默认'HiCode')。
+  secondary_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  secondary_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  secondary_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+  note_required_attributes.[N].name
+    string    **参数解释：**
+    必填字段名称。
+    描述：Body
+    严重程度：Severity
+    指派给：AssigneeId
+    意见分类：ReviewCategories
+    意见模块：ReviewModules
+  note_required_attributes.[N].is_required
+    boolean    **参数解释：**
+    是否必填。
+  codehub_default_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  codehub_default_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  codehub_default_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+  hicode_default_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  hicode_default_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  hicode_default_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+```
 
 ## 输出示例
 

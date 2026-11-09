@@ -73,8 +73,8 @@ hcloud ServiceStage ShowJobDetail/v2 --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  job
-    string    -
+  task_count
+    integer    部署任务数量。
   job.CREATED_BY
     string    创建者。
   job.EXECUTION_STATUS
@@ -93,27 +93,23 @@ hcloud ServiceStage ShowJobDetail/v2 --cli-profile=profileName --cli-jsonInput=r
     string    创建租户的项目ID。
   job.SERVICE_INSTANCE_ID
     string    实例ID。
-  task_count
-    integer    部署任务数量。
-  tasks
-    array    部署任务列表。
-  tasks.CREATED_AT
+  tasks.[N].CREATED_AT
     string    创建时间。
-  tasks.LAST_HEALTH_CHECK
+  tasks.[N].LAST_HEALTH_CHECK
     string    健康检查时间。
-  tasks.MESSAGES
+  tasks.[N].MESSAGES
     string    消息。
-  tasks.OWNER_ID
+  tasks.[N].OWNER_ID
     string    创建用户ID。
-  tasks.TASK_ID
+  tasks.[N].TASK_ID
     string    任务ID。
-  tasks.TASK_INDEX
+  tasks.[N].TASK_INDEX
     integer    任务序号。
-  tasks.TASK_NAME
+  tasks.[N].TASK_NAME
     string    任务名称。
-  tasks.TASK_STATUS
+  tasks.[N].TASK_STATUS
     string    任务状态。
-  tasks.TASK_TYPE
+  tasks.[N].TASK_TYPE
     string    任务类型。
 ```
 
@@ -148,6 +144,26 @@ hcloud ServiceStage ShowJobDetail/v2 --cli-profile=profileName --cli-jsonInput=r
       "TASK_TYPE": "string"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

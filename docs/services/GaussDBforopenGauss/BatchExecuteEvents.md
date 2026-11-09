@@ -106,16 +106,16 @@ hcloud GaussDBforopenGauss BatchExecuteEvents --skeleton
   "body": {
     "event_instances": [
       {
-        "event_id": "value",
-        "instance_id": "value"
+        "event_id": "string",
+        "instance_id": "string"
       }
     ],
     "event_schedule_window": {
-      "end_time": "value",
-      "planned_day": "value",
-      "start_time": "value"
+      "end_time": "string",
+      "planned_day": "string",
+      "start_time": "string"
     },
-    "operation_type": "value"
+    "operation_type": "string"
   },
   "path": {
     "project_id": "value"

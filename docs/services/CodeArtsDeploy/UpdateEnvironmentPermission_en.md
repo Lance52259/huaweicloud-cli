@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "permission_name": "value",
+    "permission_name": "can_edit",
     "permission_value": true,
-    "role_id": "value"
+    "role_id": "fb3ecb58-9e5e-4181-a77e-4278a86c4db8"
   },
   "path": {
     "application_id": "value",

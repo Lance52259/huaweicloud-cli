@@ -57,17 +57,17 @@ hcloud ProjectMan ShowTenantIssueList --skeleton
     "filter": [
       {
         "{*}": {
-          "operator": "value",
+          "operator": "||",
           "values": [
             {}
           ]
         }
       }
     ],
-    "filter_mode": "value",
+    "filter_mode": "string",
     "page": {
-      "page_no": 1,
-      "page_size": 1
+      "page_no": 10,
+      "page_size": 10
     },
     "return_fields": [
       {}
@@ -75,7 +75,7 @@ hcloud ProjectMan ShowTenantIssueList --skeleton
     "sort": [
       {
         "asc": true,
-        "field": "value"
+        "field": "string"
       }
     ]
   },

@@ -18,8 +18,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --inter_region_bandwidth
-    required    object    body    -
   --inter_region_bandwidth.bandwidth
     required    integer    body    Inter-region bandwidth.
   --inter_region_bandwidth.bandwidth_package_id
@@ -48,16 +46,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "inter_region_bandwidth": {
-      "bandwidth": 1,
-      "bandwidth_package_id": "value",
-      "cloud_connection_id": "value",
+      "bandwidth": 20,
+      "bandwidth_package_id": "a3bad42033b84e269e9bbdf67aa8e72b",
+      "cloud_connection_id": "a3bad42033b84e269e9bbdf67aa8e72b",
       "inter_region_ids": [
         {}
       ]
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -74,6 +72,32 @@ hcloud CC CreateInterRegionBandwidth/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  request_id
+    string    Request ID.
+  inter_region_bandwidth.id
+    string    Instance ID.
+  inter_region_bandwidth.name
+    string    Instance name.
+  inter_region_bandwidth.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  inter_region_bandwidth.domain_id
+    string    ID of the account that the instance belongs to.
+  inter_region_bandwidth.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  inter_region_bandwidth.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  inter_region_bandwidth.cloud_connection_id
+    string    Cloud connection ID.
+  inter_region_bandwidth.bandwidth_package_id
+    string    Bandwidth package ID.
+  inter_region_bandwidth.inter_regions.[N]
+    array<string>    Inter-region bandwidth details.
+  inter_region_bandwidth.bandwidth
+    integer    Bandwidth capacity, in Mbit/s.
+```
 
 ## Output Examples
 

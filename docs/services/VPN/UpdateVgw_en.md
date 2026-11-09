@@ -19,6 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
+  --vpn_gateway
+    required    string    body    Specifies the vpn gateway.
   --vpn_gateway.eip_id_1
     optional    string    body    Specifies the ID of the new EIP, which is used as the first EIP of the VPN gateway in active-active mode or the active EIP of the VPN gateway in active-standby mode.
   --vpn_gateway.eip_id_2
@@ -29,6 +31,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    array<string>    body    Specifies the local ipv6 subnet.
   --vpn_gateway.name
     optional    string    body    Specifies a gateway name.
+  --vpn_gateway.policy_template
+    optional    string    body    Specifies the policy template.
+  --vpn_gateway.policy_template.ike_policy
+    optional    string    body    Specifies the ike policy.
   --vpn_gateway.policy_template.ike_policy.authentication_algorithm
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ike_policy.dh_group
@@ -37,6 +43,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ike_policy.lifetime_seconds
     optional    integer    body    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
+  --vpn_gateway.policy_template.ipsec_policy
+    optional    string    body    Specifies the ipsec policy.
   --vpn_gateway.policy_template.ipsec_policy.authentication_algorithm
     optional    string    body    Specifies an encryption algorithm.
   --vpn_gateway.policy_template.ipsec_policy.encryption_algorithm
@@ -65,27 +73,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vpn_gateway": {
-      "eip_id_1": "value",
-      "eip_id_2": "value",
+      "eip_id_1": "f1469b4a-df0b-4a98-a538-bb7de91cf493",
+      "eip_id_2": "4d3e6ad3-5c54-403d-8a68-1bcfbf780cbc",
       "local_subnets": [
         {}
       ],
       "local_subnets_v6": [
         {}
       ],
-      "name": "value",
+      "name": "string",
       "policy_template": {
         "ike_policy": {
-          "authentication_algorithm": "value",
-          "dh_group": "value",
-          "encryption_algorithm": "value",
-          "lifetime_seconds": 1
+          "authentication_algorithm": "sha2-256",
+          "dh_group": "group15",
+          "encryption_algorithm": "aes-128",
+          "lifetime_seconds": 86400
         },
         "ipsec_policy": {
-          "authentication_algorithm": "value",
-          "encryption_algorithm": "value",
-          "lifetime_seconds": 1,
-          "pfs": "value"
+          "authentication_algorithm": "sha2-256",
+          "encryption_algorithm": "aes-128",
+          "lifetime_seconds": 3600,
+          "pfs": "group14"
         }
       }
     }
@@ -112,61 +120,64 @@ hcloud VPN UpdateVgw --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
   vpn_gateway
     string    Specifies the vpn gateway.
+  vpn_gateway.id
+    string    Specifies a VPN gateway ID.
+  vpn_gateway.name
+    string    Specifies a VPN gateway name.
+  vpn_gateway.attachment_type
+    string    Specifies the association mode.
+  vpn_gateway.ip_version
+    string    Specifies the ip protocol version of the VPN gateway
+  vpn_gateway.certificate_id
+    string    Specifies the id of certificate.
+  vpn_gateway.er_id
+    string    Specifies the ID of the enterprise router instance to which the VPN gateway connects.
+  vpn_gateway.vpc_id
+    string    Specifies the ID of the VPC to which the VPN gateway connects.
+  vpn_gateway.local_subnets.[N]
+    array<string>    Specifies the local subnet.
+  vpn_gateway.local_subnets_v6.[N]
+    array<string>    Specifies the local ipv6 subnet. Set this parameter only when **attachment_type** is set to **vpc** and **ip_version** is set to **ipv6**.
+  vpn_gateway.connect_subnet
+    string    Specifies the ID of the VPC subnet used by the VPN gateway.
+  vpn_gateway.network_type
+    string    Specifies the network type of the VPN gateway. The default value is **public**.
+  vpn_gateway.access_vpc_id
+    string    Specifies the ID of the access VPC used by the VPN gateway. When this parameter is not set, the value of **vpc_id** is used by default.
+  vpn_gateway.access_subnet_id
+    string    Specifies the ID of the subnet in the access VPC used by the VPN gateway.
   vpn_gateway.access_private_ip_1
     string    Specifies private IP address 1 of a private VPN gateway. Set this parameter if a private VPN gateway needs to use specified IP addresses. In active/standby gateway mode, the specified IP address is the active IP address. In active-active gateway mode, the specified IP address is active IP address 1.
   vpn_gateway.access_private_ip_2
     string    Specifies private IP address 2 of a private VPN gateway. Set this parameter if a private VPN gateway needs to use specified IP addresses. In active/standby gateway mode, the specified IP address is the standby IP address. In active-active gateway mode, the specified IP address is active IP address 2.
-  vpn_gateway.access_subnet_id
-    string    Specifies the ID of the subnet in the access VPC used by the VPN gateway.
-  vpn_gateway.access_vpc_id
-    string    Specifies the ID of the access VPC used by the VPN gateway. When this parameter is not set, the value of **vpc_id** is used by default.
-  vpn_gateway.attachment_type
-    string    Specifies the association mode.
-  vpn_gateway.availability_zone_ids
-    array    Specifies the AZ list.
   vpn_gateway.bgp_asn
     integer    Specifies the BGP AS number.
-  vpn_gateway.certificate_id
-    string    Specifies the id of certificate.
-  vpn_gateway.connect_subnet
-    string    Specifies the ID of the VPC subnet used by the VPN gateway.
+  vpn_gateway.flavor
+    string    Specifies the specification of the VPN gateway.
+  vpn_gateway.availability_zone_ids.[N]
+    array<string>    Specifies the AZ list.
   vpn_gateway.connection_number
     integer    Specifies the maximum number of VPN connections that can be created.
-  vpn_gateway.created_at
-    string    Specifies the creation time.
+  vpn_gateway.used_connection_number
+    integer    Specifies the number of VPN connections in use.
+  vpn_gateway.used_connection_group
+    integer    Specifies the number of VPN connection groups in use.
+  vpn_gateway.enterprise_project_id
+    string    Specifies an enterprise project ID.
+  vpn_gateway.ha_mode
+    string    Specifies the HA mode.
   vpn_gateway.eip1
     string    Specifies dual-active VPN gateway indicates the use of the first EIP, while the active/standby mode gateway indicates the primary EIP.
-  vpn_gateway.eip1.bandwidth_billing_info
-    string    Specifies the bandwidth order information.
-  vpn_gateway.eip1.bandwidth_id
-    string    Specifies the bandwidth ID.
-  vpn_gateway.eip1.bandwidth_name
-    string    Specifies the bandwidth name.
-  vpn_gateway.eip1.bandwidth_size
-    integer    Specifies the bandwidth
-  vpn_gateway.eip1.charge_mode
-    string    Specifies whether the billing is based on traffic or bandwidth.
-     Value range:
-     **bandwidth**: billed by bandwidth
-     **traffic**: billed by traffic
-     **95peak_plus**: billed by 95th percentile bandwidth (enhanced)
   vpn_gateway.eip1.id
     string    Specifies an EIP ID.
-  vpn_gateway.eip1.ip_address
-    string    Specifies a public IPv4 address.
-  vpn_gateway.eip1.ip_billing_info
-    string    Specifies the EIP order information.
-    This parameter is available only for yearly/monthly EIPs.
   vpn_gateway.eip1.ip_version
     integer    Specifies the EIP version.
      The value can only be **4**.
-  vpn_gateway.eip1.share_type
-    string    Specifies a bandwidth type.
-     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
+  vpn_gateway.eip1.ip_billing_info
+    string    Specifies the EIP order information.
+    This parameter is available only for yearly/monthly EIPs.
   vpn_gateway.eip1.type
     string    Specifies the EIP type.
      The value can be **5_bgp** (dynamic BGP) or **5_sbgp** (static BGP).
@@ -187,35 +198,35 @@ Successful response (HTTP 200) fields:
      LA-Lima1: 5_bgp
      LA-Santiago2: 5_bgp
     The configured value must be supported by the system.
-  vpn_gateway.eip2
-    string    Specifies dual-active VPN gateway indicates the use of the first EIP, while the active/standby mode gateway indicates the utilized EIP.
-  vpn_gateway.eip2.bandwidth_billing_info
-    string    Specifies the bandwidth order information.
-  vpn_gateway.eip2.bandwidth_id
-    string    Specifies the bandwidth ID.
-  vpn_gateway.eip2.bandwidth_name
-    string    Specifies the bandwidth name.
-  vpn_gateway.eip2.bandwidth_size
-    integer    Specifies the bandwidth
-  vpn_gateway.eip2.charge_mode
+  vpn_gateway.eip1.ip_address
+    string    Specifies a public IPv4 address.
+  vpn_gateway.eip1.charge_mode
     string    Specifies whether the billing is based on traffic or bandwidth.
      Value range:
      **bandwidth**: billed by bandwidth
      **traffic**: billed by traffic
      **95peak_plus**: billed by 95th percentile bandwidth (enhanced)
+  vpn_gateway.eip1.bandwidth_id
+    string    Specifies the bandwidth ID.
+  vpn_gateway.eip1.bandwidth_size
+    integer    Specifies the bandwidth
+  vpn_gateway.eip1.bandwidth_name
+    string    Specifies the bandwidth name.
+  vpn_gateway.eip1.bandwidth_billing_info
+    string    Specifies the bandwidth order information.
+  vpn_gateway.eip1.share_type
+    string    Specifies a bandwidth type.
+     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
+  vpn_gateway.eip2
+    string    Specifies dual-active VPN gateway indicates the use of the first EIP, while the active/standby mode gateway indicates the utilized EIP.
   vpn_gateway.eip2.id
     string    Specifies an EIP ID.
-  vpn_gateway.eip2.ip_address
-    string    Specifies a public IPv4 address.
-  vpn_gateway.eip2.ip_billing_info
-    string    Specifies the EIP order information.
-    This parameter is available only for yearly/monthly EIPs.
   vpn_gateway.eip2.ip_version
     integer    Specifies the EIP version.
      The value can only be **4**.
-  vpn_gateway.eip2.share_type
-    string    Specifies a bandwidth type.
-     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
+  vpn_gateway.eip2.ip_billing_info
+    string    Specifies the EIP order information.
+    This parameter is available only for yearly/monthly EIPs.
   vpn_gateway.eip2.type
     string    Specifies the EIP type.
      The value can be **5_bgp** (dynamic BGP) or **5_sbgp** (static BGP).
@@ -236,36 +247,39 @@ Successful response (HTTP 200) fields:
      LA-Lima1: 5_bgp
      LA-Santiago2: 5_bgp
     The configured value must be supported by the system.
-  vpn_gateway.enterprise_project_id
-    string    Specifies an enterprise project ID.
-  vpn_gateway.er_id
-    string    Specifies the ID of the enterprise router instance to which the VPN gateway connects.
-  vpn_gateway.flavor
-    string    Specifies the specification of the VPN gateway.
-  vpn_gateway.ha_mode
-    string    Specifies the HA mode.
-  vpn_gateway.id
-    string    Specifies a VPN gateway ID.
-  vpn_gateway.ip_version
-    string    Specifies the ip protocol version of the VPN gateway
-  vpn_gateway.local_subnets
-    array    Specifies the local subnet.
-  vpn_gateway.local_subnets_v6
-    array    Specifies the local ipv6 subnet. Set this parameter only when **attachment_type** is set to **vpc** and **ip_version** is set to **ipv6**.
-  vpn_gateway.name
-    string    Specifies a VPN gateway name.
-  vpn_gateway.network_type
-    string    Specifies the network type of the VPN gateway. The default value is **public**.
+  vpn_gateway.eip2.ip_address
+    string    Specifies a public IPv4 address.
+  vpn_gateway.eip2.charge_mode
+    string    Specifies whether the billing is based on traffic or bandwidth.
+     Value range:
+     **bandwidth**: billed by bandwidth
+     **traffic**: billed by traffic
+     **95peak_plus**: billed by 95th percentile bandwidth (enhanced)
+  vpn_gateway.eip2.bandwidth_id
+    string    Specifies the bandwidth ID.
+  vpn_gateway.eip2.bandwidth_size
+    integer    Specifies the bandwidth
+  vpn_gateway.eip2.bandwidth_name
+    string    Specifies the bandwidth name.
+  vpn_gateway.eip2.bandwidth_billing_info
+    string    Specifies the bandwidth order information.
+  vpn_gateway.eip2.share_type
+    string    Specifies a bandwidth type.
+     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
+  vpn_gateway.created_at
+    string    Specifies the creation time.
+  vpn_gateway.updated_at
+    string    Specifies the update time.
   vpn_gateway.policy_template
     string    Specifies the policy template.
   vpn_gateway.policy_template.ike_policy
     string    Specifies the ike policy.
-  vpn_gateway.policy_template.ike_policy.authentication_algorithm
-    string    Specifies the authentication algorithm.
-  vpn_gateway.policy_template.ike_policy.dh_group
-    string    Specifies a DH group.
   vpn_gateway.policy_template.ike_policy.encryption_algorithm
     string    Specifies the encryption algorithm.
+  vpn_gateway.policy_template.ike_policy.dh_group
+    string    Specifies a DH group.
+  vpn_gateway.policy_template.ike_policy.authentication_algorithm
+    string    Specifies the authentication algorithm.
   vpn_gateway.policy_template.ike_policy.lifetime_seconds
     integer    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
   vpn_gateway.policy_template.ipsec_policy
@@ -274,24 +288,16 @@ Successful response (HTTP 200) fields:
     string    Specifies the authentication algorithm.
   vpn_gateway.policy_template.ipsec_policy.encryption_algorithm
     string    Specifies the encryption algorithm.
-  vpn_gateway.policy_template.ipsec_policy.lifetime_seconds
-    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
   vpn_gateway.policy_template.ipsec_policy.pfs
     string    Specifies a DH group.
-  vpn_gateway.tags
-    array    Specifies a tag.
-  vpn_gateway.tags.key
+  vpn_gateway.policy_template.ipsec_policy.lifetime_seconds
+    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
+  vpn_gateway.tags.[N].key
     string    Specifies a tag key.
-  vpn_gateway.tags.value
+  vpn_gateway.tags.[N].value
     string    Specifies a tag value.
-  vpn_gateway.updated_at
-    string    Specifies the update time.
-  vpn_gateway.used_connection_group
-    integer    Specifies the number of VPN connection groups in use.
-  vpn_gateway.used_connection_number
-    integer    Specifies the number of VPN connections in use.
-  vpn_gateway.vpc_id
-    string    Specifies the ID of the VPC to which the VPN gateway connects.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

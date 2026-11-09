@@ -18,8 +18,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --authorisation
-    required    object    body    -
   --authorisation.cloud_connection_domain_id
     required    string    body    Account ID of the network instance that another account allows you to use.
   --authorisation.cloud_connection_id
@@ -56,18 +54,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "authorisation": {
-      "cloud_connection_domain_id": "value",
-      "cloud_connection_id": "value",
-      "description": "value",
-      "instance_id": "value",
-      "instance_type": "value",
-      "name": "value",
-      "project_id": "value",
-      "region_id": "value"
+      "cloud_connection_domain_id": "ff808081797e287301799d6917aa2203",
+      "cloud_connection_id": "a3bad42033b84e269e9bbdf67aa8e72b",
+      "description": "description",
+      "instance_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "instance_type": "vpc",
+      "name": "name",
+      "project_id": "32f7402e18154ce5861c9989df956394",
+      "region_id": "region-abc"
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -84,6 +82,40 @@ hcloud CC CreateAuthorisation/v3 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  request_id
+    string    Request ID.
+  authorisation.id
+    string    Instance ID.
+  authorisation.name
+    string    Instance name.
+  authorisation.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  authorisation.instance_id
+    string    ID of the network instance (VPC or virtual gateway).
+  authorisation.project_id
+    string    Project ID.
+  authorisation.region_id
+    string    Region ID.
+  authorisation.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  authorisation.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  authorisation.domain_id
+    string    ID of the account that the instance belongs to.
+  authorisation.cloud_connection_id
+    string    Cloud connection ID.
+  authorisation.status
+    string    Authorization status.
+  authorisation.instance_type
+    string    Type of an authorized network instance.
+  authorisation.cloud_connection_domain_id
+    string    Account ID of the network instance that another account allows you to use.
+  authorisation.is_loaded_by_cloud_connection
+    boolean    Whether an authorized VPC has been loaded to a cloud connection.
+```
 
 ## Output Examples
 

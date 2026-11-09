@@ -75,119 +75,115 @@ hcloud CodeArtsRepo ListDiscussionTemplates/v4 --cli-profile=profileName --cli-j
 Successful response (HTTP 200) fields:
 
 ```text
-  assignee
-    string    -
-  assignee.id
-    integer    **Definition**
-    User ID.
-  assignee.name
-    string    **Definition**
-    Username.
-  assignee.username
-    string    **Definition**
-    Username.
-  assignee.avatar_path
-    string    User profile picture path
-  assignee.avatar_url
-    string    User profile picture URL
-  assignee.email
-    string    User email
-  assignee.error_message
-    string    **Definition**
-    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
-  assignee.name_cn
-    string    Username (CN)
-  assignee.nick_name
-    string    User alias
-  assignee.service_license_status
-    integer    Service-level permission status. 0: disabled; 1: enabled
-  assignee.state
-    string    **Definition**:
-    User status
-    **Value range**:
-    - active: available account
-    - blocked: locked user
-    - error: The user is not found
-  assignee.tenant_name
-    string    Tenant name
-  assignee.web_url
-    string    User homepage
-  assignee_id
-    integer    **Definition**
-    Default assignee.
-  categories
-    string    **Definition**
-    Comment type key.
-  categories_cn
-    string    **Definition**
-    Comment type (CN).
-  categories_en
-    string    **Definition**
-    Comment type.
-  created_at
-    string    **Definition**
-    Creation time.
-  creator
-    string    -
-  creator.id
-    integer    **Definition**
-    User ID.
-  creator.name
-    string    **Definition**
-    Username.
-  creator.username
-    string    **Definition**
-    Username.
-  creator.avatar_path
-    string    User profile picture path
-  creator.avatar_url
-    string    User profile picture URL
-  creator.email
-    string    User email
-  creator.error_message
-    string    **Definition**
-    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
-  creator.name_cn
-    string    Username (CN)
-  creator.nick_name
-    string    User alias
-  creator.service_license_status
-    integer    Service-level permission status. 0: disabled; 1: enabled
-  creator.state
-    string    **Definition**:
-    User status
-    **Value range**:
-    - active: available account
-    - blocked: locked user
-    - error: The user is not found
-  creator.tenant_name
-    string    Tenant name
-  creator.web_url
-    string    User homepage
-  creator_id
-    integer    **Definition**
-    Template author ID.
-  description
-    string    **Definition**
-    Description.
-  id
+  [N].id
     integer    **Definition**
     Review comment template primary key ID.
-  is_default
-    boolean    **Definition**
-    Whether to set as the default template.
-  modules
-    array    **Definition**
-    Review comment module.
-  review_severity
-    string    **Definition**
-    Severity key.
-  template_name
+  [N].template_name
     string    **Definition**
     Template name.
-  updated_at
+  [N].description
+    string    **Definition**
+    Description.
+  [N].assignee_id
+    integer    **Definition**
+    Default assignee.
+  [N].categories
+    string    **Definition**
+    Comment type key.
+  [N].categories_en
+    string    **Definition**
+    Comment type.
+  [N].categories_cn
+    string    **Definition**
+    Comment type (CN).
+  [N].modules.[N]
+    array<string>    **Definition**
+    Review comment module.
+  [N].review_severity
+    string    **Definition**
+    Severity key.
+  [N].is_default
+    boolean    **Definition**
+    Whether to set as the default template.
+  [N].creator_id
+    integer    **Definition**
+    Template author ID.
+  [N].created_at
+    string    **Definition**
+    Creation time.
+  [N].updated_at
     string    **Definition**
     Update time.
+  [N].creator.id
+    integer    **Definition**
+    User ID.
+  [N].creator.name
+    string    **Definition**
+    Username.
+  [N].creator.username
+    string    **Definition**
+    Username.
+  [N].creator.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].creator.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].creator.avatar_url
+    string    User profile picture URL
+  [N].creator.avatar_path
+    string    User profile picture path
+  [N].creator.email
+    string    User email
+  [N].creator.name_cn
+    string    Username (CN)
+  [N].creator.web_url
+    string    User homepage
+  [N].creator.nick_name
+    string    User alias
+  [N].creator.tenant_name
+    string    Tenant name
+  [N].creator.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].assignee.id
+    integer    **Definition**
+    User ID.
+  [N].assignee.name
+    string    **Definition**
+    Username.
+  [N].assignee.username
+    string    **Definition**
+    Username.
+  [N].assignee.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].assignee.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].assignee.avatar_url
+    string    User profile picture URL
+  [N].assignee.avatar_path
+    string    User profile picture path
+  [N].assignee.email
+    string    User email
+  [N].assignee.name_cn
+    string    Username (CN)
+  [N].assignee.web_url
+    string    User homepage
+  [N].assignee.nick_name
+    string    User alias
+  [N].assignee.tenant_name
+    string    Tenant name
+  [N].assignee.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
 ```
 
 ## Output Examples

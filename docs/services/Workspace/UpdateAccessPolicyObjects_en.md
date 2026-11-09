@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policy_objects_list": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER"
       }
     ]
   },

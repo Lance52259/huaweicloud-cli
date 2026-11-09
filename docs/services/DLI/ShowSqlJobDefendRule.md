@@ -44,8 +44,8 @@ hcloud DLI ShowSqlJobDefendRule --cli-profile=profileName --project_id=value --r
     object    规则详情
   project_id
     string    项目编号
-  queue_names
-    array    队列名称
+  queue_names.[N]
+    array<string>    队列名称
   rule_id
     string    规则类型
   rule_name

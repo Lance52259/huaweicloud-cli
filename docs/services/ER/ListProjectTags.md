@@ -38,6 +38,16 @@ hcloud ER ListProjectTags --cli-profile=profileName --project_id=value --resourc
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签键，不能为空，最大长度127个unicode字符。
+  tags.[N].values.[N]
+    array<string>    值列表，每个值最大长度255个unicode字符。
+  total_count
+    integer    总记录数。
+```
 
 ## 输出示例
 

@@ -65,9 +65,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination": "value",
-    "destination_type": "value",
-    "routing_key": "value"
+    "destination": "string",
+    "destination_type": "string",
+    "routing_key": "string"
   },
   "path": {
     "exchange": "value",

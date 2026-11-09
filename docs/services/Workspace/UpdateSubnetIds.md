@@ -60,7 +60,7 @@ hcloud Workspace UpdateSubnetIds --skeleton
         "used_subnet_ids": [
           {}
         ],
-        "vpc_id": "value"
+        "vpc_id": "string"
       }
     ]
   },

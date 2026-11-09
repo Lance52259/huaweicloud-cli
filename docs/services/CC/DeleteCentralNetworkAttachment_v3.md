@@ -34,6 +34,92 @@ hcloud CC DeleteCentralNetworkAttachment/v3 --cli-profile=profileName --attachme
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_attachment.id
+    string    实例ID。
+  central_network_attachment.name
+    string    实例名称。
+  central_network_attachment.description
+    string    实例描述。不支持 <>。
+  central_network_attachment.domain_id
+    string    实例所属账号ID。
+  central_network_attachment.state
+    string    中心网络连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FREEZING (冻结中)
+    - UNFREEZING (解冻中)
+    - RECOVERING (恢复中)
+    - FAILED (失败)
+    - DELETED (已删除)
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_attachment.central_network_id
+    string    中心网络ID。
+  central_network_attachment.central_network_plane_id
+    string    中心网络平面ID。
+  central_network_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  central_network_attachment.bandwidth_type
+    string    带宽类型包括：
+    - BandwidthPackage (按带宽计费，需要绑定全域互联带宽，并指定分配带宽大小)
+    - TestBandwidth (不收费的测试带宽，仅保留最小带宽，用于测试跨地域连通性）
+  central_network_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  central_network_attachment.is_frozen
+    boolean    是否冻结。
+  central_network_attachment.enterprise_router_id
+    string    企业路由器的ID。
+  central_network_attachment.enterprise_router_project_id
+    string    企业路由器的项目ID。
+  central_network_attachment.enterprise_router_region_id
+    string    ER路由器的regionID。
+  central_network_attachment.enterprise_router_attachment_id
+    string    企业路由器的连接ID。
+  central_network_attachment.attachment_instance_type
+    string    接入网络实例类型，GDGW (专线)和ER_ROUTE_TABLE (路由表)。
+  central_network_attachment.attachment_instance_id
+    string    中心网络附件对端实例ID，企业路由器的路由表ID或者GDGW的ID。
+  central_network_attachment.attachment_id
+    string    中心网络附件对端实例的连接ID，企业路由器的连接ID或者GDGW的连接ID。
+  central_network_attachment.attachment_instance_project_id
+    string    中心网络附件对端实例的项目ID。
+  central_network_attachment.attachment_instance_region_id
+    string    中心网络附件对端实例的regionID。
+  central_network_attachment.attachment_instance_site_code
+    string    中心网络附件对端实例的站点编码。
+  central_network_attachment.enterprise_router_site_code
+    string    中心网络企业路由器的站点编码。
+  central_network_attachment.specification_value.auto_associate_route_enabled
+    boolean    使能自动创建关联路由
+  central_network_attachment.specification_value.auto_propagate_route_enabled
+    boolean    使能自动创建传播路由
+  central_network_attachment.specification_value.enterprise_router_table_id
+    string    企业路由器的路由表ID。
+  central_network_attachment.specification_value.attachment_parent_instance_id
+    string    连接的父资源ID，这里表示企业路由器ID。
+  central_network_attachment.specification_value.hosted_cloud
+    string    - HWCloud (华为云)
+    - Ireland (爱尔兰)
+  central_network_attachment.specification_value.approved_state
+    string    审批状态。
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_attachment.specification_value.reason
+    string    审批拒绝创建附件的原因。
+```
 
 ## 输出示例
 

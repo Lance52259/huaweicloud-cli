@@ -51,22 +51,22 @@ hcloud IEC BatchListMetricData --skeleton
 ```json
 {
   "body": {
-    "filter": "value",
-    "from": 1,
+    "filter": "string",
+    "from": 0,
     "metrics": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "instance_id",
+            "value": "0f188262-c2a8-4eda-bc13-20f3a7969ebb"
           }
         ],
-        "metric_name": "value",
-        "namespace": "value"
+        "metric_name": "cpu_util",
+        "namespace": "service.item"
       }
     ],
-    "period": "value",
-    "to": 1
+    "period": "string",
+    "to": 0
   }
 }
 ```

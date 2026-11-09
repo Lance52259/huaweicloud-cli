@@ -83,6 +83,20 @@ hcloud GaussDBforNoSQL ShowErrorLog --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  error_log_list.[N].content
+    string    Log content.
+  error_log_list.[N].level
+    string    Log level.
+  error_log_list.[N].node_name
+    string    Node name.
+  error_log_list.[N].time
+    string    UTC time when logs are generated.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -99,22 +113,6 @@ hcloud GaussDBforNoSQL ShowErrorLog --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

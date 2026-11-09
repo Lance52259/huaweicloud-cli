@@ -67,19 +67,19 @@ hcloud OSM CreateScores --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "string",
     "incident_satisfaction_list": [
       {
-        "per_value": 1,
-        "sat_category_id": "value",
-        "sat_category_name": "value",
-        "satisfaction_id": 1,
-        "satisfaction_name": "value",
-        "satisfaction_value": 1,
-        "value": 1
+        "per_value": 0,
+        "sat_category_id": "string",
+        "sat_category_name": "string",
+        "satisfaction_id": 0,
+        "satisfaction_name": "string",
+        "satisfaction_value": 0,
+        "value": 0
       }
     ],
-    "judgement": "value"
+    "judgement": "string"
   },
   "path": {
     "case_id": "value"

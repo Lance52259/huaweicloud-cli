@@ -48,12 +48,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app": "value",
-    "end_time": "value",
-    "object": "value",
-    "publish_domain": "value",
-    "start_time": "value",
-    "stream": "value"
+    "app": "live",
+    "end_time": "2012-06-13T06:00:00Z",
+    "object": "{publish_domain}/{app}/{stream}-{start_time}-{end_time}",
+    "publish_domain": "push.example.com",
+    "start_time": "2012-06-12T18:00:00Z",
+    "stream": "stream-example"
   },
   "path": {
     "project_id": "value"

@@ -151,24 +151,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_key": "value",
+    "access_key": "string",
     "admin": true,
-    "default_group_perm": "value",
-    "default_topic_perm": "value",
+    "default_group_perm": "SUB",
+    "default_topic_perm": "PUB",
     "group_perms": [
       {
-        "name": "value",
-        "perm": "value"
+        "name": "string",
+        "perm": "SUB"
       }
     ],
-    "secret_key": "value",
+    "secret_key": "string",
     "topic_perms": [
       {
-        "name": "value",
-        "perm": "value"
+        "name": "string",
+        "perm": "PUB"
       }
     ],
-    "white_remote_address": "value"
+    "white_remote_address": "string"
   },
   "path": {
     "instance_id": "value",

@@ -53,11 +53,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "permission_type": "value",
+    "permission_type": "domainId",
     "permissions": [
       {
-        "description": "value",
-        "permission": "value"
+        "description": "string",
+        "permission": "string"
       }
     ]
   },

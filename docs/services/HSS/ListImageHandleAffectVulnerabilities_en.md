@@ -211,10 +211,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "handle_status": "value",
+    "handle_status": "unhandled",
     "image_data_list": [
       {
-        "image_id": "value",
+        "image_id": "ff8xxxx4-376c-xxxx-adxx-15ae3xxxx18c",
         "vul_id_list": [
           {}
         ]
@@ -223,17 +223,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "image_id_list": [
       {}
     ],
-    "image_type": "value",
-    "operate_type": "value",
-    "remark": "value",
-    "select_type": "value",
-    "type": "value",
+    "image_type": "local",
+    "operate_type": "ignore",
+    "remark": "some tips.",
+    "select_type": "image_view",
+    "type": "linux_vul",
     "vul_data_list": [
       {
         "image_id_list": [
           {}
         ],
-        "vul_id": "value"
+        "vul_id": "DSA-5139-1"
       }
     ],
     "vul_id_list": [

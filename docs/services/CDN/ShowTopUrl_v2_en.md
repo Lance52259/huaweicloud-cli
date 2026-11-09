@@ -104,9 +104,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
     "stat_type": "value"
@@ -136,37 +136,32 @@ Successful response (HTTP 200) fields:
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
     - **global**: global
-  top_url_summary
-    array    **Definition**
-    Data details.
+  top_url_summary.[N].url
+    string    **Definition**
+    URL name.
     **Range**
     N/A
-  top_url_summary.end_time
+  top_url_summary.[N].value
     integer    **Definition**
-    End timestamp of the query.
+    Value of the queried metric.
     **Range**
-    N/A
-  top_url_summary.start_time
+    If the value represents traffic volume, the unit is bytes.
+  top_url_summary.[N].start_time
     integer    **Definition**
     Start timestamp of the query.
     **Range**
     N/A
-  top_url_summary.stat_type
+  top_url_summary.[N].end_time
+    integer    **Definition**
+    End timestamp of the query.
+    **Range**
+    N/A
+  top_url_summary.[N].stat_type
     string    **Definition**
     Metric type.
     **Range**
     - **flux**: traffic
       - **req_num**: number of requests
-  top_url_summary.url
-    string    **Definition**
-    URL name.
-    **Range**
-    N/A
-  top_url_summary.value
-    integer    **Definition**
-    Value of the queried metric.
-    **Range**
-    If the value represents traffic volume, the unit is bytes.
 ```
 
 ## Output Examples
@@ -177,24 +172,8 @@ Successful response (HTTP 200) fields:
 {
   "service_area": "string",
   "top_url_summary": [
-    {
-      "end_time": 0,
-      "start_time": 0,
-      "stat_type": "string",
-      "url": "string",
-      "value": 0
-    }
+    "string"
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

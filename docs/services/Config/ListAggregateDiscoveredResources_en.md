@@ -55,15 +55,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value"
+      "account_id": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string"
     },
-    "provider": "value",
-    "resource_type": "value"
+    "provider": "string",
+    "resource_type": "string"
   },
   "path": {
     "domain_id": "value"
@@ -87,6 +87,26 @@ hcloud Config ListAggregateDiscoveredResources --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_identifiers.[N].resource_id
+    string    Specifies the resource ID.
+  resource_identifiers.[N].resource_name
+    string    Specifies the resource name.
+  resource_identifiers.[N].provider
+    string    Specifies the cloud service type.
+  resource_identifiers.[N].type
+    string    Specifies the resource type.
+  resource_identifiers.[N].source_account_id
+    string    Specifies the source account ID.
+  resource_identifiers.[N].region_id
+    string    Specifies the region to which the resource belongs.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

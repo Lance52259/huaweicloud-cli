@@ -24,6 +24,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Number of records displayed on each page. The value ranges from 1 to 200. The default value is 100.
   --marker
     optional    string    query    Pagination marker. The value contains 4 to 400 characters, including only letters, digits, and the following special characters: +/=-_
+  --service_specific_credential_id
+    optional    string    query    **Definition**
+    ID of a service-specific credential.
+    
+    **Constraints**
+    N/A
+    
+    **Range**
+    The value is fixed at 20 characters in the format of **HSSC** followed by 16 random characters. Only letters and digits are allowed.
+    
+    **Default Value**
+    N/A
 ```
 
 ## Examples
@@ -46,7 +58,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "access_key_id": "value",
     "group_id": "value",
     "limit": 1,
-    "marker": "value"
+    "marker": "value",
+    "service_specific_credential_id": "value"
   }
 }
 ```
@@ -63,6 +76,28 @@ hcloud IAM ListUsersV5/v5 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  users.[N].description
+    string    IAM user description. The value can contain 0 to 255 characters and cannot contain the following special characters: @, #, %, &, <, >, \\, $, ^, and *.
+  users.[N].user_name
+    string    IAM username. The value contains 1 to 64 characters, including only letters, digits, underscores (_), hyphens (-), periods (.), and spaces, and cannot start with a digit.
+  users.[N].is_root_user
+    boolean    Indicates whether an IAM user is a root user.
+  users.[N].created_at
+    string    Time when an IAM user was created.
+  users.[N].user_id
+    string    IAM user ID.
+  users.[N].urn
+    string    Uniform resource name.
+  users.[N].enabled
+    boolean    Indicates whether an IAM user is enabled.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

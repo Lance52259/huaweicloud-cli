@@ -47,8 +47,8 @@ hcloud ECS NovaUpdateServer --skeleton
 {
   "body": {
     "server": {
-      "description": "value",
-      "name": "value"
+      "description": "test server",
+      "name": "test"
     }
   },
   "path": {

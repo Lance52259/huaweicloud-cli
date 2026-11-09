@@ -87,11 +87,11 @@ hcloud OCR RecognizeDriverLicense --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_issuing_authority": true,
     "return_text_location": true,
-    "side": "value",
-    "url": "value"
+    "side": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

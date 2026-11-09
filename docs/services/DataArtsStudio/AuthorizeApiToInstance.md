@@ -54,7 +54,7 @@ hcloud DataArtsStudio AuthorizeApiToInstance --skeleton
     "app_ids": [
       {}
     ],
-    "time": "value"
+    "time": "2021-01-01T10:00:00.000Z"
   },
   "path": {
     "api_id": "value",

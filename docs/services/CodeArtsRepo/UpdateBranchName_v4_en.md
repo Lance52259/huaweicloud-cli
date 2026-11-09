@@ -52,6 +52,46 @@ hcloud CodeArtsRepo UpdateBranchName/v4 --cli-profile=profileName --repository_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  old_branch_name
+    string    **Definition**
+    Old branch name.
+    **Constraints**
+    Do not start with a hyphen (-), period (.) or refs/heads/refs/remotes/. Do not enter spaces or special characters such as [ \ < ~ ^ : ? * ! ( ) ' " |. Do not end with / .lock.
+    **Range**
+    1–200 characters.
+    **Default Value**
+    N/A.
+  old_branch_commit_id
+    string    **Definition**
+    ID of the latest commit of the old branch.
+    **Constraints**
+    N/A.
+    **Range**
+    N/A.
+    **Default Value**
+    N/A.
+  new_branch_name
+    string    **Definition**
+    New branch name.
+    **Constraints**
+    Do not start with a hyphen (-), period (.) or refs/heads/refs/remotes/. Do not enter spaces or special characters such as [ \ < ~ ^ : ? * ! ( ) ' " |. Do not end with / .lock.
+    **Range**
+    1–200 characters.
+    **Default Value**
+    N/A.
+  new_branch_commit_id
+    string    **Definition**
+    ID of the latest commit of the new branch.
+    **Constraints**
+    N/A.
+    **Range**
+    N/A.
+    **Default Value**
+    N/A.
+```
 
 ## Output Examples
 

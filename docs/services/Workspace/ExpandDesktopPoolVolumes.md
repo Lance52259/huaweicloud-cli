@@ -52,11 +52,11 @@ hcloud Workspace ExpandDesktopPoolVolumes --skeleton
     "desktop_ids": [
       {}
     ],
-    "handle_type": "value",
+    "handle_type": "ONLY_FOR_EXPAND",
     "volumes": [
       {
-        "id": "value",
-        "size": 1
+        "id": "string",
+        "size": 0
       }
     ]
   },

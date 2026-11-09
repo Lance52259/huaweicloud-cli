@@ -28,6 +28,14 @@ hcloud IAM GetAsymmetricSignatureSwitchV5/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  asymmetric_signature.domain_id
+    string    Account ID.
+  asymmetric_signature.asymmetric_signature_switch
+    boolean    Asymmetric signature switch.
+```
 
 ## Output Examples
 

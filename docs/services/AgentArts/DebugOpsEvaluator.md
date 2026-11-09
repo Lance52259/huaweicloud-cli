@@ -192,45 +192,45 @@ hcloud AgentArts DebugOpsEvaluator --skeleton
 ```json
 {
   "body": {
-    "evaluator_content_type": "value",
-    "evaluator_id": "value",
-    "evaluator_version": "value",
+    "evaluator_content_type": "string",
+    "evaluator_id": "string",
+    "evaluator_version": "string",
     "geval_config": {
-      "criteria": "value",
+      "criteria": "string",
       "evaluation_steps": [
         {}
       ],
       "model_config": {
         "model_config": {
-          "frequency_penalty": 1,
-          "max_tokens": 1,
-          "model_id": "value",
-          "model_name": "value",
-          "temperature": 1,
-          "top_p": 1
+          "frequency_penalty": 0,
+          "max_tokens": 4096,
+          "model_id": "1749615103",
+          "model_name": "豆包·1.6·自动深度思考",
+          "temperature": 0.1,
+          "top_p": 0.7
         },
-        "system_prompt": "value"
+        "system_prompt": "system_prompt"
       },
       "rubric": [
         {
-          "reference_outcome": "value",
-          "score": 1
+          "reference_outcome": "string",
+          "score": 0
         }
       ]
     },
     "llm_config": {
       "model_config": {
-        "frequency_penalty": 1,
-        "max_tokens": 1,
-        "model_id": "value",
-        "model_name": "value",
-        "temperature": 1,
-        "top_p": 1
+        "frequency_penalty": 0,
+        "max_tokens": 4096,
+        "model_id": "1749615103",
+        "model_name": "豆包·1.6·自动深度思考",
+        "temperature": 0.1,
+        "top_p": 0.7
       },
-      "system_prompt": "value"
+      "system_prompt": "system_prompt"
     },
-    "turn_type": "value",
-    "type": "value"
+    "turn_type": "multi",
+    "type": "llm"
   }
 }
 ```

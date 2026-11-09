@@ -57,13 +57,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "desktop_user_domain": "value",
-    "desktop_username": "value",
-    "end_time": "value",
-    "group_by_type": "value",
-    "limit": 1,
-    "offset": 1,
-    "start_time": "value"
+    "desktop_user_domain": "string",
+    "desktop_username": "string",
+    "end_time": "string",
+    "group_by_type": "DAY",
+    "limit": 0,
+    "offset": 0,
+    "start_time": "string"
   },
   "path": {
     "project_id": "value"

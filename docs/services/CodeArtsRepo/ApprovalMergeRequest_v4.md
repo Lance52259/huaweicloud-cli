@@ -56,8 +56,8 @@ hcloud CodeArtsRepo ApprovalMergeRequest/v4 --skeleton
 ```json
 {
   "body": {
-    "action_type": "value",
-    "approver_comment": "value"
+    "action_type": "string",
+    "approver_comment": "string"
   },
   "path": {
     "merge_request_iid": 1,
@@ -78,6 +78,12 @@ hcloud CodeArtsRepo ApprovalMergeRequest/v4 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    Get a merge request approver info
+```
 
 ## 输出示例
 

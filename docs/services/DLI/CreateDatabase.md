@@ -56,12 +56,12 @@ hcloud DLI CreateDatabase --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "database_name": "db1",
+    "description": "this is for test",
+    "enterprise_project_id": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

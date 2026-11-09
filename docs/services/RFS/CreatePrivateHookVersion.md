@@ -79,11 +79,11 @@ hcloud RFS CreatePrivateHookVersion --skeleton
 ```json
 {
   "body": {
-    "hook_id": "value",
-    "hook_version": "value",
-    "hook_version_description": "value",
-    "policy_body": "value",
-    "policy_uri": "value"
+    "hook_id": "string",
+    "hook_version": "string",
+    "hook_version_description": "string",
+    "policy_body": "string",
+    "policy_uri": "string"
   },
   "path": {
     "hook_name": "value"

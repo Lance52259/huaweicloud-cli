@@ -114,6 +114,32 @@
     optional    string    body    特征反爬虫中防护动作信息 
      - log：仅记录 
      - block：拦截
+  --scan_protection_options.directory_traversal_protection_config.action.category
+    optional    string    body    web基础防护动作（log为仅记录、block为拦截）
+  --scan_protection_options.directory_traversal_protection_config.action.followed_action_id
+    optional    string    body    攻击惩罚规则ID
+  --scan_protection_options.directory_traversal_protection_config.blocking_period
+    optional    integer    body    封禁周期，单位秒
+  --scan_protection_options.directory_traversal_protection_config.not_found_status_percentage
+    optional    integer    body    404状态码占比阈值，单位为百分比
+  --scan_protection_options.directory_traversal_protection_config.num_non_existent_directories
+    optional    integer    body    不存在目录数阈值，在检测时间内探测到不存在目录的数量达到该值时触发防护
+  --scan_protection_options.directory_traversal_protection_config.num_requests
+    optional    integer    body    请求数阈值，在检测时间内请求数超过该值则触发防护
+  --scan_protection_options.directory_traversal_protection_config.time_range
+    optional    integer    body    检测时间范围，单位秒
+  --scan_protection_options.high_frequency_scan_blocking_config.action.category
+    optional    string    body    web基础防护动作（log为仅记录、block为拦截）
+  --scan_protection_options.high_frequency_scan_blocking_config.action.followed_action_id
+    optional    string    body    攻击惩罚规则ID
+  --scan_protection_options.high_frequency_scan_blocking_config.blocking_period
+    optional    integer    body    封禁周期，单位秒
+  --scan_protection_options.high_frequency_scan_blocking_config.max_num_triggered_rules
+    optional    integer    body    最大触发规则数，在检测时间内命中不同防护规则的数量达到该值时触发封禁
+  --scan_protection_options.high_frequency_scan_blocking_config.time_range
+    optional    integer    body    检测时间范围，单位秒
+  --scan_protection_options.high_frequency_scan_blocking_config.trigger_threshold
+    optional    integer    body    触发阈值，在检测时间内扫描次数超过该值则触发封禁
 ```
 
 ## 请求示例
@@ -134,15 +160,15 @@ hcloud WAF UpdatePolicy --skeleton
 {
   "body": {
     "action": {
-      "category": "value",
-      "followed_action_id": "value"
+      "category": "block",
+      "followed_action_id": "string"
     },
     "bind_host": [
       {
-        "hostname": "value",
-        "id": "value",
-        "mode": "value",
-        "waf_type": "value"
+        "hostname": "string",
+        "id": "string",
+        "mode": "string",
+        "waf_type": "string"
       }
     ],
     "extend": {
@@ -156,7 +182,7 @@ hcloud WAF UpdatePolicy --skeleton
     "modulex_options": {
       "{*}": "value"
     },
-    "name": "value",
+    "name": "string",
     "options": {
       "anticrawler": true,
       "antileakage": true,
@@ -185,7 +211,30 @@ hcloud WAF UpdatePolicy --skeleton
       "whiteblackip": true
     },
     "robot_action": {
-      "category": "value"
+      "category": "string"
+    },
+    "scan_protection_options": {
+      "directory_traversal_protection_config": {
+        "action": {
+          "category": "block",
+          "followed_action_id": "string"
+        },
+        "blocking_period": 0,
+        "not_found_status_percentage": 0,
+        "num_non_existent_directories": 0,
+        "num_requests": 0,
+        "time_range": 0
+      },
+      "high_frequency_scan_blocking_config": {
+        "action": {
+          "category": "block",
+          "followed_action_id": "string"
+        },
+        "blocking_period": 0,
+        "max_num_triggered_rules": 0,
+        "time_range": 0,
+        "trigger_threshold": 0
+      }
     }
   },
   "path": {
@@ -300,6 +349,32 @@ hcloud WAF UpdatePolicy --cli-profile=profileName --cli-jsonInput=request.json
     string    扩展字段，用于存放Web基础防护中一些开关配置等信息
   timestamp
     integer    创建防护策略的时间
+  scan_protection_options.high_frequency_scan_blocking_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  scan_protection_options.high_frequency_scan_blocking_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  scan_protection_options.high_frequency_scan_blocking_config.time_range
+    integer    检测时间范围，单位秒
+  scan_protection_options.high_frequency_scan_blocking_config.trigger_threshold
+    integer    触发阈值，在检测时间内扫描次数超过该值则触发封禁
+  scan_protection_options.high_frequency_scan_blocking_config.max_num_triggered_rules
+    integer    最大触发规则数，在检测时间内命中不同防护规则的数量达到该值时触发封禁
+  scan_protection_options.high_frequency_scan_blocking_config.blocking_period
+    integer    封禁周期，单位秒
+  scan_protection_options.directory_traversal_protection_config.action.category
+    string    web基础防护动作（log为仅记录、block为拦截）
+  scan_protection_options.directory_traversal_protection_config.action.followed_action_id
+    string    攻击惩罚规则ID
+  scan_protection_options.directory_traversal_protection_config.time_range
+    integer    检测时间范围，单位秒
+  scan_protection_options.directory_traversal_protection_config.num_requests
+    integer    请求数阈值，在检测时间内请求数超过该值则触发防护
+  scan_protection_options.directory_traversal_protection_config.not_found_status_percentage
+    integer    404状态码占比阈值，单位为百分比
+  scan_protection_options.directory_traversal_protection_config.num_non_existent_directories
+    integer    不存在目录数阈值，在检测时间内探测到不存在目录的数量达到该值时触发防护
+  scan_protection_options.directory_traversal_protection_config.blocking_period
+    integer    封禁周期，单位秒
 ```
 
 ## 输出示例

@@ -118,15 +118,15 @@ hcloud CFW UpdateIpsWhitelist --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "dest_address": "value",
+    "description": "string",
+    "dest_address": "string",
     "effective_scopes": [
       {}
     ],
-    "ip_version": 1,
-    "ips_id": "value",
-    "name": "value",
-    "source_address": "value"
+    "ip_version": 0,
+    "ips_id": "string",
+    "name": "string",
+    "source_address": "string"
   },
   "path": {
     "fw_instance_id": "value",

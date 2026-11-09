@@ -31,6 +31,16 @@ hcloud DLI DeleteFlinkSqlJobTemplate --cli-profile=profileName --project_id=valu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    响应正确与否的标志，true表示成功。
+  message
+    string    消息内容。
+  template.template_id
+    integer    模板ID。
+```
 
 ## 输出示例
 

@@ -43,7 +43,7 @@ hcloud Workspace BatchLogoffDesktops --skeleton
     "desktop_ids": [
       {}
     ],
-    "message": "value"
+    "message": "string"
   },
   "path": {
     "project_id": "value"

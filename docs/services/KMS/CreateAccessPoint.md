@@ -94,11 +94,11 @@ hcloud KMS CreateAccessPoint --skeleton
 ```json
 {
   "body": {
-    "access_point_name": "value",
-    "cluster_id": "value",
-    "description": "value",
-    "identity": "value",
-    "keyspace_id": "value",
+    "access_point_name": "123",
+    "cluster_id": "string",
+    "description": "string",
+    "identity": "7584dfc9-461b-4f4e-8d2f-6f55052363f4",
+    "keyspace_id": "9af20007-2435-4780-a2ee-e381b72d6bb8",
     "type": 1
   },
   "path": {

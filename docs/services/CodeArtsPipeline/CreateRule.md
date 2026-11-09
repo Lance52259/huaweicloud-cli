@@ -187,25 +187,25 @@ hcloud CodeArtsPipeline CreateRule --skeleton
     "content": [
       {
         "can_modify_when_inherit": true,
-        "group_name": "value",
+        "group_name": "版本阈值配置",
         "properties": [
           {
             "is_valid": true,
-            "key": "value",
-            "name": "value",
-            "operator": "value",
-            "type": "value",
-            "value": "value",
-            "value_type": "value"
+            "key": "suggestion",
+            "name": "建议",
+            "operator": "=、\u003e、\u003c、\u003e=、\u003c=、!=、in、not in",
+            "type": "judge | config",
+            "value": 0,
+            "value_type": "float | string"
           }
         ]
       }
     ],
     "layout_content": "value",
     "name": "value",
-    "plugin_id": "value",
-    "plugin_name": "value",
-    "plugin_version": "value",
+    "plugin_id": "6335a8d0xxxxxxxxecd9d53f84",
+    "plugin_name": "findbugs",
+    "plugin_version": "0.1.1",
     "type": "value"
   },
   "path": {

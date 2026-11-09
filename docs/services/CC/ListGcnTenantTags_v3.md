@@ -36,12 +36,10 @@ hcloud CC ListGcnTenantTags/v3 --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  tags
-    array    所有标签。
-  tags.key
-    string    -
-  tags.values
-    array    相同键的值列表
+  tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  tags.[N].values.[N]
+    array<string>    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
 ```
 
 ## 输出示例
@@ -49,16 +47,7 @@ hcloud CC ListGcnTenantTags/v3 --cli-profile=profileName
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "tags": [
-    {
-      "key": "key",
-      "values": [
-        "value"
-      ]
-    }
-  ]
-}
+"string"
 ```
 
 ## 常见错误码

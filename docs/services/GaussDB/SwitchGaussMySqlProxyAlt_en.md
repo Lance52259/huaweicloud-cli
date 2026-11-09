@@ -125,8 +125,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alt_enabled": "value",
-    "alt_for_readonly": "value"
+    "alt_enabled": true,
+    "alt_for_readonly": true
   },
   "path": {
     "instance_id": "value",

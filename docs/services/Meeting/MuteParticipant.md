@@ -43,7 +43,7 @@ hcloud Meeting MuteParticipant --skeleton
 ```json
 {
   "body": {
-    "isMute": 1
+    "isMute": 0
   },
   "query": {
     "conferenceID": "value",

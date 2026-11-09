@@ -34,6 +34,22 @@ hcloud Organizations DisablePolicyType --cli-profile=profileName --policy_type=v
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  root.id
+    string    根的唯一标识符（ID）。
+  root.urn
+    string    根的统一资源名称。
+  root.name
+    string    根的名称。
+  root.policy_types.[N].status
+    string    与根关联的策略类型状态。要将指定类型的策略绑定到根或该根中的组织单元或账号，该策略必须在组织中可用，并在该根已启用。enabled：启用；pending_enable：启用中；disabled：禁用；pending_disable：禁用中。
+  root.policy_types.[N].type
+    string    策略类型的名称，service_control_policy：服务控制策略；tag_policy：标签策略。
+  root.created_at
+    string    根的创建时间。
+```
 
 ## 输出示例
 

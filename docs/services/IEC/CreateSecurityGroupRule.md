@@ -86,17 +86,17 @@ hcloud IEC CreateSecurityGroupRule --skeleton
 {
   "body": {
     "security_group_rule": {
-      "action": "value",
-      "description": "value",
-      "direction": "value",
-      "ethertype": "value",
-      "port_range_max": 1,
-      "port_range_min": 1,
-      "priority": 1,
-      "protocol": "value",
-      "remote_group_id": "value",
-      "remote_ip_prefix": "value",
-      "security_group_id": "value"
+      "action": "string",
+      "description": "for test",
+      "direction": "egress",
+      "ethertype": "IPv4",
+      "port_range_max": 300,
+      "port_range_min": 30,
+      "priority": 0,
+      "protocol": "TCP",
+      "remote_group_id": "string",
+      "remote_ip_prefix": "string",
+      "security_group_id": "string"
     }
   }
 }

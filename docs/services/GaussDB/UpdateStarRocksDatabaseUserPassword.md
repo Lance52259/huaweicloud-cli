@@ -50,8 +50,8 @@ hcloud GaussDB UpdateStarRocksDatabaseUserPassword --skeleton
 ```json
 {
   "body": {
-    "password": "value",
-    "user_name": "value"
+    "password": "Rds_1234",
+    "user_name": "user_test"
   },
   "path": {
     "instance_id": "value",

@@ -48,8 +48,8 @@ hcloud CC CreateTag/v2 --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

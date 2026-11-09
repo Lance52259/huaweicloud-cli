@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "guids": [
       {}
     ],
-    "security_level": "value"
+    "security_level": "string"
   },
   "path": {
     "project_id": "value"

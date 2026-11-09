@@ -75,13 +75,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "application_names": [
       {}
     ],
-    "description": "value",
-    "enterprise_project_id": "value",
-    "incident_number": "value",
+    "description": "Problems recover quickly",
+    "enterprise_project_id": "string",
+    "incident_number": 360243622,
     "notification_modes": [
       {}
     ],
-    "notification_type": "value",
+    "notification_type": "string",
     "participant": [
       {}
     ],
@@ -93,12 +93,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "schedule_group": [
       {
-        "role_id": "value",
-        "scene_id": "value"
+        "role_id": "string",
+        "scene_id": "string"
       }
     ],
-    "war_room_admin": "value",
-    "war_room_name": "value"
+    "war_room_admin": "string",
+    "war_room_name": "Emergency WarRoom"
   }
 }
 ```

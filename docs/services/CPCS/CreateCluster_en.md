@@ -89,23 +89,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "az": "value",
-    "charging_mode": 1,
-    "cluster_name": "value",
-    "enterprise_project_id": "value",
-    "image_id": "value",
-    "is_auto_renew": 1,
+    "app_id": "ea04bbba983d461a9ac8759074d5f6e0",
+    "az": "AUTO-AZ",
+    "charging_mode": 0,
+    "cluster_name": "0719",
+    "enterprise_project_id": "0",
+    "image_id": "00ee2d5f-3f56-4729-8315-b10ed7724324",
+    "is_auto_renew": 0,
     "period_num": 1,
-    "period_product_id": "value",
-    "period_resource_spec_code": "value",
-    "period_type": 1,
-    "promotion_info": "value",
-    "region_id": "value",
-    "service_type": "value",
-    "share_type": "value",
+    "period_product_id": "OFFI1015101891137228800",
+    "period_resource_spec_code": "cpcs.crypto.instance.standard",
+    "period_type": 2,
+    "promotion_info": "",
+    "region_id": "test-region",
+    "service_type": "SSL_VPN",
+    "share_type": "EXCLUSIVE",
     "subscription_num": 1,
-    "type": "value"
+    "type": "SINGLE"
   },
   "path": {
     "project_id": "value"

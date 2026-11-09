@@ -78,29 +78,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "approver_id": "value",
-    "approver_name": "value",
-    "contract_description": "value",
-    "contract_name": "value",
-    "offer_id": "value",
-    "offer_name": "value",
-    "owner_connector_id": "value",
-    "owner_connector_name": "value",
-    "subscribe_connector_id": "value",
-    "subscribe_connector_name": "value",
-    "subscriber_id": "value",
-    "subscriber_name": "value",
+    "approver_id": "string",
+    "approver_name": "string",
+    "contract_description": "string",
+    "contract_name": "string",
+    "offer_id": "string",
+    "offer_name": "string",
+    "owner_connector_id": "string",
+    "owner_connector_name": "string",
+    "subscribe_connector_id": "string",
+    "subscribe_connector_name": "string",
+    "subscriber_id": "string",
+    "subscriber_name": "string",
     "use_control_policies": [
       {
-        "action": "value",
+        "action": "VIEW",
         "additional_attributes": {
           "{*}": "value"
         },
         "application": [
           {}
         ],
-        "how_many": 1,
-        "when": "value",
+        "how_many": 0,
+        "when": {},
         "where": [
           {}
         ],

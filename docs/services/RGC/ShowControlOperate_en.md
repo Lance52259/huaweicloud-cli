@@ -29,6 +29,22 @@ hcloud RGC ShowControlOperate --cli-profile=profileName --operation_control_stat
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  control_operation.operation_control_status_id
+    string    ID of an entity performing operations on a governance policy.
+  control_operation.operation_type
+    string    Type of operations on a governance policy. It can be enabling or disabling operations.
+  control_operation.status
+    string    Implementation status of a governance policy. It can be SUCCEEDED, FAILED, or IN_PROGRESS.
+  control_operation.message
+    string    Error messages about the failure to implement a governance policy.
+  control_operation.start_time
+    string    Time when an operation is started.
+  control_operation.end_time
+    string    Time when an operation is ended.
+```
 
 ## Output Examples
 

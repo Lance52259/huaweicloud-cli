@@ -262,55 +262,55 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "admin_pass": "value",
-    "arch": "value",
-    "availability_zone": "value",
+    "admin_pass": "string",
+    "arch": "ARM",
+    "availability_zone": "string",
     "charging_info": {
-      "charging_mode": "value",
+      "charging_mode": "COMMON",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "ABSOLUTE"
     },
-    "count": 1,
+    "count": 7,
     "data_volume": {
-      "count": 1,
-      "size": 1,
-      "type": "value"
+      "count": 0,
+      "size": 0,
+      "type": "SSD"
     },
-    "enterprise_project_id": "value",
-    "flavor": "value",
-    "hps_cluster_id": "value",
-    "image_id": "value",
-    "key_pair_name": "value",
-    "name": "value",
+    "enterprise_project_id": "string",
+    "flavor": "s6.medium.2",
+    "hps_cluster_id": "b1f2c1a0-2841-4cfc-bfba-2176d0cd564b",
+    "image_id": "32c85a96-1627-4328-8825-58a68dd09a60",
+    "key_pair_name": "string",
+    "name": "devserver-20d4",
     "network": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
       "hyper_cluster": {
-        "hyper_cluster_subnet_id": "value",
-        "id": "value"
+        "hyper_cluster_subnet_id": "string",
+        "id": "string"
       },
       "hyper_group": {
-        "id": "value"
+        "id": "string"
       },
       "ipv6_enable": true,
-      "roce_id": "value",
-      "security_group_id": "value",
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "roce_id": "3abfff16-d2d9-5788-f374-c25f4e02eefd",
+      "security_group_id": "eba021ca-1669-4eae-dd87-309251710cb2",
+      "subnet_id": "bd8098eb-4a0e-40ea-be56-8d0496831fd6",
+      "vpc_id": "396ff4d6-de10-be3e-6df5-464d22238d7a"
     },
-    "resource_flavor": "value",
+    "resource_flavor": "string",
     "root_volume": {
-      "size": 1,
-      "type": "value"
+      "size": 0,
+      "type": "ESSD"
     },
-    "server_type": "value",
-    "user_data": "value"
+    "server_type": "BMS",
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"
@@ -360,21 +360,6 @@ Successful response (HTTP 200) fields:
   cloud_server.hps_ecs_id
     string    **Definition**: Server resource ID of the supernode's child node.
     **Range**: ^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
-  endpoints_response.[N].dev_service
-    string    **Definition**: Supported services.
-    **Range**:
-    - **NOTEBOOK**: You can access notebook instances using HTTPS.
-    - **SSH**: You can remotely access notebook instances through SSH.
-  endpoints_response.[N].extensions.{*}
-    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application.
-    **Constraints**: N/A
-    **Range**: N/A
-    **Default Value**: N/A
-  endpoints_response.[N].ssh_keys.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
-    **Constraints**: N/A
-    **Range**: 0 to 1,024 key pairs
-    **Default Value**: N/A
   flavor
     string    **Definition**: Instance flavor name.
     **Range**: ^.{1,128}$
@@ -419,8 +404,6 @@ Successful response (HTTP 200) fields:
     **Range**:
     - **NOTEBOOK**: You can access notebook instances using HTTPS.
     - **SSH**: You can remotely access notebook instances through SSH.
-  endpoints.[N].key_pair_names.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
   endpoints.[N].service
     string    **Definition**: Method for accessing the notebook instance.
     **Range**:
@@ -429,6 +412,10 @@ Successful response (HTTP 200) fields:
   endpoints.[N].uri
     string    **Definition**: Private IP address of the instance.
     **Range**: N/A
+  endpoints.[N].key_pair_names.[N]
+    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
+  endpoints.[N].extensions.{*}
+    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application. **key** indicates the name of the extended configuration, and **value** indicates the value of the extended configuration.
   volumes.[N].size
     integer    **Definition**: EVS disk size, which is the storage space allocated to the system disk.
     **Constraints**: N/A

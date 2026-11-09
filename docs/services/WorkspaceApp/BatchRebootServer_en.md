@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "items": [
       {}
     ],
-    "type": "value"
+    "type": "SOFT"
   },
   "path": {
     "project_id": "value"

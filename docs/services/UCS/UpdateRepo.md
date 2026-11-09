@@ -58,22 +58,22 @@ hcloud UCS UpdateRepo --skeleton
 {
   "body": {
     "gitRepositorySpec": {
-      "interval": "value",
+      "interval": "string",
       "ref": {
-        "branch": "value"
+        "branch": "string"
       },
       "secretRef": {
-        "name": "value"
+        "name": "string"
       },
-      "timeout": "value",
-      "url": "value"
+      "timeout": "string",
+      "url": "string"
     },
-    "name": "value",
-    "namespace": "value",
-    "repoType": "value",
+    "name": "string",
+    "namespace": "string",
+    "repoType": "string",
     "secretInfo": {
-      "authMode": "value",
-      "secret": "value"
+      "authMode": "string",
+      "secret": {}
     }
   },
   "path": {

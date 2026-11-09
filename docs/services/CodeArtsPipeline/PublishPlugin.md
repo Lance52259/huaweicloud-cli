@@ -63,9 +63,9 @@ hcloud CodeArtsPipeline PublishPlugin --skeleton
 ```json
 {
   "body": {
-    "plugin_name": "value",
-    "publisher_unique_id": "value",
-    "version": "value"
+    "plugin_name": "string",
+    "publisher_unique_id": "string",
+    "version": "string"
   },
   "path": {
     "domain_id": "value"

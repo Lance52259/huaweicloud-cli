@@ -38,18 +38,63 @@ hcloud CodeArtsCheck ShowTasksRulesets --cli-profile=profileName --project_id=va
 成功响应（HTTP 200）字段：
 
 ```text
-  info.[N].template_id
-    string    规则集id
-  info.[N].language
-    string    规则集语言
-  info.[N].template_name
-    string    规则集名称
-  info.[N].type
-    string    规则集状态optional：可选，selected：已选
-  info.[N].status
-    string    规则集属性0 是默认用户规则集,1 是系统默认规则集
+  data
+    array    **参数解释：**
+    规则集信息。
+  data.language
+    string    **参数解释：**
+    规则集语言。
+    **取值范围:**
+    自定义语言或者系统内置语言，当前支持的系统内置语言有：
+    - ARKTS
+    - C#
+    - CANGJIE
+    - C++
+    - CSS
+    - GO
+    - HTML
+    - JAVA
+    - JAVASCRIPT
+    - KOTLIN
+    - LUA
+    - PHP
+    - PYTHON
+    - RUST
+    - SCALA
+    - SHELL
+    - SQL
+    - TERRAFORM
+    - TYPESCRIPT
+    - AZURERESOURCEMANAGER
+    - DOCKER
+    - KUBERNETES
+  data.status
+    string    **参数解释：**
+    规则集属性。
+    **取值范围:**
+    - 0：用户自定义规则集。
+    - 1：系统规则集。
+  data.template_id
+    string    **参数解释：**
+    规则集ID。
+    **取值范围:**
+    长度为[1~32]个字符。
+  data.template_name
+    string    **参数解释：**
+    规则集名称。
+    **取值范围:**
+    任意中英文，数字，点，连字符-及下划线_。长度为[1~128]个字符。
+  data.type
+    string    **参数解释：**
+    规则集选取状态。
+    **取值范围:**
+    - selected：已选。
+    - optional：可选，指未开启的语言在当前项目下的默认规则集。
   total
-    integer    总数
+    integer    **参数解释：**
+    总数。
+    **取值范围:**
+    不涉及。
 ```
 
 ## 输出示例
@@ -57,7 +102,18 @@ hcloud CodeArtsCheck ShowTasksRulesets --cli-profile=profileName --project_id=va
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "data": [
+    {
+      "language": "JAVA",
+      "status": "1",
+      "template_id": "99f573075fe24e769ad96c676511c823",
+      "template_name": "自定义规则集",
+      "type": "selected"
+    }
+  ],
+  "total": 10
+}
 ```
 ### 错误响应示例（HTTP 400）
 

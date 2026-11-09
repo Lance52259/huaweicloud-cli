@@ -74,6 +74,75 @@ hcloud CodeArtsRepo ListLogsTree/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].name
+    string    **参数解释：**
+    文件名
+  [N].path
+    string    **参数解释：**
+    路径
+  [N].type
+    string    **参数解释：**
+    文件类型
+  [N].commit.id
+    string    id
+  [N].commit.message
+    string    消息
+  [N].commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  [N].commit.authored_date
+    string    创建该分支的时间
+  [N].commit.author_name
+    string    创建者名称
+  [N].commit.author_email
+    string    创建者邮箱
+  [N].commit.committed_date
+    string    代码提交的日期和时间
+  [N].commit.committer_name
+    string    提交者名称
+  [N].commit.committer_email
+    string    提交者邮箱
+  [N].commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  [N].commit.verification_status
+    integer    验证状态
+  [N].commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  [N].commit.name
+    string    用户名
+  [N].commit.gpg_nick_name
+    string    昵称
+  [N].commit.gpg_tenant_name
+    string    租户名
+  [N].commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  [N].blob_id
+    string    **参数解释：**
+    文件id
+  [N].submodule_url
+    string    **参数解释：**
+    子模块url地址
+  [N].is_limited
+    boolean    **参数解释：**
+    文件是否受限
+  [N].submodule_link
+    string    **参数解释：**
+    子模块链接
+  [N].md5
+    string    **参数解释：**
+    文件md5
+  [N].nick_name
+    string    **参数解释：**
+    最近提交作者昵称
+  [N].tenant_name
+    string    **参数解释：**
+    租户名称
+  [N].user_name
+    string    **参数解释：**
+    用户名
+```
 
 ## 输出示例
 

@@ -40,11 +40,11 @@ hcloud DNS CreateCustomLine --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ip_segments": [
       {}
     ],
-    "name": "value"
+    "name": "string"
   }
 }
 ```

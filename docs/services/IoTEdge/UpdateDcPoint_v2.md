@@ -73,28 +73,32 @@ hcloud IoTEdge UpdateDcPoint/v2 --skeleton
 {
   "body": {
     "active": true,
-    "collection_config": "value",
-    "data_type": "value",
-    "device_id": "value",
-    "name": "value",
+    "collection_config": {
+      "address": "ns=2;s=Root/Motor/Voltage",
+      "cycle": 10000,
+      "data_type": "int"
+    },
+    "data_type": "int",
+    "device_id": "MotorVoltage",
+    "name": "马达电压",
     "processing_config": {
       "clean": {
-        "deviation": 1,
-        "silent_window": 1
+        "deviation": 0.1,
+        "silent_window": 60
       },
       "scaling": {
-        "accuracy": 1,
-        "base": 1,
+        "accuracy": 2,
+        "base": 100,
         "ratio": 1
       },
-      "stream_formula": "value",
+      "stream_formula": "bit(0).bool()|string_to_double(-1.0)|string_to_int(0)",
       "validity": {
-        "max": "value",
-        "min": "value",
-        "outlier_filtering": true
+        "max": 100,
+        "min": 60,
+        "outlier_filtering": false
       }
     },
-    "property": "value"
+    "property": "Motor/Voltage"
   },
   "path": {
     "ds_id": "value",

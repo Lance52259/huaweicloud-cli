@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "id": "value",
-    "name": "value"
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "id": "channelId",
+    "name": "cctv"
   },
   "path": {
     "project_id": "value"

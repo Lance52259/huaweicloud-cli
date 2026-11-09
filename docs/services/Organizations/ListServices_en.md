@@ -28,6 +28,12 @@ hcloud Organizations ListServices --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  services.[N]
+    array<string>    The service principal name of the service.
+```
 
 ## Output Examples
 

@@ -132,22 +132,22 @@ hcloud SecMaster UpdatePipeSchema/v2 --skeleton
   "body": {
     "columns": [
       {
-        "array": true,
-        "column_data_type": "value",
-        "column_data_type_setting": "value",
-        "column_name": "value",
-        "column_type": "value",
-        "column_type_setting": "value",
-        "default_value": "value",
-        "depth": 1,
+        "array": false,
+        "column_data_type": "INTEGER",
+        "column_data_type_setting": "10,3",
+        "column_name": "name",
+        "column_type": "PHYSICAL",
+        "column_type_setting": "string",
+        "default_value": "0",
+        "depth": 0,
         "nullable": true,
-        "own_name": "value",
-        "parent_name": "value"
+        "own_name": "own_name",
+        "parent_name": "parent_name"
       }
     ],
-    "time_filter": "value",
-    "watermark_column": "value",
-    "watermark_interval": 1
+    "time_filter": "event_time",
+    "watermark_column": "event_time",
+    "watermark_interval": 0
   },
   "path": {
     "pipe_id": "value",

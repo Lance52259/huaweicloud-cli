@@ -18,7 +18,7 @@
   --analyzer_id
     required    string    path    分析器的唯一标识符。
   --resources.[N]
-    required    array<string>    body    待删除的资源列表。
+    required    array<string>    body    资源的唯一资源标识符。
 ```
 
 ## 请求示例

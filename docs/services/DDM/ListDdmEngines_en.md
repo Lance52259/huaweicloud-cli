@@ -33,6 +33,22 @@ hcloud DDM ListDdmEngines --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  engine_groups.[N].id
+    string    Engine ID.
+  engine_groups.[N].name
+    string    Engine name.
+  engine_groups.[N].version
+    string    Engine version.
+  limit
+    integer    Number of records displayed on each page.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Total records returned by querying DDM engine information.
+```
 
 ## Output Examples
 

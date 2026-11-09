@@ -78,40 +78,40 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "input_columns": [
           {
-            "column": "value",
-            "database": "value",
-            "schema": "value",
-            "table": "value"
+            "column": "string",
+            "database": "string",
+            "schema": "string",
+            "table": "string"
           }
         ],
-        "name": "value",
+        "name": "string",
         "output_columns": [
           {
-            "column": "value",
-            "database": "value",
-            "schema": "value",
-            "table": "value"
+            "column": "string",
+            "database": "string",
+            "schema": "string",
+            "table": "string"
           }
         ]
       }
     ],
     "input_tables": [
       {
-        "database": "value",
-        "schema": "value",
-        "table": "value"
+        "database": "string",
+        "schema": "string",
+        "table": "string"
       }
     ],
-    "name": "value",
+    "name": "string",
     "output_tables": [
       {
-        "database": "value",
-        "schema": "value",
-        "table": "value"
+        "database": "string",
+        "schema": "string",
+        "table": "string"
       }
     ],
-    "source_connection_id": "value",
-    "target_connection_id": "value"
+    "source_connection_id": "string",
+    "target_connection_id": "string"
   },
   "path": {
     "project_id": "value"

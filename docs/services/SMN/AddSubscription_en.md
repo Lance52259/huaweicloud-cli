@@ -192,40 +192,40 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "endpoint": "value",
+    "endpoint": "xxx@example.com",
     "extension": {
-      "app_key": "value",
-      "app_secret": "value",
-      "client_id": "value",
-      "client_secret": "value",
+      "app_key": "string",
+      "app_secret": "string",
+      "client_id": "202209081117015156XXXXX",
+      "client_secret": "fa7f59b7-6e72-4734-a136-ecb582XXXXX",
       "header": {
         "{*}": "value"
       },
-      "keyword": "value",
-      "robot_code": "value",
-      "sign_secret": "value",
+      "keyword": "XXX",
+      "robot_code": "string",
+      "sign_secret": "XXX-XXXX",
       "verification_code_enabled": true
     },
-    "protocol": "value",
-    "remark": "value",
+    "protocol": "email",
+    "remark": "O\u0026M",
     "subscriptions": [
       {
-        "endpoint": "value",
+        "endpoint": "xxx@example.com",
         "extension": {
-          "app_key": "value",
-          "app_secret": "value",
-          "client_id": "value",
-          "client_secret": "value",
+          "app_key": "string",
+          "app_secret": "string",
+          "client_id": "202209081117015156XXXXX",
+          "client_secret": "fa7f59b7-6e72-4734-a136-ecb582XXXXX",
           "header": {
             "{*}": "value"
           },
-          "keyword": "value",
-          "robot_code": "value",
-          "sign_secret": "value",
+          "keyword": "XXX",
+          "robot_code": "string",
+          "sign_secret": "XXX-XXXX",
           "verification_code_enabled": true
         },
-        "protocol": "value",
-        "remark": "value"
+        "protocol": "email",
+        "remark": "O\u0026M engineer A."
       }
     ]
   },

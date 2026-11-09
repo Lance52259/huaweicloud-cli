@@ -19,10 +19,16 @@
     optional    string    header    如果正在使用临时安全凭据，则此header是必需的，该值是临时安全凭据的安全令牌（会话令牌）。
   --identity_store_id
     required    string    path    身份源的全局唯一标识符（ID）
+  --alternate_identifier
+    required    string    body    备用标识符
+  --alternate_identifier.external_id
+    optional    string    body    外部身份提供商颁发给此资源的标识符
   --alternate_identifier.external_id.id
     optional    string    body    外部身份提供商颁发给此资源的标识符
   --alternate_identifier.external_id.issuer
     optional    string    body    外部标识符的颁发者
+  --alternate_identifier.unique_attribute
+    optional    string    body    对特定实体唯一的实体属性
   --alternate_identifier.unique_attribute.attribute_path
     optional    string    body    属性路径
   --alternate_identifier.unique_attribute.attribute_value
@@ -48,12 +54,12 @@ hcloud IdentityCenterStore GetGroupId --skeleton
   "body": {
     "alternate_identifier": {
       "external_id": {
-        "id": "value",
-        "issuer": "value"
+        "id": "string",
+        "issuer": "string"
       },
       "unique_attribute": {
-        "attribute_path": "value",
-        "attribute_value": "value"
+        "attribute_path": "string",
+        "attribute_value": "string"
       }
     }
   },
@@ -75,6 +81,14 @@ hcloud IdentityCenterStore GetGroupId --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

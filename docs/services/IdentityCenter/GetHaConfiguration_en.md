@@ -32,6 +32,12 @@ hcloud IdentityCenter GetHaConfiguration --cli-profile=profileName --instance_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  disaster_recovery_choice
+    string    Whether to enable the high availability function.
+```
 
 ## Output Examples
 

@@ -45,8 +45,8 @@ hcloud Config UnTagResource --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

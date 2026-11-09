@@ -40,8 +40,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "All available providers and models for text summarization tasks.",
+    "name": "Text summarization model group.",
     "provider_ids": [
       {}
     ]

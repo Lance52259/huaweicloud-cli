@@ -29,6 +29,20 @@ hcloud CodeArtsRepo ShowProjectWatermark/v4 --cli-profile=profileName --project_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  watermark
+    boolean    **参数解释：**
+    水印设置状态。
+    - true，开启水印。
+    - false，关闭水印。
+  can_update
+    boolean    **参数解释：**
+    当前用户是否有权限更新水印设置。
+    - true，有权限更新。
+    - false，无权限更新。
+```
 
 ## 输出示例
 

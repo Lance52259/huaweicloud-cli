@@ -96,7 +96,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "actions": [
       {
-        "action": "value",
+        "action": "read",
         "enable": true,
         "related_role_ids": [
           {}
@@ -115,7 +115,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ]
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "project_id": "value"
@@ -135,6 +135,68 @@ hcloud CodeArtsRepo CreateProjectProtectedTags/v4 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    **Definition**:
+    Protected tag name
+    **Value range**
+    1–1,000 characters.
+  actions.[N].action
+    string    **Definition**:
+    Event name
+    ** Value range: read (query); create-delete (create and delete); create (create)**
+    1–1,000 characters.
+  actions.[N].enable
+    boolean    **Definition**:
+    Enabled or not
+  actions.[N].user_ids.[N]
+    array<integer>    **Definition**:
+    User ID list
+    **Constraints**:
+    N/A
+    **Value range**:
+    Integer
+    **Default value**:
+    N/A
+  actions.[N].user_names.[N]
+    array<string>    **Definition**:
+    User name list
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  actions.[N].user_team_ids.[N]
+    array<integer>    **Definition**:
+    Member group ID list
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  actions.[N].user_team_names.[N]
+    array<string>    **Definition**:
+    Member group name list
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+  actions.[N].related_role_ids.[N]
+    array<string>    **Definition**:
+    Associated role ID list
+    **Constraints**:
+    N/A
+    **Value range**:
+    N/A
+    **Default value**:
+    N/A
+```
 
 ## Output Examples
 

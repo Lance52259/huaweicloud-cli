@@ -60,18 +60,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "as_proxy": true,
+    "as_proxy": false,
     "authorization": {
-      "password": "value",
-      "private_key": "value",
-      "trusted_type": 1,
-      "username": "value"
+      "password": "pwd",
+      "private_key": "privatekey",
+      "trusted_type": 0,
+      "username": "username"
     },
-    "host_name": "value",
+    "host_name": "test",
     "install_icagent": true,
-    "ip": "value",
-    "port": 1,
-    "proxy_host_id": "value",
+    "ip": "10.21.155.245",
+    "port": 22,
+    "proxy_host_id": "1ac4c4c4870441b8befb031587fa64bc",
     "sync": true
   },
   "path": {

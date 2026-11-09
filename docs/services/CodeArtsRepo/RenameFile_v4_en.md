@@ -97,17 +97,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "author_email": "value",
-    "author_name": "value",
-    "branch_name": "value",
-    "commit_message": "value",
-    "content": "value",
-    "encoding": "value",
-    "file_path": "value",
+    "author_email": "string",
+    "author_name": "string",
+    "branch_name": "string",
+    "commit_message": "string",
+    "content": "string",
+    "encoding": "string",
+    "file_path": "string",
     "infer_content": true,
-    "last_commit_id": "value",
-    "previous_path": "value",
-    "start_branch": "value"
+    "last_commit_id": "string",
+    "previous_path": "string",
+    "start_branch": "string"
   },
   "path": {
     "repository_id": 1
@@ -127,6 +127,14 @@ hcloud CodeArtsRepo RenameFile/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  file_path
+    string    File path
+  branch
+    string    Branch name
+```
 
 ## Output Examples
 

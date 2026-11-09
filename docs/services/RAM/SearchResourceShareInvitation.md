@@ -47,15 +47,15 @@ hcloud RAM SearchResourceShareInvitation --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "resource_share_ids": [
       {}
     ],
     "resource_share_invitation_ids": [
       {}
     ],
-    "status": "value"
+    "status": "string"
   }
 }
 ```
@@ -72,6 +72,32 @@ hcloud RAM SearchResourceShareInvitation --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_share_invitations.[N].receiver_account_id
+    string    接收资源共享邀请的账号ID。
+  resource_share_invitations.[N].resource_share_id
+    string    资源共享实例的ID。
+  resource_share_invitations.[N].resource_share_name
+    string    资源共享实例的名称。
+  resource_share_invitations.[N].resource_share_invitation_id
+    string    资源共享邀请的ID。
+  resource_share_invitations.[N].sender_account_id
+    string    发送资源共享邀请的账号ID。
+  resource_share_invitations.[N].status
+    string    资源共享邀请的当前状态。
+  resource_share_invitations.[N].created_at
+    string    创建邀请的时间。
+  resource_share_invitations.[N].updated_at
+    string    最后一次更新邀请的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

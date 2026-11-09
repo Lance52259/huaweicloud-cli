@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_auto_pay": "value",
-    "num": 1,
-    "subnet_id": "value"
+    "is_auto_pay": "string",
+    "num": 0,
+    "subnet_id": "string"
   },
   "path": {
     "instance_id": "value",
@@ -72,6 +72,14 @@ hcloud GaussDBforNoSQL ExpandInstanceNode --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Task ID. This parameter is returned only for pay-per-use instances.
+  order_id
+    string    Order ID. This parameter is returned when a yearly/monthly instance is created.
+```
 
 ## Output Examples
 
@@ -80,14 +88,6 @@ hcloud GaussDBforNoSQL ExpandInstanceNode --cli-profile=profileName --cli-jsonIn
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

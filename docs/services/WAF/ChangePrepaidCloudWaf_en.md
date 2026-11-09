@@ -68,18 +68,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bandwidth_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "domain_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "is_auto_pay": true,
-    "project_id": "value",
+    "project_id": "string",
     "rule_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "waf_product_info": {
-      "resource_spec_code": "value"
+      "resource_spec_code": "string"
     }
   },
   "path": {

@@ -44,14 +44,14 @@ hcloud BCS BatchInviteMembersToChannel --skeleton
 ```json
 {
   "body": {
-    "bcs_id": "value",
-    "channel_name": "value",
+    "bcs_id": "string",
+    "channel_name": "string",
     "invited_userinfo": [
       {
-        "invited_user": "value"
+        "invited_user": "string"
       }
     ],
-    "invitor_username": "value"
+    "invitor_username": "string"
   },
   "path": {
     "project_id": "value"

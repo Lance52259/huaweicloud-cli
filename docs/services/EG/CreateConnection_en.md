@@ -63,20 +63,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "",
     "kafka_detail": {
-      "acks": "value",
-      "addr": "value",
-      "enable_sasl_ssl": true,
-      "instance_id": "value",
-      "password": "value",
-      "security_protocol": "value",
-      "user_name": "value"
+      "acks": "1",
+      "addr": "192.168.0.58:9093,192.168.0.210:9093,192.168.0.203:9093",
+      "enable_sasl_ssl": false,
+      "instance_id": "8516d278-268a-4a8b-8766-9bf9b3302f43",
+      "password": "pwd",
+      "security_protocol": "PLAINTEXT",
+      "user_name": "kafka"
     },
-    "name": "value",
-    "subnet_id": "value",
-    "type": "value",
-    "vpc_id": "value"
+    "name": "private-link",
+    "subnet_id": "bf14153e-5fec-67d6-b89d-5409b52c0op8",
+    "type": "WEBHOOK",
+    "vpc_id": "ac14144e-8fec-53d6-bdfd-8f09b52c09iu"
   },
   "path": {
     "project_id": "value"

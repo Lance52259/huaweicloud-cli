@@ -177,67 +177,67 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "bandwidth_policy": [
       {
-        "end": "value",
-        "max_bandwidth": 1,
-        "start": "value"
+        "end": "23:59",
+        "max_bandwidth": 5242880,
+        "start": "00:00"
       }
     ],
-    "consistency_check": "value",
-    "description": "value",
+    "consistency_check": "size_last_modified",
+    "description": "This is a migration task.",
     "dst_node": {
-      "ak": "value",
-      "bucket": "value",
-      "cloud_type": "value",
-      "crypto_type": "value",
-      "kms_key_id": "value",
-      "region": "value",
-      "save_prefix": "value",
-      "sk": "value"
+      "ak": "9NV6VOXXX...",
+      "bucket": "dst_bucket",
+      "cloud_type": "HEC",
+      "crypto_type": "DEFAULT",
+      "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+      "region": "cn-north-1",
+      "save_prefix": "1000-files",
+      "sk": "HTqVahv2cBXXXXXX..."
     },
-    "dst_storage_policy": "value",
+    "dst_storage_policy": "STANDARD",
     "enable_failed_object_recording": true,
-    "enable_metadata_migration": true,
-    "enable_requester_pays": true,
-    "enable_restore": true,
-    "migrate_since": 1,
-    "object_overwrite_mode": "value",
+    "enable_metadata_migration": "true",
+    "enable_requester_pays": "true",
+    "enable_restore": false,
+    "migrate_since": 1586490079,
+    "object_overwrite_mode": "SIZE_LAST_MODIFIED_COMPARISON_OVERWRITE",
     "smn_config": {
-      "language": "value",
-      "message_template_name": "value",
-      "topic_urn": "value",
+      "language": "en-us",
+      "message_template_name": "string",
+      "topic_urn": "urn:smn:region:4cf2090802d94440b4cdd72ef26857b2:OMS",
       "trigger_conditions": [
         {}
       ]
     },
     "source_cdn": {
-      "authentication_key": "value",
-      "authentication_type": "value",
-      "crypto_type": "value",
-      "domain": "value",
-      "kms_key_id": "value",
-      "protocol": "value"
+      "authentication_key": "xxx",
+      "authentication_type": "ALIYUN_OSS_A",
+      "crypto_type": "DEFAULT",
+      "domain": "xxx.xxx.xxx",
+      "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+      "protocol": "https"
     },
     "src_node": {
-      "ak": "value",
-      "app_id": "value",
-      "bucket": "value",
-      "cloud_type": "value",
-      "connection_string": "value",
-      "crypto_type": "value",
-      "json_auth_file": "value",
-      "kms_key_id": "value",
+      "ak": "src_ak",
+      "app_id": "apptest123",
+      "bucket": "src_bucket",
+      "cloud_type": "HuaweiCloud",
+      "connection_string": "string",
+      "crypto_type": "DEFAULT",
+      "json_auth_file": "string",
+      "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
       "list_file": {
-        "list_file_key": "value",
-        "list_file_num": "value",
-        "obs_bucket": "value"
+        "list_file_key": "object_list_file.txt",
+        "list_file_num": 10,
+        "obs_bucket": "obs_bucket"
       },
       "object_key": [
         {}
       ],
-      "region": "value",
-      "sk": "value"
+      "region": "cn-north-1",
+      "sk": "src_sk"
     },
-    "task_type": "value"
+    "task_type": "PREFIX"
   },
   "path": {
     "project_id": "value"

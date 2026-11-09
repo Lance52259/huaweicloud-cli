@@ -64,8 +64,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": 1,
-    "fw_instance_id": "value",
+    "action_type": 0,
+    "fw_instance_id": "string",
     "ips_ids": [
       {}
     ]

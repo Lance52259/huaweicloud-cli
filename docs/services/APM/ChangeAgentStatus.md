@@ -44,12 +44,12 @@ hcloud APM ChangeAgentStatus --skeleton
 ```json
 {
   "body": {
-    "env_id": 1,
+    "env_id": 0,
     "instance_list": [
       {}
     ],
-    "region": "value",
-    "target_status": 1
+    "region": "string",
+    "target_status": 0
   }
 }
 ```

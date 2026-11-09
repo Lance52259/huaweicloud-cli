@@ -45,8 +45,8 @@ hcloud IdentityCenter DeleteApplicationAssignment --skeleton
 ```json
 {
   "body": {
-    "principal_id": "value",
-    "principal_type": "value"
+    "principal_id": "string",
+    "principal_type": "USER"
   },
   "path": {
     "application_instance_id": "value",

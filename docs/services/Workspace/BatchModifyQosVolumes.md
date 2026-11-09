@@ -43,8 +43,8 @@ hcloud Workspace BatchModifyQosVolumes --skeleton
 {
   "body": {
     "qos": {
-      "iops": 1,
-      "throughput": 1
+      "iops": 0,
+      "throughput": 0
     },
     "volume_ids": [
       {}

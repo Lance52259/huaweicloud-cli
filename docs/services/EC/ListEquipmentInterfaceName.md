@@ -34,6 +34,12 @@ hcloud EC ListEquipmentInterfaceName --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  interface_names.[N]
+    array<string>    interface name
+```
 
 ## 输出示例
 

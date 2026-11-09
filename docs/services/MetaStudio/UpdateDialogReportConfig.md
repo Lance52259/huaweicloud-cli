@@ -62,9 +62,9 @@ hcloud MetaStudio UpdateDialogReportConfig --skeleton
 ```json
 {
   "body": {
-    "enable_dialog_report": true,
-    "obs_bucket_name": "value",
-    "obs_endpoint": "value"
+    "enable_dialog_report": false,
+    "obs_bucket_name": "Intelligent_Interaction_chat_dialog",
+    "obs_endpoint": "obs.cn-north-4.myhuaweicloud.com"
   },
   "path": {
     "project_id": "value"

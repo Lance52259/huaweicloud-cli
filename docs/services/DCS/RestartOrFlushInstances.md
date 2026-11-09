@@ -50,7 +50,7 @@ hcloud DCS RestartOrFlushInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "restart",
     "instances": [
       {}
     ]

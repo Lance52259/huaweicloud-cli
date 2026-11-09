@@ -47,10 +47,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "listener": {
-      "client_ca_tls_container_ref": "value",
-      "default_tls_container_ref": "value"
+      "client_ca_tls_container_ref": "string",
+      "default_tls_container_ref": "string"
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",
@@ -82,7 +82,7 @@ Successful response (HTTP 200) fields:
   listener.name
     string    The name of the listener.
   listener.protocol_port
-    string    The front-end listening port of the listener.
+    integer    -
   listener.default_tls_container_ref
     string    **Parameter Explanation**：
     The server certificate ID used by the listener.

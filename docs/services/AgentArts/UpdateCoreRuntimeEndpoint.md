@@ -59,22 +59,22 @@ hcloud AgentArts UpdateCoreRuntimeEndpoint --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "routing_config": {
       "version_weights": [
         {
-          "version_name": "value",
-          "weight": 1
+          "version_name": "v1.0.0",
+          "weight": 0
         }
       ]
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "target_version_name": "value"
+    "target_version_name": "string"
   },
   "path": {
     "endpoint_id": "value",

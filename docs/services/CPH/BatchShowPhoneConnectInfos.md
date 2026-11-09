@@ -45,7 +45,7 @@ hcloud CPH BatchShowPhoneConnectInfos --skeleton
 ```json
 {
   "body": {
-    "client_type": "value",
+    "client_type": "ANDROID",
     "phone_ids": [
       {}
     ]

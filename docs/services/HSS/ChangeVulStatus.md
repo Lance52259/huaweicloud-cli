@@ -167,12 +167,12 @@ hcloud HSS ChangeVulStatus --skeleton
 ```json
 {
   "body": {
-    "backup_info_id": "value",
+    "backup_info_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
     "custom_backup_hosts": [
       {
-        "backup_name": "value",
-        "host_id": "value",
-        "vault_id": "value"
+        "backup_name": "string",
+        "host_id": "string",
+        "vault_id": "string"
       }
     ],
     "data_list": [
@@ -180,21 +180,21 @@ hcloud HSS ChangeVulStatus --skeleton
         "host_id_list": [
           {}
         ],
-        "vul_id": "value"
+        "vul_id": "SUSE-SU-2022:2689-1"
       }
     ],
     "host_data_list": [
       {
-        "host_id": "value",
+        "host_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
         "vul_id_list": [
           {}
         ]
       }
     ],
-    "operate_type": "value",
-    "remark": "value",
-    "select_type": "value",
-    "type": "value"
+    "operate_type": "ignore",
+    "remark": "none",
+    "select_type": "all_vul",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

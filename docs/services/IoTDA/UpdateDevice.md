@@ -58,11 +58,14 @@ hcloud IoTDA UpdateDevice --skeleton
   "body": {
     "auth_info": {
       "secure_access": true,
-      "timeout": 1
+      "timeout": 0
     },
-    "description": "value",
-    "device_name": "value",
-    "extension_info": "value"
+    "description": "watermeter device",
+    "device_name": "dianadevice",
+    "extension_info": {
+      "aaa": "xxx",
+      "bbb": 0
+    }
   },
   "path": {
     "device_id": "value",

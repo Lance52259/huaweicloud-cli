@@ -40,8 +40,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: 0~1000000000。
     **Default Value**: 0。
-  --tags.[N]
-    optional    array<string>    query    **Parameter Description**: Tag filter conditions, supports multiple tags.
+  --tags
+    optional    array    query    **Parameter Description**: Tag filter conditions, supports multiple tags.
     **Constraints**: Maximum 10 tags.
     **Value Range**: Format is key#value1,value2, multiple values separated by commas.
     **Default Value**: N/A.
@@ -71,7 +71,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "limit": 1,
     "name": "value",
     "offset": 1,
-    "tags.[N]": [
+    "tags": [
       "value1"
     ]
   }
@@ -90,9 +90,112 @@ hcloud AIDataLake ListV2Computes --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    **Parameter Description**: Total record count.
+    **Value Range**: 0~10000。
+  computes.[N]
+    array<string>    **Parameter Description**: Compute resource detailed information (returned by Create/Show).
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "computes": [
+    {
+      "capacity": [
+        {
+          "capacity": 0,
+          "resource_id": "string",
+          "spec_code": "string",
+          "type": "string"
+        }
+      ],
+      "charge_mode": {},
+      "create_time": {},
+      "creator": {
+        "domain_id": "string",
+        "domain_name": "string",
+        "user_id": "string",
+        "user_name": "string"
+      },
+      "description": {},
+      "error": {
+        "error_code": "string",
+        "error_msg": "string"
+      },
+      "id": {},
+      "name": {},
+      "prometheus_config": {
+        "aom_prometheus_id": "prometheus-001",
+        "enable": false
+      },
+      "properties": {
+        "{*}": "string"
+      },
+      "status": {},
+      "tags": [
+        {
+          "key": "string",
+          "value": "string"
+        }
+      ],
+      "update_time": {}
+    }
+  ],
+  "total": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

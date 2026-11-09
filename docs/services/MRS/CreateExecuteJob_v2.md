@@ -71,8 +71,8 @@ hcloud MRS CreateExecuteJob/v2 --skeleton
     "arguments": [
       {}
     ],
-    "job_name": "value",
-    "job_type": "value",
+    "job_name": "distCp_test",
+    "job_type": "DistCp",
     "properties": {
       "{*}": "value"
     }

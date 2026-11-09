@@ -58,9 +58,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backup_domain_id": "value",
-    "bucket_name": "value",
-    "bucket_root_path": "value"
+    "backup_domain_id": "string",
+    "bucket_name": "string",
+    "bucket_root_path": "string"
   },
   "path": {
     "domain_id": "value",

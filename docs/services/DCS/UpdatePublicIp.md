@@ -44,9 +44,9 @@ hcloud DCS UpdatePublicIp --skeleton
 ```json
 {
   "body": {
-    "elb_id": "value",
+    "elb_id": "3ee8da68-5a23-4ca4-b5e0-74ff996e16be",
     "enable_ssl": true,
-    "publicip_id": "value"
+    "publicip_id": "00130845-97c3-43fa-88eb-85cfb08d87ca"
   },
   "path": {
     "instance_id": "value",

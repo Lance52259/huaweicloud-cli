@@ -29,6 +29,43 @@ hcloud GaussDBforNoSQL ListConfigurations --cli-profile=profileName --project_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configurations.[N].created
+    string    Creation time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+  configurations.[N].datastore_name
+    string    Database name
+  configurations.[N].datastore_version_name
+    string    DB version name
+  configurations.[N].description
+    string    Parameter template description.
+  configurations.[N].id
+    string    Parameter Template ID.
+  configurations.[N].mode
+    string    DB instance type
+    GeminiDB Cassandra Cluster type is "Cluster"
+    GeminiDB Mongo ReplicaSet type is "ReplicaSet"
+    GeminiDB Mongo Sharding type is "Sharding"
+    GeminiDB Influx Cluster type is "Cluster"
+    GeminiDB Influx InfluxdbSingle type is "InfluxdbSingle"
+    GeminiDB Redis Cluster type is "Cluster"
+    GeminiDB Redis Replication type is "Replication"
+  configurations.[N].name
+    string    Parameter template name
+  configurations.[N].updated
+    string    Update time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+  configurations.[N].user_defined
+    boolean    Whether the parameter template is a custom template.
+    - false: The parameter template is a default parameter template.
+    - true: The parameter template is a custom template.
+  count
+    integer    Total number of records
+  quota
+    integer    The maximum number of custom parameter templates that a user can create
+```
 
 ## Output Examples
 
@@ -62,14 +99,6 @@ hcloud GaussDBforNoSQL ListConfigurations --cli-profile=profileName --project_id
   ],
   "count": 2,
   "quota": 100
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

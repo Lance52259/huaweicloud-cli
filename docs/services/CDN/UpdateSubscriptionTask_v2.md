@@ -108,11 +108,11 @@ hcloud CDN UpdateSubscriptionTask/v2 --skeleton
 ```json
 {
   "body": {
-    "domain_name": "value",
-    "emails": "value",
-    "name": "value",
-    "period_type": 1,
-    "report_type": "value"
+    "domain_name": "doupic.com,cdn-1.com,statistics-design-1.com,statistics-design-2.com",
+    "emails": "user1@email.com,user2@email.com",
+    "name": "CDN日报",
+    "period_type": 0,
+    "report_type": "0,1,2,3,4,5"
   },
   "path": {
     "id": 1
@@ -135,16 +135,6 @@ hcloud CDN UpdateSubscriptionTask/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## 输出示例
 
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## 常见错误码
 

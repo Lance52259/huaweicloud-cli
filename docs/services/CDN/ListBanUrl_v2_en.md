@@ -67,6 +67,20 @@ hcloud CDN ListBanUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of queried records.
+  ban_urls.[N].type
+    string    Block type.
+  ban_urls.[N].url
+    string    URL information.
+  ban_urls.[N].create_time
+    integer    Creation timestamp, in milliseconds.
+  ban_urls.[N].modify_time
+    integer    Update timestamp, in milliseconds.
+```
 
 ## Output Examples
 
@@ -83,14 +97,6 @@ hcloud CDN ListBanUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

@@ -115,7 +115,7 @@ hcloud DWS UpdateDatabaseUserInfo --skeleton
 {
   "body": {
     "auditadmin": true,
-    "conn_limit": 1,
+    "conn_limit": 0,
     "createdb": true,
     "createrole": true,
     "inherit": true,
@@ -124,8 +124,8 @@ hcloud DWS UpdateDatabaseUserInfo --skeleton
     "replication": true,
     "systemadmin": true,
     "useft": true,
-    "valid_begin": "value",
-    "valid_until": "value"
+    "valid_begin": "string",
+    "valid_until": "string"
   },
   "path": {
     "cluster_id": "value",

@@ -62,15 +62,15 @@ hcloud MetaStudio SetProductAsset --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "LINK",
     "asset_item": {
-      "asset_id": "value",
-      "asset_type": "value",
-      "order": 1
+      "asset_id": "string",
+      "asset_type": "IMAGE",
+      "order": 0
     },
     "text_item": {
-      "text": "value",
-      "title": "value"
+      "text": "string",
+      "title": "string"
     }
   },
   "path": {

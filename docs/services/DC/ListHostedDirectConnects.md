@@ -17,22 +17,22 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --hosting_id.[N]
-    optional    array<string>    query    根椐运营专线ID过滤托管专线列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --fields
+    optional    array    query    显示字段列表
+  --hosting_id
+    optional    array    query    根椐运营专线ID过滤托管专线列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --name.[N]
-    optional    array<string>    query    根据名字过滤查询，可查询多个名字。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --name
+    optional    array    query    根据名字过滤查询，可查询多个名字。
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -57,24 +57,26 @@ hcloud DC ListHostedDirectConnects --skeleton
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "hosting_id.[N]": [
+    "hosting_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
+    ],
+    "sort_dir": [
       "value1"
     ],
-    "sort_dir.[N]": [
-      "value1"
-    ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -94,35 +96,31 @@ hcloud DC ListHostedDirectConnects --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  hosted_connects
-    array    -
-  hosted_connects.admin_state_up
-    boolean    管理状态：true或false
-  hosted_connects.apply_time
-    string    托管专线申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  hosted_connects.bandwidth
-    integer    托管专线接入带宽，单位Mbps。
-  hosted_connects.create_time
-    string    托管专线创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  hosted_connects.description
-    string    托管专线的描述信息
-  hosted_connects.hosting_id
-    string    hosted物理专线对应的hosting物理专线的ID
-  hosted_connects.id
+  request_id
+    string    本次操作的请求ID
+  hosted_connects.[N].id
     string    托管专线ID
-  hosted_connects.location
-    string    专线的接入位置信息
-  hosted_connects.name
+  hosted_connects.[N].tenant_id
+    string    实例所属项目ID。
+  hosted_connects.[N].name
     string    托管专线名字
-  hosted_connects.peer_location
+  hosted_connects.[N].description
+    string    托管专线的描述信息
+  hosted_connects.[N].bandwidth
+    integer    托管专线接入带宽，单位Mbps。
+  hosted_connects.[N].location
+    string    专线的接入位置信息
+  hosted_connects.[N].peer_location
     string    托管专线对端所在的物理位置，省/市/街道或IDC名字。
-  hosted_connects.port_type
-    string    托管专线接入接口的类型，支持1G 10G 40G 100G
-  hosted_connects.provider
+  hosted_connects.[N].hosting_id
+    string    hosted物理专线对应的hosting物理专线的ID
+  hosted_connects.[N].provider
     string    专线线路的提供商
-  hosted_connects.provider_status
-    string    托管专线的运营商操作状态，合法值是：ACTIVE， DOWN
-  hosted_connects.status
+  hosted_connects.[N].admin_state_up
+    boolean    管理状态：true或false
+  hosted_connects.[N].vlan
+    integer    hosted物理专线预分配的vlan。
+  hosted_connects.[N].status
     string    操作状态，合法值是：
     BUILD：已开通
     ACTIVE：托管专线正常
@@ -131,22 +129,22 @@ hcloud DC ListHostedDirectConnects --cli-profile=profileName --cli-jsonInput=req
     PENDING_DELETE：删除中
     PENDING_UPDATE：更新中
     PENDING_CREATE：创建中
-  hosted_connects.tenant_id
-    string    -
-  hosted_connects.type
+  hosted_connects.[N].apply_time
+    string    托管专线申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  hosted_connects.[N].create_time
+    string    托管专线创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  hosted_connects.[N].provider_status
+    string    托管专线的运营商操作状态，合法值是：ACTIVE， DOWN
+  hosted_connects.[N].port_type
+    string    托管专线接入接口的类型，支持1G 10G 40G 100G
+  hosted_connects.[N].type
     string    托管专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
-  hosted_connects.vlan
-    integer    hosted物理专线预分配的vlan。
-  page_info
-    string    -
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    本次操作的请求ID
 ```
 
 ## 输出示例

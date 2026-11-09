@@ -54,13 +54,13 @@ hcloud SA CreatePlaybook/v2 --skeleton
 ```json
 {
   "body": {
-    "approve_role": "value",
-    "description": "value",
-    "edit_role": "value",
+    "approve_role": "approve",
+    "description": "This my XXXX",
+    "edit_role": "editor",
     "enabled": true,
-    "name": "value",
-    "owner_id": "value",
-    "user_role": "value",
+    "name": "MyXXX",
+    "owner_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "user_role": "user",
     "workspace_id": "value"
   },
   "path": {

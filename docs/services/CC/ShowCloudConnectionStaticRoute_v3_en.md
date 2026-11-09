@@ -34,6 +34,40 @@ hcloud CC ShowCloudConnectionStaticRoute/v3 --cli-profile=profileName --cloud_co
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  static_route.id
+    string    Instance ID.
+  static_route.domain_id
+    string    ID of the account that the instance belongs to.
+  static_route.cloud_connection_id
+    string    Cloud connection ID.
+  static_route.segment_id
+    string    Cloud connection segment ID.
+  static_route.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  static_route.state
+    string    Cloud connection static route status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  static_route.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.destination
+    string    Destination.
+  static_route.attachments.[N]
+    array<string>    The next hop attachments.
+  static_route.is_blackhole
+    boolean    Whether the route is a blackhole route. The default value is **false**.
+```
 
 ## Output Examples
 

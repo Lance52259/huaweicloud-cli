@@ -46,11 +46,11 @@ hcloud GaussDBforNoSQL ModifyEpsQuotas --skeleton
   "body": {
     "quotas": [
       {
-        "enterprise_project_id": "value",
+        "enterprise_project_id": "string",
         "quota": {
-          "instance": 1,
-          "ram": 1,
-          "vcpus": 1
+          "instance": 0,
+          "ram": 0,
+          "vcpus": 0
         }
       }
     ]

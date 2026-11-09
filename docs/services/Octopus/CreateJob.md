@@ -33,6 +33,8 @@
     optional    string    body    环境变量值，配置环境变量时此项必填
   --priority
     optional    integer    body    作业优先级，数值越大优先级越高
+  --warehouse_filters
+    optional    string    body    当data_id字段的取值为数据仓库id时，本结构体配置数据仓库输入数据筛选条件
   --warehouse_filters.and_custom_attributes.[N]
     optional    array<string>    body    按自定义属性筛选，多个属性取交集，attribute最多5个
   --warehouse_filters.and_tags.[N]
@@ -74,17 +76,17 @@ hcloud Octopus CreateJob --skeleton
 ```json
 {
   "body": {
-    "data_id": "value",
-    "data_source": "value",
+    "data_id": "string",
+    "data_source": "DATA_PACKAGE(数据包)",
     "envs": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "priority": 1,
-    "processor_id": 1,
-    "resource_spec": "value",
+    "priority": 0,
+    "processor_id": 0,
+    "resource_spec": "string",
     "warehouse_filters": {
       "and_custom_attributes": [
         {}
@@ -95,8 +97,8 @@ hcloud Octopus CreateJob --skeleton
       "data_process_task_ids": [
         {}
       ],
-      "end_time": 1,
-      "file_name": "value",
+      "end_time": 0,
+      "file_name": "string",
       "file_types": [
         {}
       ],
@@ -109,10 +111,10 @@ hcloud Octopus CreateJob --skeleton
       "raw_data_ids": [
         {}
       ],
-      "start_time": 1
+      "start_time": 0
     },
-    "warehouse_id": "value",
-    "workspace_id": "value"
+    "warehouse_id": "string",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -135,14 +137,14 @@ hcloud Octopus CreateJob --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  meta_info
-    string    元数据
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     integer    资源id
+  meta_info
+    string    元数据
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

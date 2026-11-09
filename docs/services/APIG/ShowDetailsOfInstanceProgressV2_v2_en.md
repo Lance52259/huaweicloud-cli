@@ -58,14 +58,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "end_time": 0,
-  "error_code": "string",
-  "error_msg": "string",
-  "progress": 30,
-  "start_time": 0,
-  "status": "creating"
-}
+"string"
 ```
 ### Error response example (HTTP 401)
 

@@ -42,7 +42,7 @@ hcloud GaussDBforNoSQL OfflineNodes --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "node_ids": [
       {}
     ]

@@ -110,6 +110,105 @@ hcloud CodeArtsRepo ListRepositoryNavigationReferences/v4 --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Result identifier.
+    **Constraints**
+    N/A
+  message
+    string    **Definition**
+    Result message.
+    **Constraints**
+    N/A
+  defs.[N].tag_name
+    string    **Definition**
+    Label name.
+    **Constraints**
+    N/A
+  defs.[N].file_path
+    string    **Definition**
+    File path.
+    **Constraints**
+    N/A
+  defs.[N].blob
+    string    **Definition**
+    Blob file ID.
+    **Constraints**
+    N/A
+  defs.[N].line_image
+    string    **Definition**
+    Brief content in the index row.
+    **Constraints**
+    N/A
+  defs.[N].line_number
+    integer    **Definition**
+    Row No.
+    **Constraints**
+    N/A
+  defs.[N].range
+    string    **Definition**
+    Range information.
+    **Constraints**
+    N/A
+  defs.[N].syntax_type
+    string    **Definition**
+    Syntax type.
+    **Constraints**
+    N/A
+  defs.[N].revision
+    string    **Definition**
+    Version number (commit ID).
+    **Constraints**
+    N/A
+  defs.[N].extend
+    string    **Definition**
+    Other information.
+    **Constraints**
+    N/A
+  refs.[N].tag_name
+    string    **Definition**
+    Label name.
+    **Constraints**
+    N/A
+  refs.[N].file_path
+    string    **Definition**
+    File path.
+    **Constraints**
+    N/A
+  refs.[N].blob
+    string    **Definition**
+    Blob file ID.
+    **Constraints**
+    N/A
+  refs.[N].line_image
+    string    **Definition**
+    Brief content in the index row.
+    **Constraints**
+    N/A
+  refs.[N].line_number
+    integer    **Definition**
+    Row No.
+    **Constraints**
+    N/A
+  refs.[N].syntax_type
+    string    **Definition**
+    Syntax type.
+    **Constraints**
+    N/A
+  refs.[N].revision
+    string    **Definition**
+    Version number (commit ID).
+    **Constraints**
+    N/A
+  refs.[N].extend
+    string    **Definition**
+    Other information.
+    **Constraints**
+    N/A
+```
 
 ## Output Examples
 

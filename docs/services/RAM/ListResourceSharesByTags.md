@@ -53,13 +53,13 @@ hcloud RAM ListResourceSharesByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -86,6 +86,22 @@ hcloud RAM ListResourceSharesByTags --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID。
+  resources.[N].resource_name
+    string    资源名称。
+  resources.[N].tags.[N].key
+    string    标签"键"的标识符或名称。
+  resources.[N].tags.[N].value
+    string    标签"键"对应的"值"。您可以将标签的值设置为空字符串，但不能设置为null。
+  resources.[N].resource_detail
+    object    资源详情。
+  total_count
+    integer    总记录数。
+```
 
 ## 输出示例
 

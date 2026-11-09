@@ -60,11 +60,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_id": "value",
-    "action_type": "value",
-    "description": "value",
-    "name": "value",
-    "sort_order": "value"
+    "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "action_type": "AOP_WORKFLOW",
+    "description": "This is a description.",
+    "name": "Name.",
+    "sort_order": "string"
   },
   "path": {
     "project_id": "value",

@@ -56,16 +56,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "activate": true,
-    "plan_name": "value",
+    "activate": false,
+    "plan_name": "Example plan name. For example, you can set plan_name to plan_A.",
     "repeat_day": [
       {}
     ],
-    "start_hour": 1,
-    "start_minute": 1,
-    "target_cu": 1,
-    "valid_date_begin": 1,
-    "valid_date_end": 1
+    "start_hour": "\"start_hour\": 20",
+    "start_minute": "\"start_minute\": 30",
+    "target_cu": "\"target_cu\": 64",
+    "valid_date_begin": "Example start time of the validity period. If the value of the timestamp 2020-06-01 02:30:00 is 1590949800000, set the start time of the validity period to 1590949800000.",
+    "valid_date_end": "Example end time of the validity period. If the value of the timestamp 2020-06-10 02:30:00 is 1591727400000, set this parameter to 1591727400000."
   },
   "path": {
     "plan_id": "value",
@@ -87,6 +87,18 @@ hcloud DLI UpdateQueuePlan --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successfully executed. Value true indicates that the request is executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  plan_id
+    integer    ID of a scheduled CU change.
+  queue_name
+    string    Name of the queue corresponding to the scheduled CU change.
+```
 
 ## Output Examples
 

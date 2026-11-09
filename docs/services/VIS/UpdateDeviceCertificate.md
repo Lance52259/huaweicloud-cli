@@ -48,9 +48,9 @@ hcloud VIS UpdateDeviceCertificate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "new_password": "value",
-    "password": "value"
+    "description": "this is for device",
+    "new_password": "********",
+    "password": "********"
   },
   "path": {
     "project_id": "value",

@@ -44,10 +44,10 @@ hcloud HiLens CreateWorkSpace/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
-    "name": "value"
+    "description": "string",
+    "enterprise_project_id": "string",
+    "enterprise_project_name": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

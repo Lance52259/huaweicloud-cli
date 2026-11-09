@@ -27,6 +27,30 @@ hcloud RGC ShowLandingZoneStatus --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  deployed_version
+    string    Version of the deployed landing zone.
+  landing_zone_status
+    string    Setup status of the landing zone. It can be processing or completed.
+  percentage_complete
+    integer    Progress of setting up a landing zone.
+  percentage_details.[N].percentage_name
+    string    Progress name.
+  percentage_details.[N].percentage_status
+    string    Progress.
+  landing_zone_action_type
+    string    Actions to be performed on the landing zone.
+  message.[N].level
+    string    Severity of a landing zone error.
+  message.[N].message
+    string    Error details of the landing zone.
+  regions.[N].region
+    string    Region name.
+  regions.[N].region_configuration_status
+    string    Region status.
+```
 
 ## Output Examples
 

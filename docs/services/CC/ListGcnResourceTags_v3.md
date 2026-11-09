@@ -33,18 +33,14 @@ hcloud CC ListGcnResourceTags/v3 --cli-profile=profileName --central_network_id=
 成功响应（HTTP 200）字段：
 
 ```text
-  sys_tags
-    array    所有标签。
-  sys_tags.key
+  tags.[N].key
     string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
-  sys_tags.value
+  tags.[N].value
     string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
-  tags
-    array    所有标签。
-  tags.key
-    string    -
-  tags.value
-    string    -
+  sys_tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  sys_tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
 ```
 
 ## 输出示例
@@ -52,20 +48,7 @@ hcloud CC ListGcnResourceTags/v3 --cli-profile=profileName --central_network_id=
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "sys_tags": [
-    {
-      "key": "key",
-      "value": "value"
-    }
-  ],
-  "tags": [
-    {
-      "key": "key",
-      "value": "value"
-    }
-  ]
-}
+"string"
 ```
 
 ## 常见错误码

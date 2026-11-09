@@ -46,8 +46,8 @@ hcloud DataArtsStudio UpdateSecurityDataClassificationRuleGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "rule_ids": [
       {}
     ]

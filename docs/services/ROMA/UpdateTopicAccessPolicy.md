@@ -65,18 +65,18 @@ hcloud ROMA UpdateTopicAccessPolicy --skeleton
   "body": {
     "topics": [
       {
-        "description": "value",
-        "name": "value",
+        "description": "string",
+        "name": "string",
         "policies": [
           {
-            "access_policy": "value",
-            "app_id": "value",
-            "app_name": "value",
+            "access_policy": "all",
+            "app_id": "string",
+            "app_name": "string",
             "owner": true,
-            "tag": "value"
+            "tag": "string"
           }
         ],
-        "sensitive_word": "value"
+        "sensitive_word": "string"
       }
     ]
   },

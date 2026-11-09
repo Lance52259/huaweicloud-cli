@@ -69,8 +69,8 @@ hcloud AgentArts BatchCreateOpsModelTuningTaskTags --skeleton
     "": "value",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -36,16 +36,73 @@ hcloud CloudPond ShowServer/v2 --cli-profile=profileName --domain_id=value --ser
 成功响应（HTTP 200）字段：
 
 ```text
-  server
-    string    -
-  server.created_at
-    string    创建时间
+  server.id
+    string    资源ID
   server.domain_id
     string    账号ID
   server.edge_site_id
     string    站点ID
-  server.id
-    string    资源ID
+  server.name
+    string    名称
+  server.status
+    string    - PENDING_PAYMENT：待支付
+    - DELIVERING：交付中
+    - USING：使用中
+  server.offering_id
+    string    商品ID
+  server.spec.id
+    string    服务器规格ID
+  server.spec.name
+    string    服务器规格名称。
+  server.spec.server_type
+    string    服务器类型。
+    COMPUTE: 计算服务器
+    NETWORK: 网络服务器
+    BLOCK_STORAGE: 硬盘存储服务器
+  server.spec.flavor_type
+    string    服务器发放的资源规格类型
+  server.spec.performance_type
+    string    服务器规格分类。如通用计算型/云桌面型/网关型等。
+  server.spec.power
+    integer    服务器功率（单位：w）
+  server.spec.unit
+    integer    设备高度。U位数
+  server.spec.vcpus
+    integer    可用虚拟CPU核数
+  server.spec.memory
+    integer    可用内存大小。单位：GB
+  server.spec.storage_capacity
+    integer    可用存储容量。单位：TiB
+  server.spec.cpu_name
+    string    名称
+  server.spec.cpu_architecture
+    string    CPU架构
+  server.market_options.charge_mode
+    string    计费模式。
+    - prepaid：包周期
+  server.market_options.prepaid_options.order_id
+    string    订单ID
+  server.market_options.prepaid_options.product_id
+    string    产品ID
+  server.market_options.prepaid_options.pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  server.market_options.strategies.[N].status
+    string    运维状态说明：
+    - FREEZE - 已冻结
+  server.market_options.strategies.[N].scene
+    string    资源运营状态场景：
+    ARREAR：欠费场景
+    POLICE：公安场景
+    ILLEGAL：违规场景
+    VERIFY：客户未实名认证冻结场景
+  server.market_options.strategies.[N].effect
+    string    资源运营功能：
+    DELETABLE：可删除
+    UNDELETABLE：不可删除
   server.location
     string    -
   server.location.rack_id
@@ -54,58 +111,8 @@ hcloud CloudPond ShowServer/v2 --cli-profile=profileName --domain_id=value --ser
     integer    起始U位
   server.location.unit
     integer    U位数
-  server.market_options
-    string    -
-  server.market_options.charge_mode
-    string    -
-  server.market_options.prepaid_options
-    string    -
-  server.market_options.prepaid_options.order_id
-    string    订单ID
-  server.market_options.prepaid_options.pay_mode
-    string    -
-  server.market_options.prepaid_options.product_id
-    string    产品ID
-  server.market_options.strategies
-    array    销售策略列表
-  server.market_options.strategies.effect
-    string    -
-  server.market_options.strategies.scene
-    string    -
-  server.market_options.strategies.status
-    string    -
-  server.name
-    string    名称
-  server.offering_id
-    string    商品ID
-  server.spec
-    string    -
-  server.spec.cpu_architecture
-    string    CPU架构
-  server.spec.cpu_name
-    string    名称
-  server.spec.flavor_type
-    string    服务器发放的资源规格类型
-  server.spec.id
-    string    服务器规格ID
-  server.spec.memory
-    integer    可用内存大小。单位：GB
-  server.spec.name
-    string    服务器规格名称。
-  server.spec.performance_type
-    string    服务器规格分类。如通用计算型/云桌面型/网关型等。
-  server.spec.power
-    integer    服务器功率（单位：w）
-  server.spec.server_type
-    string    -
-  server.spec.storage_capacity
-    integer    可用存储容量。单位：TiB
-  server.spec.unit
-    integer    设备高度。U位数
-  server.spec.vcpus
-    integer    可用虚拟CPU核数
-  server.status
-    string    -
+  server.created_at
+    string    创建时间
   server.updated_at
     string    更新时间
 ```

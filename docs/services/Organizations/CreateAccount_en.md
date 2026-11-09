@@ -49,15 +49,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "description": "value",
-    "email": "value",
-    "name": "value",
-    "phone": "value",
+    "agency_name": "OrganizationAccountAccessAgency",
+    "description": "string",
+    "email": "test@test.com",
+    "name": "string",
+    "phone": 18700000000,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }
@@ -76,6 +76,28 @@ hcloud Organizations CreateAccount --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  create_account_status.account_id
+    string    Unique ID of the newly created account if any.
+  create_account_status.account_name
+    string    Account name.
+  create_account_status.completed_at
+    string    Date and time when the account was created and the request was completed.
+  create_account_status.created_at
+    string    Date and time when the CreateAccount request was made.
+  create_account_status.id
+    string    Unique ID of a request. You can get this value from the response to the initial CreateAccount request.
+  create_account_status.state
+    string    Status of the asynchronous request for creating an account.
+  create_account_status.failure_reason
+    string    Reason for a request failure.
+  create_account_status.failure_detail_msg.error_msg
+    string    Error message.
+  create_account_status.failure_detail_msg.encoded_authorization_message
+    string    Encoded authorization message.
+```
 
 ## Output Examples
 

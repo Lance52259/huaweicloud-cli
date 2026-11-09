@@ -66,6 +66,47 @@ hcloud CodeArtsRepo ListImpersonationTokens/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    唯一标识id。
+  [N].name
+    string    **参数解释：**
+    名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].revoked
+    boolean    **参数解释：**
+    是否撤销。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].scopes.[N]
+    array<string>    **参数解释：**
+    scope权限。
+    **取值范围：**
+    字符串长度不少于0，不超过1000。
+  [N].active
+    boolean    **参数解释：**
+    是否可用。
+  [N].expires_at
+    string    **参数解释：**
+    过期时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].impersonation
+    boolean    **参数解释：**
+    是否为个人token。
+  [N].description
+    string    **参数解释：**
+    描述。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

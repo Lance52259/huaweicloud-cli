@@ -59,12 +59,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "name": "value",
+    "description": "string",
+    "display_name": "string",
+    "name": "string",
     "ray_cluster_list": [
       {
-        "id": "value"
+        "id": "string"
       }
     ]
   },
@@ -89,28 +89,25 @@ hcloud AIDataLake CreateV2RayFederation --cli-profile=profileName --cli-jsonInpu
 Successful response (HTTP 200) fields:
 
 ```text
-  create_time
-    string    -
-  creator
-    string    **Parameter Description**: Resource owner information.
-  creator.domain_id
-    string    **Parameter Description**: Tenant ID.
-    **Value Range**: Length is 1-64 characters.
-  creator.domain_name
-    string    **Parameter Description**: Tenant name.
-    **Value Range**: Length is 1-64 characters.
-  creator.user_id
-    string    **Parameter Description**: User ID.
-    **Value Range**: Length is 1-64 characters.
-  creator.user_name
-    string    **Parameter Description**: User name.
-    **Value Range**: Length is 1-64 characters.
-  description
-    string    **Parameter Description**: RayFederation endpoint description.
-    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is 0-1024 characters.
+  id
+    string    **Parameter Description**: Rayfederation endpoint ID.
+    **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
+  name
+    string    **Parameter Description**: Rayfederation endpoint name.
+    **Value Range**: Supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number, length is 1-63 characters.
   display_name
     string    **Parameter Description**: Rayfederation endpoint display name.
     **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
+  description
+    string    **Parameter Description**: RayFederation endpoint description.
+    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is 0-1024 characters.
+  status
+    string    **Parameter Description**: Ray federation endpoint status.
+    **Value Range**: 
+      - RUNNING: Running.
+      - LIMITED_AVAILABLE: Some endpoints available.
+      - FAULT: Fault.
+      - WAITING: Waiting.
   error
     string    **Parameter Description**: Text message content returned on failure, including error code and error description.
   error.error_code
@@ -119,21 +116,13 @@ Successful response (HTTP 200) fields:
   error.error_msg
     string    **Parameter Description**: Error when status is failed message.
     **Value Range**: Length is 0-1024 characters.
-  id
-    string    **Parameter Description**: Rayfederation endpoint ID.
-    **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
-  name
-    string    **Parameter Description**: Rayfederation endpoint name.
-    **Value Range**: Supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number, length is 1-63 characters.
-  ray_cluster_list
-    array    **Parameter Description**: RayCluster Endpoint information list.
-  ray_cluster_list.id
+  ray_cluster_list.[N].id
     string    **Parameter Description**: RayClusterEndpoint ID.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
-  ray_cluster_list.name
+  ray_cluster_list.[N].name
     string    **Parameter Description**: RayClusterEndpoint name.
     **Value Range**: Supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number, length is 1-63 characters.
-  ray_cluster_list.status
+  ray_cluster_list.[N].status
     string    **Parameter Description**: RayCluster endpoint status.
     **Value Range**: 
       - CREATING: Creating.
@@ -148,15 +137,30 @@ Successful response (HTTP 200) fields:
       - INACTIVE: Inactive.
       - ON_DEMAND_FROZEN: On-demand frozen.
       - ABNORMAL: Abnormal.
-  status
-    string    **Parameter Description**: Ray federation endpoint status.
-    **Value Range**: 
-      - RUNNING: Running.
-      - LIMITED_AVAILABLE: Some endpoints available.
-      - FAULT: Fault.
-      - WAITING: Waiting.
+  create_time
+    string    -
+  create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
   update_time
     string    -
+  update_time
+    string    **Parameter Description**: Resource update time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  creator
+    string    **Parameter Description**: Resource owner information.
+  creator.domain_name
+    string    **Parameter Description**: Tenant name.
+    **Value Range**: Length is 1-64 characters.
+  creator.domain_id
+    string    **Parameter Description**: Tenant ID.
+    **Value Range**: Length is 1-64 characters.
+  creator.user_name
+    string    **Parameter Description**: User name.
+    **Value Range**: Length is 1-64 characters.
+  creator.user_id
+    string    **Parameter Description**: User ID.
+    **Value Range**: Length is 1-64 characters.
 ```
 
 ## Output Examples
@@ -165,7 +169,7 @@ Successful response (HTTP 200) fields:
 
 ```json
 {
-  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "create_time": {},
   "creator": {
     "domain_id": "string",
     "domain_name": "string",
@@ -188,7 +192,52 @@ Successful response (HTTP 200) fields:
     }
   ],
   "status": "RUNNING",
-  "update_time": "2025-01-10T03:37:12.000+00:00"
+  "update_time": {}
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

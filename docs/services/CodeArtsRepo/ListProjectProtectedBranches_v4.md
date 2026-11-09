@@ -81,6 +81,74 @@ hcloud CodeArtsRepo ListProjectProtectedBranches/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    保护分支唯一标识。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  [N].name
+    string    **参数解释：**
+    保护分支名称
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+    **约束限制：**
+    不涉及
+    **默认取值：**
+    不涉及
+  [N].actions.[N].action
+    string    **参数解释：**
+    事件名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].enable
+    boolean    **参数解释：**
+    是否启用。
+  [N].actions.[N].users.[N]
+    array<object>    用户信息
+  [N].actions.[N].user_teams.[N].id
+    integer    **参数解释：**
+    用户组ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].id
+    integer    **参数解释：**
+    角色唯一标识。
+  [N].actions.[N].roles.[N].name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].roles.[N].related_role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].roles.[N].chinese_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].addition_switchers.[N].name
+    string    **参数解释：**
+    强制操作名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].addition_switchers.[N].enable
+    boolean    **参数解释：**
+    强制操作是否开启。
+```
 
 ## 输出示例
 

@@ -34,6 +34,22 @@ hcloud IAM ListAttachedAgencyPoliciesV5/v5 --cli-profile=profileName --agency_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attached_policies.[N].policy_name
+    string    Identity policy name. The value contains 1 to 128 characters, including only letters, digits, and the following special characters: _+=.@-
+  attached_policies.[N].policy_id
+    string    Identity policy ID. The value contains 1 to 64 characters, including only letters, digits, and hyphens (-).
+  attached_policies.[N].urn
+    string    Uniform resource name.
+  attached_policies.[N].attached_at
+    string    Time when an identity policy is attached.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

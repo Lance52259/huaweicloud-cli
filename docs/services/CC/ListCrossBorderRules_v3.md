@@ -35,24 +35,14 @@ hcloud CC ListCrossBorderRules/v3 --cli-profile=profileName --domain_id=value
 ```text
   request_id
     string    请求ID。
-  page_info
-    string    -
   page_info.next_marker
     string    向后分页标识符。
   page_info.previous_marker
     string    向前分页标识符。
   page_info.current_count
     integer    当前列表中资源数量。
-  cross_border_rules
-    array    跨境的规则列表。
-  cross_border_rules.id
-    string    -
-  cross_border_rules.local_area_id
-    string    -
-  cross_border_rules.remote_area_id
-    string    -
-  cross_border_rules.is_cross_border
-    boolean    是否跨境。
+  cross_border_rules.[N]
+    array<string>    跨境规则。
 ```
 
 ## 输出示例
@@ -63,18 +53,12 @@ hcloud CC ListCrossBorderRules/v3 --cli-profile=profileName --domain_id=value
 {
   "cross_border_rules": [
     {
-      "id": "a3bad42033b84e269e9bbdf67aa8e72b",
-      "is_cross_border": true,
-      "local_area_id": "Chinese-Mainland",
-      "remote_area_id": "Chinese-Mainland"
+      "is_cross_border": true
     }
   ],
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
-  },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+    "current_count": 1
+  }
 }
 ```
 

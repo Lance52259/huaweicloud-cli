@@ -63,19 +63,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "exclusive_lites_product_id": "value",
-    "expand_new_size": 1,
-    "expand_volume_id": "value",
+    "enterprise_project_id": "string",
+    "exclusive_lites_product_id": "string",
+    "expand_new_size": 0,
+    "expand_volume_id": "string",
     "extend_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": "string"
     },
-    "is_auto_renew": 1,
-    "new_quantity": 1,
-    "period_num": 1,
-    "period_type": 1,
-    "resize_product_id": "value",
-    "type": "value"
+    "is_auto_renew": 0,
+    "new_quantity": 0,
+    "period_num": 0,
+    "period_type": 0,
+    "resize_product_id": "string",
+    "type": "string"
   },
   "path": {
     "desktop_id": "value",

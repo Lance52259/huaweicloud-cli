@@ -120,14 +120,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain",
     "include_ratio": true,
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "flux"
   }
 }
 ```
@@ -144,6 +144,22 @@ hcloud CDN ListCdnDomainTopIps/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  top_ip_summary.[N].ip
+    string    IP address.
+  top_ip_summary.[N].value
+    integer    **Definition**
+    Value of the queried metric.
+    **Range**
+    If the value represents traffic volume, the unit is bytes.
+  top_ip_summary.[N].ratio
+    number    **Definition**
+    Proportion of the traffic (or number of requests) from this IP address to the total traffic (or number of requests) in this query.
+    **Range**
+    The value is accurate to four decimal places.
+```
 
 ## Output Examples
 
@@ -163,16 +179,6 @@ hcloud CDN ListCdnDomainTopIps/v2 --cli-profile=profileName --cli-jsonInput=requ
       "value": 666
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

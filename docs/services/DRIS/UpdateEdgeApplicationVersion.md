@@ -102,55 +102,55 @@ hcloud DRIS UpdateEdgeApplicationVersion --skeleton
 ```json
 {
   "body": {
-    "args": "value",
-    "command": "value",
+    "args": [],
+    "command": [],
     "container_settings": {
       "configs": {
         "container_port_list": [
           {
             "container_port": 1,
-            "host_ip": "value",
-            "host_port": 1
+            "host_ip": "string",
+            "host_port": 5678
           }
         ],
         "host_network": true,
         "privileged": true,
-        "restart_policy": "value"
+        "restart_policy": "Never"
       },
-      "envs": "value",
+      "envs": {},
       "ext_devices": [
         {
-          "cgroup_permissions": "value",
-          "destination": "value",
-          "source": "value"
+          "cgroup_permissions": "string",
+          "destination": "/destination",
+          "source": "/source"
         }
       ],
-      "image_url": "value",
+      "image_url": "string",
       "resources": {
         "limits": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         },
         "requests": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         }
       },
       "volumes": [
         {
-          "destination": "value",
-          "name": "value",
+          "destination": "/destination",
+          "name": "string",
           "read_only": true,
-          "source": "value",
-          "type": "value"
+          "source": "/source",
+          "type": "LOG"
         }
       ]
     },
-    "description": "value"
+    "description": "this is a test app version"
   },
   "path": {
     "edge_app_id": "value",

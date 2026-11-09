@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cmk_id": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value"
+    "cmk_id": "string",
+    "description": "test copy",
+    "enterprise_project_id": "bd66288c-9081-460a-8227-4cbd0c814cb4",
+    "name": "ims_encrypted_copy3"
   },
   "path": {
     "image_id": "value"

@@ -40,6 +40,14 @@ hcloud ER ShowResourceTag --cli-profile=profileName --project_id=value --resourc
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+```
 
 ## 输出示例
 

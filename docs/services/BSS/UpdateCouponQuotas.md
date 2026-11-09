@@ -46,8 +46,8 @@ hcloud BSS UpdateCouponQuotas --skeleton
     "indirect_partner_ids": [
       {}
     ],
-    "quota_amount": 1,
-    "quota_id": "value"
+    "quota_amount": "1.11",
+    "quota_id": "2018011615520150"
   }
 }
 ```

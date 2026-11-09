@@ -100,12 +100,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "delay": 1,
-    "group_id": "value",
+    "availability_zone": "string",
+    "delay": 0,
+    "group_id": "string",
     "is_auto_pay": true,
     "num": 1,
-    "spec_code": "value"
+    "spec_code": 1
   },
   "path": {
     "instance_id": "value",

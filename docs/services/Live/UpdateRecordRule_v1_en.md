@@ -78,37 +78,37 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app": "value",
+    "app": "string",
     "default_record_config": {
       "flv_config": {
-        "record_cycle": 1,
-        "record_max_duration_to_merge_file": 1,
-        "record_prefix": "value"
+        "record_cycle": 0,
+        "record_max_duration_to_merge_file": 0,
+        "record_prefix": "string"
       },
       "hls_config": {
-        "record_cycle": 1,
-        "record_max_duration_to_merge_file": 1,
-        "record_prefix": "value",
-        "record_slice_duration": 1,
-        "record_ts_prefix": "value"
+        "record_cycle": 0,
+        "record_max_duration_to_merge_file": 0,
+        "record_prefix": "string",
+        "record_slice_duration": 0,
+        "record_ts_prefix": "string"
       },
       "mp4_config": {
-        "record_cycle": 1,
-        "record_max_duration_to_merge_file": 1,
-        "record_prefix": "value"
+        "record_cycle": 0,
+        "record_max_duration_to_merge_file": 0,
+        "record_prefix": "string"
       },
       "obs_addr": {
-        "bucket": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "mybucket",
+        "location": "cn-north-4",
+        "object": "Record/"
       },
       "record_format": [
         {}
       ]
     },
-    "publish_domain": "value",
-    "record_type": "value",
-    "stream": "value"
+    "publish_domain": "string",
+    "record_type": "CONTINUOUS_RECORD",
+    "stream": "string"
   },
   "path": {
     "id": "value",

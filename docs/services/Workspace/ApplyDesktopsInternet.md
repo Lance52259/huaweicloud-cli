@@ -50,14 +50,14 @@ hcloud Workspace ApplyDesktopsInternet --skeleton
 ```json
 {
   "body": {
-    "bandwidth_size": 1,
-    "count": 1,
+    "bandwidth_size": 0,
+    "count": 0,
     "desktop_ids": [
       {}
     ],
-    "eip_charge_mode": "value",
-    "eip_type": "value",
-    "enterprise_project_id": "value"
+    "eip_charge_mode": "TRAFFIC",
+    "eip_type": "string",
+    "enterprise_project_id": "string"
   },
   "path": {
     "project_id": "value"

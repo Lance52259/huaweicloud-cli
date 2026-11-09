@@ -38,6 +38,52 @@ hcloud CodeArtsRepo ListGroupMergeRequestApproverSettings/v4 --cli-profile=profi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    **参数解释：**
+     设置主键id。
+  [N].target
+    string    **参数解释：**
+     分支，可使用*作为通配符使用，如：dev* 指以dev开头的所有分支
+  [N].target_type
+    string    设置类型，当前仅开放branch类型
+  [N].is_use_approval
+    boolean    是否为审核模式，审核模式：true 评分模式：false
+  [N].approval_required_reviewers
+    integer    最小检视人数
+  [N].approval_required_approvers
+    integer    最小审核人数
+  [N].reset_approvals_on_push
+    boolean    推送时是否重置审核门禁状态
+  [N].reset_reviewers_on_push
+    boolean    推送时是否重置检视门禁状态
+  [N].approvers_from_project
+    boolean    是否开启仅能从以下审核/检视人中追加审核人/检视人
+  [N].append_reviewer_ids.[N]
+    array<integer>    追加检视人id列表
+  [N].append_reviewers.[N]
+    array<object>    用户信息
+  [N].append_approver_ids.[N]
+    array<integer>    追加审核人id列表
+  [N].append_approvers.[N]
+    array<object>    用户信息
+  [N].only_merge_when_pipeline_pass
+    boolean    是否开启流水线门禁
+  [N].assignee_ids.[N]
+    array<integer>    合并人id列表
+  [N].assignees.[N]
+    array<object>    用户信息
+  [N].approver_ids.[N]
+    array<integer>    审核人id列表
+  [N].approvers.[N]
+    array<object>    用户信息
+  [N].reviewer_ids.[N]
+    array<integer>    检视人id列表
+  [N].reviewers.[N]
+    array<object>    用户信息
+```
 
 ## 输出示例
 

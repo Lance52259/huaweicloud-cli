@@ -1222,27 +1222,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "name": "value",
-      "resourceVersion": 1,
-      "uid": "value",
-      "updateTimestamp": "value"
+      "creationTimestamp": "string",
+      "name": "string",
+      "resourceVersion": 0,
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
       "autoscaling": {
         "enable": true,
-        "maxNodeCount": 1,
-        "minNodeCount": 1,
-        "priority": 1,
-        "scaleDownCooldownTime": 1,
-        "scaleDownUnneededTime": 1,
-        "scaleDownUtilizationThreshold": 1
+        "maxNodeCount": 0,
+        "minNodeCount": 0,
+        "priority": 0,
+        "scaleDownCooldownTime": 0,
+        "scaleDownUnneededTime": 0,
+        "scaleDownUtilizationThreshold": 0
       },
       "customSecurityGroups": [
         {}
@@ -1250,100 +1250,100 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "extensionScaleGroups": [
         {
           "metadata": {
-            "name": "value",
-            "uid": "value"
+            "name": "string",
+            "uid": "string"
           },
           "spec": {
             "autoscaling": {
               "enable": true,
-              "extensionPriority": 1,
-              "maxNodeCount": 1,
-              "minNodeCount": 1
+              "extensionPriority": 0,
+              "maxNodeCount": 0,
+              "minNodeCount": 0
             },
-            "az": "value",
+            "az": "string",
             "capacityReservationSpecification": {
-              "id": "value",
-              "preference": "value"
+              "id": "string",
+              "preference": "string"
             },
-            "flavor": "value"
+            "flavor": "string"
           }
         }
       ],
-      "initialNodeCount": 1,
-      "labelPolicyOnExistingNodes": "value",
+      "initialNodeCount": 0,
+      "labelPolicyOnExistingNodes": "string",
       "nodeManagement": {
-        "serverGroupReference": "value"
+        "serverGroupReference": "string"
       },
       "nodeTemplate": {
-        "az": "value",
-        "billingMode": 1,
+        "az": "string",
+        "billingMode": 0,
         "configurationsOverride": [
           {
             "configurations": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": {}
               }
             ],
-            "name": "value"
+            "name": "string"
           }
         ],
-        "count": 1,
+        "count": 0,
         "dataVolumes": [
           {
-            "cluster_id": "value",
-            "cluster_type": "value",
+            "cluster_id": "string",
+            "cluster_type": "string",
             "extendParam": {
               "{*}": "value"
             },
             "hw:passthrough": true,
-            "iops": 1,
+            "iops": 0,
             "metadata": {
-              "__system__cmkid": "value",
-              "__system__encrypted": "value"
+              "__system__cmkid": "string",
+              "__system__encrypted": "string"
             },
-            "size": 1,
-            "throughput": 1,
-            "volumetype": "value"
+            "size": 0,
+            "throughput": 0,
+            "volumetype": "string"
           }
         ],
-        "dedicatedHostId": "value",
-        "ecsGroupId": "value",
+        "dedicatedHostId": "string",
+        "ecsGroupId": "string",
         "extendParam": {
-          "DockerLVMConfigOverride": "value",
-          "agency_name": "value",
+          "DockerLVMConfigOverride": "string",
+          "agency_name": "string",
           "alpha": {
-            "cce/NodeImageID": "value",
-            "cce/postInstall": "value",
-            "cce/preInstall": "value"
+            "cce/NodeImageID": "string",
+            "cce/postInstall": "string",
+            "cce/preInstall": "string"
           },
-          "chargingMode": 1,
-          "containerBaseSize": 1,
-          "dockerBaseSize": 1,
-          "ecs:performancetype": "value",
-          "init-node-password": "value",
-          "isAutoPay": "value",
-          "isAutoRenew": "value",
-          "kubeReservedMem": 1,
-          "marketType": "value",
-          "maxPods": 1,
-          "nicMultiqueue": "value",
-          "nicThreshold": "value",
-          "offloadNode": "value",
-          "orderID": "value",
-          "periodNum": 1,
-          "periodType": "value",
-          "productID": "value",
-          "publicKey": "value",
-          "securityReinforcementType": "value",
-          "serverMetadataHttpTokens": "value",
-          "spotPrice": "value",
-          "systemReservedMem": 1
+          "chargingMode": 0,
+          "containerBaseSize": 0,
+          "dockerBaseSize": 0,
+          "ecs:performancetype": "string",
+          "init-node-password": "******",
+          "isAutoPay": "string",
+          "isAutoRenew": "string",
+          "kubeReservedMem": 0,
+          "marketType": "spot",
+          "maxPods": 0,
+          "nicMultiqueue": "string",
+          "nicThreshold": "string",
+          "offloadNode": "string",
+          "orderID": "string",
+          "periodNum": 0,
+          "periodType": "string",
+          "productID": "string",
+          "publicKey": "string",
+          "securityReinforcementType": "null",
+          "serverMetadataHttpTokens": "string",
+          "spotPrice": "0.25",
+          "systemReservedMem": 0
         },
-        "faultDomain": "value",
-        "flavor": "value",
+        "faultDomain": "FD1",
+        "flavor": "string",
         "hostnameConfig": {
-          "type": "value"
+          "type": "privateIp"
         },
         "initializedConditions": [
           {}
@@ -1355,15 +1355,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "login": {
           "removeSSHKey": true,
           "removeUserPassword": true,
-          "sshKey": "value",
+          "sshKey": "string",
           "userPassword": {
-            "password": "value",
-            "username": "value"
+            "password": "string",
+            "username": "string"
           }
         },
         "nodeNameTemplate": {
-          "nodeNamePrefix": "value",
-          "nodeNameSuffix": "value"
+          "nodeNamePrefix": "prefix",
+          "nodeNameSuffix": "suffix"
         },
         "nodeNicSpec": {
           "extNics": [
@@ -1371,8 +1371,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "fixedIps": [
                 {}
               ],
-              "ipBlock": "value",
-              "subnetId": "value",
+              "ipBlock": "string",
+              "subnetId": "string",
               "subnetList": [
                 {}
               ]
@@ -1382,64 +1382,64 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "fixedIps": [
               {}
             ],
-            "ipBlock": "value",
-            "subnetId": "value",
+            "ipBlock": "string",
+            "subnetId": "string",
             "subnetList": [
               {}
             ]
           }
         },
         "offloadNode": true,
-        "os": "value",
-        "partition": "value",
+        "os": "string",
+        "partition": "string",
         "publicIP": {
           "bandwidth": {
-            "chargemode": "value",
-            "sharetype": "value",
-            "size": 1
+            "chargemode": "string",
+            "sharetype": "string",
+            "size": 0
           },
-          "iptype": "value"
+          "iptype": "string"
         },
         "rootVolume": {
-          "cluster_id": "value",
-          "cluster_type": "value",
+          "cluster_id": "string",
+          "cluster_type": "string",
           "extendParam": {
             "{*}": "value"
           },
           "hw:passthrough": true,
-          "iops": 1,
+          "iops": 0,
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "string",
+            "__system__encrypted": "string"
           },
-          "size": 1,
-          "throughput": 1,
-          "volumetype": "value"
+          "size": 0,
+          "throughput": 0,
+          "volumetype": "string"
         },
         "runtime": {
-          "name": "value",
-          "runtimeClass": "value"
+          "name": "docker",
+          "runtimeClass": "runc"
         },
-        "serverEnterpriseProjectID": "value",
+        "serverEnterpriseProjectID": "string",
         "storage": {
           "storageGroups": [
             {
               "cceManaged": true,
-              "name": "value",
+              "name": "string",
               "selectorNames": [
                 {}
               ],
               "virtualSpaces": [
                 {
                   "lvmConfig": {
-                    "lvType": "value",
-                    "path": "value"
+                    "lvType": "string",
+                    "path": "string"
                   },
-                  "name": "value",
+                  "name": "string",
                   "runtimeConfig": {
-                    "lvType": "value"
+                    "lvType": "string"
                   },
-                  "size": "value"
+                  "size": "string"
                 }
               ]
             }
@@ -1447,101 +1447,101 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "storageSelectors": [
             {
               "matchLabels": {
-                "count": "value",
-                "iops": "value",
-                "metadataCmkid": "value",
-                "metadataEncrypted": "value",
-                "size": "value",
-                "throughput": "value",
-                "volumeType": "value"
+                "count": "string",
+                "iops": "string",
+                "metadataCmkid": "string",
+                "metadataEncrypted": "string",
+                "size": "string",
+                "throughput": "string",
+                "volumeType": "string"
               },
-              "name": "value",
-              "storageType": "value"
+              "name": "string",
+              "storageType": "string"
             }
           ]
         },
         "taints": [
           {
-            "effect": "value",
-            "key": "value",
-            "value": "value"
+            "effect": "NoSchedule",
+            "key": "string",
+            "value": "string"
           }
         ],
         "userTags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
         "volumeConfig": {
-          "volumeResetPolicy": "value"
+          "volumeResetPolicy": "reset_managed_volumes"
         },
         "waitPostInstallFinish": true
       },
       "podSecurityGroups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
       "repairPolicy": {
         "enable": true,
-        "policy": "value"
+        "policy": "string"
       },
-      "taintPolicyOnExistingNodes": "value",
-      "type": "value",
-      "userTagsPolicyOnExistingNodes": "value"
+      "taintPolicyOnExistingNodes": "string",
+      "type": "vm",
+      "userTagsPolicyOnExistingNodes": "string"
     },
     "status": {
-      "activeNode": 1,
+      "activeNode": 0,
       "conditions": [
         {
-          "lastProbeTime": "value",
-          "lastTransitTime": "value",
-          "message": "value",
-          "reason": "value",
-          "status": "value",
-          "type": "value"
+          "lastProbeTime": "string",
+          "lastTransitTime": "string",
+          "message": "string",
+          "reason": "string",
+          "status": "string",
+          "type": "TaintSynchronizing"
         }
       ],
-      "configurationSyncedNodeCount": 1,
-      "creatingNode": 1,
-      "currentNode": 1,
-      "deletingNode": 1,
-      "jobId": "value",
-      "phase": "value",
-      "repairFailedNode": 1,
-      "repairingNode": 1,
+      "configurationSyncedNodeCount": 0,
+      "creatingNode": 0,
+      "currentNode": 0,
+      "deletingNode": 0,
+      "jobId": "string",
+      "phase": "Synchronizing",
+      "repairFailedNode": 0,
+      "repairingNode": 0,
       "scaleGroupStatuses": [
         {
-          "activeNodeCount": 1,
+          "activeNodeCount": 0,
           "conditions": [
             {
-              "lastProbeTime": "value",
-              "lastTransitTime": "value",
-              "message": "value",
-              "reason": "value",
-              "status": "value",
-              "type": "value"
+              "lastProbeTime": "string",
+              "lastTransitTime": "string",
+              "message": "string",
+              "reason": "string",
+              "status": "string",
+              "type": "TaintSynchronizing"
             }
           ],
-          "creationTimestamp": "value",
-          "desiredNodeCount": 1,
+          "creationTimestamp": "string",
+          "desiredNodeCount": 0,
           "existingNodeCount": {
-            "postPaid": 1,
-            "prePaid": 1,
-            "total": 1
+            "postPaid": 0,
+            "prePaid": 0,
+            "total": 0
           },
-          "name": "value",
-          "phase": "value",
-          "scaleDownDisabledNodeCount": 1,
-          "uid": "value",
-          "unpaidScaleNodeCount": 1,
+          "name": "string",
+          "phase": "Synchronizing",
+          "scaleDownDisabledNodeCount": 0,
+          "uid": "string",
+          "unpaidScaleNodeCount": 0,
           "upcomingNodeCount": {
-            "postPaid": 1,
-            "prePaid": 1,
-            "total": 1
+            "postPaid": 0,
+            "prePaid": 0,
+            "total": 0
           },
-          "updateTimestamp": "value"
+          "updateTimestamp": "string"
         }
       ]
     }

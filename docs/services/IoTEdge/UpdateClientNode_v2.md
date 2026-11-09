@@ -60,26 +60,28 @@ hcloud IoTEdge UpdateClientNode/v2 --skeleton
   "body": {
     "mqtt_channel_detail": {
       "connection_info": {
-        "client_id": "value",
-        "password": "value",
-        "trust_certs": "value",
-        "username": "value",
+        "client_id": "string",
+        "password": "string",
+        "trust_certs": [
+          ""
+        ],
+        "username": "string",
         "verify_hostname": true
       },
       "push_info": {
         "device_data": {
           "qos": 1,
-          "topic": "value"
+          "topic": "$oc/gateway/properties/report"
         }
       }
     },
     "pulsar_channel_detail": {
       "connection_info": {
-        "token": "value"
+        "token": "string"
       },
       "push_info": {
         "device_data": {
-          "topic": "value"
+          "topic": "string"
         }
       }
     }

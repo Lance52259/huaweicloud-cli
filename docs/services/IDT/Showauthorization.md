@@ -42,8 +42,8 @@ hcloud IDT Showauthorization --skeleton
 ```json
 {
   "body": {
-    "entityId": "value",
-    "instanceId": "value"
+    "entityId": "string",
+    "instanceId": "string"
   },
   "path": {
     "appName": "value"

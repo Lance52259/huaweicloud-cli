@@ -46,10 +46,10 @@ hcloud SecMaster CreateSearchCondition/v1 --skeleton
 ```json
 {
   "body": {
-    "condition_name": "value",
-    "dataspace_id": "value",
-    "pipe_id": "value",
-    "query": "value"
+    "condition_name": "string",
+    "dataspace_id": "string",
+    "pipe_id": "string",
+    "query": "string"
   },
   "path": {
     "project_id": "value",

@@ -46,11 +46,11 @@ hcloud IoTAnalytics CreateComputingResource --skeleton
 ```json
 {
   "body": {
-    "charging_mode": 1,
-    "computing_resource_name": "value",
-    "computing_resource_type": "value",
-    "cu_count": 1,
-    "description": "value"
+    "charging_mode": 0,
+    "computing_resource_name": "string",
+    "computing_resource_type": "string",
+    "cu_count": 0,
+    "description": "string"
   },
   "path": {
     "project_id": "value"

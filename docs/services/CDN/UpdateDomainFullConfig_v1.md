@@ -236,117 +236,117 @@ hcloud CDN UpdateDomainFullConfig/v1 --skeleton
     "configs": {
       "cache_rules": [
         {
-          "follow_origin": "value",
-          "match_type": "value",
-          "match_value": "value",
-          "priority": 1,
-          "ttl": 1,
-          "ttl_unit": "value",
-          "url_parameter_type": "value",
-          "url_parameter_value": "value"
+          "follow_origin": "string",
+          "match_type": "string",
+          "match_value": "string",
+          "priority": 0,
+          "ttl": 0,
+          "ttl_unit": "string",
+          "url_parameter_type": "string",
+          "url_parameter_value": "string"
         }
       ],
       "cache_url_parameter_filter": {
-        "type": "value",
-        "value": "value"
+        "type": "del_params",
+        "value": "key1;key2"
       },
       "compress": {
-        "file_type": "value",
-        "status": "value",
-        "type": "value"
+        "file_type": "string",
+        "status": "string",
+        "type": "string"
       },
       "error_code_cache": [
         {
-          "code": 1,
-          "ttl": 1
+          "code": 403,
+          "ttl": 60
         }
       ],
       "error_code_redirect_rules": [
         {
-          "error_code": 1,
-          "target_code": 1,
-          "target_link": "value"
+          "error_code": 400,
+          "target_code": 301,
+          "target_link": "https://www.example.com/error.html"
         }
       ],
       "force_redirect": {
-        "redirect_code": 1,
-        "status": "value",
-        "type": "value"
+        "redirect_code": 0,
+        "status": "string",
+        "type": "string"
       },
       "http_response_header": [
         {
-          "action": "value",
-          "name": "value",
-          "value": "value"
+          "action": "string",
+          "name": "string",
+          "value": "string"
         }
       ],
       "https": {
-        "certificate_name": "value",
-        "certificate_source": 1,
-        "certificate_value": "value",
-        "http2_status": "value",
-        "https_status": "value",
-        "private_key": "value",
-        "tls_version": "value"
+        "certificate_name": "string",
+        "certificate_source": 0,
+        "certificate_value": "string",
+        "http2_status": "string",
+        "https_status": "string",
+        "private_key": "string",
+        "tls_version": "string"
       },
       "ip_filter": {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
-      "ipv6_accelerate": 1,
-      "origin_follow302_status": "value",
-      "origin_protocol": "value",
-      "origin_range_status": "value",
+      "ipv6_accelerate": 0,
+      "origin_follow302_status": "string",
+      "origin_protocol": "string",
+      "origin_range_status": "string",
       "origin_request_header": [
         {
-          "action": "value",
-          "name": "value",
+          "action": "set",
+          "name": "header",
           "value": "value"
         }
       ],
       "origin_request_url_rewrite": [
         {
-          "match_type": "value",
+          "match_type": "all",
           "priority": 1,
-          "source_url": "value",
-          "target_url": "value"
+          "source_url": "string",
+          "target_url": "string"
         }
       ],
       "referer": {
         "include_empty": true,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
       "sources": [
         {
-          "bucket_access_key": "value",
-          "bucket_name": "value",
-          "bucket_region": "value",
-          "bucket_secret_key": "value",
-          "host_name": "value",
-          "http_port": 1,
-          "https_port": 1,
-          "obs_bucket_type": "value",
-          "obs_web_hosting_status": "value",
-          "origin_addr": "value",
-          "origin_type": "value",
-          "priority": 1,
-          "weight": 1
+          "bucket_access_key": "string",
+          "bucket_name": "string",
+          "bucket_region": "string",
+          "bucket_secret_key": "string",
+          "host_name": "string",
+          "http_port": 0,
+          "https_port": 0,
+          "obs_bucket_type": "string",
+          "obs_web_hosting_status": "string",
+          "origin_addr": "192.168.1.1",
+          "origin_type": "ipaddr",
+          "priority": 70,
+          "weight": 50
         }
       ],
       "url_auth": {
-        "expire_time": 1,
-        "key": "value",
-        "status": "value",
-        "time_format": "value",
-        "type": "value"
+        "expire_time": 0,
+        "key": "string",
+        "status": "string",
+        "time_format": "string",
+        "type": "string"
       },
       "user_agent_filter": {
-        "type": "value",
+        "type": "string",
         "ua_list": [
           {}
         ],
-        "value": "value"
+        "value": "string"
       }
     }
   },

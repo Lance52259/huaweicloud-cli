@@ -50,9 +50,9 @@ hcloud CodeArtsRepo ShareTemplates/v3 --skeleton
 ```json
 {
   "body": {
-    "codeDescription": "value",
-    "codeTitle": "value",
-    "creatorName": "value",
+    "codeDescription": "string",
+    "codeTitle": "string",
+    "creatorName": "string",
     "entertype": [
       {}
     ],
@@ -62,7 +62,7 @@ hcloud CodeArtsRepo ShareTemplates/v3 --skeleton
     "plateform": [
       {}
     ],
-    "templateType": "value"
+    "templateType": "string"
   },
   "path": {
     "repository_uuid": "value"

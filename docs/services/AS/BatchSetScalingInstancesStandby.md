@@ -46,9 +46,9 @@ hcloud AS BatchSetScalingInstancesStandby --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "instance_append": "value",
-    "instance_delete": "value",
+    "action": "ENTER_STANDBY",
+    "instance_append": "no",
+    "instance_delete": "yes",
     "instances_id": [
       {}
     ]

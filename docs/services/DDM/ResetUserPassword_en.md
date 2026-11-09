@@ -35,6 +35,16 @@ hcloud DDM ResetUserPassword --cli-profile=profileName --project_id=value --inst
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_id
+    string    DDM instance ID.
+  success
+    boolean    Whether the operation is successful.
+  user_name
+    string    Username of the DDM account.
+```
 
 ## Output Examples
 

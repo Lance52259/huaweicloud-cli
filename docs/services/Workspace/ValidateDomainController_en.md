@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dc_ip": "value",
-    "dc_name": "value",
-    "domain": "value",
-    "domain_admin_account": "value",
-    "domain_password": "value",
+    "dc_ip": "string",
+    "dc_name": "string",
+    "domain": "string",
+    "domain_admin_account": "string",
+    "domain_password": "string",
     "is_ldaps_enable": true,
-    "ldaps_certificate": "value"
+    "ldaps_certificate": "string"
   },
   "path": {
     "project_id": "value"

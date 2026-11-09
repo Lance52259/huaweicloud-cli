@@ -50,11 +50,11 @@ hcloud IEF UpdateEdgeNodeDevice --skeleton
   "body": {
     "devices": {
       "added": {
-        "comment": "value",
+        "comment": "string",
         "device_ids": [
           {}
         ],
-        "relation": "value"
+        "relation": "string"
       },
       "removed": [
         {}

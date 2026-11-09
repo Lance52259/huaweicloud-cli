@@ -31,6 +31,26 @@ hcloud IdentityCenterStore DescribePasswordPolicy --cli-profile=profileName --id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  password_policy
+    string    Custom password policy information.
+  password_policy.minimum_password_length
+    integer    Minimum password length.
+  password_policy.require_lowercase_characters
+    boolean    Whether lowercase letters are required.
+  password_policy.require_numbers
+    boolean    Whether digits are required.
+  password_policy.require_symbols
+    boolean    Whether special characters are required.
+  password_policy.require_uppercase_characters
+    boolean    Whether uppercase letters are required.
+  password_policy.max_password_age
+    integer    Password validity period.
+  password_policy.password_reuse_prevention
+    integer    Password reuse limit. The default value is 1.
+```
 
 ## Output Examples
 

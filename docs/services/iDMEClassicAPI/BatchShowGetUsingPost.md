@@ -125,9 +125,9 @@ hcloud iDMEClassicAPI BatchShowGetUsingPost --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "decrypt": true,
+      "decrypt": false,
       "ids": [
         {}
       ]

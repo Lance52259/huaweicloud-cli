@@ -84,10 +84,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compare_mode": "value",
+    "compare_mode": "string",
     "compare_object": [
       {
-        "db_name": "value",
+        "db_name": "string",
         "table_name": [
           {}
         ]
@@ -95,36 +95,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "compare_object_with_token": [
       {
-        "db_name": "value",
+        "db_name": "string",
         "table_name_with_token": [
           {
-            "max_token": "value",
-            "min_token": "value",
-            "table_name": "value"
+            "max_token": "string",
+            "min_token": "string",
+            "table_name": "string"
           }
         ]
       }
     ],
-    "compare_task_num": 1,
+    "compare_task_num": 0,
     "compare_transformation_infos": [
       {
         "object_info": [
           {
-            "id": "value"
+            "id": "string"
           }
         ],
         "transformation_info": {
-          "transformation_type": "value",
-          "value": "value"
+          "transformation_type": "string",
+          "value": "string"
         }
       }
     ],
     "options": {
       "{*}": "value"
     },
-    "proportion_value": 1,
-    "start_time": "value",
-    "type": "value"
+    "proportion_value": 0,
+    "start_time": "string",
+    "type": "string"
   },
   "path": {
     "job_id": "value",

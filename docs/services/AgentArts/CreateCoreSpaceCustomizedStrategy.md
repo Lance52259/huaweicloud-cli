@@ -84,14 +84,14 @@ hcloud AgentArts CreateCoreSpaceCustomizedStrategy --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "string",
     "steps": [
       {
-        "instruction": "value",
-        "step_order": 1
+        "instruction": "string",
+        "step_order": 0
       }
     ],
-    "type": "value"
+    "type": "semantic"
   },
   "path": {
     "space_id": "value"

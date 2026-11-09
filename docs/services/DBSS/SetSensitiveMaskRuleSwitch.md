@@ -54,7 +54,7 @@ hcloud DBSS SetSensitiveMaskRuleSwitch --skeleton
     "ids": [
       {}
     ],
-    "status": "value"
+    "status": "OFF"
   },
   "path": {
     "instance_id": "value",

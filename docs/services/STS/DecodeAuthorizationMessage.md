@@ -51,6 +51,16 @@ hcloud STS DecodeAuthorizationMessage --cli-profile=profileName --encoded_messag
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  decoded_message
+    string    **参数解释**：
+    鉴权失败原因的明文。
+    
+    **取值范围**：
+    不涉及。
+```
 
 ## 输出示例
 

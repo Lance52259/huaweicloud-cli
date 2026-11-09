@@ -41,24 +41,24 @@ hcloud ServiceStage CreateApplication/v2 --cli-profile=profileName --project_id=
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    integer    创建时间。
-  creator
-    string    创建人。
-  description
-    string    应用描述。
-  enterprise_project_id
-    string    企业项目ID。
   id
     string    应用ID。
   name
     string    应用名称。
+  description
+    string    应用描述。
+  creator
+    string    创建人。
   project_id
     string    项目ID。
-  unified_model
-    string    是否统一模型
+  enterprise_project_id
+    string    企业项目ID。
+  create_time
+    integer    创建时间。
   update_time
     integer    修改时间。
+  unified_model
+    string    是否统一模型
 ```
 
 ## 输出示例
@@ -76,6 +76,26 @@ hcloud ServiceStage CreateApplication/v2 --cli-profile=profileName --project_id=
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "unified_model": null,
   "update_time": 1571110516233
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

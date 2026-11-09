@@ -44,9 +44,9 @@ hcloud DataArtsInsight UpdateUserTag --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value",

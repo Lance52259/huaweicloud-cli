@@ -56,11 +56,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desc": "value",
-    "englishName": "value",
-    "name": "value",
-    "signature": "value",
-    "title": "value"
+    "desc": "note-info",
+    "englishName": "english name",
+    "name": "name",
+    "signature": "signature",
+    "title": "manager"
   }
 }
 ```

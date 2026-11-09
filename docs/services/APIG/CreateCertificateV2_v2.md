@@ -60,15 +60,15 @@ hcloud APIG CreateCertificateV2/v2 --skeleton
 ```json
 {
   "body": {
-    "algorithm_type": "value",
-    "cert_content": "value",
-    "cert_content_sign": "value",
-    "instance_id": "value",
-    "name": "value",
-    "private_key": "value",
-    "private_key_sign": "value",
-    "trusted_root_ca": "value",
-    "type": "value"
+    "algorithm_type": "RSA",
+    "cert_content": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "cert_content_sign": "string",
+    "instance_id": "f0fa1789-3b76-433b-a787-9892951c620e",
+    "name": "cert_demo",
+    "private_key": "-----BEGIN RSA PRIVATE KEY-----THIS IS YOUR PRIVATE KEY-----END RSA PRIVATE KEY-----",
+    "private_key_sign": "string",
+    "trusted_root_ca": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "type": "instance"
   },
   "path": {
     "project_id": "value"

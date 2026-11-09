@@ -142,17 +142,17 @@ hcloud ELB UpdateCertificate/v3 --skeleton
 {
   "body": {
     "certificate": {
-      "certificate": "value",
-      "description": "value",
-      "domain": "value",
-      "enc_certificate": "value",
-      "enc_private_key": "value",
-      "name": "value",
-      "private_key": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
-      "scm_certificate_id": "value",
-      "source": "value"
+      "certificate": "string",
+      "description": "string",
+      "domain": "string",
+      "enc_certificate": "string",
+      "enc_private_key": "string",
+      "name": "string",
+      "private_key": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "scm_certificate_id": "string",
+      "source": "string"
     }
   },
   "path": {

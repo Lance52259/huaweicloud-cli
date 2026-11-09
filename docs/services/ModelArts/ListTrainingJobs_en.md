@@ -96,31 +96,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "filters": [
       {
-        "key": "value",
-        "operator": "value",
+        "key": "string",
+        "operator": "string",
         "value": [
           {}
         ]
       }
     ],
-    "group_by": "value",
+    "group_by": "string",
     "host_ips": [
       {}
     ],
-    "limit": 1,
-    "offset": 1,
-    "order": "value",
-    "sort_by": "value",
+    "limit": 0,
+    "offset": 0,
+    "order": "string",
+    "sort_by": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "train_type": "value",
-    "workspace_id": "value"
+    "train_type": "string",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

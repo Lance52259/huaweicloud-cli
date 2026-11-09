@@ -30,8 +30,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Specifies the resource name.
   --region_id
     optional    string    query    Specifies the region ID.
-  --tags.[N]
-    optional    array<string>    query    Specifies tags.
+  --tags
+    optional    array    query    Specifies tags.
   --type
     optional    string    query    Specifies the resource type (provider.type).
 ```
@@ -62,7 +62,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "marker": "value",
     "name": "value",
     "region_id": "value",
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -82,6 +82,16 @@ hcloud Config ListAllResources --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    Specifies the resource list.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

@@ -81,6 +81,16 @@ hcloud APIG ListBackendInstancesV2/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  members.[N]
+    array<string>    Cloud server list.
+```
 
 ## Output Examples
 

@@ -521,105 +521,105 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
     "encoder_settings": [
       {
-        "template_id": "value"
+        "template_id": "string"
       }
     ],
     "encoder_settings_expand": {
       "audio_descriptions": [
         {
-          "audio_selector_name": "value",
-          "language_code": "value",
-          "language_code_control": "value",
-          "name": "value",
-          "stream_name": "value"
+          "audio_selector_name": "test",
+          "language_code": "cn",
+          "language_code_control": "FOLLOW_INPUT",
+          "name": "test",
+          "stream_name": "Arabic"
         }
       ],
       "video_descriptions": {
-        "gop_duration_seconds": 1
+        "gop_duration_seconds": 0
       }
     },
     "endpoints": [
       {
         "dash_package": [
           {
-            "ad_marker": "value",
-            "ads": "value",
+            "ad_marker": "xml+bin",
+            "ads": {},
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "min_buffer_time": 1,
-            "minimum_update_period": 1,
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "min_buffer_time": 0,
+            "minimum_update_period": 0,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "suggested_presentation_delay": 1,
-            "url": "value"
+            "suggested_presentation_delay": 0,
+            "url": "your.pull.domain.com/ott/test/index.mpd"
           }
         ],
         "hls_package": [
@@ -627,201 +627,201 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "ad_marker": [
               {}
             ],
-            "ads": "value",
+            "ads": {},
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "hls_version": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "hls_version": "string",
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "url": "value"
+            "url": "your.pull.domain.com/ott/test/index.m3u8"
           }
         ],
         "mss_package": [
           {
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
-            "delay_segment": 1,
+            "delay_segment": 0,
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "url": "value"
+            "url": "your.pull.domain.com/ott/test.manifest"
           }
         ]
       }
     ],
-    "id": "value",
+    "id": "channelId",
     "input": {
       "ad_triggers": [
         {}
       ],
       "audio_selectors": [
         {
-          "name": "value",
+          "name": "string",
           "selector_settings": {
             "audio_hls_selection": {
-              "group_id": "value",
-              "name": "value"
+              "group_id": "string",
+              "name": "string"
             },
             "audio_language_selection": {
-              "language_code": "value",
-              "language_selection_policy": "value"
+              "language_code": "string",
+              "language_selection_policy": "LOOSE"
             },
             "audio_pid_selection": {
-              "pid": 1
+              "pid": 0
             }
           }
         }
       ],
       "failover_conditions": {
-        "input_loss_threshold_msec": 1,
-        "input_preference": "value"
+        "input_loss_threshold_msec": 0,
+        "input_preference": "EQUAL"
       },
-      "input_protocol": "value",
+      "input_protocol": "FLV_PULL",
       "ip_port_mode": true,
-      "ip_whitelist": "value",
-      "max_bandwidth_limit": 1,
-      "scte35_source": "value",
+      "ip_whitelist": "string",
+      "max_bandwidth_limit": 0,
+      "scte35_source": "SEGMENTS,MANIFEST",
       "secondary_sources": [
         {
           "backup_urls": [
             {}
           ],
-          "bitrate": 1,
+          "bitrate": 0,
           "bitrate_for3u8": true,
-          "height": 1,
-          "latency": 1,
-          "passphrase": "value",
-          "pbkeylen": 1,
-          "stream_id": "value",
-          "url": "value",
-          "width": 1
+          "height": 0,
+          "latency": 0,
+          "passphrase": "string",
+          "pbkeylen": 0,
+          "stream_id": "string",
+          "url": "string",
+          "width": 0
         }
       ],
       "sources": [
@@ -829,26 +829,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "backup_urls": [
             {}
           ],
-          "bitrate": 1,
+          "bitrate": 0,
           "bitrate_for3u8": true,
           "enable_snapshot": true,
-          "height": 1,
-          "latency": 1,
-          "passphrase": "value",
-          "pbkeylen": 1,
-          "stream_id": "value",
-          "url": "value",
-          "width": 1
+          "height": 0,
+          "latency": 0,
+          "passphrase": "string",
+          "pbkeylen": 0,
+          "stream_id": "string",
+          "url": "string",
+          "width": 0
         }
       ]
     },
-    "mode": "value",
-    "name": "value",
+    "mode": "ADD_CDN",
+    "name": "ChannelName",
     "record_settings": {
-      "rollingbuffer_duration": 1
+      "rollingbuffer_duration": 0
     },
-    "region": "value",
-    "state": "value"
+    "region": "string",
+    "state": "ON"
   },
   "path": {
     "project_id": "value"

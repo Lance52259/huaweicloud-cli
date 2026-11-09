@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --id
     required    string    path    Instance ID.
-  --globalconnection_bandwidth
-    required    object    body    -
   --globalconnection_bandwidth.binding_service
     optional    string    body    Instance type.
     
@@ -74,18 +72,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "globalconnection_bandwidth": {
-      "binding_service": "value",
-      "charge_mode": "value",
-      "description": "value",
-      "name": "value",
-      "size": 1,
-      "sla_level": "value",
-      "spec_code_id": "value"
+      "binding_service": "CC",
+      "charge_mode": "bwd",
+      "description": "description",
+      "name": "name",
+      "size": 100,
+      "sla_level": "Au",
+      "spec_code_id": "80cabd02-7b8c-402b-9e5f-22c268562bc9"
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -102,6 +100,100 @@ hcloud CC UpdateGlobalConnectionBandwidth/v3 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  globalconnection_bandwidth.id
+    string    Instance ID.
+  globalconnection_bandwidth.name
+    string    Instance name.
+  globalconnection_bandwidth.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  globalconnection_bandwidth.domain_id
+    string    ID of the account that the instance belongs to.
+  globalconnection_bandwidth.bordercross
+    boolean    Cross-border attribute of a global connection bandwidth.
+  globalconnection_bandwidth.type
+    string    Type of a global connection bandwidth.
+    
+    - **TrsArea**: cross-geographic-region bandwidth
+    - **Area**: geographic-region bandwidth
+    - **SubArea**: region bandwidth
+    - **Region**: multi-city bandwidth
+  globalconnection_bandwidth.binding_service
+    string    Instance type.
+    
+    - **Cloud Connect**: cloud connection
+    - **GEIP**: global EIP
+    - **GCN**: central network
+    - **GSN**: site network
+    - **ALL**: all instance types
+  globalconnection_bandwidth.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  globalconnection_bandwidth.charge_mode
+    string    Billing option. By default, billing by bandwidth capacity is enabled. Standard 95th percentile bandwidth billing is controlled using a whitelist.
+    
+    Value options:
+    
+    - **bwd**: billing by bandwidth capacity
+    - **95**: standard 95th percentile bandwidth billing
+    - **95avr**: average daily 95th percentile bandwidth
+  globalconnection_bandwidth.size
+    integer    The capacity of a global connection bandwidth, in Mbit/s.
+    
+    Value range: 2 Mbit/s to 300 Mbit/s
+  globalconnection_bandwidth.sla_level
+    string    Class of a global connection bandwidth. There are three classes: platinum, gold, and silver. The default class is gold. Other options are controlled by whitelists.
+    
+    - **Pt**: Platinum
+    - **Au**: Gold
+    - **Ag**: Silver
+  globalconnection_bandwidth.local_area
+    string    Name of a local access point. The x-language parameter in the header is used to control the language. The default language is English. **zh-cn** indicates Chinese.
+  globalconnection_bandwidth.remote_area
+    string    Name of a remote access point. The x-language parameter in the header is used to control the language. The default language is English. **zh-cn** indicates Chinese.
+  globalconnection_bandwidth.local_site_code
+    string    Code of the local access point.
+  globalconnection_bandwidth.remote_site_code
+    string    Code of s remote access point.
+  globalconnection_bandwidth.admin_state
+    string    Global connection bandwidth status.
+    
+    - **NORMAL**: The bandwidth is normal.
+    - **FREEZED**: The bandwidth is frozen.
+  globalconnection_bandwidth.frozen
+    boolean    Whether a global connection bandwidth is frozen.
+    
+    - **true**: The bandwidth is frozen.
+    - **false**: The bandwidth is not frozen.
+  globalconnection_bandwidth.spec_code_id
+    string    UUID of a line specification code.
+  globalconnection_bandwidth.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  globalconnection_bandwidth.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  globalconnection_bandwidth.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  globalconnection_bandwidth.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  globalconnection_bandwidth.directional_connections.[N]
+    array<string>    Directional connection.
+  globalconnection_bandwidth.enable_share
+    boolean    Whether a global connection bandwidth can be used by multiple instances.
+    Range:
+    - **true**: The bandwidth can be used by multiple instances.
+    - **false**: The bandwidth cannot be used by multiple instances.
+  globalconnection_bandwidth.instances.[N].id
+    string    Bound instance ID.
+  globalconnection_bandwidth.instances.[N].type
+    string    Bound instance type.
+  globalconnection_bandwidth.instances.[N].region_id
+    string    Region of the bound instance. The default value is **global** for global services.
+  globalconnection_bandwidth.instances.[N].project_id
+    string    Project ID of the bound instance.
+```
 
 ## Output Examples
 

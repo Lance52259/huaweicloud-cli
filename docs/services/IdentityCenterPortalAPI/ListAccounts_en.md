@@ -34,6 +34,22 @@ hcloud IdentityCenterPortalAPI ListAccounts --cli-profile=profileName --access-t
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_list.[N].account_id
+    string    Globally unique account ID assigned to a user.
+  account_list.[N].account_name
+    string    Name of the account assigned to a user.
+  account_list.[N].email_address
+    string    Email address of the account assigned to a user.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of records returned on this page.
+```
 
 ## Output Examples
 

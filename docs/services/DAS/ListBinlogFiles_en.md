@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "binlog_type": "value",
+    "binlog_type": "latest",
     "cur_page": 1,
-    "end_time": 1,
-    "per_page": 1,
-    "start_time": 1
+    "end_time": 1641081599000,
+    "per_page": 10,
+    "start_time": 1640995200000
   },
   "path": {
     "connection_id": "value",

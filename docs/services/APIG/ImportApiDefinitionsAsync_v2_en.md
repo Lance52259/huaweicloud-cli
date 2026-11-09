@@ -83,6 +83,12 @@ hcloud APIG ImportApiDefinitionsAsync/v2 --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  task_id
+    string    Task ID.
+```
 
 ## Output Examples
 

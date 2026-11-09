@@ -56,19 +56,19 @@ hcloud CPTS BatchUpdateTaskStatus --skeleton
 ```json
 {
   "body": {
-    "cluster_id": 1,
-    "cluster_type": "value",
-    "enterprise_project_id": "value",
+    "cluster_id": 0,
+    "cluster_type": "shared-cluster-internet",
+    "enterprise_project_id": "string",
     "network_info": {
-      "network_type": "value"
+      "network_type": "internet"
     },
-    "project_id": 1,
-    "status": 1,
+    "project_id": 0,
+    "status": 9,
     "task_id_list": [
       {}
     ],
-    "type": 1,
-    "without_package": 1
+    "type": 0,
+    "without_package": 0
   },
   "path": {
     "project_id": "value",

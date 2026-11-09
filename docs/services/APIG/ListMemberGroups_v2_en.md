@@ -82,6 +82,16 @@ hcloud APIG ListMemberGroups/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  member_groups.[N]
+    array<string>    Backend server groups of the VPC channel.
+```
 
 ## Output Examples
 

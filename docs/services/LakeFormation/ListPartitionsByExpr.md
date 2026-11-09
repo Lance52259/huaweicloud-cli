@@ -54,8 +54,8 @@ hcloud LakeFormation ListPartitionsByExpr --skeleton
 ```json
 {
   "body": {
-    "default_name": "value",
-    "expr": "value"
+    "default_name": "string",
+    "expr": "string"
   },
   "path": {
     "catalog_name": "value",

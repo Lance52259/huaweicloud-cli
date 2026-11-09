@@ -46,10 +46,10 @@ hcloud DLF CreateConnection --skeleton
 ```json
 {
   "body": {
-    "config": "value",
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "config": {},
+    "description": "string",
+    "name": "string",
+    "type": "DWS"
   },
   "path": {
     "project_id": "value"

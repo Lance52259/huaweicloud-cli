@@ -50,9 +50,9 @@ hcloud MetaStudio UpdateMcpServer --skeleton
 ```json
 {
   "body": {
-    "auth_header_name": "value",
-    "mcp_server_url": "value",
-    "name": "value"
+    "auth_header_name": "x-auth-token",
+    "mcp_server_url": "https://xxx.xxx.xxx",
+    "name": "MCP服务端对接配置"
   },
   "path": {
     "mcp_server_id": "value",

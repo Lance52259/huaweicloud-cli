@@ -46,11 +46,11 @@ hcloud ModelArts ListHyperinstanceGroupsCapacity --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "string",
     "hyperinstance_group_ids": [
       {}
     ],
-    "resource_flavor": "value"
+    "resource_flavor": "string"
   },
   "path": {
     "project_id": "value"

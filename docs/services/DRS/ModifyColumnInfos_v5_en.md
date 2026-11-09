@@ -58,15 +58,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "column_info_lists": [
           {
-            "column_mapped_name": "value",
-            "column_name": "value",
-            "column_type": "value",
-            "key_type": "value",
+            "column_mapped_name": "string",
+            "column_name": "string",
+            "column_type": "string",
+            "key_type": "string",
             "partition": true,
             "status": true
           }
         ],
-        "object_id": "value"
+        "object_id": "string"
       }
     ]
   },

@@ -120,6 +120,71 @@ hcloud CodeArtsRepo ListTenantRepositories/v4 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].owner
+    string    **Definition**:
+    Repository owner
+    **Value range**:
+    1 to 128 characters.
+  [N].capacity
+    number    **Definition**:
+    Repository capacity (MB, 2 decimal places)
+    **Value range**:
+    N/A
+  [N].status
+    integer    **Definition**:
+    Repository status
+    **Value range**:
+    - 0: normal
+    - 3: frozen
+    - 4: closed
+    - 5: clearing
+    - 7: deleting
+  [N].moderation_result
+    boolean    **Definition**:
+    Content approving result
+    **Value range**:
+    true: approved
+    false: rejected
+  [N].create_time
+    string    **Definition**:
+    Creation time
+    **Value range**:
+    N/A
+  [N].member_number
+    integer    **Definition**:
+    Number of members
+    **Value range**:
+    N/A
+  [N].repository_id
+    integer    **Definition**:
+    Repository ID
+    **Value range**:
+    N/A
+  [N].repository_name
+    string    **Definition**:
+    Repository name
+    **Value range**:
+    N/A
+  [N].project_name
+    string    **Definition**:
+    Project name
+    **Value range**:
+    N/A
+  [N].project_id
+    string    **Definition**:
+    Project ID
+    **Value range**:
+    N/A
+  [N].locked
+    boolean    **Definition**
+    Locked or not.
+    **Range**
+    - **true**: yes.
+    - **false**: no.
+```
 
 ## Output Examples
 

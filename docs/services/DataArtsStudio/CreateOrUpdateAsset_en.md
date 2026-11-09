@@ -95,47 +95,47 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "entity": {
-      "attributes": "value",
+      "attributes": {},
       "classifications": [
         {
-          "attributes": "value",
-          "entity_guid": "value",
+          "attributes": {},
+          "entity_guid": "string",
           "propagate": true,
-          "type_name": "value",
+          "type_name": "string",
           "validity_periods": [
             {
-              "end_time": "value",
-              "start_time": "value",
-              "time_zone": "value"
+              "end_time": "string",
+              "start_time": "string",
+              "time_zone": "string"
             }
           ]
         }
       ],
-      "create_time": 1,
-      "create_user": "value",
-      "display_text": "value",
-      "guid": "value",
+      "create_time": 0,
+      "create_user": "string",
+      "display_text": "string",
+      "guid": "string",
       "meanings": [
         {
-          "confidence": 1,
-          "create_user": "value",
-          "display_text": "value",
-          "expression": "value",
-          "relation_guid": "value",
-          "source": "value",
-          "status": "value",
-          "steward": "value",
-          "term_guid": "value"
+          "confidence": 0,
+          "create_user": "string",
+          "display_text": "string",
+          "expression": "string",
+          "relation_guid": "string",
+          "source": "string",
+          "status": "string",
+          "steward": "string",
+          "term_guid": "string"
         }
       ],
-      "relation_ship_attributes": "value",
-      "status": "value",
-      "type_name": "value",
-      "update_time": 1,
-      "update_user": "value",
-      "version": 1
+      "relation_ship_attributes": {},
+      "status": "string",
+      "type_name": "string",
+      "update_time": 0,
+      "update_user": "string",
+      "version": 0
     },
-    "referred_entities": "value"
+    "referred_entities": {}
   },
   "path": {
     "project_id": "value"

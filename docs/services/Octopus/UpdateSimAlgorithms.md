@@ -21,12 +21,8 @@ A DRF ViewSet for algorithm.
     required    integer    path    A unique integer value identifying this algorithm.
   --artifact_paths.[N]
     optional    array<string>    body    编译产物列表，须在挂载路径下
-  --build
-    optional    object    body    -
   --build.run_image_status
-    optional    integer    body    运行镜像状态
-    
-    * `0` - Success
+    optional    integer    body    * `0` - Success
     * `100` - Init
     * `101` - Init Failed
     * `200` - To Push
@@ -37,16 +33,12 @@ A DRF ViewSet for algorithm.
     optional    string    body    算法类型，如image
   --command
     optional    string    body    运行命令
-  --compilation
-    optional    object    body    -
   --compilation.artifact_paths.[N]
     optional    array<string>    body    编译产物列表，须在挂载路径下
   --compilation.compile_command
     optional    string    body    编译命令
   --compilation.compile_image_status
-    optional    integer    body    编译镜像状态
-    
-    * `0` - Success
+    optional    integer    body    * `0` - Success
     * `100` - Init
     * `101` - Init Failed
     * `200` - To Push
@@ -95,8 +87,6 @@ A DRF ViewSet for algorithm.
     optional    string    body    名称
   --public_key
     optional    string    body    ssh-key公钥
-  --run
-    optional    object    body    -
   --run.command
     optional    string    body    运行命令
   --run.cpu
@@ -138,51 +128,51 @@ hcloud Octopus UpdateSimAlgorithms --skeleton
       {}
     ],
     "build": {
-      "run_image_status": 1,
-      "run_workspace": "value"
+      "run_image_status": {},
+      "run_workspace": "string"
     },
-    "category": "value",
-    "command": "value",
+    "category": "string",
+    "command": "string",
     "compilation": {
       "artifact_paths": [
         {}
       ],
-      "compile_command": "value",
-      "compile_image_status": 1,
-      "compile_workspace": "value",
-      "git_branch": "value",
-      "git_sha1": "value",
-      "git_url": "value",
-      "public_key": "value"
+      "compile_command": "string",
+      "compile_image_status": {},
+      "compile_workspace": "string",
+      "git_branch": "string",
+      "git_sha1": "string",
+      "git_url": "string",
+      "public_key": "string"
     },
-    "compile_command": "value",
-    "compile_workspace": "value",
-    "cpu": 1,
-    "created_at": 1,
-    "description": "value",
-    "git_branch": "value",
-    "git_sha1": "value",
-    "git_url": "value",
-    "gpu": 1,
-    "id": 1,
-    "image_repo_id": 1,
+    "compile_command": "string",
+    "compile_workspace": "string",
+    "cpu": 0,
+    "created_at": 0,
+    "description": "string",
+    "git_branch": "string",
+    "git_sha1": "string",
+    "git_url": "string",
+    "gpu": 0,
+    "id": 0,
+    "image_repo_id": 0,
     "keys_reset": true,
-    "keyword": "value",
-    "memory": 1,
-    "mount_dir": "value",
-    "name": "value",
-    "public_key": "value",
+    "keyword": "string",
+    "memory": 0,
+    "mount_dir": "string",
+    "name": "string",
+    "public_key": "string",
     "run": {
-      "command": "value",
-      "cpu": 1,
-      "gpu": 1,
-      "keyword": "value",
-      "memory": 1,
-      "pkg_log_dir": "value"
+      "command": "string",
+      "cpu": 0,
+      "gpu": 0,
+      "keyword": "string",
+      "memory": 0,
+      "pkg_log_dir": "string"
     },
-    "run_workspace": "value",
-    "updated_at": 1,
-    "url": "value"
+    "run_workspace": "string",
+    "updated_at": 0,
+    "url": "string"
   },
   "path": {
     "id": 1,
@@ -206,76 +196,66 @@ hcloud Octopus UpdateSimAlgorithms --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  build
-    object    -
-  build.run_image_status
-    object    运行镜像状态
-    
-    * `0` - Success
-    * `100` - Init
-    * `101` - Init Failed
-    * `200` - To Push
-    * `201` - Uploading
-  build.run_workspace
-    string    运行目录
-  category
-    string    算法类型，如image
-  compilation
-    object    -
-  compilation.artifact_paths
-    array    编译产物列表，须在挂载路径下
-  compilation.compile_command
-    string    编译命令
-  compilation.compile_image_status
-    object    编译镜像状态
-    
-    * `0` - Success
-    * `100` - Init
-    * `101` - Init Failed
-    * `200` - To Push
-    * `201` - Uploading
-  compilation.compile_workspace
-    string    编译目录，须在挂载路径下
+  url
+    string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  compilation.git_url
+    string    代码仓库地址
   compilation.git_branch
     string    代码分支
   compilation.git_sha1
     string    commit id
-  compilation.git_url
-    string    代码仓库地址
+  compilation.compile_command
+    string    编译命令
+  compilation.compile_workspace
+    string    编译目录，须在挂载路径下
+  compilation.artifact_paths.[N]
+    array<string>    编译产物列表，须在挂载路径下
+  compilation.compile_image_status
+    integer    * `0` - Success
+    * `100` - Init
+    * `101` - Init Failed
+    * `200` - To Push
+    * `201` - Uploading
   compilation.public_key
     string    ssh-key公钥
-  created_at
-    number    -
-  description
-    string    描述
-  id
-    integer    -
-  image_repo_id
-    integer    镜像id
-  keys_reset
-    boolean    -
-  mount_dir
-    string    挂载目录，需绝对路径
-  name
-    string    名称
-  run
-    object    -
+  build.run_workspace
+    string    运行目录
+  build.run_image_status
+    integer    * `0` - Success
+    * `100` - Init
+    * `101` - Init Failed
+    * `200` - To Push
+    * `201` - Uploading
   run.command
     string    运行命令
-  run.cpu
-    number    cpu配额
-  run.gpu
-    integer    gpu配额
   run.keyword
     string    算法关键字
+  run.cpu
+    number    cpu配额
   run.memory
     integer    内存配额
+  run.gpu
+    integer    gpu配额
   run.pkg_log_dir
     string    日志目录打包路径
-  updated_at
-    number    -
-  url
-    string    -
+  keys_reset
+    boolean    -
+  category
+    string    算法类型，如image
+  name
+    string    名称
+  description
+    string    描述
+  mount_dir
+    string    挂载目录，需绝对路径
+  image_repo_id
+    integer    镜像id
 ```
 
 ## 输出示例

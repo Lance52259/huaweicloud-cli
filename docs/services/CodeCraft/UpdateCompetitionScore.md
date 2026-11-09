@@ -42,10 +42,10 @@ hcloud CodeCraft UpdateCompetitionScore --skeleton
 ```json
 {
   "body": {
-    "message": "value",
-    "score": 1,
-    "status": "value",
-    "works_id": 1
+    "message": "这是一条描述信息",
+    "score": 66.66,
+    "status": "success",
+    "works_id": 4056012
   }
 }
 ```

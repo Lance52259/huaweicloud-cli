@@ -48,11 +48,11 @@ hcloud MAS UpdateInstance --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "namespace_id": "value",
-    "new_mas_instance_id": "value",
-    "status": "value"
+    "description": "string",
+    "name": "string",
+    "namespace_id": "string",
+    "new_mas_instance_id": "string",
+    "status": "INIT"
   },
   "path": {
     "instance_id": "value",

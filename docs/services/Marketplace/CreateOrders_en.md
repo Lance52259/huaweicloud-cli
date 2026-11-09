@@ -76,27 +76,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "agreement_params": [
           {
-            "id": "value",
-            "verion": "value"
+            "id": "string",
+            "verion": "string"
           }
         ],
-        "auto_pay": "value",
-        "auto_renew": 1,
-        "extend_params": "value",
+        "auto_pay": "YES",
+        "auto_renew": 0,
+        "extend_params": "string",
         "offering_infos": [
           {
-            "cycle_number": 1,
-            "cycle_type": "value",
-            "extend_params": "value",
+            "cycle_number": 0,
+            "cycle_type": "string",
+            "extend_params": "string",
             "linear_attr": {
-              "measure_id": 1,
-              "value": 1
+              "measure_id": 0,
+              "value": 0
             },
-            "offering_id": "value"
+            "offering_id": "string"
           }
         ],
-        "order_type": "value",
-        "request_id": "value"
+        "order_type": "string",
+        "request_id": "string"
       }
     ]
   }

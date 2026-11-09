@@ -62,9 +62,9 @@ hcloud GaussDB UpdateStarRocksDatabaseUserPermission --skeleton
     "databases": [
       {}
     ],
-    "ddl": 1,
-    "dml": 1,
-    "user_name": "value"
+    "ddl": 0,
+    "dml": 2,
+    "user_name": "user_test"
   },
   "path": {
     "instance_id": "value",

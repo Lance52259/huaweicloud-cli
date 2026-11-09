@@ -90,17 +90,17 @@ hcloud CCE CreateImageCache/v5 --skeleton
 {
   "body": {
     "building_config": {
-      "cluster": "value",
+      "cluster": "8b3b4b2d-e39d-11ef-a9ac-0255ac100113",
       "image_pull_secrets": [
         {}
       ]
     },
-    "image_cache_size": 1,
+    "image_cache_size": 25,
     "images": [
       {}
     ],
-    "name": "value",
-    "retention_days": 1
+    "name": "test-imagecache1",
+    "retention_days": 7
   }
 }
 ```

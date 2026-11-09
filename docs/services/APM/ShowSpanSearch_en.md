@@ -131,7 +131,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "is_async": true,
     "order_param": {
       "field": "value",
-      "order": "value"
+      "order": ""
     },
     "page": 1,
     "page_size": 1,

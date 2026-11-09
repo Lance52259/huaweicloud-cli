@@ -117,21 +117,21 @@ hcloud DWR SearchEntities/v1 --skeleton
 ```json
 {
   "body": {
-    "collection_name": "value",
-    "filter": "value",
-    "offset": 1,
+    "collection_name": "string",
+    "filter": "string",
+    "offset": 0,
     "output_fields": [
       {}
     ],
     "params": {
       "{*}": "value"
     },
-    "store_name": "value",
-    "top_k": 1,
+    "store_name": "string",
+    "top_k": 0,
     "vector": [
       {}
     ],
-    "vector_field": "value"
+    "vector_field": "string"
   }
 }
 ```

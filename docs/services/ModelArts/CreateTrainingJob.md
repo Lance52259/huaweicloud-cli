@@ -857,62 +857,62 @@ hcloud ModelArts CreateTrainingJob --skeleton
 {
   "body": {
     "algorithm": {
-      "autosearch_config_path": "value",
-      "autosearch_framework_path": "value",
-      "boot_file": "value",
-      "code_dir": "value",
-      "command": "value",
+      "autosearch_config_path": "string",
+      "autosearch_framework_path": "string",
+      "boot_file": "string",
+      "code_dir": "string",
+      "command": "string",
       "engine": {
-        "engine_id": "value",
-        "engine_name": "value",
-        "engine_version": "value",
-        "image_repo_id": "value",
-        "image_url": "value",
+        "engine_id": "string",
+        "engine_name": "string",
+        "engine_version": "string",
+        "image_repo_id": "string",
+        "image_url": "string",
         "install_sys_packages": true
       },
       "environments": {
         "{*}": "value"
       },
-      "id": "value",
+      "id": "string",
       "inputs": [
         {
-          "access_method": "value",
-          "description": "value",
-          "local_dir": "value",
-          "name": "value",
+          "access_method": "string",
+          "description": "string",
+          "local_dir": "string",
+          "name": "string",
           "remote": {
             "dataset": {
-              "dataset_proportion": 1,
-              "id": "value",
-              "name": "value",
-              "obs_url": "value",
-              "service_type": "value",
-              "version_id": "value"
+              "dataset_proportion": 0,
+              "id": "string",
+              "name": "string",
+              "obs_url": "string",
+              "service_type": "string",
+              "version_id": "string"
             },
             "obs": {
-              "obs_url": "value"
+              "obs_url": "string"
             }
           },
           "remote_constraint": [
             {
-              "attributes": "value",
-              "data_type": "value"
+              "attributes": "string",
+              "data_type": "string"
             }
           ]
         }
       ],
-      "item_version_id": "value",
-      "local_code_dir": "value",
-      "name": "value",
+      "item_version_id": "string",
+      "local_code_dir": "string",
+      "name": "string",
       "outputs": [
         {
-          "access_method": "value",
-          "description": "value",
-          "local_dir": "value",
-          "name": "value",
+          "access_method": "string",
+          "description": "string",
+          "local_dir": "string",
+          "name": "string",
           "remote": {
             "obs": {
-              "obs_url": "value"
+              "obs_url": "string"
             }
           }
         }
@@ -923,77 +923,77 @@ hcloud ModelArts CreateTrainingJob --skeleton
             "editable": true,
             "required": true,
             "sensitive": true,
-            "type": "value",
+            "type": "string",
             "valid_range": [
               {}
             ],
-            "valid_type": "value"
+            "valid_type": "string"
           },
-          "description": "value",
+          "description": "string",
           "i18n_description": {
-            "description": "value",
-            "language": "value"
+            "description": "string",
+            "language": "string"
           },
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
       "policies": {
         "auto_search": {
           "algo_configs": [
             {
-              "name": "value",
+              "name": "string",
               "params": [
                 {
-                  "key": "value",
-                  "type": "value",
-                  "value": "value"
+                  "key": "string",
+                  "type": "string",
+                  "value": "string"
                 }
               ]
             }
           ],
           "reward_attrs": [
             {
-              "mode": "value",
-              "name": "value",
-              "regex": "value"
+              "mode": "string",
+              "name": "string",
+              "regex": "string"
             }
           ],
           "search_params": [
             {
-              "discrete_points_num": "value",
+              "discrete_points_num": "string",
               "discrete_values": [
                 {}
               ],
-              "lower_bound": "value",
-              "name": "value",
-              "param_type": "value",
-              "upper_bound": "value"
+              "lower_bound": "string",
+              "name": "string",
+              "param_type": "string",
+              "upper_bound": "string"
             }
           ],
-          "skip_search_params": "value"
+          "skip_search_params": "string"
         }
       },
-      "subscription_id": "value",
+      "subscription_id": "string",
       "summary": {
         "data_sources": [
           {
             "job": {
-              "job_id": "value"
+              "job_id": "string"
             },
             "nfs": {
-              "nfs_path": "value"
+              "nfs_path": "string"
             }
           }
         ],
         "log_dir": {
           "pfs": {
-            "pfs_path": "value"
+            "pfs_path": "string"
           }
         },
-        "log_type": "value"
+        "log_type": "string"
       },
-      "working_dir": "value"
+      "working_dir": "string"
     },
     "endpoints": {
       "ssh": {
@@ -1004,63 +1004,63 @@ hcloud ModelArts CreateTrainingJob --skeleton
     },
     "ftjob_config": {
       "checkpoint_config": {
-        "checkpoint_id": "value",
-        "restore_training": 1,
-        "save_checkpoints_max": 1,
-        "skipped_steps": 1
+        "checkpoint_id": "string",
+        "restore_training": 0,
+        "save_checkpoints_max": 0,
+        "skipped_steps": 0
       },
-      "checkpoint_id": "value",
-      "ft_job_uuid": "value",
-      "ft_train_type": "value",
-      "model_type": "value",
+      "checkpoint_id": "string",
+      "ft_job_uuid": "string",
+      "ft_train_type": "string",
+      "model_type": "string",
       "task_env": {
         "envs": [
           {
-            "des": "value",
+            "des": "string",
             "displayable": true,
-            "env_name": "value",
-            "env_type": "value",
-            "label": "value",
+            "env_name": "string",
+            "env_type": "string",
+            "label": "string",
             "modifiable": true,
             "used_steps": [
               {}
             ],
-            "value": "value"
+            "value": "string"
           }
         ]
       },
-      "train_output_path": "value",
-      "train_process": 1
+      "train_output_path": "string",
+      "train_process": 0
     },
-    "kind": "value",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "training_experiment_reference": {
-        "description": "value",
-        "id": "value",
-        "name": "value"
+        "description": "string",
+        "id": "string",
+        "name": "string"
       },
-      "workspace_id": "value"
+      "workspace_id": "string"
     },
     "spec": {
-      "asset_id": "value",
+      "asset_id": "string",
       "asset_model": {
-        "code": "value",
-        "desc": "value",
-        "model_desc": "value",
-        "name": "value",
-        "parent_asset_id": "value",
-        "series": "value",
-        "type": "value",
-        "version": "value"
+        "code": "string",
+        "desc": "string",
+        "model_desc": "",
+        "name": "string",
+        "parent_asset_id": "",
+        "series": "string",
+        "type": "string",
+        "version": "string"
       },
       "auto_stop": {
-        "duration": 1,
-        "time_unit": "value"
+        "duration": 0,
+        "time_unit": "string"
       },
       "custom_metrics": [
         {
@@ -1070,48 +1070,48 @@ hcloud ModelArts CreateTrainingJob --skeleton
             ]
           },
           "http_get": {
-            "path": "value",
-            "port": 1
+            "path": "/raw",
+            "port": 0
           }
         }
       ],
       "log_export_config": {
         "rotation_enabled": true,
-        "version": "value"
+        "version": "string"
       },
       "log_export_path": {
-        "host_path": "value",
-        "obs_url": "value"
+        "host_path": "string",
+        "obs_url": "string"
       },
       "notification": {
         "events": [
           {}
         ],
-        "topic_urn": "value"
+        "topic_urn": "string"
       },
       "output_model": {
         "obs": {
-          "local_path": "value",
-          "obs_path": "value"
+          "local_path": "string",
+          "obs_path": "string"
         }
       },
       "reserved_time": {
-        "duration": 1,
-        "time_unit": "value"
+        "duration": 0,
+        "time_unit": "string"
       },
       "resource": {
-        "flavor_id": "value",
+        "flavor_id": "string",
         "main_container_customized_flavor": {
-          "accelerator_num": 1,
-          "cpu_core_num": 1,
-          "mem_size": 1
+          "accelerator_num": 0,
+          "cpu_core_num": 0,
+          "mem_size": 0
         },
-        "node_count": 1,
-        "pool_group_id": "value",
-        "pool_id": "value"
+        "node_count": 0,
+        "pool_group_id": "string",
+        "pool_id": "string"
       },
       "retention": {
-        "policy": "value"
+        "policy": "enabled"
       },
       "schedule_policy": {
         "preemptible": true,
@@ -1121,8 +1121,8 @@ hcloud ModelArts CreateTrainingJob --skeleton
               "preference": {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "In",
                     "values": [
                       {}
                     ]
@@ -1130,31 +1130,31 @@ hcloud ModelArts CreateTrainingJob --skeleton
                 ],
                 "matchFields": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "In",
                     "values": [
                       {}
                     ]
                   }
                 ]
               },
-              "weight": 1
+              "weight": 0
             }
           ]
         },
-        "priority": 1,
+        "priority": 0,
         "required_affinity": {
-          "affinity_group_level": "value",
-          "affinity_group_size": 1,
-          "affinity_type": "value",
-          "job_level": "value",
+          "affinity_group_level": "string",
+          "affinity_group_size": 0,
+          "affinity_type": "string",
+          "job_level": "string",
           "node_affinity": {
             "nodeSelectorTerms": [
               {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "In",
                     "values": [
                       {}
                     ]
@@ -1162,8 +1162,8 @@ hcloud ModelArts CreateTrainingJob --skeleton
                 ],
                 "matchFields": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "In",
                     "values": [
                       {}
                     ]
@@ -1177,17 +1177,17 @@ hcloud ModelArts CreateTrainingJob --skeleton
       "volumes": [
         {
           "nfs": {
-            "local_path": "value",
-            "nfs_server_path": "value",
+            "local_path": "string",
+            "nfs_server_path": "string",
             "read_only": true
           },
           "obs": {
-            "local_path": "value",
-            "obs_path": "value"
+            "local_path": "string",
+            "obs_path": "string"
           },
           "pfs": {
-            "local_path": "value",
-            "pfs_path": "value"
+            "local_path": "string",
+            "pfs_path": "string"
           }
         }
       ]
@@ -1195,82 +1195,82 @@ hcloud ModelArts CreateTrainingJob --skeleton
     "tasks": [
       {
         "algorithm": {
-          "boot_file": "value",
-          "code_dir": "value",
+          "boot_file": "string",
+          "code_dir": "string",
           "engine": {
-            "engine_id": "value",
-            "engine_name": "value",
-            "engine_version": "value",
-            "image_url": "value",
-            "run_user": "value"
+            "engine_id": "string",
+            "engine_name": "string",
+            "engine_version": "string",
+            "image_url": "string",
+            "run_user": "string"
           },
           "environments": {
             "{*}": "value"
           },
           "inputs": [
             {
-              "description": "value",
-              "local_dir": "value",
-              "name": "value",
+              "description": "string",
+              "local_dir": "string",
+              "name": "string",
               "remote": {
                 "dataset": {
-                  "dataset_proportion": 1,
-                  "id": "value",
-                  "name": "value",
-                  "obs_url": "value",
-                  "service_type": "value",
-                  "version_id": "value"
+                  "dataset_proportion": 0,
+                  "id": "string",
+                  "name": "string",
+                  "obs_url": "string",
+                  "service_type": "string",
+                  "version_id": "string"
                 },
                 "obs": {
-                  "obs_url": "value"
+                  "obs_url": "string"
                 }
               }
             }
           ],
           "job_config": {
             "engine": {
-              "engine_id": "value",
-              "engine_name": "value",
-              "engine_version": "value",
-              "image_url": "value",
-              "run_user": "value"
+              "engine_id": "string",
+              "engine_name": "string",
+              "engine_version": "string",
+              "image_url": "string",
+              "run_user": "string"
             },
             "inputs": [
               {
-                "access_method": "value",
-                "description": "value",
-                "local_dir": "value",
-                "name": "value",
+                "access_method": "string",
+                "description": "string",
+                "local_dir": "string",
+                "name": "string",
                 "remote": {
                   "dataset": {
-                    "dataset_proportion": 1,
-                    "id": "value",
-                    "name": "value",
-                    "obs_url": "value",
-                    "service_type": "value",
-                    "version_id": "value"
+                    "dataset_proportion": 0,
+                    "id": "string",
+                    "name": "string",
+                    "obs_url": "string",
+                    "service_type": "string",
+                    "version_id": "string"
                   },
                   "obs": {
-                    "obs_url": "value"
+                    "obs_url": "string"
                   }
                 },
                 "remote_constraint": [
                   {
-                    "attributes": "value",
-                    "data_type": "value"
+                    "attributes": "string",
+                    "data_type": "string"
                   }
                 ]
               }
             ],
             "outputs": [
               {
-                "access_method": "value",
-                "description": "value",
-                "local_dir": "value",
-                "name": "value",
+                "access_method": "string",
+                "description": "string",
+                "local_dir": "string",
+                "name": "string",
                 "remote": {
                   "obs": {
-                    "obs_url": "value"
+                    "obs_url": "string"
                   }
                 }
               }
@@ -1281,49 +1281,49 @@ hcloud ModelArts CreateTrainingJob --skeleton
                   "editable": true,
                   "required": true,
                   "sensitive": true,
-                  "type": "value",
+                  "type": "string",
                   "valid_range": [
                     {}
                   ],
-                  "valid_type": "value"
+                  "valid_type": "string"
                 },
-                "description": "value",
+                "description": "string",
                 "i18n_description": {
-                  "description": "value",
-                  "language": "value"
+                  "description": "string",
+                  "language": "string"
                 },
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ]
           },
-          "local_code_dir": "value",
+          "local_code_dir": "string",
           "outputs": [
             {
-              "description": "value",
-              "local_dir": "value",
-              "name": "value",
+              "description": "string",
+              "local_dir": "string",
+              "name": "string",
               "remote": {
                 "obs": {
-                  "obs_url": "value"
+                  "obs_url": "string"
                 }
               }
             }
           ],
-          "working_dir": "value"
+          "working_dir": "string"
         },
         "log_export_path": {
-          "obs_url": "value"
+          "obs_url": "string"
         },
-        "role": "value",
+        "role": "string",
         "task_resource": {
-          "flavor_id": "value",
-          "node_count": 1,
-          "pool_id": "value"
+          "flavor_id": "string",
+          "node_count": 0,
+          "pool_id": "string"
         }
       }
     ],
-    "train_type": "value"
+    "train_type": "string"
   },
   "path": {
     "project_id": "value"

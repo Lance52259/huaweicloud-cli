@@ -49,9 +49,9 @@ hcloud IAM CreateMetadata/v3 --skeleton
 ```json
 {
   "body": {
-    "domain_id": "value",
-    "metadata": "value",
-    "xaccount_type": "value"
+    "domain_id": "ed7a77d365304f458f7d0a7909c6d889",
+    "metadata": "\u003cmd:EntityDescript...",
+    "xaccount_type": "string"
   },
   "path": {
     "idp_id": "value",

@@ -40,12 +40,6 @@ hcloud AIDataLake CreateV2AccessService --cli-profile=profileName --network_id=v
 成功响应（HTTP 202）字段：
 
 ```text
-  create_time
-    string    -
-  error_code
-    string    **参数解释**：失败时的错误码。仅status=3或5时有值。
-  error_msg
-    string    **参数解释**：失败时的错误信息。仅status=3或5时有值。
   id
     string    **参数解释**：接入服务记录ID。
   status
@@ -60,6 +54,13 @@ hcloud AIDataLake CreateV2AccessService --cli-profile=profileName --network_id=v
   vpceps_service_name
     string    **参数解释**：终端节点服务名称。客户购买终端节点(VPCEP)时使用此名称绑定。
     **约束限制**：仅status=2（已开启）时有值。
+  error_code
+    string    **参数解释**：失败时的错误码。仅status=3或5时有值。
+  error_msg
+    string    **参数解释**：失败时的错误信息。仅status=3或5时有值。
+  create_time
+    string    **参数解释**：资源创建时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
 ```
 
 ## 输出示例
@@ -76,6 +77,33 @@ hcloud AIDataLake CreateV2AccessService --cli-profile=profileName --network_id=v
   "vpceps_service_name": "cn-north-4a.vpceps-xxx"
 }
 ```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
 ### 错误响应示例（HTTP 409）
 
 ```json
@@ -83,6 +111,15 @@ hcloud AIDataLake CreateV2AccessService --cli-profile=profileName --network_id=v
   "error_code": "string",
   "error_msg": "string",
   "solution_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

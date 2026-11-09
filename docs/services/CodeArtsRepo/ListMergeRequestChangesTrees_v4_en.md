@@ -90,6 +90,52 @@ hcloud CodeArtsRepo ListMergeRequestChangesTrees/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].can_show_my_approval_files
+    boolean    **Definition**
+    Display the approval file.
+  [N].tree.[N].title
+    string    **Definition**
+    Change file name.
+  [N].tree.[N].level
+    integer    **Definition**
+    File level.
+  [N].tree.[N].file_path
+    string    **Definition**
+    File path.
+  [N].tree.[N].file_type
+    string    **Definition**
+    File type.
+  [N].tree.[N].diff.diff
+    string    **Definition**
+    Change content.
+  [N].tree.[N].diff.new_path
+    string    **Definition**
+    New change path.
+  [N].tree.[N].diff.old_path
+    string    **Definition**
+    Old change path.
+  [N].tree.[N].diff.a_mode
+    string    **Definition**
+    Old file permissions.
+  [N].tree.[N].diff.b_mode
+    string    **Definition**
+    New file permissions.
+  [N].tree.[N].diff.new_file
+    boolean    **Definition**
+    New file or not.
+  [N].tree.[N].diff.renamed_file
+    boolean    **Definition**
+    Renamed file or not.
+  [N].tree.[N].diff.deleted_file
+    boolean    **Definition**
+    Deleted file or not.
+  [N].tree.[N].diff.too_large
+    boolean    **Definition**
+    Whether the content is too long.
+```
 
 ## Output Examples
 

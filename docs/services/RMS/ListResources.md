@@ -77,6 +77,44 @@ hcloud RMS ListResources --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].id
+    string    资源id
+  resources.[N].name
+    string    资源名称
+  resources.[N].provider
+    string    云服务名称
+  resources.[N].type
+    string    资源类型
+  resources.[N].region_id
+    string    区域id
+  resources.[N].project_id
+    string    Openstack中的项目id
+  resources.[N].project_name
+    string    Openstack中的项目名称
+  resources.[N].ep_id
+    string    企业项目id
+  resources.[N].ep_name
+    string    企业项目名称
+  resources.[N].checksum
+    string    资源详情校验码
+  resources.[N].created
+    string    资源创建时间
+  resources.[N].updated
+    string    资源更新时间
+  resources.[N].provisioning_state
+    string    资源操作状态
+  resources.[N].tags.{*}
+    string    资源Tag
+  resources.[N].properties.{*}
+    object    资源详细属性
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

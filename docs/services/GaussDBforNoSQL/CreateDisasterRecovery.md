@@ -56,20 +56,20 @@ hcloud GaussDBforNoSQL CreateDisasterRecovery --skeleton
 ```json
 {
   "body": {
-    "alias": "value",
+    "alias": "string",
     "disaster_recovery_instance": {
-      "id": "value",
+      "id": "string",
       "node_ips": [
         {}
       ],
-      "region_code": "value",
+      "region_code": "string",
       "subnet_cidrs": [
         {}
       ]
     },
-    "id": "value",
-    "instance_role": "value",
-    "password": "value"
+    "id": "string",
+    "instance_role": "string",
+    "password": "string"
   },
   "path": {
     "instance_id": "value",

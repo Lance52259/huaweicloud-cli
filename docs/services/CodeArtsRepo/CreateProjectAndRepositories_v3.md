@@ -54,14 +54,14 @@ hcloud CodeArtsRepo CreateProjectAndRepositories/v3 --skeleton
 {
   "body": {
     "external_project_info": {
-      "external_key_message": "value",
-      "external_service": "value"
+      "external_key_message": "string",
+      "external_service": "string"
     },
-    "import_members": 1,
-    "project_name": "value",
-    "repo_name": "value",
-    "type": "value",
-    "visibility_level": 1
+    "import_members": 0,
+    "project_name": "string",
+    "repo_name": "string",
+    "type": "string",
+    "visibility_level": 0
   }
 }
 ```

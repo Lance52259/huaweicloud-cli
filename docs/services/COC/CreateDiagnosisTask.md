@@ -47,7 +47,7 @@ hcloud COC CreateDiagnosisTask --skeleton
     "resource_ids": [
       {}
     ],
-    "type": "value"
+    "type": "ECS"
   }
 }
 ```

@@ -46,7 +46,7 @@ hcloud MetaStudio UpdateTtscVocabularyGroups --skeleton
 ```json
 {
   "body": {
-    "group_name": "value"
+    "group_name": "string"
   },
   "path": {
     "group_id": "value",

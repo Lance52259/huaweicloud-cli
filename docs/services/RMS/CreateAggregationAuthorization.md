@@ -32,6 +32,16 @@ hcloud RMS CreateAggregationAuthorization --cli-profile=profileName --domain_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregation_authorization_urn
+    string    资源聚合器授权标识符。
+  authorized_account_id
+    string    授权的资源聚合器的帐号ID。
+  created_at
+    string    资源聚合器授权的创建时间。
+```
 
 ## 输出示例
 

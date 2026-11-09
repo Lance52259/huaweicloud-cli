@@ -236,16 +236,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "auto_sql_limiting_rules": [
       {
-        "active_sessions": 1,
-        "clear_time": 1,
-        "condition": "value",
-        "cpu_usage": 1,
-        "duration": 1,
-        "end_time": "value",
-        "max_concurrency": 1,
-        "node_id": "value",
+        "active_sessions": 2,
+        "clear_time": 2,
+        "condition": "and",
+        "cpu_usage": 70,
+        "duration": 30,
+        "end_time": "01:01",
+        "max_concurrency": 10,
+        "node_id": "a4e0f43f6ee2459fa3ac27474cb5991cno07",
         "retain_sql_rule": true,
-        "start_time": "value"
+        "start_time": "00:00"
       }
     ]
   },

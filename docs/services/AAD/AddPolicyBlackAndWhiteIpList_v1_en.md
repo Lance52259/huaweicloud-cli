@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ip_list": [
       {}
     ],
-    "type": "value"
+    "type": "white"
   },
   "path": {
     "policy_id": "value"

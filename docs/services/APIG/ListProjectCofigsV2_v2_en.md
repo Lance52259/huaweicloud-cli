@@ -35,6 +35,70 @@ hcloud APIG ListProjectCofigsV2/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  configs.[N].config_id
+    string    Quota ID.
+  configs.[N].config_name
+    string    Quota name.
+  configs.[N].config_time
+    string    Time when the quota is created.
+  configs.[N].config_value
+    string    Quota value.
+    
+    It indicates the value of the quota for the current gateway.
+  configs.[N].remark
+    string    Quota description.
+    - API_NUM_LIMIT: Maximum number of APIs you can create.
+    - APP_NUM_LIMIT: Maximum number of apps you can create.
+    - APIGROUP_NUM_LIMIT: Maximum number of API groups you can create.
+    - ENVIRONMENT_NUM_LIMIT: Maximum number of environments you can create.
+    - VARIABLE_NUM_LIMIT: Maximum number of environment variables you can create for an API group.
+    - SIGN_NUM_LIMIT: Maximum number of signature keys you can create.
+    - THROTTLE_NUM_LIMIT: Maximum number of request throttling policies you can create.
+    - APIGROUP_DOMAIN_NUM_LIMIT: Maximum number of custom domain names you can bind to an API group.
+    - API_VERSION_NUM_LIMIT: Maximum number of versions you can retain for an API.
+    - VPC_NUM_LIMIT: Maximum number of VPC channels you can create.
+    - VPC_INSTANCE_NUM_LIMIT: Maximum number of cloud servers you can associate with a VPC channel.
+    - API_PARAM_NUM_LIMIT: Maximum number of parameters you can configure for an API.
+    - API_USER_CALL_LIMIT: Maximum number of times an API can be called within a specific period.
+    - ACL_NUM_LIMIT: Maximum number of access control policies you can create.
+    - APP_THROTTLE_LIMIT: Maximum number of excluded apps allowed for a request throttling policy.
+    - USER_THROTTLE_LIMIT: Maximum number of excluded tenants allowed for a request throttling policy.
+    - API_NUM_LIMIT_PER_GROUP: Maximum number of APIs you can create for an API group.
+    - API_POLICY_NUM_LIMIT: Maximum number of policy backends you can configure for an API.
+    - API_CONDITION_NUM_LIMIT: Maximum number of conditions you can configure for a policy backend.
+    - SL_DOMAIN_CALL_LIMIT: Maximum number of requests that can be sent to a subdomain name within a specific period.
+    - ELB_SWITCH: Whether to enable ELB channels.
+    - AUTHORIZER_NUM_LIMIT: Maximum number of custom authorizers you can create.
+    - AUTHORIZER_IDENTITY_NUM_LIMIT: Maximum number of identity sources you can configure for a custom authorizer.
+    - APP_CODE_NUM_LIMIT: Maximum number of AppCodes you can create for an app.
+    - REGION_MANAGER_WHITELIST_SERVICES: Whitelist of services that are not verified by the region manager.
+    - API_SWAGGER_NUM_LIMIT: Maximum number of Swagger files you can bind to an API group.
+    - API_TAG_NUM_LIMIT: Maximum number of tags you can configure for an API.
+    - LTS_SWITCH: Whether to enable LTS log reporting.
+    - APP_KEY_SECRET_SWITCH: Whether to enable AppKey and AppSecret customization. 1: enable; 2: disable.
+    - RESPONSE_NUM_LIMIT: Maximum number of responses you can create for an API group.
+    - CONFIG_NUM_LIMIT_PER_APP: Maximum number of configuration items you can set for an app.
+    - BACKEND_TOKEN_ALLOW_SWITCH: Whether to allow tenants to transparently transmit tokens to the backend. 1: allow; 2: disallow.
+    - APP_TOKEN_SWITCH: Whether to enable AppTokens.
+    - API_DESIGNER_SWITCH: Whether to enable the API designer. 1: enable; 2: disable.
+    - APP_API_KEY_SWITCH: Whether to enable APP_API_KEY authentication.
+    - APP_BASIC_SWITCH: Whether to enable APP_BASIC authentication.
+    - APP_JWT_SWITCH: Whether to enable APP_JWT authentication.
+    - APP_ROUTE_SWITCH: Whether to enable app routes.
+    - PUBLIC_KEY_SWITCH: Whether to enable PUBLIC_KEY backend authentication.
+    - APP_SECRET_SWITCH: Whether to enable APP_SECRET authentication.
+    - CASCADE_SWITCH: Whether to enable cascaded gateways.
+    - IS_INIT_API_PATH_HASH: Whether API path hashing has been performed.
+  configs.[N].used
+    integer    Used quota of the gateway.
+```
 
 ## Output Examples
 

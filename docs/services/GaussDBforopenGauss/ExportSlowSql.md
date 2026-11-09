@@ -129,14 +129,14 @@ hcloud GaussDBforopenGauss ExportSlowSql --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
+    "database_name": "string",
     "schema_names": [
       {}
     ],
-    "sort_key": "value",
-    "sort_order": "value",
-    "table_name": "value",
-    "user_name": "value"
+    "sort_key": "table_size",
+    "sort_order": "ASC",
+    "table_name": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

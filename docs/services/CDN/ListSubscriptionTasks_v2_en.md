@@ -49,6 +49,78 @@ hcloud CDN ListSubscriptionTasks/v2 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    **Definition**
+    Total number of subscription tasks.
+    **Range**
+    N/A
+  data.[N].id
+    integer    **Definition**
+    Subscription task ID.
+    **Range**
+    N/A
+  data.[N].create_time
+    integer    **Definition**
+    Creation time.
+    **Range**
+    N/A
+  data.[N].update_time
+    integer    **Definition**
+    Last update time.
+    **Range**
+    N/A
+  data.[N].name
+    string    **Definition**
+    Subscription task name.
+    **Constraints**
+    The value can contain a maximum of 32 characters.
+    **Range**
+    Letters and hyphens (-) are supported.
+  data.[N].period_type
+    integer    **Definition**
+    Subscription task type.
+    **Range**
+    - **0**: daily report
+    - **1**: weekly report
+    - **2**: monthly report
+  data.[N].emails
+    string    **Definition**
+    Email addresses for receiving operations reports.
+    > Multiple email addresses are allowed.
+    
+    **Range**
+    Separate multiple email addresses with commas (,).
+  data.[N].domain_name
+    string    **Definition**
+    List of subscribed domain names.
+    > Multiple domain names are allowed.
+    
+    **Range**
+    - Separate multiple domain names with commas (,).
+    - Set this parameter to **all** to cover the operations reports for all domain names under the account.
+  data.[N].report_type
+    string    **Definition**
+    Operations report type.
+    > Multiple report types are allowed.
+    
+    **Range**
+    - Separate multiple report types with commas (,).
+    - **0**: access area distribution
+    - **1**: country distribution
+    - **2**: carrier distribution
+    - **3**: domain name rankings (by traffic)
+    - **4**: popular URLs (by traffic)
+    - **5**: popular URLs (by the number of requests)
+    - **6**: popular referers (by traffic)
+    - **7**: popular referers (by the number of requests)
+    - **10**: popular origin URLs (by traffic)
+    - **11**: popular origin URLs (by the number of requests)
+    - **13**: popular user agents (by traffic)
+    - **14**: popular user agents (by the number of requests)
+```
 
 ## Output Examples
 
@@ -69,16 +141,6 @@ hcloud CDN ListSubscriptionTasks/v2 --cli-profile=profileName
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

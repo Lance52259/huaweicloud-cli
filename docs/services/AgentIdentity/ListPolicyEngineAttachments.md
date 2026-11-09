@@ -36,22 +36,18 @@ hcloud AgentIdentity ListPolicyEngineAttachments --cli-profile=profileName --pol
 成功响应（HTTP 200）字段：
 
 ```text
-  attachments
-    array    -
-  attachments.attached_at
-    string    -
-  attachments.entity_id
+  attachments.[N].entity_type
+    string    The type of entity that can be attached to a policy engine.
+  attachments.[N].entity_id
     string    The unique identifier of the attached entity.
-  attachments.entity_type
-    string    -
-  attachments.mode
-    string    -
-  page_info
-    string    -
-  page_info.current_count
-    integer    本页返回条目数量。
+  attachments.[N].mode
+    string    策略集的强制模式。LOG_ONLY - 策略集会根据您的策略评估每个操作并添加工具调用是否允许或拒绝的跟踪，但不强制执行决策。使用此模式在启用强制执行之前测试和验证策略。ENFORCE - 策略集会根据您的策略评估操作并通过允许或拒绝代理操作来强制执行决策。在启用强制执行之前，请在 LOG_ONLY 模式下测试和验证策略，以避免意外拒绝或对生产流量产生不利影响。
+  attachments.[N].attached_at
+    string    Timestamp in RFC 3339 format (UTC)
   page_info.next_marker
     string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
 ```
 
 ## 输出示例

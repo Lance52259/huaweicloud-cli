@@ -235,61 +235,61 @@ hcloud ECS NovaCreateServers --skeleton
 {
   "body": {
     "os:scheduler_hints": {
-      "build_near_host_ip": "value",
-      "cidr": "value",
-      "dedicated_host_id": "value",
+      "build_near_host_ip": "string",
+      "cidr": "string",
+      "dedicated_host_id": "string",
       "different_host": [
         {}
       ],
-      "group": "value",
+      "group": "string",
       "same_host": [
         {}
       ],
-      "tenancy": "value"
+      "tenancy": "string"
     },
     "server": {
-      "OS-DCF:diskConfig": "value",
-      "adminPass": "value",
-      "auto_terminate_time": "value",
-      "availability_zone": "value",
+      "OS-DCF:diskConfig": "MANUAL",
+      "adminPass": "1qazXSW@",
+      "auto_terminate_time": "2020-01-19T03:30:52Z",
+      "availability_zone": "az1.dc1",
       "block_device_mapping_v2": [
         {
-          "boot_index": "value",
-          "delete_on_termination": true,
-          "destination_type": "value",
-          "device_name": "value",
-          "guest_format": "value",
-          "source_type": "value",
-          "uuid": "value",
-          "volume_size": 1,
-          "volume_type": "value"
+          "boot_index": "0",
+          "delete_on_termination": false,
+          "destination_type": "volume",
+          "device_name": "/dev/sda",
+          "guest_format": "string",
+          "source_type": "volume",
+          "uuid": "b023fe17-11db-4efb-b800-78882a0e394b",
+          "volume_size": 40,
+          "volume_type": "SSD"
         }
       ],
-      "config_drive": "value",
-      "description": "value",
-      "flavorRef": "value",
-      "imageRef": "value",
-      "key_name": "value",
+      "config_drive": "string",
+      "description": "test server",
+      "flavorRef": "c1.2xlarge",
+      "imageRef": "3b8d6fef-af77-42ab-b8b7-5a7f0f0af8f2",
+      "key_name": "test",
       "max_count": 1,
       "metadata": {
         "{*}": "value"
       },
       "min_count": 1,
-      "name": "value",
+      "name": "test-server",
       "networks": [
         {
-          "fixed_ip": "value",
-          "port": "value",
-          "uuid": "value"
+          "fixed_ip": "10.20.30.137",
+          "port": "fd40e6f8-942d-4b4e-a7ae-465287b02a2c",
+          "uuid": "fd40e6f8-942d-4b4e-a7ae-465287b02a2c"
         }
       ],
-      "return_reservation_id": true,
+      "return_reservation_id": false,
       "security_groups": [
         {
-          "name": "value"
+          "name": "name_xx5_sg"
         }
       ],
-      "user_data": "value"
+      "user_data": "ICAgICAgDQoiQSBjbG91ZCBkb2VzIG5vdCBrbm93IHdoeSBpdCBtb"
     }
   },
   "path": {

@@ -186,25 +186,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "detail": {
-      "content": "value",
+      "content": "string",
       "dimensions": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
-      "event_level": "value",
-      "event_state": "value",
-      "event_type": "value",
-      "event_user": "value",
-      "group_id": "value",
-      "resource_id": "value",
-      "resource_name": "value",
-      "sub_event_type": "value"
+      "event_level": "Critical",
+      "event_state": "normal",
+      "event_type": "EVENT.SYS",
+      "event_user": "string",
+      "group_id": "string",
+      "resource_id": "string",
+      "resource_name": "string",
+      "sub_event_type": "SUB_EVENT.OPS"
     },
-    "event_name": "value",
-    "event_source": "value",
-    "time": 1
+    "event_name": "string",
+    "event_source": "string",
+    "time": 0
   },
   "path": {
     "project_id": "value"

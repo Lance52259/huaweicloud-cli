@@ -51,10 +51,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "auto_sync": true,
-    "member_id": "value",
-    "member_name": "value",
-    "member_type": "value",
-    "workspace": "value"
+    "member_id": "string",
+    "member_name": "string",
+    "member_type": "USER",
+    "workspace": "string"
   },
   "path": {
     "permission_set_id": "value",

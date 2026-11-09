@@ -30,6 +30,27 @@ hcloud CDN ShowVerifyDomainOwnerInfo/v2 --cli-profile=profileName --domain_name=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  dns_verify_type
+    string    DNS解析类型。取值意义：
+    - TXT：TXT记录
+  dns_verify_name
+    string    DNS解析主机记录名称。
+  file_verify_url
+    string    文件校验URL地址。
+  domain_name
+    string    加速域名。
+  verify_domain_name
+    string    校验域名。
+  file_verify_filename
+    string    文件校验的校验文件名。
+  verify_content
+    string    校验值，解析值或者文件内容。
+  file_verify_domains.[N]
+    array<string>    文件校验域名列表。
+```
 
 ## 输出示例
 

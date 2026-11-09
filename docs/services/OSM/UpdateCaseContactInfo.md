@@ -61,14 +61,14 @@ hcloud OSM UpdateCaseContactInfo --skeleton
 ```json
 {
   "body": {
-    "area_code": "value",
+    "area_code": "string",
     "extension_map": {
       "{*}": "value"
     },
-    "group_id": "value",
-    "remind_mail": "value",
-    "remind_mobile": "value",
-    "remind_time": "value"
+    "group_id": "string",
+    "remind_mail": "string",
+    "remind_mobile": "string",
+    "remind_time": "string"
   },
   "path": {
     "case_id": "value"

@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cidr": "value",
-    "name": "value"
+    "cidr": "192.168.55.0/24",
+    "name": "route-0001"
   },
   "path": {
     "connection_id": "value",

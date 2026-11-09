@@ -48,10 +48,10 @@ hcloud MAS SetMonitorGlobalConfig --skeleton
 ```json
 {
   "body": {
-    "connection_timeout": 1,
-    "health_level": 1,
-    "retry_interval": 1,
-    "timeout": 1
+    "connection_timeout": 0,
+    "health_level": 0,
+    "retry_interval": 0,
+    "timeout": 0
   },
   "path": {
     "instance_id": "value",

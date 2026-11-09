@@ -58,7 +58,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "host_id_list": [
           {}
         ],
-        "policy_id": "value"
+        "policy_id": "string"
       }
     ]
   },

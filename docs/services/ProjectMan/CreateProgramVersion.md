@@ -44,10 +44,10 @@ hcloud ProjectMan CreateProgramVersion --skeleton
 ```json
 {
   "body": {
-    "begin_time": 1,
-    "description": "value",
-    "end_time": 1,
-    "program_version_name": "value"
+    "begin_time": 1639238400000,
+    "description": "创建版本样例描述",
+    "end_time": 1639238400000,
+    "program_version_name": "创建版本样例"
   },
   "path": {
     "program_id": "value"

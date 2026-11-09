@@ -196,43 +196,43 @@ hcloud ModelArts UpdateInferHra --skeleton
     "disable": true,
     "hra_rules": [
       {
-        "id": "value",
+        "id": "8e767bd5-ca5d-4e2f-af33-f944f15f1602",
         "metrics": [
           {
-            "endpoint": "value",
-            "metrics_source": "value",
-            "path": "value",
-            "port": "value",
-            "scheme": "value"
+            "endpoint": "string",
+            "metrics_source": "string",
+            "path": "string",
+            "port": "string",
+            "scheme": "string"
           }
         ],
-        "operate": "value",
+        "operate": "ADD",
         "role_replica": [
           {
-            "max_replicas": 1,
-            "min_replicas": 1,
-            "name": "value"
+            "max_replicas": 0,
+            "min_replicas": 0,
+            "name": "string"
           }
         ],
-        "scaler_type": "value",
+        "scaler_type": "CRON_HPA",
         "slo_info": [
           {
-            "predict_window_seconds": 1,
+            "predict_window_seconds": 0,
             "slo_objectives": [
               {
-                "metric_tpot": 1,
-                "metric_ttft": 1,
-                "percental": 1
+                "metric_tpot": 0,
+                "metric_ttft": 0,
+                "percental": 0
               }
             ]
           }
         ]
       }
     ],
-    "max_replicas": 1,
-    "min_replicas": 1,
-    "scale_window": 1,
-    "workspace_id": "value"
+    "max_replicas": 0,
+    "min_replicas": 0,
+    "scale_window": 0,
+    "workspace_id": 0
   },
   "path": {
     "deployment_id": "value",

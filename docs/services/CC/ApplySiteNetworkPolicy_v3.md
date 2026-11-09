@@ -39,27 +39,27 @@ hcloud CC ApplySiteNetworkPolicy/v3 --cli-profile=profileName --domain_id=value 
 ```text
   request_id
     string    请求ID。
-  central_network_policy
-    string    -
   central_network_policy.id
-    string    -
+    string    实例ID。
   central_network_policy.name
-    string    -
+    string    实例名称。
   central_network_policy.description
     string    实例描述。不支持 <>。
   central_network_policy.version
-    string    -
+    integer    版本标识符
   central_network_policy.created_at
     string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
   central_network_policy.updated_at
     string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
   central_network_policy.domain_id
-    string    -
+    string    实例所属账号ID。
   central_network_policy.topology
-    string    -
-  central_network_policy_change_set
-    string    -
-  central_network_policy_change_set.operation_id
+    string    拓扑结构。
+    - p2p（点对点拓扑）
+    - mesh （网状拓扑）
+    - star （星形拓扑）
+    - hybrid （混合拓扑）
+  central_network_policy_change_set.[N].operation_id
     string    操作类型。
     - AddSiteNetworkSite: 新增分支网络站点
     - RemoveSiteNetworkSite: 删除分支网络站点
@@ -73,22 +73,10 @@ hcloud CC ApplySiteNetworkPolicy/v3 --cli-profile=profileName --domain_id=value 
 
 ```json
 {
-  "central_network_policy": {
-    "created_at": "string",
-    "description": "description",
-    "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-    "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "name": "name",
-    "topology": "mesh",
-    "updated_at": "string",
-    "version": 1
-  },
+  "central_network_policy": {},
   "central_network_policy_change_set": [
-    {
-      "operation_id": "AddSiteNetworkSite"
-    }
-  ],
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+    "string"
+  ]
 }
 ```
 

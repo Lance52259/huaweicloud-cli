@@ -32,6 +32,47 @@ hcloud CC ShowCloudConnection/v3 --cli-profile=profileName --domain_id=value --i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  cloud_connection.id
+    string    实例ID。
+  cloud_connection.name
+    string    实例名称。
+  cloud_connection.description
+    string    实例描述。不支持 <>。
+  cloud_connection.domain_id
+    string    实例所属账号ID。
+  cloud_connection.enterprise_project_id
+    string    实例所属企业项目ID。
+  cloud_connection.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  cloud_connection.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  cloud_connection.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  cloud_connection.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  cloud_connection.status
+    string    云连接实例的状态。ACTIVE：表示状态可用。
+  cloud_connection.sites.[N]
+    array<string>    站点列表。
+  cloud_connection.site_peerings.[N]
+    array<string>    站点对等连接列表。
+  cloud_connection.admin_state_up
+    boolean    云连接实例的管理状态。
+  cloud_connection.used_scene
+    string    云连接使用场景。
+    - VPC：虚拟私有云。
+  cloud_connection.network_instance_number
+    integer    云连接实例关联网络实例的个数。
+  cloud_connection.bandwidth_package_number
+    integer    云连接实例关联带宽包的个数。
+  cloud_connection.inter_region_bandwidth_number
+    integer    云连接实例关联域间带宽的个数。
+```
 
 ## 输出示例
 

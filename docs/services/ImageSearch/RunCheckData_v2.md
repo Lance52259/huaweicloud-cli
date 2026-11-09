@@ -58,8 +58,8 @@ hcloud ImageSearch RunCheckData/v2 --skeleton
   "body": {
     "custom_num_tags": {
       "{*}": {
-        "from": 1,
-        "to": 1
+        "from": 0,
+        "to": 0
       }
     },
     "custom_tags": {
@@ -67,12 +67,12 @@ hcloud ImageSearch RunCheckData/v2 --skeleton
         {}
       ]
     },
-    "item_id": "value",
+    "item_id": "string",
     "last_item": {
-      "id": "value",
-      "score": 1
+      "id": "string",
+      "score": 0
     },
-    "limit": 1
+    "limit": 0
   },
   "path": {
     "project_id": "value",

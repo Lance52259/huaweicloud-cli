@@ -44,7 +44,7 @@ hcloud SCM DisableNotification --skeleton
     "notice_type": [
       {}
     ],
-    "resource_id": "value"
+    "resource_id": "string"
   }
 }
 ```

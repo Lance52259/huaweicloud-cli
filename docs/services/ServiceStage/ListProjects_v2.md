@@ -33,6 +33,16 @@ hcloud ServiceStage ListProjects/v2 --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  projects.[N].id
+    string    项目ID。
+  projects.[N].name
+    string    项目名称。
+  projects.[N].clone_url
+    string    项目的clone url路径。
+```
 
 ## 输出示例
 

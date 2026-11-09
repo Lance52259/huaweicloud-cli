@@ -81,14 +81,14 @@ hcloud RocketMQ SendMessageForRocketMq --skeleton
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "string",
     "property_list": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

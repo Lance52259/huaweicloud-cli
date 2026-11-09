@@ -55,13 +55,13 @@ hcloud SMNGLOBAL PublishApplicationMessage --skeleton
         {}
       ]
     },
-    "message": "value",
+    "message": "smn message content",
     "oppo": {
       "registration_id": [
         {}
       ]
     },
-    "subject": "value",
+    "subject": "smn_msg_subject",
     "xiaomi": {
       "registration_id": [
         {}

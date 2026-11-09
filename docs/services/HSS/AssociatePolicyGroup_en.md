@@ -96,12 +96,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "deploy_type": "value",
+    "deploy_type": "host",
     "host_id_list": [
       {}
     ],
-    "operate_all": true,
-    "target_policy_group_id": "value"
+    "operate_all": false,
+    "target_policy_group_id": "65088ae1-1000-4c91-b9fa-2e5590ed1212"
   },
   "path": {
     "project_id": "value"

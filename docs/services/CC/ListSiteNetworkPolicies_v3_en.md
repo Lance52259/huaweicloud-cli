@@ -50,14 +50,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value",
-    "site_network_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "sort_dir": "value",
-    "sort_key": "value"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "sort_dir": "asc",
+    "sort_key": "id"
   }
 }
 ```
@@ -79,32 +79,14 @@ Successful response (HTTP 200) fields:
 ```text
   request_id
     string    Request ID.
-  page_info
-    string    -
   page_info.next_marker
     string    Backward pagination identifier.
   page_info.previous_marker
     string    Forward pagination identifier.
   page_info.current_count
     integer    Number of the resources in the current list.
-  site_network_policies
-    array    List of site network policies.
-  site_network_policies.id
-    string    -
-  site_network_policies.name
-    string    -
-  site_network_policies.description
-    string    Resource description. Angle brackets (<>) are not allowed.
-  site_network_policies.version
-    string    -
-  site_network_policies.created_at
-    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
-  site_network_policies.updated_at
-    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
-  site_network_policies.domain_id
-    string    -
-  site_network_policies.topology
-    string    -
+  site_network_policies.[N]
+    array<string>    Details about a site network policy.
 ```
 
 ## Output Examples
@@ -114,22 +96,10 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
+    "current_count": 1
   },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "site_network_policies": [
-    {
-      "created_at": "string",
-      "description": "description",
-      "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-      "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-      "name": "name",
-      "topology": "mesh",
-      "updated_at": "string",
-      "version": 1
-    }
+    {}
   ]
 }
 ```

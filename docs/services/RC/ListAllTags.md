@@ -34,6 +34,18 @@ hcloud RC ListAllTags --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签key
+  tags.[N].value.[N]
+    array<string>    标签值
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

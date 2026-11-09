@@ -123,8 +123,19 @@
   --tables.[N].filter.condition
     optional    string    body    筛选条件（仅当筛选关系为空时生效，且筛选关系为空时必传）。
     取值范围： =, !=, >, <, >=, <=, LIKE, NOT LIKE, IN
-  --tables.[N].filter.filters.[N]
+  --tables.[N].filter.filters.[N].column
+    optional    string    body    筛选字段（仅当筛选关系为空时生效，且筛选关系为空时必传）。
+  --tables.[N].filter.filters.[N].condition
+    optional    string    body    筛选条件（仅当筛选关系为空时生效，且筛选关系为空时必传）。
+    取值范围： =, !=, >, <, >=, <=, LIKE, NOT LIKE, IN
+  --tables.[N].filter.filters.[N].filters.[N]
     optional    array<object>    body    下级筛选器（仅当筛选关系不为空时生效，且筛选关系不为空时必传）。
+  --tables.[N].filter.filters.[N].relation
+    optional    string    body    筛选关系。 
+    为空时表示当前为最下级筛选器，不为空时表示当前项还有下级筛选器
+    不为空时取值范围：AND, OR
+  --tables.[N].filter.filters.[N].value
+    optional    string    body    筛选值（仅当筛选关系为空时生效，且筛选关系为空时必传）。
   --tables.[N].filter.relation
     optional    string    body    筛选关系。 
     为空时表示当前为最下级筛选器，不为空时表示当前项还有下级筛选器
@@ -163,35 +174,35 @@ hcloud RDS CreatePublication --skeleton
     "is_select_all_table": true,
     "job_schedule": {
       "daily_frequency": {
-        "active_end_time": "value",
-        "active_start_time": "value",
-        "freq_interval_unit": "value",
-        "freq_subday_interval": 1,
-        "freq_subday_type": "value"
+        "active_end_time": "23:59:59",
+        "active_start_time": "01:00:59",
+        "freq_interval_unit": "minute",
+        "freq_subday_interval": "10",
+        "freq_subday_type": "once"
       },
       "duration": {
-        "active_end_date": "value",
-        "active_start_date": "value"
+        "active_end_date": "2099-12-31",
+        "active_start_date": "2023-01-01"
       },
       "frequency": {
-        "freq_interval": 1,
-        "freq_interval_day_monthly": 1,
-        "freq_interval_monthly": "value",
+        "freq_interval": "5",
+        "freq_interval_day_monthly": "31",
+        "freq_interval_monthly": "weekday",
         "freq_interval_weekly": [
           {}
         ],
-        "freq_relative_interval_monthly": "value",
-        "freq_type": "value"
+        "freq_relative_interval_monthly": "fourth",
+        "freq_type": "daily"
       },
-      "id": "value",
+      "id": "7be09cc4-c269-4f3a-9539-aaf2b40d79a0",
       "job_schedule_type": "value",
       "one_time_occurrence": {
-        "active_start_date": "value",
-        "active_start_time": "value"
+        "active_start_date": "2023-01-01",
+        "active_start_time": "01:00:59"
       }
     },
-    "publication_database": "value",
-    "publication_name": "value",
+    "publication_database": "DATABASE_NAME",
+    "publication_name": "publication_name",
     "subscription_options": {
       "allow_initialize_from_backup": true,
       "independent_agent": true,
@@ -203,8 +214,8 @@ hcloud RDS CreatePublication --skeleton
         "article_properties": {
           "delete_delivery_format": "value",
           "delete_stored_procedure": "value",
-          "destination_object_name": "value",
-          "destination_object_owner": "value",
+          "destination_object_name": "DESTINATION_TABLE_TEST_1",
+          "destination_object_owner": "dbo",
           "insert_delivery_format": "value",
           "insert_stored_procedure": "value",
           "update_delivery_format": "value",
@@ -214,20 +225,28 @@ hcloud RDS CreatePublication --skeleton
           {}
         ],
         "filter": {
-          "column": "value",
-          "condition": "value",
+          "column": "ID",
+          "condition": "\u003e",
           "filters": [
-            {}
+            {
+              "column": "ID",
+              "condition": "\u003e",
+              "filters": [
+                {}
+              ],
+              "relation": "and",
+              "value": "1"
+            }
           ],
-          "relation": "value",
-          "value": "value"
+          "relation": "and",
+          "value": "1"
         },
-        "filter_statement": "value",
+        "filter_statement": "WHERE [ID] \u003e 1",
         "primary_key": [
           {}
         ],
-        "schema": "value",
-        "table_name": "value"
+        "schema": "dbo",
+        "table_name": "TABLE_TEST_1"
       }
     ]
   },

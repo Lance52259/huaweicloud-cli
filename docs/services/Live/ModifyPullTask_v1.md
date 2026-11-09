@@ -77,19 +77,19 @@ hcloud Live ModifyPullTask/v1 --skeleton
     "callback_events": [
       {}
     ],
-    "dst_area": "value",
-    "end_time": "value",
+    "dst_area": "string",
+    "end_time": "2018-05-19T21:00:00Z",
     "source_urls": [
       {}
     ],
-    "src_area": "value",
-    "start_time": "value",
-    "status": "value",
-    "task_id": "value",
-    "vod_loop_time": "value",
-    "vod_refresh_type": "value",
-    "vod_start_video_index": 1,
-    "vod_start_video_time": 1
+    "src_area": "string",
+    "start_time": "2018-05-19T18:00:00Z",
+    "status": "pause",
+    "task_id": "string",
+    "vod_loop_time": -1,
+    "vod_refresh_type": "immediate_new_source",
+    "vod_start_video_index": 0,
+    "vod_start_video_time": 0
   },
   "path": {
     "project_id": "value"

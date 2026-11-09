@@ -65,17 +65,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "biz_type": "value",
-    "callback": "value",
+    "biz_type": "string",
+    "callback": "string",
     "categories": [
       {}
     ],
     "data": {
-      "language": "value",
-      "url": "value"
+      "language": "string",
+      "url": "asdfasdfasdf"
     },
-    "event_type": "value",
-    "seed": "value"
+    "event_type": "comment",
+    "seed": "string"
   },
   "path": {
     "project_id": "value"

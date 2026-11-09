@@ -47,9 +47,9 @@ hcloud MPC UpdateBucketAuthorized --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "operation": "value",
-    "project_id": "value"
+    "bucket": "string",
+    "operation": 0,
+    "project_id": "string"
   },
   "path": {
     "project_id": "value"

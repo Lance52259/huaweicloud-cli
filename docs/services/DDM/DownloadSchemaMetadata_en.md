@@ -36,19 +36,17 @@ Successful response (HTTP 202) fields:
 ```text
   compressed_databases_info
     string    Logic library information
-  data_nodes
-    array    Associated backend DN information
-  data_nodes.access_host
+  data_nodes.[N].access_host
     string    ip
-  data_nodes.access_port
+  data_nodes.[N].access_port
     integer    port
-  data_nodes.engine
+  data_nodes.[N].engine
     string    engine
-  data_nodes.engine_version
+  data_nodes.[N].engine_version
     string    engine version
-  data_nodes.instance_id
+  data_nodes.[N].instance_id
     string    instance id
-  data_nodes.instance_name
+  data_nodes.[N].instance_name
     string    instance name
 ```
 
@@ -57,19 +55,7 @@ Successful response (HTTP 202) fields:
 ### Successful response example (HTTP 202)
 
 ```json
-{
-  "compressed_databases_info": "string",
-  "data_nodes": [
-    {
-      "access_host": "string",
-      "access_port": 0,
-      "engine": "string",
-      "engine_version": "string",
-      "instance_id": "string",
-      "instance_name": "string"
-    }
-  ]
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

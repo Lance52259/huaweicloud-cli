@@ -145,6 +145,185 @@ hcloud CodeArtsRepo ListCurrentUserRepositories/v4 --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    仓库ID
+    **约束限制：**
+    不涉及。
+  [N].name
+    string    **参数解释：**
+    仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].namespace
+    string    **参数解释：**
+    命名空间。
+    **约束限制：**
+    不涉及。
+  [N].path
+    string    **参数解释：**
+    仓库路径。
+    **约束限制：**
+    不涉及。
+  [N].develop_mode
+    string    **参数解释：**
+    开发模式。
+    **约束限制：**
+    不涉及。
+  [N].visibility
+    string    **参数解释：**
+    可见性。
+    **约束限制：**
+    不涉及。
+  [N].security
+    string    **参数解释：**
+    安全级别。
+    **约束限制：**
+    不涉及。
+  [N].star_count
+    integer    **参数解释：**
+    关注数。
+    **约束限制：**
+    不涉及。
+  [N].forks_count
+    integer    **参数解释：**
+    Fork数。
+    **约束限制：**
+    不涉及。
+  [N].open_issues_count
+    integer    **参数解释：**
+    开放的问题数。
+    **约束限制：**
+    不涉及。
+  [N].open_merge_requests_count
+    integer    **参数解释：**
+    开放的合并请求数。
+    **约束限制：**
+    不涉及。
+  [N].starred
+    boolean    **参数解释：**
+    是否已关注。
+    **约束限制：**
+    不涉及。
+  [N].name_with_namespace
+    string    **参数解释：**
+    包含命名空间的仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].last_activity_at
+    string    **参数解释：**
+    最后活跃时间。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.name_with_namespace
+    string    **参数解释：**
+    带命名空间的仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.path_with_namespace
+    string    **参数解释：**
+    带命名空间的仓库路径。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.name
+    string    **参数解释：**
+    仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.namespace
+    string    **参数解释：**
+    命名空间。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.id
+    integer    **参数解释：**
+    仓库ID
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.project_id
+    string    **参数解释：**
+    产品ID。
+    **约束限制：**
+    不涉及。
+  [N].forked_from_repository.project_name
+    string    **参数解释：**
+    产品名称。
+    **约束限制：**
+    不涉及。
+  [N].permissions
+    integer    **参数解释：**
+    权限。
+    **约束限制：**
+    不涉及。
+  [N].archived
+    boolean    **参数解释：**
+    是否归档。
+    **约束限制：**
+    不涉及。
+  [N].member_count
+    integer    **参数解释：**
+    成员数。
+    **约束限制：**
+    不涉及。
+  [N].uuid
+    string    **参数解释：**
+    仓库唯一标识符。
+    **约束限制：**
+    不涉及。
+  [N].description
+    string    **参数解释：**
+    仓库描述。
+    **约束限制：**
+    不涉及。
+  [N].last_repository_updated_at
+    string    **参数解释：**
+    最后更新时间。
+    **约束限制：**
+    不涉及。
+  [N].ssh_url_to_repo
+    string    **参数解释：**
+    SSH仓库URL。
+    **约束限制：**
+    不涉及。
+  [N].http_url_to_repo
+    string    **参数解释：**
+    HTTP仓库URL。
+    **约束限制：**
+    不涉及。
+  [N].status
+    string    **参数解释：**
+    仓库状态。
+    **约束限制：**
+    不涉及。
+  [N].active_statistic.[N]
+    array<integer>    **参数解释：**
+    活跃统计。
+    **约束限制：**
+    不涉及。
+  [N].project_name
+    string    **参数解释：**
+    项目名称。
+    **约束限制：**
+    不涉及。
+  [N].project_id
+    string    **参数解释：**
+    项目ID。
+    **约束限制：**
+    不涉及。
+  [N].project_is_delete
+    boolean    **参数解释：**
+    项目是否删除。
+    **约束限制：**
+    不涉及。
+  [N].creator_id
+    integer    **参数解释：**
+    创建者ID
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

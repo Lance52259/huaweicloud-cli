@@ -99,10 +99,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "member": {
       "admin_state_up": true,
-      "availability_zone": "value",
-      "name": "value",
-      "protocol_port": 1,
-      "weight": 1
+      "availability_zone": "string",
+      "name": "string",
+      "protocol_port": 0,
+      "weight": 0
     }
   },
   "path": {

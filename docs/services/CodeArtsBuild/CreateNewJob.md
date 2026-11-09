@@ -110,72 +110,72 @@ hcloud CodeArtsBuild CreateNewJob --skeleton
 ```json
 {
   "body": {
-    "arch": "value",
-    "auto_update_sub_module": "value",
-    "build_config_type": "value",
-    "build_if_code_updated": true,
-    "flavor": "value",
-    "group_id": "value",
-    "host_type": "value",
-    "job_name": "value",
+    "arch": "x86-64",
+    "auto_update_sub_module": false,
+    "build_config_type": "ACTION",
+    "build_if_code_updated": false,
+    "flavor": "2u8g",
+    "group_id": "61cd2b1179a74c54853ca1da822dfe21",
+    "host_type": "devcloud",
+    "job_name": "jobname",
     "parameters": [
       {
-        "name": "value",
+        "name": "hudson.model.StringParameterDefinition",
         "params": [
           {
             "limits": [
               {
-                "disable": "value",
-                "display_name": "value",
-                "name": "value"
+                "disable": "string",
+                "display_name": "string",
+                "name": "string"
               }
             ],
-            "name": "value",
-            "value": "value"
+            "name": "name",
+            "value": "codeBranch"
           }
         ]
       }
     ],
-    "project_id": "value",
+    "project_id": "a287e712be6c404ca26e5f69040fa12b",
     "scms": [
       {
-        "branch": "value",
-        "build_type": "value",
-        "depth": "value",
+        "branch": "master",
+        "build_type": "branch",
+        "depth": 1,
         "enable_git_lfs": true,
-        "end_point_id": "value",
-        "group_name": "value",
+        "end_point_id": "endpointId",
+        "group_name": "wukong",
         "is_auto_build": true,
-        "repo_id": "value",
-        "repo_name": "value",
-        "scm_type": "value",
-        "source": "value",
-        "url": "value",
-        "web_url": "value"
+        "repo_id": 2131746215,
+        "repo_name": "wukong",
+        "scm_type": "codehub",
+        "source": "source",
+        "url": "git@codehub.git",
+        "web_url": "https://codehub.devcloud/xxx"
       }
     ],
     "steps": [
       {
         "enable": true,
-        "module_id": "value",
-        "name": "value",
+        "module_id": "devcloud2018.codeci_action_20043.action",
+        "name": "Maven构建",
         "properties": {
           "{*}": "value"
         },
-        "version": "value"
+        "version": 20231001.6
       }
     ],
     "timeout": {
-      "limit": "value",
-      "unit": "value"
+      "limit": 4,
+      "unit": "hour"
     },
     "triggers": [
       {
-        "name": "value",
+        "name": "hudson.triggers.TimerTrigger",
         "parameters": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "codeBranch",
+            "value": "master"
           }
         ]
       }

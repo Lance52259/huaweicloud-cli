@@ -117,8 +117,17 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Filter field. This parameter is valid only when the filter relationship is empty. If the filter relationship is empty, this parameter is mandatory.
   --tables.[N].filter.condition
     optional    string    body    Filter condition. This parameter is valid only when the filter relationship is empty. If the filter relationship is empty, this parameter is mandatory.
-  --tables.[N].filter.filters.[N]
+  --tables.[N].filter.filters.[N].column
+    optional    string    body    Filter field. This parameter is valid only when the filter relationship is empty. If the filter relationship is empty, this parameter is mandatory.
+  --tables.[N].filter.filters.[N].condition
+    optional    string    body    Filter condition. This parameter is valid only when the filter relationship is empty. If the filter relationship is empty, this parameter is mandatory.
+  --tables.[N].filter.filters.[N].filters.[N]
     optional    array<object>    body    Lower-level filter. This parameter is valid only when the filter relationship is not empty. If the filter relationship is not empty, this parameter is mandatory.
+  --tables.[N].filter.filters.[N].relation
+    optional    string    body    Filter relationship. If the value is empty, the current filter is the lowest-level filter.
+    If the value is not empty, there are lower-level filters.
+  --tables.[N].filter.filters.[N].value
+    optional    string    body    Filter value. This parameter is valid only when the filter relationship is empty. If the filter relationship is empty, this parameter is mandatory.
   --tables.[N].filter.relation
     optional    string    body    Filter relationship. If the value is empty, the current filter is the lowest-level filter.
     If the value is not empty, there are lower-level filters.
@@ -156,35 +165,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "is_select_all_table": true,
     "job_schedule": {
       "daily_frequency": {
-        "active_end_time": "value",
-        "active_start_time": "value",
-        "freq_interval_unit": "value",
-        "freq_subday_interval": 1,
-        "freq_subday_type": "value"
+        "active_end_time": "23:59:59",
+        "active_start_time": "01:00:59",
+        "freq_interval_unit": "minute",
+        "freq_subday_interval": "10",
+        "freq_subday_type": "once"
       },
       "duration": {
-        "active_end_date": "value",
-        "active_start_date": "value"
+        "active_end_date": "2099-12-31",
+        "active_start_date": "2023-01-01"
       },
       "frequency": {
-        "freq_interval": 1,
-        "freq_interval_day_monthly": 1,
-        "freq_interval_monthly": "value",
+        "freq_interval": "5",
+        "freq_interval_day_monthly": "31",
+        "freq_interval_monthly": "weekday",
         "freq_interval_weekly": [
           {}
         ],
-        "freq_relative_interval_monthly": "value",
-        "freq_type": "value"
+        "freq_relative_interval_monthly": "fourth",
+        "freq_type": "daily"
       },
-      "id": "value",
+      "id": "7be09cc4-c269-4f3a-9539-aaf2b40d79a0",
       "job_schedule_type": "value",
       "one_time_occurrence": {
-        "active_start_date": "value",
-        "active_start_time": "value"
+        "active_start_date": "2023-01-01",
+        "active_start_time": "01:00:59"
       }
     },
-    "publication_database": "value",
-    "publication_name": "value",
+    "publication_database": "DATABASE_NAME",
+    "publication_name": "publication_name",
     "subscription_options": {
       "allow_initialize_from_backup": true,
       "independent_agent": true,
@@ -196,8 +205,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "article_properties": {
           "delete_delivery_format": "value",
           "delete_stored_procedure": "value",
-          "destination_object_name": "value",
-          "destination_object_owner": "value",
+          "destination_object_name": "DESTINATION_TABLE_TEST_1",
+          "destination_object_owner": "dbo",
           "insert_delivery_format": "value",
           "insert_stored_procedure": "value",
           "update_delivery_format": "value",
@@ -207,20 +216,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {}
         ],
         "filter": {
-          "column": "value",
-          "condition": "value",
+          "column": "ID",
+          "condition": "\u003e",
           "filters": [
-            {}
+            {
+              "column": "ID",
+              "condition": "\u003e",
+              "filters": [
+                {}
+              ],
+              "relation": "and",
+              "value": "1"
+            }
           ],
-          "relation": "value",
-          "value": "value"
+          "relation": "and",
+          "value": "1"
         },
-        "filter_statement": "value",
+        "filter_statement": "WHERE [ID] \u003e 1",
         "primary_key": [
           {}
         ],
-        "schema": "value",
-        "table_name": "value"
+        "schema": "dbo",
+        "table_name": "TABLE_TEST_1"
       }
     ]
   },

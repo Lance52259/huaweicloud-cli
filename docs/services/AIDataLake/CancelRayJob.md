@@ -37,6 +37,13 @@ hcloud AIDataLake CancelRayJob --cli-profile=profileName --job_id=value --worksp
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  job_id
+    string    **参数解释**：作业ID。
+    **取值范围**：长度为1~36的英文字符、数字和中划线的组合。
+```
 
 ## 输出示例
 

@@ -91,29 +91,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "admin_state_up": true,
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
       "binding:profile": {
         "{*}": "value"
       },
-      "binding:vnic_type": "value",
-      "device_owner": "value",
+      "binding:vnic_type": "string",
+      "device_owner": "string",
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "string",
+          "opt_value": "string"
         }
       ],
       "fixed_ips": [
         {
-          "ip_address": "value",
-          "subnet_id": "value"
+          "ip_address": "192.168.0.24",
+          "subnet_id": "string"
         }
       ],
-      "name": "value",
-      "network_id": "value",
+      "name": "port-test",
+      "network_id": "string",
       "port_security_enabled": true,
       "security_groups": [
         {}

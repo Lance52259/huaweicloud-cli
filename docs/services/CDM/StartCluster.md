@@ -40,7 +40,7 @@ hcloud CDM StartCluster --skeleton
 ```json
 {
   "body": {
-    "start": "value"
+    "start": {}
   },
   "path": {
     "cluster_id": "value",

@@ -97,25 +97,25 @@ hcloud SecMaster UpdateMetrics/v1 --skeleton
 ```json
 {
   "body": {
-    "cache_ttl": 1,
-    "compound_expression": "value",
-    "data_type": "value",
+    "cache_ttl": 10,
+    "compound_expression": "($1+$3)/$2",
+    "data_type": "STATISTICS",
     "derived_metrics": [
       {
-        "date_end": "value",
-        "date_format": "value",
-        "date_start": "value",
-        "max_query_range": 1,
-        "metric_dimension": 1,
-        "query_function": "value",
-        "query_type": "value"
+        "date_end": "now-5d",
+        "date_format": "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+        "date_start": "now-7d",
+        "max_query_range": 5,
+        "metric_dimension": 0,
+        "query_function": "{\"dataspace_id\":\"3939573a-12a0-436f-b0e5-ab2872a1fde9\",\"pipe_id\":\"9db9d8a6-d9e6-4b32-990e-40f0afe4655d\",\"query\":\"* | select ack_pps, device_type as type\",\"sort\":\"desc\",\"from\":1663203171317,\"to\":1663204071317}",
+        "query_type": "cbsl"
       }
     ],
-    "effective_column": "value",
-    "id": "value",
+    "effective_column": "0:2",
+    "id": "aaba0b018234425a80001db96b82568a",
     "is_built_in": true,
-    "max_query_range": 1,
-    "metric_dimension": 1,
+    "max_query_range": 5,
+    "metric_dimension": 0,
     "metric_expand_dim": {
       "functions": [
         {}
@@ -126,20 +126,20 @@ hcloud SecMaster UpdateMetrics/v1 --skeleton
     },
     "metric_format": [
       {
-        "data": "value",
+        "data": "string",
         "data_param": {
           "{*}": "value"
         },
-        "display": "value",
+        "display": "string",
         "display_param": {
           "{*}": "value"
         }
       }
     ],
-    "metric_type": "value",
-    "name": "value",
-    "report_period": 1,
-    "version": "value"
+    "metric_type": "LOGGING",
+    "name": "TOP5",
+    "report_period": 0,
+    "version": "23.9.0"
   },
   "path": {
     "metric_id": "value",

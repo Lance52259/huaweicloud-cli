@@ -77,18 +77,18 @@ hcloud Meeting InviteParticipant --skeleton
   "body": {
     "attendees": [
       {
-        "accountId": "value",
-        "deptName": "value",
-        "deptUUID": "value",
-        "email": "value",
-        "name": "value",
-        "phone": "value",
-        "phone2": "value",
-        "phone3": "value",
-        "role": 1,
-        "sms": "value",
-        "type": "value",
-        "userUUID": "value"
+        "accountId": "nanjinghuiyizhongxin",
+        "deptName": "大中华区销售部",
+        "deptUUID": "16888",
+        "email": "",
+        "name": "南京分会场",
+        "phone": "+991111234666",
+        "phone2": "",
+        "phone3": "",
+        "role": 0,
+        "sms": "",
+        "type": "normal",
+        "userUUID": "2b8a5f45123d459ebacb8ef8ea32ed66"
       }
     ]
   },

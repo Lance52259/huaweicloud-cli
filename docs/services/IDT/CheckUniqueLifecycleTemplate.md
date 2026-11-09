@@ -48,12 +48,12 @@ hcloud IDT CheckUniqueLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "exit": true,
-      "id": "value",
-      "key": "value",
-      "name": "value"
+      "id": "string",
+      "key": "string",
+      "name": "string"
     }
   },
   "path": {

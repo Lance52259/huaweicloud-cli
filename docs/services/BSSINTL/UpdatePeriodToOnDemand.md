@@ -38,7 +38,7 @@ hcloud BSSINTL UpdatePeriodToOnDemand --skeleton
 ```json
 {
   "body": {
-    "operation": "value",
+    "operation": "SET_UP",
     "resource_ids": [
       {}
     ]

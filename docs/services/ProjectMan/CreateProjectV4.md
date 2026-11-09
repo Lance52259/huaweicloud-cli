@@ -46,12 +46,12 @@ hcloud ProjectMan CreateProjectV4 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_id": "value",
-    "project_name": "value",
-    "project_type": "value",
-    "source": "value",
-    "template_id": 1
+    "description": "这是一个样例",
+    "enterprise_id": "这是一个样例",
+    "project_name": "初始化Demo",
+    "project_type": "scrum",
+    "source": "AGC",
+    "template_id": 358
   }
 }
 ```

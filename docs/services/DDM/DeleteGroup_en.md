@@ -47,10 +47,7 @@ Successful response (HTTP 202) fields:
 ### Successful response example (HTTP 202)
 
 ```json
-{
-  "job_id": "070c071d8e80d58c2f42c0121b10cf9f",
-  "order_id": "170c071d8e80d58c2f42c0121b10cf91"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

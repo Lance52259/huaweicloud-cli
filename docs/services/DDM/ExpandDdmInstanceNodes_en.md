@@ -46,14 +46,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "f080abf2010d45118068c28c8958f5fcgr09",
     "is_auto_pay": true,
     "nodes": [
       {
-        "available_zone": "value"
+        "available_zone": "az1"
       }
     ],
-    "subnet_id": "value"
+    "subnet_id": "f942f970-1a02-4eee-8927-xxxxxxxx"
   },
   "path": {
     "instance_id": "value",
@@ -74,6 +74,14 @@ hcloud DDM ExpandDdmInstanceNodes --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID. This parameter is returned only when pay-per-use instances are created.
+  order_id
+    string    Order ID. This parameter is returned only when yearly/monthly DB instances are created.
+```
 
 ## Output Examples
 

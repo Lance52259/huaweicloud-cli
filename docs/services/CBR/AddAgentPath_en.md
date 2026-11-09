@@ -52,7 +52,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "exclude_path_name": [
           {}
         ],
-        "path_name": "value"
+        "path_name": "string"
       }
     ]
   },

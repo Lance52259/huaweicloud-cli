@@ -86,12 +86,12 @@ hcloud DBSS ListAuditAlarmLog --skeleton
     "risk": [
       {}
     ],
-    "size": 1,
+    "size": 100,
     "status": "value",
     "time": {
       "end_time": "value",
       "start_time": "value",
-      "time_range": "value"
+      "time_range": "DAY"
     },
     "type": "value"
   },

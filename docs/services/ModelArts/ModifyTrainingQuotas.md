@@ -68,13 +68,13 @@ hcloud ModelArts ModifyTrainingQuotas --skeleton
   "body": {
     "quotas": [
       {
-        "extra_info": "value",
-        "quota": 1,
-        "resource": "value",
-        "used": 1
+        "extra_info": "string",
+        "quota": 0,
+        "resource": "string",
+        "used": 0
       }
     ],
-    "user_id": "value"
+    "user_id": "string"
   },
   "path": {
     "project_id": "value"

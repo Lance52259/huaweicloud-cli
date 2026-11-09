@@ -62,18 +62,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "nics": [
       {
         "efi_enable": true,
-        "ip_address": "value",
+        "ip_address": "1.1.1.1",
         "ipv6_bandwidth": {
-          "id": "value"
+          "id": "string"
         },
         "ipv6_enable": true,
-        "port_id": "value",
+        "port_id": "",
         "security_groups": [
           {
-            "id": "value"
+            "id": "string"
           }
         ],
-        "subnet_id": "value"
+        "subnet_id": "d32019d3-bc6e-4319-9c1d-6722fc136a23"
       }
     ]
   },

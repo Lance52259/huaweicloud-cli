@@ -70,15 +70,15 @@ hcloud CSS ListCerts/v1 --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  certsRecords.id
+  certsRecords.[N].id
     string    Certificate Record ID.
-  certsRecords.status
+  certsRecords.[N].status
     string    Certificate status.
-  certsRecords.fileLocation
+  certsRecords.[N].fileLocation
     string    The certificate records the file location.
-  certsRecords.fileName
+  certsRecords.[N].fileName
     string    The certificate records the file name.
-  certsRecords.updateAt
+  certsRecords.[N].updateAt
     string    The certificate records the update time.
   totalSize
     integer    Certificate record quantity.

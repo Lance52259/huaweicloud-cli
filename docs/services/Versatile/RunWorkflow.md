@@ -153,33 +153,33 @@ hcloud Versatile RunWorkflow --skeleton
 {
   "body": {
     "conversation": {
-      "lastUpdateTime": 1,
+      "lastUpdateTime": 0,
       "messageList": [
         {
-          "agent_id": "value",
-          "content": "value",
-          "create_time": 1,
+          "agent_id": "string",
+          "content": "string",
+          "create_time": 0,
           "enable_history": true,
-          "execution_id": "value",
+          "execution_id": "string",
           "files": [
             {}
           ],
-          "function_call": "value",
+          "function_call": {},
           "intent": [
             {}
           ],
-          "name": "value",
-          "node_id": "value",
-          "rating": 1,
+          "name": {},
+          "node_id": "string",
+          "rating": 0,
           "reason": {
-            "content": "value",
+            "content": "string",
             "tags": [
               {}
             ]
           },
-          "role": "value",
-          "tool_call_id": "value",
-          "tool_calls": "value"
+          "role": "string",
+          "tool_call_id": {},
+          "tool_calls": {}
         }
       ]
     },
@@ -188,37 +188,37 @@ hcloud Versatile RunWorkflow --skeleton
       "{*}": "value"
     },
     "inputs": {
-      "query": "value"
+      "query": "string"
     },
     "memory_inputs": {
       "{*}": "value"
     },
     "messages": [
       {
-        "agent_id": "value",
-        "content": "value",
-        "create_time": 1,
+        "agent_id": "string",
+        "content": "string",
+        "create_time": 0,
         "enable_history": true,
-        "execution_id": "value",
+        "execution_id": "string",
         "files": [
           {}
         ],
-        "function_call": "value",
+        "function_call": {},
         "intent": [
           {}
         ],
-        "name": "value",
-        "node_id": "value",
-        "rating": 1,
+        "name": {},
+        "node_id": "string",
+        "rating": 0,
         "reason": {
-          "content": "value",
+          "content": "string",
           "tags": [
             {}
           ]
         },
-        "role": "value",
-        "tool_call_id": "value",
-        "tool_calls": "value"
+        "role": "string",
+        "tool_call_id": {},
+        "tool_calls": {}
       }
     ],
     "plugin_configs": [
@@ -226,15 +226,15 @@ hcloud Versatile RunWorkflow --skeleton
         "config": {
           "{*}": "value"
         },
-        "plugin_id": "value"
+        "plugin_id": "string"
       }
     ],
-    "userId": "value",
+    "userId": "string",
     "user_profile": {
       "enable_extract": true,
       "enable_retrieve": true
     },
-    "version": 1
+    "version": 0
   },
   "path": {
     "conversation_id": "value",

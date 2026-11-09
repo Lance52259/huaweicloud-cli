@@ -44,7 +44,7 @@ hcloud Workspace RunActionsOnGroup --skeleton
 ```json
 {
   "body": {
-    "op_type": "value",
+    "op_type": "ADD",
     "user_ids": [
       {}
     ]

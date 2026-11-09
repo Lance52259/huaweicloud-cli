@@ -32,6 +32,22 @@ hcloud EC ListEcnWithEr --cli-profile=profileName --domain_id=value --ecn_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  ecn_er_relationships.[N].id
+    string    企业连接网络关联企业路由器ID
+  ecn_er_relationships.[N].er_id
+    string    企业路由器ID
+  ecn_er_relationships.[N].region_id
+    string    区域ID
+  ecn_er_relationships.[N].status
+    string    状态
+  ecn_er_relationships.[N].health_status
+    string    健康状态
+  ecn_er_relationships.[N].created_at
+    string    创建时间
+```
 
 ## 输出示例
 

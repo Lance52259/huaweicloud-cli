@@ -100,7 +100,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "internal_ip": "value"
+    "internal_ip": "string"
   },
   "path": {
     "instance_id": "value",

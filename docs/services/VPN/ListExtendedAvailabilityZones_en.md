@@ -32,20 +32,16 @@ hcloud VPN ListExtendedAvailabilityZones --cli-profile=profileName --project_id=
 Successful response (HTTP 200) fields:
 
 ```text
-  availability_zones
-    array    Specifies the availability zones
-  availability_zones.available_specs
-    array    Specifies the vpn gateway specifications of availability zones
-  availability_zones.available_specs.attachment_type
-    string    attachment type
-  availability_zones.available_specs.flavor
-    string    VPN gateway flavor
-  availability_zones.available_specs.ip_version
-    string    IP version of VPN gateway
-  availability_zones.name
+  availability_zones.[N].name
     string    AZ name
-  availability_zones.public_border_group
+  availability_zones.[N].public_border_group
     string    common boundary group
+  availability_zones.[N].available_specs.[N].flavor
+    string    VPN gateway flavor
+  availability_zones.[N].available_specs.[N].attachment_type
+    string    attachment type
+  availability_zones.[N].available_specs.[N].ip_version
+    string    IP version of VPN gateway
   request_id
     string    request id
 ```

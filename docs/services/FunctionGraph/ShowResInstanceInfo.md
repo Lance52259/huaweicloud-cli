@@ -56,18 +56,18 @@ hcloud FunctionGraph ShowResInstanceInfo --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "enable",
+    "limit": "10",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": "value",
+    "offset": "0",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

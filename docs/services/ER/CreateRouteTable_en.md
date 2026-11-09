@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "route_table": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }
@@ -78,6 +78,32 @@ hcloud ER CreateRouteTable --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  route_table.id
+    string    Route table ID
+  route_table.name
+    string    Route table name
+  route_table.description
+    string    Supplementary information
+  route_table.is_default_association
+    boolean    Whether the route table is the default association route table.
+  route_table.is_default_propagation
+    boolean    Whether the route table is the default propagation route table.
+  route_table.state
+    string    Route table status. The value can be pending, available, deleting, deleted, or failed.
+  route_table.tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  route_table.tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  route_table.created_at
+    string    Creation time
+  route_table.updated_at
+    string    Update time
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

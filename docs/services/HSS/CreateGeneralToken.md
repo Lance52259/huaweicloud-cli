@@ -135,17 +135,17 @@ hcloud HSS CreateGeneralToken --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "container_id": "value",
-    "gateway_bind": "value",
-    "gateway_mode": "value",
-    "gateway_port": 1,
-    "host_ip": "value",
-    "hostname": "value",
-    "install_key": "value",
-    "mac_address": "value",
-    "namespace_id": "value",
-    "pod_id": "value"
+    "cluster_id": "string",
+    "container_id": "string",
+    "gateway_bind": "string",
+    "gateway_mode": "local",
+    "gateway_port": 0,
+    "host_ip": "string",
+    "hostname": "string",
+    "install_key": "string",
+    "mac_address": "string",
+    "namespace_id": "string",
+    "pod_id": "string"
   }
 }
 ```

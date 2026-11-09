@@ -59,10 +59,10 @@ hcloud DCS CreateAclAccount --skeleton
 ```json
 {
   "body": {
-    "account_name": "value",
-    "account_password": "value",
-    "account_role": "value",
-    "description": "value"
+    "account_name": "string",
+    "account_password": "string",
+    "account_role": "read",
+    "description": "string"
   },
   "path": {
     "instance_id": "value",

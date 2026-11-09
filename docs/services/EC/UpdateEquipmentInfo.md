@@ -43,7 +43,7 @@ hcloud EC UpdateEquipmentInfo --skeleton
 ```json
 {
   "body": {
-    "name": "value"
+    "name": "equipment-0afe"
   },
   "path": {
     "domain_id": "value",
@@ -68,30 +68,30 @@ hcloud EC UpdateEquipmentInfo --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  active_at
-    string    激活时间
-  cloud_access_status
-    string    VPN状态
-  esn
-    string    esn
-  go_live_at
-    string    上线时间
-  ha_type
-    string    高可用类型
   id
     string    智能企业网关设备ID
   ieg_id
     string    智能企业网关ID
+  esn
+    string    esn
   name
     string    设备名字
-  start_up_at
-    string    设备启动时间
-  status
-    string    状态
   type
     string    设备类型
+  ha_type
+    string    高可用类型
   version
     string    设备软件版本
+  active_at
+    string    激活时间
+  go_live_at
+    string    上线时间
+  start_up_at
+    string    设备启动时间
+  cloud_access_status
+    string    VPN状态
+  status
+    string    状态
 ```
 
 ## 输出示例

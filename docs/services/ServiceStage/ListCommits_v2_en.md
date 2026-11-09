@@ -66,6 +66,16 @@ hcloud ServiceStage ListCommits/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  commits.[N].sha
+    string    Commit SHA value.
+  commits.[N].message
+    string    Commit description.
+  commits.[N].authored_date
+    string    Import time.
+```
 
 ## Output Examples
 

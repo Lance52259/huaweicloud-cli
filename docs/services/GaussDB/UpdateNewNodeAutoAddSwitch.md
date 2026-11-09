@@ -56,8 +56,8 @@ hcloud GaussDB UpdateNewNodeAutoAddSwitch --skeleton
 ```json
 {
   "body": {
-    "switch_status": "value",
-    "weight": 1
+    "switch_status": "ON",
+    "weight": 0
   },
   "path": {
     "instance_id": "value",

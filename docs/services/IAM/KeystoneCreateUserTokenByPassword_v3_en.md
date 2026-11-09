@@ -72,21 +72,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "password": {
           "user": {
             "domain": {
-              "name": "value"
+              "name": "IAMDomain"
             },
-            "name": "value",
-            "password": "value"
+            "name": "IAMUser",
+            "password": "IAMPassword"
           }
         }
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "d78cbac186b744899480f25bd022f468",
+          "name": "IAMDomain"
         },
         "project": {
-          "id": "value",
-          "name": "value"
+          "id": "aa2d97d7e62c4b7da3ffdfc11551f878",
+          "name": "cn-north-1"
         }
       }
     }

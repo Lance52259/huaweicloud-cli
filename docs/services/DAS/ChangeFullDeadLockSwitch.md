@@ -44,8 +44,8 @@ hcloud DAS ChangeFullDeadLockSwitch --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "switch_on": true
+    "engine_type": "mysql",
+    "switch_on": false
   },
   "path": {
     "instance_id": "value",

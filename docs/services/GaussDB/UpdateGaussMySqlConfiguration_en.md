@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "parameter_values": {
       "{*}": "value"
     }

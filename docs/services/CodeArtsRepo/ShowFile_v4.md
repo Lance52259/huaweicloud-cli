@@ -44,6 +44,74 @@ hcloud CodeArtsRepo ShowFile/v4 --cli-profile=profileName --repository_id=1 --fi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    文件名称
+  path
+    string    文件路径
+  size
+    integer    文件大小
+  encoding
+    string    文件编码方式
+  ref
+    string    分支名称、tag名称或者commitid
+  blob_id
+    string    文件标识
+  file_type
+    string    文件类型
+  commit.id
+    string    id
+  commit.message
+    string    消息
+  commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  commit.authored_date
+    string    创建该分支的时间
+  commit.author_name
+    string    创建者名称
+  commit.author_email
+    string    创建者邮箱
+  commit.committed_date
+    string    代码提交的日期和时间
+  commit.committer_name
+    string    提交者名称
+  commit.committer_email
+    string    提交者邮箱
+  commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  commit.verification_status
+    integer    验证状态
+  commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  commit.name
+    string    用户名
+  commit.gpg_nick_name
+    string    昵称
+  commit.gpg_tenant_name
+    string    租户名
+  commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  content
+    string    文件内容
+  is_limited
+    boolean    **参数解释：**
+    文件是否受限。
+    **取值范围：**
+    - false, 不受限。
+    - true, 受限。
+  content_sha256
+    string    sha256值
+  last_commit_id
+    string    最新提交commitid
+  nick_name
+    string    用户昵称
+  tenant_name
+    string    租户名称
+  user_name
+    string    用户名称
+```
 
 ## 输出示例
 

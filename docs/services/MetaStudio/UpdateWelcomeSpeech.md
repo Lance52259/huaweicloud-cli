@@ -49,7 +49,7 @@ hcloud MetaStudio UpdateWelcomeSpeech --skeleton
 {
   "body": {
     "enable_welcome_speech": true,
-    "welcome_speech": "value"
+    "welcome_speech": "你好，我是云笙"
   },
   "path": {
     "project_id": "value",

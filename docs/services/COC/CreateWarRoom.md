@@ -74,13 +74,13 @@ hcloud COC CreateWarRoom --skeleton
     "application_names": [
       {}
     ],
-    "description": "value",
-    "enterprise_project_id": "value",
-    "incident_number": "value",
+    "description": "问题快速恢复",
+    "enterprise_project_id": "string",
+    "incident_number": 360243622,
     "notification_modes": [
       {}
     ],
-    "notification_type": "value",
+    "notification_type": "string",
     "participant": [
       {}
     ],
@@ -92,12 +92,12 @@ hcloud COC CreateWarRoom --skeleton
     ],
     "schedule_group": [
       {
-        "role_id": "value",
-        "scene_id": "value"
+        "role_id": "string",
+        "scene_id": "string"
       }
     ],
-    "war_room_admin": "value",
-    "war_room_name": "value"
+    "war_room_admin": "string",
+    "war_room_name": "紧急作战室"
   }
 }
 ```

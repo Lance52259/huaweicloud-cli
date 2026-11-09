@@ -82,24 +82,24 @@ hcloud APIG UpdateCustomAuthorizerV2/v2 --skeleton
 ```json
 {
   "body": {
-    "authorizer_alias_uri": "value",
-    "authorizer_type": "value",
-    "authorizer_uri": "value",
-    "authorizer_version": "value",
+    "authorizer_alias_uri": "urn:fss:xx-xxx-4:106506b9a92342df9a5025fc12351cfc:function:defau:apigDemo_1592617458814:!v1",
+    "authorizer_type": "FUNC",
+    "authorizer_uri": "string",
+    "authorizer_version": "v1",
     "identities": [
       {
-        "location": "value",
-        "name": "value",
-        "validation": "value"
+        "location": "HEADER",
+        "name": "header",
+        "validation": "string"
       }
     ],
-    "ld_api_id": "value",
-    "name": "value",
+    "ld_api_id": "string",
+    "name": "Authorizer_demo",
     "need_body": true,
-    "network_type": "value",
-    "ttl": 1,
-    "type": "value",
-    "user_data": "value"
+    "network_type": "V1",
+    "ttl": 5,
+    "type": "FRONTEND",
+    "user_data": "authorizer_test"
   },
   "path": {
     "authorizer_id": "value",

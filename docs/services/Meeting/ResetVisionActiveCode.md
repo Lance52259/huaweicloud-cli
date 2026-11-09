@@ -48,9 +48,9 @@ hcloud Meeting ResetVisionActiveCode --skeleton
 ```json
 {
   "body": {
-    "country": "value",
-    "emailAddr": "value",
-    "smsNumber": "value"
+    "country": "chinaPR",
+    "emailAddr": "email@huawei.com",
+    "smsNumber": "+86173****9092"
   },
   "path": {
     "account": "value"

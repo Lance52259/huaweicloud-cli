@@ -54,17 +54,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "organizations": [
       {
-        "account_id": "value",
-        "organization_id": "value"
+        "account_id": "78ce06b9b2484e9a8c40d38ca081c222",
+        "organization_id": "78ce06b9b2484e9a8c40d38ca081c222"
       }
     ],
     "role_descriptions": [
       {
-        "description": "value",
-        "display_name": "value",
-        "id": "value",
-        "role_description": "value",
-        "scope": "value"
+        "description": "Obtain tenant resource information from RMS.",
+        "display_name": "RMS ReadOnlyAccess",
+        "id": "78ce06b9b2484e9a8c40d38ca081c222",
+        "role_description": "Read-only permissions for RMS.",
+        "scope": "DOMAIN"
       }
     ]
   },

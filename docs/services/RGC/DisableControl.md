@@ -31,6 +31,12 @@ hcloud RGC DisableControl --cli-profile=profileName --identifier=value --target_
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  control_operate_request_id
+    string    控制策略的操作ID。
+```
 
 ## 输出示例
 

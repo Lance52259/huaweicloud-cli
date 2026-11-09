@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "databases": [
       {
-        "comment": "value",
-        "name": "value"
+        "comment": "string",
+        "name": "string"
       }
     ]
   },

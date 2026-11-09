@@ -85,7 +85,7 @@ hcloud HSS CreateGlobalAssetScanTask --skeleton
 ```json
 {
   "body": {
-    "all_hosts": true,
+    "all_hosts": "false",
     "host_ids": [
       {}
     ],

@@ -36,90 +36,80 @@ hcloud VPN ListVpnServersByProject --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  request_id
-    string    请求id
+  vpn_servers.[N].id
+    string    服务端 ID
+  vpn_servers.[N].p2c_vgw_id
+    string    P2C VPN 网关 ID
+  vpn_servers.[N].client_cidr
+    string    客户端网段
+  vpn_servers.[N].local_subnets.[N]
+    array<string>    本端网段列表
+  vpn_servers.[N].client_auth_type
+    string    客户端认证类型
+  vpn_servers.[N].tunnel_protocol
+    string    隧道协议类型
+  vpn_servers.[N].server_certificate.id
+    string    证书 ID，CCM 服务中的certificate_id，证书在CCM中被删除后，该ID为空
+  vpn_servers.[N].server_certificate.name
+    string    证书名
+  vpn_servers.[N].server_certificate.issuer
+    string    颁发者
+  vpn_servers.[N].server_certificate.subject
+    string    主体
+  vpn_servers.[N].server_certificate.serial_number
+    string    序列号
+  vpn_servers.[N].server_certificate.expiration_time
+    string    过期时间
+  vpn_servers.[N].server_certificate.signature_algorithm
+    string    证书签名算法
+  vpn_servers.[N].server_certificate.source
+    string    证书来源
+  vpn_servers.[N].client_ca_certificates.[N].id
+    string    ID
+  vpn_servers.[N].client_ca_certificates.[N].name
+    string    证书名
+  vpn_servers.[N].client_ca_certificates.[N].issuer
+    string    颁发者
+  vpn_servers.[N].client_ca_certificates.[N].subject
+    string    主体
+  vpn_servers.[N].client_ca_certificates.[N].serial_number
+    string    序列号
+  vpn_servers.[N].client_ca_certificates.[N].expiration_time
+    string    过期时间
+  vpn_servers.[N].client_ca_certificates.[N].signature_algorithm
+    string    客户端 CA 证书签名算法
+  vpn_servers.[N].client_ca_certificates.[N].created_at
+    string    创建时间
+  vpn_servers.[N].client_ca_certificates.[N].updated_at
+    string    更新时间
+  vpn_servers.[N].ssl_options.protocol
+    string    协议
+  vpn_servers.[N].ssl_options.port
+    integer    端口
+  vpn_servers.[N].ssl_options.encryption_algorithm
+    string    加密算法
+  vpn_servers.[N].ssl_options.authentication_algorithm
+    string    认证算法
+  vpn_servers.[N].ssl_options.is_compressed
+    boolean    是否压缩
+  vpn_servers.[N].dns_servers.[N]
+    array<string>    DNS服务器列表
+  vpn_servers.[N].idp_name
+    string    身份提供商名称。
+  vpn_servers.[N].status
+    string    服务端状态
+  vpn_servers.[N].created_at
+    string    创建时间
+  vpn_servers.[N].updated_at
+    string    更新时间
   total_count
     integer    总数
-  vpn_servers
-    array    服务端列表
-  vpn_servers.client_auth_type
-    string    客户端认证类型
-  vpn_servers.client_ca_certificates
-    array    客户端CA证书列表
-  vpn_servers.client_ca_certificates.created_at
-    string    创建时间
-  vpn_servers.client_ca_certificates.expiration_time
-    string    过期时间
-  vpn_servers.client_ca_certificates.id
-    string    ID
-  vpn_servers.client_ca_certificates.issuer
-    string    颁发者
-  vpn_servers.client_ca_certificates.name
-    string    证书名
-  vpn_servers.client_ca_certificates.serial_number
-    string    序列号
-  vpn_servers.client_ca_certificates.signature_algorithm
-    string    客户端 CA 证书签名算法
-  vpn_servers.client_ca_certificates.subject
-    string    主体
-  vpn_servers.client_ca_certificates.updated_at
-    string    更新时间
-  vpn_servers.client_cidr
-    string    客户端网段
-  vpn_servers.created_at
-    string    创建时间
-  vpn_servers.dns_servers
-    array    DNS服务器列表
-  vpn_servers.id
-    string    服务端 ID
-  vpn_servers.idp_name
-    string    身份提供商名称。
-  vpn_servers.local_subnets
-    array    本端网段列表
-  vpn_servers.p2c_vgw_id
-    string    P2C VPN 网关 ID
-  vpn_servers.server_certificate
-    object    服务端证书
-  vpn_servers.server_certificate.expiration_time
-    string    过期时间
-  vpn_servers.server_certificate.id
-    string    证书 ID，CCM 服务中的certificate_id，证书在CCM中被删除后，该ID为空
-  vpn_servers.server_certificate.issuer
-    string    颁发者
-  vpn_servers.server_certificate.name
-    string    证书名
-  vpn_servers.server_certificate.serial_number
-    string    序列号
-  vpn_servers.server_certificate.signature_algorithm
-    string    证书签名算法
-  vpn_servers.server_certificate.source
-    string    证书来源
-  vpn_servers.server_certificate.subject
-    string    主体
-  vpn_servers.ssl_options
-    object    SSL隧道协议的可选配置项
-  vpn_servers.ssl_options.authentication_algorithm
-    string    认证算法
-  vpn_servers.ssl_options.encryption_algorithm
-    string    加密算法
-  vpn_servers.ssl_options.is_compressed
-    boolean    是否压缩
-  vpn_servers.ssl_options.port
-    integer    端口
-  vpn_servers.ssl_options.protocol
-    string    协议
-  vpn_servers.status
-    string    服务端状态
-  vpn_servers.tunnel_protocol
-    string    隧道协议类型
-  vpn_servers.updated_at
-    string    更新时间
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求id
 ```
 
 ## 输出示例

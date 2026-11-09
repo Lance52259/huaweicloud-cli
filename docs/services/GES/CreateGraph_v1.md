@@ -116,50 +116,50 @@ hcloud GES CreateGraph/v1 --skeleton
 {
   "body": {
     "graph": {
-      "arch": "value",
+      "arch": "x86_64",
       "dataSource": {
         "parameters": {
-          "edgesetDefaultLabel": "value",
-          "edgesetFormat": "value",
-          "edgesetPath": "value",
-          "logDir": "value",
+          "edgesetDefaultLabel": "string",
+          "edgesetFormat": "string",
+          "edgesetPath": "string",
+          "logDir": "string",
           "parallelEdge": {
-            "action": "value",
+            "action": "string",
             "ignoreLabel": true
           },
-          "schemaPath": "value",
-          "vertexsetDefaultLabel": "value",
-          "vertexsetFormat": "value",
-          "vertexsetPath": "value"
+          "schemaPath": "string",
+          "vertexsetDefaultLabel": "string",
+          "vertexsetFormat": "string",
+          "vertexsetPath": "string"
         },
-        "type": "value"
+        "type": "OBS"
       },
       "enableFullTextIndex": true,
-      "enableMultiAz": true,
+      "enableMultiAz": false,
       "enableRBAC": true,
       "encryption": {
         "enable": true,
-        "masterKeyId": "value"
+        "masterKeyId": "string"
       },
-      "graphSizeTypeIndex": "value",
+      "graphSizeTypeIndex": "1",
       "ltsOperationTrace": {
-        "auditLogGroupName": "value",
+        "auditLogGroupName": "string",
         "enableAudit": true
       },
-      "name": "value",
+      "name": "demo",
       "publicIp": {
-        "eipId": "value",
-        "publicBindType": "value"
+        "eipId": "string",
+        "publicBindType": "string"
       },
-      "securityGroupId": "value",
-      "subnetId": "value",
+      "securityGroupId": "string",
+      "subnetId": "string",
       "sys_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vpcId": "value"
+      "vpcId": "string"
     }
   },
   "path": {

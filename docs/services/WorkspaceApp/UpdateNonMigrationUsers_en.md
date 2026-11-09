@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "non_migrate_users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "xxx-xxx",
+        "user_name": "user001"
       }
     ],
-    "update_type": "value"
+    "update_type": "ADD"
   },
   "path": {
     "config_id": "value",

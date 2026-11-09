@@ -79,19 +79,19 @@ hcloud SecMaster SearchBaseline/v2 --skeleton
           "data": [
             {}
           ],
-          "name": "value"
+          "name": "title"
         }
       ],
       "logics": [
         {}
       ]
     },
-    "from_date": "value",
-    "limit": 1,
-    "offset": 1,
-    "order": "value",
-    "sort_by": "value",
-    "to_date": "value"
+    "from_date": "2024-01-03T19:28:52.023+08:00",
+    "limit": 10,
+    "offset": 0,
+    "order": "DESC",
+    "sort_by": "last_observed_time",
+    "to_date": "2024-01-03T19:28:52.023+08:00"
   },
   "path": {
     "project_id": "value",

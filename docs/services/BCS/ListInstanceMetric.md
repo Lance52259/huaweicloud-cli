@@ -47,9 +47,9 @@ hcloud BCS ListInstanceMetric --skeleton
 ```json
 {
   "body": {
-    "entity_name": "value",
-    "instance_name": "value",
-    "type": "value"
+    "entity_name": "string",
+    "instance_name": "string",
+    "type": "string"
   },
   "path": {
     "blockchain_id": "value",

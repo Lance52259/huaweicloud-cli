@@ -33,6 +33,12 @@ hcloud GaussDBforNoSQL ListInstanceMaintenanceWindow --cli-profile=profileName -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  maintenance_window
+    string    Maintenance time window of an instance.
+```
 
 ## Output Examples
 

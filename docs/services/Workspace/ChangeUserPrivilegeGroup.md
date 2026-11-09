@@ -62,16 +62,16 @@ hcloud Workspace ChangeUserPrivilegeGroup --skeleton
       {
         "attach_user_infos": [
           {
-            "domain": "value",
-            "type": "value",
-            "user_name": "value",
-            "user_privilege_group": "value"
+            "domain": "string",
+            "type": "USER",
+            "user_name": "string",
+            "user_privilege_group": "string"
           }
         ],
-        "desktop_id": "value"
+        "desktop_id": "string"
       }
     ],
-    "user_privilege_group": "value"
+    "user_privilege_group": "string"
   },
   "path": {
     "project_id": "value"

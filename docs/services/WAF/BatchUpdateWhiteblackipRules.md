@@ -119,22 +119,22 @@ hcloud WAF BatchUpdateWhiteblackipRules --skeleton
 ```json
 {
   "body": {
-    "addr": "value",
-    "description": "value",
-    "ip_group_id": "value",
-    "name": "value",
+    "addr": "string",
+    "description": "string",
+    "ip_group_id": "string",
+    "name": "string",
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]
       }
     ],
-    "start": 1,
-    "terminal": 1,
-    "time_mode": "value",
-    "white": 1
+    "start": 0,
+    "terminal": 0,
+    "time_mode": "permanent",
+    "white": 0
   },
   "path": {
     "project_id": "value"

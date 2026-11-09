@@ -59,8 +59,8 @@ hcloud MetaStudio PreviewDocumentSegment --skeleton
 ```json
 {
   "body": {
-    "chunk_size": 1,
-    "chunk_type": "value",
+    "chunk_size": 20,
+    "chunk_type": "title,separator",
     "separators": [
       {}
     ],

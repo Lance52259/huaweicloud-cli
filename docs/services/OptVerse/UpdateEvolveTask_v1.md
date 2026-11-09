@@ -189,26 +189,26 @@ hcloud OptVerse UpdateEvolveTask/v1 --skeleton
 ```json
 {
   "body": {
-    "algorithm_file": "value",
-    "algorithm_func_name": "value",
-    "algorithm_id": "value",
-    "description": "value",
-    "evaluator_baseline": "value",
-    "evaluator_baseline_func_name": "value",
-    "evaluator_file": "value",
-    "evaluator_func_name": "value",
+    "algorithm_file": "string",
+    "algorithm_func_name": "string",
+    "algorithm_id": "string",
+    "description": "string",
+    "evaluator_baseline": "string",
+    "evaluator_baseline_func_name": "string",
+    "evaluator_file": "string",
+    "evaluator_func_name": "string",
     "evaluator_parameter": {
-      "evaluator_max_workers": 1,
+      "evaluator_max_workers": 0,
       "llm_models": [
         {}
       ],
-      "search_iterations": 1,
-      "search_max_workers": 1,
-      "search_population_size": 1,
+      "search_iterations": 0,
+      "search_max_workers": 0,
+      "search_population_size": 0,
       "smaller_better": true
     },
-    "name": "value",
-    "output_path": "value"
+    "name": "string",
+    "output_path": "string"
   },
   "path": {
     "evolve_task_id": "value",

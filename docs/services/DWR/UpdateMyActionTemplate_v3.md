@@ -109,10 +109,10 @@ hcloud DWR UpdateMyActionTemplate/v3 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
-    "app_urn": "value",
-    "bill_value": 1,
-    "category": "value",
+    "agency": "string",
+    "app_urn": "string",
+    "bill_value": 0,
+    "category": "string",
     "dynamic_source_definition": {
       "{*}": "value"
     },
@@ -130,16 +130,16 @@ hcloud DWR UpdateMyActionTemplate/v3 --skeleton
     },
     "inputs": [
       {
-        "constraints": "value",
-        "default": "value",
-        "description": "value",
+        "constraints": {},
+        "default": "string",
+        "description": "string",
         "invisible": true,
-        "label": "value",
-        "parameter_name": "value",
-        "parameter_value": "value",
-        "template_parameter_name": "value",
-        "type": "value",
-        "value_type": "value"
+        "label": "string",
+        "parameter_name": "string",
+        "parameter_value": "string",
+        "template_parameter_name": "string",
+        "type": "string",
+        "value_type": "string"
       }
     ],
     "need_policy": [
@@ -154,10 +154,10 @@ hcloud DWR UpdateMyActionTemplate/v3 --skeleton
             ]
           }
         ],
-        "version": "value"
+        "version": "string"
       }
     ],
-    "register_status": "value"
+    "register_status": "submit_approve"
   },
   "path": {
     "project_id": "value",

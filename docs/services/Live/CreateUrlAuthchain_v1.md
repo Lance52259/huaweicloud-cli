@@ -61,12 +61,12 @@ hcloud Live CreateUrlAuthchain/v1 --skeleton
 ```json
 {
   "body": {
-    "app": "value",
-    "check_level": 1,
-    "domain": "value",
-    "domain_type": "value",
-    "start_time": "value",
-    "stream": "value"
+    "app": "string",
+    "check_level": 3,
+    "domain": "string",
+    "domain_type": "pull",
+    "start_time": "string",
+    "stream": "string"
   },
   "path": {
     "project_id": "value"

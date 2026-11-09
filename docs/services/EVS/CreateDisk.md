@@ -105,24 +105,24 @@ hcloud EVS CreateDisk --skeleton
 {
   "body": {
     "volume": {
-      "availability_zone": "value",
-      "backup_id": "value",
-      "count": 1,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "imageRef": "value",
+      "availability_zone": "string",
+      "backup_id": "string",
+      "count": 0,
+      "description": "string",
+      "enterprise_project_id": "string",
+      "imageRef": "string",
       "metadata": {
         "{*}": "value"
       },
       "multiattach": true,
-      "name": "value",
-      "shareable": "value",
-      "size": 1,
-      "snapshot_id": "value",
+      "name": "string",
+      "shareable": "string",
+      "size": 0,
+      "snapshot_id": "string",
       "tags": {
         "{*}": "value"
       },
-      "volume_type": "value"
+      "volume_type": "string"
     }
   },
   "path": {

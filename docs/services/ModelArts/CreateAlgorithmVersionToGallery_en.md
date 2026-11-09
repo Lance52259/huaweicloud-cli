@@ -58,12 +58,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "algorithm": {
-      "id": "value"
+      "id": "string"
     },
-    "content_id": "value",
+    "content_id": "string",
     "content_info": {
-      "desc": "value",
-      "version_num": "value"
+      "desc": "string",
+      "version_num": "string"
     }
   },
   "path": {

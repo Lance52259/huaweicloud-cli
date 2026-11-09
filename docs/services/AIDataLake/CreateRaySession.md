@@ -30,10 +30,20 @@
     **约束限制**：不涉及。
     **取值范围**：长度为1~47的中文、字母、数字、中划线、半角句号、空格的组合。
     **默认取值**：不涉及。
+  --name
+    required    string    body    **参数解释**：Job名称。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~47的英文字母、数字、中划线的组合。
+    **默认取值**：不涉及。
   --description
     optional    string    body    **参数解释**：描述信息。
     **约束限制**：不涉及。
     **取值范围**：0~1024字符。
+    **默认取值**：不涉及。
+  --description
+    optional    string    body    **参数解释**：描述信息。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0-1024的任意字符组合，不包含“!”、“<”、“>”、“=”、“&”、“"”、“'”。
     **默认取值**：不涉及。
 ```
 
@@ -54,9 +64,9 @@ hcloud AIDataLake CreateRaySession --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "endpoint_name": "value",
-    "name": "value"
+    "description": {},
+    "endpoint_name": "string",
+    "name": {}
   },
   "path": {
     "workspace_id": "value"
@@ -76,9 +86,86 @@ hcloud AIDataLake CreateRaySession --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  session_id
+    string    **参数解释**：会话ID。
+    **取值范围**：长度为1~36的英文、数字和中划线的组合。
+  secret_name
+    string    **参数解释**：pod-agency委托Secret名称，用于挂载联邦身份凭证。非AIHub联邦认证场景下返回空字符串。
+    **约束限制**：不涉及。
+    **取值范围**：长度不超过256个字符，为空时返回空字符串。
+    **默认取值**：空字符串。
+  ray_grpc_server_port
+    string    **参数解释**：Ray集群GRPC连接端口号。
+    **约束限制**：不涉及。
+    **取值范围**：长度不超过5个字符，为空时返回空字符串。
+    **默认取值**：空字符串。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "ray_grpc_server_port": "10001",
+  "secret_name": "pod_agency_myAgency_001234_20260717120000",
+  "session_id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

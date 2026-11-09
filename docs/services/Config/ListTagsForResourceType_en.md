@@ -34,6 +34,16 @@ hcloud Config ListTagsForResourceType --cli-profile=profileName --resource_type=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key. A key can contain up to 128 Unicode characters and cannot be left blank. The system does not verify the character set of the key when searching for resources. The key element cannot be empty, an empty string, or spaces. Before using the key element, delete single-byte character (SBC) spaces before and after the value.
+  tags.[N].values.[N]
+    array<string>    Tag values. A key can contain up to 255 Unicode characters. Before verifying or using the value element, delete single-byte character (SBC) spaces before and after the value. The value can be an empty array but cannot be left blank. If no value is specified, any values are supported. Values are in an Or relathionship. The system does not verify the character set of bvaluesb when searching for resources, but only verifies the length.
+  total_count
+    integer    The total number of records.
+```
 
 ## Output Examples
 

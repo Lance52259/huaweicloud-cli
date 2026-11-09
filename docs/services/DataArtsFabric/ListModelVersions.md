@@ -70,9 +70,121 @@ hcloud DataArtsFabric ListModelVersions --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    符合条件的Version总数
+  versions.[N].id
+    string    模型版本ID，32~36位的英文、数字、短横组合，系统自动生成无法修改，输入不生效。
+  versions.[N].name
+    string    模型版本名称, 只能包含中文、字母、数字、下划线、中划线、点、空格
+  versions.[N].cap_white_list.[N]
+    array<string>    cap白名单
+  versions.[N].description
+    string    描述信息
+  versions.[N].config.llm_model_config.base_model_type
+    string    类型请从ListBaseModels列举基模型接口响应中获取
+  versions.[N].config.llm_model_config.model_path
+    string    模型文件路径
+  versions.[N].create_time
+    string    创建时间
+  versions.[N].create_user.domain_name
+    string    账户名称
+  versions.[N].create_user.domain_id
+    string    账号ID
+  versions.[N].create_user.user_name
+    string    用户名称
+  versions.[N].create_user.user_id
+    string    用户ID
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "total": 0,
+  "versions": [
+    {
+      "cap_white_list": [
+        "cap1 cap2 ca* cap*"
+      ],
+      "config": {
+        "llm_model_config": {
+          "base_model_type": "string",
+          "model_path": "obs://bucketname/objectdir/modelpath/"
+        }
+      },
+      "create_time": "2023-05-30T12:24:30.401Z",
+      "create_user": {
+        "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "domain_name": "string",
+        "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "user_name": "string"
+      },
+      "description": "description",
+      "id": "0b5633ba2b904511ad514346f4d23d4b",
+      "name": "name"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

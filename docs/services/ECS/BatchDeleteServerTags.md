@@ -60,10 +60,10 @@ hcloud ECS BatchDeleteServerTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "delete",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

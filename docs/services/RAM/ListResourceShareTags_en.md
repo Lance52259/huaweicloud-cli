@@ -34,6 +34,20 @@ hcloud RAM ListResourceShareTags --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Identifier or name of the tag key. You can set the tag value to an empty string, but cannot set it to null.
+  tags.[N].values.[N]
+    array<string>    Value. Each value can contain a maximum of 255 characters. The character set is not verified.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

@@ -89,12 +89,12 @@ hcloud DWS UpdateDisasterInfo --skeleton
 {
   "body": {
     "disaster_recovery": {
-      "dr_status": "value",
-      "dr_sync_period": "value",
-      "primary_to_role": "value",
-      "reset_action": "value",
-      "send_request": 1,
-      "standby_to_role": "value"
+      "dr_status": "string",
+      "dr_sync_period": "string",
+      "primary_to_role": "string",
+      "reset_action": "string",
+      "send_request": 0,
+      "standby_to_role": "string"
     }
   },
   "path": {

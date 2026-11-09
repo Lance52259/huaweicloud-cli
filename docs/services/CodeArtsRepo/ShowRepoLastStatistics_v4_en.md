@@ -43,6 +43,116 @@ hcloud CodeArtsRepo ShowRepoLastStatistics/v4 --cli-profile=profileName --reposi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  event.id
+    integer    **Definition**
+    Statistics ID.
+    **Default Value**
+    N/A
+  event.user_id
+    integer    **Definition**
+    User ID.
+    **Default Value**
+    N/A
+  event.project_id
+    integer    **Definition**
+    Repository ID.
+    **Default Value**
+    N/A
+  event.branch
+    string    **Definition**
+    Branch name.
+    **Range**
+    1 to 200 bytes.
+    **Default Value**
+    N/A
+  event.status
+    string    **Definition**
+    Statistics status.
+    **Default Value**
+    **0**
+  event.stat_date
+    string    **Definition**
+    Statistics time.
+  event.created_at
+    string    **Definition**
+    Statistics creation time.
+  event.updated_at
+    string    **Definition**
+    Statistics update time.
+  total
+    integer    **Definition**
+    Number of statistics records.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  statistics.[N].id
+    integer    **Definition**
+    Statistics ID.
+  statistics.[N].project_id
+    integer    **Definition**
+    Repository ID.
+  statistics.[N].branch
+    string    **Definition**
+    Branch name.
+    **Range**
+    1 to 200 bytes
+  statistics.[N].user_name
+    string    Username
+  statistics.[N].add_lines
+    integer    **Definition**
+    Number of added lines.
+  statistics.[N].delete_lines
+    integer    **Definition**
+    Number of deleted lines.
+  statistics.[N].commit_count
+    integer    **Definition**
+    Total number of commits.
+  statistics.[N].created_at
+    string    **Definition**
+    Earliest commit time.
+  statistics.[N].updated_at
+    string    **Definition**
+    Latest update time.
+  codelines.[N].additions
+    integer    **Definition**
+    Number of added lines.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  codelines.[N].deletions
+    integer    **Definition**
+    Number of deleted lines.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  codelines.[N].date
+    string    **Definition**
+    Date, in the format of **yyyyMMdd**. For example, 20251030.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  count
+    integer    **Definition**
+    Total number of branch commits.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  all_branch_commits_count
+    integer    **Definition**
+    Total number of commits in a repository.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+```
 
 ## Output Examples
 

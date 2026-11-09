@@ -22,7 +22,7 @@
     - active：活跃
     - archived：已存档
   --ids.[N]
-    optional    array<string>    body    要更新的访问分析结果唯一标识符数组。
+    optional    array<string>    body    访问分析结果的唯一标识符。
   --resource_urn
     optional    string    body    资源的唯一资源标识符。
 ```
@@ -47,8 +47,8 @@ hcloud IAMAccessAnalyzer UpdateFindings --skeleton
     "ids": [
       {}
     ],
-    "resource_urn": "value",
-    "status": "value"
+    "resource_urn": "string",
+    "status": "active"
   },
   "path": {
     "analyzer_id": "value"

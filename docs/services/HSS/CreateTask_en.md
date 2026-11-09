@@ -71,7 +71,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "cluster_id_list": [
         {}
       ],
-      "range_type": "value",
+      "range_type": "all_cluster",
       "scan_type_list": [
         {}
       ]
@@ -80,9 +80,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "file_id_list": [
         {}
       ],
-      "file_type": "value"
+      "file_type": "dockerfile"
     },
-    "task_type": "value"
+    "task_type": "cluster_scan"
   },
   "path": {
     "project_id": "value"

@@ -70,29 +70,27 @@ hcloud DLI ListSqlJobDefendRules --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 201）字段：
 
 ```text
-  rules
-    array    用户自定义规则信息。
-  rules.category
+  rules.[N].category
     string    规则状态类型
-  rules.create_time
+  rules.[N].create_time
     integer    创建时间
-  rules.desc
+  rules.[N].desc
     string    用户规则描述
-  rules.engine_rules
+  rules.[N].engine_rules
     object    规则详情
-  rules.project_id
+  rules.[N].project_id
     string    项目编号
-  rules.queue_names
-    array    队列名称
-  rules.rule_id
+  rules.[N].queue_names.[N]
+    array<string>    队列名称
+  rules.[N].rule_id
     string    规则类型
-  rules.rule_name
+  rules.[N].rule_name
     string    规则名称
-  rules.rule_uuid
+  rules.[N].rule_uuid
     string    规则唯一标识
-  rules.sys_desc
+  rules.[N].sys_desc
     string    系统规则描述
-  rules.update_time
+  rules.[N].update_time
     integer    更新时间
   total_count
     integer    总个数。

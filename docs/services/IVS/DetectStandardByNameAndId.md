@@ -64,14 +64,14 @@ hcloud IVS DetectStandardByNameAndId --skeleton
         {
           "crop": true,
           "detail": true,
-          "face_image": "value",
-          "verification_id": "value",
-          "verification_name": "value"
+          "face_image": "string",
+          "verification_id": "string",
+          "verification_name": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

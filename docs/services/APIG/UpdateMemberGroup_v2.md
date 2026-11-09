@@ -71,19 +71,19 @@ hcloud APIG UpdateMemberGroup/v2 --skeleton
 ```json
 {
   "body": {
-    "dict_code": "value",
-    "member_group_name": "value",
-    "member_group_remark": "value",
-    "member_group_weight": 1,
+    "dict_code": "string",
+    "member_group_name": "string",
+    "member_group_remark": "string",
+    "member_group_weight": 0,
     "microservice_labels": [
       {
-        "label_name": "value",
-        "label_value": "value"
+        "label_name": "clusterid",
+        "label_value": "c429700c-5dc4-482a-9c0e-99f6c0635113"
       }
     ],
-    "microservice_port": 1,
-    "microservice_version": "value",
-    "reference_vpc_channel_id": "value"
+    "microservice_port": 80,
+    "microservice_version": "string",
+    "reference_vpc_channel_id": "string"
   },
   "path": {
     "instance_id": "value",

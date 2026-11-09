@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "bind_list": [
       {
-        "description": "value",
-        "desktop_name": "value",
-        "line": 1,
-        "mac": "value"
+        "description": "description",
+        "desktop_name": "DESKTOP_NAME",
+        "line": 0,
+        "mac": "AA-BB-CC-DD-EE-FF"
       }
     ]
   },

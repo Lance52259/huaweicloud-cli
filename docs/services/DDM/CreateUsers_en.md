@@ -61,12 +61,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "databases": [
           {
-            "name": "value"
+            "name": "DDMdb1"
           }
         ],
-        "description": "value",
-        "name": "value",
-        "password": "value"
+        "description": "",
+        "name": "DDMuser1",
+        "password": "Axejs@98a"
       }
     ]
   },
@@ -89,6 +89,12 @@ hcloud DDM CreateUsers --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  users.[N].name
+    string    Username of the DDM account.
+```
 
 ## Output Examples
 

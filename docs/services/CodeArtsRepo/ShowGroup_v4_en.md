@@ -34,6 +34,42 @@ hcloud CodeArtsRepo ShowGroup/v4 --cli-profile=profileName --project_id=value --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  creator_id
+    integer    Creator ID
+  project_id
+    string    Project ID
+  created_at
+    string    Creation time
+  description
+    string    Description
+  full_name
+    string    Repository group full name
+  ancestor_ids.[N]
+    array<integer>    Repository group path ID
+  ancestor_names.[N]
+    array<string>    Repository group path name
+  id
+    integer    Repository group ID
+  members_count
+    integer    Number of repository group members
+  name
+    string    Repository group name
+  repository_count
+    integer    Number of repositories
+  star_count
+    integer    Followed count
+  starred
+    boolean    Follow or not
+  subgroup_count
+    integer    Number of sub-groups
+  visibility
+    string    Visibility. The value can be private or public
+  sum.open_merge_requests_count
+    integer    Number of MRs in the open status
+```
 
 ## Output Examples
 

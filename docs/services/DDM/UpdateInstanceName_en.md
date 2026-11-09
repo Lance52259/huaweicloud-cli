@@ -36,6 +36,12 @@ hcloud DDM UpdateInstanceName --cli-profile=profileName --project_id=value --ins
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    Name of a DDM instance.
+```
 
 ## Output Examples
 

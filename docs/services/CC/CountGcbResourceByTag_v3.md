@@ -61,13 +61,13 @@ hcloud CC CountGcbResourceByTag/v3 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -75,16 +75,16 @@ hcloud CC CountGcbResourceByTag/v3 --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "request_id": "value",
+    "request_id": "d6bf8eeb1f2b6e503e88f3dc3024c7e7",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -92,7 +92,7 @@ hcloud CC CountGcbResourceByTag/v3 --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -115,6 +115,14 @@ hcloud CC CountGcbResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total_count
+    integer    总记录数。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

@@ -115,20 +115,20 @@ hcloud MetaStudio UpdateSmartLiveUserConfig --skeleton
 {
   "body": {
     "live_event_callback_config": {
-      "auth_type": "value",
+      "auth_type": "NONE",
       "callback_event_type": [
         {}
       ],
-      "key": "value",
-      "live_event_type_callback_url": "value"
+      "key": "string",
+      "live_event_type_callback_url": "string"
     },
     "live_exit_config": {
-      "auto_stop_mode": "value",
-      "max_exception_waiting_duration": 1,
-      "max_live_duration": 1
+      "auto_stop_mode": "FORCE_EXIT",
+      "max_exception_waiting_duration": 0,
+      "max_live_duration": 0
     },
     "live_notify_config": {
-      "action": "value",
+      "action": "add",
       "notify_events": [
         {}
       ]

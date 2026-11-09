@@ -64,20 +64,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "https": {
-      "access_origin_way": 1,
-      "cert_name": "value",
-      "certificate": "value",
-      "certificate_type": 1,
-      "domain_name": "value",
+      "access_origin_way": 0,
+      "cert_name": "string",
+      "certificate": "string",
+      "certificate_type": 0,
+      "domain_name": "string",
       "force_redirect_config": {
-        "redirect_type": "value",
-        "switch": 1
+        "redirect_type": "string",
+        "switch": 0
       },
-      "force_redirect_https": 1,
-      "http2": 1,
-      "https_switch": 1,
-      "private_key": "value",
-      "scm_certificate_id": "value"
+      "force_redirect_https": 0,
+      "http2": 0,
+      "https_switch": 0,
+      "private_key": "string",
+      "scm_certificate_id": "string"
     }
   },
   "query": {
@@ -98,6 +98,42 @@ hcloud CDN UpdateDomainMultiCertificates/v2 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  https.domain_name
+    string    Specifies the domain name list.
+  https.https_switch
+    integer    Specifies whether to enable HTTPS. Possible values: **0** (disabled) and **1** (enabled). If you set this parameter to **1**, a certificate must be configured.
+  https.access_origin_way
+    integer    Specifies the origin protocol. Possible values: **1** (same as user requests), **2** (HTTP, default value), and **3** (HTTPS).
+  https.force_redirect_https
+    integer    Specifies whether to forcibly redirect requests to HTTPS. Possible values: **0** (no) and **1** (yes). You are advised to use **force_redirect_config** to configure the settings.
+  https.force_redirect_config.switch
+    integer    Specifies whether to enable forcible redirect. Possible values: **1** (enabled) and **0** (disabled).
+  https.force_redirect_config.redirect_type
+    string    Specifies the protocol to which requests are forcibly redirected. Possible values: **http** and **https**.
+  https.http2
+    integer    Specifies whether to use HTTP/2. Possible values: **0** (no) and **1** (yes).
+  https.cert_name
+    string    Specifies the certificate name. The value contains 3 to 32 characters.
+  https.certificate
+    string    Specifies the certificate body.
+  https.certificate_type
+    integer    Certificate type. Possible values:
+    - **0**: self-owned certificate
+    - **2**: SCM certificate
+  https.expiration_time
+    integer    Specifies the time when the certificate expires.
+  status
+    string    Execution result. The value can be **success** or **fail**.
+  result.[N].domain_name
+    string    Domain name.
+  result.[N].status
+    string    Execution result. The value can be **success** or **fail**.
+  result.[N].reason
+    string    Failure cause.
+```
 
 ## Output Examples
 

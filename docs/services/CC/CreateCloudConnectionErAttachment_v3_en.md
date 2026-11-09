@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --er_attachment
-    required    object    body    -
   --er_attachment.cloud_connection_region_id
     required    string    body    Region ID of the cloud connection.
   --er_attachment.cloud_connection_site_code
@@ -64,22 +62,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "er_attachment": {
-      "bandwidth_size": 1,
-      "cloud_connection_region_id": "value",
-      "cloud_connection_site_code": "value",
-      "description": "value",
-      "er_id": "value",
-      "er_project_id": "value",
-      "er_region_id": "value",
-      "er_route_table_id": "value",
-      "er_site_code": "value",
-      "global_connection_bandwidth_id": "value",
-      "name": "value"
+      "bandwidth_size": 20,
+      "cloud_connection_region_id": "region-abc",
+      "cloud_connection_site_code": "site-abc",
+      "description": "description",
+      "er_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "er_project_id": "32f7402e18154ce5861c9989df956394",
+      "er_region_id": "region-abc",
+      "er_route_table_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "er_site_code": "site-abc",
+      "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "name": "name"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -96,6 +94,54 @@ hcloud CC CreateCloudConnectionErAttachment/v3 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  er_attachment.id
+    string    Instance ID.
+  er_attachment.name
+    string    Instance name.
+  er_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  er_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  er_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  er_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  er_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  er_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  er_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  er_attachment.er_id
+    string    Enterprise router ID.
+  er_attachment.er_route_table_id
+    string    ID of an enterprise router route table.
+  er_attachment.er_project_id
+    string    Project ID of the enterprise router.
+  er_attachment.er_region_id
+    string    Region ID of the enterprise router.
+  er_attachment.er_site_code
+    string    Enterprise router site code.
+  er_attachment.er_attachment_id
+    string    Enterprise router attachment ID.
+  er_attachment.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  er_attachment.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  er_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

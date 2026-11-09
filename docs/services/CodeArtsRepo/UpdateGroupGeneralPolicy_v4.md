@@ -55,10 +55,10 @@ hcloud CodeArtsRepo UpdateGroupGeneralPolicy/v4 --skeleton
 ```json
 {
   "body": {
-    "branch_name_regex": "value",
+    "branch_name_regex": "string",
     "disable_fork": true,
     "generate_pre_merge_ref": true,
-    "tag_name_regex": "value"
+    "tag_name_regex": "string"
   },
   "path": {
     "group_id": 1
@@ -78,6 +78,26 @@ hcloud CodeArtsRepo UpdateGroupGeneralPolicy/v4 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  disable_fork
+    boolean    **参数解释：**
+    是否禁用fork。
+  branch_name_regex
+    string    **参数解释：**
+    分支名称正则表达式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  tag_name_regex
+    string    **参数解释：**
+    标签名正则表达式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  generate_pre_merge_ref
+    boolean    **参数解释：**
+    生成合并请求预合并。
+```
 
 ## 输出示例
 

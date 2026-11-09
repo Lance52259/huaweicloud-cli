@@ -902,41 +902,41 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "policy_group": {
-      "description": "value",
+      "description": "string",
       "policies": {
         "audio": {
           "audio_redirection_enable": true,
-          "audio_transmission_mode": "value",
-          "play_agc": "value",
-          "play_amplitude_threshold": "value",
-          "play_classification": "value",
-          "play_crc": "value",
-          "play_delay_threshold": "value",
-          "play_denoising": "value",
-          "play_device_mode": "value",
-          "play_prefill_data": "value",
-          "play_quality": "value",
+          "audio_transmission_mode": "string",
+          "play_agc": "string",
+          "play_amplitude_threshold": "string",
+          "play_classification": "string",
+          "play_crc": "string",
+          "play_delay_threshold": "string",
+          "play_denoising": "string",
+          "play_device_mode": "string",
+          "play_prefill_data": "string",
+          "play_quality": "string",
           "play_redirection_enable": true,
-          "play_volume": "value",
-          "play_volume_ratio": "value",
-          "record_agc": "value",
-          "record_amplitude_threshold": "value",
-          "record_classification": "value",
-          "record_crc": "value",
-          "record_delay_threshold": "value",
-          "record_denoising": "value",
-          "record_device_mode": "value",
-          "record_quality": "value",
+          "play_volume": "string",
+          "play_volume_ratio": "string",
+          "record_agc": "string",
+          "record_amplitude_threshold": "string",
+          "record_classification": "string",
+          "record_crc": "string",
+          "record_delay_threshold": "string",
+          "record_denoising": "string",
+          "record_device_mode": "string",
+          "record_quality": "string",
           "record_redirection_enable": true,
-          "record_volume": "value",
-          "record_volume_ratio": "value"
+          "record_volume": "string",
+          "record_volume_ratio": "string"
         },
         "client": {
           "autoclose_monitor_after_locked": true,
           "autoclose_monitor_options": {
-            "autoclose_monitor_wait_time": 1
+            "autoclose_monitor_wait_time": 0
           },
-          "automatic_reconnection_interval": 1,
+          "automatic_reconnection_interval": 0,
           "client_machine_join_domain": true,
           "client_type": {
             "client_type_limit": true,
@@ -952,112 +952,112 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             }
           },
           "forbid_screen_capture": true,
-          "session_persistence_time": 1
+          "session_persistence_time": 0
         },
         "cloud_storage": {
           "cloud_storage_enable": true,
           "options": {
-            "cloud_storage_rule": "value"
+            "cloud_storage_rule": "string"
           }
         },
         "custom": {
           "custom_configuration1_enable": true,
           "options": {
-            "custom_configuration1_rule": "value"
+            "custom_configuration1_rule": "string"
           }
         },
         "display": {
           "adaptive_bitrate_control_enable": true,
           "adaptive_bitrate_control_options": {
-            "adaptive_average_quality_decrease_limit": 1,
-            "adaptive_average_quality_increase_limit": 1,
-            "adaptive_average_quality_lower_limit": 1,
-            "adaptive_average_quality_upper_limit": 1,
-            "adaptive_bandwidth_lower_limit": 1,
-            "adaptive_compression_quality_decrease_limit": 1,
-            "adaptive_compression_quality_increase_limit": 1,
-            "adaptive_compression_quality_lower_limit": 1,
-            "adaptive_compression_quality_upper_limit": 1,
-            "adaptive_min_quality_decrease_limit": 1,
-            "adaptive_min_quality_increase_limit": 1,
-            "adaptive_min_quality_lower_limit": 1,
-            "adaptive_min_quality_upper_limit": 1,
-            "expected_average_network_latency": 1,
-            "max_add_framerate": 1,
-            "min_add_framerate": 1,
-            "min_dynamic_frame_rate": 1,
-            "min_dynamic_frame_rate_lv1": 1,
-            "min_dynamic_frame_rate_lv2": 1,
-            "network_latency_threshold1": 1,
-            "network_latency_threshold2": 1,
+            "adaptive_average_quality_decrease_limit": 0,
+            "adaptive_average_quality_increase_limit": 0,
+            "adaptive_average_quality_lower_limit": 0,
+            "adaptive_average_quality_upper_limit": 0,
+            "adaptive_bandwidth_lower_limit": 0,
+            "adaptive_compression_quality_decrease_limit": 0,
+            "adaptive_compression_quality_increase_limit": 0,
+            "adaptive_compression_quality_lower_limit": 0,
+            "adaptive_compression_quality_upper_limit": 0,
+            "adaptive_min_quality_decrease_limit": 0,
+            "adaptive_min_quality_increase_limit": 0,
+            "adaptive_min_quality_lower_limit": 0,
+            "adaptive_min_quality_upper_limit": 0,
+            "expected_average_network_latency": 0,
+            "max_add_framerate": 0,
+            "min_add_framerate": 0,
+            "min_dynamic_frame_rate": 0,
+            "min_dynamic_frame_rate_lv1": 0,
+            "min_dynamic_frame_rate_lv2": 0,
+            "network_latency_threshold1": 0,
+            "network_latency_threshold2": 0,
             "peak_bandwidth_suppression_enable": true,
-            "rtt_threshold": 1,
-            "sub_framerate": 1
+            "rtt_threshold": 0,
+            "sub_framerate": 0
           },
-          "application_recognition": "value",
+          "application_recognition": "string",
           "change_resolution_vm": true,
           "configuration1_enable": true,
-          "default_mapping_order": "value",
-          "display_level": "value",
-          "driver_delegation_latency": 1,
+          "default_mapping_order": "string",
+          "display_level": "LEVEL1",
+          "driver_delegation_latency": 0,
           "driver_delegation_mode_enable": true,
           "duplicate_display_enable": true,
-          "duplicate_display_mode": "value",
+          "duplicate_display_mode": "string",
           "options": {
             "color_enhancement_enable": true,
             "deep_compression_options": {
-              "deep_compression_level": "value"
+              "deep_compression_level": "string"
             },
-            "display_bandwidth": 1,
-            "encoding_preset": "value",
-            "frame_rate": 1,
-            "gop_size": 1,
-            "lossless_compression_mode": "value",
-            "lossy_compression_quality": 1,
-            "min_image_cache": 1,
-            "peak_video_bit_rate": 1,
-            "quality_bandwidth_first": "value",
-            "smoothing_factor": 1,
+            "display_bandwidth": 0,
+            "encoding_preset": "string",
+            "frame_rate": 0,
+            "gop_size": 0,
+            "lossless_compression_mode": "string",
+            "lossy_compression_quality": 0,
+            "min_image_cache": 0,
+            "peak_video_bit_rate": 0,
+            "quality_bandwidth_first": "string",
+            "smoothing_factor": 0,
             "video_bit_rate_options": {
-              "average_video_bit_rate": 1
+              "average_video_bit_rate": 0
             },
-            "video_frame_rate": 1,
+            "video_frame_rate": 0,
             "video_quality_options": {
-              "average_video_quality": 1,
-              "highest_video_quality": 1,
-              "lowest_video_quality": 1
+              "average_video_quality": 0,
+              "highest_video_quality": 0,
+              "lowest_video_quality": 0
             }
           },
           "rendering_acceleration_enable": true,
           "rendering_acceleration_options": {
-            "cyclical_natural_images_number": 1,
-            "exiting_video_area_threshold": 1,
-            "frame_rate_statistical_length": 1,
+            "cyclical_natural_images_number": 0,
+            "exiting_video_area_threshold": 0,
+            "frame_rate_statistical_length": 0,
             "gpu_color_optimization_enable": true,
-            "image_quality_threshold": 1,
-            "min_video_length": 1,
-            "min_video_width": 1,
-            "non_natural_image_percentage": "value",
-            "non_natural_images_number": 1,
-            "refresh_frequency_threshold": 1,
-            "single_frame_natural_percentage": "value",
+            "image_quality_threshold": 0,
+            "min_video_length": 0,
+            "min_video_width": 0,
+            "non_natural_image_percentage": "string",
+            "non_natural_images_number": 0,
+            "refresh_frequency_threshold": 0,
+            "single_frame_natural_percentage": "string",
             "video_acceleration_enhancement_enable": true,
             "video_optimization_enable": true,
-            "video_recognition_threshold": 1
+            "video_recognition_threshold": 0
           },
-          "video_card_memory_size": 1,
-          "video_latency": 1
+          "video_card_memory_size": 0,
+          "video_latency": 0
         },
         "domain_control": {
           "default_enabled": true,
-          "domain_rules": "value"
+          "domain_rules": "string"
         },
         "file_and_clipboard": {
-          "clip_length_limit_c2s": 1,
+          "clip_length_limit_c2s": 0,
           "clip_length_limit_flag_c2s": true,
           "clip_length_limit_flag_s2c": true,
-          "clip_length_limit_s2c": 1,
-          "clipboard_redirection": "value",
+          "clip_length_limit_s2c": 0,
+          "clipboard_redirection": "DISABLED",
           "clipboard_redirection_options": {
             "clipboard_file_redirection_enable": true,
             "rich_text_redirection_enable": true
@@ -1068,95 +1068,95 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "cd_rom_drive_enable": true,
               "compression_switch_enable": true,
               "compression_switch_options": {
-                "compression_threshold": 1,
-                "minimum_compression_rate": 1
+                "compression_threshold": 0,
+                "minimum_compression_rate": 0
               },
               "fixed_drive_enable": true,
               "fluid_control_options": {
-                "good_network_latency": 1,
-                "normal_network_latency": 1,
-                "poor_network_latency": 1,
-                "quick_increasing_step": 1,
-                "reducing_step": 1,
-                "slow_increasing_step": 1,
-                "start_speed": 1,
-                "test_block_size": 1,
-                "test_time_gap": 1
+                "good_network_latency": 0,
+                "normal_network_latency": 0,
+                "poor_network_latency": 0,
+                "quick_increasing_step": 0,
+                "reducing_step": 0,
+                "slow_increasing_step": 0,
+                "start_speed": 0,
+                "test_block_size": 0,
+                "test_time_gap": 0
               },
               "fluid_control_switch_enable": true,
-              "linux_cdrom_drive_file_system_format": "value",
-              "linux_file_mount_path": "value",
+              "linux_cdrom_drive_file_system_format": "string",
+              "linux_file_mount_path": "string",
               "linux_file_size_supported_enable": true,
               "linux_file_size_supported_options": {
-                "linux_file_size_supported_threshold": 1
+                "linux_file_size_supported_threshold": 0
               },
-              "linux_fixed_drive_file_system_format": "value",
-              "linux_network_drive_file_system_format": "value",
-              "linux_removable_drive_file_system_format": "value",
-              "linux_root_dir_list": "value",
+              "linux_fixed_drive_file_system_format": "string",
+              "linux_network_drive_file_system_format": "string",
+              "linux_removable_drive_file_system_format": "string",
+              "linux_root_dir_list": "string",
               "linux_root_mount_switch_enable": true,
               "network_drive_enable": true,
-              "path_separator": "value",
+              "path_separator": "string",
               "removable_drive_enable": true
             },
-            "redirection_mode": "value",
+            "redirection_mode": "DISABLED",
             "redirection_send_file_options": {
-              "read_write_speed": 1
+              "read_write_speed": 0
             },
             "vm_send_file_client": true
           }
         },
         "keyboard_mouse": {
-          "client_mouse_send_interval": 1,
+          "client_mouse_send_interval": 0,
           "external_cursor_feedback": true,
           "joy_stick_flag": true,
-          "linux_client_keyboard_mode": "value",
-          "linux_client_mouse_mode": "value",
-          "mouse_feedback": "value",
-          "mouse_simulation_mode": "value",
+          "linux_client_keyboard_mode": "EVENT",
+          "linux_client_mouse_mode": "EVENT",
+          "mouse_feedback": "SELFADAPTION",
+          "mouse_simulation_mode": "ABSOLUTE_POSITION",
           "selfhelp_console_enable": true,
           "special_keyboard": true,
-          "windows_client_keyboard_mode": "value",
-          "windows_client_mouse_mode": "value"
+          "windows_client_keyboard_mode": "GLOBAL",
+          "windows_client_mouse_mode": "GLOBAL"
         },
         "peripherals": {
           "device_redirection": {
             "camera_redirection": {
               "options": {
-                "camera_compression_method": "value",
-                "camera_frame_rate": 1,
-                "camera_max_heigth": 1,
-                "camera_max_width": 1
+                "camera_compression_method": "string",
+                "camera_frame_rate": 0,
+                "camera_max_heigth": 0,
+                "camera_max_width": 0
               },
               "video_compress_enable": true
             },
             "hid_redirection": {
               "hid_redirection_enable": true,
               "options": {
-                "hid_redirection_customization_policy": "value"
+                "hid_redirection_customization_policy": "string"
               }
             },
-            "image_compression_level": "value",
+            "image_compression_level": "string",
             "printer_redirection": {
               "options": {
                 "mobile_printer_enable": true,
                 "network_redirect_printer_enable": true,
                 "print_data_compression_mode": true,
                 "sync_client_default_printer_enable": true,
-                "universal_printer_driver": "value"
+                "universal_printer_driver": "string"
               },
               "printer_enable": true
             },
             "session_printer": {
               "options": {
-                "session_printer_customization_policy": "value"
+                "session_printer_customization_policy": "string"
               },
               "session_printer_enable": true
             },
             "twain_redirection_enable": true
           },
           "driver_interface_redirection": {
-            "api_redir_driver_list": "value"
+            "api_redir_driver_list": "string"
           },
           "parallel_port_redirection": {
             "parallel_port_enable": true
@@ -1167,12 +1167,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             },
             "serial_port_enable": true
           },
-          "usb_custom_policy_debug": "value",
+          "usb_custom_policy_debug": "string",
           "usb_device_common": {
             "common_options": {
               "remove_smart_card_disconnect_enable": true
             },
-            "pcsc_smart_card_enable": "value"
+            "pcsc_smart_card_enable": "string"
           },
           "usb_port_redirection": {
             "options": {
@@ -1180,8 +1180,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "other_usb_devices_enable": true,
               "usb_image_enable": true,
               "usb_printer_enable": true,
-              "usb_redirection_customization_policy": "value",
-              "usb_redirection_mode": "value",
+              "usb_redirection_customization_policy": "string",
+              "usb_redirection_mode": "string",
               "usb_smart_card_enable": true,
               "usb_storage_enable": true,
               "usb_video_enable": true,
@@ -1194,17 +1194,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "logoff_delete_user_configuration": true,
           "network_drive_mapping_enable": true,
           "network_drive_mapping_options": {
-            "drive_letter": "value",
-            "network_drive_mapping_path": "value"
+            "drive_letter": "string",
+            "network_drive_mapping_path": "string"
           },
-          "personalized_data_mgmt_path": "value",
+          "personalized_data_mgmt_path": "string",
           "user_data_roaming_enable": true,
           "user_data_roaming_options": {
-            "exclude_folders_path": "value",
+            "exclude_folders_path": "string",
             "profile_streaming_enable": true,
-            "roamed_files_local_path": "value",
-            "roaming_registry_method": "value",
-            "roaming_registry_path": "value"
+            "roamed_files_local_path": "string",
+            "roaming_registry_method": "string",
+            "roaming_registry_path": "string"
           },
           "user_folder_redirection_enable": true,
           "user_folder_redirection_options": {
@@ -1226,112 +1226,112 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         },
         "record_audit": {
           "enable": true,
-          "obs_bucket_name": "value",
-          "obs_bucket_source": "value",
-          "reminder_frequency": 1,
-          "retention_duration": 1,
+          "obs_bucket_name": "string",
+          "obs_bucket_source": "string",
+          "reminder_frequency": 0,
+          "retention_duration": 0,
           "rules": {
             "rule": {
-              "app_black_list": "value",
-              "app_filter_type": "value",
-              "app_white_list": "value",
+              "app_black_list": "string",
+              "app_filter_type": "string",
+              "app_white_list": "string",
               "audio_record": true,
-              "duration": "value",
+              "duration": "string",
               "event_enable": true,
-              "file_suffix": "value",
-              "fps": "value",
-              "interval_record_end_time": "value",
-              "interval_record_start_time": "value",
-              "op_type": "value",
-              "record_type": "value",
-              "regit_paths": "value",
-              "resolution": "value"
+              "file_suffix": "string",
+              "fps": "string",
+              "interval_record_end_time": "string",
+              "interval_record_start_time": "string",
+              "op_type": "string",
+              "record_type": "string",
+              "regit_paths": "string",
+              "resolution": "string"
             }
           },
-          "storage_type": "value"
+          "storage_type": "string"
         },
         "seamless": {
           "options": {
-            "seamless_apply_path": "value"
+            "seamless_apply_path": "string"
           },
           "seamless_enable": true
         },
         "session": {
-          "auto_lock_end_time": "value",
-          "auto_lock_start_time": "value",
+          "auto_lock_end_time": "string",
+          "auto_lock_start_time": "string",
           "disconnect_on_lock_flag": true,
           "is_lock_screen_on_disconnect": true,
           "self_help_console": true,
           "vdi": {
             "auto_lock_enable": true,
             "auto_lock_options": {
-              "auto_disconnect": "value",
-              "auto_lock_minutes": 1,
+              "auto_disconnect": "AUTO_DISCONNECT",
+              "auto_lock_minutes": 0,
               "options": {
-                "auto_disconnect_minutes": 1
+                "auto_disconnect_minutes": 0
               }
             },
             "disconnect_hibernate_enable": true,
             "disconnect_hibernate_options": {
-              "disconnect_hibernate_minutes": 1
+              "disconnect_hibernate_minutes": 0
             },
-            "disconnect_logout_enable": 1,
+            "disconnect_logout_enable": 0,
             "disconnect_logout_options": {
-              "disconnect_logout_minutes": 1
+              "disconnect_logout_minutes": 0
             },
             "ignore_power_status": true,
             "no_operation_hibernate_enable": true,
             "no_operation_hibernate_options": {
-              "no_operation_hibernate_minutes": 1
+              "no_operation_hibernate_minutes": 0
             }
           }
         },
         "user_profile": {
           "options": {
-            "redir_exclude_common_folders": "value",
-            "redir_exclude_copy0s": "value",
-            "redir_exclude_copy1s": "value",
-            "redir_exclude_copy2s": "value",
-            "redir_exclude_copy3s": "value",
-            "redir_exclude_includes": "value",
-            "user_profile_rule": "value"
+            "redir_exclude_common_folders": "string",
+            "redir_exclude_copy0s": "string",
+            "redir_exclude_copy1s": "string",
+            "redir_exclude_copy2s": "string",
+            "redir_exclude_copy3s": "string",
+            "redir_exclude_includes": "string",
+            "user_profile_rule": "string"
           },
           "user_profile_enable": true
         },
         "virtual_channel": {
           "options": {
-            "custom_virtual_channel_name": "value",
-            "third_party_plugin_name": "value",
-            "virtual_channel_plugin_details": "value"
+            "custom_virtual_channel_name": "string",
+            "third_party_plugin_name": "string",
+            "virtual_channel_plugin_details": "string"
           },
           "virtual_channel_control_enable": true
         },
         "watermark": {
           "options": {
-            "color": "value",
-            "content_color": "value",
-            "content_customized": "value",
-            "content_item_count": 1,
-            "display_format": "value",
-            "font_size": 1,
-            "lean": 1,
-            "opacity_setting": "value",
-            "show_style": "value",
-            "user_extend_info": "value",
+            "color": "string",
+            "content_color": "522857002",
+            "content_customized": "string",
+            "content_item_count": 0,
+            "display_format": "{\"AlignMode\":\"left\",\"DateTimeFormat\":\"DT\",\"DateFormat\":\"yyyy-mm-dd\",\"TimeFormat\":\"hh:mm:ss\",\"RepeatCount\":2,\"RepeatInterval\":10,\"DisplayFormat\":{\"Content1\":\"CustomContent\",\"Interval1\":\"n\",\"Content2\":\"UserName\",\"Interval2\":\"4\",\"Content3\":\"DateTime\"}}",
+            "font_size": 0,
+            "lean": 0,
+            "opacity_setting": "string",
+            "show_style": "FIXED",
+            "user_extend_info": "string",
             "user_extend_info_switch": true,
-            "watermark_security_access": true
+            "watermark_security_access": false
           },
           "watermark_enable": true
         }
       },
-      "policy_group_name": "value",
-      "priority": 1,
+      "policy_group_name": "string",
+      "priority": 0,
       "targets": [
         {
-          "target_domain": "value",
-          "target_id": "value",
-          "target_name": "value",
-          "target_type": "value"
+          "target_domain": "string",
+          "target_id": "string",
+          "target_name": "string",
+          "target_type": "INSTANCE"
         }
       ]
     }

@@ -45,11 +45,11 @@ hcloud Config UpdateConformancePack --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "string",
     "vars_structure": [
       {
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": {}
       }
     ]
   },
@@ -75,16 +75,6 @@ hcloud Config UpdateConformancePack --cli-profile=profileName --cli-jsonInput=re
 成功响应（HTTP 200）字段：
 
 ```text
-  agency_name
-    string    委托名称
-  created_at
-    string    合规规则包创建时间。
-  created_by
-    string    创建者
-  deployment_id
-    string    部署ID。
-  error_message
-    string    部署或删除合规规则包错误时的错误信息
   id
     string    合规规则包ID。
   name
@@ -93,20 +83,28 @@ hcloud Config UpdateConformancePack --cli-profile=profileName --cli-jsonInput=re
     string    资源栈（stack）的唯一ID。
   stack_name
     string    资源栈（stack）的名称。
-  status
-    string    合规规则包部署状态。
+  deployment_id
+    string    部署ID。
+  created_at
+    string    合规规则包创建时间。
+  updated_at
+    string    合规规则包更新时间。
   template_key
     string    预定义合规规则包模板名称。
   template_uri
     string    合规规则包模板OBS地址
-  updated_at
-    string    合规规则包更新时间。
-  vars_structure
-    array    合规规则包参数。
-  vars_structure.var_key
+  agency_name
+    string    委托名称
+  status
+    string    合规规则包部署状态。
+  error_message
+    string    部署或删除合规规则包错误时的错误信息
+  vars_structure.[N].var_key
     string    参数名称。
-  vars_structure.var_value
+  vars_structure.[N].var_value
     object    参数的值。
+  created_by
+    string    创建者
 ```
 
 ## 输出示例

@@ -35,6 +35,48 @@ hcloud APIG ResettingAppSecretV2/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    ID.
+  name
+    string    Name.
+  remark
+    string    Description.
+  app_key
+    string    Key of an app credential.
+  app_secret
+    string    AppSecret.
+  app_type
+    string    App type.
+    - apig: APIG credential
+    
+    The default value is apig. Other types are not supported currently.
+  creator
+    string    Creator of the app.
+    - USER: The app is created by an API user.
+    - MARKET: The app is allocated by KooGallery.
+    
+    The value MARKET is currently not supported.
+  register_time
+    string    Registration time.
+  related_domain_id
+    string    Domain ID related with the app.
+  related_project_id
+    string    Project ID related with the app.
+  roma_app_type
+    string    ROMA application type.
+    - subscription: subscription application
+    - integration: integration application
+    
+    Currently, this parameter is not supported.
+  status
+    integer    Status.
+      - 1: valid
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

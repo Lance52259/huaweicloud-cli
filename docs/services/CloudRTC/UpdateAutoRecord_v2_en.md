@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "mode": "value",
-    "record_rule_id": "value"
+    "mode": "AUTO_RECORD_OFF",
+    "record_rule_id": "string"
   },
   "path": {
     "app_id": "value"

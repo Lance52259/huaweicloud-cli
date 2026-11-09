@@ -92,25 +92,27 @@ hcloud IoTDA UpdateProvisioningTemplate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "myTemplate",
     "template_body": {
-      "parameters": "value",
+      "parameters": "{\"iotda::certificate::country\":{\"type\":\"String\"},\"iotda::certificate::organization\":{\"type\":\"String\"},\"iotda::certificate::organizational_unit\":{\"type\":\"String\"},\"iotda::certificate::distinguished_name_qualifier\":{\"type\":\"String\"},\"iotda::certificate::state_name\":{\"type\":\"String\"},\"iotda::certificate::common_name\":{\"type\":\"String\"},\"iotda::certificate::serial_number\":{\"type\":\"String\"}}",
       "resources": {
         "device": {
           "device_id": {
-            "ref": "value"
+            "ref": "string"
           },
           "device_name": {
-            "ref": "value"
+            "ref": "string"
           },
           "node_id": {
-            "ref": "value"
+            "ref": "string"
           },
-          "product_id": "value",
+          "product_id": "642bf260f2f9030e44210d8d",
           "tags": [
             {
-              "tag_key": "value",
-              "tag_value": "value"
+              "tag_key": "myTagKey",
+              "tag_value": {
+                "ref": "iotda::certificate::country"
+              }
             }
           ]
         },

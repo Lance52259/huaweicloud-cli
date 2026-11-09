@@ -29,6 +29,18 @@ hcloud DLI ShowDliAgency --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  current_roles.[N]
+    array<string>    Existing agency.
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  version
+    string    Version number.
+```
 
 ## Output Examples
 

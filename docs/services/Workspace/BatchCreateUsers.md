@@ -68,22 +68,22 @@ hcloud Workspace BatchCreateUsers --skeleton
   "body": {
     "users": [
       {
-        "account_expires": "value",
-        "active_type": "value",
-        "alias_name": "value",
-        "description": "value",
-        "domain": "value",
+        "account_expires": "string",
+        "active_type": "ADMIN_ACTIVATE",
+        "alias_name": "string",
+        "description": "string",
+        "domain": "string",
         "enable_change_password": true,
-        "enterprise_project_id": "value",
+        "enterprise_project_id": "string",
         "group_ids": [
           {}
         ],
         "next_login_change_password": true,
-        "password": "value",
-        "user_email": "value",
-        "user_info_map": "value",
-        "user_name": "value",
-        "user_phone": "value"
+        "password": "string",
+        "user_email": "string",
+        "user_info_map": "string",
+        "user_name": "string",
+        "user_phone": "string"
       }
     ]
   },

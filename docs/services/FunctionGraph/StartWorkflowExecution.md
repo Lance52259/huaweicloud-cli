@@ -48,8 +48,13 @@ hcloud FunctionGraph StartWorkflowExecution --skeleton
 ```json
 {
   "body": {
-    "headers": "value",
-    "input": "value"
+    "headers": {
+      "tenantId": "user1"
+    },
+    "input": {
+      "arg1": "argument_1",
+      "arg2": "argument_2"
+    }
   },
   "path": {
     "project_id": "value",

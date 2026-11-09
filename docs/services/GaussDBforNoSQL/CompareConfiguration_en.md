@@ -47,6 +47,25 @@ hcloud GaussDBforNoSQL CompareConfiguration --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  differences.[N].parameter_name
+    string    **Definition**
+    Parameter name.
+    **Range**
+    N/A
+  differences.[N].source_value
+    string    **Definition**
+    Parameter value in the source parameter template.
+    **Range**
+    N/A
+  differences.[N].target_value
+    string    **Definition**
+    Parameter value in the destination parameter template.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -61,22 +80,6 @@ hcloud GaussDBforNoSQL CompareConfiguration --cli-profile=profileName --project_
       "target_value": "5000"
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

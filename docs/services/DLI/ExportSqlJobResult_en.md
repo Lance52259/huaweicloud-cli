@@ -62,15 +62,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compress": "value",
-    "data_path": "value",
-    "data_type": "value",
-    "encoding_type": "value",
-    "escape_char": "value",
-    "export_mode": "value",
-    "limit_num": 1,
-    "queue_name": "value",
-    "quote_char": "value",
+    "compress": "string",
+    "data_path": "s3a://obs-bucket1/path",
+    "data_type": "csv",
+    "encoding_type": "string",
+    "escape_char": "\\\\",
+    "export_mode": "Overwrite",
+    "limit_num": 1000,
+    "queue_name": "q1",
+    "quote_char": "\\\"",
     "with_column_header": true
   },
   "path": {

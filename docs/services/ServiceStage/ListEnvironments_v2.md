@@ -74,48 +74,50 @@ hcloud ServiceStage ListEnvironments/v2 --cli-profile=profileName --cli-jsonInpu
 ```text
   count
     integer    环境总数。
-  environments
-    array    环境列表。
-  environments.alias
-    string    环境别名。
-  environments.base_resources
-    array    基础资源。
-  environments.base_resources.id
-    string    资源ID
-  environments.base_resources.name
-    string    资源名称
-  environments.base_resources.type
-    string    -
-  environments.charge_mode
-    string    收费模式。
-  environments.create_time
-    integer    创建时间。
-  environments.creator
-    string    创建人。
-  environments.deploy_mode
-    string    环境类型
-  environments.description
-    string    环境描述。
-  environments.enterprise_project_id
-    string    企业项目ID。
-  environments.id
+  environments.[N].id
     string    环境ID。
-  environments.name
+  environments.[N].name
     string    环境名称。
-  environments.optional_resources
-    array    可选资源。
-  environments.optional_resources.id
-    string    资源ID
-  environments.optional_resources.name
-    string    资源名称
-  environments.optional_resources.type
-    string    -
-  environments.project_id
+  environments.[N].alias
+    string    环境别名。
+  environments.[N].description
+    string    环境描述。
+  environments.[N].project_id
     string    项目ID。
-  environments.update_time
-    integer    修改时间。
-  environments.vpc_id
+  environments.[N].enterprise_project_id
+    string    企业项目ID。
+  environments.[N].charge_mode
+    string    收费模式。
+  environments.[N].deploy_mode
+    string    环境类型
+  environments.[N].vpc_id
     string    虚拟私有云ID。
+  environments.[N].base_resources.[N].id
+    string    资源ID
+  environments.[N].base_resources.[N].name
+    string    资源名称
+  environments.[N].base_resources.[N].type
+    string    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  environments.[N].optional_resources.[N].id
+    string    资源ID
+  environments.[N].optional_resources.[N].name
+    string    资源名称
+  environments.[N].optional_resources.[N].type
+    string    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  environments.[N].creator
+    string    创建人。
+  environments.[N].create_time
+    integer    创建时间。
+  environments.[N].update_time
+    integer    修改时间。
 ```
 
 ## 输出示例
@@ -151,6 +153,16 @@ hcloud ServiceStage ListEnvironments/v2 --cli-profile=profileName --cli-jsonInpu
       "vpc_id": "b9b8f9ad-1a2e-403d-83f1-cb71a3c06df8"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

@@ -82,12 +82,12 @@ hcloud DWS AddWorkloadQueue --skeleton
 {
   "body": {
     "workload_queue": {
-      "logical_cluster_name": "value",
-      "workload_queue_name": "value",
+      "logical_cluster_name": "string",
+      "workload_queue_name": "queue1",
       "workload_resource_item_list": [
         {
-          "resource_name": "value",
-          "resource_value": 1
+          "resource_name": "string",
+          "resource_value": 0
         }
       ]
     }

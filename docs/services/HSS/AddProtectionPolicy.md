@@ -111,20 +111,20 @@ hcloud HSS AddProtectionPolicy --skeleton
 ```json
 {
   "body": {
-    "ai_protection_status": "value",
-    "deploy_mode": "value",
-    "exclude_directory": "value",
-    "operating_system": "value",
-    "policy_name": "value",
+    "ai_protection_status": "string",
+    "deploy_mode": "string",
+    "exclude_directory": "string",
+    "operating_system": "string",
+    "policy_name": "string",
     "process_whitelist": [
       {
-        "hash": "value",
-        "path": "value"
+        "hash": "string",
+        "path": "string"
       }
     ],
-    "protection_directory": "value",
-    "protection_mode": "value",
-    "protection_type": "value"
+    "protection_directory": "string",
+    "protection_mode": "string",
+    "protection_type": "string"
   },
   "path": {
     "project_id": "value"

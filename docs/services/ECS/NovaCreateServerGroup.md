@@ -55,7 +55,7 @@ hcloud ECS NovaCreateServerGroup --skeleton
 {
   "body": {
     "server_group": {
-      "name": "value",
+      "name": "test",
       "policies": [
         {}
       ]

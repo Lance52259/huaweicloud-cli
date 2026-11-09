@@ -40,8 +40,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "attention": "value",
-    "format": "value",
+    "attention": "string",
+    "format": "string",
     "ids": [
       {}
     ]

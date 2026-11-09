@@ -53,10 +53,10 @@ hcloud MRS ExecuteSql/v2 --skeleton
 ```json
 {
   "body": {
-    "archive_path": "value",
-    "database": "value",
-    "sql_content": "value",
-    "sql_type": "value"
+    "archive_path": "string",
+    "database": "string",
+    "sql_content": "string",
+    "sql_type": "string"
   },
   "path": {
     "cluster_id": "value",

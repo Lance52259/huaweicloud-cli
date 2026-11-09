@@ -111,35 +111,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "accessModes": [
         {}
       ],
       "flexVolume": {
-        "driver": "value",
-        "fsType": "value",
+        "driver": "string",
+        "fsType": "string",
         "options": {
-          "fsType": "value",
-          "region": "value",
-          "storageType": "value",
-          "volumeID": "value"
+          "fsType": "string",
+          "region": "string",
+          "storageType": "string",
+          "volumeID": "string"
         }
       },
-      "persistentVolumeReclaimPolicy": "value"
+      "persistentVolumeReclaimPolicy": "string"
     },
     "status": {
       "accessModes": [
         {}
       ],
-      "phase": "value"
+      "phase": "string"
     }
   }
 }

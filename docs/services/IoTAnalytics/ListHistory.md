@@ -48,7 +48,7 @@ hcloud IoTAnalytics ListHistory --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
+    "limit": 100,
     "property_names": [
       {}
     ],
@@ -56,8 +56,8 @@ hcloud IoTAnalytics ListHistory --skeleton
       "{*}": "value"
     },
     "time_span": {
-      "from": "value",
-      "to": "value"
+      "from": "2021-02-01T00:00:00.123Z",
+      "to": "2021-02-05T20:00:00.100Z"
     }
   },
   "path": {

@@ -84,21 +84,21 @@ hcloud MetaStudio CreateTrainingAdvanceJob --skeleton
 ```json
 {
   "body": {
-    "batch_name": "value",
-    "create_type": "value",
-    "custom_text": "value",
-    "description": "value",
-    "dhtms_job_id": "value",
+    "batch_name": "123qwe",
+    "create_type": "PACKAGE",
+    "custom_text": "你好，这是一段试听文本",
+    "description": "这是一段女声",
+    "dhtms_job_id": "abcdefg",
     "is_ondemand_resource": true,
-    "language": "value",
-    "output_language": "value",
-    "phone": "value",
-    "sex": "value",
+    "language": "CN",
+    "output_language": "CN",
+    "phone": "13500001111",
+    "sex": "FEMALE",
     "supported_service": [
       {}
     ],
-    "tag": "value",
-    "voice_name": "value"
+    "tag": "ECOMMERCE",
+    "voice_name": "温柔女声"
   },
   "path": {
     "project_id": "value"

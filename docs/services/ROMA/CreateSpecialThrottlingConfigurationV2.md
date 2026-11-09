@@ -50,9 +50,9 @@ hcloud ROMA CreateSpecialThrottlingConfigurationV2 --skeleton
 ```json
 {
   "body": {
-    "call_limits": 1,
-    "object_id": "value",
-    "object_type": "value"
+    "call_limits": 150,
+    "object_id": "98efd77d10b54eca8170ed30a4a286a4",
+    "object_type": "APP"
   },
   "path": {
     "instance_id": "value",

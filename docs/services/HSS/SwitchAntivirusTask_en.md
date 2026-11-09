@@ -61,8 +61,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_ids": [
       {}
     ],
-    "task_id": "value",
-    "task_name": "value"
+    "task_id": "bdcb6303b37c61342792f186e38d580b4b073e0024864019eaf982f30c9384db",
+    "task_name": "task name"
   },
   "path": {
     "project_id": "value"

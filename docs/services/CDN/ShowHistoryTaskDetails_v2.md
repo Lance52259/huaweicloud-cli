@@ -76,6 +76,47 @@ hcloud CDN ShowHistoryTaskDetails/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    任务id。
+  task_type
+    string    任务类型，refresh：刷新任务；preheating：预热任务。
+  status
+    string    任务执行结果,task_done:成功，task_inprocess:处理中。
+  urls.[N].id
+    string    url的id
+  urls.[N].url
+    string    url的地址。
+  urls.[N].status
+    string    url的状态 processing 处理中，succeed 完成，failed 失败，waiting 等待，refreshing 刷新中，preheating 预热中。
+  urls.[N].create_time
+    integer    url创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  urls.[N].task_id
+    string    任务id。
+  urls.[N].task_type
+    string    任务的类型， 其值可以为REFRESH：刷新任务、PREHEATING：预热任务、REFRESH_AFTER_PREHEATING：预热后刷新
+  urls.[N].fail_classify
+    string    失败原因，url状态为failed时返回。
+      - ORIGIN_ERROR：源站错误。
+      - INNER_ERROR：内部错误。
+      - UNKNOWN_ERROR：未知错误。
+  urls.[N].fail_desc
+    string    刷新预热失败描述。
+  create_time
+    integer    创建时间。
+  processing
+    integer    处理中的url个数。
+  succeed
+    integer    成功处理的url个数。
+  failed
+    integer    处理失败的url个数。
+  total
+    integer    历史任务的url个数。
+  file_type
+    string    文件类型，file：文件；directory：目录，默认是文件file。
+```
 
 ## 输出示例
 

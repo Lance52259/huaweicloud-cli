@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_at": 1,
-    "start_at": 1
+    "end_at": 0,
+    "start_at": 0
   },
   "path": {
     "instance_id": "value",

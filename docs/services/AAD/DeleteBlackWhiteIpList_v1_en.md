@@ -43,11 +43,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
+    "instance_id": "e6e5xxxx-xxxx-xxxx-xxxx-xxxxxxxxcb80",
     "ips": [
       {}
     ],
-    "type": "value"
+    "type": "black"
   },
   "path": {
     "project_id": "value"

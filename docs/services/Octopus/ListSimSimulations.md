@@ -112,131 +112,117 @@ hcloud Octopus ListSimSimulations --cli-profile=profileName --cli-jsonInput=requ
     string    -
   previous
     string    -
-  results
-    array    -
-  results.algorithm_image_version
-    string    关联算法镜像版本
-  results.algorithm_name
-    string    关联算法名称
-  results.batch
-    string    关联batch
-  results.batch_name
-    string    任务名称
-  results.created_at
-    number    -
-  results.custom_evaluation_image
-    string    关联评测镜像
-  results.datahub
-    boolean    是否使用datahub
-  results.ended_at
-    number    子任务结束时间
-  results.evaluation
-    object    反馈的子任务评测信息
-  results.evaluation.avgSpeed
-    number    平均速度
-  results.evaluation.distance
-    number    里程
-  results.evaluation.metrics
-    array    评测指标
-  results.evaluation.metrics.displayName
-    string    评测指标名称
-  results.evaluation.metrics.importance
-    string    评测指标重要度
-  results.evaluation.metrics.module
-    string    评测算法模块
-  results.evaluation.metrics.performance
-    string    评测性能类别
-  results.evaluation.metrics.source
-    string    评测指标来源
-  results.evaluation.metrics.status
-    string    评测结果状态
-  results.evaluation.metrics.type
-    string    评测指标类型
-  results.evaluation.reachTime
-    number    到达时间
-  results.evaluation.score
-    number    得分
-  results.evaluation_result
-    object    融合评测结果
-  results.evaluation_result.average_speed
-    number    平均速度
-  results.evaluation_result.distance
-    number    里程
-  results.evaluation_result.metrics
-    array    评测指标
-  results.evaluation_result.metrics.importance
-    string    评测指标重要度
-  results.evaluation_result.metrics.module
-    string    评测算法模块
-  results.evaluation_result.metrics.name
-    string    评测指标名称
-  results.evaluation_result.metrics.performance
-    string    评测性能类别
-  results.evaluation_result.metrics.source
-    string    评测指标来源
-  results.evaluation_result.metrics.status
-    string    评测结果状态
-  results.evaluation_result.reach_time
-    number    到达时间
-  results.evaluation_result.score
-    number    得分
-  results.files_path_info
-    object    仿真结果文件信息
-  results.files_path_info.algorithm_log_path
-    string    算法日志路径
-  results.files_path_info.algorithm_meta_path
-    string    算法pb文件元数据路径
-  results.files_path_info.algorithm_pb_path
-    string    算法pb文件路径
-  results.files_path_info.evaluation_log_path
-    string    评测日志路径
-  results.files_path_info.evaluation_path
-    string    评测osi文件路径
-  results.files_path_info.osi_meta_path
-    string    仿真pb文件元数据路径
-  results.files_path_info.replay_path
-    string    回放文件路径
-  results.files_path_info.sim_osi_path
-    string    仿真pb文件路径
-  results.files_path_info.visualization_path
-    string    评测可视化pb文件路径
-  results.id
+  results.[N].url
+    string    -
+  results.[N].id
     integer    -
-  results.labels
-    array    场景资源标签
-  results.passing_score
-    integer    融合评测通过分数
-  results.record_mode
-    integer    录制模式
-  results.scenario_id
-    integer    场景id
-  results.scenario_type
-    integer    场景类型
-  results.simulator_name
-    string    仿真器名称
-  results.started_at
+  results.[N].created_at
+    number    -
+  results.[N].updated_at
+    number    -
+  results.[N].evaluation.score
+    number    得分
+  results.[N].evaluation.avgSpeed
+    number    平均速度
+  results.[N].evaluation.distance
+    number    里程
+  results.[N].evaluation.reachTime
+    number    到达时间
+  results.[N].evaluation.metrics.[N].type
+    string    评测指标类型
+  results.[N].evaluation.metrics.[N].status
+    string    评测结果状态
+  results.[N].evaluation.metrics.[N].displayName
+    string    评测指标名称
+  results.[N].evaluation.metrics.[N].importance
+    string    评测指标重要度
+  results.[N].evaluation.metrics.[N].source
+    string    评测指标来源
+  results.[N].evaluation.metrics.[N].module
+    string    评测算法模块
+  results.[N].evaluation.metrics.[N].performance
+    string    评测性能类别
+  results.[N].started_at
     number    子任务开始时间
-  results.status
-    object    子任务状态
-    
-    * `0` - Success  成功
+  results.[N].ended_at
+    number    子任务结束时间
+  results.[N].batch_name
+    string    任务名称
+  results.[N].algorithm_name
+    string    关联算法名称
+  results.[N].algorithm_image_version
+    string    关联算法镜像版本
+  results.[N].record_mode
+    integer    录制模式
+  results.[N].datahub
+    boolean    是否使用datahub
+  results.[N].custom_evaluation_image
+    string    关联评测镜像
+  results.[N].passing_score
+    integer    融合评测通过分数
+  results.[N].evaluation_result.score
+    number    得分
+  results.[N].evaluation_result.distance
+    number    里程
+  results.[N].evaluation_result.average_speed
+    number    平均速度
+  results.[N].evaluation_result.reach_time
+    number    到达时间
+  results.[N].evaluation_result.metrics.[N].name
+    string    评测指标名称
+  results.[N].evaluation_result.metrics.[N].status
+    string    评测结果状态
+  results.[N].evaluation_result.metrics.[N].importance
+    string    评测指标重要度
+  results.[N].evaluation_result.metrics.[N].source
+    string    评测指标来源
+  results.[N].evaluation_result.metrics.[N].module
+    string    评测算法模块
+  results.[N].evaluation_result.metrics.[N].performance
+    string    评测性能类别
+  results.[N].files_path_info.evaluation_path
+    string    评测osi文件路径
+  results.[N].files_path_info.visualization_path
+    string    评测可视化pb文件路径
+  results.[N].files_path_info.evaluation_log_path
+    string    评测日志路径
+  results.[N].files_path_info.algorithm_pb_path
+    string    算法pb文件路径
+  results.[N].files_path_info.algorithm_meta_path
+    string    算法pb文件元数据路径
+  results.[N].files_path_info.algorithm_log_path
+    string    算法日志路径
+  results.[N].files_path_info.replay_path
+    string    回放文件路径
+  results.[N].files_path_info.sim_osi_path
+    string    仿真pb文件路径
+  results.[N].files_path_info.osi_meta_path
+    string    仿真pb文件元数据路径
+  results.[N].scenario_type
+    integer    场景类型
+  results.[N].scenario_id
+    integer    场景id
+  results.[N].simulator_name
+    string    仿真器名称
+  results.[N].labels.[N]
+    array<string>    场景资源标签
+  results.[N].status
+    integer    * `0` - Success  成功
     * `1` - Pending  等待中
     * `2` - Scheduling  调度
     * `3` - Running  运行
     * `4` - Canceled  取消
     * `10` - Prepare Fail  准备失败
     * `11` - Controller Fail  控制失败
-    * `12` - License Fail  许可失败
+    * `12` - License Fail  许可失效
     * `13` - Simulator Fail  仿真器失败
     * `14` - Algorithm Fail  算法失败
     * `15` - Evaluation Fail  评测失败
     * `16` - Evicted  丢失
     * `31` - Timeout  超时
     * `32` - Unknown  未知
-  results.updated_at
-    number    -
-  results.url
-    string    -
+  results.[N].batch
+    string    关联batch
 ```
 
 ## 输出示例

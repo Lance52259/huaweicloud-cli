@@ -36,42 +36,42 @@ Successful response (HTTP 200) fields:
 ```text
   certificate
     string    Specifies the certificate.
-  certificate.certificate_chain_expire_time
-    string    Specifies the time when the CA certificate expires.
-  certificate.certificate_chain_serial_number
-    string    Specifies the serial number of the CA certificate.
-  certificate.certificate_chain_subject
-    string    Specifies the CA certificate subject.
-  certificate.certificate_expire_time
-    string    Specifies the certificate expiration time
-  certificate.certificate_serial_number
-    string    Specifies the certificate serial number
-  certificate.certificate_subject
-    string    Specifies the certificate subject
-  certificate.created_at
-    string    Specifies the creation time.
-  certificate.enc_certificate_expire_time
-    string    Specifies the time when an SM encryption certificate expires.
-  certificate.enc_certificate_serial_number
-    string    Specifies the serial number of an SM encryption certificate.
-  certificate.enc_certificate_subject
-    string    Specifies the subject of an SM encryption certificate.
   certificate.id
     string    Specifies the certificate ID of the VPN gateway.
-  certificate.issuer
-    string    Specifies the certificate issue
   certificate.name
     string    Specifies the certificate name of the VPN gateway.
   certificate.project_id
     string    Specifies the tenant's project ID.
-  certificate.signature_algorithm
-    string    Specifies the certificate signature algorithm
-  certificate.status
-    string    Specifies the gateway certificate status.
-  certificate.updated_at
-    string    Specifies the update time.
   certificate.vgw_id
     string    Specifies a VPN gateway ID.
+  certificate.status
+    string    Specifies the gateway certificate status.
+  certificate.issuer
+    string    Specifies the certificate issue
+  certificate.signature_algorithm
+    string    Specifies the certificate signature algorithm
+  certificate.certificate_serial_number
+    string    Specifies the certificate serial number
+  certificate.certificate_subject
+    string    Specifies the certificate subject
+  certificate.certificate_expire_time
+    string    Specifies the certificate expiration time
+  certificate.certificate_chain_serial_number
+    string    Specifies the serial number of the CA certificate.
+  certificate.certificate_chain_subject
+    string    Specifies the CA certificate subject.
+  certificate.certificate_chain_expire_time
+    string    Specifies the time when the CA certificate expires.
+  certificate.enc_certificate_serial_number
+    string    Specifies the serial number of an SM encryption certificate.
+  certificate.enc_certificate_subject
+    string    Specifies the subject of an SM encryption certificate.
+  certificate.enc_certificate_expire_time
+    string    Specifies the time when an SM encryption certificate expires.
+  certificate.created_at
+    string    Specifies the creation time.
+  certificate.updated_at
+    string    Specifies the update time.
   request_id
     string    Specifies a request ID.
 ```

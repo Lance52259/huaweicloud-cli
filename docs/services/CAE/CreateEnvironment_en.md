@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Environment",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

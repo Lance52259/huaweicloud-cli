@@ -101,13 +101,13 @@ hcloud DBSS ListResourceInstanceByTag --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "resource1"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -115,7 +115,7 @@ hcloud DBSS ListResourceInstanceByTag --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -123,7 +123,7 @@ hcloud DBSS ListResourceInstanceByTag --skeleton
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -131,7 +131,7 @@ hcloud DBSS ListResourceInstanceByTag --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -139,7 +139,7 @@ hcloud DBSS ListResourceInstanceByTag --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]

@@ -32,6 +32,45 @@ hcloud CC ShowNetworkInstance/v3 --cli-profile=profileName --domain_id=value --i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  network_instance.id
+    string    实例ID。
+  network_instance.name
+    string    实例名称。
+  network_instance.description
+    string    实例描述。不支持 <>。
+  network_instance.domain_id
+    string    实例所属账号ID。
+  network_instance.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  network_instance.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  network_instance.cloud_connection_id
+    string    云连接实例ID。
+  network_instance.instance_id
+    string    网络实例（VPC，VGW）的ID。
+  network_instance.instance_domain_id
+    string    网络实例（VPC，VGW）所属账号ID。
+  network_instance.region_id
+    string    RegionID。
+  network_instance.project_id
+    string    实例所属项目ID。
+  network_instance.status
+    string    网络实例的状态。
+    - ACTIVE：处理成功。
+    - PENDING：处理中。
+    - ERROR：处理失败。
+  network_instance.type
+    string    网络实例的类型。
+    - vpc：虚拟私有云。
+    - vgw：虚拟网关。
+  network_instance.cidrs.[N]
+    array<string>    网络实例发布的网段路由列表。
+```
 
 ## 输出示例
 

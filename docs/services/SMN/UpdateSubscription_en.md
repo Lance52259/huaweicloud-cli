@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "remark": "value",
-    "verification_code": "value"
+    "remark": "test remark",
+    "verification_code": "123456"
   },
   "path": {
     "project_id": "value",

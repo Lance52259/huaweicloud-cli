@@ -48,10 +48,10 @@ hcloud DSC AddBuckets --skeleton
   "body": {
     "buckets": [
       {
-        "asset_name": "value",
-        "bucket_name": "value",
-        "bucket_policy": "value",
-        "location": "value"
+        "asset_name": "string",
+        "bucket_name": "string",
+        "bucket_policy": "string",
+        "location": "string"
       }
     ]
   },

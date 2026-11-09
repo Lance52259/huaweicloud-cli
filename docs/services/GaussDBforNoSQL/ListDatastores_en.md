@@ -35,6 +35,15 @@ hcloud GaussDBforNoSQL ListDatastores --cli-profile=profileName --project_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  versions.[N]
+    array<string>    Database version
+      - GeminiDB Cassandra instance 3.11.
+      - GeminiDB Mongo cluster 3.4 and replica set 4.0.
+      - GeminiDB Influx instance 1.7
+```
 
 ## Output Examples
 
@@ -45,14 +54,6 @@ hcloud GaussDBforNoSQL ListDatastores --cli-profile=profileName --project_id=val
   "versions": [
     "3.11"
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

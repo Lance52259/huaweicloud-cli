@@ -72,16 +72,16 @@ hcloud SecMaster UpdateVpcEndpointService/v1 --skeleton
   "body": {
     "list": [
       {
-        "subnet_id": "value",
-        "type": "value",
-        "vpc_endpoint_address": "value",
-        "vpc_endpoint_id": "value",
-        "vpc_endpoint_service_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "type": "MANAGE",
+        "vpc_endpoint_address": "string",
+        "vpc_endpoint_id": "string",
+        "vpc_endpoint_service_id": "string",
+        "vpc_id": "00000000-0000-0000-0000-000000000000"
       }
     ],
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "subnet_id": "string",
+    "vpc_id": "00000000-0000-0000-0000-000000000000"
   },
   "path": {
     "project_id": "value",

@@ -78,9 +78,9 @@ hcloud ModelArts SwitchInferDeploymentVersion --skeleton
 ```json
 {
   "body": {
-    "infer_name": "value",
-    "service_id": "value",
-    "target_deployment_version": "value"
+    "infer_name": "{{infer_name}}",
+    "service_id": "string",
+    "target_deployment_version": "{{version_id}}"
   },
   "path": {
     "deployment_id": "value",

@@ -111,10 +111,10 @@ hcloud DWS ShrinkCluster --skeleton
     "force_backup": true,
     "need_agency": true,
     "online": true,
-    "parallel_jobs": 1,
+    "parallel_jobs": 0,
     "retry": true,
-    "shrink_number": 1,
-    "type": "value"
+    "shrink_number": 0,
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

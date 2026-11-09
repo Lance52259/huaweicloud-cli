@@ -64,12 +64,12 @@ hcloud AIDataLake UpdateV2RayFederation --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "name": "value",
+    "description": "string",
+    "display_name": "string",
+    "name": "string",
     "ray_cluster_list": [
       {
-        "id": "value"
+        "id": "string"
       }
     ]
   },
@@ -95,28 +95,25 @@ hcloud AIDataLake UpdateV2RayFederation --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    string    -
-  creator
-    string    **参数解释**：资源所有者信息。
-  creator.domain_id
-    string    **参数解释**：租户ID。
-    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
-  creator.domain_name
-    string    **参数解释**：租户名称。
-    **取值范围**：支持中文字符、英文字母、数字及特殊字符，长度为1~64个字符。
-  creator.user_id
-    string    **参数解释**：用户ID。
-    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
-  creator.user_name
-    string    **参数解释**：用户名称。
-    **取值范围**：支持英文字母、数字、下划线的组合，长度为1~64个字符。
-  description
-    string    **参数解释**：Ray联邦端点描述。
-    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号。字符长度为0~1024个字符。
+  id
+    string    **参数解释**：Ray联邦端点ID。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
+  name
+    string    **参数解释**：Ray联邦端点名称。
+    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
   display_name
     string    **参数解释**：Ray联邦端点显示名称。
     **取值范围**：长度为1~63个字符，支持字母、数字、中划线、汉字。
+  description
+    string    **参数解释**：Ray联邦端点描述。
+    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号。字符长度为0~1024个字符。
+  status
+    string    **参数解释**：Ray联邦端点状态。
+    **取值范围**：
+      - RUNNING：运行中。
+      - LIMITED_AVAILABLE：部分端点可用。
+      - FAULT：故障。
+      - WAITING：等待中。
   error
     string    **参数解释**：失败时返回的文本消息内容，包含错误码、错误描述。
   error.error_code
@@ -125,21 +122,13 @@ hcloud AIDataLake UpdateV2RayFederation --cli-profile=profileName --cli-jsonInpu
   error.error_msg
     string    **参数解释**：失败状态时的错误信息。
     **取值范围**：支持中文字符、英文字母、数字及特殊字符，长度为0~1024个字符。
-  id
-    string    **参数解释**：Ray联邦端点ID。
-    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
-  name
-    string    **参数解释**：Ray联邦端点名称。
-    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-  ray_cluster_list
-    array    **参数解释**：RayCluster 端点信息列表。
-  ray_cluster_list.id
+  ray_cluster_list.[N].id
     string    **参数解释**：RayCluster端点ID。
     **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
-  ray_cluster_list.name
+  ray_cluster_list.[N].name
     string    **参数解释**：RayCluster端点名称。
     **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-  ray_cluster_list.status
+  ray_cluster_list.[N].status
     string    **参数解释**：RayCluster端点状态。
     **取值范围**：
       - CREATING：创建中。
@@ -154,15 +143,30 @@ hcloud AIDataLake UpdateV2RayFederation --cli-profile=profileName --cli-jsonInpu
       - INACTIVE：未激活。
       - ON_DEMAND_FROZEN：按需冻结。
       - ABNORMAL：异常。
-  status
-    string    **参数解释**：Ray联邦端点状态。
-    **取值范围**：
-      - RUNNING：运行中。
-      - LIMITED_AVAILABLE：部分端点可用。
-      - FAULT：故障。
-      - WAITING：等待中。
+  create_time
+    string    -
+  create_time
+    string    **参数解释**：资源创建时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
   update_time
     string    -
+  update_time
+    string    **参数解释**：资源更新时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
+  creator
+    string    **参数解释**：资源所有者信息。
+  creator.domain_name
+    string    **参数解释**：租户名称。
+    **取值范围**：支持中文字符、英文字母、数字及特殊字符，长度为1~64个字符。
+  creator.domain_id
+    string    **参数解释**：租户ID。
+    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
+  creator.user_name
+    string    **参数解释**：用户名称。
+    **取值范围**：支持英文字母、数字、下划线的组合，长度为1~64个字符。
+  creator.user_id
+    string    **参数解释**：用户ID。
+    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
 ```
 
 ## 输出示例
@@ -171,7 +175,7 @@ hcloud AIDataLake UpdateV2RayFederation --cli-profile=profileName --cli-jsonInpu
 
 ```json
 {
-  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "create_time": {},
   "creator": {
     "domain_id": "string",
     "domain_name": "string",
@@ -194,7 +198,52 @@ hcloud AIDataLake UpdateV2RayFederation --cli-profile=profileName --cli-jsonInpu
     }
   ],
   "status": "RUNNING",
-  "update_time": "2025-01-10T03:37:12.000+00:00"
+  "update_time": {}
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

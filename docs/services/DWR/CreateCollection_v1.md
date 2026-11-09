@@ -227,23 +227,23 @@ hcloud DWR CreateCollection/v1 --skeleton
 ```json
 {
   "body": {
-    "collection_name": "value",
-    "description": "value",
+    "collection_name": "string",
+    "description": "string",
     "fields": [
       {
-        "data_type": "value",
-        "element_data_type": "value",
+        "data_type": "string",
+        "element_data_type": "string",
         "element_type_params": {
           "{*}": "value"
         },
-        "field_name": "value",
+        "field_name": "string",
         "partition_key": true
       }
     ],
     "index_params": [
       {
-        "field_name": "value",
-        "index_name": "value",
+        "field_name": "string",
+        "index_name": "string",
         "params": {
           "{*}": "value"
         }
@@ -253,10 +253,10 @@ hcloud DWR CreateCollection/v1 --skeleton
       "{*}": "value"
     },
     "primary_field": {
-      "name": "value",
-      "type": "value"
+      "name": "string",
+      "type": "string"
     },
-    "store_name": "value"
+    "store_name": "string"
   }
 }
 ```

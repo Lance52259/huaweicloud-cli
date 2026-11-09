@@ -48,10 +48,10 @@ hcloud DataArtsStudio CreateFactoryEnv --skeleton
   "body": {
     "params": [
       {
-        "desc": "value",
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "desc": "string",
+        "name": "a4",
+        "type": "variable",
+        "value": "e4"
       }
     ]
   },

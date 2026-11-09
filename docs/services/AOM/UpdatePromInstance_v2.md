@@ -56,19 +56,19 @@ hcloud AOM UpdatePromInstance/v2 --skeleton
   "body": {
     "aggr_prometheus_info": [
       {
-        "id": "value",
-        "name": "value",
-        "project_id": "value",
+        "id": "string",
+        "name": "string",
+        "project_id": "string",
         "prometheusIds": [
           {}
         ]
       }
     ],
-    "prom_id": "value",
+    "prom_id": "string",
     "prom_limits": {
-      "compactor_blocks_retention_period": "value"
+      "compactor_blocks_retention_period": ""
     },
-    "prom_name": "value"
+    "prom_name": "string"
   },
   "path": {
     "project_id": "value"

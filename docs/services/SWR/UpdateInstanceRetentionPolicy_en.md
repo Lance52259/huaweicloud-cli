@@ -88,44 +88,44 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "algorithm": "value",
+    "algorithm": "string",
     "enabled": true,
-    "name": "value",
+    "name": "string",
     "rules": [
       {
-        "action": "value",
+        "action": "string",
         "disabled": true,
         "params": {
           "{*}": "value"
         },
-        "priority": 1,
-        "repo_scope_mode": "value",
+        "priority": 0,
+        "repo_scope_mode": "string",
         "scope_selectors": {
           "{*}": [
             {
-              "decoration": "value",
-              "extras": "value",
-              "kind": "value",
-              "pattern": "value"
+              "decoration": "string",
+              "extras": "string",
+              "kind": "string",
+              "pattern": "string"
             }
           ]
         },
         "tag_selectors": [
           {
-            "decoration": "value",
-            "extras": "value",
-            "kind": "value",
-            "pattern": "value"
+            "decoration": "string",
+            "extras": "string",
+            "kind": "string",
+            "pattern": "string"
           }
         ],
-        "template": "value"
+        "template": "string"
       }
     ],
     "trigger": {
       "trigger_settings": {
-        "cron": "value"
+        "cron": "string"
       },
-      "type": "value"
+      "type": "manual"
     }
   },
   "path": {

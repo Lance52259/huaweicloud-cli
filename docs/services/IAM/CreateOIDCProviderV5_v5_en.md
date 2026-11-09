@@ -109,12 +109,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "client_ids": [
       {}
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "thumbprints": [
       {}
     ],
-    "url": "value"
+    "url": "string"
   }
 }
 ```
@@ -134,48 +134,24 @@ hcloud IAM CreateOIDCProviderV5/v5 --cli-profile=profileName --cli-jsonInput=req
 Successful response (HTTP 201) fields:
 
 ```text
-  oidc_provider
-    object    **Definition**
-    OIDC provider.
-    
-    **Range**
-    N/A
-  oidc_provider.client_ids
-    array    **Definition**
-    List of client IDs.
-    
-    **Range**
-    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
-  oidc_provider.created_at
-    string    **Definition**
-    Time when a provider was created.
-    
-    **Range**
-    N/A
-  oidc_provider.description
-    string    **Definition**
-    Description of an identity provider.
-    
-    **Range**
-    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
-  oidc_provider.name
-    string    **Definition**
-    Name of an OIDC identity provider.
-    
-    **Range**
-    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
   oidc_provider.provider_id
     string    **Definition**
     ID of an OIDC identity provider.
     
     **Range**
     The value must contain 1 to 64 characters, including only letters, digits, and hyphens (-).
-  oidc_provider.thumbprints
-    array    **Definition**
-    List of server certificate fingerprints of an OIDC identity provider.
+  oidc_provider.name
+    string    **Definition**
+    Name of an OIDC identity provider.
     
     **Range**
-    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
+    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
+  oidc_provider.description
+    string    **Definition**
+    Description of an identity provider.
+    
+    **Range**
+    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
   oidc_provider.url
     string    **Definition**
     URL of an OIDC identity provider.
@@ -188,6 +164,24 @@ Successful response (HTTP 201) fields:
     
     **Range**
     The value can contain 16 to 1,500 characters, including only letters, digits, and the following special characters: /=_:-.
+  oidc_provider.client_ids.[N]
+    array<string>    **Definition**
+    List of client IDs.
+    
+    **Range**
+    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
+  oidc_provider.thumbprints.[N]
+    array<string>    **Definition**
+    List of server certificate fingerprints of an OIDC identity provider.
+    
+    **Range**
+    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
+  oidc_provider.created_at
+    string    **Definition**
+    Time when a provider was created.
+    
+    **Range**
+    N/A
 ```
 
 ## Output Examples

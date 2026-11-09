@@ -194,30 +194,30 @@ hcloud DWS AddOperationalTask --skeleton
 {
   "body": {
     "task_info": {
-      "category": "value",
-      "description": "value",
-      "end_time": "value",
+      "category": "string",
+      "description": "string",
+      "end_time": "string",
       "priority": [
         {
-          "database_name": "value",
-          "schema_name": "value",
-          "table_name": "value"
+          "database_name": "string",
+          "schema_name": "string",
+          "table_name": "string"
         }
       ],
-      "start_time": "value",
-      "task_name": "value",
-      "time_zone": "value",
-      "type": "value",
-      "vacuum_mode": "value",
-      "vacuum_priority": "value",
-      "vacuum_retrieving_space": "value",
-      "vacuum_target": "value",
-      "vacuum_threshold": "value",
+      "start_time": "string",
+      "task_name": "string",
+      "time_zone": "string",
+      "type": "string",
+      "vacuum_mode": "string",
+      "vacuum_priority": "string",
+      "vacuum_retrieving_space": "string",
+      "vacuum_target": "string",
+      "vacuum_threshold": "string",
       "white_list": [
         {
-          "date_end": "value",
-          "date_start": "value",
-          "date_type": "value"
+          "date_end": "string",
+          "date_start": "string",
+          "date_type": "string"
         }
       ]
     }

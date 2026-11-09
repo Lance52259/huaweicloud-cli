@@ -43,7 +43,7 @@ hcloud DevStar ConfirmDeploymentJob --skeleton
 ```json
 {
   "body": {
-    "type": "value"
+    "type": "stop"
   },
   "path": {
     "application_id": "value",

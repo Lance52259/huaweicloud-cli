@@ -84,7 +84,7 @@ hcloud HSS UpdateAlarmWhiteListHost --skeleton
     "instance_ids": [
       {}
     ],
-    "rule_id": "value",
+    "rule_id": "string",
     "scope": true
   },
   "path": {

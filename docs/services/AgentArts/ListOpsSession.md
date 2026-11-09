@@ -58,26 +58,26 @@ hcloud AgentArts ListOpsSession --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
     "filter": [
       {
-        "name": "value",
-        "operator": "value",
-        "value": "value"
+        "name": "UserId",
+        "operator": "equal",
+        "value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66"
       }
     ],
     "label_filter": [
       {
-        "label_name": "value",
-        "label_value": "value",
-        "operator": "value"
+        "label_name": "trace_id",
+        "label_value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+        "operator": "equal"
       }
     ],
     "page_no": 1,
     "page_size": 1,
-    "resource_id": "value",
-    "resource_type": "value",
-    "start_time": 1
+    "resource_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "resource_type": "agent",
+    "start_time": "000b2b01-6279-4c7a-a4e5-08fdca69cc66"
   }
 }
 ```

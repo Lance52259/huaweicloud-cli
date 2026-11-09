@@ -304,14 +304,14 @@ hcloud iDMEClassicAPI ListBatchQueryRelatedObjects --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "isNeedTotal": true,
       "latestOnly": true,
       "objectIds": [
         {}
       ],
-      "role": "value"
+      "role": "SOURCE"
     }
   },
   "path": {

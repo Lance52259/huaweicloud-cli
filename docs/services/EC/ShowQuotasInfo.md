@@ -28,6 +28,22 @@ hcloud EC ShowQuotasInfo --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.resources.[N].type
+    string    配额类型
+  quotas.resources.[N].unit
+    string    单位
+  quotas.resources.[N].min
+    integer    最小值
+  quotas.resources.[N].max
+    integer    最大值
+  quotas.resources.[N].quota
+    integer    配额上限
+  quotas.resources.[N].used
+    integer    已使用数
+```
 
 ## 输出示例
 

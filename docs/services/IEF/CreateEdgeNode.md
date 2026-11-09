@@ -104,50 +104,50 @@ hcloud IEF CreateEdgeNode --skeleton
     "node": {
       "attributes": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "description": "value",
+      "description": "string",
       "device_infos": [
         {
-          "comment": "value",
+          "comment": "string",
           "device_ids": [
             {}
           ],
-          "relation": "value"
+          "relation": "string"
         }
       ],
       "enable_docker": true,
-      "enable_gpu": true,
-      "enable_npu": true,
+      "enable_gpu": "boolean",
+      "enable_npu": "boolean",
       "log_configs": [
         {
-          "component": "value",
-          "id": "value",
-          "level": "value",
-          "rotate_num": 1,
-          "rotate_period": "value",
-          "size": 1,
-          "type": "value"
+          "component": "string",
+          "id": "string",
+          "level": "string",
+          "rotate_num": 0,
+          "rotate_period": "string",
+          "size": 0,
+          "type": "string"
         }
       ],
       "mqtt_config": {
-        "enable_mqtt": true,
+        "enable_mqtt": "boolean",
         "mqtts": [
           {
-            "bind_addr": "value",
-            "port": 1,
-            "type": "value"
+            "bind_addr": "string",
+            "port": 0,
+            "type": "string"
           }
         ]
       },
-      "name": "value",
-      "npu_type": "value",
+      "name": "string",
+      "npu_type": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

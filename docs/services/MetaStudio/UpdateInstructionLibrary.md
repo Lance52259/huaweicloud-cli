@@ -46,7 +46,7 @@ hcloud MetaStudio UpdateInstructionLibrary --skeleton
 ```json
 {
   "body": {
-    "name": "value"
+    "name": "酒店控制指令集"
   },
   "path": {
     "instruction_library_id": "value",

@@ -88,26 +88,26 @@ hcloud COC UpdateScript --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
+    "content": "echo ${value}",
+    "description": "修改脚本时的描述信息",
     "properties": {
-      "protocol": "value",
+      "protocol": "WECHAT",
       "reviewers": [
         {
-          "reviewer_id": "value",
-          "reviewer_name": "value"
+          "reviewer_id": "e99a6f27cfe7497084ac9c07bfa573d7",
+          "reviewer_name": "test"
         }
       ],
-      "risk_level": "value",
-      "version": "value"
+      "risk_level": "LOW",
+      "version": "v1.0.0"
     },
     "script_params": [
       {
-        "param_description": "value",
+        "param_description": "测试参数",
         "param_name": "value",
-        "param_order": 1,
-        "param_value": "value",
-        "sensitive": true
+        "param_order": 0,
+        "param_value": "test",
+        "sensitive": false
       }
     ]
   },

@@ -46,11 +46,11 @@ hcloud IDT CompareVersionTagLink --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "basicVersion": "value",
-      "correlationVersion": "value",
-      "id": 1
+      "basicVersion": "string",
+      "correlationVersion": "string",
+      "id": 0
     }
   },
   "path": {

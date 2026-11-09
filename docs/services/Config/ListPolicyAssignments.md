@@ -65,6 +65,80 @@ hcloud Config ListPolicyAssignments --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].policy_assignment_type
+    string    规则类型，包括预定义合规规则(builtin)和用户自定义合规规则(custom)
+  value.[N].id
+    string    规则ID
+  value.[N].name
+    string    规则名字
+  value.[N].description
+    string    规则描述
+  value.[N].policy_filter.region_id
+    string    区域ID
+  value.[N].policy_filter.resource_provider
+    string    云服务名称
+  value.[N].policy_filter.resource_type
+    string    资源类型
+  value.[N].policy_filter.resource_id
+    string    资源ID
+  value.[N].policy_filter.tag_key
+    string    标签键
+  value.[N].policy_filter.tag_value
+    string    标签值
+  value.[N].policy_filter_v2.region_ids.[N]
+    array<string>    区域ID
+  value.[N].policy_filter_v2.resource_types.[N]
+    array<string>    云服务类型，例如iam.users
+  value.[N].policy_filter_v2.resource_ids.[N]
+    array<string>    资源ID
+  value.[N].policy_filter_v2.tag_key_logic
+    string    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  value.[N].policy_filter_v2.tags.[N].key
+    string    标签key
+  value.[N].policy_filter_v2.tags.[N].values.[N]
+    array<string>    标签值
+  value.[N].policy_filter_v2.exclude_tag_key_logic
+    string    参数exclude_tags的取值逻辑，例如exclude_tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  value.[N].policy_filter_v2.exclude_tags.[N].key
+    string    标签key
+  value.[N].policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    标签值
+  value.[N].period
+    string    触发周期值，可选值：One_Hour, Three_Hours, Six_Hours, Twelve_Hours, TwentyFour_Hours
+  value.[N].state
+    string    规则状态
+  value.[N].created
+    string    规则创建时间
+  value.[N].updated
+    string    规则更新时间
+  value.[N].policy_definition_id
+    string    规则的策略ID
+  value.[N].custom_policy.function_urn
+    string    自定义函数的urn
+  value.[N].custom_policy.auth_type
+    string    自定义合规规则调用function方式
+  value.[N].custom_policy.auth_value.{*}
+    object    method参数值，method为agency时，为{"agency_name":rms_fg_agency}, rms_fg_agency为授权Config调用FunctionGraph接口的委托名称
+  value.[N].parameters.{*}.value
+    object    规则参数值
+  value.[N].tags.[N].key
+    string    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
+  value.[N].tags.[N].value
+    string    值。每个值最大长度255个unicode字符。value符合3.2 VALUE字符集规范。
+  value.[N].created_by
+    string    规则的创建者
+  value.[N].target_type
+    string    合规规则修正方式。
+  value.[N].target_id
+    string    修正执行的目标id。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

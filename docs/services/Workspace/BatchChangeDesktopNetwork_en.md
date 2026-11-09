@@ -50,8 +50,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "security_group_ids": [
       {}
     ],
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

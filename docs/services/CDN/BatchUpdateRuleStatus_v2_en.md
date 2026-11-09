@@ -75,9 +75,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rules": [
       {
-        "priority": 1,
-        "rule_id": "value",
-        "status": "value"
+        "priority": 0,
+        "rule_id": "string",
+        "status": "string"
       }
     ]
   },

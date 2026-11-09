@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "conf1",
     "template": {
-      "desc": "value",
-      "templateName": "value"
+      "desc": "Custom",
+      "templateName": "template1"
     }
   },
   "path": {

@@ -148,48 +148,48 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "cn-north-4a,cn-north-4a,cn-north-4a",
     "backup_strategy": {
-      "keep_days": 1,
-      "start_time": "value"
+      "keep_days": 0,
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "postPaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     },
-    "configuration_id": "value",
+    "configuration_id": "452408-ef4b-44c5-94be-305145fg",
     "coordinator_num": 1,
     "datastore": {
-      "type": "value",
-      "version": "value"
+      "type": "GaussDB(for openGauss)",
+      "version": "1.4"
     },
-    "disk_encryption_id": "value",
-    "enable_force_switch": true,
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
+    "disk_encryption_id": "string",
+    "enable_force_switch": false,
+    "enterprise_project_id": "string",
+    "flavor_ref": "gaussdb.opengauss.ee.dn.m6.large.8.in",
     "ha": {
-      "consistency": "value",
-      "instance_mode": "value",
-      "mode": "value",
-      "replication_mode": "value"
+      "consistency": "strong",
+      "instance_mode": "enterprise",
+      "mode": "enterprise",
+      "replication_mode": "sync"
     },
-    "name": "value",
-    "password": "value",
-    "port": "value",
-    "region": "value",
-    "replica_num": 1,
-    "security_group_id": "value",
+    "name": "string",
+    "password": "string",
+    "port": "3306",
+    "region": "string",
+    "replica_num": 3,
+    "security_group_id": "string",
     "sharding_num": 1,
-    "subnet_id": "value",
-    "time_zone": "value",
+    "subnet_id": "string",
+    "time_zone": "string",
     "volume": {
-      "size": 1,
-      "type": "value"
+      "size": 40,
+      "type": "ULTRAHIGH"
     },
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

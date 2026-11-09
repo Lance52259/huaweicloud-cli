@@ -48,10 +48,25 @@
     **约束限制**：不涉及。
     **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号字符。长度为0~512个字符。
     **默认取值**：不涉及。
+  --description
+    optional    string    body    **参数解释**：资源描述信息。
+    **约束限制**：不涉及。
+    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
+    **默认取值**：不涉及。
   --name
     optional    string    body    **参数解释**：计算资源名称。
     **约束限制**：不涉及。
     **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
+    **默认取值**：不涉及。
+  --name
+    optional    string    body    **参数解释**：计算资源名称。
+    **约束限制**：不涉及。
+    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
+    **默认取值**：不涉及。
+  --prometheus_config
+    optional    string    body    **参数解释**：Prometheus监控配置。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
     **默认取值**：不涉及。
   --prometheus_config.aom_prometheus_id
     optional    string    body    **参数解释**：AOM Prometheus实例ID，可通过AOM管理控制台或查询AOM Prometheus实例列表接口获取。
@@ -96,21 +111,21 @@ hcloud AIDataLake UpdateV2Compute --skeleton
   "body": {
     "capacity": [
       {
-        "capacity": 1,
-        "spec_code": "value",
-        "type": "value"
+        "capacity": 1000,
+        "spec_code": "aidatalake.cpu.x86.general.1c2g",
+        "type": "CPU"
       }
     ],
-    "description": "value",
-    "name": "value",
+    "description": {},
+    "name": {},
     "prometheus_config": {
-      "aom_prometheus_id": "value",
-      "enable": true
+      "aom_prometheus_id": "prometheus-001",
+      "enable": false
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },
@@ -133,9 +148,163 @@ hcloud AIDataLake UpdateV2Compute --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    -
+  id
+    string    **参数解释**：计算资源ID。
+    **取值范围**：长度为1~36个英文字母、数字和中划线的组合。
+  name
+    string    **参数解释**：计算资源名称。
+    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
+  name
+    string    **参数解释**：计算资源名称。
+    **约束限制**：不涉及。
+    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
+    **默认取值**：不涉及。
+  description
+    string    **参数解释**：资源描述信息。
+    **取值范围**：字符长度为0~512个字符。
+  description
+    string    **参数解释**：资源描述信息。
+    **取值范围**：不允许输入感叹号、小于号、大于号、等号、与号、双引号、单引号、艾特符、井号、百分号、分号、左括号、右括号、竖线、星号、反斜杠。长度为0~512个字符。
+  charge_mode
+    string    **参数解释**：计费模式。
+    **取值范围**：
+      - postPaid：按需计费。
+      - prePaid：包周期计费。
+    **默认取值**：不涉及。
+  charge_mode
+    string    **参数解释**：计费模式。
+    **取值范围**：
+      - postPaid：按需计费。
+      - prePaid：包周期计费。
+  capacity.[N].type
+    string    **参数解释**：资源类型。
+    **约束限制**：不涉及。
+    **取值范围**：
+      - CPU：中央处理器。
+      - GPU：图形处理器。
+      - NPU：神经网络处理器。
+    **默认取值**：不涉及。
+  capacity.[N].capacity
+    integer    **参数解释**：资源容量数量。CPU资源单位为核，GPU/NPU资源单位为个。
+    **约束限制**：不涉及。
+    **取值范围**：0~48000。
+    **默认取值**：不涉及。
+  capacity.[N].spec_code
+    string    **参数解释**：规格编码。
+    **取值范围**：长度为1~64的英文字母、数字、中划线和点号的组合。
+  capacity.[N].resource_id
+    string    **参数解释**：资源ID。
+    **取值范围**：长度为1~64的英文字母、数字、中划线和点号的组合。
+  properties
+    string    **参数解释**：其他属性键值对映射。
+  properties.{*}
+    string    **参数解释**：计算资源额外属性键值对映射。
+  tags.[N].key
+    string    **参数解释**：标签键。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128个英文字符、数字、下划线、中划线、句点的组合。
+    **默认取值**：不涉及。
+  tags.[N].value
+    string    **参数解释**：标签值。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0~255个字符。
+    **默认取值**：不涉及。
+  prometheus_config
+    string    **参数解释**：Prometheus监控配置。
+  prometheus_config.enable
+    boolean    **参数解释**：是否接入AOM。
+    **约束限制**：不涉及。
+    **取值范围**：
+      - true：接入AOM。
+      - false：不接入AOM。
+    **默认取值**：false。
+  prometheus_config.aom_prometheus_id
+    string    **参数解释**：AOM Prometheus实例ID，可通过AOM管理控制台或查询AOM Prometheus实例列表接口获取。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0~256个字符，支持英文字符、数字、中划线和下划线的组合。
+    **默认取值**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "capacity": [
+    {
+      "capacity": 64,
+      "resource_id": "03141229-84cd-4b1b-9733-dd124320c125",
+      "spec_code": "aidatalake.cpu.x86.general.1c2g",
+      "type": "CPU"
+    }
+  ],
+  "charge_mode": "postPaid",
+  "description": "测试计算资源",
+  "id": "03141229-84cd-4b1b-9733-dd124320c125",
+  "name": "compute-01",
+  "prometheus_config": {
+    "aom_prometheus_id": "prometheus-001",
+    "enable": true
+  },
+  "tags": [
+    {
+      "key": "test",
+      "value": "ai"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

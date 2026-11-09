@@ -58,14 +58,14 @@ hcloud LTS CreateNotificationTemplate --skeleton
 ```json
 {
   "body": {
-    "desc": "value",
-    "locale": "value",
-    "name": "value",
-    "source": "value",
+    "desc": "这是一个描叙",
+    "locale": "zh-cn",
+    "name": "keywords_template",
+    "source": "LTS",
     "templates": [
       {
-        "content": "value",
-        "sub_type": "value",
+        "content": "告警级别：${event_severity};\n发生时间：${starts_at};\n告警源：$event.metadata.resource_provider;\n资源类型：$event.metadata.resource_type;\n资源标识：${resources};\n统计类型：关键词统计;\n表达式：$event.annotations.condition_expression;\n当前值: $event.annotations.current_value;\n统计周期：$event.annotations.frequency;\n查询时间：$event.annotations.results[0].time;\n查询日志：$event.annotations.results[0].raw_results;",
+        "sub_type": "email",
         "topic": "value"
       }
     ],

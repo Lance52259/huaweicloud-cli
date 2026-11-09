@@ -135,77 +135,77 @@ hcloud COC UpdateScheduledTask --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "associated_task_enterprise_project_id": "value",
-    "associated_task_id": "value",
-    "associated_task_name": "value",
-    "associated_task_name_en": "value",
-    "associated_task_type": "value",
+    "agency_name": "string",
+    "associated_task_enterprise_project_id": "string",
+    "associated_task_id": "Customization",
+    "associated_task_name": "string",
+    "associated_task_name_en": "string",
+    "associated_task_type": "COMMUNAL",
     "enable_approve": true,
     "enable_message_notification": true,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "input_param": {
       "{*}": "value"
     },
     "message_notification": {
-      "notification_endpoint_type": "value",
-      "policy": "value",
-      "protocol": "value",
-      "recipients": "value",
-      "schedule_role_id": "value",
-      "schedule_scene_id": "value"
+      "notification_endpoint_type": "USER",
+      "policy": "START_EXECUTION",
+      "protocol": "DEFAULT",
+      "recipients": "string",
+      "schedule_role_id": "string",
+      "schedule_scene_id": "string"
     },
-    "name": "value",
+    "name": "patch_scan_job",
     "reviewer_notification": {
-      "notification_endpoint_type": "value",
-      "policy": "value",
-      "protocol": "value",
-      "recipients": "value",
-      "schedule_role_id": "value",
-      "schedule_scene_id": "value"
+      "notification_endpoint_type": "USER",
+      "policy": "START_EXECUTION",
+      "protocol": "DEFAULT",
+      "recipients": "string",
+      "schedule_role_id": "string",
+      "schedule_scene_id": "string"
     },
-    "reviewer_user_name": "value",
-    "risk_level": "value",
-    "runbook_instance_mode": "value",
+    "reviewer_user_name": "string",
+    "risk_level": "HIGH",
+    "runbook_instance_mode": "SAME",
     "target_instances": [
       {
-        "batch_strategy": "value",
-        "order_no": 1,
-        "target_instances": "value",
+        "batch_strategy": "AUTO_BATCH",
+        "order_no": 0,
+        "target_instances": "string",
         "target_resource": {
-          "app_name": "value",
-          "id": "value",
+          "app_name": "COC-CDR.COC-CDR_component.分组01",
+          "id": "cn-north-7",
           "params": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "name",
+              "value": "张三"
             }
           ],
-          "region_id": "value",
-          "type": "value"
+          "region_id": "cn-north-7",
+          "type": "region"
         },
-        "target_selection": "value"
+        "target_selection": "ALL"
       }
     ],
-    "task_type": "value",
+    "task_type": "RUNBOOK",
     "ticket_infos": [
       {
-        "scope_id": "value",
-        "target_id": "value",
-        "ticket_id": "value",
-        "ticket_type": "value"
+        "scope_id": "cn-north-7",
+        "target_id": "64db3cb747c26529355eb32f",
+        "ticket_id": "CM202405221739540119523656",
+        "ticket_type": "CHANGE"
       }
     ],
     "trigger_time": {
-      "cron": "value",
-      "period": "value",
-      "periodic_scheduled_time": "value",
-      "policy": "value",
-      "scheduled_close_time": 1,
-      "single_scheduled_time": 1,
-      "time_zone": "value"
+      "cron": "0 15 10 ? * *",
+      "period": "1,2,3,5,6",
+      "periodic_scheduled_time": "00:00:00",
+      "policy": "PERIODIC",
+      "scheduled_close_time": 1683772662000,
+      "single_scheduled_time": 1683772662000,
+      "time_zone": "string"
     },
-    "version_no": "value"
+    "version_no": "string"
   },
   "path": {
     "task_id": "value"

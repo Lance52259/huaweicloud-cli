@@ -1053,43 +1053,43 @@ hcloud DRS BatchCreateJobsAsync/v5 --skeleton
       {
         "alarm_notify": {
           "alarm_to_user": true,
-          "delay_time": 1,
-          "rpo_delay": 1,
-          "rto_delay": 1,
-          "topic_urn": "value"
+          "delay_time": 0,
+          "rpo_delay": 0,
+          "rto_delay": 0,
+          "topic_urn": "urn:smn:cn-east-3:05f03202268025e12f4bc00a36a6c166:test"
         },
         "base_info": {
-          "charging_mode": "value",
-          "description": "value",
-          "engine_type": "value",
-          "enterprise_project_id": "value",
-          "expired_days": "value",
+          "charging_mode": "period",
+          "description": "string",
+          "engine_type": "oracle-to-gaussdbv5",
+          "enterprise_project_id": "string",
+          "expired_days": "14",
           "is_open_fast_clean": true,
-          "job_direction": "value",
-          "job_type": "value",
-          "multi_write": true,
-          "name": "value",
-          "net_type": "value",
-          "start_time": "value",
+          "job_direction": "up",
+          "job_type": "migration",
+          "multi_write": "",
+          "name": "DRS-0001",
+          "net_type": "",
+          "start_time": "string",
           "tags": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ],
-          "task_type": "value"
+          "task_type": "FULL_TRANS"
         },
         "db_object": {
           "object_info": {
             "{*}": {
               "all": true,
               "is_synchronized": true,
-              "name": "value",
+              "name": "string",
               "schemas": {
                 "{*}": {
                   "all": true,
-                  "name": "value",
-                  "sync_type": "value",
+                  "name": "string",
+                  "sync_type": "string",
                   "tables": {
                     "{*}": {
                       "all": true,
@@ -1097,34 +1097,34 @@ hcloud DRS BatchCreateJobsAsync/v5 --skeleton
                         "{*}": {
                           "additional": true,
                           "filtered": true,
-                          "index_for_data_filtering": "value",
-                          "name": "value",
-                          "operation_type": "value",
-                          "primary_key_for_column_filtering": "value",
-                          "primary_key_for_data_filtering": "value",
-                          "sync_type": "value",
-                          "type": "value",
-                          "value": "value"
+                          "index_for_data_filtering": "string",
+                          "name": "string",
+                          "operation_type": "string",
+                          "primary_key_for_column_filtering": "string",
+                          "primary_key_for_data_filtering": "string",
+                          "sync_type": "string",
+                          "type": "string",
+                          "value": "string"
                         }
                       },
                       "config_conditions": [
                         {}
                       ],
-                      "db_alias_name": "value",
+                      "db_alias_name": "string",
                       "filter_conditions": [
                         {}
                       ],
                       "filtered": true,
                       "is_synchronized": true,
-                      "name": "value",
-                      "schema_alias_name": "value",
-                      "sync_type": "value",
-                      "type": "value"
+                      "name": "string",
+                      "schema_alias_name": "string",
+                      "sync_type": "string",
+                      "type": "table"
                     }
                   }
                 }
               },
-              "sync_type": "value",
+              "sync_type": "config",
               "tables": {
                 "{*}": {
                   "all": true,
@@ -1132,188 +1132,188 @@ hcloud DRS BatchCreateJobsAsync/v5 --skeleton
                     "{*}": {
                       "additional": true,
                       "filtered": true,
-                      "index_for_data_filtering": "value",
-                      "name": "value",
-                      "operation_type": "value",
-                      "primary_key_for_column_filtering": "value",
-                      "primary_key_for_data_filtering": "value",
-                      "sync_type": "value",
-                      "type": "value",
-                      "value": "value"
+                      "index_for_data_filtering": "string",
+                      "name": "string",
+                      "operation_type": "string",
+                      "primary_key_for_column_filtering": "string",
+                      "primary_key_for_data_filtering": "string",
+                      "sync_type": "string",
+                      "type": "string",
+                      "value": "string"
                     }
                   },
                   "config_conditions": [
                     {}
                   ],
-                  "db_alias_name": "value",
+                  "db_alias_name": "string",
                   "filter_conditions": [
                     {}
                   ],
                   "filtered": true,
                   "is_synchronized": true,
-                  "name": "value",
-                  "schema_alias_name": "value",
-                  "sync_type": "value",
-                  "type": "value"
+                  "name": "string",
+                  "schema_alias_name": "string",
+                  "sync_type": "string",
+                  "type": "table"
                 }
               },
-              "total_table_num": 1
+              "total_table_num": 0
             }
           },
-          "object_scope": "value",
+          "object_scope": "all",
           "target_root_db": {
-            "db_encoding": "value",
-            "db_name": "value"
+            "db_encoding": "utf8",
+            "db_name": "ttt"
           }
         },
         "db_param": {
           "common": [
             {
-              "key": "value",
-              "target_value": "value"
+              "key": "binlog_stmt_cache_size",
+              "target_value": "32678"
             }
           ],
           "performance": [
             {
-              "key": "value",
-              "target_value": "value"
+              "key": "binlog_stmt_cache_size",
+              "target_value": "32678"
             }
           ]
         },
         "node_info": {
           "base_info": {
-            "arch": "value",
-            "availability_zone": "value",
-            "instance_type": "value",
-            "role": "value",
-            "status": "value"
+            "arch": "x86",
+            "availability_zone": "string",
+            "instance_type": "single",
+            "role": "string",
+            "status": "string"
           },
           "spec": {
-            "node_type": "value"
+            "node_type": "micro"
           },
           "vpc": {
-            "custom_node_ip": "value",
-            "security_group_id": "value",
-            "subnet_id": "value",
-            "vpc_id": "value"
+            "custom_node_ip": "string",
+            "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+            "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+            "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
           }
         },
         "period_order": {
-          "is_auto_renew": 1,
-          "period_num": 1,
-          "period_type": 1
+          "is_auto_renew": 0,
+          "period_num": 0,
+          "period_type": 2
         },
         "policy_config": {
-          "conflict_policy": "value",
-          "data_sync_topology_type": "value",
+          "conflict_policy": "ignore",
+          "data_sync_topology_type": "one2one",
           "ddl_trans": true,
-          "dml_types": "value",
-          "filter_ddl_policy": "value",
-          "increment_read_mode": "value",
+          "dml_types": "string",
+          "filter_ddl_policy": "drop_database",
+          "increment_read_mode": "string",
           "index_trans": true,
           "is_create_table_with_index": true,
-          "support_ddl_info": "value",
-          "sync_type_policy": "value"
+          "support_ddl_info": "CREATE_TABLE",
+          "sync_type_policy": "string"
         },
         "public_ip_list": [
           {
-            "id": "value",
-            "public_ip": "value",
-            "type": "value"
+            "id": "string",
+            "public_ip": "string",
+            "type": "master"
           }
         ],
         "source_endpoint": [
           {
             "cloud": {
-              "az_code": "value",
-              "project_id": "value",
-              "region": "value"
+              "az_code": "cn-north-4a：华北-北京四-可用区1",
+              "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+              "region": "cn-north-4：华北-北京四，cn-east-3：华东-上海一，cn-south-1：华南-广州"
             },
             "config": {
               "is_target_readonly": true,
-              "node_num": 1
+              "node_num": 0
             },
             "customized_dns": {
-              "dns_ip": "value",
+              "dns_ip": "string",
               "is_set_dns": true,
-              "set_dns_action": "value"
+              "set_dns_action": "add"
             },
-            "db_type": "value",
+            "db_type": "oracle",
             "endpoint": {
-              "db_name": "value",
-              "db_password": "value",
-              "db_port": "value",
-              "db_user": "value",
-              "endpoint_name": "value",
-              "id": "value",
-              "instance_id": "value",
-              "instance_name": "value",
-              "ip": "value"
+              "db_name": "string",
+              "db_password": "******",
+              "db_port": "3306",
+              "db_user": "root",
+              "endpoint_name": "oracle",
+              "id": "string",
+              "instance_id": "string",
+              "instance_name": "string",
+              "ip": "MySQL:ip;MongoDB:ip:port,ip:port,ip:port;DDS:ip:port,ip:port;Redis集群：ip:port,ip:port;"
             },
-            "endpoint_role": "value",
-            "endpoint_type": "value",
+            "endpoint_role": "so",
+            "endpoint_type": "offline",
             "ssl": {
-              "ssl_cert_check_sum": "value",
-              "ssl_cert_key": "value",
-              "ssl_cert_name": "value",
-              "ssl_cert_password": "value",
+              "ssl_cert_check_sum": "string",
+              "ssl_cert_key": "string",
+              "ssl_cert_name": "string",
+              "ssl_cert_password": "string",
               "ssl_link": true
             },
             "vpc": {
-              "security_group_id": "value",
-              "subnet_id": "value",
-              "vpc_id": "value"
+              "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+              "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+              "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
             }
           }
         ],
         "speed_limit": [
           {
-            "begin": "value",
-            "end": "value",
-            "speed": "value"
+            "begin": "01:00",
+            "end": "15:59",
+            "speed": "50"
           }
         ],
         "target_endpoint": [
           {
             "cloud": {
-              "az_code": "value",
-              "project_id": "value",
-              "region": "value"
+              "az_code": "cn-north-4a：华北-北京四-可用区1",
+              "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+              "region": "cn-north-4：华北-北京四，cn-east-3：华东-上海一，cn-south-1：华南-广州"
             },
             "config": {
               "is_target_readonly": true,
-              "node_num": 1
+              "node_num": 0
             },
             "customized_dns": {
-              "dns_ip": "value",
+              "dns_ip": "string",
               "is_set_dns": true,
-              "set_dns_action": "value"
+              "set_dns_action": "add"
             },
-            "db_type": "value",
+            "db_type": "oracle",
             "endpoint": {
-              "db_name": "value",
-              "db_password": "value",
-              "db_port": "value",
-              "db_user": "value",
-              "endpoint_name": "value",
-              "id": "value",
-              "instance_id": "value",
-              "instance_name": "value",
-              "ip": "value"
+              "db_name": "string",
+              "db_password": "******",
+              "db_port": "3306",
+              "db_user": "root",
+              "endpoint_name": "oracle",
+              "id": "string",
+              "instance_id": "string",
+              "instance_name": "string",
+              "ip": "MySQL:ip;MongoDB:ip:port,ip:port,ip:port;DDS:ip:port,ip:port;Redis集群：ip:port,ip:port;"
             },
-            "endpoint_role": "value",
-            "endpoint_type": "value",
+            "endpoint_role": "so",
+            "endpoint_type": "offline",
             "ssl": {
-              "ssl_cert_check_sum": "value",
-              "ssl_cert_key": "value",
-              "ssl_cert_name": "value",
-              "ssl_cert_password": "value",
+              "ssl_cert_check_sum": "string",
+              "ssl_cert_key": "string",
+              "ssl_cert_name": "string",
+              "ssl_cert_password": "string",
               "ssl_link": true
             },
             "vpc": {
-              "security_group_id": "value",
-              "subnet_id": "value",
-              "vpc_id": "value"
+              "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+              "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+              "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
             }
           }
         ],
@@ -1321,47 +1321,47 @@ hcloud DRS BatchCreateJobsAsync/v5 --skeleton
           "full_sync": [
             {
               "availability": true,
-              "param_name": "value",
-              "param_value": "value"
+              "param_name": "string",
+              "param_value": "string"
             }
           ],
           "incre_apply": [
             {
               "availability": true,
-              "param_name": "value",
-              "param_value": "value"
+              "param_name": "string",
+              "param_value": "string"
             }
           ],
           "incre_capture": [
             {
               "availability": true,
-              "param_name": "value",
-              "param_value": "value"
+              "param_name": "string",
+              "param_value": "string"
             }
           ],
           "incre_relay": [
             {
               "availability": true,
-              "param_name": "value",
-              "param_value": "value"
+              "param_name": "string",
+              "param_value": "string"
             }
           ]
         },
         "user_migration": {
           "is_migrate_user": true,
           "is_set_password": true,
-          "password": "value",
+          "password": "string",
           "role_list": [
             {
-              "role": "value"
+              "role": "string"
             }
           ],
           "user_list": [
             {
-              "account": "value",
-              "id": "value",
+              "account": "string",
+              "id": "string",
               "is_set_password": true,
-              "password": "value"
+              "password": "string"
             }
           ]
         }

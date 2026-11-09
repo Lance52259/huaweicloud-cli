@@ -49,11 +49,11 @@ hcloud EC AddVrrpConfig --skeleton
 ```json
 {
   "body": {
-    "active_equipment_id": "value",
-    "active_interface_name": "value",
-    "standby_equipment_id": "value",
-    "standby_interface_name": "value",
-    "virtual_ip": "value"
+    "active_equipment_id": "3640b547-0164-40ed-9835-5cb194483ac4",
+    "active_interface_name": "ieg001",
+    "standby_equipment_id": "cb4a631d-2e3f-4e33-88f6-ca3fa348c36c",
+    "standby_interface_name": "ieg002",
+    "virtual_ip": "192.168.1.1"
   },
   "path": {
     "domain_id": "value",
@@ -74,6 +74,24 @@ hcloud EC AddVrrpConfig --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  ieg_id
+    string    智能企业网关ID
+  virtual_router_id
+    integer    虚路由ID
+  virtual_ip
+    string    虚IP
+  active_equipment_id
+    string    主设备ID
+  active_interface_name
+    string    主设备接口名字
+  standby_equipment_id
+    string    备设备ID
+  standby_interface_name
+    string    备设备接口名字
+```
 
 ## 输出示例
 

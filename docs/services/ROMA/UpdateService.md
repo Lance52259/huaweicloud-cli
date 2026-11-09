@@ -46,9 +46,9 @@ hcloud ROMA UpdateService --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "service_name": "value",
-    "status": 1
+    "description": "string",
+    "service_name": "string",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

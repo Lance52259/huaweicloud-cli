@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Central network ID.
   --domain_id
     required    string    path    Account ID.
-  --central_network
-    required    object    body    -
   --central_network.auto_associate_route_enabled
     optional    boolean    body    Whether to enable Default Route Table Association.
   --central_network.auto_propagate_route_enabled
@@ -56,19 +54,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "central_network": {
       "auto_associate_route_enabled": true,
       "auto_propagate_route_enabled": true,
-      "description": "value",
-      "name": "value",
+      "description": "description",
+      "name": "name",
       "tags": [
         {
-          "key": "value",
+          "key": "key",
           "value": "value"
         }
       ]
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -85,6 +83,51 @@ hcloud CC UpdateCentralNetwork/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  central_network.id
+    string    Instance ID.
+  central_network.name
+    string    Instance name.
+  central_network.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  central_network.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network.domain_id
+    string    ID of the account that the instance belongs to.
+  central_network.state
+    string    Central network status.
+    - **AVAILABLE**
+    - **UPDATING**
+    - **FAILED**
+    - **CREATING**
+    - **DELETING**
+    - **DELETED**
+    - **RESTORING**
+  central_network.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  central_network.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  central_network.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  central_network.default_plane_id
+    string    ID of the default central network plane.
+  central_network.auto_associate_route_enabled
+    boolean    Whether to enable Default Route Table Association.
+  central_network.auto_propagate_route_enabled
+    boolean    Whether to enable Default Route Table Propagation.
+  central_network.planes.[N]
+    array<string>    Details of the central network plane.
+  central_network.er_instances.[N]
+    array<string>    List of enterprise routers on a central network.
+  central_network.connections.[N]
+    array<string>    List of the enterprise router attachments on a central network.
+```
 
 ## Output Examples
 

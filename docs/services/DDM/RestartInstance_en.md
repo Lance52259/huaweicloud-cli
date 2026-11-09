@@ -35,6 +35,16 @@ hcloud DDM RestartInstance --cli-profile=profileName --project_id=value --instan
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instanceId
+    string    DDM instance ID.
+  instanceName
+    string    DDM instance name.
+  jobId
+    string    Task ID.
+```
 
 ## Output Examples
 

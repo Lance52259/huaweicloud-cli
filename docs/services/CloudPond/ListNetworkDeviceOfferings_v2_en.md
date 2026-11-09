@@ -22,12 +22,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --pay_mode.[N]
-    optional    array<string>    query    Billing mode
-  --period_num.[N]
-    optional    array<integer>    query    Purchase duration
-  --storage_type.[N]
-    optional    array<string>    query    Storage type
+  --pay_mode
+    optional    array    query    Billing mode
+  --period_num
+    optional    array    query    Purchase duration
+  --storage_type
+    optional    array    query    Storage type
   --zone_code
     optional    string    query    Area code
 ```
@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "limit": 1,
     "marker": "value",
-    "pay_mode.[N]": [
+    "pay_mode": [
       "value1"
     ],
-    "period_num.[N]": [
+    "period_num": [
       "value1"
     ],
-    "storage_type.[N]": [
+    "storage_type": [
       "value1"
     ],
     "zone_code": "value"
@@ -83,50 +83,49 @@ hcloud CloudPond ListNetworkDeviceOfferings/v2 --cli-profile=profileName --cli-j
 Successful response (HTTP 200) fields:
 
 ```text
-  offerings
-    array    Offering list.
-  offerings.id
+  offerings.[N].id
     string    The network device offering ID
-  offerings.product_info
-    string    -
-  offerings.product_info.cloud_service_type
-    string    Cloud service type.
-  offerings.product_info.resource_spec_code
-    string    Resource code.
-  offerings.product_info.resource_type
-    string    Resource type.
-  offerings.sale_cycles
-    array    -
-  offerings.sale_cycles.pay_mode
-    string    -
-  offerings.sale_cycles.period_num
-    integer    The number of sales cycles.
-  offerings.sale_cycles.period_type
-    string    -
-  offerings.scene_code
-    string    Sales scenario code.
-  offerings.spec
-    string    -
-  offerings.spec.id
-    string    Network device specification ID.
-  offerings.spec.name
-    string    Network device specification name.
-  offerings.spec.performance_type
-    string    Usage
-  offerings.spec.power
-    integer    Device power (W).
-  offerings.spec.unit
-    integer    Device height (U spaces).
-  offerings.status
-    string    -
-  offerings.zone_code
+  offerings.[N].zone_code
     string    Area code, which indicates that devices can be purchased and deployed in this area.
-  page_info
-    string    -
-  page_info.current_count
-    integer    Number of records on the current page
+  offerings.[N].scene_code
+    string    Sales scenario code.
+  offerings.[N].status
+    string    Rack status.
+    - **TESTING**: testing
+    - **ONSALE**: on sale
+    - **SUSPENDED**: discontinued
+    - **RETIREMENT**: product retirement
+  offerings.[N].spec.id
+    string    Network device specification ID.
+  offerings.[N].spec.name
+    string    Network device specification name.
+  offerings.[N].spec.power
+    integer    Device power (W).
+  offerings.[N].spec.unit
+    integer    Device height (U spaces).
+  offerings.[N].spec.performance_type
+    string    Usage
+  offerings.[N].product_info.cloud_service_type
+    string    Cloud service type.
+  offerings.[N].product_info.resource_type
+    string    Resource type.
+  offerings.[N].product_info.resource_spec_code
+    string    Resource code.
+  offerings.[N].sale_cycles.[N].pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  offerings.[N].sale_cycles.[N].period_type
+    string    Yearly/Monthly type.
+    - **year**
+  offerings.[N].sale_cycles.[N].period_num
+    integer    The number of sales cycles.
   page_info.next_marker
     string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

@@ -122,10 +122,10 @@ hcloud HSS BatchChangeEvent --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "event_type": 1,
-    "handler": "value",
-    "operate_type": "value"
+    "category": "host",
+    "event_type": 1001,
+    "handler": "handler",
+    "operate_type": "ignore"
   },
   "path": {
     "project_id": "value"

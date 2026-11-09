@@ -35,6 +35,18 @@ hcloud GA ListTags --cli-profile=profileName --resource_type=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    匹配的标签键。
+  tags.[N].values.[N]
+    array<string>    匹配的标签值。
+  total_count
+    integer    资源总数量。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

@@ -81,9 +81,9 @@ hcloud CFW CreateEastWestFirewall --skeleton
 ```json
 {
   "body": {
-    "er_id": "value",
-    "inspection_cidr": "value",
-    "mode": "value"
+    "er_id": "string",
+    "inspection_cidr": "string",
+    "mode": "string"
   },
   "path": {
     "project_id": "value"

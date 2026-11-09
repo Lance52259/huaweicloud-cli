@@ -43,9 +43,9 @@ hcloud UCS CreateFederationConnection --skeleton
 ```json
 {
   "body": {
-    "projectID": "value",
-    "subnetID": "value",
-    "vpcID": "value"
+    "projectID": "string",
+    "subnetID": "string",
+    "vpcID": "string"
   },
   "path": {
     "clustergroupid": "value"

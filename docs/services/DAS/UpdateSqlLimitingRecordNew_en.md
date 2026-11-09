@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "item_ids": "value",
-    "max_connection": 1,
-    "max_waiting": 1
+    "engine_type": "mysql",
+    "item_ids": "1270,1271",
+    "max_connection": 10,
+    "max_waiting": 0
   },
   "path": {
     "instance_id": "value",

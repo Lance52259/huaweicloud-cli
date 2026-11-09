@@ -34,6 +34,44 @@ hcloud GA ListIpGroups --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  ip_groups.[N].id
+    string    IP地址组ID。
+  ip_groups.[N].name
+    string    IP地址组名称。
+  ip_groups.[N].description
+    string    IP地址组描述。
+  ip_groups.[N].status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  ip_groups.[N].ip_list.[N].cidr
+    string    IP地址组中的IP网段，cidr格式。
+  ip_groups.[N].ip_list.[N].description
+    string    IP地址组中的IP网段描述。
+  ip_groups.[N].ip_list.[N].created_at
+    string    创建时间。
+  ip_groups.[N].associated_listeners.[N].listener_id
+    string    监听器ID。
+  ip_groups.[N].associated_listeners.[N].type
+    string    访问控制策略类型,即黑名单还是白名单, 取值：
+    - BLACK：黑名单
+    - WHITE：白名单
+  ip_groups.[N].created_at
+    string    创建时间。
+  ip_groups.[N].updated_at
+    string    更新时间。
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

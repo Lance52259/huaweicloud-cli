@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "jobParams": [
       {
-        "name": "value",
-        "paramType": "value",
-        "value": "value"
+        "name": "string",
+        "paramType": "variable",
+        "value": "string"
       }
     ]
   },

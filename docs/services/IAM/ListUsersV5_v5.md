@@ -24,6 +24,18 @@
     optional    integer    query    每页显示的条目数量，范围为1到200条，默认为100条。
   --marker
     optional    string    query    分页标记，长度为4到400个字符，只包含字母、数字、"+"、"/"、"="、"-"和"_"的字符串。
+  --service_specific_credential_id
+    optional    string    query    **参数解释**：
+    服务专属凭证的标识符 ID。
+    
+    **约束限制**：
+    不涉及。
+    
+    **取值范围**：
+    长度固定为20，格式为HSSC + 16位随机字符，只能包含大小写字母和数字。
+    
+    **默认取值**：
+    不涉及。
 ```
 
 ## 请求示例
@@ -46,7 +58,8 @@ hcloud IAM ListUsersV5/v5 --skeleton
     "access_key_id": "value",
     "group_id": "value",
     "limit": 1,
-    "marker": "value"
+    "marker": "value",
+    "service_specific_credential_id": "value"
   }
 }
 ```
@@ -63,6 +76,28 @@ hcloud IAM ListUsersV5/v5 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  users.[N].description
+    string    IAM用户描述信息，长度为0到255个字符，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+  users.[N].user_name
+    string    IAM用户名，长度为1到64个字符，只包含字母、数字、"_"、"-"、"."和空格的字符串，且首位不能为数字。
+  users.[N].is_root_user
+    boolean    IAM用户是否为根用户。
+  users.[N].created_at
+    string    IAM用户创建时间。
+  users.[N].user_id
+    string    IAM用户ID。
+  users.[N].urn
+    string    统一资源名称。
+  users.[N].enabled
+    boolean    IAM用户是否启用。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

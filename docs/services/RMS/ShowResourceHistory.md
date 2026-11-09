@@ -74,6 +74,64 @@ hcloud RMS ShowResourceHistory --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  items.[N].domain_id
+    string    用户id
+  items.[N].resource_id
+    string    资源id
+  items.[N].resource_type
+    string    资源类型
+  items.[N].capture_time
+    string    该资源在RMS系统捕获时间
+  items.[N].status
+    string    资源状态
+  items.[N].relations.[N].relation_type
+    string    关系类型
+  items.[N].relations.[N].from_resource_type
+    string    源资源类型
+  items.[N].relations.[N].to_resource_type
+    string    目的资源类型
+  items.[N].relations.[N].from_resource_id
+    string    源资源ID
+  items.[N].relations.[N].to_resource_id
+    string    目的资源ID
+  items.[N].resource.id
+    string    资源id
+  items.[N].resource.name
+    string    资源名称
+  items.[N].resource.provider
+    string    云服务名称
+  items.[N].resource.type
+    string    资源类型
+  items.[N].resource.region_id
+    string    区域id
+  items.[N].resource.project_id
+    string    Openstack中的项目id
+  items.[N].resource.project_name
+    string    Openstack中的项目名称
+  items.[N].resource.ep_id
+    string    企业项目id
+  items.[N].resource.ep_name
+    string    企业项目名称
+  items.[N].resource.checksum
+    string    资源详情校验码
+  items.[N].resource.created
+    string    资源创建时间
+  items.[N].resource.updated
+    string    资源更新时间
+  items.[N].resource.provisioning_state
+    string    资源操作状态
+  items.[N].resource.tags.{*}
+    string    资源Tag
+  items.[N].resource.properties.{*}
+    object    资源详细属性
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

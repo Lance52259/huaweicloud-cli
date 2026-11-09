@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "client_id": "value",
-    "client_secret": "value",
-    "code": "value",
-    "device_code": "value",
-    "grant_type": "value",
-    "redirect_uri": "value",
-    "refresh_token": "value",
+    "client_id": "string",
+    "client_secret": "string",
+    "code": "string",
+    "device_code": "string",
+    "grant_type": "authorization_code",
+    "redirect_uri": "string",
+    "refresh_token": "string",
     "scopes": [
       {}
     ]
@@ -76,6 +76,20 @@ hcloud IdentityCenterOIDC CreateToken --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  token_info.access_token
+    string    Opaque token used to access IAM Identity Center resources assigned to users
+  token_info.expires_in
+    integer    Expiration time (in seconds) of an access token
+  token_info.id_token
+    string    Opaque token used to identify a user
+  token_info.refresh_token
+    string    Refresh token, which can be used to obtain a new access token after the original access token expires
+  token_info.token_type
+    string    Used to notify the client that the returned token is an access token. The value is BearerToken currently.
+```
 
 ## Output Examples
 

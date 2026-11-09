@@ -74,35 +74,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_token": "value",
+    "access_token": "testxxxxtest",
     "check_type": [
       {}
     ],
     "enable_fossbot": true,
-    "endpoint_id": "value",
-    "git_branch": "value",
-    "git_url": "value",
+    "endpoint_id": "cd9f6b87ffae43f08cc70a24c7fd7482",
+    "git_branch": "master",
+    "git_url": "http://github.*******.git",
     "inc_config": {
-      "action": "value",
-      "event_type": "value",
-      "git_source_branch": "value",
-      "git_target_branch": "value",
-      "merge_id": "value",
-      "parent_task_id": "value",
-      "title": "value"
+      "action": "open",
+      "event_type": "merge_request",
+      "git_source_branch": "develop",
+      "git_target_branch": "master",
+      "merge_id": "12321",
+      "parent_task_id": "4d8b52e071ce4f73bb552d27076f5e1a",
+      "title": "New Test Cases"
     },
     "language": [
       {}
     ],
-    "resource_pool_id": "value",
+    "resource_pool_id": "cd9f6b87ffae43f08cc70a24c7fd7482",
     "rule_sets": [
       {
-        "language": "value",
-        "ruleset_id": "value"
+        "language": "cpp",
+        "ruleset_id": "4d8b52e071ce4f73bb552d27076f5e1a"
       }
     ],
-    "task_type": "value",
-    "username": "value"
+    "task_type": "full",
+    "username": "test"
   },
   "path": {
     "project_id": "value"

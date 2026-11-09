@@ -46,12 +46,12 @@ hcloud IDT PatchUpdateVersionXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "id": 1,
-        "iteration": 1,
-        "version": "value"
+        "id": 0,
+        "iteration": 0,
+        "version": "string"
       }
     ]
   },

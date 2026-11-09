@@ -87,18 +87,18 @@ hcloud VPC CreateSecurityGroupRule/v3 --skeleton
   "body": {
     "dry_run": true,
     "security_group_rule": {
-      "action": "value",
-      "description": "value",
-      "direction": "value",
+      "action": "string",
+      "description": "string",
+      "direction": "string",
       "enabled": true,
-      "ethertype": "value",
-      "multiport": "value",
-      "priority": 1,
-      "protocol": "value",
-      "remote_address_group_id": "value",
-      "remote_group_id": "value",
-      "remote_ip_prefix": "value",
-      "security_group_id": "value"
+      "ethertype": "string",
+      "multiport": "string",
+      "priority": 0,
+      "protocol": "string",
+      "remote_address_group_id": "string",
+      "remote_group_id": "string",
+      "remote_ip_prefix": "string",
+      "security_group_id": "string"
     }
   },
   "path": {

@@ -103,11 +103,11 @@ hcloud eiHealth CreateMessageFeedback/v2 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
+    "content": "string",
     "labels": [
       {}
     ],
-    "type": "value"
+    "type": "upvote"
   },
   "path": {
     "chat_id": "value",

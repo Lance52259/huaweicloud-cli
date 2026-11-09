@@ -91,13 +91,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database": "value",
-    "end_time": "value",
-    "limit": 1,
-    "line_num": "value",
-    "node_id": "value",
-    "operate_type": "value",
-    "start_time": "value"
+    "database": "string",
+    "end_time": "string",
+    "limit": 0,
+    "line_num": "string",
+    "node_id": "string",
+    "operate_type": "string",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

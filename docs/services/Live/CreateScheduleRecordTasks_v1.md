@@ -48,12 +48,12 @@ hcloud Live CreateScheduleRecordTasks/v1 --skeleton
 ```json
 {
   "body": {
-    "app": "value",
-    "domain": "value",
-    "end_time": 1,
-    "start_time": 1,
-    "stream": "value",
-    "template_id": "value"
+    "app": "string",
+    "domain": "string",
+    "end_time": 0,
+    "start_time": 0,
+    "stream": "string",
+    "template_id": "string"
   },
   "path": {
     "project_id": "value"

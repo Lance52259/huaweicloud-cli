@@ -71,24 +71,20 @@ hcloud CloudPond ListStorageTypes/v2 --cli-profile=profileName --cli-jsonInput=r
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Number of records on the current page
+  storage_types.[N].id
+    string    Storage type ID. The value is in UUID format.
+  storage_types.[N].name
+    string    The storage type for sale.
+  storage_types.[N].zone_code
+    string    Area code, which indicates that devices can be purchased and deployed in this area.
+  storage_types.[N].expand_capacity_step
+    integer    Purchase increments. If the value is **0**, only the capacity in **gears** can be purchased.
+  storage_types.[N].supported_capacities.[N]
+    array<integer>    Fixed purchase capacity. If this parameter is left blank, the capacity is purchased by purchase increment.
   page_info.next_marker
     string    Next page marker
-  storage_types
-    array    Storage type list.
-  storage_types.expand_capacity_step
-    integer    Purchase increments. If the value is **0**, only the capacity in **gears** can be purchased.
-  storage_types.id
-    string    Storage type ID. The value is in UUID format.
-  storage_types.name
-    string    The storage type for sale.
-  storage_types.supported_capacities
-    array    Fixed purchase capacity. If this parameter is left blank, the capacity is purchased by purchase increment.
-  storage_types.zone_code
-    string    Area code, which indicates that devices can be purchased and deployed in this area.
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

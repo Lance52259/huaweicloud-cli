@@ -60,11 +60,11 @@ hcloud IDT ListTargetTypeDefinitionInheritLink --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "latestOnly": true,
-      "sourceId": 1,
-      "targetType": "value"
+      "sourceId": 0,
+      "targetType": "string"
     }
   },
   "path": {

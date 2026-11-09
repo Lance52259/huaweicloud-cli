@@ -60,18 +60,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "end_time": 1,
-    "event_name": "value",
-    "id": "value",
-    "job_id": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "end_time": 1716610000,
+    "event_name": "xxxx event",
+    "id": "channelId",
+    "job_id": "job_id",
     "package_info": {
-      "packaging_group_id": "value",
-      "resource_id": "value"
+      "packaging_group_id": "vod_group_id",
+      "resource_id": "resource_id"
     },
-    "start_time": 1,
-    "task_desc": "value"
+    "start_time": 0,
+    "task_desc": "Task Description"
   },
   "path": {
     "project_id": "value"

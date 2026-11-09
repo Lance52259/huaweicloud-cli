@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --association
-    required    object    body    -
   --association.attachment_id
     required    string    body    Attachment ID of the cloud connection.
   --association.segment_id
@@ -46,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "association": {
-      "attachment_id": "value",
-      "segment_id": "value"
+      "attachment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "segment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -69,6 +67,34 @@ hcloud CC DisableCloudConnectionAssociation/v3 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  association.id
+    string    Instance ID.
+  association.domain_id
+    string    ID of the account that the instance belongs to.
+  association.cloud_connection_id
+    string    Cloud connection ID.
+  association.attachment_id
+    string    Attachment ID of the cloud connection.
+  association.segment_id
+    string    Cloud connection segment ID.
+  association.state
+    string    Cloud connection association status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  association.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  association.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+```
 
 ## Output Examples
 

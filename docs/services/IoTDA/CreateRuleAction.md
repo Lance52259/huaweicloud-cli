@@ -211,129 +211,129 @@ hcloud IoTDA CreateRuleAction --skeleton
 ```json
 {
   "body": {
-    "channel": "value",
+    "channel": "HTTP_FORWARDING",
     "channel_detail": {
       "amqp_forwarding": {
-        "queue_name": "value"
+        "queue_name": "test"
       },
       "dis_forwarding": {
-        "project_id": "value",
-        "region_name": "value",
-        "stream_id": "value",
-        "stream_name": "value"
+        "project_id": "project_id",
+        "region_name": "region_name",
+        "stream_id": "stream_id",
+        "stream_name": "stream_name"
       },
       "dms_kafka_forwarding": {
         "addresses": [
           {
-            "domain": "value",
-            "ip": "value",
-            "port": 1
+            "domain": "string",
+            "ip": "string",
+            "port": 0
           }
         ],
-        "mechanism": "value",
-        "password": "value",
-        "project_id": "value",
-        "region_name": "value",
-        "security_protocol": "value",
-        "topic": "value",
-        "username": "value"
+        "mechanism": "SCRAM-SHA-512",
+        "password": "password",
+        "project_id": "project_id",
+        "region_name": "region_name",
+        "security_protocol": "SASL_SSL",
+        "topic": "topic",
+        "username": "username"
       },
       "dms_rocketmq_forwarding": {
         "addresses": [
           {
-            "domain": "value",
-            "ip": "value",
-            "port": 1
+            "domain": "string",
+            "ip": "string",
+            "port": 0
           }
         ],
         "enable_ssl": true,
-        "password": "value",
-        "topic": "value",
-        "username": "value"
+        "password": "password",
+        "topic": "topic",
+        "username": "username"
       },
       "functiongraph_forwarding": {
-        "func_name": "value",
-        "func_urn": "value"
+        "func_name": "test2-1",
+        "func_urn": "urn:fss:cn-north-4:46b6f338fc3445b8846c71dfb1fbd9e8:function:csharp:test2-1"
       },
       "http_forwarding": {
-        "cert_id": "value",
-        "cn_name": "value",
+        "cert_id": "0ae892cfeff641158920300b2292d2ca",
+        "cn_name": "domain:8443",
         "signature_enable": true,
-        "sni_enable": true,
-        "token": "value",
-        "url": "value"
+        "sni_enable": false,
+        "token": "0ae892cfeff641158920300b2292d2ca",
+        "url": "http://host:port/callbackurltest"
       },
       "influxdb_forwarding": {
         "address": {
-          "domain": "value",
-          "ip": "value",
-          "port": 1
+          "domain": "string",
+          "ip": "string",
+          "port": 0
         },
         "column_mappings": [
           {
-            "column_name": "value",
-            "json_key": "value"
+            "column_name": "column_name",
+            "json_key": "json_key"
           }
         ],
-        "db_name": "value",
-        "measurement": "value",
-        "password": "value",
-        "username": "value"
+        "db_name": "db_name",
+        "measurement": "measurement",
+        "password": "password",
+        "username": "username"
       },
       "mqtt_device_forwarding": {
-        "topic": "value",
-        "ttl": 1
+        "topic": "$topic()/test1",
+        "ttl": 0
       },
       "mrs_kafka_forwarding": {
         "addresses": [
           {
-            "domain": "value",
-            "ip": "value",
-            "port": 1
+            "domain": "string",
+            "ip": "string",
+            "port": 0
           }
         ],
         "kerberos_authentication": true,
-        "topic": "value"
+        "topic": "topic"
       },
       "mysql_forwarding": {
         "address": {
-          "domain": "value",
-          "ip": "value",
-          "port": 1
+          "domain": "string",
+          "ip": "string",
+          "port": 0
         },
         "column_mappings": [
           {
-            "column_name": "value",
-            "json_key": "value"
+            "column_name": "column_name",
+            "json_key": "json_key"
           }
         ],
-        "db_name": "value",
+        "db_name": "db_name",
         "enable_ssl": true,
-        "password": "value",
-        "table_name": "value",
-        "username": "value"
+        "password": "password",
+        "table_name": "table_name",
+        "username": "username"
       },
       "obs_forwarding": {
-        "bucket_name": "value",
-        "file_path": "value",
-        "location": "value",
-        "project_id": "value",
-        "region_name": "value"
+        "bucket_name": "bucket_name",
+        "file_path": "device_property_report/{YYYY}/{MM}/{DD}/{HH}",
+        "location": "location",
+        "project_id": "project_id",
+        "region_name": "region_name"
       },
       "roma_forwarding": {
         "addresses": [
           {
-            "domain": "value",
-            "ip": "value",
-            "port": 1
+            "domain": "string",
+            "ip": "string",
+            "port": 0
           }
         ],
-        "password": "value",
-        "topic": "value",
-        "username": "value"
+        "password": "password",
+        "topic": "topic",
+        "username": "username"
       }
     },
-    "rule_id": "value"
+    "rule_id": "1a7ffc5c-d89c-44dd-8265-b1653d951ce0"
   },
   "path": {
     "project_id": "value"

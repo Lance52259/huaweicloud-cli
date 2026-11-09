@@ -102,11 +102,11 @@
     不涉及。
   --policy_ids.[N]
     optional    array<string>    body    **参数解释**：
-    预置策略列表，限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
-    每个元素为预置策略的标识ID，长度限制为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
+    预置策略。
     
     **约束限制**：
-    该数组允许的元素个数最多为20。
+    限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
+    长度为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
     
     **取值范围**：
     不涉及。
@@ -132,15 +132,15 @@ hcloud STS AssumeAgencyWithOIDC --skeleton
 ```json
 {
   "body": {
-    "agency_session_name": "value",
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "id_token": "value",
-    "policy": "value",
+    "agency_session_name": "string",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "id_token": "string",
+    "policy": "string",
     "policy_ids": [
       {}
     ],
-    "provider_urn": "value"
+    "provider_urn": "string"
   }
 }
 ```
@@ -157,6 +157,82 @@ hcloud STS AssumeAgencyWithOIDC --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  source_identity
+    string    **参数解释**：
+    身份提供商返回的OIDC令牌中所申明的身份。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency
+    string    **参数解释**：
+    信任委托会话信息。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.urn
+    string    **参数解释**：
+    信任委托会话的URN。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.id
+    string    **参数解释**：
+    信任委托会话的唯一标识，包含了信任委托ID和信任委托会话名称信息。
+    
+    **取值范围**：
+    不涉及。
+  credentials
+    string    **参数解释**：
+    生成的临时安全凭证。
+    
+    **取值范围**：
+    不涉及。
+  credentials.access_key_id
+    string    **参数解释**：
+    临时安全凭证的AK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.expiration
+    string    **参数解释**：
+    临时安全凭证的失效时间。
+    
+    **取值范围**：
+    不涉及。
+  credentials.secret_access_key
+    string    **参数解释**：
+    临时安全凭证的SK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.security_token
+    string    **参数解释**：
+    临时安全凭证的security_token。
+    
+    **取值范围**：
+    不涉及。
+  audience
+    string    **参数解释**：
+    OIDC令牌的预期受众（也称为客户端ID），通常是分发给应用程序的客户端标识符。
+    
+    **取值范围**：
+    不涉及。
+  provider
+    string    **参数解释**：
+    身份提供商的URN。
+    
+    **取值范围**：
+    不涉及。
+  subject_from_id_token
+    string    **参数解释**：
+    由身份提供商返回的唯一用户标识符，即OIDC令牌中的sub(Subject)声明的值。
+    
+    **取值范围**：
+    不涉及。
+```
 
 ## 输出示例
 

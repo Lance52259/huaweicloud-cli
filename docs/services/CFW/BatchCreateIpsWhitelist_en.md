@@ -111,15 +111,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "ips_white_list_dto_list": [
       {
-        "description": "value",
-        "dest_address": "value",
+        "description": "string",
+        "dest_address": "string",
         "effective_scopes": [
           {}
         ],
-        "ip_version": 1,
-        "ips_id": "value",
-        "name": "value",
-        "source_address": "value"
+        "ip_version": 0,
+        "ips_id": "string",
+        "name": "string",
+        "source_address": "string"
       }
     ]
   },

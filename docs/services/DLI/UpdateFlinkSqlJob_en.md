@@ -132,50 +132,50 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "checkpoint_enabled": true,
-    "checkpoint_interval": 1,
+    "checkpoint_enabled": false,
+    "checkpoint_interval": 10,
     "checkpoint_mode": 1,
-    "cu_number": 1,
-    "desc": "value",
-    "dirty_data_strategy": "value",
+    "cu_number": 2,
+    "desc": "ECS Job",
+    "dirty_data_strategy": "\"0\"",
     "edge_group_ids": [
       {}
     ],
-    "execution_agency_urn": "value",
-    "flink_log_config": "value",
-    "flink_version": "value",
-    "idle_state_retention": 1,
-    "log_enabled": true,
-    "manager_cu_number": 1,
-    "name": "value",
-    "obs_bucket": "value",
-    "operator_config": "value",
+    "execution_agency_urn": "string",
+    "flink_log_config": "string",
+    "flink_version": "string",
+    "idle_state_retention": 3600,
+    "log_enabled": false,
+    "manager_cu_number": 0,
+    "name": "myjob",
+    "obs_bucket": "my_obs_bucket",
+    "operator_config": "string",
     "parallel_number": 1,
-    "queue_name": "value",
+    "queue_name": "queue",
     "resource_config": {
       "jobmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       },
-      "max_slot": 1,
-      "parallel_number": 1,
+      "max_slot": 0,
+      "parallel_number": 0,
       "taskmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       }
     },
-    "resource_config_version": "value",
-    "restart_when_exception": true,
-    "resume_checkpoint": true,
-    "resume_max_num": 1,
-    "run_mode": "value",
-    "runtime_config": "value",
-    "smn_topic": "value",
-    "sql_body": "value",
-    "static_estimator_config": "value",
-    "tm_cus": 1,
-    "tm_slot_num": 1,
-    "udf_jar_url": "value"
+    "resource_config_version": "string",
+    "restart_when_exception": false,
+    "resume_checkpoint": false,
+    "resume_max_num": 0,
+    "run_mode": "shared_cluster",
+    "runtime_config": "string",
+    "smn_topic": "cs_job_exception",
+    "sql_body": "select * from source_table",
+    "static_estimator_config": "string",
+    "tm_cus": 0,
+    "tm_slot_num": 0,
+    "udf_jar_url": "group/test.jar"
   },
   "path": {
     "job_id": 1,
@@ -196,6 +196,16 @@ hcloud DLI UpdateFlinkSqlJob --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value true indicates that the request is executed.
+  job.update_time
+    integer    Job update time, in milliseconds.
+  message
+    string    Message.
+```
 
 ## Output Examples
 

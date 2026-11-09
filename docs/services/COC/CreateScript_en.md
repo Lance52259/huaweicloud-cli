@@ -99,31 +99,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
+    "content": "echo ${value}",
+    "description": "Script example",
+    "enterprise_project_id": "string",
+    "name": "exampleScript",
     "properties": {
-      "protocol": "value",
+      "protocol": "WECHAT",
       "reviewers": [
         {
-          "reviewer_id": "value",
-          "reviewer_name": "value"
+          "reviewer_id": "e99a6f27cfe7497084ac9c07bfa573d7",
+          "reviewer_name": "test"
         }
       ],
-      "risk_level": "value",
-      "version": "value"
+      "risk_level": "LOW",
+      "version": "v1.0.0"
     },
     "script_params": [
       {
-        "param_description": "value",
+        "param_description": "Test parameters",
         "param_name": "value",
-        "param_order": 1,
-        "param_value": "value",
-        "sensitive": true
+        "param_order": 0,
+        "param_value": "test",
+        "sensitive": false
       }
     ],
-    "type": "value"
+    "type": "SHELL"
   }
 }
 ```

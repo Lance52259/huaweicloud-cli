@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "apis": [
       {}
     ],
-    "group_id": "value"
+    "group_id": "string"
   },
   "path": {
     "instance_id": "value",
@@ -66,6 +66,22 @@ hcloud APIG BatchDeleteApisV2/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.api_id
+    string    ID of an API that fails to be published or taken offline.
+  failure.api_name
+    string    Name of an API that fails to be published or taken offline.
+  failure.error_code
+    string    Error code.
+  failure.error_msg
+    string    Error message.
+  success_count
+    integer    Number of APIs that have been successfully deleted.
+  total_count
+    integer    Total number of APIs to delete.
+```
 
 ## Output Examples
 

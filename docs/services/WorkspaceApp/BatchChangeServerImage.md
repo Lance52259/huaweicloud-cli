@@ -57,10 +57,10 @@ hcloud WorkspaceApp BatchChangeServerImage --skeleton
 ```json
 {
   "body": {
-    "image_id": "value",
-    "image_product_id": "value",
-    "image_type": "value",
-    "os_type": "value",
+    "image_id": "35998d9a-14f2-48fc-832b-6fc0074dc8f8",
+    "image_product_id": "35998d9a-14f2-48fc-832b-6fc0074dc8f8",
+    "image_type": "private",
+    "os_type": "windows",
     "server_ids": [
       {}
     ],

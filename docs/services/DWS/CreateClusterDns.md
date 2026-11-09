@@ -61,9 +61,9 @@ hcloud DWS CreateClusterDns --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "ttl": 1,
-    "type": "value"
+    "name": "string",
+    "ttl": 0,
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

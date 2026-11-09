@@ -17,20 +17,20 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤资源实例
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤资源实例
+  --fields
+    optional    array    query    显示字段列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -55,21 +55,23 @@ hcloud DC ListLinkAggregationGroup --skeleton
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -86,6 +88,46 @@ hcloud DC ListLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID
+  link_aggregation_groups.[N].id
+    string    链路聚合组的ID
+  link_aggregation_groups.[N].tenant_id
+    string    归属的租户的项目ID
+  link_aggregation_groups.[N].name
+    string    链路聚合组的名字
+  link_aggregation_groups.[N].description
+    string    链路聚合组的描述信息
+  link_aggregation_groups.[N].work_mode
+    string    链路聚合组的协商模式,手工模式和LACP模式
+  link_aggregation_groups.[N].min_up_num
+    integer    链路聚合组的活动的链路数的下限阈值，当前活动物理连接链路数目小于下限阈值时，链路聚合组的状态转为Down
+  link_aggregation_groups.[N].device_id
+    string    链路聚合组归属的设备ID
+  link_aggregation_groups.[N].status
+    string    链路聚合组的状态
+  link_aggregation_groups.[N].admin_state_up
+    boolean    链路聚合组的管理状态
+  link_aggregation_groups.[N].enterprise_project_id
+    string    链路聚合组归属的企业项目ID
+  link_aggregation_groups.[N].apply_time
+    string    链路聚合组申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_groups.[N].create_time
+    string    链路聚合组创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_groups.[N].delete_time
+    string    链路聚合组删除时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_groups.[N].public_border_group
+    string    链路聚合组归属的可用区对应的边界组(public border group)
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
+  page_info.current_count
+    integer    当前列表中资源数量
+  page_info.next_marker
+    string    下一页的marker，值为资源的uuid，为空时表示最后一页
+```
 
 ## 输出示例
 

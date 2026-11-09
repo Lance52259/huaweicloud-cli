@@ -56,15 +56,15 @@ hcloud DataArtsStudio DebugDataconnection --skeleton
 ```json
 {
   "body": {
-    "agent_id": "value",
-    "agent_name": "value",
-    "description": "value",
-    "dw_category": "value",
-    "dw_config": "value",
-    "dw_name": "value",
-    "dw_type": "value",
-    "env_type": 1,
-    "supportService": 1
+    "agent_id": "string",
+    "agent_name": "string",
+    "description": "string",
+    "dw_category": "string",
+    "dw_config": {},
+    "dw_name": "string",
+    "dw_type": "string",
+    "env_type": 0,
+    "supportService": 0
   },
   "path": {
     "project_id": "value"

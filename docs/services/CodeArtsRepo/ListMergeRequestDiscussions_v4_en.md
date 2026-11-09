@@ -89,6 +89,12 @@ hcloud CodeArtsRepo ListMergeRequestDiscussions/v4 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    Response body for the MR review comment
+```
 
 ## Output Examples
 

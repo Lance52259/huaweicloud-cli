@@ -19,16 +19,16 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --route_table_id
     required    string    path    路由表ID
-  --destination.[N]
-    optional    array<string>    query    路由目的地址
+  --destination
+    optional    array    query    路由目的地址
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：0~2000。
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --resource_type.[N]
-    optional    array<string>    query    - vpc：虚拟私有云
+  --resource_type
+    optional    array    query    - vpc：虚拟私有云
     - vpn：vpn网关
     - vgw：云专线的虚拟网关
     - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
@@ -55,12 +55,12 @@ hcloud ER ListEffectiveRoutes --skeleton
     "route_table_id": "value"
   },
   "query": {
-    "destination.[N]": [
+    "destination": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "resource_type.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_type": [
       "value1"
     ]
   }
@@ -79,6 +79,38 @@ hcloud ER ListEffectiveRoutes --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  routes.[N].route_id
+    string    路由ID
+  routes.[N].destination
+    string    路由目的地
+  routes.[N].next_hops.[N].resource_id
+    string    连接关联的资源ID
+  routes.[N].next_hops.[N].resource_type
+    string    连接关联的资源类型:
+    - vpc：虚拟私有云
+    - vpn：vpn网关
+    - vgw：云专线的虚拟网关
+    - vpn：vpn网关
+    - vgw：云专线的虚拟网关
+    - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
+  routes.[N].next_hops.[N].attachment_id
+    string    连接ID
+  routes.[N].is_blackhole
+    boolean    是否黑洞路由
+  routes.[N].route_type
+    string    路由类型
+  routes.[N].description
+    string    路由描述信息
+  request_id
+    string    请求ID
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+```
 
 ## 输出示例
 

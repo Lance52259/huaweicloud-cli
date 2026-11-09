@@ -130,64 +130,64 @@ hcloud IDT PatchUpdateDimensionBaseAttr --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "appAliasName": "value",
-        "appId": "value",
+        "appAliasName": "string",
+        "appId": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "dataModelName": "value",
-        "dataModelNumber": "value",
-        "description": "value",
-        "dimensionAttrId": "value",
-        "dimensionAttrIdType": "value",
-        "dimensionAttrName": "value",
-        "dimensionAttrNameEn": "value",
-        "dimensionAttrNameEnType": "value",
-        "dimensionAttrNameType": "value",
-        "dimensionAttrParentId": "value",
-        "dimensionAttrParentIdType": "value",
-        "dimensionModelDescription": "value",
-        "dimensionModelDescriptionEn": "value",
-        "dimensionModelName": "value",
-        "dimensionModelNameEn": "value",
-        "extAttrMap": "value",
+        "creator": "string",
+        "dataModelName": "string",
+        "dataModelNumber": "string",
+        "description": "string",
+        "dimensionAttrId": "string",
+        "dimensionAttrIdType": "string",
+        "dimensionAttrName": "string",
+        "dimensionAttrNameEn": "string",
+        "dimensionAttrNameEnType": "string",
+        "dimensionAttrNameType": "string",
+        "dimensionAttrParentId": "string",
+        "dimensionAttrParentIdType": "string",
+        "dimensionModelDescription": "string",
+        "dimensionModelDescriptionEn": "string",
+        "dimensionModelName": "string",
+        "dimensionModelNameEn": "string",
+        "extAttrMap": {},
         "extAttrs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": {}
           }
         ],
-        "id": 1,
-        "innerCode": "value",
-        "kiaguid": "value",
+        "id": 0,
+        "innerCode": "string",
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "name": "value",
+        "modifier": "string",
+        "name": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
-        "securityLevel": "value"
+        "rdmExtensionType": "string",
+        "securityLevel": "string"
       }
     ]
   },

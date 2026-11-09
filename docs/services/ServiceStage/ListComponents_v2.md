@@ -75,19 +75,65 @@ hcloud ServiceStage ListComponents/v2 --cli-profile=profileName --cli-jsonInput=
 成功响应（HTTP 200）字段：
 
 ```text
-  components
-    array    组件列表。
-  components.application_id
+  count
+    integer    组件个数。
+  components.[N].id
+    string    组件ID。
+  components.[N].application_id
     string    应用ID。
-  components.build
-    string    -
-  components.build.id
+  components.[N].name
+    string    应用组件名称。
+  components.[N].project_id
+    string    项目ID。
+  components.[N].runtime
+    string    运行时类型。
+  components.[N].category
+    string    应用组件类型包括：Webapp、MicroService、Common。
+  components.[N].sub_category
+    string    应用组件子类型。
+    
+    Webapp的子类型有Web、Magento、Wordpress。
+    
+    MicroService的子类型有Java Chassis、Go Chassis、Mesher、SpringCloud。
+    
+    Common的子类型可以为空。
+  components.[N].description
+    string    组件描述。
+  components.[N].status
+    integer    取值0或1。
+    
+    0：表示正常状态。
+    
+    1：表示正在删除。
+  components.[N].source.kind
+    string    来源类型。支持源码code和artifact软件包。
+  components.[N].source.spec.storage
+    string    存储方式，支持软件仓库swr和对象存储obs。
+  components.[N].source.spec.type
+    string    类别，支持package。
+  components.[N].source.spec.url
+    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
+  components.[N].source.spec.webUrl
+    string    软件包/源码仓库地址
+  components.[N].source.spec.auth
+    string    认证方式，支持iam，none，默认是iam。
+  components.[N].source.spec.properties.endpoint
+    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
+  components.[N].source.spec.properties.bucket
+    string    软件包在obs的桶名。
+  components.[N].source.spec.properties.key
+    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
+  components.[N].source.spec.repo_type
+    string    代码仓类型，支持GitHub、GitLab、Gitee、Bitbucket。
+  components.[N].source.spec.repo_url
+    string    代码仓url，如：https://github.com/example/demo.git
+  components.[N].source.spec.repo_ref
+    string    代码分支或者Tag，默认是master。
+  components.[N].source.spec.repo_auth
+    string    授权名称，在授权列表获取。
+  components.[N].build.id
     string    构建ID，查看构建列表获取。
-  components.build.parameters
-    object    构建任务的环境变量。
-  components.build.parameters.artifact_namespace
-    string    构建归档组织，默认cas_{project_id}。
-  components.build.parameters.build_cmd
+  components.[N].build.parameters.build_cmd
     string    编译命令。默认：
     
     1、根目录存在build.sh：./build.sh
@@ -97,72 +143,20 @@ hcloud ServiceStage ListComponents/v2 --cli-profile=profileName --cli-jsonInput=
     Java和Tomcat：mvn clean package
     
     Nodejs: npm build
-  components.build.parameters.cluster_id
-    string    指定构建集群的id。
-  components.build.parameters.dockerfile_path
+  components.[N].build.parameters.dockerfile_path
     string    dockerfile地址。默认是根目录./。
-  components.build.parameters.node_label_selector
+  components.[N].build.parameters.artifact_namespace
+    string    构建归档组织，默认cas_{project_id}。
+  components.[N].build.parameters.cluster_id
+    string    指定构建集群的id。
+  components.[N].build.parameters.node_label_selector
     object    key是标签的键，value是标签的值。
-  components.category
-    string    -
-  components.create_time
-    integer    创建时间。
-  components.creator
+  components.[N].creator
     string    创建人。
-  components.description
-    string    组件描述。
-  components.id
-    string    组件ID。
-  components.name
-    string    应用组件名称。
-  components.project_id
-    string    项目ID。
-  components.runtime
-    string    -
-  components.source
-    string    -
-  components.source.kind
-    string    -
-  components.source.spec
-    string    -
-  components.source.spec.auth
-    string    认证方式，支持iam，none，默认是iam。
-  components.source.spec.properties
-    string    -
-  components.source.spec.properties.bucket
-    string    软件包在obs的桶名。
-  components.source.spec.properties.endpoint
-    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
-  components.source.spec.properties.key
-    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
-  components.source.spec.repo_auth
-    string    授权名称，在授权列表获取。
-  components.source.spec.repo_ref
-    string    代码分支或者Tag，默认是master。
-  components.source.spec.repo_type
-    string    -
-  components.source.spec.repo_url
-    string    代码仓url，如：https://github.com/example/demo.git
-  components.source.spec.storage
-    string    存储方式，支持软件仓库swr和对象存储obs。
-  components.source.spec.type
-    string    类别，支持package。
-  components.source.spec.url
-    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
-  components.source.spec.webUrl
-    string    软件包/源码仓库地址
-  components.status
-    integer    取值0或1。
-    
-    0：表示正常状态。
-    
-    1：表示正在删除。
-  components.sub_category
-    string    -
-  components.update_time
+  components.[N].create_time
+    integer    创建时间。
+  components.[N].update_time
     integer    修改时间。
-  count
-    integer    组件个数。
 ```
 
 ## 输出示例
@@ -184,6 +178,16 @@ hcloud ServiceStage ListComponents/v2 --cli-profile=profileName --cli-jsonInput=
     }
   ],
   "count": 10
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

@@ -44,14 +44,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "ip_group": {
-      "description": "value",
+      "description": "ip-group description",
       "ip_list": [
         {
-          "cidr": "value",
-          "description": "value"
+          "cidr": "127.0.0.0/24",
+          "description": "cidr description"
         }
       ],
-      "name": "value"
+      "name": "ip-group-name"
     }
   }
 }
@@ -69,6 +69,40 @@ hcloud GA CreateIpGroup --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  ip_group.id
+    string    Specifies the ID of the IP address group.
+  ip_group.name
+    string    Specifies the name of the IP address group.
+  ip_group.description
+    string    Describes the IP address group.
+  ip_group.status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  ip_group.ip_list.[N].cidr
+    string    Specifies the CIDR block in the IP address group.
+  ip_group.ip_list.[N].description
+    string    Describes the CIDR block in the IP address group.
+  ip_group.ip_list.[N].created_at
+    string    Specifies the time when the resource was created.
+  ip_group.associated_listeners.[N].listener_id
+    string    Specifies the listener ID.
+  ip_group.associated_listeners.[N].type
+    string    Specifies the access control policy type. The value can be one of the following:
+    - BLACK: blacklist
+    - WHITE: whitelist
+  ip_group.created_at
+    string    Specifies the time when the resource was created.
+  ip_group.updated_at
+    string    Specifies the time when the resource was updated.
+```
 
 ## Output Examples
 

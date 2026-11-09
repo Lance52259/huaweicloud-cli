@@ -36,20 +36,14 @@ hcloud ServiceStage ShowApplicationConfiguration/v3 --cli-profile=profileName --
 成功响应（HTTP 200）字段：
 
 ```text
-  configuration
-    array    -
-  configuration.application_id
+  configuration.[N].application_id
     string    -
-  configuration.configuration
-    object    application common configuration
-  configuration.configuration.env
-    array    application environment parameters
-  configuration.configuration.env.name
+  configuration.[N].environment_id
+    string    -
+  configuration.[N].configuration.env.[N].name
     string    environment name
-  configuration.configuration.env.value
+  configuration.[N].configuration.env.[N].value
     string    environment value
-  configuration.environment_id
-    string    -
 ```
 
 ## 输出示例
@@ -72,6 +66,26 @@ hcloud ServiceStage ShowApplicationConfiguration/v3 --cli-profile=profileName --
       "environment_id": "0fa75dfe-0d32-4bc1-848b-8008cf3f2567"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

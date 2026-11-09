@@ -66,26 +66,26 @@ hcloud MAS CreateDataSource --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "id": "value",
-    "multi_active_zone_id": "value",
-    "name": "value",
-    "namespace_id": "value",
+    "description": "string",
+    "id": "string",
+    "multi_active_zone_id": "string",
+    "name": "string",
+    "namespace_id": "string",
     "spec": {
-      "db_name": "value",
-      "instance_id": "value",
-      "instance_name": "value",
-      "instance_type": "value",
-      "password": "value",
+      "db_name": "string",
+      "instance_id": "string",
+      "instance_name": "string",
+      "instance_type": "string",
+      "password": "string",
       "servers": [
         {
-          "host": "value",
-          "port": 1
+          "host": "string",
+          "port": 0
         }
       ],
-      "username": "value"
+      "username": "string"
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "namespace_id": "value",

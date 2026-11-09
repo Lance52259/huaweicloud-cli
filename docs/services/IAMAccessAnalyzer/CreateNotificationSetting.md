@@ -20,7 +20,7 @@
   --mc_switch
     required    boolean    body    是否开启消息中心通知开关。
   --smn_topic_urns.[N]
-    required    array<string>    body    -
+    required    array<string>    body    消息通知配置的SMN主题URN列表。
 ```
 
 ## 请求示例
@@ -40,7 +40,7 @@ hcloud IAMAccessAnalyzer CreateNotificationSetting --skeleton
 ```json
 {
   "body": {
-    "analyzer_id": "value",
+    "analyzer_id": "string",
     "mc_switch": true,
     "smn_topic_urns": [
       {}
@@ -61,6 +61,14 @@ hcloud IAMAccessAnalyzer CreateNotificationSetting --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    string    消息通知配置的唯一标识符。
+  urn
+    string    消息通知配置的唯一资源标识符。
+```
 
 ## 输出示例
 

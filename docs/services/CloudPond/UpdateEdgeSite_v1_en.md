@@ -22,10 +22,16 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID in the path
   --site_id
     required    string    path    Edge site ID
+  --edge_site
+    required    string    body    Parameters[ of the edge site ](tag: hws) to be updated
   --edge_site.description
     optional    string    body    Edge site description. The description can contain a maximum of 255 bytes and cannot contain angle brackets (<>).
+  --edge_site.location
+    optional    string    body    Location information
   --edge_site.location.city
     optional    string    body    City or district of the location.
+  --edge_site.location.condition
+    optional    string    body    Conditions at the location.
   --edge_site.location.condition.environment
     optional    integer    body    Equipment room conditions at the location.
     The value can be:
@@ -79,20 +85,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "edge_site": {
-      "description": "value",
+      "description": "string",
       "location": {
-        "city": "value",
+        "city": "string",
         "condition": {
-          "environment": 1,
-          "installation": "value",
-          "space": 1,
-          "transport": 1
+          "environment": 0,
+          "installation": "UNCLEAR",
+          "space": 0,
+          "transport": 0
         },
-        "country": "value",
-        "description": "value",
-        "district": "value",
-        "name": "value",
-        "province": "value"
+        "country": "CN",
+        "description": "string",
+        "district": "string",
+        "name": "string",
+        "province": "string"
       }
     }
   },
@@ -115,6 +121,74 @@ hcloud CloudPond UpdateEdgeSite/v1 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  edge_site.id
+    string    Edge site ID
+  edge_site.domain_id
+    string    Edge site account ID
+  edge_site.name
+    string    Edge site name
+  edge_site.description
+    string    Edge site description
+  edge_site.region_id
+    string    Edge site region ID
+  edge_site.project_id
+    string    Edge site project ID
+  edge_site.availability_zone_id
+    string    Edge site AZ ID
+  edge_site.status
+    string    Edge site deployment status
+  edge_site.location.name
+    string    Location name (discarded). This parameter will be invalid and will not be returned for new sites.
+  edge_site.location.zone_code
+    string    Area where the site is located.
+  edge_site.location.address
+    string    Deployment location.
+  edge_site.location.description
+    string    Location description
+  edge_site.location.country
+    string    Country of the site (gradually taken offline and replaced by **zone_code**).
+  edge_site.location.province
+    string    Province or state of the location.
+  edge_site.location.city
+    string    City or district of the location.
+  edge_site.location.district
+    string    District or county of the location.
+  edge_site.location.condition
+    string    District or county of the location.
+  edge_site.location.condition.environment
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.space
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.transport
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.installation
+    string    Rack installation.
+    The value can be:
+    - **UNCLEAR**: Unknown. A detailed evaluation is required.
+    - **UNSUPPORT**: Rack installation is not allowed. Devices need to be installed in existing racks.
+    - **SUPPORT**: Rack installation is allowed. New racks can be added to a rack group.
+  edge_site.enterprise_project_id
+    string    ID of the enterprise project that the edge site belongs to.
+  edge_site.created_at
+    string    Time when an edge site was created
+  edge_site.updated_at
+    string    Time when an edge site was updated
+```
 
 ## Output Examples
 

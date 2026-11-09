@@ -57,9 +57,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bandwidth": {
-      "charge_mode": "value",
-      "name": "value",
-      "size": 1
+      "charge_mode": "bandwidth",
+      "name": "string",
+      "size": 0
     }
   },
   "path": {

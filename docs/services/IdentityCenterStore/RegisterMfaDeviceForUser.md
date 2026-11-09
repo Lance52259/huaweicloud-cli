@@ -33,6 +33,18 @@ hcloud IdentityCenterStore RegisterMfaDeviceForUser --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  user_id
+    string    身份源中用户唯一标识符（ID）
+  work_flow
+    string    注册MFA需要的一次性随机字符
+  redirect_url
+    string    MFA注册重定向地址
+```
 
 ## 输出示例
 

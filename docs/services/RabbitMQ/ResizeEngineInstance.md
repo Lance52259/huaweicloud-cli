@@ -68,11 +68,11 @@ hcloud RabbitMQ ResizeEngineInstance --skeleton
 ```json
 {
   "body": {
-    "new_broker_num": 1,
-    "new_product_id": "value",
-    "new_spec_code": "value",
-    "new_storage_space": 1,
-    "oper_type": "value"
+    "new_broker_num": 0,
+    "new_product_id": "string",
+    "new_spec_code": "string",
+    "new_storage_space": 0,
+    "oper_type": "string"
   },
   "path": {
     "engine": "value",

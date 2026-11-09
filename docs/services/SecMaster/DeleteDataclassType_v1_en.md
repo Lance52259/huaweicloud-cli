@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ids": [
       {}
     ],
-    "is_delete": true
+    "is_delete": false
   },
   "path": {
     "dataclass_id": "value",

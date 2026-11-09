@@ -104,45 +104,45 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "string",
     "count": 1,
     "data_volume": {
-      "count": 1,
-      "size": 1,
-      "volume_type": "value"
+      "count": 0,
+      "size": 0,
+      "volume_type": "string"
     },
-    "enterprise_project_id": "value",
-    "image_id": "value",
-    "keypair_name": "value",
+    "enterprise_project_id": "string",
+    "image_id": "string",
+    "keypair_name": "string",
     "nics": [
       {
-        "ipv6_band_width_id": "value",
+        "ipv6_band_width_id": "string",
         "ipv6_enable": true,
-        "subnet_id": "value"
+        "subnet_id": "f1cbfc37-eb42-4357-a0ec-9e4f11950908"
       }
     ],
     "order_param": {
-      "charging_mode": 1,
-      "is_auto_pay": 1,
-      "is_auto_renew": 1,
+      "charging_mode": 0,
+      "is_auto_pay": 0,
+      "is_auto_renew": 0,
       "period_num": 1,
-      "period_type": 1
+      "period_type": 2
     },
     "public_ip": {
       "band_width": {
-        "band_width_charge_mode": 1,
-        "band_width_id": "value",
-        "band_width_share_type": 1,
-        "band_width_size": 1
+        "band_width_charge_mode": 0,
+        "band_width_id": "string",
+        "band_width_share_type": 0,
+        "band_width_size": 0
       },
-      "count": 1,
+      "count": 0,
       "ids": [
         {}
       ],
-      "type": "value"
+      "type": "string"
     },
-    "server_model_name": "value",
-    "server_name": "value"
+    "server_model_name": "physical.kg1.4xlarge.cp",
+    "server_name": "cph-kertus-1110"
   },
   "path": {
     "project_id": "value"

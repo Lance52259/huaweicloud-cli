@@ -55,7 +55,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "zone_names": [
       {}
     ]

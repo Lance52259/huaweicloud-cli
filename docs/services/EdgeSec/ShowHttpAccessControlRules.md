@@ -68,71 +68,61 @@ hcloud EdgeSec ShowHttpAccessControlRules --cli-profile=profileName --cli-jsonIn
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    防护规则列表
-  items.action
-    string    -
-  items.action.category
+  total
+    integer    策略下防护规则数量
+  items.[N].id
+    string    规则id
+  items.[N].name
+    string    规则名称
+  items.[N].policy_id
+    string    规则所在策略id
+  items.[N].policy_name
+    string    规则所在策略名称
+  items.[N].timestamp
+    integer    创建规则时间戳
+  items.[N].description
+    string    规则描述
+  items.[N].status
+    integer    规则开关状态
+  items.[N].time
+    boolean    是否设定生效时间
+  items.[N].start
+    integer    生效时间
+  items.[N].terminal
+    integer    失效时间
+  items.[N].priority
+    integer    优先级
+  items.[N].conditions.[N].category
+    string    字段类型。可选值为：url、custom_asn、custom_geoip、robot、user-agent、ip、params、cookie、referer、header、method、request_line、request、response_code、response_length、response_time、response_header、response_body
+  items.[N].conditions.[N].index
+    string    子字段：
+     - 字段类型为url、custom_asn、custom_geoip、robot、user-agent、referer、request_line、method、request、response_code、response_length、response_time、response_body时，不需要传index参数  
+     - 字段类型为params、cookie、header、response_header并且子字段为自定义时，index的值为自定义子字段
+  items.[N].conditions.[N].contents.[N]
+    array<string>    内容列表
+  items.[N].conditions.[N].logic_operation
+    string    处理逻辑
+  items.[N].conditions.[N].value_list_id
+    string    引用表id
+  items.[N].conditions.[N].size
+    integer    若防护规则涉及阈值，即使用该字段
+  items.[N].conditions.[N].check_all_indexes_logic
+    integer    1.所有子字段/2.任意子字段
+  items.[N].action.category
     string    操作类型。 
      - “block”：拦截。 
      - “pass”：放行。 
      - “log”：仅记录
-  items.action.detail
-    string    -
-  items.action.detail.redirect_url
-    string    返回页面重定向的url
-  items.action.detail.response
-    string    -
-  items.action.detail.response.content
-    string    内容
-  items.action.detail.response.content_type
-    string    内容类型
-  items.action.followed_action_id
+  items.[N].action.followed_action_id
     string    攻击惩罚规则id，只有当category参数值为block时才可配置该参数
-  items.conditions
-    array    命中条件
-  items.conditions.category
-    string    字段类型。可选值为：url、custom_asn、custom_geoip、robot、user-agent、ip、params、cookie、referer、header、method、request_line、request、response_code、response_length、response_time、response_header、response_body
-  items.conditions.check_all_indexes_logic
-    integer    1.所有子字段/2.任意子字段
-  items.conditions.contents
-    array    内容列表
-  items.conditions.index
-    string    子字段：
-     - 字段类型为url、custom_asn、custom_geoip、robot、user-agent、referer、request_line、method、request、response_code、response_length、response_time、response_body时，不需要传index参数  
-     - 字段类型为params、cookie、header、response_header并且子字段为自定义时，index的值为自定义子字段
-  items.conditions.logic_operation
-    string    处理逻辑
-  items.conditions.size
-    integer    若防护规则涉及阈值，即使用该字段
-  items.conditions.value_list_id
-    string    引用表id
-  items.description
-    string    规则描述
-  items.id
-    string    规则id
-  items.name
-    string    规则名称
-  items.policy_id
-    string    规则所在策略id
-  items.policy_name
-    string    规则所在策略名称
-  items.priority
-    integer    优先级
-  items.producer
+  items.[N].action.detail.redirect_url
+    string    返回页面重定向的url
+  items.[N].action.detail.response.content_type
+    string    内容类型
+  items.[N].action.detail.response.content
+    string    内容
+  items.[N].producer
     integer    创建来源
-  items.start
-    integer    生效时间
-  items.status
-    integer    规则开关状态
-  items.terminal
-    integer    失效时间
-  items.time
-    boolean    是否设定生效时间
-  items.timestamp
-    integer    创建规则时间戳
-  total
-    integer    策略下防护规则数量
 ```
 
 ## 输出示例

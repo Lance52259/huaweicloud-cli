@@ -21,6 +21,8 @@
     required    string    path    身份源的全局唯一标识符（ID）
   --group_id
     required    string    body    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  --member_id
+    required    string    body    包含组成员标识符的对象
   --member_id.user_id
     required    string    body    身份源中IdentityCenter用户的全局唯一标识符（ID）
 ```
@@ -42,9 +44,9 @@ hcloud IdentityCenterStore CreateGroupMembership --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "string",
     "member_id": {
-      "user_id": "value"
+      "user_id": "string"
     }
   },
   "path": {
@@ -65,6 +67,14 @@ hcloud IdentityCenterStore CreateGroupMembership --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  membership_id
+    string    身份源中用户和组关联关系的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

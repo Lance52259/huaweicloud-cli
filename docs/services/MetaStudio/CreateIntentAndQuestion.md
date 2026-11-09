@@ -50,14 +50,14 @@ hcloud MetaStudio CreateIntentAndQuestion --skeleton
 ```json
 {
   "body": {
-    "answer": "value",
-    "name": "value",
+    "answer": "我是云笙",
+    "name": "你是谁",
     "question_list": [
       {
-        "question": "value"
+        "question": "你叫什么名字"
       }
     ],
-    "skill_id": "value"
+    "skill_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

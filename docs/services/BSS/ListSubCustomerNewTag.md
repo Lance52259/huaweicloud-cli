@@ -50,9 +50,9 @@ hcloud BSS ListSubCustomerNewTag --skeleton
     "customer_ids": [
       {}
     ],
-    "indirect_partner_id": "value",
-    "limit": 1,
-    "offset": 1
+    "indirect_partner_id": "",
+    "limit": "",
+    "offset": ""
   }
 }
 ```

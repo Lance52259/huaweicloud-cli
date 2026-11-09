@@ -51,13 +51,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "source": {
-      "backup_id": "value",
-      "instance_id": "value",
-      "restore_time": "value",
-      "type": "value"
+      "backup_id": "string",
+      "instance_id": "string",
+      "restore_time": "string",
+      "type": "string"
     },
     "target": {
-      "instance_id": "value"
+      "instance_id": "string"
     }
   },
   "path": {

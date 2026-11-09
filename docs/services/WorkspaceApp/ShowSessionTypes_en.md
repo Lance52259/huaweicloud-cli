@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cloud_service_type": "value",
-    "resource_spec_code": "value",
-    "resource_type": "value",
-    "session_type": "value"
+    "cloud_service_type": "hws.service.type.vdi",
+    "resource_spec_code": "workspace.volume.high",
+    "resource_type": "hws.resource.type.workspace.session",
+    "session_type": "GPU"
   },
   "path": {
     "project_id": "value"

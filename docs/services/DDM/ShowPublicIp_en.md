@@ -35,6 +35,28 @@ hcloud DDM ShowPublicIp --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  public_ip_list.[N].binding_entity_id
+    string    The entity ID of the bound Elastic Public IP.
+  public_ip_list.[N].binding_entity_name
+    string    The entity name to which the elastic public IP is bound.
+  public_ip_list.[N].binding_entity_type
+    string    The type of entity to bind the elastic public IP to (currently only supports binding to a node).
+  public_ip_list.[N].group_id
+    string    Elastic Public IP Binding Group ID.
+  public_ip_list.[N].id
+    string    The unique identifier of the Elastic Public IP.
+  public_ip_list.[N].private_ip
+    string    Private IP address bound to an Elastic Public IP.
+  public_ip_list.[N].public_ip
+    string    The address of the Elastic Public IP.
+  public_ip_list.[N].type
+    string    Types of elastic public IPs.
+  total_count
+    integer    total count
+```
 
 ## Output Examples
 

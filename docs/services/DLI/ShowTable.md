@@ -38,15 +38,13 @@ hcloud DLI ShowTable --cli-profile=profileName --project_id=value --database_nam
 ```text
   column_count
     integer    表的总列数。
-  columns
-    array    表的列信息，包含列名称、类型和描述信息。
-  columns.column_name
+  columns.[N].column_name
     string    列的名称。
-  columns.description
+  columns.[N].description
     string    列的描述信息。
-  columns.is_partition_column
+  columns.[N].is_partition_column
     boolean    表示该列是否为分区列。“true”表示为分区列，“false”为非分区列，默认为“false”。
-  columns.type
+  columns.[N].type
     string    列的数据类型。
   create_table_sql
     string    建表的语句
@@ -58,8 +56,8 @@ hcloud DLI ShowTable --cli-profile=profileName --project_id=value --database_nam
     boolean    执行请求是否成功。“true”表示请求执行成功。
   message
     string    系统提示信息，执行成功时，信息可能为空。
-  storage_properties
-    array    存储属性，以“key/value”的格式出现，包含delimiter，escape，quote，header，dateformat，timestampformat参数。
+  storage_properties.[N]
+    array<object>    存储属性，以“key/value”的格式出现，包含delimiter，escape，quote，header，dateformat，timestampformat参数。
   table_comment
     string    表的注释。
   table_type

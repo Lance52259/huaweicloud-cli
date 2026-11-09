@@ -38,24 +38,24 @@ Successful response (HTTP 200) fields:
 ```text
   access_policy
     string    Specifies the access policy request body of vpn.
-  access_policy.created_at
-    string    Specifies the creation time.
-  access_policy.description
-    string    Specifies access policy description.
-  access_policy.dest_ip_cidrs
-    array    Specifies the destination CIDR block list.
   access_policy.id
     string    Specifies the ID of an access policy.
   access_policy.name
     string    Specifies the name of an access policy.
   access_policy.type
     string    Access policy type
-  access_policy.updated_at
-    string    Specifies the update time.
   access_policy.user_group_id
     string    Specifies the ID of the associated user group.
   access_policy.user_group_name
     string    Specifies the name of the associated user group.
+  access_policy.description
+    string    Specifies access policy description.
+  access_policy.dest_ip_cidrs.[N]
+    array<string>    Specifies the destination CIDR block list.
+  access_policy.created_at
+    string    Specifies the creation time.
+  access_policy.updated_at
+    string    Specifies the update time.
   request_id
     string    Specifies a request ID.
 ```

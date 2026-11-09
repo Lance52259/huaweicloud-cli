@@ -92,6 +92,16 @@ hcloud CodeArtsRepo ListCommits/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  commits.[N]
+    array<object>    Commit information
+  date_title.[N].day
+    string    Time (day)
+  date_title.[N].commits_count
+    integer    Number of commits
+```
 
 ## Output Examples
 

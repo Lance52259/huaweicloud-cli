@@ -101,12 +101,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "flux"
   }
 }
 ```
@@ -126,17 +126,12 @@ hcloud CDN ListCdnDomainTopRefers/v2 --cli-profile=profileName --cli-jsonInput=r
 Successful response (HTTP 200) fields:
 
 ```text
-  top_refer_summary
-    array    **Definition**
-    Data details.
-    **Range**
-    N/A
-  top_refer_summary.refer
+  top_refer_summary.[N].refer
     string    **Definition**
     Referer value.
     **Range**
     N/A
-  top_refer_summary.value
+  top_refer_summary.[N].value
     integer    **Definition**
     Value of the queried metric.
     **Range**
@@ -150,21 +145,8 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "top_refer_summary": [
-    {
-      "refer": "string",
-      "value": 0
-    }
+    "string"
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

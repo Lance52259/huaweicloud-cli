@@ -56,8 +56,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "rw_type": "value",
-    "user_type": "value"
+    "rw_type": "string",
+    "user_type": "string"
   },
   "path": {
     "project_id": "value",

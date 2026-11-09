@@ -107,6 +107,22 @@ hcloud CodeArtsRepo ListBranches/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].name
+    string    分支名称
+  [N].default
+    boolean    是否为默认分支
+  [N].can_delete
+    boolean    用户是否为默认分支
+  [N].can_read
+    boolean    是否为默认分支
+  [N].can_download
+    boolean    是否为默认分支
+  [N].can_push
+    boolean    是否为默认分支
+```
 
 ## 输出示例
 

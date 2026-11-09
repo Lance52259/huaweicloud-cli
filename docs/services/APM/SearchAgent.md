@@ -52,14 +52,14 @@ hcloud APM SearchAgent --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "env_id": 1,
-    "keyword": "value",
-    "order_by_status": "value",
-    "page": 1,
-    "page_size": 1,
-    "region": "value",
-    "status": "value"
+    "business_id": 0,
+    "env_id": 0,
+    "keyword": "string",
+    "order_by_status": "string",
+    "page": 0,
+    "page_size": 0,
+    "region": "string",
+    "status": "online"
   }
 }
 ```

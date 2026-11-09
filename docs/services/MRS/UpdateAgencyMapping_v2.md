@@ -50,9 +50,9 @@ hcloud MRS UpdateAgencyMapping/v2 --skeleton
   "body": {
     "agency_mappings": [
       {
-        "agency": "value",
-        "agency_id": "value",
-        "identifier_type": "value",
+        "agency": "agency01",
+        "agency_id": "092adc623c00d2ea4fdac01d4b637f0b",
+        "identifier_type": "User",
         "identifiers": [
           {}
         ]

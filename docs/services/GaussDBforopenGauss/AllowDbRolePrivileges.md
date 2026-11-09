@@ -59,12 +59,12 @@ hcloud GaussDBforopenGauss AllowDbRolePrivileges --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
+    "db_name": "string",
     "user": {
-      "default_privilege_grantee": "value",
-      "name": "value",
+      "default_privilege_grantee": "string",
+      "name": "string",
       "readonly": true,
-      "schema": "value"
+      "schema": "string"
     }
   },
   "path": {

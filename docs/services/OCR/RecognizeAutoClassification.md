@@ -159,13 +159,13 @@ hcloud OCR RecognizeAutoClassification --skeleton
 {
   "body": {
     "detect_seal": true,
-    "extended_parameters": "value",
-    "image": "value",
-    "pdf_page_number": 1,
+    "extended_parameters": {},
+    "image": "string",
+    "pdf_page_number": 0,
     "type_list": [
       {}
     ],
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

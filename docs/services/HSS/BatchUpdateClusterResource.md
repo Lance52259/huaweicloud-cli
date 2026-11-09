@@ -99,10 +99,10 @@ hcloud HSS BatchUpdateClusterResource --skeleton
     "cluster_ids": [
       {}
     ],
-    "cpu_limit": "value",
-    "mem_limit": "value",
-    "mode": "value",
-    "operate_all": true
+    "cpu_limit": "0.2",
+    "mem_limit": "800",
+    "mode": "default",
+    "operate_all": false
   },
   "path": {
     "project_id": "value"

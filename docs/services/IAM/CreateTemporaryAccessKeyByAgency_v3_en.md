@@ -74,12 +74,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "auth": {
       "identity": {
         "assume_role": {
-          "agency_name": "value",
-          "domain_id": "value",
-          "domain_name": "value",
-          "duration_seconds": 1,
+          "agency_name": "IAMAgency",
+          "domain_id": "d78cbac186b744899480f25bd022f468",
+          "domain_name": "IAMDomainA",
+          "duration_seconds": 3600,
           "session_user": {
-            "name": "value"
+            "name": "SessionUserName"
           }
         },
         "methods": [
@@ -98,13 +98,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                   ]
                 }
               },
-              "Effect": "value",
+              "Effect": "Allow",
               "Resource": [
                 {}
               ]
             }
           ],
-          "Version": "value"
+          "Version": "1.1"
         }
       }
     }

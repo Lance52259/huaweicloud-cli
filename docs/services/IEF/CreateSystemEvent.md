@@ -60,12 +60,12 @@ hcloud IEF CreateSystemEvent --skeleton
 {
   "body": {
     "systemevent": {
-      "description": "value",
-      "events": "value",
-      "name": "value",
-      "target": "value",
+      "description": "string",
+      "events": "string",
+      "name": "string",
+      "target": "string",
       "target_resource": {
-        "resource": "value"
+        "resource": "string"
       }
     }
   },

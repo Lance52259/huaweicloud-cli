@@ -50,10 +50,10 @@ hcloud ROMA UpdateProductTopic --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "permission": 1,
-    "version": "value"
+    "description": "string",
+    "name": "string",
+    "permission": 0,
+    "version": "string"
   },
   "path": {
     "instance_id": "value",

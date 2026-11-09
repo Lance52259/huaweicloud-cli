@@ -87,10 +87,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "charge_info": {
-      "is_auto_pay": true,
-      "is_auto_renew": true,
+      "is_auto_pay": false,
+      "is_auto_renew": false,
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "year"
     },
     "entity_ids": [
       {}

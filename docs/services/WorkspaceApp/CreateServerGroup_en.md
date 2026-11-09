@@ -127,43 +127,43 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_type": "value",
-    "availability_zone": "value",
-    "cluster_id": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "extra_session_size": 1,
-    "extra_session_type": "value",
-    "flavor_id": "value",
-    "image_id": "value",
-    "image_product_id": "value",
-    "image_type": "value",
+    "app_type": "SESSION_DESKTOP_APP",
+    "availability_zone": "cn-north-5a",
+    "cluster_id": "0ddf778f-c0fe-4717-9251-001caee7c95e",
+    "description": "Software Development Application Server Team of XXX Company",
+    "enterprise_project_id": "xxx-xxx-xx-x-x-xx",
+    "extra_session_size": 2,
+    "extra_session_type": "CPU",
+    "flavor_id": "c3.large.4",
+    "image_id": "a6ea73e0-9f4b-11ec-b909-0242ac120002",
+    "image_product_id": "a6ea73e0-9f4b-11ec-b909-0242ac120002",
+    "image_type": "private",
     "ip_virtual": {
-      "enable": true
+      "enable": false
     },
-    "is_vdi": true,
-    "name": "value",
-    "os_type": "value",
-    "ou_name": "value",
-    "primary_server_group_id": "value",
-    "product_id": "value",
+    "is_vdi": false,
+    "name": "Process Development Application Server Group",
+    "os_type": "windows",
+    "ou_name": "wksappusers",
+    "primary_server_group_id": "xxx-xxx-xx-x-x-xx",
+    "product_id": "workspace.x86.general.xlarge2",
     "route_policy": {
-      "cpu_threshold": 1,
-      "gpu_threshold": 1,
-      "max_session": 1,
-      "mem_threshold": 1
+      "cpu_threshold": 85,
+      "gpu_threshold": 85,
+      "max_session": 2,
+      "mem_threshold": 85
     },
-    "server_group_status": true,
-    "subnet_id": "value",
-    "system_disk_size": 1,
-    "system_disk_type": "value",
+    "server_group_status": false,
+    "subnet_id": "0ddf778f-c0fe-4717-9251-001caee7c95e",
+    "system_disk_size": 10,
+    "system_disk_type": "SSD",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "demo01",
+        "value": "01"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "0ddf778f-c0fe-4717-9251-001caee7c95e"
   },
   "path": {
     "project_id": "value"

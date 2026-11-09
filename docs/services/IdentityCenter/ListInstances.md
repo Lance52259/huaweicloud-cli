@@ -34,6 +34,24 @@ hcloud IdentityCenter ListInstances --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  instances.[N].identity_store_id
+    string    关联到IAM身份中心实例的身份源的全局唯一标识符（ID）。
+  instances.[N].instance_id
+    string    Identity Center实例的全局唯一标识符（ID）
+  instances.[N].alias
+    string    用户为身份源标识符定义的别名
+  instances.[N].instance_urn
+    string    实例的统一资源名称（URN）
+  page_info
+    string    包含分页信息的对象
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

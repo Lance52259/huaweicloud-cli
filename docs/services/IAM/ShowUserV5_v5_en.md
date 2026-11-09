@@ -30,6 +30,28 @@ hcloud IAM ShowUserV5/v5 --cli-profile=profileName --user_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  user.description
+    string    IAM user description. The value can contain 0 to 255 characters and cannot contain the following special characters: @, #, %, &, <, >, \\, $, ^, and *.
+  user.user_name
+    string    IAM username. The value contains 1 to 64 characters, including only letters, digits, underscores (_), hyphens (-), periods (.), and spaces, and cannot start with a digit.
+  user.is_root_user
+    boolean    Indicates whether an IAM user is a root user.
+  user.created_at
+    string    Time when an IAM user was created.
+  user.user_id
+    string    IAM user ID.
+  user.urn
+    string    Uniform resource name.
+  user.enabled
+    boolean    Indicates whether an IAM user is enabled.
+  user.tags.[N].tag_key
+    string    Tag key. The value can contain 1 to 64 characters. Letters, digits, spaces, and the following special characters are allowed: _.:=+-@. The key cannot start with a space or **\_sys\_** or end with a space.
+  user.tags.[N].tag_value
+    string    Tag value. The value can be an empty string or contain 0 to 128 characters. Letters, digits, spaces, and the following special characters are allowed: _.:/=+-@
+```
 
 ## Output Examples
 

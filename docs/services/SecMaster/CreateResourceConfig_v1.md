@@ -44,11 +44,11 @@ hcloud SecMaster CreateResourceConfig/v1 --skeleton
 ```json
 {
   "body": {
-    "domain_id": "value",
+    "domain_id": "ac7438b990ef4a37b741004eb45e8bf4",
     "resources": [
       {
-        "enable": "value",
-        "region_id": "value"
+        "enable": "active",
+        "region_id": "cn-southwest-2"
       }
     ]
   },

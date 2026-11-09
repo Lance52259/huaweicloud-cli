@@ -44,10 +44,10 @@ hcloud Workspace UpdateTerminalsBindingDesktops --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "desktop_name": "value",
-    "id": "value",
-    "mac": "value"
+    "description": "description",
+    "desktop_name": "name1",
+    "id": "abcdfxxxxxfghjxxxxxxjkl",
+    "mac": "AA-BB-CC-DD-EE-FF"
   },
   "path": {
     "project_id": "value"

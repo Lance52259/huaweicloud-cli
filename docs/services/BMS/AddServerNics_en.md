@@ -46,13 +46,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "nics": [
       {
-        "ip_address": "value",
+        "ip_address": "string",
         "security_groups": [
           {
-            "id": "value"
+            "id": "string"
           }
         ],
-        "subnet_id": "value"
+        "subnet_id": "string"
       }
     ]
   },

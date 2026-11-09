@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charging_mode": "value",
-    "console_url": "value",
+    "charging_mode": "string",
+    "console_url": "string",
     "is_auto_pay": true,
     "is_auto_renew": true,
-    "period_num": 1,
-    "period_type": "value",
+    "period_num": 0,
+    "period_type": "string",
     "vault_ids": [
       {}
     ]

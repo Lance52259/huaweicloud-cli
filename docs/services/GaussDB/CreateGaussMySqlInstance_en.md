@@ -209,64 +209,64 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone_mode": "value",
+    "availability_zone_mode": "string",
     "backup_strategy": {
-      "keep_days": "value",
-      "start_time": "value"
+      "keep_days": "string",
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
-      "is_auto_pay": "value",
-      "is_auto_renew": "value",
-      "period_num": 1,
-      "period_type": "value"
+      "charge_mode": "prePaid",
+      "is_auto_pay": "string",
+      "is_auto_renew": "string",
+      "period_num": 0,
+      "period_type": "month"
     },
-    "configuration_id": "value",
+    "configuration_id": "452408-ef4b-44c5-94be-305145fg",
     "datastore": {
-      "kernel_version": "value",
-      "type": "value",
-      "version": "value"
+      "kernel_version": "string",
+      "type": "string",
+      "version": "string"
     },
-    "dedicated_resource_id": "value",
+    "dedicated_resource_id": "string",
     "enable_binlog": true,
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
-    "lower_case_table_names": 1,
-    "master_availability_zone": "value",
-    "mode": "value",
-    "name": "value",
-    "password": "value",
-    "region": "value",
+    "enterprise_project_id": "string",
+    "flavor_ref": "rds.mysql.s1.large",
+    "lower_case_table_names": 0,
+    "master_availability_zone": "string",
+    "mode": "string",
+    "name": "string",
+    "password": "string",
+    "region": "string",
     "restore_point": {
-      "backup_id": "value",
-      "restore_time": 1,
-      "source_instance_id": "value",
-      "type": "value"
+      "backup_id": "string",
+      "restore_time": 0,
+      "source_instance_id": "string",
+      "type": "string"
     },
-    "security_group_id": "value",
-    "slave_count": 1,
-    "subnet_id": "value",
+    "security_group_id": "string",
+    "slave_count": 0,
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tde_info": {
       "enable_tde": true,
-      "encryption_type": "value"
+      "encryption_type": "string"
     },
-    "time_zone": "value",
+    "time_zone": "string",
     "volume": {
-      "size": "value",
-      "type": "value"
+      "size": "string",
+      "type": "string"
     },
     "volume_auto_expand": {
-      "limit_size": 1,
-      "step_percent": 1,
-      "trigger_available_percent": 1
+      "limit_size": 0,
+      "step_percent": 0,
+      "trigger_available_percent": 0
     },
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

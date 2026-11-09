@@ -57,13 +57,13 @@ hcloud SFSTurbo UpdateActiveDirectoryDomain --skeleton
     "dns_server": [
       {}
     ],
-    "domain_name": "value",
-    "organization_unit": "value",
+    "domain_name": "SFSTURBO.COM",
+    "organization_unit": "computers",
     "overwrite_same_account": true,
-    "password": "value",
-    "service_account": "value",
-    "system_name": "value",
-    "vpc_id": "value"
+    "password": "pwdxxxxxx",
+    "service_account": "administrator",
+    "system_name": "sfs",
+    "vpc_id": "26f6b565-xxxx-XXXX-xxxx-03f0bd975433"
   },
   "path": {
     "project_id": "value",

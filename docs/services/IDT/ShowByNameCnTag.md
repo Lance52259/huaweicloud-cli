@@ -44,10 +44,10 @@ hcloud IDT ShowByNameCnTag --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
-      "nameCn": "value"
+      "nameCn": "string"
     }
   },
   "path": {

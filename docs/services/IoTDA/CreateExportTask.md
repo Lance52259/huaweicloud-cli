@@ -54,11 +54,13 @@ hcloud IoTDA CreateExportTask --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "app_type": "value",
-    "export_format": "value",
-    "resource_condition": "value",
-    "resource_type": "value"
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "app_type": "GLOBAL",
+    "export_format": "xls",
+    "resource_condition": {
+      "task_id": "5f433ce0c24389024365fdfa"
+    },
+    "resource_type": "BatchTask"
   },
   "path": {
     "project_id": "value"

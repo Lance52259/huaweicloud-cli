@@ -62,14 +62,14 @@ hcloud IoTDA CreateDeviceAuthorizer --skeleton
 ```json
 {
   "body": {
-    "authorizer_name": "value",
-    "cache_enable": true,
-    "default_authorizer": true,
-    "func_urn": "value",
+    "authorizer_name": "myTest",
+    "cache_enable": false,
+    "default_authorizer": false,
+    "func_urn": "urn:fss:cn-north-5:d92d9c5eb8e347b5bb31ecfe5bc0c4e1:function:default:mqtt_auth:latest",
     "signing_enable": true,
-    "signing_public_key": "value",
-    "signing_token": "value",
-    "status": "value"
+    "signing_public_key": "string",
+    "signing_token": "string",
+    "status": "ACTIVE"
   },
   "path": {
     "project_id": "value"

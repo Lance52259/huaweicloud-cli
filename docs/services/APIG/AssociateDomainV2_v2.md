@@ -60,11 +60,11 @@ hcloud APIG AssociateDomainV2/v2 --skeleton
 ```json
 {
   "body": {
-    "ingress_http_port": 1,
-    "ingress_https_port": 1,
+    "ingress_http_port": 8080,
+    "ingress_https_port": 8443,
     "is_http_redirect_to_https": true,
-    "min_ssl_version": "value",
-    "url_domain": "value"
+    "min_ssl_version": "TLSv1.1",
+    "url_domain": "www.company.com"
   },
   "path": {
     "group_id": "value",

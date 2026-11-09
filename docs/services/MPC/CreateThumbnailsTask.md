@@ -190,47 +190,47 @@ hcloud MPC CreateThumbnailsTask --skeleton
 ```json
 {
   "body": {
-    "canonical_grant_id": "value",
-    "domain_name": "value",
+    "canonical_grant_id": "string",
+    "domain_name": "string",
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "original_dir": 1,
+    "original_dir": 0,
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "project_id": "value",
-    "sync": 1,
-    "tar": 1,
-    "tenant_project_id": "value",
+    "project_id": "string",
+    "sync": 0,
+    "tar": 0,
+    "tenant_project_id": "string",
     "thumbnail_para": {
-      "amount": 1,
-      "aspect_ratio": 1,
+      "amount": 0,
+      "aspect_ratio": 0,
       "dots": [
         {}
       ],
       "dots_ms": [
         {}
       ],
-      "duration": 1,
-      "format": 1,
-      "frame_type": "value",
-      "height": 1,
-      "max_length": 1,
-      "output_filename": "value",
-      "start_time": 1,
-      "threshold": 1,
-      "time": 1,
-      "type": "value",
-      "width": 1
+      "duration": 0,
+      "format": 0,
+      "frame_type": "INTRA",
+      "height": 0,
+      "max_length": 0,
+      "output_filename": "string",
+      "start_time": 0,
+      "threshold": 0,
+      "time": 0,
+      "type": "TIME",
+      "width": 0
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

@@ -57,7 +57,7 @@ Successful response (HTTP 200) fields:
   extraStopObj
     string    Extra stopword library object.
   updateTime
-    string    Latest update time of a dictionary.
+    integer    Latest update time of a dictionary.
   updateDetails
     string    Update details.
   clusterId

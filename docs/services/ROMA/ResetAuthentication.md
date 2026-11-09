@@ -44,8 +44,8 @@ hcloud ROMA ResetAuthentication --skeleton
 ```json
 {
   "body": {
-    "password": "value",
-    "user_name": "value"
+    "password": "string",
+    "user_name": "string"
   },
   "path": {
     "device_id": 1,

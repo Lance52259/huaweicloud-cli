@@ -46,9 +46,9 @@ hcloud IAM KeystoneCreateIdentityProvider/v3 --skeleton
 {
   "body": {
     "identity_provider": {
-      "description": "value",
+      "description": "Stores ACME identities.",
       "enabled": true,
-      "sso_type": "value"
+      "sso_type": "iam_user_sso"
     }
   },
   "path": {

@@ -96,20 +96,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "instance": {
       "availability_zones": {
-        "primary": "value",
-        "standby": "value"
+        "primary": "az1",
+        "standby": "az2"
       },
       "charge_infos": {
-        "charge_mode": "value"
+        "charge_mode": "string"
       },
-      "description": "value",
-      "flavor_ref": "value",
-      "ha_mode": "value",
-      "name": "value",
+      "description": "string",
+      "flavor_ref": "l2cg.small.ha",
+      "ha_mode": "ha",
+      "name": "1234",
       "tunnel_info": {
-        "tunnel_ip": "value",
-        "virsubnet_id": "value",
-        "vpc_id": "value"
+        "tunnel_ip": "string",
+        "virsubnet_id": "string",
+        "vpc_id": "string"
       }
     }
   },

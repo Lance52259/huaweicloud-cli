@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "force_disconnect": true,
-    "secret": "value",
-    "secret_type": "value"
+    "force_disconnect": false,
+    "secret": "3b935a250c50dc2c6d481d048cefdc3c",
+    "secret_type": "PRIMARY"
   },
   "path": {
     "device_id": "value",

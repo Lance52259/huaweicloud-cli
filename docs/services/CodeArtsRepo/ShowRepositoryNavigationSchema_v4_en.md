@@ -34,6 +34,75 @@ hcloud CodeArtsRepo ShowRepositoryNavigationSchema/v4 --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Result identifier.
+    **Constraints**
+    N/A
+  message
+    string    **Definition**
+    Result message.
+    **Constraints**
+    N/A
+  schema.version
+    string    **Definition**
+    Code navigation version.
+    **Constraints**
+    N/A
+  schema.maximum_file_size
+    integer    **Definition**
+    Maximum file size.
+    **Constraints**
+    N/A
+  schema.maximum_line_length
+    integer    **Definition**
+    Maximum number of lines.
+    **Constraints**
+    N/A
+  schema.maximum_truncate_line
+    integer    **Definition**
+    Each line supports a maximum number of characters. Any excess will be truncated.
+    **Constraints**
+    N/A
+  schema.create_at
+    string    **Definition**
+    Index creation time.
+    **Constraints**
+    N/A
+  schema.update_at
+    string    **Definition**
+    Index update time.
+    **Constraints**
+    N/A
+  schema.rebuild_at
+    string    **Definition**
+    Index rebuilding time.
+    **Constraints**
+    N/A
+  schema.last_build_at
+    string    **Definition**
+    Latest index building time.
+    **Constraints**
+    N/A
+  schema.build_times
+    integer    **Definition**
+    Number of index buildings.
+    **Constraints**
+    N/A
+  schema.query_times
+    integer    **Definition**
+    Number of requests.
+    **Constraints**
+    N/A
+  schema.outline_times
+    integer    **Definition**
+    Number of index outline requests.
+    **Constraints**
+    N/A
+```
 
 ## Output Examples
 
@@ -53,7 +122,6 @@ hcloud CodeArtsRepo ShowRepositoryNavigationSchema/v4 --cli-profile=profileName 
     "outline_times": 0,
     "query_times": 0,
     "rebuild_at": "",
-    "type": "string",
     "update_at": "",
     "version": "VERSION 1.5"
   }

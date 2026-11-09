@@ -59,10 +59,10 @@ hcloud DBSS CreateAuditSqlRule --skeleton
 ```json
 {
   "body": {
-    "risk_level": "value",
-    "rule_name": "value",
-    "sql_regex": "value",
-    "status": "value"
+    "risk_level": "string",
+    "rule_name": "string",
+    "sql_regex": "string",
+    "status": "string"
   },
   "path": {
     "instance_id": "value",

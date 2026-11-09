@@ -55,11 +55,11 @@ hcloud IoTDA ListResourcesByTags --skeleton
 ```json
 {
   "body": {
-    "resource_type": "value",
+    "resource_type": "device",
     "tags": [
       {
-        "tag_key": "value",
-        "tag_value": "value"
+        "tag_key": "testTagName",
+        "tag_value": "testTagValue"
       }
     ]
   },

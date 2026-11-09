@@ -32,6 +32,38 @@ hcloud Organizations ListHandshakes --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  handshakes.[N].id
+    string    Unique ID of an invitation (handshake). The originating account creates the ID when initiating the invitation (handshake).
+  handshakes.[N].urn
+    string    Uniform resource name of the invitation (handshake).
+  handshakes.[N].updated_at
+    string    Date and time when an invitation (handshake) request was accepted, canceled, declined, or expired.
+  handshakes.[N].created_at
+    string    Date and time when an invitation (handshake) request was made.
+  handshakes.[N].expired_at
+    string    Date and time when an invitation (handshake) request was expired.
+  handshakes.[N].management_account_id
+    string    Unique ID of the organization's management account.
+  handshakes.[N].management_account_name
+    string    Name of the organization's management account.
+  handshakes.[N].organization_id
+    string    Unique ID of an organization.
+  handshakes.[N].notes
+    string    Additional information that you want to include in the email to the recipient account owner.
+  handshakes.[N].target.type
+    string    Target type. It can be account or email.
+  handshakes.[N].target.entity
+    string    If you choose type:account, you must provide the account ID. If you choose type:email, you must specify the email address that is associated with the account.
+  handshakes.[N].status
+    string    Current state of the invitation (handshake). It can be pending, accepted, cancelled, declined, or expired.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

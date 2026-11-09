@@ -31,6 +31,26 @@ hcloud IdentityCenterStore DescribePasswordPolicy --cli-profile=profileName --id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  password_policy
+    string    自定义密码策略信息
+  password_policy.minimum_password_length
+    integer    最小密码长度
+  password_policy.require_lowercase_characters
+    boolean    是否要求小写字母
+  password_policy.require_numbers
+    boolean    是否要求数字
+  password_policy.require_symbols
+    boolean    是否要求特殊字符
+  password_policy.require_uppercase_characters
+    boolean    是否要求大写字母
+  password_policy.max_password_age
+    integer    密码有效期
+  password_policy.password_reuse_prevention
+    integer    密码重复使用次数，默认只支持1
+```
 
 ## 输出示例
 

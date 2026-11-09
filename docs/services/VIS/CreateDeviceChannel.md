@@ -56,12 +56,12 @@ hcloud VIS CreateDeviceChannel --skeleton
 ```json
 {
   "body": {
-    "auto_invite": true,
-    "description": "value",
-    "quantity": 1,
-    "suffix": "value",
-    "type": "value",
-    "username": "value"
+    "auto_invite": "true",
+    "description": "description for device",
+    "quantity": "2",
+    "suffix": "abc",
+    "type": "IPC",
+    "username": "0000"
   },
   "path": {
     "project_id": "value"

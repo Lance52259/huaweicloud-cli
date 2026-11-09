@@ -58,16 +58,16 @@ hcloud DC BatchCreateResourceTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

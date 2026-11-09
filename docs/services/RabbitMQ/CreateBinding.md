@@ -65,9 +65,9 @@ hcloud RabbitMQ CreateBinding --skeleton
 ```json
 {
   "body": {
-    "destination": "value",
-    "destination_type": "value",
-    "routing_key": "value"
+    "destination": "string",
+    "destination_type": "string",
+    "routing_key": "string"
   },
   "path": {
     "exchange": "value",

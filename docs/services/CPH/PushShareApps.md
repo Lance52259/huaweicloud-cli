@@ -51,10 +51,10 @@ hcloud CPH PushShareApps --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "object_path": "value",
-    "package_name": "value",
-    "pre_install_app": 1,
+    "bucket_name": "bucket",
+    "object_path": "my_apps/test.tar",
+    "package_name": "com.miniteck.miniworld",
+    "pre_install_app": 0,
     "server_ids": [
       {}
     ]

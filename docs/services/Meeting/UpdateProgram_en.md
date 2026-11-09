@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "programItemList": [
       {
-        "materialId": "value",
-        "playTime": 1
+        "materialId": "dcf8988212414ecba07368ed1d5f8916",
+        "playTime": 10
       }
     ],
-    "programName": "value"
+    "programName": "kY234TVnlL"
   },
   "path": {
     "id": "value"

@@ -71,13 +71,13 @@ hcloud Image CreateVideoPersonMattingTask --skeleton
         "inference": {
           "bboxes": [
             {
-              "height": 1,
-              "width": 1,
-              "x_coord": 1,
-              "y_coord": 1
+              "height": 50,
+              "width": 50,
+              "x_coord": 0,
+              "y_coord": 0
             }
           ],
-          "high_quality_video": "value"
+          "high_quality_video": true
         }
       }
     },

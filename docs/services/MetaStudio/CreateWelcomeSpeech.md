@@ -57,9 +57,9 @@ hcloud MetaStudio CreateWelcomeSpeech --skeleton
 ```json
 {
   "body": {
-    "language": "value",
-    "robot_id": "value",
-    "welcome_speech": "value"
+    "language": "zh_CN",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "welcome_speech": "你好，我是云笙"
   },
   "path": {
     "project_id": "value"

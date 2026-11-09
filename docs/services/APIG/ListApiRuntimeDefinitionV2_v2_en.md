@@ -41,6 +41,130 @@ hcloud APIG ListApiRuntimeDefinitionV2/v2 --cli-profile=profileName --project_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  auth_opt.app_code_auth_type
+    string    Indicates whether AppCode authentication is enabled. This parameter is valid only if auth_type is set to App. The default value is DISABLE.
+    - DISABLE: AppCode authentication is disabled.
+    - HEADER: AppCode authentication is enabled and the AppCode is located in the header.
+  auth_type
+    string    API authentication mode. Options:
+    - NONE
+    - APP
+    - IAM
+    - AUTHORIZER: custom authentication. When auth_type is set to AUTHORIZER, the authorizer_id field is mandatory.
+  authorizer_id
+    string    ID of the frontend custom authorizer
+  backend_type
+    string    Backend type. Options:
+    - HTTP: web backend
+    - FUNCTION: FunctionGraph backend. When backend_type is set to FUNCTION, the func_info field is mandatory.
+    - MOCK: mock backend. When backend_type is set to MOCK, the mock_info field is mandatory.
+    - GRPC: gRPC backend.
+  body_remark
+    string    API request body, which can be an example request body, media type, or parameters. Ensure that the request body does not exceed 20,480 characters.
+  content_type
+    string    Request content type:
+    
+    application/json
+    application/xml
+    multipart/form-data
+    text/plain
+  cors
+    boolean    Indicates whether CORS is supported.
+    - TRUE: supported
+    - FALSE: not supported
+  domain_name
+    string    Custom domain name bound to the API.
+    
+    Currently, this parameter is not supported.
+  group_id
+    string    ID of the API group to which the API belongs.
+  is_send_fg_body_base64
+    boolean    Specifies whether to perform Base64 encoding on the body for interaction with FunctionGraph. The body does not need to be encoded using Base64 only when content_type is set to application/json. 
+    Application scenario: 
+    - Custom authentication
+    - Bound circuit breaker plug-in with FunctionGraph backend downgrade policy
+    - APIs with FunctionGraph backend
+  match_mode
+    string    API matching mode:
+    - SWA: Prefix match
+    - NORMAL: Exact match
+    Default value: NORMAL
+  name
+    string    API name.
+    
+    
+    
+    It can contain 3 to 255 characters, starting with a letter or digit. Only letters, digits, and these special characters are allowed: -_./:()
+  remark
+    string    API description. It cannot exceed 255 characters.
+  req_method
+    string    API request method. If the request protocol is set to GRPC, the request method is fixed to POST.
+  req_protocol
+    string    API request protocol:
+    - HTTP
+    - HTTPS
+    - BOTH: Both HTTP and HTTPS are supported.
+    - GRPCS
+  req_uri
+    string    Request address, which can contain request parameters enclosed with braces ({}). For example, /getUserInfo/{userId}. Special characters, such as asterisks (*), slashes (/), percent signs (%), hyphens (-), underscores (_), and periods (.), are allowed. It can contain a maximum of 512 characters and must comply with URI specifications.
+    
+    > The address must comply with the URI specifications.
+  response_id
+    string    Group response ID.
+  result_failure_sample
+    string    Example response for a failed request. Ensure that the response does not exceed 20,480 characters.
+     
+    
+    This is unavailable if the request protocol is set to GRPC.
+  result_normal_sample
+    string    Example response for a successful request. Ensure that the response does not exceed 20,480 characters.
+     
+    
+    This is unavailable if the request protocol is set to GRPC.
+  roma_app_id
+    string    Integration application ID.
+    
+    Currently, this parameter is not supported.
+  sampling_param
+    string    Sampling parameter. 
+    - When sampling by percentage, the value of this parameter is an integer ranging from 0 to 100. The default value is 100, which indicates all requests are sampled. It is recommended that align the value with the backend sampling percentage.
+  sampling_strategy
+    string    Sampling policy. This parameter is mandatory when tracing is enabled. 
+    - RATE: sampling by percentage
+  tag
+    string    Tag.
+    
+    This field will be deprecated. You can use the tags field instead.
+  tags.[N]
+    array<string>    Tag. Use letters, digits, and special characters (-*#%.:_) and start with a letter. By default, 10 tags are supported. To increase the quota, contact technical support to modify the API_TAG_NUM_LIMIT configuration.
+  trace_enabled
+    boolean    Whether to enable tracing. By default, it is disabled.
+  type
+    integer    API type.
+    - 1: public API
+    - 2: private API
+  version
+    string    API version.
+  group_name
+    string    Name of the API group to which the API belongs.
+  id
+    string    API ID.
+  publish_id
+    string    Publication record ID.
+  req_params.[N]
+    array<string>    Request parameters.
+  run_env_id
+    string    ID of the environment in which the API has been published.
+  run_env_name
+    string    Name of the environment in which the API has been published.
+  sl_domain
+    string    Subdomain name of the API group.
+  sl_domains.[N]
+    array<string>    Subdomain names that APIG automatically allocates to the API group.
+```
 
 ## Output Examples
 

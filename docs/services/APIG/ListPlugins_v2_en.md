@@ -84,6 +84,51 @@ hcloud APIG ListPlugins/v2 --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  plugins.[N].create_time
+    string    Creation time.
+  plugins.[N].plugin_content
+    string    Plug-in content in JSON format. For details, see the model definition.
+    
+    [CorsPluginContent](apig-api-CorsPluginContent.xml)
+    [SetRespHeadersContent](apig-api-SetRespHeadersContent.xml)
+    [KafkaLogContent](apig-api-KafkaLogContent.xml)
+    [BreakerContent](apig-api-BreakerContent.xml)
+    [RateLimitContent](apig-api-RateLimitContent.xml)
+    [ThirdAuthContent](apig-api-ThirdAuthContent.xml)
+    [ProxyCacheContent](apig-api-ProxyCacheContent.xml)
+    [ProxyMirrorContent](apig-api-ProxyMirrorContent.xml)
+    [OIDCAuthResp](apig-api-OIDCAuthContent.xml)
+    [JWTAuthContent](apig-api-JWTAuthContent.xml)
+  plugins.[N].plugin_id
+    string    Plug-in ID.
+  plugins.[N].plugin_name
+    string    Plug-in name. Start with a letter, and include only letters, digits, hyphens (-), and underscores(_). (3 to 255 characters)
+  plugins.[N].plugin_scope
+    string    Plug-in scope. global: Visible to all gateways.
+  plugins.[N].plugin_type
+    string    Plug-in type.
+    - **cors**: Cross-origin resource sharing.
+    - **set_resp_headers**: HTTP response header management.
+    - **kafka_log**: Kafka log push.
+    - **breaker**: Circuit breaker.
+    - **rate_limit**: Request throttling.
+    - **third_auth**: Third-party authentication.
+    - **proxy_cache**: Response cache.
+    - **proxy_mirror**: Request mirroring.
+    - **oidc_auth**: OIDC authentication.
+    - **jwt_auth**: JWT authentication.
+  plugins.[N].remark
+    string    Plug-in description, with a maximum of 255 characters.
+  plugins.[N].update_time
+    string    Update time.
+```
 
 ## Output Examples
 

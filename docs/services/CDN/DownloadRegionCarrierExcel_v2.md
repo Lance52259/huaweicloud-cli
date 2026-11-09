@@ -141,15 +141,15 @@ hcloud CDN DownloadRegionCarrierExcel/v2 --skeleton
 ```json
 {
   "query": {
-    "carrier": "value",
-    "country": "value",
-    "domain_name": "value",
+    "carrier": "dianxin",
+    "country": "cn",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "excel_language": "value",
-    "excel_type": "value",
-    "interval": 1,
-    "region": "value",
+    "enterprise_project_id": "all",
+    "excel_language": "zh",
+    "excel_type": "excel_type_region",
+    "interval": 300,
+    "region": "beijing",
     "start_time": 1
   }
 }

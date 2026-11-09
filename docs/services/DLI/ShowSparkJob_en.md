@@ -78,8 +78,8 @@ Successful response (HTTP 200) fields:
     Constraints and limitations: not have
     Value range: spark
     Default value: not have
-  log
-    array    Parameter explanation: Display the last 10 records of the current batch job
+  log.[N]
+    array<string>    Parameter explanation: Display the last 10 records of the current batch job
     Constraints and limitations: not have
     Value range: not have
     Default value: not have

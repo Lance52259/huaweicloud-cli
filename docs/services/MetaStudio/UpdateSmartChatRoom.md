@@ -575,121 +575,121 @@ hcloud MetaStudio UpdateSmartChatRoom --skeleton
 {
   "body": {
     "background_config": {
-      "background_asset_id": "value",
-      "background_color_config": "value",
-      "background_config": "value",
+      "background_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7b",
+      "background_color_config": "string",
+      "background_config": "https://{endpoint}/0d697589d98091f12f92c0073501cd79/8cb2f48a2cb006154794741933421100/b2f8a9e9c39b6dc7ed4c0cfd67366c6a.jpg?AccessKeyId=XCQKTA8IWQPCAUQS4SDA\u0026Expires=1671241324\u0026Signature=tD38peKsCkh%2FygE3IffeLbewuEw%3D",
       "background_image_config": {
-        "dx": 1,
-        "dy": 1,
-        "height": 1,
-        "width": 1
+        "dx": -256,
+        "dy": -512,
+        "height": 1620,
+        "width": 2880
       },
-      "background_type": "value"
+      "background_type": "IMAGE"
     },
-    "billing_mode": "value",
+    "billing_mode": "CONCURRENCY",
     "chat_resource_config": [
       {
-        "count_resource": 1,
-        "resource_id": "value"
+        "count_resource": 0,
+        "resource_id": "string"
       }
     ],
     "chat_subtitle_config": {
-      "dx": 1,
-      "dy": 1,
-      "height": 1,
-      "width": 1
+      "dx": 256,
+      "dy": 0,
+      "height": 0,
+      "width": 0
     },
-    "chat_video_type": "value",
-    "client_nums": 1,
-    "concurrency": 1,
-    "default_language": "value",
+    "chat_video_type": "COMPUTER",
+    "client_nums": 0,
+    "concurrency": 0,
+    "default_language": "CN",
     "enable_semantic_action": true,
-    "exit_mute_threshold": 1,
+    "exit_mute_threshold": 0,
     "layer_config": [
       {
-        "asset_id": "value",
-        "group_id": "value",
+        "asset_id": "string",
+        "group_id": "string",
         "image_config": {
-          "image_url": "value"
+          "image_url": "string"
         },
-        "layer_type": "value",
+        "layer_type": "HUMAN",
         "position": {
-          "dx": 1,
-          "dy": 1,
+          "dx": 256,
+          "dy": 512,
           "layer_index": 1
         },
         "rotation": {
-          "angle": 1
+          "angle": 0
         },
         "sequence_no": 1,
         "size": {
-          "height": 1,
-          "width": 1
+          "height": 0,
+          "width": 0
         },
         "text_config": {
-          "font_color": "value",
-          "font_name": "value",
-          "font_size": 1,
-          "text_context": "value"
+          "font_color": "string",
+          "font_name": "string",
+          "font_size": 0,
+          "text_context": "string"
         },
         "video_config": {
           "is_play_the_entire_video": true,
-          "loop_count": 1,
-          "video_cover_url": "value",
-          "video_sound": 1,
-          "video_url": "value"
+          "loop_count": 0,
+          "video_cover_url": "string",
+          "video_sound": 0,
+          "video_url": "string"
         }
       }
     ],
-    "model_asset_id": "value",
+    "model_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7a",
     "reuse_resource": true,
     "review_config": {
       "no_need_review": true
     },
-    "robot_id": "value",
-    "room_description": "value",
-    "room_name": "value",
+    "robot_id": "e37a28485f684769aa537466e719629d",
+    "room_description": "课件",
+    "room_name": "云笙展厅",
     "video_config": {
-      "bitrate": 1,
-      "clip_mode": "value",
-      "codec": "value",
-      "dx": 1,
-      "dy": 1,
-      "frame_rate": "value",
-      "height": 1,
+      "bitrate": 0,
+      "clip_mode": "RESIZE",
+      "codec": "H264",
+      "dx": 256,
+      "dy": 0,
+      "frame_rate": "24",
+      "height": 0,
       "is_enable_super_resolution": true,
       "is_end_at_first_frame": true,
       "is_subtitle_enable": true,
       "is_vocabulary_config_enable": true,
-      "output_external_url": "value",
+      "output_external_url": "https://{endpoint}/a5d295cdb345c11bd9f36bc22ced3a7a/test.mp3?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
       "subtitle_config": {
-        "dx": 1,
-        "dy": 1,
-        "font_color": "value",
-        "font_name": "value",
-        "font_size": 1,
-        "h": 1,
-        "opacity": 1,
-        "stroke_color": "value",
-        "stroke_thickness": 1,
-        "w": 1
+        "dx": 256,
+        "dy": 0,
+        "font_color": "string",
+        "font_name": "string",
+        "font_size": 0,
+        "h": 0,
+        "opacity": 0.5,
+        "stroke_color": "string",
+        "stroke_thickness": 0,
+        "w": 0
       },
-      "width": 1
+      "width": 0
     },
     "voice_config": {
-      "pitch": 1,
-      "speed": 1,
-      "voice_asset_id": "value",
-      "volume": 1
+      "pitch": 0,
+      "speed": 0,
+      "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+      "volume": 0
     },
     "voice_config_list": [
       {
-        "language": "value",
-        "pitch": 1,
-        "provider": "value",
-        "speed": 1,
-        "voice_asset_id": "value",
-        "volume": 1
+        "language": "CN",
+        "pitch": 0,
+        "provider": "string",
+        "speed": 0,
+        "voice_asset_id": "string",
+        "volume": 0
       }
     ]
   },

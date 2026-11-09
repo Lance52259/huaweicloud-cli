@@ -60,16 +60,16 @@ hcloud Workspace UpdateUserInfo --skeleton
 ```json
 {
   "body": {
-    "account_expires": "value",
-    "active_type": "value",
-    "description": "value",
+    "account_expires": "string",
+    "active_type": "USER_ACTIVATE",
+    "description": "string",
     "disabled": true,
     "enable_change_password": true,
     "next_login_change_password": true,
     "password_never_expired": true,
-    "user_email": "value",
-    "user_info_map": "value",
-    "user_phone": "value"
+    "user_email": "string",
+    "user_info_map": "string",
+    "user_phone": "string"
   },
   "path": {
     "project_id": "value",

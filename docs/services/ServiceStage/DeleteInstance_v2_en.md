@@ -83,6 +83,16 @@ Successful response (HTTP 200) fields:
   "job_id": "string"
 }
 ```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
 
 ## Common Error Codes
 

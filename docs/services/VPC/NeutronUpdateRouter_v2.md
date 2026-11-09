@@ -58,13 +58,13 @@ hcloud VPC NeutronUpdateRouter/v2 --skeleton
     "router": {
       "admin_state_up": true,
       "external_gateway_info": {
-        "network_id": "value"
+        "network_id": "string"
       },
-      "name": "value",
+      "name": "string",
       "routes": [
         {
-          "destination": "value",
-          "nexthop": "value"
+          "destination": "string",
+          "nexthop": "string"
         }
       ]
     }

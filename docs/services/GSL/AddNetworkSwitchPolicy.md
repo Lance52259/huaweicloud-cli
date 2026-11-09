@@ -56,12 +56,12 @@ hcloud GSL AddNetworkSwitchPolicy --skeleton
   "body": {
     "auto_switch": true,
     "blacklist": 1,
-    "connect_ip": "value",
-    "least_preferred_carrier": 1,
+    "connect_ip": "www.baidu.com",
+    "least_preferred_carrier": 2,
     "optimal_signal": true,
-    "policy_name": "value",
+    "policy_name": "优选移动策略",
     "preferred_carrier": 1,
-    "switch_order": "value",
+    "switch_order": "1,2,3",
     "version": 1,
     "weak_signal_switch": true
   }

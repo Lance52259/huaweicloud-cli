@@ -85,8 +85,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_list": [
       {}
     ],
-    "language": "value",
-    "time_zone": "value",
+    "language": "zh-cn",
+    "time_zone": "+08:00",
     "user_defined_columns": [
       {}
     ]

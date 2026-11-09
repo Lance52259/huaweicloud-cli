@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch": "value",
-    "message": "value",
+    "branch": "string",
+    "message": "string",
     "with_new_merge_request": true
   },
   "path": {
@@ -75,6 +75,60 @@ hcloud CodeArtsRepo CreateCommitRevert/v4 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    id
+  message
+    string    Message
+  parent_ids.[N]
+    array<string>    Parent node commit ID
+  authored_date
+    string    Time when the branch was created.
+  author_name
+    string    Creator name
+  author_email
+    string    Creator's email.
+  committed_date
+    string    Code commit date and time
+  committer_name
+    string    Committer name
+  committer_email
+    string    Committer email
+  open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  verification_status
+    integer    Verification status
+  gpg_primary_key_id
+    string    Identifier of the GPG public key
+  name
+    string    Username
+  gpg_nick_name
+    string    Alias
+  gpg_tenant_name
+    string    Tenant name
+  gpg_user_name
+    string    Information about a specific GPG user
+  short_id
+    string    8-character commit ID
+  created_at
+    string    Creation time
+  title
+    string    Title
+  author_avatar_url
+    string    Author profile picture URL
+  committer_avatar_url
+    string    Committer profile picture URL
+  state
+    string    Use the MR creation mode to revert the result.
+  cherry_pick_branch_name
+    string    Temporary name of the cherry-pick branch
+  revert_branch_name
+    string    Temporary name of the revert branch
+  iid
+    integer    IID of the change request, which is returned only for the change request.
+```
 
 ## Output Examples
 

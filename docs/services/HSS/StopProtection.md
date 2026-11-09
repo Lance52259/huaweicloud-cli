@@ -85,7 +85,7 @@ hcloud HSS StopProtection --skeleton
     "agent_id_list": [
       {}
     ],
-    "close_protection_type": "value",
+    "close_protection_type": "string",
     "host_id_list": [
       {}
     ]

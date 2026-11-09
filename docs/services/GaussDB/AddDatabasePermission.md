@@ -54,12 +54,12 @@ hcloud GaussDB AddDatabasePermission --skeleton
       {
         "databases": [
           {
-            "name": "value",
+            "name": "string",
             "readonly": true
           }
         ],
-        "host": "value",
-        "name": "value"
+        "host": "string",
+        "name": "string"
       }
     ]
   },

@@ -38,6 +38,12 @@ hcloud DDM DeleteDatabase --cli-profile=profileName --project_id=value --ddm_dbn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

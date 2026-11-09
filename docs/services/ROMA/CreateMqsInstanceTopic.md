@@ -79,17 +79,17 @@ hcloud ROMA CreateMqsInstanceTopic --skeleton
 ```json
 {
   "body": {
-    "access_policy": "value",
-    "app_id": "value",
-    "description": "value",
-    "name": "value",
-    "partition": 1,
-    "replication": 1,
-    "retention_time": 1,
-    "sensitive_word": "value",
+    "access_policy": "all",
+    "app_id": "string",
+    "description": "string",
+    "name": "string",
+    "partition": 0,
+    "replication": 0,
+    "retention_time": 0,
+    "sensitive_word": "string",
     "sync_message_flush": true,
     "sync_replication": true,
-    "tag": "value"
+    "tag": "string"
   },
   "path": {
     "instance_id": "value",

@@ -41,7 +41,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ids": [
       {}
     ],
-    "project_id": "value"
+    "project_id": "035a1e9da3074adfb57acd1da494d736"
   }
 }
 ```

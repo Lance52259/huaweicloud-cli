@@ -25,6 +25,9 @@
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
+  --config
+    required    string    body    **参数解释**：Ray作业类型的配置信息。key为配置项名称，value为配置项值。
+    **约束限制**：不涉及。
   --config.entrypoint
     required    string    body    **参数解释**：运行作业主脚本。
     **约束限制**：不涉及。
@@ -38,8 +41,15 @@
   --name
     required    string    body    **参数解释**：Job名称。
     **约束限制**：不涉及。
+    **取值范围**：长度为1~47的英文字母、数字、中划线的组合。
+    **默认取值**：不涉及。
+  --name
+    required    string    body    **参数解释**：Job名称。
+    **约束限制**：不涉及。
     **取值范围**：长度为1~47的英文字母、数字、中划线。
     **默认取值**：不涉及。
+  --config.image
+    optional    string    body    -
   --config.image.image_id
     optional    string    body    **参数解释**：镜像ID。获取方式请参见[查看镜像列表](ListV2TenantImages.xml)。
     **约束限制**：不涉及。
@@ -50,17 +60,23 @@
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文、数字、中划线的组合。
     **默认取值**：不涉及。
+  --config.job_config
+    optional    string    body    -
   --config.job_config.raycluster_endpoint_name.[N]
     optional    array<string>    body    **参数解释**：作业将运行的Ray集群端点列表，可设置多个。
     **约束限制**：不涉及。
     **取值范围**：每个元素最小长度1，最大长度63。
     **默认取值**：不涉及。
   --config.job_config.task_resources.[N]
-    optional    array<string>    body    **参数解释**：集群中所需的资源规格。
-    **约束限制**：最小值为1，最大值为4。
+    optional    array<string>    body    **参数解释**：资源类型可以包括：NPU、CPU、GPU、MEM。
+    **约束限制**：不涉及。
+    **取值范围**：最小长度3，最大长度3。
+    **默认取值**：不涉及。
   --config.metadata.{*}
     optional    string    body    **参数解释**：用户自定义作业元数据（键值对）。
     **约束限制**：键值对数量为0~255个。key和value的值不能为空，长度不超过255个字符 。
+  --config.rayjob_strategy
+    optional    string    body    -
   --config.rayjob_strategy.max_retry
     optional    integer    body    **参数解释**：最大重试次数，用于控制作业失败后的自动重试次数。如果配置的值大于0，则自动开启失败重试；如果不配置或者配置为0，则不开启作业失败重试。
     **约束限制**：不涉及。
@@ -75,6 +91,11 @@
     **默认取值**：30。
   --config.rayjob_strategy.running_timeout
     optional    integer    body    作业运行超时时间，如果超过此时间作业还未运行结束，则作业会取消运行，并标记失败。默认值为-1，表示没有配置作业运行超时时间。最小时间为10分钟，最大时间为7天。单位：分钟。取值范围为-1~10080（-1表示不配置超时），单位为分钟。
+  --config.resource_config
+    optional    string    body    -
+  --config.resource_config.head_resource_spec
+    optional    string    body    **参数解释**：head资源配置。
+    **约束限制**：仅提交作业到RayJob端点时配置。
   --config.resource_config.head_resource_spec.cpu
     optional    integer    body    **参数解释**：CPU核数量，单位为毫核。
     **约束限制**：不涉及。
@@ -137,6 +158,8 @@
     **约束限制**：不涉及。
     **取值范围**：1~64。
     **默认取值**：不涉及。
+  --config.runtime_env
+    optional    string    body    -
   --config.runtime_env.config.{*}
     optional    object    body    **参数解释**：运行环境的配置。key为配置项名称，value为配置项值。
     **约束限制**：不涉及。
@@ -144,8 +167,10 @@
     optional    string    body    **参数解释**：要设置的环境变量。key为环境变量名称，value为环境变量值，均为String类型。
     **约束限制**：不涉及。
   --config.runtime_env.pip.[N]
-    optional    array<string>    body    **参数解释**：要安装的pip软件包列表。
-    **约束限制**：最小个数0，最大个数1023。
+    optional    array<string>    body    **参数解释**：pip软件包项。
+    **约束限制**：不涉及。
+    **取值范围**：最小长度1，最大长度127。
+    **默认取值**：不涉及。
   --config.runtime_env.working_dir
     optional    string    body    **参数解释**：代码将在其中运行的工作目录。
     **约束限制**：必须是远程URI，如OBS路径。
@@ -155,6 +180,11 @@
     optional    string    body    **参数解释**：描述信息。
     **约束限制**：不涉及。
     **取值范围**：长度为0~1024的中文、英文字母、数字、下划线、中划线、点号、空格的组合。
+    **默认取值**：不涉及。
+  --description
+    optional    string    body    **参数解释**：描述信息。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0-1024的任意字符组合，不包含“!”、“<”、“>”、“=”、“&”、“"”、“'”。
     **默认取值**：不涉及。
 ```
 
@@ -176,10 +206,10 @@ hcloud AIDataLake RunRayJob --skeleton
 {
   "body": {
     "config": {
-      "entrypoint": "value",
+      "entrypoint": "string",
       "image": {
-        "image_id": "value",
-        "image_version_id": "value"
+        "image_id": "string",
+        "image_version_id": "string"
       },
       "job_config": {
         "raycluster_endpoint_name": [
@@ -193,28 +223,28 @@ hcloud AIDataLake RunRayJob --skeleton
         "{*}": "value"
       },
       "rayjob_strategy": {
-        "max_retry": 1,
-        "queued_timeout": 1,
-        "retry_delay": 1,
-        "running_timeout": 1
+        "max_retry": 0,
+        "queued_timeout": 0,
+        "retry_delay": 0,
+        "running_timeout": 0
       },
       "resource_config": {
         "head_resource_spec": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         },
         "worker_resource_spec": [
           {
-            "cpu": 1,
+            "cpu": 0,
             "enable_autoscaling": true,
-            "gpu": 1,
-            "memory": 1,
-            "npu": 1,
-            "worker_max_replicas": 1,
-            "worker_min_replicas": 1,
-            "worker_replicas": 1
+            "gpu": 0,
+            "memory": 0,
+            "npu": 0,
+            "worker_max_replicas": 0,
+            "worker_min_replicas": 0,
+            "worker_replicas": 0
           }
         ]
       },
@@ -228,12 +258,12 @@ hcloud AIDataLake RunRayJob --skeleton
         "pip": [
           {}
         ],
-        "working_dir": "value"
+        "working_dir": "string"
       }
     },
-    "description": "value",
-    "endpoint_name": "value",
-    "name": "value"
+    "description": {},
+    "endpoint_name": "string",
+    "name": {}
   },
   "path": {
     "workspace_id": "value"
@@ -253,6 +283,13 @@ hcloud AIDataLake RunRayJob --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  job_id
+    string    **参数解释**：作业ID。
+    **取值范围**：长度为1~36的英文字符、数字和中划线的组合。
+```
 
 ## 输出示例
 

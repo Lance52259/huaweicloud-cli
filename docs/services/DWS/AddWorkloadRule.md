@@ -74,11 +74,11 @@ hcloud DWS AddWorkloadRule --skeleton
   "body": {
     "except_rules": [
       {
-        "rule_key": "value",
-        "rule_value": "value"
+        "rule_key": "string",
+        "rule_value": "string"
       }
     ],
-    "rule_name": "value"
+    "rule_name": "string"
   },
   "path": {
     "cluster_id": "value",

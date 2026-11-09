@@ -51,14 +51,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "line": "value",
-    "name": "value",
+    "line": "",
+    "name": "",
     "records": [
       {}
     ],
-    "ttl": 1,
-    "type": "value",
-    "weight": 1
+    "ttl": "",
+    "type": "string",
+    "weight": ""
   }
 }
 ```

@@ -84,6 +84,112 @@ hcloud CodeArtsRepo ListGroupMembers/v4 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    唯一标识id。
+  [N].source_id
+    integer    **参数解释：**
+    资源id。
+  [N].user_id
+    integer    **参数解释：**
+    用户id。
+  [N].user_from
+    string    **参数解释：**
+    用户来源。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].role_name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].cn_role_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].req_role_id
+    string    **参数解释：**
+    项目角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].req_role_name
+    string    **参数解释：**
+    项目角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].user_group_id
+    string    **参数解释：**
+    成员组id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].group_name
+    string    **参数解释：**
+    代码组名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].user_name
+    string    **参数解释：**
+    用户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].domain_id
+    string    **参数解释：**
+    租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].domain_name
+    string    **参数解释：**
+    租户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].nick_name
+    string    **参数解释：**
+    用户昵称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].is_group_creator
+    boolean    **参数解释：**
+    是否为代码组创建者。
+  [N].is_project_admin
+    boolean    **参数解释：**
+    是否为项目管理员。
+  [N].path
+    string    **参数解释：**
+    路径。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].role_chinese_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].can_remove
+    boolean    **参数解释：**
+    是否可移除。
+  [N].access_level
+    integer    **参数解释：**
+    角色。
+  [N].service_license_status
+    integer    **参数解释：**
+    服务license状态。
+  [N].iam_id
+    string    **参数解释：**
+    用户iam_id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].current_group_member
+    boolean    **参数解释：**
+    是否为当前代码组成员。
+```
 
 ## 输出示例
 

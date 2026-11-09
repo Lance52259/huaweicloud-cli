@@ -108,31 +108,31 @@ hcloud LTS CreateLogStreamIndex --skeleton
         "ascii": [
           {}
         ],
-        "caseSensitive": true,
+        "caseSensitive": false,
         "fieldAnalysisAlias": "value",
-        "fieldName": "value",
-        "fieldType": "value",
+        "fieldName": "collectTime",
+        "fieldType": "long",
         "includeChinese": true,
         "ltsSubFieldsInfoList": [
           {
             "fieldAnalysisAlias": "value",
-            "fieldName": "value",
-            "fieldType": "value",
+            "fieldName": "collectTime",
+            "fieldType": "long",
             "quickAnalysis": true
           }
         ],
         "quickAnalysis": true,
-        "tokenizer": "value"
+        "tokenizer": ""
       }
     ],
     "fullTextIndex": {
       "ascii": [
         {}
       ],
-      "caseSensitive": true,
+      "caseSensitive": false,
       "enable": true,
       "includeChinese": true,
-      "tokenizer": "value"
+      "tokenizer": ", '\";=()[]{}@\u0026\u003c\u003e/:\\n\\t\\r"
     },
     "logStreamId": "value",
     "sqlAnalysisEnable": true

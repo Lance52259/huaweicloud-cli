@@ -55,10 +55,10 @@ hcloud Workspace EstimateAddResources --skeleton
     "desktop_ids": [
       {}
     ],
-    "desktop_pool_id": "value",
-    "handle_type": "value",
-    "promotion_plan_id": "value",
-    "sub_resource_sku": "value"
+    "desktop_pool_id": "string",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "promotion_plan_id": "string",
+    "sub_resource_sku": "string"
   },
   "path": {
     "project_id": "value"

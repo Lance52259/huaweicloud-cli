@@ -48,10 +48,10 @@ hcloud NAT UpdateNatGatewaySnatRule --skeleton
 {
   "body": {
     "snat_rule": {
-      "description": "value",
-      "global_eip_id": "value",
-      "nat_gateway_id": "value",
-      "public_ip_address": "value"
+      "description": "snat rule description",
+      "global_eip_id": "string",
+      "nat_gateway_id": "string",
+      "public_ip_address": "string"
     }
   },
   "path": {

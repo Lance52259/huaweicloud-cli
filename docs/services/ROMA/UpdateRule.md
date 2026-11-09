@@ -52,12 +52,12 @@ hcloud ROMA UpdateRule --skeleton
 ```json
 {
   "body": {
-    "data_parsing_status": 1,
-    "description": "value",
-    "name": "value",
-    "sql_field": "value",
-    "sql_where": "value",
-    "status": 1
+    "data_parsing_status": 0,
+    "description": "string",
+    "name": "string",
+    "sql_field": "string",
+    "sql_where": "string",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

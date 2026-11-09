@@ -49,8 +49,8 @@ hcloud CPH RunShellCommand --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "ls -l /system",
     "phone_ids": [
       {}
     ],

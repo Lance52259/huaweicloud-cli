@@ -46,12 +46,12 @@ hcloud CPH RunElasticCloudPhoneCommands --skeleton
 ```json
 {
   "body": {
-    "content": "value",
+    "content": "string",
     "ids": [
       {}
     ],
-    "timeout": 1,
-    "user": "value"
+    "timeout": 0,
+    "user": "string"
   },
   "path": {
     "project_id": "value"

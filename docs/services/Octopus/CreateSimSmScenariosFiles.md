@@ -38,21 +38,17 @@ hcloud Octopus CreateSimSmScenariosFiles --cli-profile=profileName --project_id=
 成功响应（HTTP 201）字段：
 
 ```text
+  url
+    string    地址
+  sha256
+    string    文件sha256值
   created_at
     number    创建时间
-  expire
-    integer    默认失效时间为600秒.
-  filename
-    string    文件名
-  get_url
-    string    GET地址
-  post
-    object    POST地址
-  post.fields
-    string    -
+  updated_at
+    number    更新时间
+  post.url
+    string    POST地址
   post.fields.key
-    string    -
-  post.fields.policy
     string    -
   post.fields.x-amz-algorithm
     string    -
@@ -60,20 +56,20 @@ hcloud Octopus CreateSimSmScenariosFiles --cli-profile=profileName --project_id=
     string    -
   post.fields.x-amz-date
     string    -
+  post.fields.policy
+    string    -
   post.fields.x-amz-signature
     string    -
-  post.url
-    string    POST地址
   put_url
     string    PUT地址
+  get_url
+    string    GET地址
+  expire
+    integer    默认失效时间为600秒.
   ready
     boolean    状态
-  sha256
-    string    文件sha256值
-  updated_at
-    number    更新时间
-  url
-    string    地址
+  filename
+    string    文件名
 ```
 
 ## 输出示例

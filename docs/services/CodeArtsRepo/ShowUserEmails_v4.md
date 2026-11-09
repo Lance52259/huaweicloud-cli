@@ -27,6 +27,49 @@ hcloud CodeArtsRepo ShowUserEmails/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    用户id。
+  name
+    string    **参数解释：**
+    用户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  username
+    string    **参数解释：**
+    用户长id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  state
+    string    **参数解释：**
+    用户状态 active 活跃用户 blocked 锁定禁用用户。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  last_activity_on
+    string    **参数解释：**
+    最后活跃时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  commit_email
+    string    **参数解释：**
+    提交邮箱。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  is_default
+    boolean    **参数解释：**
+    是否为默认邮箱。
+```
 
 ## 输出示例
 

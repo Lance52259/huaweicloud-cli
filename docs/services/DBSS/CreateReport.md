@@ -57,12 +57,12 @@ hcloud DBSS CreateReport --skeleton
 ```json
 {
   "body": {
-    "db_ids": "value",
-    "end_date": "value",
-    "end_time": "value",
-    "start_date": "value",
-    "start_time": "value",
-    "template_id": "value"
+    "db_ids": "A9NHeJgB9zc2zyuRFZHS",
+    "end_date": "string",
+    "end_time": "2025-08-06 00:47:43",
+    "start_date": "string",
+    "start_time": "2025-08-05 16:00:00",
+    "template_id": "t8g7LJgBTpKZyZbbeTgS"
   },
   "path": {
     "instance_id": "value",

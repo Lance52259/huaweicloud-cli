@@ -44,8 +44,8 @@ hcloud IdentityCenterStore ImportExternalIdPCertificate --skeleton
 ```json
 {
   "body": {
-    "certificate_use": "value",
-    "x509_certificate_in_pem": "value"
+    "certificate_use": "SIGNING",
+    "x509_certificate_in_pem": "string"
   },
   "path": {
     "identity_store_id": "value",
@@ -66,6 +66,12 @@ hcloud IdentityCenterStore ImportExternalIdPCertificate --cli-profile=profileNam
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  certificate_id
+    string    证书的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

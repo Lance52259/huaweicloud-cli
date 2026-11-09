@@ -72,14 +72,12 @@ hcloud DLI ShowResourceTags --cli-profile=profileName --cli-jsonInput=request.js
 ```text
   count
     integer    标签数量。
-  tags
-    array    标签列表。
-  tags.key
+  tags.[N].key
     string    参数解释:  键 示例: key
     约束限制:  长度大于等于1且小于等于128
     取值范围: 无
     默认取值: 无
-  tags.value
+  tags.[N].value
     string    参数解释:  值 示例: value
     约束限制:  长度大于等于1且小于等于255
     取值范围: 无

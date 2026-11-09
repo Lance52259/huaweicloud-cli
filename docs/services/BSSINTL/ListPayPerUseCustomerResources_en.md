@@ -54,17 +54,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "customer_id": "value",
-    "expire_time_begin": "value",
-    "expire_time_end": "value",
-    "limit": 1,
-    "offset": 1,
-    "only_main_resource": 1,
-    "order_id": "value",
+    "customer_id": "0930b12c4******1f5720",
+    "expire_time_begin": "2020-01-25T15:59:59Z",
+    "expire_time_end": "2020-01-25T15:59:59Z",
+    "limit": "10",
+    "offset": "0",
+    "only_main_resource": "1",
+    "order_id": "CS1905251035OA1AF",
     "resource_ids": [
       {}
     ],
-    "service_type_code": "value",
+    "service_type_code": "hws.service.type.obs",
     "status_list": [
       {}
     ]

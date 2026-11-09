@@ -44,9 +44,9 @@ hcloud eiHealth ChangePassword/v1 --skeleton
 ```json
 {
   "body": {
-    "new_password": "value",
-    "original_password": "value",
-    "ticket": "value"
+    "new_password": "New_Password@",
+    "original_password": "Original_Password@",
+    "ticket": "ticket"
   },
   "path": {
     "project_id": "value",

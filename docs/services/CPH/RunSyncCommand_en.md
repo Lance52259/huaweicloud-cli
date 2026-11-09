@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "ls -l /system",
     "phone_ids": [
       {}
     ],

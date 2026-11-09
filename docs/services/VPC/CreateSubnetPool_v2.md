@@ -59,20 +59,20 @@ hcloud VPC CreateSubnetPool/v2 --skeleton
 {
   "body": {
     "subnetpool": {
-      "address_scope_id": "value",
-      "default_prefixlen": 1,
-      "default_quota": 1,
-      "description": "value",
+      "address_scope_id": "string",
+      "default_prefixlen": 0,
+      "default_quota": 0,
+      "description": "description-01",
       "is_default": true,
-      "max_prefixlen": 1,
-      "min_prefixlen": 1,
-      "name": "value",
+      "max_prefixlen": 0,
+      "min_prefixlen": 0,
+      "name": "name-01",
       "prefixes": [
         {}
       ],
       "revision_number": 1,
-      "shared": true,
-      "tenant_id": "value"
+      "shared": false,
+      "tenant_id": "b433fedb577940bfa59abff86482ed1a"
     }
   }
 }

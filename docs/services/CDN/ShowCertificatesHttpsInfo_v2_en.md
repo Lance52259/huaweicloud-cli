@@ -68,6 +68,36 @@ hcloud CDN ShowCertificatesHttpsInfo/v2 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Specifies the total number of queried records.
+  https.[N].domain_id
+    string    Domain ID.
+  https.[N].domain_name
+    string    Domain name associated with the certificate.
+  https.[N].cert_name
+    string    Certificate name.
+  https.[N].certificate
+    string    Certificate content.
+  https.[N].private_key
+    string    Private key.
+  https.[N].certificate_type
+    integer    Certificate type. Possible values: 0 (your own certificate), 1 (Huawei-managed certificate), and 2 (SCM certificate).
+  https.[N].expiration_time
+    integer    Certificate expiration time.
+  https.[N].https_status
+    integer    Whether HTTPS is enabled. **0**: HTTPS is disabled. **1**: HTTPS is enabled and the origin protocol is the same as that of user requests. **2**: HTTPS is enabled and the origin protocol is HTTP.
+  https.[N].force_redirect_https
+    integer    Whether force redirect to HTTPS is enabled. Possible values: **0** (no) and **1** (yes).
+  https.[N].force_redirect_config.switch
+    integer    Specifies whether to enable forcible redirect. Possible values: **1** (enabled) and **0** (disabled).
+  https.[N].force_redirect_config.redirect_type
+    string    Specifies the protocol to which requests are forcibly redirected. Possible values: **http** and **https**.
+  https.[N].http2
+    integer    Specifies whether to use HTTP/2. Possible values: **1** (yes) and **0** (no).
+```
 
 ## Output Examples
 

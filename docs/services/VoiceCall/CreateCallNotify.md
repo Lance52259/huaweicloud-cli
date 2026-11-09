@@ -60,24 +60,24 @@ hcloud VoiceCall CreateCallNotify --skeleton
 ```json
 {
   "body": {
-    "calleeNbr": "value",
-    "displayNbr": "value",
-    "feeUrl": "value",
+    "calleeNbr": "134****0112",
+    "displayNbr": "5435340572050112",
+    "feeUrl": "https://IP:Port或域名",
     "playInfoList": [
       {
-        "collectContentTriggerReplaying": "value",
+        "collectContentTriggerReplaying": "1",
         "collectInd": 1,
-        "notifyVoice": "value",
-        "replayAfterCollection": "value",
-        "templateId": "value",
+        "notifyVoice": "notifyvoice.wav",
+        "replayAfterCollection": false,
+        "templateId": "5435340572050112",
         "templateParas": [
           {}
         ]
       }
     ],
-    "returnIdlePort": "value",
-    "statusUrl": "value",
-    "userData": "value"
+    "returnIdlePort": "false",
+    "statusUrl": "https://IP:Port或域名",
+    "userData": "****"
   }
 }
 ```

@@ -38,6 +38,24 @@ hcloud AIDataLake PreviewSparkSqlResult --cli-profile=profileName --statement_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result_format
+    string    **Parameter Description**: Query SQL result format, used to specify the storage format of results.
+    **Value Range**: csv，arrow。
+  result_path
+    string    **Parameter Description**: OBS path for query SQL results, used to store SQL query result data.
+    **Value Range**: Uses OBS path format, e.g.: obs://bucket/aidatalake/workspace_xxx/spark/endpoint_xxx/jobs/sql_result/{statement_id}/result.csv。
+  schema.[N].column_name
+    string    **Parameter Description**: Column name, used to identify the column name in result data.
+    **Value Range**: Length is 1-128 characters, e.g.: col1.
+  schema.[N].column_type
+    string    **Parameter Description**: Column type, used to identify the column data type in result data.
+    **Value Range**: Supported data types, e.g.: STRING, INT, etc.
+  rows.[N].[N]
+    array<string>    -
+```
 
 ## Output Examples
 

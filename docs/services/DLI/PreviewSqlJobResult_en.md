@@ -50,11 +50,9 @@ Successful response (HTTP 200) fields:
     string    System prompt. If execution succeeds, the message may be left blank.
   row_count
     integer    Total number of job results.
-  rows
-    array    Job results set.
-  schema
-    array    Name and type of the job result column.
-  schema.{*}
+  rows.[N].[N]
+    array<object>    -
+  schema.[N].{*}
     string    -
 ```
 

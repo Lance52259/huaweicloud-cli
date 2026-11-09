@@ -27,8 +27,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Specifies the pagination offset.
   --page_reverse
     optional    boolean    query    Specifies the pagination parameter.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
 ```
@@ -53,14 +53,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -82,27 +84,25 @@ Successful response (HTTP 200) fields:
 ```text
   request_id
     string    Specifies the request ID.
-  vif_peer_detections
-    array    -
-  vif_peer_detections.domain_id
-    string    Specifies the account ID.
-  vif_peer_detections.end_time
-    string    Specifies when the detection was ended.
-  vif_peer_detections.id
+  vif_peer_detections.[N].id
     string    Specifies the ID of the connectivity detection task for the virtual interface peer.
-  vif_peer_detections.loss_ratio
-    integer    Specifies the packet loss rate.
-  vif_peer_detections.project_id
+  vif_peer_detections.[N].vif_peer_id
+    string    Specifies the ID of the virtual interface peer.
+  vif_peer_detections.[N].project_id
     string    Specifies the tenant ID.
-  vif_peer_detections.start_time
+  vif_peer_detections.[N].domain_id
+    string    Specifies the account ID.
+  vif_peer_detections.[N].start_time
     string    Specifies when the detection was started.
-  vif_peer_detections.status
+  vif_peer_detections.[N].end_time
+    string    Specifies when the detection was ended.
+  vif_peer_detections.[N].status
     string    Specifies the detection status. The value can be:
     - **processing**: The detection is in progress.
     - **complete**: The detection is complete.
     - **error**: The detection exits unexpectedly.
-  vif_peer_detections.vif_peer_id
-    string    Specifies the ID of the virtual interface peer.
+  vif_peer_detections.[N].loss_ratio
+    integer    Specifies the packet loss rate.
 ```
 
 ## Output Examples

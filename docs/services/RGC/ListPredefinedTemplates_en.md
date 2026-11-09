@@ -27,6 +27,16 @@ hcloud RGC ListPredefinedTemplates --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  templates.[N].template_name
+    string    Template name.
+  templates.[N].template_description
+    string    Template description.
+  templates.[N].template_category
+    string    Template type.
+```
 
 ## Output Examples
 

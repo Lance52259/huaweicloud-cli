@@ -42,8 +42,8 @@ hcloud IdentityCenterStore CreateGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value"
+    "description": "string",
+    "display_name": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -63,6 +63,14 @@ hcloud IdentityCenterStore CreateGroup --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

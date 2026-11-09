@@ -89,12 +89,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "end_time": 1,
-    "enterprise_project_id": "value",
-    "limit": 1,
-    "service_area": "value",
-    "start_time": 1,
-    "stat_type": "value"
+    "end_time": 1667116800000,
+    "enterprise_project_id": "all",
+    "limit": 100,
+    "service_area": "mainland_china",
+    "start_time": 1667030400000,
+    "stat_type": "bw"
   }
 }
 ```
@@ -114,10 +114,8 @@ hcloud CDN ShowTopDomainNames/v2 --cli-profile=profileName --cli-jsonInput=reque
 Successful response (HTTP 200) fields:
 
 ```text
-  top_domain_names
-    array    Top domain name information.
-  top_domain_names.{*}
-    object    -
+  top_domain_names.[N].{*}
+    object    Top domain name details.
 ```
 
 ## Output Examples
@@ -131,16 +129,6 @@ Successful response (HTTP 200) fields:
       "{*}": {}
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

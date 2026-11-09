@@ -81,6 +81,196 @@ hcloud CodeArtsRepo ListGroups/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].project_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_name
+    string    **参数解释：**
+    项目名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].ancestor_ids.[N]
+    array<integer>    **参数解释：**
+    代码组id。
+  [N].ancestor_names.[N]
+    array<string>    **参数解释：**
+    代码组名称。
+  [N].develop_mode
+    string    **参数解释：**
+    开发模式，normal，cr。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].id
+    integer    **参数解释：**
+    记录id。
+  [N].name
+    string    **参数解释：**
+    名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].path
+    string    **参数解释：**
+    路径。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].group_level
+    integer    **参数解释：**
+    代码组层级。
+  [N].description
+    string    **参数解释：**
+    描述。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].subgroup_count
+    integer    **参数解释：**
+    子代码组数量。
+  [N].project_count
+    integer    **参数解释：**
+    仓库数量。
+  [N].group_role
+    integer    **参数解释：**
+    代码组角色。
+  [N].group_members_count
+    integer    **参数解释：**
+    代码组成员数量。
+  [N].descendant_type
+    string    **参数解释：**
+    类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].visibility_level
+    integer    **参数解释：**
+    可见性 0 20。
+  [N].visibility
+    string    **参数解释：**
+    可见性 private public。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].is_project_admin
+    integer    **参数解释：**
+    是否为项目创建者。
+  [N].is_group_creator
+    integer    **参数解释：**
+    是否为代码组创建者。
+  [N].is_repo_creator
+    integer    **参数解释：**
+    是否为仓库创建者。
+  [N].lfs_enabled
+    boolean    **参数解释：**
+    lfs是否开启。
+  [N].full_name
+    string    **参数解释：**
+    全名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].full_path
+    string    **参数解释：**
+    全路径。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].item_type
+    string    **参数解释：**
+    item类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].parent_id
+    integer    **参数解释：**
+    父代码组id。
+  [N].my_role.id
+    integer    **参数解释：**
+    记录id。
+  [N].my_role.access_level
+    integer    **参数解释：**
+    角色。
+  [N].my_role.role_namecn
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].my_role.role_namen
+    string    **参数解释：**
+    角色英文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].my_role.source_id
+    integer    **参数解释：**
+    资源id。
+  [N].my_role.source_type
+    string    **参数解释：**
+    资源类型。
+    **取值范围：Group Project**
+    字符串长度不少于1，不超过1000。
+  [N].my_role.user_id
+    integer    **参数解释：**
+    用户id。
+  [N].my_role.notification_level
+    integer    **参数解释：**
+    通知。
+  [N].my_role.created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].my_role.updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].my_role.is_project_admin
+    integer    **参数解释：**
+    是否是项目创建者。
+  [N].my_role.is_group_creator
+    integer    **参数解释：**
+    是否是代码组创建者。
+  [N].my_role.is_repo_creator
+    integer    **参数解释：**
+    是否是仓库创建者。
+  [N].my_role.role_show_flag
+    integer    **参数解释：**
+    角色展示。
+  [N].members
+    integer    **参数解释：**
+    成员。
+  [N].web_url
+    string    **参数解释：**
+    url地址。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].sub_group_count
+    integer    **参数解释：**
+    子代码组数量。
+  [N].last_owner
+    boolean    **参数解释：**
+    是否为最后所有者。
+  [N].starred
+    boolean    **参数解释：**
+    是否关注。
+  [N].roles.[N].role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].roles.[N].role_name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].roles.[N].role_chinese_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

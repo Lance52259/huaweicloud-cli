@@ -44,6 +44,13 @@
       - NATIVE：原生格式，兼容Flink内部状态。
       - CANONICAL：通用格式，可跨版本使用。
     **默认取值**：NATIVE。
+  --format
+    optional    string    body    **参数解释**：Savepoint格式类型。
+    **约束限制**：不涉及。
+    **取值范围**：
+      - NATIVE：原生格式。
+      - CANONICAL：通用格式。
+    **默认取值**：NATIVE。
 ```
 
 ## 请求示例
@@ -63,9 +70,9 @@ hcloud AIDataLake CreateFlinkSavepoint --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "drain_mode_enabled": true,
-    "format": "value"
+    "description": "string",
+    "drain_mode_enabled": false,
+    "format": {}
   },
   "path": {
     "job_id": "value",
@@ -86,6 +93,13 @@ hcloud AIDataLake CreateFlinkSavepoint --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  savepoint_id
+    string    **参数解释**：Savepoint唯一标识。
+    **取值范围**：UUIDv7格式，固定36位，由英文小写字母、数字及中划线组成。
+```
 
 ## 输出示例
 
@@ -94,6 +108,51 @@ hcloud AIDataLake CreateFlinkSavepoint --cli-profile=profileName --cli-jsonInput
 ```json
 {
   "savepoint_id": "019f68a2-5e11-xxxx-xxxx-6e670d65ab03"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01011001",
+  "error_msg": "Invalid parameter",
+  "solution_msg": "Please check the input parameters according to the documentation."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.01051001",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 does not exist",
+  "solution_msg": "Please check if Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is entered correctly or has been deleted."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

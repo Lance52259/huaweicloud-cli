@@ -40,12 +40,6 @@ hcloud AIDataLake CreateV2AccessService --cli-profile=profileName --network_id=v
 Successful response (HTTP 202) fields:
 
 ```text
-  create_time
-    string    -
-  error_code
-    string    **Parameter Description**: Error on failure code.Only status=Has value when status is 3 or 5.
-  error_msg
-    string    **Parameter Description**: Error on failure message.Only status=Has value when status is 3 or 5.
   id
     string    **Parameter Description**: Access service record ID.
   status
@@ -60,6 +54,13 @@ Successful response (HTTP 202) fields:
   vpceps_service_name
     string    **Parameter Description**: Terminal endpoint service name. Used by customers when purchasing terminal endpoints (VPCEP) for binding.
     **Constraints**: Only status=Has value when status is 2 (enabled).
+  error_code
+    string    **Parameter Description**: Error on failure code.Only status=Has value when status is 3 or 5.
+  error_msg
+    string    **Parameter Description**: Error on failure message.Only status=Has value when status is 3 or 5.
+  create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
 ```
 
 ## Output Examples
@@ -76,6 +77,33 @@ Successful response (HTTP 202) fields:
   "vpceps_service_name": "cn-north-4a.vpceps-xxx"
 }
 ```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
 ### Error response example (HTTP 409)
 
 ```json
@@ -83,6 +111,15 @@ Successful response (HTTP 202) fields:
   "error_code": "string",
   "error_msg": "string",
   "solution_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

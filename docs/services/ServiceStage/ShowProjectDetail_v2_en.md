@@ -33,6 +33,18 @@ hcloud ServiceStage ShowProjectDetail/v2 --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  namespace_id
+    string    Namespace ID.
+  namespace
+    string    Namespace.
+  project_id
+    string    Repository project ID.
+  project
+    string    Repository project.
+```
 
 ## Output Examples
 

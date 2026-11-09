@@ -169,9 +169,43 @@ hcloud SMN PublishAppMessage --skeleton
 ```json
 {
   "body": {
-    "message": "value",
-    "message_structure": "value",
-    "time_to_live": "value"
+    "message": {
+      "hps": {
+        "msg": {
+          "action": {
+            "param": {
+              "intent": "#Intent;compo=com.HC.SmnAppPush.defaultAction/.Activity;S.W=U;end"
+            },
+            "type": 1
+          },
+          "body": {
+            "content": "hello world",
+            "title": "hello world"
+          },
+          "type": 3
+        }
+      }
+    },
+    "message_structure": {
+      "HMS": {
+        "hps": {
+          "msg": {
+            "action": {
+              "param": {
+                "intent": "#Intent;compo=com.HC.SmnAppPush.defaultAction/.Activity;S.W=U;end"
+              },
+              "type": 1
+            },
+            "body": {
+              "content": "hello world",
+              "title": "hello world"
+            },
+            "type": 3
+          }
+        }
+      }
+    },
+    "time_to_live": "3600"
   },
   "path": {
     "endpoint_urn": "value",

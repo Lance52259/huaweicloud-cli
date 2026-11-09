@@ -41,6 +41,36 @@ hcloud CodeArtsRepo ListManageableGroups/v4 --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].full_name
+    string    **Definition**
+    Repository group full name.
+  [N].id
+    integer    **Definition**
+    Repository group ID.
+  [N].name
+    string    **Definition**
+    Repository group name.
+    **Range**
+    A maximum of 256 characters.
+  [N].full_path
+    string    **Definition**
+    Full path.
+    **Range**
+    A maximum of 1,000 characters.
+  [N].path
+    string    **Definition**
+    Path.
+    **Range**
+    A maximum of 1,000 characters.
+  [N].visibility
+    string    **Definition**
+    Visibility.
+    **Range**
+    **private** or **public**.
+```
 
 ## Output Examples
 

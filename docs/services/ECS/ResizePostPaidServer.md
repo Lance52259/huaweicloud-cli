@@ -70,13 +70,13 @@ hcloud ECS ResizePostPaidServer --skeleton
 ```json
 {
   "body": {
-    "dry_run": true,
+    "dry_run": false,
     "resize": {
       "cpu_options": {
         "hw:cpu_threads": 1
       },
-      "flavorRef": "value",
-      "mode": "value"
+      "flavorRef": "c3.15xlarge.2",
+      "mode": "string"
     }
   },
   "path": {

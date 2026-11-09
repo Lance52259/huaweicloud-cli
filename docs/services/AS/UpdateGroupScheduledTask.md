@@ -59,17 +59,17 @@ hcloud AS UpdateGroupScheduledTask --skeleton
 {
   "body": {
     "instance_number": {
-      "desire": 1,
+      "desire": 0,
       "max": 1,
       "min": 1
     },
-    "name": "value",
+    "name": "string",
     "scheduled_policy": {
-      "end_time": "value",
-      "launch_time": "value",
-      "recurrence_type": "value",
-      "recurrence_value": "value",
-      "start_time": "value"
+      "end_time": "string",
+      "launch_time": "string",
+      "recurrence_type": "DAILY",
+      "recurrence_value": "string",
+      "start_time": "string"
     }
   },
   "path": {

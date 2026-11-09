@@ -66,6 +66,14 @@ hcloud DLI BatchStopFlinkJobs --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].is_success
+    string    Whether the request is executed. Value true indicates that the request is successfully executed.
+  [N].message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

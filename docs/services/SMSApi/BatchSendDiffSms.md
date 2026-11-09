@@ -48,12 +48,12 @@ hcloud SMSApi BatchSendDiffSms --skeleton
 ```json
 {
   "body": {
-    "extend": "value",
-    "from": "value",
+    "extend": "any text",
+    "from": "8823031633187",
     "smsContent": [
       {
-        "signature": "value",
-        "templateId": "value",
+        "signature": "华为云",
+        "templateId": "79948563bcba4e49aa6f2ba7f******",
         "templateParas": [
           {}
         ],
@@ -62,7 +62,7 @@ hcloud SMSApi BatchSendDiffSms --skeleton
         ]
       }
     ],
-    "statusCallback": "value"
+    "statusCallback": "https://demo.callback.huawei.com"
   }
 }
 ```

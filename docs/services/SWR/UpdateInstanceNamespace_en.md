@@ -57,20 +57,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cve_allowlist": {
-      "expires_at": 1,
-      "id": 1,
+      "expires_at": 0,
+      "id": 0,
       "items": [
         {
-          "cve_id": "value"
+          "cve_id": "string"
         }
       ],
-      "namespace_id": 1
+      "namespace_id": 0
     },
     "metadata": {
-      "auto_scan": "value",
-      "prevent_vul": "value",
-      "public": "value",
-      "severity": "value"
+      "auto_scan": "true",
+      "prevent_vul": "true",
+      "public": "true",
+      "severity": "none"
     }
   },
   "path": {

@@ -140,63 +140,63 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value",
+      "category": "string",
       "detail": {
-        "redirect_url": "value",
+        "redirect_url": "string",
         "response": {
-          "content": "value",
-          "content_type": "value"
+          "content": "string",
+          "content_type": "string"
         }
       },
-      "followed_action_id": "value"
+      "followed_action_id": "string"
     },
     "conditions": [
       {
-        "category": "value",
-        "check_all_indexes_logic": 1,
+        "category": "url",
+        "check_all_indexes_logic": 0,
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "size": 1,
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "string",
+        "size": 0,
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
+    "description": "string",
     "domain_aggregation": true,
-    "limit_num": 1,
-    "limit_period": 1,
-    "lock_time": 1,
-    "mode": 1,
-    "name": "value",
-    "period_type": "value",
-    "priority": 1,
-    "start": 1,
-    "status": 1,
+    "limit_num": 0,
+    "limit_period": 0,
+    "lock_time": 0,
+    "mode": 0,
+    "name": "string",
+    "period_type": "day",
+    "priority": 0,
+    "start": 0,
+    "status": 0,
     "tag_condition": {
-      "category": "value",
-      "check_all_indexes_logic": 1,
+      "category": "url",
+      "check_all_indexes_logic": 0,
       "contents": [
         {}
       ],
-      "index": "value",
-      "logic_operation": "value",
-      "size": 1,
-      "value_list_id": "value"
+      "index": "string",
+      "logic_operation": "string",
+      "size": 0,
+      "value_list_id": "string"
     },
-    "tag_index": "value",
-    "tag_type": "value",
-    "terminal": 1,
-    "time_mode": "value",
+    "tag_index": "string",
+    "tag_type": "ip",
+    "terminal": 0,
+    "time_mode": "permanent",
     "time_range": [
       {
-        "end": 1,
-        "st": 1
+        "end": 0,
+        "st": 0
       }
     ],
-    "total_num": 1,
-    "unlock_num": 1,
+    "total_num": 0,
+    "unlock_num": 0,
     "value_case": true
   },
   "path": {
@@ -221,115 +221,103 @@ hcloud EdgeSec UpdateHttpCcRule --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  action
-    string    -
-  action.category
-    string    Operation type,
-    - block: block.
-    - pass: allow.
-    - log: Only log detected attacks.
-  action.detail
-    string    -
-  action.detail.redirect_url
-    string    URL to which the page is redirected.
-  action.detail.response
-    string    -
-  action.detail.response.content
-    string    Content
-  action.detail.response.content_type
-    string    Content type.
-  action.followed_action_id
-    string    Attack punishment rule ID. This parameter is available only when category is set to block.
-  conditions
-    array    The parameters in the condition list are complex and are cascaded. Add a false alarm masking rule on the console. Press F12 to view the request parameters whose path suffix is /cc-rule and method is POST.
-  conditions.category
-    string    Protection rule field
-  conditions.check_all_indexes_logic
-    integer    - 1: all subfields
-    - 2: any subfield
-  conditions.contents
-    array    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
-  conditions.index
-    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
-  conditions.logic_operation
-    string    Condition matching logic
-    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
-    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
-    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
-  conditions.size
-    integer    This field is used if the protection rule involves a threshold.
-  conditions.value_list_id
-    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
-  description
-    string    Rule description
-  domain_aggregation
-    boolean    Aggregate domain name
   id
     string    Rule ID
+  name
+    string    Rule name
+  priority
+    integer    Priority of a CC rule. A larger value indicates a higher priority. The default value is 1.
+  policy_id
+    string    ID of the policy to which the rule belongs
+  policy_name
+    string    Name of the policy to which the rule belongs
+  timestamp
+    integer    Time when a rule is created
+  description
+    string    Rule description
+  status
+    integer    Rule enabling status
+  mode
+    integer    Rule type (0: standard; 1: advanced)
+  total_num
+    integer    Number of requests of all users in a period
   limit_num
     integer    Number of requests of a single user in a period
   limit_period
     integer    Rate limit period
   lock_time
     integer    Lock duration
-  mode
-    integer    Rule type (0: standard; 1: advanced)
-  name
-    string    Rule name
-  period_type
-    string    Type of the daily effective time period. Currently, only day is supported.
-  policy_id
-    string    ID of the policy to which the rule belongs
-  policy_name
-    string    Name of the policy to which the rule belongs
-  priority
-    integer    Priority of a CC rule. A larger value indicates a higher priority. The default value is 1.
-  producer
-    integer    Source
-  start
-    integer    Start time of the customized effective period
-  status
-    integer    Rule enabling status
-  tag_condition
-    string    -
+  tag_type
+    string    Protection mode
+  tag_index
+    string    Protection mode tag
   tag_condition.category
     string    Protection rule field
-  tag_condition.check_all_indexes_logic
-    integer    - 1: all subfields
-    - 2: any subfield
-  tag_condition.contents
-    array    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
   tag_condition.index
     string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
+  tag_condition.contents.[N]
+    array<string>    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
   tag_condition.logic_operation
     string    Condition matching logic
     - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
     - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
     - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
-  tag_condition.size
-    integer    This field is used if the protection rule involves a threshold.
   tag_condition.value_list_id
     string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
-  tag_index
-    string    Protection mode tag
-  tag_type
-    string    Protection mode
-  terminal
-    integer    End time of the customized effective period
-  time_mode
-    string    Effective mode
-  time_range
-    array    Daily effective time period
-  time_range.end
-    integer    End time of the daily effective period
-  time_range.st
-    integer    Start time of the daily effective period
-  timestamp
-    integer    Time when a rule is created
-  total_num
-    integer    Number of requests of all users in a period
+  tag_condition.size
+    integer    This field is used if the protection rule involves a threshold.
+  tag_condition.check_all_indexes_logic
+    integer    - 1: all subfields
+    - 2: any subfield
   unlock_num
     integer    Number of allow actions
+  domain_aggregation
+    boolean    Aggregate domain name
+  conditions.[N].category
+    string    Protection rule field
+  conditions.[N].index
+    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
+  conditions.[N].contents.[N]
+    array<string>    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
+  conditions.[N].logic_operation
+    string    Condition matching logic
+    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
+    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
+    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
+  conditions.[N].value_list_id
+    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
+  conditions.[N].size
+    integer    This field is used if the protection rule involves a threshold.
+  conditions.[N].check_all_indexes_logic
+    integer    - 1: all subfields
+    - 2: any subfield
+  action.category
+    string    Operation type,
+    - block: block.
+    - pass: allow.
+    - log: Only log detected attacks.
+  action.followed_action_id
+    string    Attack punishment rule ID. This parameter is available only when category is set to block.
+  action.detail.redirect_url
+    string    URL to which the page is redirected.
+  action.detail.response.content_type
+    string    Content type.
+  action.detail.response.content
+    string    Content
+  producer
+    integer    Source
+  time_mode
+    string    Effective mode
+  start
+    integer    Start time of the customized effective period
+  terminal
+    integer    End time of the customized effective period
+  period_type
+    string    Type of the daily effective time period. Currently, only day is supported.
+  time_range.[N].st
+    integer    Start time of the daily effective period
+  time_range.[N].end
+    integer    End time of the daily effective period
 ```
 
 ## Output Examples

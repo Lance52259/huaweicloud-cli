@@ -48,15 +48,15 @@ hcloud IDT UpdateStateXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "id": 1,
+        "id": 0,
         "lifecycleState": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "modifier": "value"
+        "modifier": "string"
       }
     ]
   },

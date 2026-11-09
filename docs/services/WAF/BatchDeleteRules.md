@@ -73,7 +73,7 @@ hcloud WAF BatchDeleteRules --skeleton
   "body": {
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]

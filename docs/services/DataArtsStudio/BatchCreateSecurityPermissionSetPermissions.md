@@ -69,21 +69,21 @@ hcloud DataArtsStudio BatchCreateSecurityPermissionSetPermissions --skeleton
 {
   "body": {
     "auto_sync": true,
-    "cluster_id": "value",
-    "cluster_name": "value",
-    "column_name": "value",
-    "database_name": "value",
-    "datasource_type": "value",
-    "dw_id": "value",
-    "namespace": "value",
+    "cluster_id": "string",
+    "cluster_name": "string",
+    "column_name": "string",
+    "database_name": "string",
+    "datasource_type": "HIVE",
+    "dw_id": "string",
+    "namespace": "string",
     "permission_actions": [
       {}
     ],
-    "permission_type": "value",
-    "row_level_security": "value",
-    "schema_name": "value",
-    "table_name": "value",
-    "url": "value"
+    "permission_type": "DENY",
+    "row_level_security": "string",
+    "schema_name": "string",
+    "table_name": "string",
+    "url": "string"
   },
   "path": {
     "permission_set_id": "value",

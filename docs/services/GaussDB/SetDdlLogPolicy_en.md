@@ -102,8 +102,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "keep_days": 1,
-    "switch_status": "value"
+    "keep_days": 0,
+    "switch_status": "string"
   },
   "path": {
     "instance_id": "value",

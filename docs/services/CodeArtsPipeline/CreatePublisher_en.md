@@ -117,15 +117,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "en_name": "value",
-    "logo_url": "value",
-    "name": "value",
-    "publisher_unique_id": "value",
-    "source_url": "value",
-    "support_url": "value",
-    "user_id": "value",
-    "website": "value"
+    "description": "string",
+    "en_name": "string",
+    "logo_url": "string",
+    "name": "string",
+    "publisher_unique_id": "string",
+    "source_url": "string",
+    "support_url": "string",
+    "user_id": "string",
+    "website": "string"
   },
   "path": {
     "domain_id": "value"

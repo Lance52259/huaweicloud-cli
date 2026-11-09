@@ -71,10 +71,10 @@ hcloud OCR RecognizeHkIdCard --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_portrait_image": true,
     "return_portrait_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

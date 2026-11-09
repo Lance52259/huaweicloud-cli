@@ -53,15 +53,15 @@ hcloud ECS NovaCreateVolume --skeleton
 {
   "body": {
     "volume": {
-      "availability_zone": "value",
-      "display_description": "value",
-      "display_name": "value",
+      "availability_zone": "az1.dc1",
+      "display_description": "test",
+      "display_name": "test",
       "metadata": {
         "{*}": "value"
       },
-      "size": 1,
-      "snapshot_id": "value",
-      "volume_type": "value"
+      "size": 10,
+      "snapshot_id": "b4fb891c-c665-4478-92b0-8a7fa65a57cd",
+      "volume_type": "SSD"
     }
   },
   "path": {

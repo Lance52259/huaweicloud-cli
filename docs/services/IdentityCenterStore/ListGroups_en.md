@@ -66,6 +66,38 @@ hcloud IdentityCenterStore ListGroups --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  groups.[N].description
+    string    Group description.
+  groups.[N].display_name
+    string    Display name of a group.
+  groups.[N].external_id
+    string    Identifier assigned by an external identity source to a resource.
+  groups.[N].external_ids.[N].id
+    string    Resource ID issued by an external identity provider.
+  groups.[N].external_ids.[N].issuer
+    string    Issuer of an external ID.
+  groups.[N].group_id
+    string    Globally unique ID of an IAM Identity Center group in the identity source.
+  groups.[N].identity_store_id
+    string    Globally unique ID of an identity source.
+  groups.[N].created_at
+    integer    Creation timestamp.
+  groups.[N].created_by
+    string    Creator.
+  groups.[N].updated_at
+    integer    Update timestamp.
+  groups.[N].updated_by
+    string    Updater.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

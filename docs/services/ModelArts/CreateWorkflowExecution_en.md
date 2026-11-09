@@ -192,19 +192,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "created_at": "value",
+    "created_at": "string",
     "data_requirements": [
       {
         "conditions": [
           {
-            "attribute": "value",
-            "operator": "value",
-            "value": "value"
+            "attribute": "string",
+            "operator": "string",
+            "value": {}
           }
         ],
         "delay": true,
-        "name": "value",
-        "type": "value",
+        "name": "eval_dataset",
+        "type": "dataset",
         "used_steps": [
           {}
         ],
@@ -213,112 +213,115 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         }
       }
     ],
-    "description": "value",
-    "duration": "value",
+    "description": "string",
+    "duration": "string",
     "events": [
       {}
     ],
-    "execution_id": "value",
+    "execution_id": "string",
     "labels": [
       {}
     ],
-    "name": "value",
+    "name": "string",
     "parameters": [
       {
         "constraint": {
           "{*}": "value"
         },
-        "default": "value",
+        "default": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
         "delay": true,
-        "description": "value",
+        "description": "Algorithm ID",
         "enum": [
           {}
         ],
-        "example": "value",
-        "format": "value",
-        "name": "value",
-        "type": "value",
+        "example": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
+        "format": "string",
+        "name": "training_algo_id",
+        "type": "str",
         "used_steps": [
           {}
         ],
-        "value": "value"
+        "value": "c5cbaab2-c54b-453d-a898-5583eda0a8e5"
       }
     ],
     "policies": {
       "use_cache": true
     },
-    "scene_id": "value",
-    "scene_name": "value",
-    "status": "value",
+    "scene_id": "string",
+    "scene_name": "string",
+    "status": "string",
     "steps_execution": [
       {
         "conditions": [
           {
-            "left": "value",
-            "right": "value",
-            "type": "value"
+            "left": {},
+            "right": {},
+            "type": "string"
           }
         ],
         "conditions_execution": {
           "metric_list": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": {}
             }
           ],
-          "result": "value"
+          "result": "string"
         },
-        "duration": 1,
+        "duration": 1000,
         "error_info": {
-          "error_code": "value",
-          "error_message": "value"
+          "error_code": "string",
+          "error_message": "string"
         },
         "events": [
           {}
         ],
         "inputs": [
           {
-            "data": "value",
-            "name": "value",
-            "type": "value",
-            "value": "value"
+            "data": {
+              "dataset_id": "0id4B4KncfMOALhLk9y",
+              "version_id": "fjnFcNxLkZzocqW8VlK"
+            },
+            "name": "training_set",
+            "type": "**dataset**: dataset",
+            "value": {}
           }
         ],
-        "instance_id": "value",
+        "instance_id": "string",
         "outputs": [
           {
             "config": {
               "{*}": "value"
             },
-            "name": "value",
-            "type": "value"
+            "name": "processed_dataset",
+            "type": "obs"
           }
         ],
         "policy": {
-          "execution_policy": "value",
+          "execution_policy": "string",
           "use_cache": true
         },
         "properties": {
           "{*}": "value"
         },
-        "status": "value",
-        "step_name": "value",
-        "step_title": "value",
-        "step_uuid": "value",
-        "type": "value"
+        "status": "init",
+        "step_name": "MyStep",
+        "step_title": "string",
+        "step_uuid": "string",
+        "type": "training_job"
       }
     ],
     "sub_graphs": [
       {
-        "name": "value",
+        "name": "string",
         "steps": [
           {}
         ]
       }
     ],
-    "workflow_id": "value",
-    "workflow_name": "value",
-    "workspace_id": "value"
+    "workflow_id": "string",
+    "workflow_name": "string",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

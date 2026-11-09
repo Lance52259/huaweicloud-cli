@@ -46,10 +46,10 @@ hcloud eiHealth SubscribeWorkflow/v1 --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "asset_version": "value",
-    "destination_workflow_name": "value",
-    "destination_workflow_version": "value"
+    "asset_id": "7513f7c2-eed5-4ebb-bd7d-cee85a87a338",
+    "asset_version": "1.0.0",
+    "destination_workflow_name": "dest_workflow_name",
+    "destination_workflow_version": "1.0.0"
   },
   "path": {
     "eihealth_project_id": "value",

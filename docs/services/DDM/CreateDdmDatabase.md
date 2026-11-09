@@ -62,14 +62,14 @@ hcloud DDM CreateDdmDatabase --skeleton
   "body": {
     "dn_instances": [
       {
-        "id": "value",
-        "user_name": "value",
-        "user_password": "value"
+        "id": "string",
+        "user_name": "string",
+        "user_password": "string"
       }
     ],
-    "name": "value",
-    "shard_mode": "value",
-    "shard_number": 1
+    "name": "string",
+    "shard_mode": "string",
+    "shard_number": 0
   },
   "path": {
     "instance_id": "value",

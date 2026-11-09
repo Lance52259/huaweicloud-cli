@@ -37,6 +37,15 @@ hcloud CodeArtsRepo UpdateGroupWatermark/v4 --cli-profile=profileName --group_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  watermark
+    boolean    **参数解释：**
+    水印开启状态。
+    - true，开启水印。
+    - false，关闭水印。
+```
 
 ## 输出示例
 

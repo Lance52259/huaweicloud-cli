@@ -61,16 +61,16 @@ hcloud DCS CreateCustomTemplate --skeleton
 ```json
 {
   "body": {
-    "cache_mode": "value",
-    "description": "value",
-    "engine": "value",
-    "engine_version": "value",
-    "name": "value",
+    "cache_mode": "ha",
+    "description": "Test",
+    "engine": "Redis",
+    "engine_version": "4.0",
+    "name": "Default-Redis-4.0-ha-generic-DRAM-zhucaijiang",
     "params": {
       "{*}": "value"
     },
-    "template_id": "value",
-    "type": "value"
+    "template_id": "9",
+    "type": "user"
   },
   "path": {
     "project_id": "value"

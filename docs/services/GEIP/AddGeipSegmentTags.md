@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --resource_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP的ID
   --tag.key
     required    string    body    - 功能说明：标签名称
     - 约束：
@@ -50,8 +50,8 @@ hcloud GEIP AddGeipSegmentTags --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

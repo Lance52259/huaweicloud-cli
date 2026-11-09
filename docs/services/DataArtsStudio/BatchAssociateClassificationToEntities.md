@@ -55,13 +55,13 @@ hcloud DataArtsStudio BatchAssociateClassificationToEntities --skeleton
 {
   "body": {
     "classification": {
-      "create_time": 1,
-      "create_user": "value",
-      "description": "value",
-      "guid": "value",
-      "name": "value",
-      "update_time": 1,
-      "update_user": "value"
+      "create_time": 0,
+      "create_user": "string",
+      "description": "string",
+      "guid": "string",
+      "name": "string",
+      "update_time": 0,
+      "update_user": "string"
     },
     "guids": [
       {}

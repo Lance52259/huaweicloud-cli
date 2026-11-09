@@ -66,6 +66,16 @@ hcloud ServiceStage ListCommits/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  commits.[N].sha
+    string    提交记录sha值。
+  commits.[N].message
+    string    提交记录描述。
+  commits.[N].authored_date
+    string    合入时间。
+```
 
 ## 输出示例
 

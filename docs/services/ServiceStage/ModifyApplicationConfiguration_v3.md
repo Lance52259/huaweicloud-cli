@@ -47,12 +47,12 @@ hcloud ServiceStage ModifyApplicationConfiguration/v3 --skeleton
     "configuration": {
       "env": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ]
     },
-    "environment_id": "value"
+    "environment_id": "string"
   },
   "path": {
     "application_id": "value",
@@ -78,16 +78,12 @@ hcloud ServiceStage ModifyApplicationConfiguration/v3 --cli-profile=profileName 
 ```text
   application_id
     string    -
-  configuration
-    object    application common configuration
-  configuration.env
-    array    application environment parameters
-  configuration.env.name
-    string    environment name
-  configuration.env.value
-    string    environment value
   environment_id
     string    -
+  configuration.env.[N].name
+    string    environment name
+  configuration.env.[N].value
+    string    environment value
 ```
 
 ## 输出示例
@@ -106,6 +102,36 @@ hcloud ServiceStage ModifyApplicationConfiguration/v3 --cli-profile=profileName 
     ]
   },
   "environment_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

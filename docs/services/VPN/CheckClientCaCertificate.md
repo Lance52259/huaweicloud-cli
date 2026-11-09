@@ -36,18 +36,18 @@ hcloud VPN CheckClientCaCertificate --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  expiration_time
-    string    过期时间
-  issuer
-    string    颁发者
   name
     string    证书名
-  serial_number
-    string    序列号
-  signature_algorithm
-    string    客户端 CA 证书签名算法
+  issuer
+    string    颁发者
   subject
     string    主体
+  serial_number
+    string    序列号
+  expiration_time
+    string    过期时间
+  signature_algorithm
+    string    客户端 CA 证书签名算法
 ```
 
 ## 输出示例

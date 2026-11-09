@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "doc_type": "value",
-    "file_password": "value",
-    "region_id": "value",
-    "src_file": "value"
+    "doc_type": "WORD",
+    "file_password": "string",
+    "region_id": "string",
+    "src_file": "string"
   },
   "path": {
     "project_id": "value"

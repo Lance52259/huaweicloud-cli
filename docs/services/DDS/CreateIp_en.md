@@ -54,9 +54,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "password": "value",
-    "target_id": "value",
-    "type": "value"
+    "password": "******",
+    "target_id": "91bac9f23ead42e19013333e05f44829gr02",
+    "type": "shard"
   },
   "path": {
     "instance_id": "value",

@@ -194,23 +194,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "agent_id_list": [
       {}
     ],
-    "ai_protection_status": "value",
-    "bait_protection_status": "value",
-    "deploy_mode": "value",
-    "exclude_directory": "value",
-    "operating_system": "value",
-    "policy_id": "value",
-    "policy_name": "value",
+    "ai_protection_status": "string",
+    "bait_protection_status": "string",
+    "deploy_mode": "string",
+    "exclude_directory": "string",
+    "operating_system": "string",
+    "policy_id": "string",
+    "policy_name": "string",
     "process_whitelist": [
       {
-        "hash": "value",
-        "path": "value"
+        "hash": "string",
+        "path": "string"
       }
     ],
-    "protection_directory": "value",
-    "protection_mode": "value",
-    "protection_type": "value",
-    "runtime_detection_status": "value"
+    "protection_directory": "string",
+    "protection_mode": "string",
+    "protection_type": "string",
+    "runtime_detection_status": "string"
   },
   "path": {
     "project_id": "value"

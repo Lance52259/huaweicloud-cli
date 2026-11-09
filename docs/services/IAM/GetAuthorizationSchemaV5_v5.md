@@ -30,6 +30,52 @@ hcloud IAM GetAuthorizationSchemaV5/v5 --cli-profile=profileName --service_code=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  version
+    string    服务授权概要的版本号。
+  actions.[N].name
+    string    三段式的授权项名称，例如"iam:policies:createV5"。
+  actions.[N].access_level
+    string    在策略中使用此授权项时授予的访问级别。
+  actions.[N].permission_only
+    boolean    该授权项是否仅作为权限点，不对应任何操作。
+  actions.[N].description.en_US
+    string    英文描述。
+  actions.[N].description.zh_CN
+    string    中文描述。
+  actions.[N].aliases.[N]
+    array<string>    三段式的授权项名称，例如"iam:policies:createV5"。
+  actions.[N].resources.[N].urn_template
+    string    统一资源名称模板，表示可以通过这类资源的统一资源名称对该授权项进行资源粒度的授权。
+  actions.[N].resources.[N].required
+    boolean    标识该资源类型是否是这个授权项必选的，即授权项一定涉及对这类资源的操作；例如subnet是vpc:subnets:get的必选资源类型；而ou是organizations::tagResource的可选资源类型，因为organizations::tagResource操作的资源还可能是account或者policy。
+  actions.[N].resources.[N].condition_keys.[N]
+    array<string>    条件键的名称。
+  actions.[N].condition_keys.[N]
+    array<string>    条件键的名称。
+  resources.[N].type_name
+    string    云服务资源类型名称。
+  resources.[N].urn_template
+    string    统一资源名称模板，表示可以通过这类资源的统一资源名称对该授权项进行资源粒度的授权。
+  conditions.[N].key
+    string    条件键的名称。
+  conditions.[N].value_type
+    string    条件值的数据类型。
+  conditions.[N].multi_valued
+    boolean    条件值是否为多值。
+  conditions.[N].description.en_US
+    string    英文描述。
+  conditions.[N].description.zh_CN
+    string    中文描述。
+  operations.[N].operation_id
+    string    OpenAPI的操作标识符。
+  operations.[N].operation_action
+    string    三段式的授权项名称，例如"iam:policies:createV5"。
+  operations.[N].dependent_actions.[N]
+    array<string>    三段式的授权项名称，例如"iam:policies:createV5"。
+```
 
 ## 输出示例
 

@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "power on",
     "server_id_set": [
       {}
     ]

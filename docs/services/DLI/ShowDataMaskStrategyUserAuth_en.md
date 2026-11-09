@@ -36,9 +36,7 @@ Successful response (HTTP 200) fields:
 ```text
   strategy_id
     string    Data mask strategy ID
-  users
-    array    User information.
-  users.user_id
+  users.[N].user_id
     string    User ID
 ```
 

@@ -58,17 +58,17 @@ hcloud VoiceCall CreateCallVerify --skeleton
 ```json
 {
   "body": {
-    "calleeNbr": "value",
-    "displayNbr": "value",
-    "feeUrl": "value",
-    "languageType": 1,
-    "posTone": "value",
-    "preTone": "value",
-    "returnIdlePort": "value",
-    "statusUrl": "value",
+    "calleeNbr": "+86134****2222",
+    "displayNbr": "+8675528****01",
+    "feeUrl": "https://IP:Port或域名",
+    "languageType": 2,
+    "posTone": "postone.wav",
+    "preTone": "pretone.wav",
+    "returnIdlePort": "false",
+    "statusUrl": "https://IP:Port或域名",
     "times": 1,
-    "userData": "value",
-    "verifyCode": "value"
+    "userData": "******",
+    "verifyCode": "12345678"
   }
 }
 ```

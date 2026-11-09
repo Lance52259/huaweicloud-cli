@@ -47,7 +47,7 @@ hcloud DRS DeleteDataFilterRules/v5 --skeleton
     "rule_ids": [
       {}
     ],
-    "type": "value"
+    "type": "common"
   },
   "path": {
     "job_id": "value",

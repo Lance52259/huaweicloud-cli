@@ -27,8 +27,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     File path.
     **Range**
     1–10,000 characters.
-  --UpdateFileBodyDto
-    required    object    body    -
   --branch
     required    string    body    Branch name
   --commit_message
@@ -66,16 +64,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "UpdateFileBodyDto": "value",
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
-    "content": "value",
-    "encoding": "value",
-    "file_path": "value",
-    "last_commit_id": "value",
-    "name": "value"
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
+    "content": "string",
+    "encoding": "string",
+    "file_path": "string",
+    "last_commit_id": "string",
+    "name": "string"
   },
   "path": {
     "repository_id": 1
@@ -98,6 +95,14 @@ hcloud CodeArtsRepo UpdateFile/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  file_path
+    string    File path
+  branch
+    string    Branch name
+```
 
 ## Output Examples
 

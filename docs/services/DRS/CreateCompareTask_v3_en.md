@@ -63,10 +63,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_level_compare_info": {
-      "compare_mode": "value",
+      "compare_mode": "quick_comparison",
       "compare_object_infos": [
         {
-          "db_name": "value",
+          "db_name": "string",
           "table_name": [
             {}
           ]
@@ -74,22 +74,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "compare_object_infos_with_token": [
         {
-          "db_name": "value",
+          "db_name": "string",
           "table_name_with_token": [
             {
-              "max_token": "value",
-              "min_token": "value",
-              "table_name": "value"
+              "max_token": "string",
+              "min_token": "string",
+              "table_name": "string"
             }
           ]
         }
       ],
-      "compare_type": "value",
-      "conflict_policy": "value",
-      "start_time": "value"
+      "compare_type": "lines",
+      "conflict_policy": "keep",
+      "start_time": "string"
     },
-    "job_id": "value",
-    "object_level_compare_type": "value"
+    "job_id": "string",
+    "object_level_compare_type": "objects"
   },
   "path": {
     "project_id": "value"

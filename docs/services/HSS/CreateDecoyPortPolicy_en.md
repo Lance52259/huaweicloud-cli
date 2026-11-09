@@ -72,12 +72,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_id": [
       {}
     ],
-    "os_type": "value",
-    "policy_name": "value",
+    "os_type": "Linux",
+    "policy_name": "string",
     "ports_list": [
       {
-        "port": 1,
-        "protocol": "value"
+        "port": 11,
+        "protocol": 11
       }
     ],
     "white_ip": [

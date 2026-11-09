@@ -35,6 +35,33 @@ hcloud DC SwitchoverTest --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  switchover_test_record.id
+    string    Specifies the unique ID of the switchover test record.
+  switchover_test_record.tenant_id
+    string    Specifies the tenant ID.
+  switchover_test_record.resource_id
+    string    Specifies the ID of the resource on which the switchover test is to be performed.
+  switchover_test_record.resource_type
+    string    Specifies the type of the resource on which the switchover test is to be performed.
+  switchover_test_record.operation
+    string    Specifies whether to perform a switchover test. Value options: **shutdown** and **undo_shutdown**
+  switchover_test_record.start_time
+    string    Specifies the start time of the switchover test. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  switchover_test_record.end_time
+    string    Specifies the end time of the switchover test. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  switchover_test_record.operate_status
+    string    Specifies the switchover test status.
+    
+    - **STARTING**: initial status
+    - **INPROGRESS**: delivering configuration
+    - **COMPLETE**: configuration delivered
+    - **ERROR**: Configuration delivery failed
+```
 
 ## Output Examples
 

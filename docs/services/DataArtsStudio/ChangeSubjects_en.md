@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "levels": [
       {
-        "id": "value",
-        "level": 1,
-        "name_ch": "value",
-        "name_en": "value"
+        "id": "string",
+        "level": 0,
+        "name_ch": "string",
+        "name_en": "string"
       }
     ]
   },

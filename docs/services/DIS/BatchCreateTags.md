@@ -58,11 +58,11 @@ hcloud DIS BatchCreateTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },

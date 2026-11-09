@@ -50,12 +50,12 @@ hcloud CSS ShowLogBackup/v1 --skeleton
 ```json
 {
   "body": {
-    "instance_name": "value",
-    "keyword": "value",
-    "level": "value",
-    "limit": 1,
-    "log_type": "value",
-    "time_index": "value"
+    "instance_name": "css-4312-ess-esn-1-1",
+    "keyword": "string",
+    "level": "INFO",
+    "limit": 0,
+    "log_type": "instance",
+    "time_index": "string"
   },
   "path": {
     "cluster_id": "value",

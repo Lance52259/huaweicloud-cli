@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "postgresql",
     "processes": [
       {
-        "id": 1,
-        "user": "value"
+        "id": 429374,
+        "user": "root"
       }
     ]
   },

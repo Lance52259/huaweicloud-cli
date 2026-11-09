@@ -60,25 +60,25 @@ hcloud SDRS BatchCreateProtectedInstances --skeleton
 {
   "body": {
     "protected_instances": {
-      "cluster_id": "value",
-      "dedicated_host_id": "value",
-      "description": "value",
-      "name_prefix": "value",
-      "primary_subnet_id": "value",
-      "server_group_id": "value",
+      "cluster_id": "string",
+      "dedicated_host_id": "string",
+      "description": "string",
+      "name_prefix": "string",
+      "primary_subnet_id": "string",
+      "server_group_id": "string",
       "servers": [
         {
-          "flavorRef": "value",
-          "server_id": "value"
+          "flavorRef": "string",
+          "server_id": "string"
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "tenancy": "value"
+      "tenancy": "shared"
     }
   },
   "path": {

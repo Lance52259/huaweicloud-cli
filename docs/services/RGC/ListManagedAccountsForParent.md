@@ -33,6 +33,54 @@ hcloud RGC ListManagedAccountsForParent --cli-profile=profileName --managed_orga
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  managed_accounts.[N].landing_zone_version
+    string    纳管账号的Landing Zone版本。
+  managed_accounts.[N].manage_account_id
+    string    管理员账号ID。
+  managed_accounts.[N].account_id
+    string    纳管账号ID。
+  managed_accounts.[N].account_name
+    string    纳管账号名称。
+  managed_accounts.[N].account_type
+    string    纳管账号类型。
+  managed_accounts.[N].owner
+    string    纳管账号的创建来源，包括CUSTOM和RGC。
+  managed_accounts.[N].state
+    string    纳管账号状态。
+  managed_accounts.[N].message
+    string    错误状态描述信息。
+  managed_accounts.[N].parent_organizational_unit_id
+    string    父注册OU ID。
+  managed_accounts.[N].parent_organizational_unit_name
+    string    父注册OU名称。
+  managed_accounts.[N].identity_store_user_name
+    string    Identity Center用户名。
+  managed_accounts.[N].blueprint_product_id
+    string    模板ID。
+  managed_accounts.[N].blueprint_product_version
+    string    模板版本。
+  managed_accounts.[N].blueprint_status
+    string    模板部署状态，包括失败, 完成, 进行中。
+  managed_accounts.[N].is_blueprint_has_multi_account_resource
+    boolean    模板是否包含多账号资源。
+  managed_accounts.[N].regions.[N].region
+    string    区域名字。
+  managed_accounts.[N].regions.[N].region_status
+    string    区域的状态，取值为可用或者不可用。
+  managed_accounts.[N].created_at
+    string    纳管账号的创建时间。
+  managed_accounts.[N].updated_at
+    string    纳管账号的更新时间。
+  page_info
+    string    本页返回条目数量。
+  page_info.next_marker
+    string    在标签请求参数中使用以获取输出的下一部分。重复此操作，直到响应元素返回null。如果存在，则表示可用的输出比当前响应中包含的输出多。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

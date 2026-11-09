@@ -31,6 +31,31 @@ hcloud IAMAccessAnalyzer ShowAccessPreview --cli-profile=profileName --access_pr
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  access_preview.access_preview_id
+    string    Unique identifier of an access preview
+  access_preview.analyzer_id
+    string    Unique identifier of an analyzer
+  access_preview.configurations.iam_agency.trust_policy
+    string    JSON policy document
+  access_preview.configurations.obs_bucket.bucket_acl
+    string    String format of the bucket ACL XML file
+  access_preview.configurations.obs_bucket.bucket_policy
+    string    JSON policy document
+  access_preview.configurations.kms_cmk.grants
+    string    Used to authorize encryption keys
+  access_preview.created_at
+    string    Time when the access preview is created
+  access_preview.status
+    string    Status of an access preview.
+    - **creating**: The preview is being created.
+    - **completed**: The preview is created.
+    - **failed**: Failed to create the preview.
+  access_preview.status_reason.code
+    string    Reason for the status of an access preview
+```
 
 ## Output Examples
 

@@ -102,13 +102,13 @@ hcloud WAF BatchUpdateIpReputationRules --skeleton
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "name",
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]
@@ -117,7 +117,7 @@ hcloud WAF BatchUpdateIpReputationRules --skeleton
     "tags": [
       {}
     ],
-    "type": "value"
+    "type": "idc"
   },
   "path": {
     "project_id": "value"

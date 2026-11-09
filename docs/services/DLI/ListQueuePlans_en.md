@@ -31,6 +31,34 @@ hcloud DLI ListQueuePlans --cli-profile=profileName --project_id=value --queue_n
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successfully executed. Value true indicates that the request is executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  plans.[N].activate
+    boolean    Whether the current scaling plan is activated.
+  plans.[N].id
+    integer    ID of a scheduled CU change.
+  plans.[N].last_execute_time
+    integer    Time when the scaling plan was last executed.
+  plans.[N].plan_name
+    string    Name of a scaling plan.
+  plans.[N].repeat_day.[N]
+    array<string>    Repetition period of a scheduled scaling plan.
+  plans.[N].start_hour
+    integer    Start hour of a queue scaling plan, in the 24-hour format.
+  plans.[N].start_minute
+    integer    Start minute of a scheduled scaling plan.
+  plans.[N].target_cu
+    integer    Target value of the CU in the scheduled CU change.
+  plans.[N].valid_date_begin
+    integer    Start time of the validity period (13-digit timestamp).
+  plans.[N].valid_date_end
+    integer    End time of the validity period (13-digit timestamp).
+```
 
 ## Output Examples
 

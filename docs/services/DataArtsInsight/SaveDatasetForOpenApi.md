@@ -136,36 +136,36 @@ hcloud DataArtsInsight SaveDatasetForOpenApi --skeleton
 ```json
 {
   "body": {
-    "caption": "value",
-    "description": "value",
-    "ds_id": "value",
-    "ds_name": "value",
-    "ds_type": "value",
-    "id": "value",
+    "caption": "id",
+    "description": "string",
+    "ds_id": "string",
+    "ds_name": "string",
+    "ds_type": "string",
+    "id": "string",
     "logical_schema": {
       "relations": [
         {
-          "join_type": "value",
+          "join_type": "string",
           "joins": [
             {
-              "condition": "value",
-              "is_calculated_source": true,
-              "is_calculated_target": true,
-              "source_key": "value",
-              "source_type": "value",
-              "target_key": "value",
-              "target_type": "value"
+              "condition": "equal-to",
+              "is_calculated_source": false,
+              "is_calculated_target": false,
+              "source_key": "ce619517-7ab8-48c2-b48d-d3d4c2a3d5d7.city",
+              "source_type": "dimension",
+              "target_key": "ce619517-7ab8-48c2-b48d-d3d4c2a3d5d7.city",
+              "target_type": "dimension"
             }
           ],
-          "relation": "value",
-          "source": "value",
-          "source_database_name": "value",
-          "source_schema": "value",
-          "source_table_name": "value",
-          "target": "value",
-          "target_database_name": "value",
-          "target_schema": "value",
-          "target_table_name": "value"
+          "relation": "string",
+          "source": "string",
+          "source_database_name": "string",
+          "source_schema": "string",
+          "source_table_name": "string",
+          "target": "string",
+          "target_database_name": "string",
+          "target_schema": "string",
+          "target_table_name": "string"
         }
       ],
       "variables": [
@@ -173,31 +173,31 @@ hcloud DataArtsInsight SaveDatasetForOpenApi --skeleton
           "default_values": [
             {}
           ],
-          "format": "value",
-          "name": "value",
-          "type": "value",
-          "use_scope": "value"
+          "format": "yyyy-MM-dd",
+          "name": "limit",
+          "type": "STRING",
+          "use_scope": "dataset"
         }
       ]
     },
     "physical_schema": {
       "tables": [
         {
-          "database_name": "value",
-          "ds_id": "value",
-          "ds_type": "value",
+          "database_name": "db_test",
+          "ds_id": "ce619517-7ab8-48c2-b48d-d3d4c2a3d5d7",
+          "ds_type": "DWS",
           "filters": [
             {
-              "column_id": "value",
-              "filter_operator": "value",
-              "filter_type": "value",
+              "column_id": "string",
+              "filter_operator": "string",
+              "filter_type": "string",
               "filters": [
                 {
-                  "begin_type": "value",
-                  "condition_type": "value",
-                  "end_type": "value",
-                  "enum_type": "value",
-                  "operator": "value",
+                  "begin_type": "string",
+                  "condition_type": "string",
+                  "end_type": "string",
+                  "enum_type": "string",
+                  "operator": "string",
                   "values": [
                     {}
                   ]
@@ -205,18 +205,18 @@ hcloud DataArtsInsight SaveDatasetForOpenApi --skeleton
               ]
             }
           ],
-          "id": "value",
-          "is_fact_table": true,
-          "model_id": "value",
-          "schema_name": "value",
-          "sql_text": "value",
-          "table_name": "value",
-          "table_type": "value"
+          "id": "ce619517-7ab8-48c2-b48d-d3d4c2a3d5d7",
+          "is_fact_table": false,
+          "model_id": "ce619517-7ab8-48c2-b48d-d3d4c2a3d5d7",
+          "schema_name": "public",
+          "sql_text": "SELECT * FROM FACT_GDP",
+          "table_name": "t_test",
+          "table_type": "table"
         }
       ]
     },
-    "status": "value",
-    "table_type": "value"
+    "status": "string",
+    "table_type": "table|sql"
   },
   "path": {
     "project_id": "value"

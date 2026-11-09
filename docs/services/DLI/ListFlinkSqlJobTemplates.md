@@ -70,6 +70,30 @@ hcloud DLI ListFlinkSqlJobTemplates --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求是否成功
+  message
+    string    消息内容。
+  template_list.templates.[N].create_time
+    integer    模板创建时间。
+  template_list.templates.[N].desc
+    string    模板描述。
+  template_list.templates.[N].job_type
+    string    作业模板的类型。
+  template_list.templates.[N].name
+    string    模板名称。
+  template_list.templates.[N].sql_body
+    string    Stream SQL语句, 至少包含source, query, sink三个部分。
+  template_list.templates.[N].template_id
+    integer    模板ID。
+  template_list.templates.[N].update_time
+    integer    模板更新时间。
+  template_list.total_count
+    integer    模板总数。
+```
 
 ## 输出示例
 

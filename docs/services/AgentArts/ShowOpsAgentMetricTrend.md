@@ -29,10 +29,14 @@
     optional    string    body    操作类型
   --group_by.[N]
     optional    array<string>    body    分组名
+  --group_by.[N]
+    optional    array<string>    body    分组名
   --resource_id
     optional    string    body    智能体或工作流的id
   --resource_type
     optional    string    body    智能体类型,agent单智能体,multiagents多智能体,workflow工作流,office_ace
+  --top_number
+    optional    integer    body    待返回top数量
   --user_id
     optional    string    body    用户id
 ```
@@ -54,22 +58,23 @@ hcloud AgentArts ShowOpsAgentMetricTrend --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": 1773104973000,
     "filter": [
       {
-        "label_name": "value",
-        "label_value": "value",
-        "operator": "value"
+        "label_name": "trace_id",
+        "label_value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+        "operator": "="
       }
     ],
     "group_by": [
       {}
     ],
-    "metric_name": "value",
-    "resource_id": "value",
-    "resource_type": "value",
-    "start_time": "value",
-    "user_id": "value"
+    "metric_name": "top_n_model_duration",
+    "resource_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "resource_type": "workflow",
+    "start_time": 1773104973000,
+    "top_number": 5,
+    "user_id": "000b2b01279c74e58fdca69cc66"
   }
 }
 ```

@@ -66,16 +66,16 @@ hcloud APIG CreateRequestThrottlingPolicy/v1 --skeleton
 ```json
 {
   "body": {
-    "api_call_limits": 1,
-    "app_call_limits": 1,
-    "enable_adaptive_control": "value",
-    "ip_call_limits": 1,
-    "name": "value",
-    "remark": "value",
+    "api_call_limits": 800,
+    "app_call_limits": 300,
+    "enable_adaptive_control": 1,
+    "ip_call_limits": 600,
+    "name": "每秒1000次",
+    "remark": "API每秒800次，用户500次，APP300次，IP600次",
     "time_interval": 1,
-    "time_unit": "value",
+    "time_unit": "MINUTE",
     "type": 1,
-    "user_call_limits": 1
+    "user_call_limits": 500
   }
 }
 ```

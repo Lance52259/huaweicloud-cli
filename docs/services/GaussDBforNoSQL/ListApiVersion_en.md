@@ -27,6 +27,26 @@ hcloud GaussDBforNoSQL ListApiVersion --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  versions.[N].id
+    string    Indicates the API version.
+  versions.[N].links.[N].href
+    string    Indicates the API URL and the value is "".
+  versions.[N].links.[N].rel
+    string    Its value is self, indicating that URL is a local link.
+  versions.[N].min_version
+    string    Indicates the minimum API version.
+  versions.[N].status
+    string    Indicates the version status.
+    CURRENT indicates that the version has been released.
+  versions.[N].updated
+    string    Indicates the version update time.
+    The format is yyyy-mm-ddThh:mm:ssZ.T is the separator between the calendar and the hourly notation of time. Z indicates the UTC.
+  versions.[N].version
+    string    Indicates the subversion of the API version.
+```
 
 ## Output Examples
 

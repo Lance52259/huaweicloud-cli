@@ -44,9 +44,9 @@ hcloud ProjectMan PutIpdChangeReviewFormV2 --skeleton
 ```json
 {
   "body": {
-    "old_status": "value",
-    "plan_end_date": "value",
-    "status": "value"
+    "old_status": "Committed",
+    "plan_end_date": "1759420799999",
+    "status": "Committed"
   },
   "path": {
     "project_id": "value",

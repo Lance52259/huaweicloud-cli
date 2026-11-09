@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "application": [
       {
-        "hls_fragment": 1,
-        "hls_min_frags": 1,
-        "hls_ts_count": 1,
-        "name": "value"
+        "hls_fragment": 3,
+        "hls_min_frags": 3,
+        "hls_ts_count": 10,
+        "name": "string"
       }
     ],
-    "push_domain": "value"
+    "push_domain": "push.example.com"
   },
   "path": {
     "project_id": "value"

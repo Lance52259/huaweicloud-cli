@@ -206,98 +206,98 @@ hcloud FunctionGraph CreateFunction --skeleton
 ```json
 {
   "body": {
-    "app_xrole": "value",
-    "code_encrypt_kms_key_id": "value",
-    "code_filename": "value",
-    "code_type": "value",
-    "code_url": "value",
+    "app_xrole": "string",
+    "code_encrypt_kms_key_id": "string",
+    "code_filename": "string",
+    "code_type": "inline",
+    "code_url": "string",
     "custom_image": {
-      "args": "value",
-      "command": "value",
+      "args": "string",
+      "command": "string",
       "enabled": true,
-      "gid": "value",
-      "image": "value",
+      "gid": "string",
+      "image": "string",
       "is_public": true,
-      "uid": "value",
-      "working_dir": "value"
+      "uid": "string",
+      "working_dir": "string"
     },
     "depend_version_list": [
       {}
     ],
-    "description": "value",
-    "domain_names": "value",
+    "description": "string",
+    "domain_names": "string",
     "enable_dynamic_memory": true,
     "enable_lts_log": true,
-    "encrypted_user_data": "value",
-    "enterprise_project_id": "value",
+    "encrypted_user_data": "string",
+    "enterprise_project_id": "string",
     "func_code": {
-      "file": "value",
-      "link": "value"
+      "file": "string",
+      "link": "string"
     },
-    "func_name": "value",
+    "func_name": "string",
     "func_vpc": {
-      "cidr": "value",
-      "domain_id": "value",
-      "gateway": "value",
+      "cidr": "string",
+      "domain_id": "string",
+      "gateway": "string",
       "is_safety": true,
-      "namespace": "value",
+      "namespace": "string",
       "security_groups": [
         {}
       ],
-      "subnet_id": "value",
-      "subnet_name": "value",
-      "vpc_id": "value",
-      "vpc_name": "value"
+      "subnet_id": "string",
+      "subnet_name": "string",
+      "vpc_id": "string",
+      "vpc_name": "string"
     },
-    "gpu_memory": 1,
-    "gpu_type": "value",
-    "handler": "value",
-    "initializer_handler": "value",
-    "initializer_timeout": 1,
+    "gpu_memory": 0,
+    "gpu_type": "nvidia-a30",
+    "handler": "string",
+    "initializer_handler": "string",
+    "initializer_timeout": 0,
     "is_stateful_function": true,
     "log_config": {
-      "group_id": "value",
-      "group_name": "value",
-      "stream_id": "value",
-      "stream_name": "value"
+      "group_id": "string",
+      "group_name": "string",
+      "stream_id": "string",
+      "stream_name": "string"
     },
     "lts_custom_tag": {
       "{*}": "value"
     },
-    "memory_size": 1,
+    "memory_size": 0,
     "mount_config": {
       "func_mounts": [
         {
-          "local_mount_path": "value",
-          "mount_resource": "value",
-          "mount_share_path": "value",
-          "mount_type": "value"
+          "local_mount_path": "string",
+          "mount_resource": "string",
+          "mount_share_path": "string",
+          "mount_type": "string"
         }
       ],
       "mount_user": {
-        "user_group_id": 1,
-        "user_id": 1
+        "user_group_id": 0,
+        "user_id": 0
       }
     },
     "network_controller": {
       "disable_public_network": true,
       "trigger_access_vpcs": [
         {
-          "vpc_id": "value",
-          "vpc_name": "value"
+          "vpc_id": "string",
+          "vpc_name": "string"
         }
       ]
     },
-    "package": "value",
-    "pre_stop_handler": "value",
-    "pre_stop_timeout": 1,
-    "runtime": "value",
-    "tags": "value",
-    "timeout": 1,
-    "type": "value",
-    "user_data": "value",
-    "user_data_encrypt_kms_key_id": "value",
-    "xrole": "value"
+    "package": "string",
+    "pre_stop_handler": "string",
+    "pre_stop_timeout": 0,
+    "runtime": "Java8",
+    "tags": "string",
+    "timeout": 0,
+    "type": "v1",
+    "user_data": "{\"host\":\"192.168.0.1\"}",
+    "user_data_encrypt_kms_key_id": "string",
+    "xrole": "string"
   },
   "path": {
     "project_id": "value"

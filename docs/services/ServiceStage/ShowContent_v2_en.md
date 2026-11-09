@@ -69,6 +69,18 @@ hcloud ServiceStage ShowContent/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  path
+    string    File path.
+  sha
+    string    Commit SHA value.
+  encoding
+    string    Encoding mode. Value: base64 or text/plain.
+  content
+    string    File contents.
+```
 
 ## Output Examples
 

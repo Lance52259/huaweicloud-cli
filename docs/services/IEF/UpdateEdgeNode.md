@@ -72,20 +72,20 @@ hcloud IEF UpdateEdgeNode --skeleton
     "node": {
       "attributes": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "description": "value",
+      "description": "string",
       "log_configs": [
         {
-          "component": "value",
-          "id": "value",
-          "level": "value",
-          "rotate_num": 1,
-          "rotate_period": "value",
-          "size": 1,
-          "type": "value"
+          "component": "string",
+          "id": "string",
+          "level": "string",
+          "rotate_num": 0,
+          "rotate_period": "string",
+          "size": 0,
+          "type": "string"
         }
       ],
       "ntp_servers": [

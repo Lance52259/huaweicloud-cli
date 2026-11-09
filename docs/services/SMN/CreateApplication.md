@@ -57,10 +57,10 @@ hcloud SMN CreateApplication --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "platform": "value",
-    "platform_credential": "value",
-    "platform_principal": "value"
+    "name": "application_name",
+    "platform": "HMS",
+    "platform_credential": "appSecret",
+    "platform_principal": "appId"
   },
   "path": {
     "project_id": "value"

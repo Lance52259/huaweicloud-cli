@@ -65,22 +65,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "db_configs": [
       {
-        "param_name": "value",
-        "value": "value"
+        "param_name": "string",
+        "value": "string"
       }
     ],
-    "source_database_name": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
+    "source_database_name": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
     "table_repl_config": {
-      "repl_scope": "value",
-      "repl_type": "value",
+      "repl_scope": "all",
+      "repl_type": "include_tables",
       "tables": [
         {}
       ]
     },
-    "target_database_name": "value",
-    "task_name": "value"
+    "target_database_name": "string",
+    "task_name": "string"
   },
   "path": {
     "instance_id": "value",

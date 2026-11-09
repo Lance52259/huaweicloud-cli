@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command_name": "value",
-    "result": "value",
-    "result_detail": "value"
+    "command_name": "string",
+    "result": "string",
+    "result_detail": {}
   },
   "path": {
     "server_id": "value"

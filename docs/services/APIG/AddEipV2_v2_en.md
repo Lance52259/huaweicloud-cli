@@ -33,6 +33,31 @@ hcloud APIG AddEipV2/v2 --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  eip_address
+    string    EIP.
+  eip_id
+    string    EIP ID.
+  eip_ipv6_address
+    string    EIP (IPv6).
+  eip_status
+    string    EIP status.
+    - FREEZED: The EIP is frozen.
+    - BIND_ERROR: The EIP fails to be bound.
+    - BINDING: The EIP is being bound.
+    - PENDING_DELETE: The EIP is being released.
+    - PENDING_CREATE: The EIP is being created.
+    - NOTIFYING: The EIP is being created.
+    - NOTIFY_DELETE: The EIP is being released.
+    - PENDING_UPDATE: The EIP is being updated.
+    - DOWN: The EIP has not been bound.
+    - ACTIVE: The EIP has been bound.
+    - ELB: The EIP has been bound to a load balancer.
+    - VPN: The EIP has been bound to a VPN.
+    - ERROR: The EIP is failed.
+```
 
 ## Output Examples
 

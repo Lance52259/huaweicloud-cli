@@ -68,23 +68,23 @@ hcloud GaussDB CheckClickHouseTableConfig --skeleton
   "body": {
     "db_configs": [
       {
-        "param_name": "value",
-        "value": "value"
+        "param_name": "string",
+        "value": "string"
       }
     ],
-    "source_database_name": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
+    "source_database_name": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
     "table_repl_config": {
-      "repl_type": "value",
+      "repl_type": "string",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "value",
-        "table_name": "value"
+        "table_config": "string",
+        "table_name": "string"
       }
     ]
   },

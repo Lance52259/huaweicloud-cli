@@ -207,62 +207,62 @@ hcloud CDN CreateDomainTemplate/v2 --skeleton
     "configs": {
       "cache_rules": [
         {
-          "follow_origin": "value",
-          "force_cache": "value",
-          "match_type": "value",
-          "match_value": "value",
-          "priority": 1,
-          "ttl": 1,
-          "ttl_unit": "value",
-          "url_parameter_type": "value",
-          "url_parameter_value": "value"
+          "follow_origin": "string",
+          "force_cache": "string",
+          "match_type": "string",
+          "match_value": "string",
+          "priority": 0,
+          "ttl": 0,
+          "ttl_unit": "string",
+          "url_parameter_type": "string",
+          "url_parameter_value": "string"
         }
       ],
       "compress": {
-        "compress_max_length": 1,
-        "compress_min_length": 1,
-        "file_type": "value",
-        "status": "value",
-        "type": "value"
+        "compress_max_length": 0,
+        "compress_min_length": 0,
+        "file_type": "string",
+        "status": "string",
+        "type": "string"
       },
       "flow_limit_strategy": [
         {
-          "alarm_percent_threshold": 1,
-          "ban_time": 1,
-          "item_type": "value",
-          "limit_value": 1,
-          "strategy_type": "value"
+          "alarm_percent_threshold": 0,
+          "ban_time": 0,
+          "item_type": "string",
+          "limit_value": 0,
+          "strategy_type": "string"
         }
       ],
       "http_response_header": [
         {
-          "action": "value",
-          "name": "value",
-          "value": "value"
+          "action": "string",
+          "name": "string",
+          "value": "string"
         }
       ],
       "ip_filter": {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
-      "origin_follow302_status": "value",
-      "origin_range_status": "value",
+      "origin_follow302_status": "on",
+      "origin_range_status": "string",
       "referer": {
         "include_empty": true,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
       "user_agent_filter": {
         "include_empty": true,
-        "type": "value",
+        "type": "string",
         "ua_list": [
           {}
         ],
-        "value": "value"
+        "value": "string"
       }
     },
-    "remark": "value",
-    "tml_name": "value"
+    "remark": "this is remark",
+    "tml_name": "template_name"
   }
 }
 ```
@@ -282,16 +282,6 @@ hcloud CDN CreateDomainTemplate/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## 输出示例
 
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## 常见错误码
 

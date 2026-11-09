@@ -49,8 +49,8 @@ hcloud VPC UpdateFlowLog/v2 --skeleton
   "body": {
     "flow_log": {
       "admin_state": true,
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

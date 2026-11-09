@@ -34,6 +34,26 @@ hcloud IdentityCenter CreateApplicationInstanceCertificate --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  application_instance_certificate
+    string    应用程序证书
+  application_instance_certificate.algorithm
+    string    证书生成算法
+  application_instance_certificate.certificate
+    string    应用程序证书
+  application_instance_certificate.certificate_id
+    string    应用程序证书Id
+  application_instance_certificate.expiry_date
+    integer    证书过期时间
+  application_instance_certificate.status
+    string    证书状态
+  application_instance_certificate.key_size
+    string    密钥大小
+  application_instance_certificate.issue_date
+    integer    证书生成时间
+```
 
 ## 输出示例
 

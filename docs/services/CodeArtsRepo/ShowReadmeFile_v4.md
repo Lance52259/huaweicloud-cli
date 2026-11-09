@@ -34,6 +34,36 @@ hcloud CodeArtsRepo ShowReadmeFile/v4 --cli-profile=profileName --repository_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  blob_id
+    string    **参数解释：**
+    blob文件ID。
+    **约束限制：**
+    不涉及。
+  content
+    string    **参数解释：**
+    经过base64编码后的文件内容。
+    **约束限制：**
+    不涉及。
+  encoding
+    string    **参数解释：**
+    文件编码方式。
+    **约束限制：**
+    - base64。
+  file_name
+    string    文件名称
+  file_path
+    string    文件路径
+  file_type
+    string    文件类型
+  size
+    integer    **参数解释：**
+    文件字节大小。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

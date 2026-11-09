@@ -104,13 +104,13 @@ hcloud IDT ExecuteLogicalDeleteByConditionXdmUserGroupMember --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "condition": {
         "conditions": [
           {
-            "conditionName": "value",
-            "conditionValue": "value",
+            "conditionName": "string",
+            "conditionValue": "string",
             "conditionValues": [
               {}
             ],
@@ -118,17 +118,17 @@ hcloud IDT ExecuteLogicalDeleteByConditionXdmUserGroupMember --skeleton
               {}
             ],
             "ignoreStr": true,
-            "joinTableAlias": "value",
-            "joiner": "value",
-            "operator": "value",
-            "preCondition": "value"
+            "joinTableAlias": "string",
+            "joiner": "string",
+            "operator": "string",
+            "preCondition": "string"
           }
         ],
         "decrypt": true,
-        "entityType": "value",
+        "entityType": "string",
         "filter": {
-          "conditionName": "value",
-          "conditionValue": "value",
+          "conditionName": "string",
+          "conditionValue": "string",
           "conditionValues": [
             {}
           ],
@@ -136,30 +136,30 @@ hcloud IDT ExecuteLogicalDeleteByConditionXdmUserGroupMember --skeleton
             {}
           ],
           "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value",
-          "preCondition": "value"
+          "joinTableAlias": "string",
+          "joiner": "string",
+          "operator": "string",
+          "preCondition": "string"
         },
         "isNeedTotal": true,
         "isPresentAll": true,
         "needPresentDetail": [
           {}
         ],
-        "orderBy": "value",
-        "orderByTableAlias": "value",
-        "publicData": "value",
-        "sort": "value",
+        "orderBy": "string",
+        "orderByTableAlias": "string",
+        "publicData": "EXCLUDE_PUBLIC_DATA",
+        "sort": "string",
         "sorts": [
           {
-            "orderBy": "value",
-            "sort": "value",
-            "sortInfo": "value",
-            "sortInfoOrderBy": "value"
+            "orderBy": "string",
+            "sort": "string",
+            "sortInfo": "string",
+            "sortInfoOrderBy": "string"
           }
         ]
       },
-      "modifier": "value"
+      "modifier": "string"
     }
   },
   "path": {

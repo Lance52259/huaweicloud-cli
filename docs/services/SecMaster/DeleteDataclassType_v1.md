@@ -50,7 +50,7 @@ hcloud SecMaster DeleteDataclassType/v1 --skeleton
     "ids": [
       {}
     ],
-    "is_delete": true
+    "is_delete": false
   },
   "path": {
     "dataclass_id": "value",

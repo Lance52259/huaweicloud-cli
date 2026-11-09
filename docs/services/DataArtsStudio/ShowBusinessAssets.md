@@ -52,13 +52,13 @@ hcloud DataArtsStudio ShowBusinessAssets --skeleton
 ```json
 {
   "body": {
-    "guid": "value",
-    "limit": 1,
-    "offset": 1,
-    "query": "value",
+    "guid": "string",
+    "limit": 0,
+    "offset": 0,
+    "query": "string",
     "search_all_attributes": true,
-    "tags": "value",
-    "type": "value"
+    "tags": {},
+    "type": "BUSINESS"
   },
   "path": {
     "project_id": "value"

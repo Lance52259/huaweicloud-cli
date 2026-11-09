@@ -43,6 +43,78 @@ hcloud CodeArtsRepo ShowBranch/v4 --cli-profile=profileName --repository_id=1 --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    Branch name
+  commit.id
+    string    id
+  commit.message
+    string    Message
+  commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  commit.authored_date
+    string    Time when the branch was created.
+  commit.author_name
+    string    Creator name
+  commit.author_email
+    string    Creator's email.
+  commit.committed_date
+    string    Code commit date and time
+  commit.committer_name
+    string    Committer name
+  commit.committer_email
+    string    Committer email
+  commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  commit.verification_status
+    integer    Verification status
+  commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  commit.name
+    string    Username
+  commit.gpg_nick_name
+    string    Alias
+  commit.gpg_tenant_name
+    string    Tenant name
+  commit.gpg_user_name
+    string    Information about a specific GPG user
+  commit.short_id
+    string    Short ID
+  commit.created_at
+    string    Creation time
+  commit.title
+    string    Title
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    Associated work item ID
+  commit.relate_url.[N].related_url
+    string    Associated work item URL
+  commit.nick_name
+    string    Title
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    Username
+  commit.author_id
+    integer    Author ID.
+  merged
+    boolean    User ID
+  protected
+    boolean    Protected branch or not
+  developers_can_push
+    boolean    Whether can be pushed by developers
+  developers_can_merge
+    boolean    Whether can be merged by developers
+  can_push
+    boolean    Pushable or not
+  default
+    boolean    Default branch or not
+```
 
 ## Output Examples
 

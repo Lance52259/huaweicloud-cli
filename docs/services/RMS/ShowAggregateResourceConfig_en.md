@@ -51,14 +51,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "resource_identifier": {
-      "provider": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value",
-      "source_account_id": "value",
-      "type": "value"
+      "provider": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string",
+      "source_account_id": "string",
+      "type": "string"
     }
   },
   "path": {
@@ -79,6 +79,38 @@ hcloud RMS ShowAggregateResourceConfig --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_id
+    string    Specifies the resource ID.
+  aggregator_id
+    string    Specifies the resource aggregator ID.
+  aggregator_domain_id
+    string    Specifies the resource aggregator account.
+  domain_id
+    string    Specifies the ID of the account to which the aggregated resource belongs.
+  ep_id
+    string    Specifies the enterprise project ID.
+  provider
+    string    Specifies the cloud service name.
+  type
+    string    Specifies the resource type.
+  name
+    string    Specifies the resource name.
+  region_id
+    string    Specifies the region ID.
+  project_id
+    string    Specifies the project ID in IaaS OpenStack.
+  created
+    string    Specifies the time when the resource was created.
+  updated
+    string    Specifies the time when the resource was updated.
+  tags.{*}
+    string    Specifies the resource tag.
+  properties.{*}
+    object    Specifies properties of the resource.
+```
 
 ## Output Examples
 

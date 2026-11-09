@@ -61,19 +61,19 @@ hcloud CSE CreateMicroserviceRouteRule --skeleton
     "match": {
       "headers": {
         "\u003cheader\u003e": {
-          "caseInsensitive": true,
-          "exact": "value"
+          "caseInsensitive": false,
+          "exact": "test"
         }
       }
     },
     "precedence": 1,
     "route": [
       {
-        "name": "value",
+        "name": "rule_1",
         "tags": {
-          "\u003ctag\u003e": "value"
+          "\u003ctag\u003e": "1.0.0"
         },
-        "weight": 1
+        "weight": 20
       }
     ]
   },

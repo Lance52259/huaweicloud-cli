@@ -100,15 +100,15 @@ hcloud HSS RetryTask --skeleton
     "cluster_scan_info": {
       "cluster_info_list": [
         {
-          "cluster_id": "value",
+          "cluster_id": "4axxxxf3-6xxc-4xxc-9xx3-099xxxxxx4c2",
           "scan_type_list": [
             {}
           ]
         }
       ],
-      "range_type": "value"
+      "range_type": "specific_cluster"
     },
-    "task_type": "value"
+    "task_type": "cluster_scan"
   },
   "path": {
     "project_id": "value",

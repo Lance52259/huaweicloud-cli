@@ -324,52 +324,52 @@ hcloud AgentArts UpdateOpsAgentTuningTask --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "agent": {
-      "id": "value",
-      "type": "value"
+      "id": "string",
+      "type": "agent"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "sample_duration": {
-      "end_time": 1,
-      "start_time": 1
+      "end_time": 0,
+      "start_time": 0
     },
     "sample_strategy": {
-      "filter_sign": "value",
+      "filter_sign": "and",
       "filters": [
         {
-          "field": "value",
-          "label_name": "value",
-          "operator": "value",
-          "value": "value"
+          "field": "Duration",
+          "label_name": "string",
+          "operator": "like",
+          "value": "string"
         }
       ],
-      "max_sample_count": 1,
-      "sample_ratio": 1
+      "max_sample_count": 0,
+      "sample_ratio": 0
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tuning_target": {
       "skills": [
         {
-          "content": "value",
-          "description": "value",
-          "name": "value"
+          "content": "string",
+          "description": "string",
+          "name": "string"
         }
       ],
       "tools": [
         {
-          "description": "value",
-          "name": "value"
+          "description": "string",
+          "name": "string"
         }
       ]
     },
-    "type": "value"
+    "type": "tool"
   },
   "path": {
     "agent_tuning_task_id": "value"

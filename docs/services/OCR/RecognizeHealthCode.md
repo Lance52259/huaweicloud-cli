@@ -66,8 +66,8 @@ hcloud OCR RecognizeHealthCode --skeleton
 {
   "body": {
     "detect_direction": true,
-    "image": "value",
-    "url": "value"
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

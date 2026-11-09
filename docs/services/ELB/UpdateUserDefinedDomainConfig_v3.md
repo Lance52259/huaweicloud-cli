@@ -111,12 +111,12 @@ hcloud ELB UpdateUserDefinedDomainConfig/v3 --skeleton
 {
   "body": {
     "loadbalancer": {
-      "private_dns_record_set_ttl": 1,
-      "private_dns_zone_name": "value",
-      "private_dns_zone_type": "value",
+      "private_dns_record_set_ttl": 0,
+      "private_dns_zone_name": "string",
+      "private_dns_zone_type": "string",
       "private_domain_name_enable": true,
-      "public_dns_record_set_ttl": 1,
-      "public_dns_zone_name": "value",
+      "public_dns_record_set_ttl": 0,
+      "public_dns_zone_name": "string",
       "public_domain_name_enable": true
     }
   },

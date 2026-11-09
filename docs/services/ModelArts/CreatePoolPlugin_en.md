@@ -51,15 +51,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v2",
+    "kind": "Plugin",
     "spec": {
       "template": {
         "inputs": {
           "{*}": "value"
         },
-        "name": "value",
-        "version": "value"
+        "name": "node-local-dns",
+        "version": "1.6.36"
       }
     }
   },

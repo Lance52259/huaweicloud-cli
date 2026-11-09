@@ -210,21 +210,21 @@ hcloud iDMEClassicAPI CreateView --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "customLinkSet": [
         {}
       ],
       "item": {
-        "clazz": "value",
-        "id": "value"
+        "clazz": "tenant",
+        "id": -1
       },
-      "modifier": "value",
+      "modifier": "test1",
       "needSetNull": [
         {}
       ],
-      "versionId": "value",
-      "workCopyType": "value"
+      "versionId": "1",
+      "workCopyType": "BOTH"
     }
   },
   "path": {

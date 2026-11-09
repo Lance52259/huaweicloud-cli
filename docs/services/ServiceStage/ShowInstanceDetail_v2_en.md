@@ -38,90 +38,78 @@ hcloud ServiceStage ShowInstanceDetail/v2 --cli-profile=profileName --project_id
 Successful response (HTTP 200) fields:
 
 ```text
-  artifacts
-    string    -
-  artifacts.{*}
-    object    -
-  artifacts.{*}.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  artifacts.{*}.properties
-    object    Property information.
-  artifacts.{*}.properties.{*}
-    string    -
+  id
+    string    Component instance ID.
+  name
+    string    Component instance name.
+  description
+    string    Instance description.
+  environment_id
+    string    Component environment ID.
+  platform_type
+    string    Platform type. Value: cce or vmapp.
+  flavor_id
+    string    Resource specifications.
   artifacts.{*}.storage
     string    Storage mode. Value: swr or obs.
   artifacts.{*}.type
     string    Type. Value: package (VM-based deployment) or image (container-based deployment).
   artifacts.{*}.url
     string    Software package or image address. For the image which is automatically generated using the component source code or software package, the format is "Component name:v${index}".
+  artifacts.{*}.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
   artifacts.{*}.version
     string    Version number.
+  artifacts.{*}.properties.{*}
+    string    Property information.
+  version
+    string    Component version.
   configuration
     object    Component configurations, such as environment variables.
-  create_time
-    integer    Creation time.
   creator
     string    Creator.
-  description
-    string    Instance description.
-  environment_id
-    string    Component environment ID.
-  external_accesses
-    array    Access mode list.
-  external_accesses.address
-    string    Access address.
-  external_accesses.create_time
+  create_time
     integer    Creation time.
-  external_accesses.forward_port
-    integer    Port for listening to an application component process.
-  external_accesses.id
-    string    ID.
-  external_accesses.protocol
-    string    -
-  external_accesses.status
-    string    -
-  external_accesses.type
-    string    -
-  external_accesses.update_time
+  update_time
     integer    Update time.
-  flavor_id
-    string    -
-  id
-    string    Component instance ID.
-  name
-    string    Component instance name.
-  platform_type
-    string    -
-  refer_resources
-    array    Deployed resource list.
-  refer_resources.id
+  external_accesses.[N].id
+    string    ID.
+  external_accesses.[N].protocol
+    string    Protocol.
+  external_accesses.[N].address
+    string    Access address.
+  external_accesses.[N].forward_port
+    integer    Port for listening to an application component process.
+  external_accesses.[N].type
+    string    Type.
+  external_accesses.[N].status
+    string    Status.
+  external_accesses.[N].create_time
+    integer    Creation time.
+  external_accesses.[N].update_time
+    integer    Update time.
+  refer_resources.[N].id
     string    Resource ID.
-  refer_resources.parameters
+  refer_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  refer_resources.[N].refer_alias
+    string    Application alias. This parameter is available only when type is set to dcs. Value: "distributed_session", "distributed_cache",or "distributed_session, distributed_cache" (default).
+  refer_resources.[N].parameters
     object    Reference resource parameter.
-  refer_resources.refer_alias
-    string    -
-  refer_resources.type
-    string    -
-  status_detail
-    string    -
+  status_detail.status
+    string    Instance status.
   status_detail.available_replica
     integer    Number of normal instance replicas.
-  status_detail.enterprise_project_id
-    string    Enterprise project ID.
+  status_detail.replica
+    integer    Number of replicas.
   status_detail.fail_detail
-    string    -
+    string    Failure description. cluster_deleted,        // The cluster has been deleted.cluster_unavailable,    // The cluster is unavailable.cluster_inaccessible,   // The cluster cannot be accessed.namespace_deleted,      // The namespace has been deleted.namespace_unavailable,  // The namespace is unavailable.namespace_inaccessible, // The namespace cannot be accessed.resource_deleted,       // The resource has been deleted.
   status_detail.last_job_id
     string    Latest job ID.
   status_detail.last_job_status
     string    last job status
-  status_detail.replica
-    integer    Number of replicas.
-  status_detail.status
-    string    -
-  update_time
-    integer    Update time.
-  version
-    string    Component version.
+  status_detail.enterprise_project_id
+    string    Enterprise project ID.
 ```
 
 ## Output Examples
@@ -202,6 +190,26 @@ Successful response (HTTP 200) fields:
   },
   "update_time": 0,
   "version": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

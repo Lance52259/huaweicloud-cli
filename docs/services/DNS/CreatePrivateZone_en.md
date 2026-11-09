@@ -126,24 +126,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "email": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "proxy_pattern": "value",
+    "description": "string",
+    "email": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
+    "proxy_pattern": "string",
     "router": {
-      "router_id": "value",
-      "router_region": "value",
-      "status": "value"
+      "router_id": "string",
+      "router_region": "string",
+      "status": "string"
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1,
-    "zone_type": "value"
+    "ttl": 0,
+    "zone_type": "string"
   }
 }
 ```

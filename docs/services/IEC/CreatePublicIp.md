@@ -49,13 +49,13 @@ hcloud IEC CreatePublicIp --skeleton
 {
   "body": {
     "bandwidth": {
-      "bandwidth_type": "value",
-      "id": "value"
+      "bandwidth_type": "CT_cn_north_shijiazhuang",
+      "id": "string"
     },
     "publicip": {
-      "ip_version": "value",
-      "site_id": "value",
-      "type": "value"
+      "ip_version": "string",
+      "site_id": "060576838600d5762f2dc000470eb164",
+      "type": "string"
     }
   }
 }

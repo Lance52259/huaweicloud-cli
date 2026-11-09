@@ -53,8 +53,8 @@ hcloud AgentArts UpdateOpsEvaluationTaskInsights --skeleton
     "check_option": [
       {}
     ],
-    "other_content": "value",
-    "status": "value"
+    "other_content": "string",
+    "status": "GOOD/BAD/NONE"
   },
   "path": {
     "task_id": "value"

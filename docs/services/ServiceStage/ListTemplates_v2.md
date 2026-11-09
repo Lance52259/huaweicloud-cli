@@ -32,18 +32,16 @@ hcloud ServiceStage ListTemplates/v2 --cli-profile=profileName --project_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
-  templates
-    array    模板列表。
-  templates.runtime
-    string    -
-  templates.source_repo_url
-    string    源码仓库URL
-  templates.source_type
-    string    模板类别。
-  templates.template_desc
+  templates.[N].template_name
+    string    模板名称。
+  templates.[N].template_desc
     string    模板描述。
-  templates.template_name
-    string    -
+  templates.[N].source_type
+    string    模板类别。
+  templates.[N].source_repo_url
+    string    源码仓库URL
+  templates.[N].runtime
+    string    运行时类型。
 ```
 
 ## 输出示例

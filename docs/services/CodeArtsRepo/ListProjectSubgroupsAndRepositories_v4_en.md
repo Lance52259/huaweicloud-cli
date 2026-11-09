@@ -79,6 +79,195 @@ hcloud CodeArtsRepo ListProjectSubgroupsAndRepositories/v4 --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].project_id
+    string    **Definition:**
+    Project ID.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].project_name
+    string    **Definition:**
+    Project name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].role_namecn
+    string    **Definition:**
+    Role name in Chinese.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].role_nameen
+    string    **Definition:**
+    Role name in English.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].full_name
+    string    **Definition:**
+    Full name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].full_path
+    string    **Definition:**
+    Full path.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].updated_at_timestamp
+    integer    **Definition:**
+    Update timestamp.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].star_time
+    integer    **Definition:**
+    Start timestamp.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].starred
+    boolean    **Definition:**
+    Whether to add it to favorites.
+  [N].develop_mode
+    string    **Definition:**
+    Development mode. Normal: CR.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].id
+    integer    **Definition:**
+    Repository or repository group ID.
+  [N].name
+    string    **Definition:**
+    Repository group or repository name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].path
+    string    **Definition:**
+    Path.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].group_level
+    integer    **Definition:**
+    Repository group level.
+  [N].description
+    string    **Definition:**
+    Description of the repository group or repository.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].subgroup_count
+    integer    **Definition:**
+    Number of child repository groups.
+  [N].project_count
+    integer    **Definition:**
+    Number of repositories.
+  [N].group_role
+    integer    **Definition:**
+    Repository group role.
+  [N].group_members_count
+    integer    **Definition:**
+    Number of members in a repository group.
+  [N].descendant_type
+    string    **Definition:**
+    Resource type: group or project.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].visibility_level
+    integer    **Definition:**
+    Visibility level: **0** (private) or **20** (public).
+  [N].visibility
+    string    **Definition:**
+    Visibility: private or public.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].is_project_admin
+    integer    **Definition:**
+    Whether the current user is the project creator.
+  [N].is_group_creator
+    integer    **Definition:**
+    Whether the current user is the creator of a repository group.
+  [N].is_repo_creator
+    integer    **Definition:**
+    Whether the current user is the repository creator.
+  [N].role_show_flag
+    integer    **Definition:**
+    Role display flag.
+  [N].uuid
+    string    **Definition:**
+    Repository UUID.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].forks_count
+    integer    **Definition:**
+    Number of forks.
+  [N].is_kia
+    boolean    **Definition:**
+    Whether it is Kia.
+  [N].is_owner
+    boolean    **Definition:**
+    Owner or not.
+  [N].archived
+    boolean    **Definition:**
+    Whether it is archived.
+  [N].last_repository_updated_at
+    string    **Definition:**
+    Last update time of the repository.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].open_merge_requests_count
+    integer    **Definition:**
+    Number of enabled MRs.
+  [N].all_merge_requests_count
+    integer    **Definition:**
+    Total number of MRs.
+  [N].project_role
+    integer    **Definition:**
+    Repository role.
+  [N].project_members_count
+    integer    **Definition:**
+    Number of forks.
+  [N].project_creator.id
+    integer    **Definition:**
+    Unique ID.
+  [N].project_creator.name
+    string    **Definition:**
+    Name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].project_creator.username
+    string    **Definition:**
+    iam_id.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].star_count
+    integer    **Definition:**
+    Number of forks.
+  [N].tag_list.[N]
+    array<string>    **Definition:**
+    Tag list.
+  [N].http_url_to_repo
+    string    **Definition:**
+    HTTP URL of the repository.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].ssh_url_to_repo
+    string    **Definition:**
+    SSH URL of the repository.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].status
+    integer    **Definition:**
+    Status.
+  [N].active_statistic.[N]
+    array<integer>    **Definition:**
+    Active user statistics.
+  [N].security_tag
+    string    **Definition:**
+    Security tag.
+    **Value range:**
+    1 to 1,000 characters.
+```
 
 ## Output Examples
 

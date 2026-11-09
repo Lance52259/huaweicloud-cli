@@ -54,16 +54,16 @@ hcloud KooMap ListFolder --skeleton
 {
   "body": {
     "condition": {
-      "folder_alias": "value",
-      "folder_desc": "value",
-      "folder_name": "value",
-      "from": "value",
-      "order": "value",
-      "status": "value",
-      "to": "value"
+      "folder_alias": "string",
+      "folder_desc": "string",
+      "folder_name": "string",
+      "from": "string",
+      "order": "string",
+      "status": "string",
+      "to": "string"
     },
-    "limit": 1,
-    "offset": 1
+    "limit": 0,
+    "offset": 0
   }
 }
 ```

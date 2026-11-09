@@ -76,17 +76,17 @@ hcloud CCE UpdateAutopilotCluster/v3 --skeleton
 {
   "body": {
     "metadata": {
-      "alias": "value"
+      "alias": "string"
     },
     "spec": {
       "customSan": [
         {}
       ],
-      "description": "value",
+      "description": "string",
       "eniNetwork": {
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       }

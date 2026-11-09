@@ -55,7 +55,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": "value",
+    "action_type": "string",
     "one_click_alarm_ids": [
       {}
     ]

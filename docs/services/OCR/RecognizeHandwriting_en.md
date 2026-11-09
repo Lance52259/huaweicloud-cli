@@ -91,11 +91,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "char_set": "value",
+    "char_set": "string",
     "detect_direction": true,
-    "image": "value",
+    "image": "string",
     "quick_mode": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

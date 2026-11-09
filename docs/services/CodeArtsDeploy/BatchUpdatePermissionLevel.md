@@ -43,8 +43,8 @@ hcloud CodeArtsDeploy BatchUpdatePermissionLevel --skeleton
     "application_ids": [
       {}
     ],
-    "permission_level": "value",
-    "project_id": "value"
+    "permission_level": "project",
+    "project_id": "string"
   }
 }
 ```

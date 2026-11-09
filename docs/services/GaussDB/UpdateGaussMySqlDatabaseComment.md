@@ -46,8 +46,8 @@ hcloud GaussDB UpdateGaussMySqlDatabaseComment --skeleton
   "body": {
     "databases": [
       {
-        "comment": "value",
-        "name": "value"
+        "comment": "string",
+        "name": "string"
       }
     ]
   },

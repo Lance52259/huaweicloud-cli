@@ -116,21 +116,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "invocation_ids": [
       {}
     ],
-    "invocation_target": "value",
-    "invocation_type": "value",
-    "origin": "value",
+    "invocation_target": "telescope",
+    "invocation_type": "INSTALL",
+    "origin": "CES",
     "remote_install_meta": [
       {
-        "instance_name": "value",
-        "password": "value",
-        "port": "value",
-        "remote_ip": "value",
+        "instance_name": "string",
+        "password": "string",
+        "port": "string",
+        "remote_ip": "string",
         "remote_use_pem": true,
-        "user_name": "value"
+        "user_name": "string"
       }
     ],
-    "version": "value",
-    "version_type": "value"
+    "version": "string",
+    "version_type": "BASIC_VERSION"
   },
   "path": {
     "project_id": "value"

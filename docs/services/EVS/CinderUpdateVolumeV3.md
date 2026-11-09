@@ -51,13 +51,13 @@ hcloud EVS CinderUpdateVolumeV3 --skeleton
 {
   "body": {
     "volume": {
-      "description": "value",
-      "display_description": "value",
-      "display_name": "value",
+      "description": "string",
+      "display_description": "string",
+      "display_name": "string",
       "metadata": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

@@ -62,7 +62,9 @@ hcloud RDS RestoreExistInstance --skeleton
     "source": {
       "backup_id": "value",
       "database_name": {
-        "{*}": "value"
+        "{*}": {
+          "oldDbName": "newDbName"
+        }
       },
       "instance_id": "value",
       "restore_all_database": true,

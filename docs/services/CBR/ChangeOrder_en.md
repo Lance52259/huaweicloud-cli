@@ -66,16 +66,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cloud_service_console_url": "value",
+    "cloud_service_console_url": "string",
     "is_auto_pay": true,
     "product_info": {
-      "product_id": "value",
-      "resource_size": 1,
-      "resource_size_measure_id": 1,
-      "resource_spec_code": "value"
+      "product_id": "string",
+      "resource_size": 0,
+      "resource_size_measure_id": 0,
+      "resource_spec_code": "vault.backup.server.normal"
     },
-    "promotion_info": "value",
-    "resource_id": "value"
+    "promotion_info": "string",
+    "resource_id": "string"
   },
   "path": {
     "project_id": "value"

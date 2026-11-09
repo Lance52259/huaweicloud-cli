@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "values": {
       "{*}": "value"
     }
@@ -72,14 +72,6 @@ hcloud GaussDBforNoSQL UpdateConfiguration --cli-profile=profileName --cli-jsonI
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

@@ -185,23 +185,23 @@ hcloud CodeArtsRepo CreateRepositoryCommitRule/v4 --skeleton
 ```json
 {
   "body": {
-    "allowed_binary_file_name_regex": "value",
+    "allowed_binary_file_name_regex": "string",
     "allowed_modify_binary": true,
-    "author_email_regex": "value",
-    "author_regex": "value",
+    "author_email_regex": "string",
+    "author_regex": "string",
     "binary_gate_enabled": true,
-    "branch_name": "value",
-    "commit_message_negative_regex": "value",
-    "commit_message_regex": "value",
-    "effective_date": "value",
-    "max_file_size": 1,
-    "name": "value",
+    "branch_name": "string",
+    "commit_message_negative_regex": "string",
+    "commit_message_regex": "string",
+    "effective_date": "string",
+    "max_file_size": 0,
+    "name": "string",
     "privileged_user_ids": [
       {}
     ],
-    "prohibited_file_name_regex": "value",
+    "prohibited_file_name_regex": "string",
     "skip_rule_check": true,
-    "skip_rule_end_date": "value"
+    "skip_rule_end_date": "string"
   },
   "path": {
     "repository_id": 1
@@ -221,6 +221,144 @@ hcloud CodeArtsRepo CreateRepositoryCommitRule/v4 --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    主键ID。
+    **取值范围：**
+    不涉及。
+  repository_id
+    integer    **参数解释：**
+    仓库ID。
+    **取值范围：**
+    不涉及。
+  commit_message_regex
+    string    **参数解释：**
+    提交信息匹配规则。
+  commit_message_negative_regex
+    string    **参数解释：**
+    提交信息负面匹配规则。
+  prohibited_file_name_regex
+    string    **参数解释：**
+    禁止提交的文件名称。
+  author_email_regex
+    string    **参数解释：**
+    提交人邮箱地址。
+  max_file_size
+    integer    **参数解释：**
+    单文件大小限制（MB）。
+  allowed_max_file_size
+    integer    **参数解释：**
+    允许的最大单文件大小（MB）。
+  effective_date
+    string    **参数解释：**
+    规则生效时间。
+  binary_gate_enabled
+    boolean    **参数解释：**
+    是否禁止新增二进制文件（对特权用户无效）。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，禁止新增二进制文件。
+    - false，允许新增二进制文件。
+  privileged_users.[N].id
+    integer    **参数解释：**
+     用户id
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].name
+    string    **参数解释：**
+     用户名称
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].username
+    string    **参数解释：**
+     用户名
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active，激活。
+    - blocked，禁用。
+  privileged_users.[N].service_license_status
+    integer    **参数解释：**
+     服务级权限状态 0：停用 1：启用
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].name_cn
+    string    **参数解释：**
+     用户中文名称
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].nick_name
+    string    **参数解释：**
+     用户昵称
+    **约束限制：**
+    不涉及。
+  privileged_users.[N].tenant_name
+    string    **参数解释：**
+     租户名称
+    **约束限制：**
+    不涉及。
+  allowed_modify_binary
+    boolean    **参数解释：**
+    是否允许修改二进制文件（对特权用户无效）。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，允许修改二进制文件。
+    - false，禁止修改二进制文件。
+  allowed_binary_file_name_regex
+    string    **参数解释：**
+    二进制文件白名单（可直接入库的文件）。
+  author_regex
+    string    **参数解释：**
+    提交人。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  name
+    string    **参数解释：**
+    规则名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  branch_name
+    string    **参数解释：**
+    分支规则。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  skip_rule_check
+    boolean    **参数解释：**
+    跳过规则检测。
+    **约束限制：**
+    仅CR仓库支持此参数。
+  skip_rule_end_date
+    string    **参数解释：**
+    跳过规则检测失效时间， 例如: 2025-8-19。
+    **约束限制：**
+    仅CR仓库支持此参数。
+```
 
 ## 输出示例
 

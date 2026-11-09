@@ -28,6 +28,16 @@ hcloud Organizations ListTagPolicyServices --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  services.[N].service_name
+    string    The service name of the service.
+  services.[N].resource_types.[N]
+    array<string>    Resource type.
+  services.[N].support_all
+    boolean    Whether resource_type support all services (wildcard *).
+```
 
 ## Output Examples
 

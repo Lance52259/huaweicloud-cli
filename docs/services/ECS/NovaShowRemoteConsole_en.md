@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "remote_console": {
-      "protocol": "value",
-      "type": "value"
+      "protocol": "vnc",
+      "type": "novnc"
     }
   },
   "path": {

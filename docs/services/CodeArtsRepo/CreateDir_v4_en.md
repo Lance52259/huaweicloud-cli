@@ -62,9 +62,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch_name": "value",
-    "commit_message": "value",
-    "file_path": "value"
+    "branch_name": "string",
+    "commit_message": "string",
+    "file_path": "string"
   },
   "path": {
     "repository_id": 1
@@ -84,6 +84,12 @@ hcloud CodeArtsRepo CreateDir/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  
+    string    Commit ID.
+```
 
 ## Output Examples
 

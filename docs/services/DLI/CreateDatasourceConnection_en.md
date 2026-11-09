@@ -52,17 +52,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "network_id": "value",
-    "security_group_id": "value",
-    "service": "value",
+    "name": "test1",
+    "network_id": "e83ba67d-e812-42d3-908d-6ea0b2cc5ecb",
+    "security_group_id": "a07ab107-a4ad-4835-ad09-08a2f2efccdb",
+    "service": "ct",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "url": "value"
+    "url": "cloudtable-8636-zk2-ldQklrNa.mycloudtable.com:2181,cloudtable-8636-zk3-N9EEH4mI.mycloudtable.com:2181,cloudtable-8636-zk1-78Lt0l8L.mycloudtable.com:2181"
   },
   "path": {
     "project_id": "value"

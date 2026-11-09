@@ -65,7 +65,7 @@ hcloud WAF UpdatePremiumInstance --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "params": [
       {}
     ]

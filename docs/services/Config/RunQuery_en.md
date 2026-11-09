@@ -35,12 +35,10 @@ hcloud Config RunQuery --cli-profile=profileName --domain_id=value --expression=
 Successful response (HTTP 200) fields:
 
 ```text
-  query_info
-    string    -
-  query_info.select_fields
-    array    Specifies the ResourceQL query field.
-  results
-    array    Specifies the ResourceQL query result.
+  query_info.select_fields.[N]
+    array<string>    Specifies the field name.
+  results.[N]
+    array<object>    Specifies the ResourceQL query result.
 ```
 
 ## Output Examples

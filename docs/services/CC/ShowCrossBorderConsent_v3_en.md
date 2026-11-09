@@ -35,6 +35,20 @@ hcloud CC ShowCrossBorderConsent/v3 --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  domain_cross_border_consent.domain_id
+    string    ID of the account that the instance belongs to.
+  domain_cross_border_consent.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  domain_cross_border_consent.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  domain_cross_border_consent.current_status
+    string    Status.
+```
 
 ## Output Examples
 

@@ -52,7 +52,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Constraints and limitations: not have
     Value range: DDL、DCL、IMPORT、EXPORT、QUERY、INSERT、DATA_MIGRATION、UPDATE、DELETE、RESTART_QUEUE、SCALE_QUEUE、ALL
     Default value: not have
-  --job_types.[N]
+  --job_types
     optional    array<string>    query    Parameter explanation: Specify a list of task types for the query, with optional values including DDL, DCL, PORT, EXPORT, Query, INSERT, UPDATE, and DELETE. Example: QUERY
     Constraints and limitations: not have
     Value range: DDL、DCL、IMPORT、EXPORT、QUERY、INSERT、DATA_MIGRATION、UPDATE、DELETE、RESTART_QUEUE、SCALE_QUEUE、ALL
@@ -126,7 +126,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "job-id": "value",
     "job-status": "value",
     "job-type": "value",
-    "job_types.[N]": [
+    "job_types": [
       "value1"
     ],
     "order": "value",
@@ -166,122 +166,118 @@ Successful response (HTTP 200) fields:
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs
-    array    Job information.
-  jobs.bad_row_count
+  jobs.[N].bad_row_count
     integer    The number of error records scanned during the execution of the Insert job Example: 666
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.cpu_cost
+  jobs.[N].cpu_cost
     string    Accumulated CPU usage for homework Example: 15376
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.database_name
+  jobs.[N].database_name
     string    Record the database name where the table it operates on is located. Only jobs of type Import and Export have the 'datastabase-name' attribute Example: DB2
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.detail
+  jobs.[N].detail
     string    JSON string of relevant column information for SQL query Example: { \ "type \": \ "struct \", \ "fields \": "[ { \ "name \": \ "name \", \ "type \": \ "string \", \ "nullitable \": true, \ "metadata \": { } }, { \ "name \": \ "age \", \ "type \": \ "integer \", \ "nullitable \": true, \ "metadata \": { } ]"
                                                                                                                                                                                                                                                           
     Constraints and limitations: String in JSON format
     Value range: not have
     Default value: not have
-  jobs.duration
+  jobs.[N].duration
     integer    Duration of homework execution, in milliseconds Example: 30000
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.end_time
+  jobs.[N].end_time
     integer    The end time of the assignment. It is a timestamp in milliseconds Example: 1502349803729
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.engine_type
+  jobs.[N].engine_type
     string    Parameter explanation: engine type Example: spark
     Constraints and limitations: not have
     Value range: spark, hetuEngine
     Default value: not have
-  jobs.execution_details_path
+  jobs.[N].execution_details_path
     string    The storage path for the homework execution plan.
-  jobs.input_row_count
+  jobs.[N].input_row_count
     integer    The number of records scanned during the execution of the Insert job Example: 66
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.input_size
+  jobs.[N].input_size
     integer    Size of scanned files during job execution Example: 5
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.job_id
+  jobs.[N].job_id
     string    Parameter explanation: Job ID Example: 6d2146a-c2d5-41bd-8ca0-ca9694ada992
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.job_type
+  jobs.[N].job_type
     string    Parameter explanation: Specify the type of homework to be queried, including DDL、DCL、IMPORT、EXPORT、QUERY、INSERT、DATA_MIGRATION、UPDATE、DELETE、RESTART_QUEUE、SCALE_QUEUE， To query all types of jobs, pass in ALL. Example: QUERY
     Constraints and limitations: not have
     Value range: DDL、DCL、IMPORT、EXPORT、QUERY、INSERT、DATA_MIGRATION、UPDATE、DELETE、RESTART_QUEUE、SCALE_QUEUE、ALL
     Default value: not have
-  jobs.message
+  jobs.[N].message
     string    SQL statements for homework execution Example: success
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.output_byte
+  jobs.[N].output_byte
     string    Output byte count of homework Example: 35
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.owner
+  jobs.[N].owner
     string    Users who submit assignments Example: tenant1
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.queue_name
+  jobs.[N].queue_name
     string    Column for homework submission Example: ci_sql
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.result_count
+  jobs.[N].result_count
     integer    The total number of results returned by the current job or the total number of results inserted by the insert job Example: 55
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.result_format
+  jobs.[N].result_format
     string    The storage format for homework results currently only supports CSV.
-  jobs.result_path
+  jobs.[N].result_path
     string    The OBS path of the homework result.
-  jobs.start_time
+  jobs.[N].start_time
     integer    The start time of the homework. It is a timestamp in milliseconds Example: 1502349803729
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  jobs.statement
+  jobs.[N].statement
     string    SQL statements for homework execution Example: select * from t_json_002
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.status
+  jobs.[N].status
     string    The current status of this assignment Example: CANCELLED
     Constraints and limitations: not have
     Value range: LAUNCHING  RUNNING FINISHED  FAILED CANCELLED 
     Default value: not have
-  jobs.table_name
+  jobs.[N].table_name
     string    Record the table name of its operation. Only jobs of type Import and Export have the 'tablename' attribute Example: t2
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  jobs.tags
-    array    Job label.
-  jobs.tags.key
+  jobs.[N].tags.[N].key
     string    Key
-  jobs.tags.value
+  jobs.[N].tags.[N].value
     string    Value
-  jobs.with_column_header
+  jobs.[N].with_column_header
     boolean    Import type job, record whether the imported data includes column names Example: true
     Constraints and limitations: not have
     Value range: true, false

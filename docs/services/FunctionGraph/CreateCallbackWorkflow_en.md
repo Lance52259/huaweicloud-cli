@@ -48,9 +48,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "error": "value",
-    "output": "value",
-    "result": "value"
+    "error": "aaaa",
+    "output": {
+      "message": "success",
+      "result": 200
+    },
+    "result": "success"
   },
   "path": {
     "project_id": "value",

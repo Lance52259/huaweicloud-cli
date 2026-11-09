@@ -34,6 +34,54 @@ hcloud CC ShowCloudConnectionDcAttachment/v3 --cli-profile=profileName --cloud_c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  dc_attachment.id
+    string    实例ID。
+  dc_attachment.name
+    string    实例名称。
+  dc_attachment.description
+    string    实例描述。不支持 <>。
+  dc_attachment.domain_id
+    string    实例所属账号ID。
+  dc_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  dc_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  dc_attachment.cloud_connection_id
+    string    云连接实例ID。
+  dc_attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  dc_attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  dc_attachment.dc_gateway_id
+    string    专线网关的ID。
+  dc_attachment.dc_gateway_type
+    string    专线网关的类型。gdgw：全球接入网关
+  dc_attachment.dc_gateway_project_id
+    string    专线网关的项目ID。
+  dc_attachment.dc_gateway_region_id
+    string    RegionID。
+  dc_attachment.dc_gateway_site_code
+    string    站点编码。
+  dc_attachment.dc_gateway_peer_link_id
+    string    专线网关的连接ID。
+  dc_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  dc_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  dc_attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

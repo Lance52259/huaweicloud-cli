@@ -46,10 +46,10 @@ hcloud BSS ClaimEnterpriseMultiAccountCoupon --skeleton
 ```json
 {
   "body": {
-    "amount": "value",
-    "coupon_id": "value",
-    "customer_id": "value",
-    "trans_id": "value"
+    "amount": 10,
+    "coupon_id": "CP19092406014086E2",
+    "customer_id": "e8a*****b9c",
+    "trans_id": "333333"
   }
 }
 ```

@@ -42,10 +42,10 @@ hcloud DLI PreviewTable --cli-profile=profileName --project_id=value --database_
     boolean    执行请求是否成功。“true”表示请求执行成功。
   message
     string    系统提示信息，执行成功时，信息可能为空。
-  rows
-    array    预览的表内容。
-  schema
-    array    表的列名称和类型。
+  rows.[N]
+    array<object>    预览的表内容。
+  schema.[N]
+    array<object>    表的列名称和类型。
 ```
 
 ## 输出示例

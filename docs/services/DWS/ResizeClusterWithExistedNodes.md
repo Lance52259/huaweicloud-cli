@@ -124,15 +124,15 @@ hcloud DWS ResizeClusterWithExistedNodes --skeleton
     "auto_redistribute": true,
     "expand_with_existed_node": true,
     "force_backup": true,
-    "logical_cluster_name": "value",
-    "mode": "value",
+    "logical_cluster_name": "string",
+    "mode": "string",
     "redis_conf": {
-      "parallel_jobs": 1,
-      "redis_mode": "value"
+      "parallel_jobs": 0,
+      "redis_mode": "string"
     },
     "scale_out": {
-      "count": 1,
-      "subnet_id": "value"
+      "count": 3,
+      "subnet_id": "string"
     }
   },
   "path": {

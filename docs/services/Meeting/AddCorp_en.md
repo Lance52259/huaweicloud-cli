@@ -111,41 +111,41 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "adminInfo": {
-      "account": "value",
-      "country": "value",
-      "email": "value",
-      "name": "value",
-      "phone": "value",
-      "pwd": "value"
+      "account": "zhangsan@corp",
+      "country": "chinaPR",
+      "email": "zhangsan@huawei.com",
+      "name": "zhangsan",
+      "phone": "+86191****9092",
+      "pwd": "Qdjtufjwr4$4"
     },
     "basicInfo": {
-      "address": "value",
-      "country": "value",
-      "description": "value",
-      "domain": "value",
-      "email": "value",
-      "fax": "value",
-      "language": "value",
-      "name": "value",
-      "phone": "value",
-      "spId": "value",
-      "timeZoneId": "value"
+      "address": "Hangzhou China",
+      "country": "chinaPR",
+      "description": "description",
+      "domain": "huawei.com",
+      "email": "zhangsan@huawei.com",
+      "fax": "+123456789",
+      "language": "zh-CN",
+      "name": "Huawei Technologies",
+      "phone": "+86191****9092",
+      "spId": "string",
+      "timeZoneId": "56"
     },
-    "groupId": "value",
+    "groupId": "string",
     "propertyInfo": [
       {
-        "propertyKey": "value",
-        "propertyValue": "value"
+        "propertyKey": "string",
+        "propertyValue": "string"
       }
     ],
     "resInfo": {
       "resource": [
         {
-          "count": 1,
-          "expireDate": 1,
-          "id": "value",
-          "type": "value",
-          "typeId": "value"
+          "count": 10,
+          "expireDate": 2549030400000,
+          "id": "ff108081699b36cd0119c411a0980153",
+          "type": "VMR",
+          "typeId": "ff808081699b56cb0169c411a0980152"
         }
       ]
     }

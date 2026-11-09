@@ -74,6 +74,28 @@ hcloud Config ShowOrganizationConformancePackDetailedStatuses --cli-profile=prof
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  statuses.[N].domain_id
+    string    Specifies the ID of the member account.
+  statuses.[N].conformance_pack_id
+    string    Conformance package ID
+  statuses.[N].conformance_pack_name
+    string    Specifies the assignment package name.
+  statuses.[N].state
+    string    Deployment status of a conformance package
+  statuses.[N].error_message
+    string    Specifies the error message when you fail to deploy or delete an organization assignment package.
+  statuses.[N].created_at
+    string    Creation time
+  statuses.[N].updated_at
+    string    Update time
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

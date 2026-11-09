@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_name": "value",
-    "ak": "value",
-    "sk": "value"
+    "account_name": "string",
+    "ak": "string",
+    "sk": "string"
   },
   "path": {
     "id": "value"

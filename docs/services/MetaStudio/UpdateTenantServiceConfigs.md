@@ -52,7 +52,7 @@ hcloud MetaStudio UpdateTenantServiceConfigs --skeleton
     "is_ai_mark_on": true,
     "sub_account_control_config": {
       "separately_controlled": true,
-      "sub_account_type": "value"
+      "sub_account_type": "string"
     }
   },
   "path": {

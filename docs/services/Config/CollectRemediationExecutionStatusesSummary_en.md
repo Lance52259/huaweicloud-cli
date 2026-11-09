@@ -51,9 +51,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "resource_keys": [
       {
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value"
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string"
       }
     ]
   },
@@ -80,6 +80,26 @@ hcloud Config CollectRemediationExecutionStatusesSummary --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].resource_key.resource_id
+    string    Resource ID.
+  value.[N].resource_key.resource_provider
+    string    Cloud service name, to be compatible with some policyState where the cloud service name is empty in the compliance result, the value can be an empty string.
+  value.[N].resource_key.resource_type
+    string    Resource type, to be compatible with some policyState where the resource type is empty in the compliance result, the value can be an empty string.
+  value.[N].invocation_time
+    string    The start time of remediation.
+  value.[N].state
+    string    Execution result of remediation.
+  value.[N].message
+    string    Information of remediation execution.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

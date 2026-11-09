@@ -32,6 +32,36 @@ hcloud RMS ShowBuiltInPolicyDefinition --cli-profile=profileName --policy_defini
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Specifies the policy ID.
+  name
+    string    Specifies the policy name.
+  policy_type
+    string    Specifies the policy type.
+  description
+    string    Specifies the policy description.
+  policy_rule_type
+    string    Specifies the policy syntax type.
+  policy_rule
+    object    Specify the policy rule.
+  trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  keywords.[N]
+    array<string>    Specifies the keyword.
+  parameters.{*}.name
+    string    Specify the policy parameter name.
+  parameters.{*}.description
+    string    Specify the policy parameter description.
+  parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the policy parameter.
+  parameters.{*}.default_value
+    string    Specifies the default value of the policy parameter.
+  parameters.{*}.type
+    string    Specifies the type of the policy parameter.
+```
 
 ## Output Examples
 

@@ -105,7 +105,7 @@ hcloud DataArtsInsight CreateAndUpdatePermission --skeleton
 ```json
 {
   "body": {
-    "dataset_id": "value",
+    "dataset_id": "5994345e-1ae0-4b4a-a476-48ea10b4bbd3",
     "display_fields": {
       "field_map": {
         "{*}": "value"
@@ -117,45 +117,45 @@ hcloud DataArtsInsight CreateAndUpdatePermission --skeleton
         "{*}": "value"
       }
     },
-    "id": "value",
+    "id": "string",
     "is_open": 1,
-    "name": "value",
-    "permission_type": "value",
+    "name": "行权限8",
+    "permission_type": "ROW",
     "rule_content": {
       "column_ids": [
         {}
       ],
-      "condition_node": "value",
+      "condition_node": {},
       "first": 1,
       "last": 1,
-      "logic_operator": "value",
-      "mask_type": "value",
+      "logic_operator": "string",
+      "mask_type": "RETAIN_FIRST_N_LAST_M",
       "special_words": [
         {}
       ],
       "sub_conditions": [
         {
           "condition_node": {
-            "column_id": "value",
-            "column_name": "value",
+            "column_id": "cf610dc3-a43e-4c09-aec5-a7aeedb19822.ca_country",
+            "column_name": "ca_country",
             "data_type": "value",
             "execute_expression": "value",
-            "is_measure": true,
-            "relation_operator": "value",
+            "is_measure": false,
+            "relation_operator": "CONTAIN",
             "value": {
               "value_names": "value",
-              "value_type": "value",
+              "value_type": "CONDITION",
               "values": [
                 {}
               ]
             }
           },
-          "logic_operator": "value"
+          "logic_operator": "AND"
         }
       ]
     },
-    "rule_scope": "value",
-    "rule_type": "value",
+    "rule_scope": "ALL",
+    "rule_type": "BY_CONDITION",
     "rule_user": {
       "user_groups": [
         {}

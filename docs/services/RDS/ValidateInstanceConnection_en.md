@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "target_instance_id": "value",
+    "target_instance_id": "1aa833000a124455a6801e83cca37e6ein04",
     "user_info": {
-      "login_user_name": "value",
-      "login_user_password": "value",
-      "server_ip": "value",
-      "server_port": 1
+      "login_user_name": "rdsuser",
+      "login_user_password": "password",
+      "server_ip": "192.168.0.1",
+      "server_port": "1433"
     }
   },
   "path": {

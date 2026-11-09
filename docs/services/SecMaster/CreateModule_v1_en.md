@@ -67,17 +67,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "boa_version": "value",
-    "data_query": "value",
-    "description": "value",
-    "id": "value",
-    "metric_ids": "value",
-    "module_json": "value",
-    "module_type": "value",
-    "name": "value",
-    "project_id": "value",
-    "thumbnail": "value",
-    "workspace_id": "value"
+    "boa_version": "V3",
+    "data_query": "query",
+    "description": "information",
+    "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "metric_ids": "123",
+    "module_json": "{\"items\":[{\"dataclass_name\":\"metric\",\"case_sensitived\":false,\"cloud_pack_id\":\"\",\"cloud_pack_name\":\"\",\"cloud_pack_version\":\"\",\"is_built_in\":false,\"creatable\":null,\"create_time\":\"2022-03-15T10:39:09Z+0800\",\"creator_id\":\"\",\"creator_name\":\"\",\"default_value\":\"XXXXXXXXXXXX\",\"en_default_value\":\"\",\"description\":\"\",\"en_description\":\"\",\"display_type\":\"pie\",\"editable\":null,\"extra_json\":\"{\\\"x-label\\\":\\\"time\\\",\\\"y-label\\\":\\\"value\\\",\\\"api\\\":\\\"/xxxx/\\\"}\",\"field_key\":\"XXXXXXX\",\"name\":\"XXXXXX\",\"en_name\":\"\",\"field_tooltip\":\"\",\"field_type\":\"pie\",\"id\":\"21d729b8-2fa4-4e61-82ef-c7fa4bff02ef\",\"iu_type\":null,\"json_schema\":\"\",\"maintainable\":null,\"modifier_id\":\"\",\"modifier_name\":\"\",\"readonly\":false,\"required\":false,\"searchable\":false,\"update_time\":\"2022-03-15T10:39:09Z+0800\",\"used_by\":\"securityreport\",\"visible\":true}]}",
+    "module_type": "tab",
+    "name": "name",
+    "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "thumbnail": "xxxxxx",
+    "workspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca620"
   },
   "path": {
     "project_id": "value",

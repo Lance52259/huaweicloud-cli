@@ -114,15 +114,15 @@ hcloud DBSS ListAuditSqls --skeleton
     "query_type": "value",
     "risk_levels": "value",
     "rule_name": "value",
-    "size": 1,
+    "size": 50,
     "sql_response": "value",
     "sql_statement": "value",
     "time": {
       "end_time": "value",
       "start_time": "value",
-      "time_range": "value"
+      "time_range": "DAY"
     },
-    "time_order": "value"
+    "time_order": "DESC"
   },
   "path": {
     "instance_id": "value",

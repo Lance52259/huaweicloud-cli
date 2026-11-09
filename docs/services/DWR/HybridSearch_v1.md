@@ -179,8 +179,8 @@ hcloud DWR HybridSearch/v1 --skeleton
 ```json
 {
   "body": {
-    "collection_name": "value",
-    "offset": 1,
+    "collection_name": "string",
+    "offset": 0,
     "output_fields": [
       {}
     ],
@@ -188,24 +188,24 @@ hcloud DWR HybridSearch/v1 --skeleton
       "params": {
         "{*}": "value"
       },
-      "strategy": "value"
+      "strategy": "string"
     },
-    "store_name": "value",
+    "store_name": "string",
     "sub_search": [
       {
-        "filter": "value",
-        "offset": 1,
+        "filter": "string",
+        "offset": 0,
         "params": {
           "{*}": "value"
         },
-        "top_k": 1,
+        "top_k": 0,
         "vector": [
           {}
         ],
-        "vector_field": "value"
+        "vector_field": "string"
       }
     ],
-    "top_k": 1
+    "top_k": 0
   }
 }
 ```

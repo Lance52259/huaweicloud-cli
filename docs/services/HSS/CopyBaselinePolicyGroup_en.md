@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "group_id": "value",
-    "group_name": "value"
+    "description": "description",
+    "group_id": "65088ae1-1000-4c91-b9fa-2e5590ed1212",
+    "group_name": "PolicyGroupName"
   },
   "path": {
     "project_id": "value"

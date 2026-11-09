@@ -75,9 +75,9 @@ hcloud OCR RecognizePassport --skeleton
 ```json
 {
   "body": {
-    "country_code": "value",
-    "image": "value",
-    "url": "value"
+    "country_code": "string",
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

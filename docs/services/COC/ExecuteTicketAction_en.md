@@ -47,11 +47,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "params": "value",
-    "task_id": "value",
-    "ticket_id": "value",
-    "user_id": "value"
+    "action": "gocm_issues_accepte",
+    "params": {
+      "level": "issues_level_4000",
+      "up_down_grade_reason_comment": "Upgrade/downgrade explanation information",
+      "up_down_updated_level": "issues_level_3000"
+    },
+    "task_id": 1.9410458913044643e+22,
+    "ticket_id": "ISU20250704160617014971439",
+    "user_id": "xxxx"
   },
   "path": {
     "ticket_type": "value"

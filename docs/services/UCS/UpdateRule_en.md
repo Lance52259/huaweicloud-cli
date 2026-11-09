@@ -58,11 +58,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           ]
         }
       ],
-      "description": "value",
+      "description": "string",
       "iamUserIDs": [
         {}
       ],
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {

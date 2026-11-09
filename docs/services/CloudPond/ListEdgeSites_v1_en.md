@@ -18,29 +18,29 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID in the path
-  --availability_zone_id.[N]
-    optional    array<string>    query    Search by[ edge AZ](tag:hws) ID.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project ID. This parameter can be used to query the edge sites associated with an enterprise project.
+  --availability_zone_id
+    optional    array    query    Search by[ edge AZ](tag:hws) ID.
+  --enterprise_project_id
+    optional    array    query    Enterprise project ID. This parameter can be used to query the edge sites associated with an enterprise project.
     The value is **0** or a string that contains a maximum of 36 characters in UUID format with hyphens (-). 0 indicates the default enterprise project.
     To query the edge sites associated with all enterprise projects of the user, set this parameter to all_granted_eps.
     If the parameter is not set, all edge sites will be queried.
-  --id.[N]
-    optional    array<string>    query    Search by[ edge site](tag:hws) ID. Sorting is supported.
+  --id
+    optional    array    query    Search by[ edge site](tag:hws) ID. Sorting is supported.
   --limit
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --name.[N]
-    optional    array<string>    query    Search by[ edge site](tag:hws) name (exact matching). Sorting is supported.
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order. The options are as follows:
+  --name
+    optional    array    query    Search by[ edge site](tag:hws) name (exact matching). Sorting is supported.
+  --sort_dir
+    optional    array    query    Sorting order. The options are as follows:
     - desc: descending order
     - asc: ascending order
-  --sort_key.[N]
-    optional    array<string>    query    Pagination identifier
-  --status.[N]
-    optional    array<string>    query    Search by[ edge site](tag:hws) deployment status (exact matching).
+  --sort_key
+    optional    array    query    Pagination identifier
+  --status
+    optional    array    query    Search by[ edge site](tag:hws) deployment status (exact matching).
 ```
 
 ## Examples
@@ -63,27 +63,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "availability_zone_id.[N]": [
+    "availability_zone_id": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
-    "name.[N]": [
+    "name": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -102,6 +102,78 @@ hcloud CloudPond ListEdgeSites/v1 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  edge_sites.[N].id
+    string    Edge site ID
+  edge_sites.[N].domain_id
+    string    Edge site account ID
+  edge_sites.[N].name
+    string    Edge site name
+  edge_sites.[N].description
+    string    Edge site description
+  edge_sites.[N].region_id
+    string    Edge site region ID
+  edge_sites.[N].project_id
+    string    Edge site project ID
+  edge_sites.[N].availability_zone_id
+    string    Edge site AZ ID
+  edge_sites.[N].status
+    string    Edge site deployment status
+  edge_sites.[N].location.name
+    string    Location name (discarded). This parameter will be invalid and will not be returned for new sites.
+  edge_sites.[N].location.zone_code
+    string    Area where the site is located.
+  edge_sites.[N].location.address
+    string    Deployment location.
+  edge_sites.[N].location.description
+    string    Location description
+  edge_sites.[N].location.country
+    string    Country of the site (gradually taken offline and replaced by **zone_code**).
+  edge_sites.[N].location.province
+    string    Province or state of the location.
+  edge_sites.[N].location.city
+    string    City or district of the location.
+  edge_sites.[N].location.district
+    string    District or county of the location.
+  edge_sites.[N].location.condition
+    string    District or county of the location.
+  edge_sites.[N].location.condition.environment
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_sites.[N].location.condition.space
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_sites.[N].location.condition.transport
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_sites.[N].location.condition.installation
+    string    Rack installation.
+    The value can be:
+    - **UNCLEAR**: Unknown. A detailed evaluation is required.
+    - **UNSUPPORT**: Rack installation is not allowed. Devices need to be installed in existing racks.
+    - **SUPPORT**: Rack installation is allowed. New racks can be added to a rack group.
+  edge_sites.[N].enterprise_project_id
+    string    ID of the enterprise project that the edge site belongs to.
+  edge_sites.[N].created_at
+    string    Time when an edge site was created
+  edge_sites.[N].updated_at
+    string    Time when an edge site was updated
+  page_info.next_marker
+    string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
+```
 
 ## Output Examples
 

@@ -68,6 +68,20 @@ hcloud Config ListConformancePackComplianceByPackId --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].policy_assignment_id
+    string    Specifies the assignment ID.
+  value.[N].policy_assignment_name
+    string    Specifies the assignment name.
+  value.[N].policy_assignment_compliance
+    string    Specifies the compliance result of an assignment.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

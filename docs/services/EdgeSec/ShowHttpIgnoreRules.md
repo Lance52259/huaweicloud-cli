@@ -71,72 +71,66 @@ hcloud EdgeSec ShowHttpIgnoreRules --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    防护规则列表
-  items.advanced
-    string    -
-  items.advanced.category
-    string    字段类型，可选值有ip、url、params、cookie、header
-  items.advanced.check_all_indexes_logic
-    integer    1.所有子字段/2.任意子字段
-  items.advanced.contents
-    array    内容列表
-  items.advanced.index
-    string    字段类型为ip且子字段为客户端ip时，不需要传index参数；子字段类型为X-Forwarded-For时，值为x-forwarded-for；字段类型为params、header、cookie并且子字段为自定义时，index的值为自定义子字段
-  items.advanced.logic_operation
-    string    匹配逻辑，匹配逻辑根据字段类型变化，字段类型为ip时，匹配逻辑支持（equal：等于，not_equal：不等于），字段类型为url、header、params、cookie时，匹配逻辑支持（equal：等于，not_equal：不等于，contain：包含，not_contain：不包含，prefix：前缀为，not_prefix：前缀不为，suffix：后缀为，not_suffix：后缀不为，regular_match：正则匹配，regular_not_match：正则不匹配）
-  items.advanced.size
-    integer    若防护规则涉及阈值，即使用该字段
-  items.advanced.value_list_id
-    string    引用表id
-  items.clear_time
-    integer    上一次命中次数清零时间戳
-  items.conditions
-    array    命中条件
-  items.conditions.category
-    string    字段类型，可选值有ip、url、params、cookie、header
-  items.conditions.check_all_indexes_logic
-    integer    1.所有子字段/2.任意子字段
-  items.conditions.contents
-    array    内容列表
-  items.conditions.index
-    string    字段类型为ip且子字段为客户端ip时，不需要传index参数；子字段类型为X-Forwarded-For时，值为x-forwarded-for；字段类型为params、header、cookie并且子字段为自定义时，index的值为自定义子字段
-  items.conditions.logic_operation
-    string    匹配逻辑，匹配逻辑根据字段类型变化，字段类型为ip时，匹配逻辑支持（equal：等于，not_equal：不等于），字段类型为url、header、params、cookie时，匹配逻辑支持（equal：等于，not_equal：不等于，contain：包含，not_contain：不包含，prefix：前缀为，not_prefix：前缀不为，suffix：后缀为，not_suffix：后缀不为，regular_match：正则匹配，regular_not_match：正则不匹配）
-  items.conditions.size
-    integer    若防护规则涉及阈值，即使用该字段
-  items.conditions.value_list_id
-    string    引用表id
-  items.description
-    string    规则描述
-  items.domains
-    array    域名列表
-  items.hit_num
-    integer    命中次数
-  items.id
-    string    规则id
-  items.mode
-    integer    误报屏蔽模式，默认为0即旧模式
-  items.name
-    string    规则名称
-  items.policy_id
-    string    规则所在策略id
-  items.policy_name
-    string    规则所在策略名称
-  items.rule
-    string    规则编号
-  items.status
-    integer    规则开关状态
-  items.timestamp
-    integer    创建规则时间戳
-  items.update_time
-    integer    最后更新时间戳
-  items.url
-    string    误报路径
-  items.url_logic
-    string    屏蔽规则url类型（前缀：prefix，等于：equal）
   total
     integer    策略下防护规则数量
+  items.[N].id
+    string    规则id
+  items.[N].name
+    string    规则名称
+  items.[N].policy_id
+    string    规则所在策略id
+  items.[N].policy_name
+    string    规则所在策略名称
+  items.[N].timestamp
+    integer    创建规则时间戳
+  items.[N].description
+    string    规则描述
+  items.[N].status
+    integer    规则开关状态
+  items.[N].url
+    string    误报路径
+  items.[N].rule
+    string    规则编号
+  items.[N].mode
+    integer    误报屏蔽模式，默认为0即旧模式
+  items.[N].domains.[N]
+    array<string>    域名列表
+  items.[N].url_logic
+    string    屏蔽规则url类型（前缀：prefix，等于：equal）
+  items.[N].advanced.category
+    string    字段类型，可选值有ip、url、params、cookie、header
+  items.[N].advanced.index
+    string    字段类型为ip且子字段为客户端ip时，不需要传index参数；子字段类型为X-Forwarded-For时，值为x-forwarded-for；字段类型为params、header、cookie并且子字段为自定义时，index的值为自定义子字段
+  items.[N].advanced.contents.[N]
+    array<string>    内容列表
+  items.[N].advanced.logic_operation
+    string    匹配逻辑，匹配逻辑根据字段类型变化，字段类型为ip时，匹配逻辑支持（equal：等于，not_equal：不等于），字段类型为url、header、params、cookie时，匹配逻辑支持（equal：等于，not_equal：不等于，contain：包含，not_contain：不包含，prefix：前缀为，not_prefix：前缀不为，suffix：后缀为，not_suffix：后缀不为，regular_match：正则匹配，regular_not_match：正则不匹配）
+  items.[N].advanced.value_list_id
+    string    引用表id
+  items.[N].advanced.size
+    integer    若防护规则涉及阈值，即使用该字段
+  items.[N].advanced.check_all_indexes_logic
+    integer    1.所有子字段/2.任意子字段
+  items.[N].conditions.[N].category
+    string    字段类型，可选值有ip、url、params、cookie、header
+  items.[N].conditions.[N].index
+    string    字段类型为ip且子字段为客户端ip时，不需要传index参数；子字段类型为X-Forwarded-For时，值为x-forwarded-for；字段类型为params、header、cookie并且子字段为自定义时，index的值为自定义子字段
+  items.[N].conditions.[N].contents.[N]
+    array<string>    内容列表
+  items.[N].conditions.[N].logic_operation
+    string    匹配逻辑，匹配逻辑根据字段类型变化，字段类型为ip时，匹配逻辑支持（equal：等于，not_equal：不等于），字段类型为url、header、params、cookie时，匹配逻辑支持（equal：等于，not_equal：不等于，contain：包含，not_contain：不包含，prefix：前缀为，not_prefix：前缀不为，suffix：后缀为，not_suffix：后缀不为，regular_match：正则匹配，regular_not_match：正则不匹配）
+  items.[N].conditions.[N].value_list_id
+    string    引用表id
+  items.[N].conditions.[N].size
+    integer    若防护规则涉及阈值，即使用该字段
+  items.[N].conditions.[N].check_all_indexes_logic
+    integer    1.所有子字段/2.任意子字段
+  items.[N].hit_num
+    integer    命中次数
+  items.[N].update_time
+    integer    最后更新时间戳
+  items.[N].clear_time
+    integer    上一次命中次数清零时间戳
 ```
 
 ## 输出示例

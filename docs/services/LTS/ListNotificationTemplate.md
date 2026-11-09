@@ -44,9 +44,9 @@ hcloud LTS ListNotificationTemplate --skeleton
 ```json
 {
   "body": {
-    "language": "value",
-    "source": "value",
-    "templates": "value"
+    "language": "zh-cn",
+    "source": "LTS",
+    "templates": "通知类型：${event_type};\n数量：${count};\n事件级别：${event_severity};\n事件名称：${event_name};\n发生时间：${starts_at};\n事件源：${resource_provider};\n资源类型：${resource_type};\n资源标识：${resources};\n可能原因：${alarm_probableCause_zh};\n附加信息：${message};\n修复建议：${alarm_fix_suggestion_zh};\nLTS数据：$.__results[0].query[0].name;"
   },
   "path": {
     "domain_id": "value",

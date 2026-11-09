@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file_acc_code": "value",
-    "file_code": "value",
-    "file_system_name": "value",
-    "file_url": "value",
-    "target_file_url": "value",
-    "transfer_type": 1,
-    "user_name": "value"
+    "file_acc_code": "1231231324",
+    "file_code": "1231231324",
+    "file_system_name": "b3253213-f9ab-48c5-9d4e-2c4dfd995b84",
+    "file_url": "https://1231231324",
+    "target_file_url": "My Files/downloads/",
+    "transfer_type": 0,
+    "user_name": "user001"
   },
   "path": {
     "project_id": "value"

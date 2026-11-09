@@ -80,6 +80,12 @@ hcloud CodeArtsRepo ListRefsList/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<string>    分支/tag列表
+```
 
 ## 输出示例
 

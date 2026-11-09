@@ -32,6 +32,24 @@ hcloud IdentityCenter GetSsoConfiguration --cli-profile=profileName --instance_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  sso_configuration
+    string    IAM Identity Center instance configuration.
+  sso_configuration.mfa_mode
+    string    Effective mode of MFA.
+  sso_configuration.no_mfa_signin_behavior
+    string    Available login behavior when an MFA device is not registered.
+  sso_configuration.no_password_signin_behavior
+    string    Login without a password.
+  sso_configuration.allowed_mfa_types.[N]
+    array<string>    Allowed MFA types.
+  sso_configuration.session_configuration
+    string    Session validity configuration.
+  sso_configuration.session_configuration.max_authentication_age
+    string    Effective time of a session.
+```
 
 ## Output Examples
 

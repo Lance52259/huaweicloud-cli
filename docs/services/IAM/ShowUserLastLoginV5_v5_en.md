@@ -30,6 +30,12 @@ hcloud IAM ShowUserLastLoginV5/v5 --cli-profile=profileName --user_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  user_last_login.last_login_at
+    string    Last login time of an IAM user. If the value is **null**, the user has never logged in.
+```
 
 ## Output Examples
 

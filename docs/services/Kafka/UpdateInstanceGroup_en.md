@@ -60,8 +60,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "groups": [
       {
-        "group_desc": "value",
-        "group_name": "value"
+        "group_desc": "string",
+        "group_name": "string"
       }
     ]
   },

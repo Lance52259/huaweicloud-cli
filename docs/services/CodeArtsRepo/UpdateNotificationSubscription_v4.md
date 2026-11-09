@@ -105,13 +105,13 @@ hcloud CodeArtsRepo UpdateNotificationSubscription/v4 --skeleton
 ```json
 {
   "body": {
-    "config_source": "value",
+    "config_source": "repo",
     "enabled": true,
     "subscript_events": [
       {
-        "action": "value",
+        "action": "create",
         "enabled": true,
-        "resource_type": "value",
+        "resource_type": "repo",
         "role_ids": [
           {}
         ],
@@ -120,12 +120,12 @@ hcloud CodeArtsRepo UpdateNotificationSubscription/v4 --skeleton
         ]
       }
     ],
-    "waring_repo_usage_rate": 1,
+    "waring_repo_usage_rate": 60,
     "webhook_config": {
-      "mention_phone": "value",
-      "mention_users": "value",
-      "token": "value",
-      "url": "value"
+      "mention_phone": "string",
+      "mention_users": "string",
+      "token": "string",
+      "url": "string"
     }
   },
   "path": {
@@ -149,6 +149,68 @@ hcloud CodeArtsRepo UpdateNotificationSubscription/v4 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  repository_id
+    integer    **参数解释：**
+    仓库ID。
+  enabled
+    boolean    **参数解释：**
+    开启通知。
+  config_source
+    string    **参数解释：**
+    配置源。
+  webhook_config.url
+    string    **参数解释：**
+    webhook的url。
+  webhook_config.mention_users
+    string    **参数解释：**
+    userid列表，提醒群中的指定成员（@某个成员），最长1000，每个最长100，“;”分隔符。
+  webhook_config.mention_phone
+    string    **参数解释：**
+    手机号列表，提醒手机号对应的群成员（@某个成员），最长1000，每个最长30，“;”分隔符。
+  webhook_config.has_token
+    boolean    **参数解释：**
+    是否设置了token。
+  waring_repo_usage_rate
+    integer    **参数解释：**
+    仓库使用量告警阈值（百分比）。
+  subscript_events.[N].resource_type
+    string    **参数解释：**
+    资源类型。
+    - repo，仓库。
+    - mr，合并请求。 
+    - member，成员。
+    - note，检视意见。
+  subscript_events.[N].action
+    string    **参数解释：**
+    事件名。
+    - create，创建。
+    - open，开启。
+    - update，更新。 
+    - delete，删除。
+    - merge，合并。
+    - review，检视。 
+    - approve，审核。
+    - create_note，新建评审意见。
+    - resolve_note，解决评审意见。
+    - mention，被提及。
+  subscript_events.[N].enabled
+    boolean    **参数解释：**
+    启用事件通知
+  subscript_events.[N].role_ids.[N]
+    array<string>    **参数解释：**
+    通知的角色ID列表
+  subscript_events.[N].role_names.[N]
+    array<string>    **参数解释：**
+    通知的角色名称列表。
+    - creator，创建者。
+    - assignee，合并人。
+    - reviewer，评审人。
+    - scorer，审核人。
+    - approver，检视人。
+```
 
 ## 输出示例
 

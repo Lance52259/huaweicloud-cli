@@ -60,16 +60,16 @@ hcloud ROMA CreateDestination --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "destination_name": "value",
-    "destination_type": 1,
+    "app_id": "string",
+    "destination_name": "string",
+    "destination_type": 0,
     "mqs_sasl_ssl": true,
-    "password": "value",
-    "server": "value",
-    "tag": "value",
-    "token": "value",
-    "topic": "value",
-    "user_name": "value"
+    "password": "string",
+    "server": "string",
+    "tag": "string",
+    "token": "string",
+    "topic": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

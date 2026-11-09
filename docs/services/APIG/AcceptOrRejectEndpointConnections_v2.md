@@ -44,7 +44,7 @@ hcloud APIG AcceptOrRejectEndpointConnections/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "receive",
     "endpoints": [
       {}
     ]

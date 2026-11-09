@@ -19,23 +19,23 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
-  --access_site.[N]
-    optional    array<string>    query    -
-  --enterprise_project_id.[N]
-    optional    array<string>    query    -
-  --id.[N]
-    optional    array<string>    query    -
-  --name.[N]
-    optional    array<string>    query    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --access_site
+    optional    array    query    根据接入点过滤
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤
+  --id
+    optional    array    query    根据资源ID过滤
+  --name
+    optional    array    query    根据名称过滤
   --name_like
-    optional    string    query    -
-  --size.[N]
-    optional    array<integer>    query    -
-  --status.[N]
-    optional    array<string>    query    -
-  --tags.[N]
-    optional    array<string>    query    -
+    optional    string    query    根据名称模糊匹配
+  --size
+    optional    array    query    根据全域公网带宽大小过滤
+  --status
+    optional    array    query    根据资源状态过滤
+  --tags
+    optional    array    query    根据标签过滤
 ```
 
 ## 请求示例
@@ -58,26 +58,26 @@ hcloud GEIP CountInternetBandwidth --skeleton
     "domain_id": "value"
   },
   "query": {
-    "access_site.[N]": [
+    "access_site": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "name.[N]": [
+    "name": [
       "value1"
     ],
     "name_like": "value",
-    "size.[N]": [
+    "size": [
       "value1"
     ],
-    "status.[N]": [
+    "status": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ]
   }
@@ -96,6 +96,16 @@ hcloud GEIP CountInternetBandwidth --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  internet_bandwidths
+    object    池子列表
+  internet_bandwidths.count
+    integer    全域公网带宽的数目
+```
 
 ## 输出示例
 

@@ -140,11 +140,11 @@ hcloud DDM UpdateDdmUser --skeleton
     ],
     "databases": [
       {
-        "name": "value"
+        "name": "logicdbname"
       }
     ],
-    "description": "value",
-    "password_lifetime": 1
+    "description": "user for project a",
+    "password_lifetime": "365"
   },
   "path": {
     "instance_id": "value",

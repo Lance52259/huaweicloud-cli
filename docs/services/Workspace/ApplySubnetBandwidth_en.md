@@ -49,11 +49,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bandwidth_name": "value",
-    "bandwidth_size": 1,
-    "charge_mode": "value",
-    "enterprise_project_id": "value",
-    "subnet_id": "value"
+    "bandwidth_name": "string",
+    "bandwidth_size": 0,
+    "charge_mode": "string",
+    "enterprise_project_id": "string",
+    "subnet_id": "string"
   },
   "path": {
     "project_id": "value"

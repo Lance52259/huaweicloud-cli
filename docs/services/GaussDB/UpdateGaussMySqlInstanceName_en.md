@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_modify_node_name": "value",
-    "name": "value"
+    "is_modify_node_name": "string",
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

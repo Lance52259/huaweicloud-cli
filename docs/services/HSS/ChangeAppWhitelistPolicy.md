@@ -106,10 +106,10 @@ hcloud HSS ChangeAppWhitelistPolicy --skeleton
       {}
     ],
     "intercept": true,
-    "learning_days": 1,
-    "policy_id": "value",
-    "policy_name": "value",
-    "policy_type": "value",
+    "learning_days": 10,
+    "policy_id": "string",
+    "policy_name": "string",
+    "policy_type": "string",
     "specified_dir": true
   },
   "path": {

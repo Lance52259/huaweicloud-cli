@@ -54,12 +54,12 @@ hcloud DLI UpdateElasticResourcePoolQueue --skeleton
   "body": {
     "queue_scaling_policies": [
       {
-        "impact_start_time": "value",
-        "impact_stop_time": "value",
-        "inherit_elastic_resource_pool_max_cu": true,
-        "max_cu": 1,
-        "min_cu": 1,
-        "priority": 1
+        "impact_start_time": "00:00",
+        "impact_stop_time": "24:00",
+        "inherit_elastic_resource_pool_max_cu": false,
+        "max_cu": 32,
+        "min_cu": 16,
+        "priority": 50
       }
     ]
   },

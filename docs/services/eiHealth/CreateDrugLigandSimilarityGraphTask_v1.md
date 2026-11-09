@@ -49,11 +49,11 @@ hcloud eiHealth CreateDrugLigandSimilarityGraphTask/v1 --skeleton
     "ligands": [
       {
         "main": true,
-        "name": "value",
-        "smiles": "value"
+        "name": "LIG:0",
+        "smiles": "CC"
       }
     ],
-    "mode": "value"
+    "mode": "CENTER"
   },
   "path": {
     "eihealth_project_id": "value",

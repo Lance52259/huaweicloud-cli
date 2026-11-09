@@ -167,28 +167,28 @@ hcloud CCE UpdateAddonInstance/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
-      "alias": "value",
+      "alias": "string",
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
+      "creationTimestamp": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "uid": "value",
-      "updateTimestamp": "value"
+      "name": "string",
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
-      "addonTemplateName": "value",
-      "clusterID": "value",
+      "addonTemplateName": "string",
+      "clusterID": "string",
       "values": {
         "{*}": "value"
       },
-      "version": "value"
+      "version": "string"
     }
   },
   "path": {

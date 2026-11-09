@@ -29,6 +29,32 @@ hcloud RGC ShowManagedOrganizationalUnit --cli-profile=profileName --managed_org
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  manage_account_id
+    string    Management account ID.
+  organizational_unit_id
+    string    ID of a registered OU.
+  organizational_unit_name
+    string    Name of a registered OU.
+  organizational_unit_status
+    string    Status of a registered OU.
+  organizational_unit_type
+    string    Type of an OU. * CORE - Foundational OU * CUSTOM - OU * ROOT - Root OU
+  parent_organizational_unit_id
+    string    ID of a registered parent OU.
+  parent_organizational_unit_name
+    string    Name of a registered parent OU.
+  created_at
+    string    Time when a registered OU was created.
+  landing_zone_version
+    string    Landing zone version of a registered OU.
+  updated_at
+    string    Time when a registered OU was updated.
+  message
+    string    Error description.
+```
 
 ## Output Examples
 

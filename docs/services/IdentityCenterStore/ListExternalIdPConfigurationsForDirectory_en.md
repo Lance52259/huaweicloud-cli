@@ -31,6 +31,26 @@ hcloud IdentityCenterStore ListExternalIdPConfigurationsForDirectory --cli-profi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  associations.[N].idp_certificate_ids.[N].certificate_id
+    string    Globally unique ID of a certificate.
+  associations.[N].idp_certificate_ids.[N].status
+    string    Certificate status.
+  associations.[N].idp_id
+    string    Globally unique ID of an identity provider.
+  associations.[N].idp_saml_config
+    string    Identity provider configuration.
+  associations.[N].idp_saml_config.entity_id
+    string    Issuer ID of an identity provider.
+  associations.[N].idp_saml_config.login_url
+    string    Login link of an identity provider.
+  associations.[N].idp_saml_config.want_request_signed
+    boolean    Whether SAML request signature verification is required.
+  associations.[N].is_enabled
+    boolean    Whether an identity provider is enabled.
+```
 
 ## Output Examples
 

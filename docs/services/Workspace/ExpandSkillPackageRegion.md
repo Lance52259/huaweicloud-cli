@@ -48,8 +48,8 @@ hcloud Workspace ExpandSkillPackageRegion --skeleton
   "body": {
     "regions": [
       {
-        "region": "value",
-        "upload_status": "value"
+        "region": "cn-north-7",
+        "upload_status": "UPLOADED"
       }
     ]
   },

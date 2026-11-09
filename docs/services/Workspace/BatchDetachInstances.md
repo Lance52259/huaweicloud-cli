@@ -60,14 +60,14 @@ hcloud Workspace BatchDetachInstances --skeleton
   "body": {
     "desktops": [
       {
-        "desktop_id": "value",
+        "desktop_id": "string",
         "detach_user_infos": [
           {
-            "domain": "value",
-            "type": "value",
-            "user_group": "value",
-            "user_id": "value",
-            "user_name": "value"
+            "domain": "string",
+            "type": "USER",
+            "user_group": "string",
+            "user_id": "string",
+            "user_name": "string"
           }
         ],
         "is_detach_all_users": true

@@ -34,6 +34,24 @@ hcloud IdentityCenter ListInstances --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].identity_store_id
+    string    Globally unique ID of the identity source associated with an IAM Identity Center instance.
+  instances.[N].instance_id
+    string    Globally unique ID of an IAM Identity Center instance.
+  instances.[N].alias
+    string    User-defined alias for the identity source ID.
+  instances.[N].instance_urn
+    string    URN of an instance.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

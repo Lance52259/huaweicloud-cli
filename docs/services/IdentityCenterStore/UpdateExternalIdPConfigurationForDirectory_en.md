@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "entity_id": "value",
-    "login_url": "value"
+    "entity_id": "string",
+    "login_url": "string"
   },
   "path": {
     "identity_store_id": "value",

@@ -117,15 +117,15 @@ hcloud OptVerse PublishModel/v1 --skeleton
 ```json
 {
   "body": {
-    "asset_location": "value",
-    "asset_type": "value",
-    "asset_version": "value",
-    "chat_id": "value",
-    "description": "value",
-    "external_version": "value",
-    "name": "value",
-    "sub_asset_type": "value",
-    "train_job_id": "value"
+    "asset_location": "string",
+    "asset_type": "string",
+    "asset_version": "string",
+    "chat_id": "string",
+    "description": "string",
+    "external_version": "string",
+    "name": "string",
+    "sub_asset_type": "string",
+    "train_job_id": "string"
   },
   "path": {
     "project_id": "value"

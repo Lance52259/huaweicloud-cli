@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "view_bind_id": "value"
+    "description": "description of new workspace",
+    "name": "newWorkspaceName",
+    "view_bind_id": "362*******************cv651"
   },
   "path": {
     "project_id": "value",

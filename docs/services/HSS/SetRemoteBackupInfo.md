@@ -77,8 +77,8 @@ hcloud HSS SetRemoteBackupInfo --skeleton
 ```json
 {
   "body": {
-    "backup_addr": "value",
-    "backup_host_id": "value",
+    "backup_addr": "string",
+    "backup_host_id": "string",
     "remote_backup": true
   },
   "path": {

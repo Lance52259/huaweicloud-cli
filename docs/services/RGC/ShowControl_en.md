@@ -29,6 +29,42 @@ hcloud RGC ShowControl --cli-profile=profileName --control_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identifier
+    string    Governance policy ID.
+  implementation
+    string    Policy type.
+  guidance
+    string    Implementation recommendation.
+  resource.[N]
+    array<string>    Governed resources.
+  service
+    string    Service the governance policy applies to.
+  behavior
+    string    Type of a governance policy. A governance policy can be preventive, detective, or proactive.
+  control_objective
+    string    Pre-defined objective that the governance policy helps you enforce.
+  framework.[N]
+    array<string>    Industry-standard compliance framework that the governance policy helps to enforce.
+  artifacts.[N].content.en
+    string    Policy content in English.
+  artifacts.[N].content.ch
+    string    Policy content in Chinese.
+  artifacts.[N].type
+    string    Type of a governance policy.
+  aliases.[N]
+    array<string>    Alias of a governance policy.
+  owner
+    string    Source of a governance policy.
+  severity
+    string    Relative risk associated with any violation of the governance policy.
+  version
+    string    Version of a governance policy.
+  release_date
+    string    Time when a governance policy is released.
+```
 
 ## Output Examples
 

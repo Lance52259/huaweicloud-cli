@@ -121,7 +121,7 @@ hcloud GaussDB SetAuditLogPolicy --skeleton
     "audit_types": [
       {}
     ],
-    "keep_days": 1,
+    "keep_days": 0,
     "reserve_audit_logs": true
   },
   "path": {

@@ -43,12 +43,12 @@ hcloud AAD AddWafWhiteIpRule/v2 --skeleton
 ```json
 {
   "body": {
-    "domain_name": "value",
+    "domain_name": "example.com:8080",
     "ips": [
       {}
     ],
-    "overseas_type": 1,
-    "type": 1
+    "overseas_type": 0,
+    "type": 0
   }
 }
 ```

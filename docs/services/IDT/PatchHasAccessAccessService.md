@@ -48,7 +48,7 @@ hcloud IDT PatchHasAccessAccessService --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}
@@ -56,8 +56,8 @@ hcloud IDT PatchHasAccessAccessService --skeleton
       "operations": [
         {}
       ],
-      "rdmExtensionType": "value",
-      "userId": "value"
+      "rdmExtensionType": "string",
+      "userId": "string"
     }
   },
   "path": {

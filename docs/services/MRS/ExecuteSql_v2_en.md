@@ -56,10 +56,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "archive_path": "value",
-    "database": "value",
-    "sql_content": "value",
-    "sql_type": "value"
+    "archive_path": "string",
+    "database": "string",
+    "sql_content": "string",
+    "sql_type": "string"
   },
   "path": {
     "cluster_id": "value",
@@ -80,6 +80,32 @@ hcloud MRS ExecuteSql/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  content.[N].[N]
+    array<string>    The Result of SQL statement execution
+  id
+    string    SQL statement execution ID. The ID is generated only when the SELECT, SHOW, and DESC statements are executed. For other operations, the ID is empty.
+  message
+    string    Error information.
+  result_location
+    string    Archive path of the final result of the SQL query statement.。
+    NOTE:
+    Only the select statement dumps the SQL execution result to result_location.
+  statement
+    string    Executed SQL statement.
+  status
+    string    SQL execution status.
+    - QUEUED
+    - WAITING_FOR_RESOURCES
+    - PLANNING
+    - STARTING
+    - RUNNING
+    - FINISHING
+    - FINISHED
+    - FAILED
+```
 
 ## Output Examples
 

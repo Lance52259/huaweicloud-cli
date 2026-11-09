@@ -267,10 +267,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "add_columns": [
           {
-            "column_name": "value",
-            "column_type": "value",
-            "column_value": "value",
-            "data_type": "value"
+            "column_name": "string",
+            "column_type": "string",
+            "column_value": "string",
+            "data_type": "string"
           }
         ],
         "db_object": {
@@ -278,12 +278,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "{*}": {
               "all": true,
               "is_synchronized": true,
-              "name": "value",
+              "name": "string",
               "schemas": {
                 "{*}": {
                   "all": true,
-                  "name": "value",
-                  "sync_type": "value",
+                  "name": "string",
+                  "sync_type": "string",
                   "tables": {
                     "{*}": {
                       "all": true,
@@ -291,34 +291,34 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                         "{*}": {
                           "additional": true,
                           "filtered": true,
-                          "index_for_data_filtering": "value",
-                          "name": "value",
-                          "operation_type": "value",
-                          "primary_key_for_column_filtering": "value",
-                          "primary_key_for_data_filtering": "value",
-                          "sync_type": "value",
-                          "type": "value",
-                          "value": "value"
+                          "index_for_data_filtering": "string",
+                          "name": "string",
+                          "operation_type": "string",
+                          "primary_key_for_column_filtering": "string",
+                          "primary_key_for_data_filtering": "string",
+                          "sync_type": "string",
+                          "type": "string",
+                          "value": "string"
                         }
                       },
                       "config_conditions": [
                         {}
                       ],
-                      "db_alias_name": "value",
+                      "db_alias_name": "string",
                       "filter_conditions": [
                         {}
                       ],
                       "filtered": true,
                       "is_synchronized": true,
-                      "name": "value",
-                      "schema_alias_name": "value",
-                      "sync_type": "value",
-                      "type": "value"
+                      "name": "string",
+                      "schema_alias_name": "string",
+                      "sync_type": "string",
+                      "type": "table"
                     }
                   }
                 }
               },
-              "sync_type": "value",
+              "sync_type": "config",
               "tables": {
                 "{*}": {
                   "all": true,
@@ -326,75 +326,75 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                     "{*}": {
                       "additional": true,
                       "filtered": true,
-                      "index_for_data_filtering": "value",
-                      "name": "value",
-                      "operation_type": "value",
-                      "primary_key_for_column_filtering": "value",
-                      "primary_key_for_data_filtering": "value",
-                      "sync_type": "value",
-                      "type": "value",
-                      "value": "value"
+                      "index_for_data_filtering": "string",
+                      "name": "string",
+                      "operation_type": "string",
+                      "primary_key_for_column_filtering": "string",
+                      "primary_key_for_data_filtering": "string",
+                      "sync_type": "string",
+                      "type": "string",
+                      "value": "string"
                     }
                   },
                   "config_conditions": [
                     {}
                   ],
-                  "db_alias_name": "value",
+                  "db_alias_name": "string",
                   "filter_conditions": [
                     {}
                   ],
                   "filtered": true,
                   "is_synchronized": true,
-                  "name": "value",
-                  "schema_alias_name": "value",
-                  "sync_type": "value",
-                  "type": "value"
+                  "name": "string",
+                  "schema_alias_name": "string",
+                  "sync_type": "string",
+                  "type": "table"
                 }
               },
-              "total_table_num": 1
+              "total_table_num": 0
             }
           },
-          "object_scope": "value",
+          "object_scope": "all",
           "target_root_db": {
-            "db_encoding": "value",
-            "db_name": "value"
+            "db_encoding": "utf8",
+            "db_name": "ttt"
           }
         },
         "db_object_column_info": {
           "column_infos": [
             {
-              "column_mapped_name": "value",
-              "column_name": "value",
-              "column_type": "value",
+              "column_mapped_name": "string",
+              "column_name": "string",
+              "column_type": "string",
               "is_filtered": true,
               "is_partition_key": true,
-              "primary_key_or_unique_index": "value"
+              "primary_key_or_unique_index": "string"
             }
           ],
-          "db_name": "value",
-          "schema_name": "value",
-          "table_name": "value",
-          "total_count": 1
+          "db_name": "string",
+          "schema_name": "string",
+          "table_name": "string",
+          "total_count": 0
         },
         "db_or_table_rename_rule": {
-          "prefix_name": "value",
-          "suffix_name": "value",
-          "type": "value"
+          "prefix_name": "string",
+          "suffix_name": "string",
+          "type": "prefixAndSuffix"
         },
         "ddl_operation": {
           "{*}": "value"
         },
-        "dml_operation": "value",
+        "dml_operation": "string",
         "filter_conditions": [
           {
-            "filtering_type": "value",
-            "value": "value"
+            "filtering_type": "contentConditionalFilter",
+            "value": "string"
           }
         ],
         "is_batch_process": true,
         "is_synchronized": true,
-        "process_rule_level": "value",
-        "source": "value"
+        "process_rule_level": "table",
+        "source": "job"
       }
     ]
   },

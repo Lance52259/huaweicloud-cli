@@ -30,6 +30,18 @@ hcloud IAM GetServiceLinkedAgencyDeletionStatusV5/v5 --cli-profile=profileName -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    string    删除任务状态。
+  reason
+    string    删除失败的原因。
+  agency_usage_list.[N].region
+    string    区域名称。
+  agency_usage_list.[N].resources.[N]
+    array<string>    统一资源名称。
+```
 
 ## 输出示例
 

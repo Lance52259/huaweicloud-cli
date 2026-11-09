@@ -54,16 +54,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database_name": "value",
+    "database_name": "test_db",
     "is_save_password": true,
     "node_ids": [
       {}
     ],
-    "password": "value",
-    "port": 1,
-    "remarks": "value",
+    "password": "newpassword",
+    "port": 3306,
+    "remarks": "updated connection",
     "sql_record_flag": true,
-    "username": "value"
+    "username": "root"
   },
   "path": {
     "connection_id": "value",

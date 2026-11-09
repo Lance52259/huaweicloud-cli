@@ -122,21 +122,21 @@ hcloud CodeArtsRepo CreateCommit/v4 --skeleton
   "body": {
     "actions": [
       {
-        "action": "value",
-        "content": "value",
-        "encoding": "value",
+        "action": "create",
+        "content": "string",
+        "encoding": "string",
         "execute_filemode": true,
-        "file_path": "value",
+        "file_path": "string",
         "last_commit_id": true,
-        "previous_path": "value"
+        "previous_path": "string"
       }
     ],
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
     "force": true,
-    "start_branch": "value",
+    "start_branch": "string",
     "stats": true
   },
   "path": {
@@ -157,6 +157,218 @@ hcloud CodeArtsRepo CreateCommit/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    string    id
+  message
+    string    消息
+  parent_ids.[N]
+    array<string>    父节点提交ID
+  authored_date
+    string    创建该分支的时间
+  author_name
+    string    创建者名称
+  author_email
+    string    创建者邮箱
+  committed_date
+    string    代码提交的日期和时间
+  committer_name
+    string    提交者名称
+  committer_email
+    string    提交者邮箱
+  open_gpg_verified
+    boolean    是否打开gpg校验
+  verification_status
+    integer    验证状态
+  gpg_primary_key_id
+    string    GPG公钥的标识符
+  name
+    string    用户名
+  gpg_nick_name
+    string    昵称
+  gpg_tenant_name
+    string    租户名
+  gpg_user_name
+    string    特定GPG用户相关的信息
+  short_id
+    string    短id
+  created_at
+    string    创建时间
+  title
+    string    标题
+  author_avatar_url
+    string    author_avatar_url
+  committer_avatar_url
+    string    committer_avatar_url
+  relate_url.[N].related_id
+    string    关联工作项ID
+  relate_url.[N].related_url
+    string    关联工作URL
+  nick_name
+    string    标题
+  tenant_name
+    string    tenant_name
+  user_name
+    string    用户名
+  author_id
+    integer    作者id
+  stats.additions
+    integer    **参数解释：**
+    增加行数。
+    **取值范围：**
+    不涉及。
+  stats.deletions
+    integer    **参数解释：**
+    删除行数。
+    **取值范围：**
+    不涉及。
+  stats.total
+    integer    **参数解释：**
+    变更行数。
+    **取值范围：**
+    不涉及。
+  status
+    string    流水线状态，pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  last_pipeline.id
+    integer    流水线ID
+  last_pipeline.web_url
+    string    流水线链接
+  last_pipeline.sha
+    string    commit id
+  last_pipeline.ref
+    string    分支
+  last_pipeline.status
+    string    流水线状态，pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  project_id
+    integer    **参数解释：**
+    仓库ID。
+    **取值范围：**
+    不涉及。
+  merge_request.id
+    integer    **参数解释：**
+    合并请求id。
+    **取值范围：**
+    不涉及。
+  merge_request.iid
+    integer    **参数解释：**
+    合并请求iid。
+    **取值范围：**
+    不涉及。
+  merge_request.title
+    string    **参数解释：**
+    标题。
+    **取值范围：**
+    不涉及。
+  merge_request.description
+    string    **参数解释：**
+    描述。
+    **取值范围：**
+    不涉及。
+  merge_request.source_branch
+    string    **参数解释：**
+    源分支。
+    **取值范围：**
+    不涉及。
+  merge_request.target_branch
+    string    **参数解释：**
+    目标分支。
+    **取值范围：**
+    不涉及。
+  merge_request.state
+    string    **参数解释：**
+    状态。
+    **取值范围：**
+    不涉及。
+  merge_request.created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    不涉及。
+  merge_request.review_mode
+    string    **参数解释：**
+    审核模式。
+    **取值范围：**
+    不涉及。
+  merge_request.author.id
+    integer    **参数解释：**
+    用户id。
+  merge_request.author.name
+    string    **参数解释：**
+    用户名称。
+  merge_request.author.username
+    string    **参数解释：**
+    用户名。
+  merge_request.author.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  merge_request.author.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  merge_request.author.avatar_url
+    string    用户头像url
+  merge_request.author.avatar_path
+    string    用户头像路径
+  merge_request.author.email
+    string    用户邮箱
+  merge_request.author.name_cn
+    string    用户中文名称
+  merge_request.author.web_url
+    string    用户个人首页
+  merge_request.author.nick_name
+    string    用户昵称
+  merge_request.author.tenant_name
+    string    租户名称
+  merge_request.author.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  merge_request.merge_request_type
+    string    **参数解释：**
+    合并请求类型。
+    **取值范围：**
+    不涉及。
+  merge_request.moderation_result
+    boolean    **参数解释：**
+    送审结果。
+    **取值范围：**
+    - true，成功。
+    - false，失败
+  merge_request.moderation_time
+    integer    **参数解释：**
+    送审时间时间戳。
+    **取值范围：**
+    不涉及。
+  merge_request.moderation_status
+    integer    **参数解释：**
+    送审状态码。
+    **取值范围：**
+    不涉及。
+  merge_request.is_use_temp_branch
+    boolean    **参数解释：**
+    是否使用临时分支。
+    **取值范围：**
+    - true，使用。
+    - false，不使用
+  code_changes.[N].added_line
+    integer    **参数解释：**
+    增加行数。
+    **取值范围：**
+    不涉及。
+  code_changes.[N].deleted_line
+    integer    **参数解释：**
+    删除行数。
+    **取值范围：**
+    不涉及。
+  code_changes.[N].path
+    string    **参数解释：**
+    路径。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

@@ -236,159 +236,159 @@ hcloud DGC CreateJob --skeleton
   "body": {
     "approvers": [
       {
-        "approverName": "value"
+        "approverName": "string"
       }
     ],
     "basicConfig": {
-      "agency": "value",
-      "customFields": "value",
-      "executeUser": "value",
-      "instanceTimeout": 1,
-      "isIgnoreWaiting": 1,
-      "owner": "value",
-      "priority": 1,
+      "agency": "string",
+      "customFields": {},
+      "executeUser": "string",
+      "instanceTimeout": 0,
+      "isIgnoreWaiting": 0,
+      "owner": "string",
+      "priority": 0,
       "tags": [
         {}
       ],
-      "taskPriority": 1
+      "taskPriority": 0
     },
-    "cleanOverdueDays": 1,
-    "cleanWaitingJob": "value",
-    "directory": "value",
-    "emptyRunningJob": "value",
-    "lastUpdateUser": "value",
-    "logPath": "value",
-    "name": "value",
+    "cleanOverdueDays": 0,
+    "cleanWaitingJob": "string",
+    "directory": "string",
+    "emptyRunningJob": "string",
+    "lastUpdateUser": "string",
+    "logPath": "string",
+    "name": "string",
     "nodes": [
       {
         "conditions": [
           {
-            "expression": "value",
-            "preNodeName": "value"
+            "expression": "string",
+            "preNodeName": "string"
           }
         ],
         "cronTrigger": {
-          "concurrent": 1,
+          "concurrent": 0,
           "dependJobs": {
-            "dependFailPolicy": "value",
-            "dependPeriod": "value",
+            "dependFailPolicy": "FAIL",
+            "dependPeriod": "string",
             "jobs": [
               {}
             ],
             "otherWorkSpaceJobs": [
               {
-                "dependOnLastNPeriodValue": 1,
+                "dependOnLastNPeriodValue": 0,
                 "dependOnLastPeriod": true,
-                "dependType": "value",
-                "jobName": "value",
-                "workSpace": "value",
-                "workSpaceId": "value"
+                "dependType": "string",
+                "jobName": "string",
+                "workSpace": "string",
+                "workSpaceId": "string"
               }
             ],
             "sameWorkSpaceJobs": [
               {
-                "dependOnLastNPeriodValue": 1,
+                "dependOnLastNPeriodValue": 0,
                 "dependOnLastPeriod": true,
-                "dependType": "value",
-                "jobName": "value",
-                "workSpace": "value",
-                "workSpaceId": "value"
+                "dependType": "string",
+                "jobName": "string",
+                "workSpace": "string",
+                "workSpaceId": "string"
               }
             ]
           },
           "dependPrePeriod": true,
-          "endTime": "value",
-          "expression": "value",
-          "expressionTimeZone": "value",
-          "period": "value",
-          "startTime": "value"
+          "endTime": "string",
+          "expression": "string",
+          "expressionTimeZone": "string",
+          "period": "string",
+          "startTime": "string"
         },
         "eventTrigger": {
-          "channel": "value",
-          "concurrent": 1,
-          "eventType": "value",
-          "failPolicy": "value",
-          "readPolicy": "value"
+          "channel": "string",
+          "concurrent": 0,
+          "eventType": "string",
+          "failPolicy": "string",
+          "readPolicy": "string"
         },
-        "execTimeOutRetry": "value",
-        "failPolicy": "value",
+        "execTimeOutRetry": "string",
+        "failPolicy": "FAIL",
         "location": {
-          "x": "value",
-          "y": "value"
+          "x": "string",
+          "y": "string"
         },
-        "maxExecutionTime": 1,
-        "name": "value",
-        "pollingInterval": 1,
+        "maxExecutionTime": 0,
+        "name": "string",
+        "pollingInterval": 0,
         "preNodeName": [
           {}
         ],
         "properties": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "retryInterval": 1,
-        "retryTimes": 1,
-        "type": "value"
+        "retryInterval": 0,
+        "retryTimes": 0,
+        "type": "HiveSQL"
       }
     ],
     "params": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "type": "procedure",
+        "value": "string"
       }
     ],
-    "processType": "value",
+    "processType": "BATCH",
     "schedule": {
       "cron": {
         "dependJobs": {
-          "dependFailPolicy": "value",
-          "dependPeriod": "value",
+          "dependFailPolicy": "FAIL",
+          "dependPeriod": "string",
           "jobs": [
             {}
           ],
           "otherWorkSpaceJobs": [
             {
-              "dependOnLastNPeriodValue": 1,
+              "dependOnLastNPeriodValue": 0,
               "dependOnLastPeriod": true,
-              "dependType": "value",
-              "jobName": "value",
-              "workSpace": "value",
-              "workSpaceId": "value"
+              "dependType": "string",
+              "jobName": "string",
+              "workSpace": "string",
+              "workSpaceId": "string"
             }
           ],
           "sameWorkSpaceJobs": [
             {
-              "dependOnLastNPeriodValue": 1,
+              "dependOnLastNPeriodValue": 0,
               "dependOnLastPeriod": true,
-              "dependType": "value",
-              "jobName": "value",
-              "workSpace": "value",
-              "workSpaceId": "value"
+              "dependType": "string",
+              "jobName": "string",
+              "workSpace": "string",
+              "workSpaceId": "string"
             }
           ]
         },
         "dependPrePeriod": true,
-        "endTime": "value",
-        "expression": "value",
-        "expressionTimeZone": "value",
-        "intervalType": "value",
-        "startTime": "value"
+        "endTime": "string",
+        "expression": "string",
+        "expressionTimeZone": "string",
+        "intervalType": "string",
+        "startTime": "string"
       },
       "event": {
-        "channel": "value",
-        "concurrent": 1,
-        "eventType": "value",
-        "failPolicy": "value",
-        "readPolicy": "value"
+        "channel": "string",
+        "concurrent": 0,
+        "eventType": "string",
+        "failPolicy": "string",
+        "readPolicy": "string"
       },
-      "type": "value"
+      "type": "EXECUTE_ONCE"
     },
     "singleNodeJobFlag": true,
-    "singleNodeJobType": "value",
-    "targetStatus": "value"
+    "singleNodeJobType": "DliSQL",
+    "targetStatus": "SAVED"
   },
   "path": {
     "project_id": "value"

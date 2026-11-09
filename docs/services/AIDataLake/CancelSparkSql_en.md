@@ -38,6 +38,12 @@ hcloud AIDataLake CancelSparkSql --cli-profile=profileName --statement_id=value 
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

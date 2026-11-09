@@ -53,7 +53,7 @@ hcloud COC UpdateGroupRmsResourceRelation --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "group",
     "id_list": [
       {}
     ]

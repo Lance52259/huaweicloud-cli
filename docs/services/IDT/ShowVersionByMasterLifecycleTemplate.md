@@ -48,12 +48,12 @@ hcloud IDT ShowVersionByMasterLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
-      "iteration": 1,
-      "masterId": 1,
-      "version": "value"
+      "iteration": 0,
+      "masterId": 0,
+      "version": "string"
     }
   },
   "path": {

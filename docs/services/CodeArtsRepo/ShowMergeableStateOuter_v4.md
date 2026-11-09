@@ -37,6 +37,109 @@ hcloud CodeArtsRepo ShowMergeableStateOuter/v4 --cli-profile=profileName --merge
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  state
+    boolean    **参数解释：**
+    合并请求的可合入状态。
+    **约束限制：**
+    - true，可合入。
+    - false，不可合入。
+  conflict_passed
+    boolean    **参数解释：**
+    合并请求冲突门禁是否通过。
+    **约束限制：**
+    - true，不存在冲突。
+    - false，存在冲突。
+  non_ff_passed
+    boolean    **参数解释：**
+    合并请求是否需要变基。
+    **约束限制：**
+    - true，不需变基。
+    - false，需要变基。
+  merged_by_user_passed
+    boolean    **参数解释：**
+    对当前用户是否有合入当前合并请求的权限判断。
+    **约束限制：**
+    - true，有权限合入。
+    - false，无权限合入。
+  work_in_progress_passed
+    boolean    **参数解释：**
+    合并请求WIP门禁是否通过。
+    **约束限制：**
+    - true，非WIP状态。
+    - false，WIP状态。
+  resolve_discussion_passed
+    boolean    **参数解释：**
+    合并请求检视意见门禁是否通过。
+    **约束限制：**
+    - true，检视意见门禁通过。
+    - false，检视意见门禁不通过。
+  ci_state_passed
+    boolean    **参数解释：**
+    合并请求流水线门禁是否通过。
+    **约束限制：**
+    - true，合并请求流水线门禁通过。
+    - false，合并请求流水线门禁不通过。
+  merge_by_self_passed
+    boolean    **参数解释：**
+    对当前用户是否有合入自己创建的合并请求的判断。
+    **约束限制：**
+    - true，非自己创建的mr可以合入。
+    - false，自己创建的mr不能合入。
+  can_force_merge
+    boolean    **参数解释：**
+    当前用户是否可以强制合入当前合并请求。
+    **约束限制：**
+    - true，可以强制合入。
+    - false，不能强制合入。
+  vote_passed
+    boolean    **参数解释：**
+    合并请求评分门禁是否通过。
+    **约束限制：**
+    - true，评分门禁通过。
+    - false，评分门禁不通过。
+  e2e_check_passed
+    boolean    **参数解释：**
+    合并请求必须与CodeArts Req关联门禁是否通过。
+    **约束限制：**
+    - true，合并请求必须与CodeArts Req关联门禁通过。
+    - false，合并请求必须与CodeArts Req关联门禁不通过。
+  all_issues_passed
+    boolean    **参数解释：**
+    合并请求所有E2E单号校验必须通过门禁是否通过。
+    **约束限制：**
+    - true，合并请求所有E2E单号校验必须通过门禁通过。
+    - false，合并请求所有E2E单号校验必须通过门禁不通过。
+  only_one_issue_passed
+    boolean    **参数解释：**
+    合并请求只能关联一个单号门禁是否通过。
+    **约束限制：**
+    - true，合并请求只能关联一个单号门禁通过。
+    - false，合并请求只能关联一个单号门禁不通过。
+  approval_reviewers_required_passed
+    boolean    **参数解释：**
+    合并请求检视门禁是否通过。
+    **约束限制：**
+    - true，合并请求检视门禁通过。
+    - false，合并请求检视门禁不通过。
+  approval_approvers_required_passed
+    boolean    **参数解释：**
+    合并请求审核门禁是否通过。
+    **约束限制：**
+    - true，合并请求审核门禁通过。
+    - false，合并请求审核门禁不通过。
+  evaluation_passed
+    boolean    **参数解释：**
+    合并请求星级评价门禁是否通过。
+    **约束限制：**
+    - true，合并请求星级评价门禁通过。
+    - false，合并请求星级评价门禁不通过。
+```
 
 ## 输出示例
 

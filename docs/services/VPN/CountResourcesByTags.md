@@ -50,13 +50,13 @@ hcloud VPN CountResourcesByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

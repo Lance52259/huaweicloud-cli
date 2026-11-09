@@ -71,29 +71,29 @@ hcloud DataArtsStudio ApplySecurityTableAuthority --skeleton
 {
   "body": {
     "approver": {
-      "id": "value",
-      "name": "value",
-      "permission_set_id": "value",
-      "table_approver_type": "value",
-      "type": 1,
-      "workspace_id": "value"
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "Workspace Manager(xu_test)",
+      "permission_set_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "table_approver_type": "SECURITY_MANAGER",
+      "type": 2,
+      "workspace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "proposers": [
       {
-        "id": "value",
-        "name": "value",
-        "type": 1
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "nameTest",
+        "type": 0
       }
     ],
-    "reason": "value",
+    "reason": "测试使用",
     "table_info": {
-      "cluster_id": "value",
-      "database_name": "value",
-      "datasource_type": "value",
-      "expire_time": 1,
-      "instance_id": "value",
-      "schema_name": "value",
-      "table_name": "value"
+      "cluster_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "database_name": "testdb",
+      "datasource_type": "hive",
+      "expire_time": 1730012519194,
+      "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "schema_name": "dbs",
+      "table_name": "testtable"
     }
   },
   "path": {

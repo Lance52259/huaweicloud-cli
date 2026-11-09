@@ -38,6 +38,45 @@ hcloud CodeArtsRepo ListGroupMergeRequestCanBeAssignedReviewers/v4 --cli-profile
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    User ID.
+  name
+    string    **Definition**
+    Username.
+  username
+    string    **Definition**
+    Username.
+  state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  avatar_url
+    string    User profile picture URL
+  avatar_path
+    string    User profile picture path
+  email
+    string    User email
+  name_cn
+    string    Username (CN)
+  web_url
+    string    User homepage
+  nick_name
+    string    User alias
+  tenant_name
+    string    Tenant name
+  error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+```
 
 ## Output Examples
 

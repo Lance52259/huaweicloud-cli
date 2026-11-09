@@ -44,8 +44,8 @@ hcloud DAS CreateSpaceAnalysisTask --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "operate": "value"
+    "datastore_type": "MySQL",
+    "operate": "reanalysis"
   },
   "path": {
     "instance_id": "value",

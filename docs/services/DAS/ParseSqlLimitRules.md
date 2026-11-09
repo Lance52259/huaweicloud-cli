@@ -48,9 +48,9 @@ hcloud DAS ParseSqlLimitRules --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
+    "datastore_type": "MySQL",
     "keep_operators": true,
-    "original_sql": "value",
+    "original_sql": "string",
     "use_template": true
   },
   "path": {

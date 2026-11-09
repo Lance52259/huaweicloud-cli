@@ -46,8 +46,8 @@ hcloud IdentityCenterOIDC RegisterClient --skeleton
 ```json
 {
   "body": {
-    "client_name": "value",
-    "client_type": "value",
+    "client_name": "string",
+    "client_type": "public",
     "grant_types": [
       {}
     ],
@@ -57,7 +57,7 @@ hcloud IdentityCenterOIDC RegisterClient --skeleton
     "scopes": [
       {}
     ],
-    "token_endpoint_auth_method": "value"
+    "token_endpoint_auth_method": "client_secret_post"
   }
 }
 ```
@@ -74,6 +74,26 @@ hcloud IdentityCenterOIDC RegisterClient --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  client_info
+    string    包含客户段注册信息的对象
+  client_info.authorization_endpoint
+    string    客户端可以请求授权的端点
+  client_info.client_id
+    string    客户端应用唯一标识
+  client_info.client_id_issued_at
+    integer    客户端标识符和客户端密钥的注册时间
+  client_info.client_secret
+    string    为客户端生成的秘密字符串。客户端将使用此字符串在后续调用中获得服务的身份验证
+  client_info.client_secret_expires_at
+    integer    客户端标识符和客户端密钥失效的时间
+  client_info.token_endpoint
+    string    客户端可以在其中获取访问令牌的端点
+  client_info.scopes.[N]
+    array<string>    服务器为客户端注册的作用域列表。后续授权访问令牌时，权限都应该限制在此作用域列表的子集范围内
+```
 
 ## 输出示例
 

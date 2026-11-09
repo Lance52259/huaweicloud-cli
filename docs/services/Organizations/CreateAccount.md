@@ -51,15 +51,15 @@ hcloud Organizations CreateAccount --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "description": "value",
-    "email": "value",
-    "name": "value",
-    "phone": "value",
+    "agency_name": "OrganizationAccountAccessAgency",
+    "description": "string",
+    "email": "test@test.com",
+    "name": "string",
+    "phone": 18700000000,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }
@@ -78,6 +78,28 @@ hcloud Organizations CreateAccount --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  create_account_status.account_id
+    string    如果账号创建成功，则为新账号的唯一标识符（ID）。
+  create_account_status.account_name
+    string    账号名称
+  create_account_status.completed_at
+    string    创建账号和完成请求的日期和时间。
+  create_account_status.created_at
+    string    请求创建账号的日期和时间。
+  create_account_status.id
+    string    请求的唯一标识符（ID）。您可以从创建账号的初始CreateAccount请求的响应中获得此值。
+  create_account_status.state
+    string    创建账号的异步请求的状态，in_progress：处理中，succeeded：成功，failed：失败。
+  create_account_status.failure_reason
+    string    如果请求失败，则说明失败原因。
+  create_account_status.failure_detail_msg.error_msg
+    string    透传错误码
+  create_account_status.failure_detail_msg.encoded_authorization_message
+    string    透传鉴权失败信息
+```
 
 ## 输出示例
 

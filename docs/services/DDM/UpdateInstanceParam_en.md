@@ -81,26 +81,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "values": {
-      "bind_table": "value",
-      "character_set_server": "value",
-      "collation_server": "value",
-      "concurrent_execution_level": "value",
-      "connection_idle_timeout": "value",
-      "enable_table_recycle": "value",
-      "insert_to_load_data": "value",
-      "live_transaction_timeout_on_shutdown": "value",
-      "long_query_time": "value",
-      "max_allowed_packet": "value",
-      "max_backend_connections": "value",
-      "max_connections": "value",
-      "min_backend_connections": "value",
-      "not_from_pushdown": "value",
-      "seconds_behind_master": "value",
-      "sql_audit": "value",
-      "sql_execute_timeout": "value",
-      "support_ddl_binlog_hint": "value",
-      "transaction_policy": "value",
-      "ultimate_optimize": "value"
+      "bind_table": "[{tb.col1,tb2.col2},{tb.col2,tb3.col1}]",
+      "character_set_server": "gbk",
+      "collation_server": "utf8_unicode_ci",
+      "concurrent_execution_level": "RDS_INSTANCE",
+      "connection_idle_timeout": "28800",
+      "enable_table_recycle": "OFF",
+      "insert_to_load_data": "OFF",
+      "live_transaction_timeout_on_shutdown": "1",
+      "long_query_time": "1",
+      "max_allowed_packet": "16777216",
+      "max_backend_connections": "1000",
+      "max_connections": "20000",
+      "min_backend_connections": "10",
+      "not_from_pushdown": "OFF",
+      "seconds_behind_master": "30",
+      "sql_audit": "OFF",
+      "sql_execute_timeout": "28800",
+      "support_ddl_binlog_hint": "OFF",
+      "transaction_policy": "XA",
+      "ultimate_optimize": "OFF"
     }
   },
   "path": {
@@ -122,6 +122,20 @@ hcloud DDM UpdateInstanceParam --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configId
+    string    Parameter group ID.
+  configName
+    string    Parameter template name.
+  jobId
+    string    Task ID.
+  needRestart
+    boolean    Whether the instance needs to be restarted.
+  nodeList
+    string    Node list.
+```
 
 ## Output Examples
 

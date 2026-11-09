@@ -30,6 +30,54 @@ hcloud RMS ListPolicyAssignments --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].policy_assignment_type
+    string    Specifies the policy assignment type.
+  value.[N].id
+    string    Specifies the policy assignment ID.
+  value.[N].name
+    string    Specifies the policy assignment name.
+  value.[N].description
+    string    Specifies the policy assignment description.
+  value.[N].policy_filter.region_id
+    string    Specifies the region ID.
+  value.[N].policy_filter.resource_provider
+    string    Specifies the provider name.
+  value.[N].policy_filter.resource_type
+    string    Specifies the resource type.
+  value.[N].policy_filter.resource_id
+    string    Specifies the resource ID.
+  value.[N].policy_filter.tag_key
+    string    Specifies the tag key.
+  value.[N].policy_filter.tag_value
+    string    Specifies the tag value.
+  value.[N].period
+    string    Specifies the policy assignment period. The options are "One_Hour", "Three_Hours", "Six_Hours", "Twelve_Hours", "TwentyFour_Hours"
+  value.[N].state
+    string    Specifies the policy assignment status.
+  value.[N].created
+    string    Specifies the time when the policy assignment is added.
+  value.[N].updated
+    string    Specifies the time when the policy assignment is updated.
+  value.[N].policy_definition_id
+    string    Specifies the ID of the policy used by the policy assignment.
+  value.[N].custom_policy.function_urn
+    string    Specifies the function urn.
+  value.[N].custom_policy.auth_type
+    string    Specifies the ayth type.
+  value.[N].custom_policy.auth_value.{*}
+    object    Specifies the ayth value.
+  value.[N].parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  value.[N].created_by
+    string    Specifies the policy assignment creator.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

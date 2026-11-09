@@ -35,75 +35,63 @@ hcloud IAM ListOIDCProvidersV5/v5 --cli-profile=profileName
 Successful response (HTTP 200) fields:
 
 ```text
-  oidc_providers
-    array    **Definition**
-    List of OIDC providers.
-    
-    **Range**
-    N/A
-  oidc_providers.client_ids
-    array    **Definition**
-    List of client IDs.
-    
-    **Range**
-    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
-  oidc_providers.created_at
-    string    **Definition**
-    Time when a provider was created.
-    
-    **Range**
-    N/A
-  oidc_providers.description
-    string    **Definition**
-    Description of an identity provider.
-    
-    **Range**
-    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
-  oidc_providers.name
-    string    **Definition**
-    Name of an OIDC identity provider.
-    
-    **Range**
-    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
-  oidc_providers.provider_id
+  oidc_providers.[N].provider_id
     string    **Definition**
     ID of an OIDC identity provider.
     
     **Range**
     The value must contain 1 to 64 characters, including only letters, digits, and hyphens (-).
-  oidc_providers.thumbprints
-    array    **Definition**
-    List of server certificate fingerprints of an OIDC identity provider.
+  oidc_providers.[N].name
+    string    **Definition**
+    Name of an OIDC identity provider.
     
     **Range**
-    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
-  oidc_providers.url
+    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
+  oidc_providers.[N].description
+    string    **Definition**
+    Description of an identity provider.
+    
+    **Range**
+    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
+  oidc_providers.[N].url
     string    **Definition**
     URL of an OIDC identity provider.
     
     **Range**
     The value can contain 1 to 255 characters.
-  oidc_providers.urn
+  oidc_providers.[N].urn
     string    **Definition**
     Uniform resource name.
     
     **Range**
     The value can contain 16 to 1,500 characters, including only letters, digits, and the following special characters: /=_:-.
-  page_info
-    object    **Definition**
-    Pagination information.
+  oidc_providers.[N].client_ids.[N]
+    array<string>    **Definition**
+    List of client IDs.
     
     **Range**
-    N/A
-  page_info.current_count
-    integer    **Definition**
-    Number of records returned on this page.
+    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
+  oidc_providers.[N].thumbprints.[N]
+    array<string>    **Definition**
+    List of server certificate fingerprints of an OIDC identity provider.
+    
+    **Range**
+    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
+  oidc_providers.[N].created_at
+    string    **Definition**
+    Time when a provider was created.
     
     **Range**
     N/A
   page_info.next_marker
     string    **Definition**
     If this parameter is returned, there are subsequent items that are not displayed in the current response body. Use this value as the pagination marker for the next request to obtain information in the next page. Call this API repeatedly until this field is not returned.
+    
+    **Range**
+    N/A
+  page_info.current_count
+    integer    **Definition**
+    Number of records returned on this page.
     
     **Range**
     N/A

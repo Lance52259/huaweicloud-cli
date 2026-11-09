@@ -83,23 +83,23 @@ hcloud DataArtsStudio InitializeStandardTemplate --skeleton
     "fields": [
       {
         "actived": true,
-        "create_by": "value",
-        "create_time": "value",
-        "description": "value",
-        "descriptionEn": "value",
+        "create_by": "string",
+        "create_time": "string",
+        "description": "string",
+        "descriptionEn": "string",
         "disabled": true,
-        "displayed_name": "value",
-        "displayed_name_en": "value",
-        "fd_name": "value",
-        "fd_name_en": "value",
-        "field_type": 1,
-        "id": "value",
-        "label": "value",
-        "optional_values": "value",
+        "displayed_name": "string",
+        "displayed_name_en": "string",
+        "fd_name": "string",
+        "fd_name_en": "string",
+        "field_type": 0,
+        "id": "string",
+        "label": "string",
+        "optional_values": "string",
         "required": true,
         "searchable": true,
-        "update_by": "value",
-        "update_time": "value"
+        "update_by": "string",
+        "update_time": "string"
       }
     ]
   },

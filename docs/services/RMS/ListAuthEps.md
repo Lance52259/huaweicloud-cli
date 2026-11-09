@@ -68,8 +68,8 @@ hcloud RMS ListAuthEps --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  enterprise_projects
-    array    企业项目列表
+  enterprise_projects.[N]
+    array<string>    企业项目id
   total_count
     integer    企业项目id总数
 ```

@@ -32,6 +32,46 @@ hcloud CodeArtsRepo ShowGroupReviewSettings/v4 --cli-profile=profileName --group
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  categories_and_modules_enabled
+    boolean    **参数解释：**
+    是否启用启用检视意见分类与模块。
+  secondary_category_enabled
+    boolean    **参数解释：**
+    是否启用系统预置检视意见分类。
+  primary_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  primary_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  primary_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+  review_default_categories.[N]
+    array<string>    **参数解释：**
+    检视意见分类的key(已勾选)。
+  review_customized_categories.[N]
+    array<string>    **参数解释：**
+    自定义分类。
+  review_modules.[N]
+    array<string>    **参数解释：**
+    检视意见模块。
+  secondary_category_type
+    string    **参数解释：**
+    系统预置检视意见分类类型(启用系统预置检视意见分类时返回，默认'HiCode')。
+  secondary_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  secondary_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  secondary_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+```
 
 ## 输出示例
 

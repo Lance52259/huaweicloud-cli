@@ -790,46 +790,46 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
-      "replicas": 1,
+      "replicas": 0,
       "selector": {
         "matchExpressions": [
           {
-            "key": "value",
-            "operator": "value",
+            "key": "string",
+            "operator": "string",
             "values": [
               {}
             ]
@@ -841,45 +841,45 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
       },
       "strategy": {
         "rollingUpdate": {
-          "maxSurge": "value",
-          "maxUnavailable": "value"
+          "maxSurge": "string",
+          "maxUnavailable": "string"
         },
-        "type": "value"
+        "type": "Recreate"
       },
       "template": {
         "metadata": {
           "annotations": {
             "{*}": "value"
           },
-          "creationTimestamp": "value",
-          "deletionGracePeriodSeconds": 1,
-          "deletionTimestamp": "value",
+          "creationTimestamp": "string",
+          "deletionGracePeriodSeconds": 0,
+          "deletionTimestamp": "string",
           "finalizers": [
             {}
           ],
-          "generateName": "value",
-          "generation": 1,
+          "generateName": "string",
+          "generation": 0,
           "labels": {
             "{*}": "value"
           },
-          "name": "value",
-          "namespace": "value",
+          "name": "string",
+          "namespace": "string",
           "ownerReferences": [
             {
-              "apiVersion": "value",
+              "apiVersion": "string",
               "blockOwnerDeletion": true,
               "controller": true,
-              "kind": "value",
-              "name": "value",
-              "uid": "value"
+              "kind": "string",
+              "name": "string",
+              "uid": "string"
             }
           ],
-          "resourceVersion": "value",
-          "selfLink": "value",
-          "uid": "value"
+          "resourceVersion": "string",
+          "selfLink": "string",
+          "uid": "string"
         },
         "spec": {
-          "activeDeadlineSeconds": 1,
+          "activeDeadlineSeconds": 0,
           "affinity": {
             "nodeAffinity": {
               "requiredDuringSchedulingIgnoredDuringExecution": {
@@ -887,8 +887,8 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                   {
                     "matchExpressions": [
                       {
-                        "key": "value",
-                        "operator": "value",
+                        "key": "string",
+                        "operator": "DoesNotExist",
                         "values": [
                           {}
                         ]
@@ -905,8 +905,8 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     "labelSelector": {
                       "matchExpressions": [
                         {
-                          "key": "value",
-                          "operator": "value",
+                          "key": "string",
+                          "operator": "string",
                           "values": [
                             {}
                           ]
@@ -919,9 +919,9 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     "namespaces": [
                       {}
                     ],
-                    "topologyKey": "value"
+                    "topologyKey": "string"
                   },
-                  "weight": 1
+                  "weight": 0
                 }
               ],
               "requiredDuringSchedulingIgnoredDuringExecution": [
@@ -929,8 +929,8 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                   "labelSelector": {
                     "matchExpressions": [
                       {
-                        "key": "value",
-                        "operator": "value",
+                        "key": "string",
+                        "operator": "string",
                         "values": [
                           {}
                         ]
@@ -943,7 +943,7 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                   "namespaces": [
                     {}
                   ],
-                  "topologyKey": "value"
+                  "topologyKey": "string"
                 }
               ]
             }
@@ -958,26 +958,26 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
               ],
               "env": [
                 {
-                  "name": "value",
-                  "value": "value",
+                  "name": "string",
+                  "value": "string",
                   "valueFrom": {
                     "configMapKeyRef": {
-                      "key": "value",
-                      "name": "value",
+                      "key": "string",
+                      "name": "string",
                       "optional": true
                     },
                     "fieldRef": {
-                      "apiVersion": "value",
-                      "fieldPath": "value"
+                      "apiVersion": "string",
+                      "fieldPath": "string"
                     },
                     "resourceFieldRef": {
-                      "containerName": "value",
-                      "divisor": "value",
-                      "resource": "value"
+                      "containerName": "string",
+                      "divisor": "string",
+                      "resource": "string"
                     },
                     "secretKeyRef": {
-                      "key": "value",
-                      "name": "value",
+                      "key": "string",
+                      "name": "string",
                       "optional": true
                     }
                   }
@@ -986,17 +986,17 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
               "envFrom": [
                 {
                   "configMapRef": {
-                    "name": "value",
+                    "name": "string",
                     "optional": true
                   },
-                  "prefix": "value",
+                  "prefix": "string",
                   "secretRef": {
-                    "name": "value",
+                    "name": "string",
                     "optional": true
                   }
                 }
               ],
-              "image": "value",
+              "image": "string",
               "lifecycle": {
                 "postStart": {
                   "exec": {
@@ -1005,16 +1005,16 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     ]
                   },
                   "httpGet": {
-                    "host": "value",
+                    "host": "string",
                     "httpHeaders": [
                       {
-                        "name": "value",
-                        "value": "value"
+                        "name": "string",
+                        "value": "string"
                       }
                     ],
-                    "path": "value",
-                    "port": "value",
-                    "scheme": "value"
+                    "path": "string",
+                    "port": "string",
+                    "scheme": "HTTP"
                   }
                 },
                 "preStop": {
@@ -1024,16 +1024,16 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     ]
                   },
                   "httpGet": {
-                    "host": "value",
+                    "host": "string",
                     "httpHeaders": [
                       {
-                        "name": "value",
-                        "value": "value"
+                        "name": "string",
+                        "value": "string"
                       }
                     ],
-                    "path": "value",
-                    "port": "value",
-                    "scheme": "value"
+                    "path": "string",
+                    "port": "string",
+                    "scheme": "HTTP"
                   }
                 }
               },
@@ -1043,34 +1043,34 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
-              "name": "value",
+              "name": "string",
               "ports": [
                 {
-                  "containerPort": 1,
-                  "name": "value",
-                  "protocol": "value"
+                  "containerPort": 0,
+                  "name": "string",
+                  "protocol": "SCTP"
                 }
               ],
               "readinessProbe": {
@@ -1079,27 +1079,27 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
               "resources": {
                 "limits": {
@@ -1109,50 +1109,50 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                   "{*}": "value"
                 }
               },
-              "restartPolicy": "value",
+              "restartPolicy": "string",
               "startupProbe": {
                 "exec": {
                   "command": [
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
               "stdin": true,
-              "terminationMessagePath": "value",
-              "terminationMessagePolicy": "value",
+              "terminationMessagePath": "string",
+              "terminationMessagePolicy": "FallbackToLogsOnError",
               "tty": true,
               "volumeMounts": [
                 {
-                  "extendPathMode": "value",
-                  "mountPath": "value",
-                  "name": "value",
+                  "extendPathMode": "string",
+                  "mountPath": "string",
+                  "name": "string",
                   "readOnly": true,
-                  "subPath": "value",
-                  "subPathExpr": "value"
+                  "subPath": "string",
+                  "subPathExpr": "string"
                 }
               ],
-              "workingDir": "value"
+              "workingDir": "string"
             }
           ],
           "dnsConfig": {
@@ -1161,30 +1161,30 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
             ],
             "options": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ],
             "searches": [
               {}
             ]
           },
-          "dnsPolicy": "value",
+          "dnsPolicy": "Default",
           "extraEphemeralStorage": {
-            "sizeInGiB": 1
+            "sizeInGiB": 0
           },
           "hostAliases": [
             {
               "hostnames": [
                 {}
               ],
-              "ip": "value"
+              "ip": "string"
             }
           ],
-          "hostname": "value",
+          "hostname": "string",
           "imagePullSecrets": [
             {
-              "name": "value"
+              "name": "string"
             }
           ],
           "initContainers": [
@@ -1197,26 +1197,26 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
               ],
               "env": [
                 {
-                  "name": "value",
-                  "value": "value",
+                  "name": "string",
+                  "value": "string",
                   "valueFrom": {
                     "configMapKeyRef": {
-                      "key": "value",
-                      "name": "value",
+                      "key": "string",
+                      "name": "string",
                       "optional": true
                     },
                     "fieldRef": {
-                      "apiVersion": "value",
-                      "fieldPath": "value"
+                      "apiVersion": "string",
+                      "fieldPath": "string"
                     },
                     "resourceFieldRef": {
-                      "containerName": "value",
-                      "divisor": "value",
-                      "resource": "value"
+                      "containerName": "string",
+                      "divisor": "string",
+                      "resource": "string"
                     },
                     "secretKeyRef": {
-                      "key": "value",
-                      "name": "value",
+                      "key": "string",
+                      "name": "string",
                       "optional": true
                     }
                   }
@@ -1225,17 +1225,17 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
               "envFrom": [
                 {
                   "configMapRef": {
-                    "name": "value",
+                    "name": "string",
                     "optional": true
                   },
-                  "prefix": "value",
+                  "prefix": "string",
                   "secretRef": {
-                    "name": "value",
+                    "name": "string",
                     "optional": true
                   }
                 }
               ],
-              "image": "value",
+              "image": "string",
               "lifecycle": {
                 "postStart": {
                   "exec": {
@@ -1244,16 +1244,16 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     ]
                   },
                   "httpGet": {
-                    "host": "value",
+                    "host": "string",
                     "httpHeaders": [
                       {
-                        "name": "value",
-                        "value": "value"
+                        "name": "string",
+                        "value": "string"
                       }
                     ],
-                    "path": "value",
-                    "port": "value",
-                    "scheme": "value"
+                    "path": "string",
+                    "port": "string",
+                    "scheme": "HTTP"
                   }
                 },
                 "preStop": {
@@ -1263,16 +1263,16 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     ]
                   },
                   "httpGet": {
-                    "host": "value",
+                    "host": "string",
                     "httpHeaders": [
                       {
-                        "name": "value",
-                        "value": "value"
+                        "name": "string",
+                        "value": "string"
                       }
                     ],
-                    "path": "value",
-                    "port": "value",
-                    "scheme": "value"
+                    "path": "string",
+                    "port": "string",
+                    "scheme": "HTTP"
                   }
                 }
               },
@@ -1282,34 +1282,34 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
-              "name": "value",
+              "name": "string",
               "ports": [
                 {
-                  "containerPort": 1,
-                  "name": "value",
-                  "protocol": "value"
+                  "containerPort": 0,
+                  "name": "string",
+                  "protocol": "SCTP"
                 }
               ],
               "readinessProbe": {
@@ -1318,27 +1318,27 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
               "resources": {
                 "limits": {
@@ -1348,125 +1348,125 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                   "{*}": "value"
                 }
               },
-              "restartPolicy": "value",
+              "restartPolicy": "string",
               "startupProbe": {
                 "exec": {
                   "command": [
                     {}
                   ]
                 },
-                "failureThreshold": 1,
+                "failureThreshold": 0,
                 "httpGet": {
-                  "host": "value",
+                  "host": "string",
                   "httpHeaders": [
                     {
-                      "name": "value",
-                      "value": "value"
+                      "name": "string",
+                      "value": "string"
                     }
                   ],
-                  "path": "value",
-                  "port": "value",
-                  "scheme": "value"
+                  "path": "string",
+                  "port": "string",
+                  "scheme": "HTTP"
                 },
-                "initialDelaySeconds": 1,
-                "periodSeconds": 1,
-                "successThreshold": 1,
+                "initialDelaySeconds": 0,
+                "periodSeconds": 0,
+                "successThreshold": 0,
                 "tcpSocket": {
-                  "host": "value",
-                  "port": "value"
+                  "host": "string",
+                  "port": "string"
                 },
-                "timeoutSeconds": 1
+                "timeoutSeconds": 0
               },
               "stdin": true,
-              "terminationMessagePath": "value",
-              "terminationMessagePolicy": "value",
+              "terminationMessagePath": "string",
+              "terminationMessagePolicy": "FallbackToLogsOnError",
               "tty": true,
               "volumeMounts": [
                 {
-                  "extendPathMode": "value",
-                  "mountPath": "value",
-                  "name": "value",
+                  "extendPathMode": "string",
+                  "mountPath": "string",
+                  "name": "string",
                   "readOnly": true,
-                  "subPath": "value",
-                  "subPathExpr": "value"
+                  "subPath": "string",
+                  "subPathExpr": "string"
                 }
               ],
-              "workingDir": "value"
+              "workingDir": "string"
             }
           ],
-          "restartPolicy": "value",
+          "restartPolicy": "Always",
           "setHostnameAsFQDN": true,
           "shareProcessNamespace": true,
-          "terminationGracePeriodSeconds": 1,
+          "terminationGracePeriodSeconds": 0,
           "volumes": [
             {
               "configMap": {
-                "defaultMode": 1,
+                "defaultMode": 0,
                 "items": [
                   {
-                    "key": "value",
-                    "mode": 1,
-                    "path": "value"
+                    "key": "string",
+                    "mode": 0,
+                    "path": "string"
                   }
                 ],
-                "name": "value",
+                "name": "string",
                 "optional": true
               },
               "downwardAPI": {
-                "defaultMode": 1,
+                "defaultMode": 0,
                 "items": [
                   {
                     "fieldRef": {
-                      "apiVersion": "value",
-                      "fieldPath": "value"
+                      "apiVersion": "string",
+                      "fieldPath": "string"
                     },
-                    "mode": 1,
-                    "path": "value",
+                    "mode": 0,
+                    "path": "string",
                     "resourceFieldRef": {
-                      "containerName": "value",
-                      "divisor": "value",
-                      "resource": "value"
+                      "containerName": "string",
+                      "divisor": "string",
+                      "resource": "string"
                     }
                   }
                 ]
               },
               "emptyDir": {
-                "medium": "value",
-                "sizeLimit": "value"
+                "medium": "string",
+                "sizeLimit": "string"
               },
-              "name": "value",
+              "name": "string",
               "persistentVolumeClaim": {
-                "claimName": "value",
+                "claimName": "string",
                 "readOnly": true
               },
               "projected": {
-                "defaultMode": 1,
+                "defaultMode": 0,
                 "sources": [
                   {
                     "configMap": {
                       "items": [
                         {
-                          "key": "value",
-                          "mode": 1,
-                          "path": "value"
+                          "key": "string",
+                          "mode": 0,
+                          "path": "string"
                         }
                       ],
-                      "name": "value",
+                      "name": "string",
                       "optional": true
                     },
                     "downwardAPI": {
                       "items": [
                         {
                           "fieldRef": {
-                            "apiVersion": "value",
-                            "fieldPath": "value"
+                            "apiVersion": "string",
+                            "fieldPath": "string"
                           },
-                          "mode": 1,
-                          "path": "value",
+                          "mode": 0,
+                          "path": "string",
                           "resourceFieldRef": {
-                            "containerName": "value",
-                            "divisor": "value",
-                            "resource": "value"
+                            "containerName": "string",
+                            "divisor": "string",
+                            "resource": "string"
                           }
                         }
                       ]
@@ -1474,28 +1474,28 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
                     "secret": {
                       "items": [
                         {
-                          "key": "value",
-                          "mode": 1,
-                          "path": "value"
+                          "key": "string",
+                          "mode": 0,
+                          "path": "string"
                         }
                       ],
-                      "name": "value",
+                      "name": "string",
                       "optional": true
                     }
                   }
                 ]
               },
               "secret": {
-                "defaultMode": 1,
+                "defaultMode": 0,
                 "items": [
                   {
-                    "key": "value",
-                    "mode": 1,
-                    "path": "value"
+                    "key": "string",
+                    "mode": 0,
+                    "path": "string"
                   }
                 ],
                 "optional": true,
-                "secretName": "value"
+                "secretName": "string"
               }
             }
           ]
@@ -1503,23 +1503,23 @@ hcloud CCI replaceNamespacedDeployment/v2 --skeleton
       }
     },
     "status": {
-      "availableReplicas": 1,
-      "collisionCount": 1,
+      "availableReplicas": 0,
+      "collisionCount": 0,
       "conditions": [
         {
-          "lastTransitionTime": "value",
-          "lastUpdateTime": "value",
-          "message": "value",
-          "reason": "value",
-          "status": "value",
-          "type": "value"
+          "lastTransitionTime": "string",
+          "lastUpdateTime": "string",
+          "message": "string",
+          "reason": "string",
+          "status": "string",
+          "type": "string"
         }
       ],
-      "observedGeneration": 1,
-      "readyReplicas": 1,
-      "replicas": 1,
-      "unavailableReplicas": 1,
-      "updatedReplicas": 1
+      "observedGeneration": 0,
+      "readyReplicas": 0,
+      "replicas": 0,
+      "unavailableReplicas": 0,
+      "updatedReplicas": 0
     }
   }
 }

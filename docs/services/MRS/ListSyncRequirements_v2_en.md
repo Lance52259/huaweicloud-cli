@@ -31,6 +31,12 @@ hcloud MRS ListSyncRequirements/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_synchronous
+    boolean    whether the current cluster has completed IAM synchronization
+```
 
 ## Output Examples
 

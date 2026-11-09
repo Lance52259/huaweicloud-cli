@@ -18,18 +18,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Specifies the domain ID.
-  --ep_id.[N]
-    optional    array<string>    query    Specifies the list of enterprise project IDs.
+  --ep_id
+    optional    array    query    Specifies the list of enterprise project IDs.
   --name
     optional    string    query    Specifies the resource name.
-  --project_id.[N]
-    optional    array<string>    query    Specifies the project ID.
-  --region_id.[N]
-    optional    array<string>    query    Specifies the region ID list.
-  --tags.[N]
-    optional    array<string>    query    Specifies tags.
-  --type.[N]
-    optional    array<string>    query    Specifies the resource type (provider.type).
+  --project_id
+    optional    array    query    Specifies the project ID.
+  --region_id
+    optional    array    query    Specifies the region ID list.
+  --tags
+    optional    array    query    Specifies tags.
+  --type
+    optional    array    query    Specifies the resource type (provider.type).
 ```
 
 ## Examples
@@ -52,20 +52,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -84,6 +84,18 @@ hcloud Config CollectAllResourcesSummary --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].provider
+    string    Specifies the provider name.
+  [N].types.[N].type
+    string    Specifies the resource type name.
+  [N].types.[N].regions.[N].region_id
+    string    Specifies the region ID.
+  [N].types.[N].regions.[N].count
+    integer    Specifies the number of resources of this type in the current region.
+```
 
 ## Output Examples
 

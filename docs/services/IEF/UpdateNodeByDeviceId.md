@@ -50,11 +50,11 @@ hcloud IEF UpdateNodeByDeviceId --skeleton
   "body": {
     "nodes": {
       "added": {
-        "comment": "value",
+        "comment": "string",
         "node_ids": [
           {}
         ],
-        "relation": "value"
+        "relation": "string"
       },
       "removed": [
         {}

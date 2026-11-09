@@ -76,8 +76,6 @@ Successful response (HTTP 200) fields:
     **Range**:
     - **NOTEBOOK**: You can access notebook instances using HTTPS.
     - **SSH**: You can remotely access notebook instances through SSH.
-  endpoints.[N].key_pair_names.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
   endpoints.[N].service
     string    **Definition**: Method for accessing the notebook instance.
     **Range**:
@@ -86,6 +84,10 @@ Successful response (HTTP 200) fields:
   endpoints.[N].uri
     string    **Definition**: Private IP address of the instance.
     **Range**: N/A
+  endpoints.[N].key_pair_names.[N]
+    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
+  endpoints.[N].extensions.{*}
+    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application. **key** indicates the name of the extended configuration, and **value** indicates the value of the extended configuration.
   fail_reason
     string    **Definition**: Instance failure cause.
     **Range**: N/A

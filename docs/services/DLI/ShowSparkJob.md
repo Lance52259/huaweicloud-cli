@@ -72,8 +72,8 @@ hcloud DLI ShowSparkJob --cli-profile=profileName --project_id=value --batch_id=
     约束限制:  无
     取值范围: spark
     默认取值: 无
-  log
-    array    参数解释:  显示当前Batch作业的最后10条记录
+  log.[N]
+    array<string>    参数解释:  显示当前Batch作业的最后10条记录
     约束限制:  无
     取值范围: 无
     默认取值: 无

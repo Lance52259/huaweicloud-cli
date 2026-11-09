@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "imageType": 1,
-    "switchMode": "value"
+    "switchMode": "Fixed"
   },
   "query": {
     "conferenceID": "value"

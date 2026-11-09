@@ -46,7 +46,7 @@ hcloud MetaStudio CreatePhotoDetection --skeleton
 ```json
 {
   "body": {
-    "human_image": "value"
+    "human_image": "/9j/4AAQSkZJRgABAQEAYABg..."
   },
   "path": {
     "project_id": "value"

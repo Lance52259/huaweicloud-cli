@@ -29,6 +29,48 @@ hcloud RGC ShowManagedAccount --cli-profile=profileName --managed_account_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  landing_zone_version
+    string    Landing zone version of an enrolled account.
+  manage_account_id
+    string    Management account ID.
+  account_id
+    string    ID of an enrolled account.
+  account_name
+    string    Name of an enrolled account.
+  account_type
+    string    Type of an enrolled account.
+  owner
+    string    Source where an enrolled account was created. It can be CUSTOM or RGC.
+  state
+    string    Status of an enrolled account.
+  message
+    string    Description of the error status.
+  parent_organizational_unit_id
+    string    ID of a registered parent OU.
+  parent_organizational_unit_name
+    string    Name of a registered parent OU.
+  identity_store_user_name
+    string    Name of an IAM Identity Center user.
+  blueprint_product_id
+    string    Template ID.
+  blueprint_product_version
+    string    Template version.
+  blueprint_status
+    string    Template deployment status. It can be failed, completed, or processing.
+  is_blueprint_has_multi_account_resource
+    boolean    Whether the template contains multi-account resources.
+  regions.[N].region
+    string    Region name.
+  regions.[N].region_status
+    string    Region status. It can be available or unavailable.
+  created_at
+    string    Time when an enrolled account was created.
+  updated_at
+    string    Time when an enrolled account was updated.
+```
 
 ## Output Examples
 

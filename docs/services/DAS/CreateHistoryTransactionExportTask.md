@@ -58,15 +58,15 @@ hcloud DAS CreateHistoryTransactionExportTask --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "end_at": 1,
-    "file_path": "value",
-    "last_sec_max": 1,
-    "last_sec_min": 1,
-    "order": "value",
-    "order_by": "value",
-    "start_at": 1,
-    "time_zone": "value"
+    "bucket_name": "string",
+    "end_at": 0,
+    "file_path": "string",
+    "last_sec_max": 0,
+    "last_sec_min": 0,
+    "order": "collectTime",
+    "order_by": "asc",
+    "start_at": 0,
+    "time_zone": "string"
   },
   "path": {
     "instance_id": "value",

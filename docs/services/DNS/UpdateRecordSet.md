@@ -99,13 +99,13 @@ hcloud DNS UpdateRecordSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "records": [
       {}
     ],
-    "ttl": 1,
-    "type": "value"
+    "ttl": 0,
+    "type": "string"
   },
   "path": {
     "recordset_id": "value",

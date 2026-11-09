@@ -38,6 +38,45 @@ hcloud CodeArtsRepo ListGroupMergeRequestCanBeAssignedReviewers/v4 --cli-profile
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    用户id。
+  name
+    string    **参数解释：**
+    用户名称。
+  username
+    string    **参数解释：**
+    用户名。
+  state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  avatar_url
+    string    用户头像url
+  avatar_path
+    string    用户头像路径
+  email
+    string    用户邮箱
+  name_cn
+    string    用户中文名称
+  web_url
+    string    用户个人首页
+  nick_name
+    string    用户昵称
+  tenant_name
+    string    租户名称
+  error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+```
 
 ## 输出示例
 

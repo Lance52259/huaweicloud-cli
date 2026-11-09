@@ -48,11 +48,11 @@ hcloud CC ListBandwidthPackageSites/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name": "value",
     "region_id": "value",
     "site_code": "value"
@@ -72,6 +72,36 @@ hcloud CC ListBandwidthPackageSites/v3 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  bandwidth_package_sites.[N].id
+    string    实例ID。
+  bandwidth_package_sites.[N].site_code
+    string    站点编码。
+  bandwidth_package_sites.[N].region_id
+    string    RegionID。
+  bandwidth_package_sites.[N].site_type
+    string    站点类型。默认Region级别。
+  bandwidth_package_sites.[N].name_cn
+    string    实例名称。
+  bandwidth_package_sites.[N].name_en
+    string    实例名称。
+  bandwidth_package_sites.[N].description
+    string    描述。不支持 <>。
+  bandwidth_package_sites.[N].created_at
+    string    创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  bandwidth_package_sites.[N].updated_at
+    string    更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

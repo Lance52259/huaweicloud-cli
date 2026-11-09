@@ -75,6 +75,32 @@ hcloud CDN ShowUrlTaskInfo/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of queried records.
+  count
+    integer    Total number of records queried on the current page.
+  result.[N].id
+    integer    URL ID.
+  result.[N].url
+    string    URL details.
+  result.[N].status
+    string    URL status. Possible values: **processing**, **succeed**, **failed**, **waiting**, **refreshing**, and **preheating**.
+  result.[N].type
+    string    Task type. Possible values: **REFRESH** (cache refreshing) and **PREHEATING** (cache preheating).
+  result.[N].task_id
+    integer    Task ID.
+  result.[N].modify_time
+    integer    Modification timestamp, in milliseconds.
+  result.[N].create_time
+    integer    Creation timestamp, in milliseconds.
+  result.[N].file_type
+    string    File type. Possible values: **file** and **directory**.
+  result.[N].mode
+    string    Directory refreshing mode. The options are **all** (refresh all resources in the directory) and **detect_modify_refresh** (refresh changed resources in the directory). The default value is **all**.
+```
 
 ## Output Examples
 
@@ -186,14 +212,6 @@ hcloud CDN ShowUrlTaskInfo/v2 --cli-profile=profileName --cli-jsonInput=request.
     }
   ],
   "total": 31548
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

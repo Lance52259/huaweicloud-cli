@@ -22,8 +22,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Site-to-site connection ID.
   --site_network_id
     required    string    path    Site network ID.
-  --site_connection
-    required    object    body    -
   --site_connection.bandwidth_size
     optional    integer    body    Bandwidth capacity, in Mbit/s.
   --site_connection.global_connection_bandwidth_id
@@ -48,14 +46,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "site_connection": {
-      "bandwidth_size": 1,
-      "global_connection_bandwidth_id": "value"
+      "bandwidth_size": 20,
+      "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "domain_id": "value",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
     "site_connection_id": "value",
-    "site_network_id": "value"
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   }
 }
 ```
@@ -72,6 +70,53 @@ hcloud CC AssociateSiteNetworkBandwidth/v3 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  site_connection.id
+    string    Instance ID.
+  site_connection.site_network_id
+    string    Site network ID.
+  site_connection.state
+    string    Site-to-site connection status.
+    
+    - **AVAILABLE**: The connection is available.
+    - **CREATING**: The connection is being created.
+    - **UPDATING**: The connection is being updated.
+    - **DELETING**: The connection is being deleted.
+    - **FREEZING**: The connection is being frozen.
+    - **UNFREEZING**: The connection is being unfrozen.
+    - **RECOVERING**: The connection is being recovered.
+    - **FAILED**: The connection failed.
+    - **FREEZED**: The connection is frozen.
+    - **DELETED**: The connection is deleted.
+  site_connection.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_connection.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_connection.edge_pair.[N]
+    array<string>    Definition of the two ends of a site-to-site connection. The length is fixed to an array of 2.
+  site_connection.cross_region_type
+    string    Communications within a region or between regions.
+    
+    - **intra-region**: communications within a region
+    - **inter-region**: communications between regions
+  site_connection.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  site_connection.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  site_connection.is_frozen
+    boolean    Whether the resource is frozen.
+  site_connection.frozen_effect
+    string    Resource frozen effect.
+    
+    - **RELEASABLE**: The resource is frozen and can be released.
+    - **UNRELEASABLE**: The resource is frozen and cannot be released.
+  site_connection.is_bind_bandwidth
+    boolean    Whether a bandwidth package is bound.
+```
 
 ## Output Examples
 

@@ -64,18 +64,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "imageType": "value",
+    "imageType": "Two",
     "manualSet": 1,
     "subscriberInPics": [
       {
         "index": 1,
-        "isAssistStream": 1,
+        "isAssistStream": 0,
         "subscriber": [
           {}
         ]
       }
     ],
-    "switchTime": 1
+    "switchTime": 20
   },
   "query": {
     "conferenceID": "value"

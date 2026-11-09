@@ -40,7 +40,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "restart": "value"
+    "restart": {}
   },
   "path": {
     "cluster_id": "value",

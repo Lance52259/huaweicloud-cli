@@ -82,11 +82,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datakey_length": "value",
-    "key_id": "value",
-    "key_policy": "value",
-    "policy_id": "value",
-    "public_key": "value"
+    "datakey_length": "AES_256",
+    "key_id": "17c05e99-a4c8-4c58-a28c-35fd656bf66b",
+    "key_policy": "string",
+    "policy_id": "f52e05f7-589a-4ba0-9597-e78fdb21a945",
+    "public_key": "string"
   },
   "path": {
     "project_id": "value"

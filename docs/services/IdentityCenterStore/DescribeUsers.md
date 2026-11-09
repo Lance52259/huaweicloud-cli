@@ -62,6 +62,110 @@ hcloud IdentityCenterStore DescribeUsers --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  users.[N].addresses.[N].country
+    string    国家/地区
+  users.[N].addresses.[N].formatted
+    string    包含要显示的地址的格式化版本的字符串
+  users.[N].addresses.[N].locality
+    string    地址位置
+  users.[N].addresses.[N].postal_code
+    string    邮政编码
+  users.[N].addresses.[N].primary
+    boolean    一个布尔值，表示这是否是用户的主地址
+  users.[N].addresses.[N].region
+    string    区域
+  users.[N].addresses.[N].street_address
+    string    街道
+  users.[N].addresses.[N].type
+    string    表示地址类型的字符串
+  users.[N].display_name
+    string    用户的显示名称
+  users.[N].emails.[N].primary
+    boolean    一个布尔值，表示这是否是用户的主电子邮箱
+  users.[N].emails.[N].type
+    string    表示电子邮箱类型的字符串
+  users.[N].emails.[N].value
+    string    包含电子邮箱地址的字符串
+  users.[N].emails.[N].verification_status
+    string    电子邮箱地址的验证状态
+  users.[N].external_id
+    string    外部身份源分配给此资源的标识符
+  users.[N].external_ids.[N].id
+    string    外部身份提供商颁发给此资源的标识符
+  users.[N].external_ids.[N].issuer
+    string    外部标识符的颁发者
+  users.[N].identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  users.[N].locale
+    string    用户的地理区域或位置信息
+  users.[N].name
+    string    包含用户姓名信息的对象
+  users.[N].name.family_name
+    string    用户的姓氏
+  users.[N].name.formatted
+    string    包含要显示的名称的格式化版本的字符串display.
+  users.[N].name.given_name
+    string    用户的名字
+  users.[N].name.honorific_prefix
+    string    用户的尊称前缀
+  users.[N].name.honorific_suffix
+    string    用户的尊称后缀
+  users.[N].name.middle_name
+    string    用户的中间名
+  users.[N].nickname
+    string    用户昵称
+  users.[N].phone_numbers.[N].primary
+    boolean    一个布尔值，表示这是否是用户的主电话号码
+  users.[N].phone_numbers.[N].type
+    string    表示电话号码类型的字符串
+  users.[N].phone_numbers.[N].value
+    string    包含电话号码的字符串
+  users.[N].preferred_language
+    string    用户语言首选项
+  users.[N].profile_url
+    string    与用户关联的URL
+  users.[N].timezone
+    string    用户时区
+  users.[N].title
+    string    用户头衔
+  users.[N].user_id
+    string    身份源中IdentityCenter用户的全局唯一标识符（ID）
+  users.[N].user_name
+    string    用户名，用于标识用户的唯一字符串
+  users.[N].user_type
+    string    用户类型
+  users.[N].created_at
+    integer    创建用户时的时间戳
+  users.[N].created_by
+    string    创建者
+  users.[N].updated_at
+    integer    更新用户时的时间戳
+  users.[N].updated_by
+    string    更新者
+  users.[N].email_verified
+    boolean    一个布尔值，表示用户主的电子邮箱是否验证
+  users.[N].enabled
+    boolean    一个布尔值，表示用户是否启用
+  users.[N].enterprise
+    string    包含用户工作相关信息的对象
+  users.[N].enterprise.cost_center
+    string    成本中心
+  users.[N].enterprise.department
+    string    部门
+  users.[N].enterprise.division
+    string    分部
+  users.[N].enterprise.employee_number
+    string    员工编号
+  users.[N].enterprise.manager
+    string    经理
+  users.[N].enterprise.manager.value
+    string    Manager信息
+  users.[N].enterprise.organization
+    string    组织
+```
 
 ## 输出示例
 

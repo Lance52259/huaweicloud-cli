@@ -21,7 +21,9 @@
     required    string    path    clouddcn子网ID
   --clouddcn_subnet.description
     optional    string    body    功能说明：子网描述
-    取值范围：0-255个字符，不能包含“<”和“>”。
+    取值范围：0-255个字符，不能包含"<"和">"。
+  --clouddcn_subnet.dns_nameservers.[N]
+    optional    array<string>    body    功能说明：子网关联的DNS服务器信息。
   --clouddcn_subnet.name
     optional    string    body    功能说明：子网名称
     取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
@@ -29,8 +31,42 @@
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud VPC UpdateClouddcnSubnet/v3 --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud VPC UpdateClouddcnSubnet/v3 --cli-profile=profileName --project_id=value --clouddcn_subnet_id=value
+hcloud VPC UpdateClouddcnSubnet/v3 --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "body": {
+    "clouddcn_subnet": {
+      "description": "string",
+      "dns_nameservers": [
+        {}
+      ],
+      "name": "string"
+    }
+  },
+  "path": {
+    "clouddcn_subnet_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud VPC UpdateClouddcnSubnet/v3 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

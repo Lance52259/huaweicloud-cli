@@ -44,9 +44,9 @@ hcloud MRS UpdateClusterAuthTros/v2 --skeleton
 ```json
 {
   "body": {
-    "auth_type": 1,
+    "auth_type": 0,
     "enable": true,
-    "expire_time": 1
+    "expire_time": 1765964423193
   },
   "path": {
     "cluster_id": "value",

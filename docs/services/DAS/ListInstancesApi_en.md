@@ -51,11 +51,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cur_page": 1,
-    "engine_type": "value",
-    "engine_version": "value",
-    "instance_status": "value",
-    "instance_type": "value",
-    "page_size": 1,
+    "engine_type": "mysql",
+    "engine_version": "8.0",
+    "instance_status": "all",
+    "instance_type": "single",
+    "page_size": 10,
     "transaction_flag": true
   },
   "path": {

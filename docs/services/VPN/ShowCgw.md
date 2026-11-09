@@ -36,42 +36,38 @@ hcloud VPN ShowCgw --cli-profile=profileName --project_id=value --customer_gatew
 ```text
   customer_gateway
     string    对端网关对象
-  customer_gateway.bgp_asn
-    integer    网关的bgp asn号
-  customer_gateway.ca_certificate
-    string    -
-  customer_gateway.ca_certificate.expire_time
-    string    证书过期时间
-  customer_gateway.ca_certificate.id
-    string    证书ID
-  customer_gateway.ca_certificate.is_updatable
-    boolean    是否能更新内容
-  customer_gateway.ca_certificate.issuer
-    string    证书颁发者
-  customer_gateway.ca_certificate.serial_number
-    string    证书序列号
-  customer_gateway.ca_certificate.signature_algorithm
-    string    签名算法
-  customer_gateway.ca_certificate.subject
-    string    证书主题
-  customer_gateway.created_at
-    string    创建时间
   customer_gateway.id
     string    网关的ID
+  customer_gateway.name
+    string    网关名称
+  customer_gateway.bgp_asn
+    integer    网关的bgp asn号
   customer_gateway.id_type
     string    对端网关标识类型
   customer_gateway.id_value
     string    对端网关标识值
-  customer_gateway.name
-    string    网关名称
-  customer_gateway.tags
-    array    标签
-  customer_gateway.tags.key
-    string    标签的key
-  customer_gateway.tags.value
-    string    标签的value
+  customer_gateway.ca_certificate.id
+    string    证书ID
+  customer_gateway.ca_certificate.serial_number
+    string    证书序列号
+  customer_gateway.ca_certificate.signature_algorithm
+    string    签名算法
+  customer_gateway.ca_certificate.issuer
+    string    证书颁发者
+  customer_gateway.ca_certificate.subject
+    string    证书主题
+  customer_gateway.ca_certificate.expire_time
+    string    证书过期时间
+  customer_gateway.ca_certificate.is_updatable
+    boolean    是否能更新内容
+  customer_gateway.created_at
+    string    创建时间
   customer_gateway.updated_at
     string    更新时间
+  customer_gateway.tags.[N].key
+    string    标签的key
+  customer_gateway.tags.[N].value
+    string    标签的value
   request_id
     string    请求id
 ```

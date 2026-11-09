@@ -76,6 +76,60 @@ hcloud CodeArtsRepo ListGroupAddableMembers/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].iam_id
+    string    **参数解释：**
+    用户iam_id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].user_id
+    string    **参数解释：**
+    用户userId。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].name
+    string    **参数解释：**
+    用户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].nick_name
+    string    **参数解释：**
+    用户昵称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].domain_name
+    string    **参数解释：**
+    租户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].domain_id
+    string    **参数解释：**
+    租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].repo_role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].req_role_id
+    string    **参数解释：**
+    项目角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].repo_role_name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].req_role_name
+    string    **参数解释：**
+    项目角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

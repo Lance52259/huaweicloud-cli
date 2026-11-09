@@ -63,8 +63,8 @@ hcloud Image CreateVideoSummarizationAnalysisTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "outcome_type": "value",
-          "output_duration": 1
+          "outcome_type": "",
+          "output_duration": " 5"
         }
       }
     },

@@ -89,18 +89,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_id": "value",
-    "action_instance_id": "value",
-    "action_type": "value",
-    "command_type": "value",
+    "action_id": "string",
+    "action_instance_id": "string",
+    "action_type": "workflow",
+    "command_type": "ActionInstanceRunCommand",
     "playbook_context": {
       "data_object": {
         "content": {
           "{*}": "value"
         },
         "dataclass": {
-          "id": "value",
-          "name": "value"
+          "id": "ab814b2dfab9fe8c0676587301a636d3",
+          "name": "Name."
         }
       }
     }

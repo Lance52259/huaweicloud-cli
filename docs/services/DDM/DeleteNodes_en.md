@@ -63,6 +63,14 @@ hcloud DDM DeleteNodes --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID. This parameter is returned only when pay-per-use instances are created.
+  order_id
+    string    Order ID. This parameter is returned only when yearly/monthly DB instances are created.
+```
 
 ## Output Examples
 

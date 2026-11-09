@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "topic_scene": [
       {}
     ],
-    "topic_urn": "value"
+    "topic_urn": "string"
   },
   "path": {
     "project_id": "value",

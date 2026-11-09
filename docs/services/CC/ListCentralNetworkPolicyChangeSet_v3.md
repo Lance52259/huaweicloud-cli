@@ -34,6 +34,30 @@ hcloud CC ListCentralNetworkPolicyChangeSet/v3 --cli-profile=profileName --centr
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  central_network_policy_change_set.[N].operation_id
+    string    实例状态。
+    - CreateCentralNetworkPlane: 新增中心网络平面
+    - DeleteCentralNetworkPlane: 移除中心网络平面
+    - UpdateCentralNetworkPlane: 更新中心网络平面
+    - CreateCentralNetworkErInstance: 新增中心网络ER实例
+    - DeleteCentralNetworkErInstance: 移除中心网络ER实例
+    - CreateCentralNetworkErConnection: 新增中心网络ER连接
+    - DeleteCentralNetworkErConnection: 移除中心网络ER连接
+    - CreateCentralNetworkErTable: 新增中心网络ER路由表
+    - DeleteCentralNetworkErTable: 移除中心网络ER路由表
+    - SwitchCentralNetworkErTable: 切换中心网络ER路由表
+```
 
 ## 输出示例
 

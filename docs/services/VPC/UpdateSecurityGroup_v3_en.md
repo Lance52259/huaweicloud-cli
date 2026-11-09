@@ -51,8 +51,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dry_run": true,
     "security_group": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

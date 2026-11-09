@@ -47,12 +47,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "blueprint": {
-      "blueprint_product_id": "value",
-      "blueprint_product_version": "value",
+      "blueprint_product_id": "string",
+      "blueprint_product_version": "string",
       "is_blueprint_has_multi_account_resource": true,
-      "variables": "value"
+      "variables": "string"
     },
-    "parent_organizational_unit_id": "value"
+    "parent_organizational_unit_id": "string"
   },
   "path": {
     "managed_account_id": "value"
@@ -72,6 +72,12 @@ hcloud RGC EnrollAccount --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  operation_id
+    string    Operation ID for creating an account, enrolling an account, or registering an OU.
+```
 
 ## Output Examples
 

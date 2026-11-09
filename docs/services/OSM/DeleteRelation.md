@@ -53,8 +53,8 @@ hcloud OSM DeleteRelation --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "related_id": "value"
+    "group_id": "string",
+    "related_id": "string"
   },
   "path": {
     "case_id": "value"

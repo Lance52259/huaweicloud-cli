@@ -56,13 +56,13 @@ hcloud CC ListGcnResourceByTag/v3 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -70,7 +70,7 @@ hcloud CC ListGcnResourceByTag/v3 --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -79,8 +79,8 @@ hcloud CC ListGcnResourceByTag/v3 --skeleton
     "without_any_tag": true
   },
   "query": {
-    "limit": "value",
-    "offset": "value"
+    "limit": 10,
+    "offset": 10
   }
 }
 ```
@@ -97,6 +97,26 @@ hcloud CC ListGcnResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    实例ID。
+  resources.[N].resource_detail
+    object    资源实例内容。
+  resources.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  resources.[N].tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  resources.[N].sys_tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  resources.[N].sys_tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  resources.[N].resource_name
+    string    实例名称。
+  total_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

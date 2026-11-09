@@ -96,6 +96,37 @@ hcloud CodeArtsRepo ListRepositoryWorkItems/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    **Definition:**
+    Work item ID.
+  [N].subject
+    string    **Definition:**
+    Work item title.
+  [N].sequence
+    string    **Definition:**
+    Work item ID. This parameter is left empty for Scrum projects.
+  [N].tracker.id
+    string    **Definition:**
+    Property ID.
+  [N].tracker.name
+    string    **Definition:**
+    Attribute name.
+  [N].status.id
+    string    **Definition:**
+    Property ID.
+  [N].status.name
+    string    **Definition:**
+    Attribute name.
+  [N].priority.id
+    string    **Definition:**
+    Property ID.
+  [N].priority.name
+    string    **Definition:**
+    Attribute name.
+```
 
 ## Output Examples
 

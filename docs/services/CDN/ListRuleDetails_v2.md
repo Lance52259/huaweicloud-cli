@@ -37,6 +37,473 @@ hcloud CDN ListRuleDetails/v2 --cli-profile=profileName --domain_name=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  rules.[N].rule_id
+    string    规则id
+  rules.[N].name
+    string    规则名称
+  rules.[N].status
+    string    规则状态，on：开启，off：关闭。
+  rules.[N].priority
+    integer    此条规则的优先级，数值越大，优先级越高。
+  rules.[N].conditions.match.logic
+    string    **参数解释：**
+    逻辑运算符
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - and: 与关系
+    - or: 或关系
+    
+    **默认取值：**
+    不涉及
+  rules.[N].conditions.match.criteria.[N].match_target_type
+    string    **参数解释：**
+    匹配目标类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - scheme: 客户端请求使用的协议类型
+    - method: 客户端请求IP使用的请求方法
+    - path: 客户端请求URL路径
+    - arg: 客户端请求URL中的查询参数
+    - extension: 客户端请求IP内容的文件后缀
+    - filename: 客户端请求IP内容的文件名称
+    - header: HTTP请求头部
+    - clientip: 客户端请求IP的客户端IP
+    - clientip_version: 客户端请求IP的客户端IP版本
+    - ua: 客户端请求IP头中的User-Agent
+    - ngx_variable: Nginx变量
+    
+    **默认取值：**
+    不涉及
+  rules.[N].conditions.match.criteria.[N].match_target_name
+    string    **参数解释：**
+    匹配目标名称
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 当匹配目标类型为scheme、method、path、extension、filename、ua时，该值为空
+    - 当匹配目标类型为arg时表示查询参数名，长度1-100，由数字，大小写字母，中划线和下划线组成，只能以字母开头
+    - 当匹配目标类型为header时表示请求头的名称，长度1-100，由数字，大小写字母，中划线和下划线组成，只能以字母开头
+    - 当匹配目标类型为clientip时表示ip来源，取值：connect：建联IP；xff：x-forwarded-for头
+    - 当匹配目标类型为clientip_version时表示ip版本来源，取值：connect：建联IP；xff：x-forwarded-for头
+    - 当匹配目标类型为ngx_variable时表示Nginx变量名，仅支持$protocol、$arg_、$http_、$scheme、$uri、$ssl_protocol、$ssl_server_name、$remote_addr、$http2、$request_method、$sent_http_
+    
+    **默认取值：**
+    不涉及
+  rules.[N].conditions.match.criteria.[N].match_type
+    string    **参数解释：**
+    匹配算法
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    contains：包含匹配，匹配到match_pattern任意一个条件即匹配成功
+    **默认取值：**
+    不涉及
+  rules.[N].conditions.match.criteria.[N].match_pattern.[N]
+    array<string>    **参数解释：**
+    匹配内容
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 当匹配目标类型为scheme时，取值：HTTP，HTTPS
+    - 当匹配目标类型为method时，取值：GET，PUT，POST，DELETE，HEAD，OPTIONS，PATCH，TRACE，CONNECT
+    - 当匹配目标类型为clientip_version时，取值：IPv4，IPv6
+    - 当匹配目标类型为path和ua时，支持配置通配符“*”
+    
+    **默认取值：**
+    不涉及
+  rules.[N].conditions.match.criteria.[N].negate
+    boolean    **参数解释：**
+    是否取反，与match_type配合使用。例：negate配置为true，match_type配置为contains，则实际业务逻辑将转换为not_contains
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true: 取反
+    - false: 不取反
+    
+    **默认取值：**
+    false: 不取反
+  rules.[N].conditions.match.criteria.[N].case_sensitive
+    boolean    **参数解释：**
+    是否区分大小写
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true: 区分大小写
+    - false: 不区分大小写
+    
+    **默认取值：**
+    false: 不区分大小写
+  rules.[N].conditions.match.criteria.[N].logic
+    string    **参数解释：**
+    嵌套条件逻辑运算符
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - and: 与关系
+    - or: 或关系
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].sources_type
+    string    **参数解释：**
+    源站类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - ipaddr: 源站IP
+    - domain: 源站域名
+    - obs_bucket: OBS桶域名
+    - third_bucket: 第三方桶域名
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].ip_or_domain
+    string    **参数解释：**
+    源站IP或者域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].obs_bucket_type
+    string    **参数解释：**
+    OBS桶类型
+    **约束限制：**
+    源站类型是“OBS桶域名”时需要传该参数
+    **取值范围：**
+    - private: 私有桶
+    - public: 公有桶
+    
+    **默认取值：**
+    public: 公有桶
+  rules.[N].actions.[N].flexible_origin.[N].bucket_access_key
+    string    **参数解释：**
+    第三方对象存储访问密钥
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].bucket_secret_key
+    string    **参数解释：**
+    第三方对象存储密钥
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].bucket_region
+    string    **参数解释：**
+    第三方对象存储区域
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].bucket_name
+    string    **参数解释：**
+    第三方对象存储名称
+    **约束限制：**
+    源站类型为第三方桶时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].host_name
+    string    **参数解释：**
+    回源HOST
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    加速域名
+  rules.[N].actions.[N].flexible_origin.[N].origin_protocol
+    string    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
+  rules.[N].actions.[N].flexible_origin.[N].http_port
+    integer    **参数解释：**
+    HTTP端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    80
+  rules.[N].actions.[N].flexible_origin.[N].https_port
+    integer    **参数解释：**
+    HTTPS端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    443
+  rules.[N].actions.[N].flexible_origin.[N].priority
+    integer    **参数解释：**
+    优先级，值越大优先级越高
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-100
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].flexible_origin.[N].weight
+    integer    **参数解释：**
+    权重，值越大回源到该源站的次数越多。多个优先级相同的源站，由权重决定回源到各个源站的比例
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-100
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].origin_request_header.[N].name
+    string    设置回源请求头参数。格式要求：由数字，大小写字母，中划线组成，只能以字母开头。
+  rules.[N].actions.[N].origin_request_header.[N].value
+    string    设置回源请求头参数的值。当为删除动作时，可不填。格式要求：长度1-512。不支持中文，不支持变量配置，如：$client_ip,$remote_port等。
+  rules.[N].actions.[N].origin_request_header.[N].action
+    string    回源请求头设置类型。delete：删除，set：设置。同一个请求头字段只允许删除或者设置。设置：若原始回源请求中不存在该字段，先执行新增再执行设置。
+  rules.[N].actions.[N].http_response_header.[N].name
+    string    设置HTTP响应头参数。取值："Content-Disposition", "Content-Language", "Access-Control-Allow-Origin","Access-Control-Allow-Methods", "Access-Control-Max-Age", "Access-Control-Expose-Headers"或自定义头部。格式要求：长度1-100，以字母开头，可以使用字母、数字和短横杠。
+  rules.[N].actions.[N].http_response_header.[N].value
+    string    设置HTTP响应头参数的值。自定义HTTP响应头参数长度范围1-256，支持字母、数字和特定字符（.-_*#!&+|^~'"/:;,=@?<>）。
+  rules.[N].actions.[N].http_response_header.[N].action
+    string    设置http响应头操作类型，取值“set/delete”。set代表设置，delete代表删除。
+  rules.[N].actions.[N].access_control.type
+    string    **参数解释：**
+    访问控制类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - block: 拒绝
+    - trust: 允许
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].request_limit_rule.limit_rate_after
+    integer    **参数解释：**
+    限速条件
+    > 例如：type=size，limit_rate_after=50表示从传输50个字节后开始限速且限速值为limit_rate_value
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-1073741824，单位：byte
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].request_limit_rule.limit_rate_value
+    integer    **参数解释：**
+    限速值，即达到限速条件后的最大访问速度
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-104857600，单位：Bps
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].origin_request_url_rewrite.rewrite_type
+    string    **参数解释：**
+    改写方式
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - simple: 精确改写
+    - wildcard: 捕获改写
+    - regex: 正则改写（白名单功能，请提交工单开放该配置）
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].origin_request_url_rewrite.source_url
+    string    **参数解释：**
+    需要替换的URI
+    **约束限制：**
+    当rewrite_type为wildcard或regex时，该参数必填
+    当rewrite_type为regex时，该参数必填必须以“^/”开始，如：^/test
+    **取值范围：**
+    - 1-512个字符
+    - 支持通配符\*匹配，如：/test/\*/\*.mp4
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].origin_request_url_rewrite.target_url
+    string    **参数解释：**
+    替换后的URI
+    **约束限制：**
+    **取值范围：**
+    - 1-256个字符
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
+    > 通配符 * 可通过$n捕获（n=1,2,3...，例如：/newtest/$1/$2.jpg）
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].cache_rule.ttl
+    integer    **参数解释：**
+    资源在CDN节点的缓存过期时间
+    **约束限制：**
+    最大支持365天
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].cache_rule.ttl_unit
+    string    **参数解释：**
+    缓存过期时间单位
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - s: 秒
+    - m: 分
+    - h: 小时
+    - d: 天
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].cache_rule.follow_origin
+    string    **参数解释：**
+    缓存过期时间来源，设置CDN节点的缓存遵循源站还是CDN侧的配置
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: CDN节点的缓存过期时间遵循源站的设置
+    - off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
+    - min_ttl: CDN节点的缓存过期时间取缓存规则和源站二者的最小值
+    
+    **默认取值：**
+    off: CDN节点的缓存过期时间遵循“缓存规则”中的“缓存过期时间”
+  rules.[N].actions.[N].cache_rule.force_cache
+    string    **参数解释：**
+    强制缓存：CDN节点缓存过期时间是否忽略源站响应头Cache-Control中的no-cache、private、no-store字段
+    **约束限制：**
+    强制缓存与缓存过期时间来源功能配合使用，具体使用限制及配置效果请参考CDN用户指南的配置节点缓存规则章节
+    **取值范围：**
+    - on: 打开强制缓存
+    - off: 关闭强制缓存
+    
+    **默认取值：**
+    off: 关闭强制缓存
+  rules.[N].actions.[N].request_url_rewrite.redirect_status_code
+    integer    **参数解释：**
+    重定向状态码
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 301
+    - 302
+    - 303
+    - 307
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].request_url_rewrite.redirect_url
+    string    **参数解释：**
+    重定向URL
+    **约束限制：**
+    - 重定向后的URL，以正斜线（/）开头，不含http://头及域名，如：/test/index.html
+    - 当匹配类型为全路径时，"\*"可以用“$1”捕获，例如：匹配内容为/test/\*.jpg，重定向URL配置为/newtest/$1.jpg，则用户请求/test/11.jpg时，$1捕获11，重定向后请求的URL为/newtest/11.jpg
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].request_url_rewrite.redirect_host
+    string    **参数解释：**
+    支持将客户端请求重定向到其他域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 1-255个字符
+    - 必须以http://或https://开头
+    
+    **默认取值：**
+    不填时默认为当前域名
+  rules.[N].actions.[N].request_url_rewrite.execution_mode
+    string    **参数解释：**
+    执行规则
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - redirect: 如果请求的URL匹配了当前规则，该请求将被重定向到目标Path。执行完当前规则后，当存在其他配置规则时，会继续匹配剩余规则
+    - break: 如果请求的URL匹配了当前规则，请求将被改写为目标Path。执行完当前规则后，当存在其他配置规则时，将不再匹配剩余规则，此时不支持配置重定向Host和重定向状态码，返回状态码200
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].browser_cache_rule.cache_type
+    string    **参数解释：**
+    缓存生效类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow_origin: 遵循源站的缓存策略，即Cache-Control头部的设置
+    - ttl: 浏览器缓存遵循当前规则设置的过期时间
+    - never: 浏览器不缓存资源
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].browser_cache_rule.ttl
+    integer    **参数解释：**
+    缓存过期时间
+    **约束限制：**
+    - 最大支持365天
+    - 当缓存生效类型为ttl时必填
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].browser_cache_rule.ttl_unit
+    string    **参数解释：**
+    缓存过期时间单位
+    **约束限制：**
+    当缓存生效类型为ttl时必填
+    **取值范围：**
+    - s：秒
+    - m：分种
+    - h：小时
+    - d：天
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].error_code_cache.[N].code
+    integer    **参数解释：**
+    需要缓存的错误码
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 3xx: 301, 302
+    - 4xx: 400, 403, 404, 405, 414
+    - 5xx: 501, 502, 503, 504
+    
+    **默认取值：**
+    不涉及
+  rules.[N].actions.[N].error_code_cache.[N].ttl
+    integer    **参数解释：**
+    错误码缓存时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-31536000，单位：秒
+    > 3XX状态码缓存时间范围为0-20s
+    
+    **默认取值：**
+    不涉及
+```
 
 ## 输出示例
 

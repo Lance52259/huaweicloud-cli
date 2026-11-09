@@ -64,6 +64,34 @@ hcloud Config ListAllProviders --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_providers.[N].provider
+    string    云服务名称
+  resource_providers.[N].display_name
+    string    云服务显示名称，可以通过请求Header中的'X-Language'设置语言
+  resource_providers.[N].category_display_name
+    string    云服务类别显示名称，可以通过请求Header中的'X-Language'设置语言
+  resource_providers.[N].resource_types.[N].name
+    string    资源类型名称
+  resource_providers.[N].resource_types.[N].display_name
+    string    资源类型显示名称，可以通过请求中 'X-Language'设置语言
+  resource_providers.[N].resource_types.[N].global
+    boolean    是否是全局类型的资源
+  resource_providers.[N].resource_types.[N].regions.[N]
+    array<string>    regionId
+  resource_providers.[N].resource_types.[N].console_endpoint_id
+    string    console终端id
+  resource_providers.[N].resource_types.[N].console_list_url
+    string    console列表页地址
+  resource_providers.[N].resource_types.[N].console_detail_url
+    string    console详情页地址
+  resource_providers.[N].resource_types.[N].track
+    string    资源是否默认收集，"tracked"表示默认收集，"untracked"表示默认不收集
+  total_count
+    integer    当前支持的云服务总数
+```
 
 ## 输出示例
 

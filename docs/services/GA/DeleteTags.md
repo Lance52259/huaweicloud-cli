@@ -38,6 +38,12 @@ hcloud GA DeleteTags --cli-profile=profileName --resource_id=value --resource_ty
 
 ## 响应结构
 
+成功响应（HTTP 204）字段：
+
+```text
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

@@ -38,9 +38,75 @@ hcloud AIDataLake ProxyFlinkJobUIAction --cli-profile=profileName --job_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    object    **参数解释**：Profiler操作响应结果。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "duration": 30,
+  "finishedTime": null,
+  "message": null,
+  "mode": "ITIMER",
+  "outputFile": null,
+  "profilingMode": "ITIMER",
+  "status": "RUNNING",
+  "triggerTime": 1785984099665
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01051302",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is starting",
+  "solution_msg": "Please wait for the job to be running before accessing Flink UI."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.01051001",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 does not exist",
+  "solution_msg": "Please check if Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is entered correctly or has been deleted."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

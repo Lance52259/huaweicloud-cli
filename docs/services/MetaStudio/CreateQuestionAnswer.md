@@ -50,10 +50,10 @@ hcloud MetaStudio CreateQuestionAnswer --skeleton
 ```json
 {
   "body": {
-    "answer": "value",
-    "knowledge_library_id": "value",
-    "question": "value",
-    "similar_questions": "value"
+    "answer": "我是智能助手",
+    "knowledge_library_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "question": "你是谁",
+    "similar_questions": "你是谁\\n你叫什么名字"
   },
   "path": {
     "project_id": "value"

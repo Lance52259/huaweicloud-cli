@@ -54,7 +54,7 @@ hcloud CFW BatchDeleteSchedules --skeleton
 ```json
 {
   "body": {
-    "object_id": "value",
+    "object_id": "string",
     "schedule_ids": [
       {}
     ]

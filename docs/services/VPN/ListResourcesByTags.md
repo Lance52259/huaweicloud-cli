@@ -54,13 +54,13 @@ hcloud VPN ListResourcesByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -94,20 +94,16 @@ hcloud VPN ListResourcesByTags --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  resources
-    array    资源对象列表
-  resources.resource_detail
-    object    资源详情
-  resources.resource_id
+  resources.[N].resource_id
     string    资源ID
-  resources.resource_name
-    string    资源名称
-  resources.tags
-    array    标签列表
-  resources.tags.key
+  resources.[N].resource_detail
+    object    资源详情
+  resources.[N].tags.[N].key
     string    标签的key
-  resources.tags.value
+  resources.[N].tags.[N].value
     string    标签的value
+  resources.[N].resource_name
+    string    资源名称
   total_count
     integer    总记录数
 ```

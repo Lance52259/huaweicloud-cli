@@ -51,16 +51,16 @@ hcloud Organizations CreatePolicy --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "name": "value",
+    "content": "string",
+    "description": "string",
+    "name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "type": "value"
+    "type": "service_control_policy"
   }
 }
 ```
@@ -77,6 +77,24 @@ hcloud Organizations CreatePolicy --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  policy.content
+    string    策略的文本内容。
+  policy.policy_summary.is_builtin
+    boolean    一个布尔值，指示指定的策略是否为系统策略。如果为true，即为系统策略，则可以将策略附加到根、组织单元或账号，但不能编辑它。
+  policy.policy_summary.description
+    string    策略说明。
+  policy.policy_summary.id
+    string    策略的唯一标识符（ID）。
+  policy.policy_summary.urn
+    string    策略的统一资源名称。
+  policy.policy_summary.name
+    string    策略的名称。
+  policy.policy_summary.type
+    string    策略的类型,service_control_policy：服务控制策略；tag_policy：标签策略。
+```
 
 ## 输出示例
 

@@ -129,16 +129,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "add_to_whitelist",
     "check_rule_list": [
       {
-        "check_name": "value",
-        "check_rule_id": "value",
-        "standard": "value"
+        "check_name": "SSH",
+        "check_rule_id": "1.1",
+        "standard": "cn_standard"
       }
     ],
-    "handle_status": "value",
-    "host_id": "value"
+    "handle_status": "unhandled",
+    "host_id": "40371a5d-11df-30fc-80fb-a7b61715cd92"
   },
   "path": {
     "project_id": "value"

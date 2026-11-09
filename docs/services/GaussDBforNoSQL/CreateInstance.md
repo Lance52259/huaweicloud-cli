@@ -447,67 +447,67 @@ hcloud GaussDBforNoSQL CreateInstance --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "az1",
     "availability_zone_detail": {
-      "primary_availability_zone": "value",
-      "secondary_availability_zone": "value"
+      "primary_availability_zone": "string",
+      "secondary_availability_zone": "string"
     },
     "backup_strategy": {
-      "keep_days": 1,
-      "start_time": "value"
+      "keep_days": 0,
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
-      "is_auto_pay": "value",
-      "is_auto_renew": "value",
-      "period_num": "value",
-      "period_type": "value"
+      "charge_mode": "prePaid",
+      "is_auto_pay": false,
+      "is_auto_renew": true,
+      "period_num": 1,
+      "period_type": "month"
     },
-    "configuration_id": "value",
+    "configuration_id": "string",
     "datastore": {
-      "storage_engine": "value",
-      "type": "value",
-      "version": "value"
+      "storage_engine": "string",
+      "type": "string",
+      "version": "string"
     },
-    "dedicated_resource_id": "value",
-    "disk_encryption_id": "value",
+    "dedicated_resource_id": "string",
+    "disk_encryption_id": "string",
     "dr_info": {
-      "source_instance_id": "value"
+      "source_instance_id": "string"
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "flavor": [
       {
-        "num": "value",
-        "size": "value",
-        "spec_code": "value",
-        "storage": "value"
+        "num": "string",
+        "size": "string",
+        "spec_code": "string",
+        "storage": "string"
       }
     ],
     "lb_access_control_settings": {
       "enabled": true,
       "ip_groups": [
         {
-          "description": "value",
-          "ip": "value"
+          "description": "some description",
+          "ip": "123.123.123.0/24"
         }
       ],
-      "type": "value"
+      "type": "blackList"
     },
-    "mode": "value",
-    "name": "value",
-    "password": "value",
-    "port": "value",
-    "product_type": "value",
-    "region": "value",
+    "mode": "string",
+    "name": "string",
+    "password": "string",
+    "port": "string",
+    "product_type": "string",
+    "region": "string",
     "restore_info": {
-      "backup_id": "value",
-      "restore_time": 1,
-      "source_instance_id": "value"
+      "backup_id": "string",
+      "restore_time": 0,
+      "source_instance_id": "string"
     },
-    "security_group_id": "value",
-    "ssl_option": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "security_group_id": "string",
+    "ssl_option": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

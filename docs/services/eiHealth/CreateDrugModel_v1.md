@@ -52,16 +52,16 @@ hcloud eiHealth CreateDrugModel/v1 --skeleton
 ```json
 {
   "body": {
-    "base_model_id": "value",
-    "description": "value",
+    "base_model_id": "pangu-drug-model",
+    "description": "description",
     "file": {
-      "eihealth_project_id": "value",
-      "source": "value",
-      "url": "value"
+      "eihealth_project_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+      "source": "public",
+      "url": "project:/test/url.csv"
     },
-    "name": "value",
+    "name": "model_name",
     "shareable": true,
-    "type": "value"
+    "type": "binary"
   },
   "path": {
     "project_id": "value"

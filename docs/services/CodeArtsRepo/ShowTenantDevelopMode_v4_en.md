@@ -27,6 +27,16 @@ hcloud CodeArtsRepo ShowTenantDevelopMode/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  cr_enable
+    boolean    **Definition**
+    Whether to enable the change request mode.
+  repo_encryption_enabled
+    boolean    **Definition**
+    Whether to enable the encryption settings under the tenant.
+```
 
 ## Output Examples
 

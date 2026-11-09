@@ -259,53 +259,53 @@ hcloud iDMEClassicAPI CreateMultiView --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "branch": {
-        "createTime": "value",
-        "creator": "value",
-        "id": "value",
-        "lastUpdateTime": "value",
-        "modifier": "value",
-        "rdmExtensionType": "value",
+        "createTime": "2023-12-02T03:03:07.695+0000",
+        "creator": "Tester XXX",
+        "id": "548451844855177216",
+        "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+        "modifier": "Tester XXX",
+        "rdmExtensionType": "VersionModelBranchCreateDTO",
         "tenant": {
-          "clazz": "value",
-          "id": "value"
+          "clazz": "tenant",
+          "id": -1
         }
       },
-      "checkOutTime": "value",
-      "checkOutUserName": "value",
-      "createTime": "value",
-      "creator": "value",
-      "description": "value",
-      "id": "value",
+      "checkOutTime": "2023-12-02T03:03:07.695+0000",
+      "checkOutUserName": "Tester XXX",
+      "createTime": "2023-12-02T03:03:07.695+0000",
+      "creator": "Tester XXX",
+      "description": "description",
+      "id": "548451844855177216",
       "item": {
-        "clazz": "value",
-        "id": "value"
+        "clazz": "tenant",
+        "id": -1
       },
-      "kiaguid": "value",
-      "lastUpdateTime": "value",
+      "kiaguid": 548451844855177216,
+      "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
       "master": {
-        "createTime": "value",
-        "creator": "value",
-        "id": "value",
-        "lastUpdateTime": "value",
-        "modifier": "value",
-        "rdmExtensionType": "value",
+        "createTime": "2023-12-02T03:03:07.695+0000",
+        "creator": "Tester XXX",
+        "id": "548451844855177216",
+        "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+        "modifier": "Tester XXX",
+        "rdmExtensionType": "VersionModelMasterCreateDTO",
         "tenant": {
-          "clazz": "value",
-          "id": "value"
+          "clazz": "tenant",
+          "id": -1
         }
       },
-      "modifier": "value",
-      "name": "value",
-      "rdmExtensionType": "value",
-      "securityLevel": "value",
+      "modifier": "Tester XXX",
+      "name": "zhangsan",
+      "rdmExtensionType": "VersionModelCreateDTO",
+      "securityLevel": "internal",
       "tenant": {
-        "clazz": "value",
-        "id": "value"
+        "clazz": "tenant",
+        "id": -1
       },
-      "workingCopy": true
+      "workingCopy": false
     }
   },
   "path": {

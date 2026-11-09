@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "commands": [
       {}
     ],
-    "disabled_type": "value",
+    "disabled_type": "command",
     "keys": [
       {
         "commands": [
           {}
         ],
-        "db_id": "value",
-        "key": "value"
+        "db_id": "string",
+        "key": "string"
       }
     ]
   },
@@ -91,22 +91,6 @@ hcloud GaussDBforNoSQL DeleteRedisDisabledCommands --cli-profile=profileName --c
 
 ## Output Examples
 
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

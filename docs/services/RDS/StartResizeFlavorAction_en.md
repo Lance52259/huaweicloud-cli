@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "resize_flavor": {
-      "is_auto_pay": true,
-      "is_delay": true,
-      "spec_code": "value"
+      "is_auto_pay": "true",
+      "is_delay": "true",
+      "spec_code": "rds.pg.c2.medium"
     }
   },
   "path": {

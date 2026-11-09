@@ -46,8 +46,8 @@ hcloud COC UpdateResourceTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

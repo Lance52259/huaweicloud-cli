@@ -32,6 +32,34 @@ hcloud Config ShowOrganizationConformancePack --cli-profile=profileName --confor
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  org_conformance_pack_id
+    string    Organization conformance package ID
+  org_conformance_pack_name
+    string    Organization conformance package name
+  owner_id
+    string    The creator of an organization conformance package
+  organization_id
+    string    Organization ID
+  org_conformance_pack_urn
+    string    The unique identifier of resources in an organization conformance package
+  excluded_accounts.[N]
+    array<string>    Excluded accounts for conformance package deployment
+  vars_structure.[N].var_key
+    string    Specifies the name of a parameter.
+  vars_structure.[N].var_value
+    object    Specifies the value of a parameter.
+  created_at
+    string    The creation time of an organization conformance package
+  updated_at
+    string    The update time of an organization conformance package
+  template_key
+    string    The name of a predefined conformance package
+  template_uri
+    string    The OBS address of a conformance package
+```
 
 ## Output Examples
 

@@ -156,13 +156,13 @@ hcloud IDT UpdateByConditionXdmSearchServDefineApi --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "condition": {
         "conditions": [
           {
-            "conditionName": "value",
-            "conditionValue": "value",
+            "conditionName": "string",
+            "conditionValue": "string",
             "conditionValues": [
               {}
             ],
@@ -170,17 +170,17 @@ hcloud IDT UpdateByConditionXdmSearchServDefineApi --skeleton
               {}
             ],
             "ignoreStr": true,
-            "joinTableAlias": "value",
-            "joiner": "value",
-            "operator": "value",
-            "preCondition": "value"
+            "joinTableAlias": "string",
+            "joiner": "string",
+            "operator": "string",
+            "preCondition": "string"
           }
         ],
         "decrypt": true,
-        "entityType": "value",
+        "entityType": "string",
         "filter": {
-          "conditionName": "value",
-          "conditionValue": "value",
+          "conditionName": "string",
+          "conditionValue": "string",
           "conditionValues": [
             {}
           ],
@@ -188,64 +188,64 @@ hcloud IDT UpdateByConditionXdmSearchServDefineApi --skeleton
             {}
           ],
           "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value",
-          "preCondition": "value"
+          "joinTableAlias": "string",
+          "joiner": "string",
+          "operator": "string",
+          "preCondition": "string"
         },
         "isNeedTotal": true,
         "isPresentAll": true,
         "needPresentDetail": [
           {}
         ],
-        "orderBy": "value",
-        "orderByTableAlias": "value",
-        "publicData": "value",
-        "sort": "value",
+        "orderBy": "string",
+        "orderByTableAlias": "string",
+        "publicData": "EXCLUDE_PUBLIC_DATA",
+        "sort": "string",
         "sorts": [
           {
-            "orderBy": "value",
-            "sort": "value",
-            "sortInfo": "value",
-            "sortInfoOrderBy": "value"
+            "orderBy": "string",
+            "sort": "string",
+            "sortInfo": "string",
+            "sortInfoOrderBy": "string"
           }
         ]
       },
       "updateDTO": {
-        "apicenterInfoId": "value",
+        "apicenterInfoId": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "id": 1,
+        "creator": "string",
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "loadDataSql": "value",
-        "modifier": "value",
+        "loadDataSql": "string",
+        "modifier": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
-        "relationPath": "value",
-        "scriptBody": "value",
+        "rdmExtensionType": "string",
+        "relationPath": "string",
+        "scriptBody": "string",
         "searchServDefine": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       }
     }

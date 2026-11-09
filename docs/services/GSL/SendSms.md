@@ -47,10 +47,10 @@ hcloud GSL SendSms --skeleton
     "cids": [
       {}
     ],
-    "file_temp_id": 1,
-    "order_id": 1,
-    "sms_content": "value",
-    "template_id": 1
+    "file_temp_id": 158123456,
+    "order_id": 3639843601089536,
+    "sms_content": "test",
+    "template_id": 4316454412354560
   }
 }
 ```

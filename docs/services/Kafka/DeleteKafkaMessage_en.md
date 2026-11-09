@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "partitions": [
       {
-        "offset": 1,
-        "partition": 1
+        "offset": 0,
+        "partition": 0
       }
     ]
   },

@@ -34,6 +34,464 @@ hcloud CodeArtsRepo ShowRepository/v4 --cli-profile=profileName --repository_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition:**
+    Repository ID.
+  description
+    string    **Definition:**
+    Repository description.
+  name
+    string    **Definition:**
+    Repository name.
+  name_with_namespace
+    string    **Definition:**
+    Repository full name.
+  path
+    string    **Definition:**
+    Repository path.
+  path_with_namespace
+    string    **Definition:**
+    Complete repository path.
+  created_at
+    string    **Definition:**
+    Creation time.
+  updated_at
+    string    **Definition:**
+    Update time.
+  archived
+    boolean    **Definition:**
+    Archived or not.
+  ssh_url_to_repo
+    string    **Definition:**
+    Repository SSH address.
+  http_url_to_repo
+    string    **Definition:**
+    HTTP address of the repository.
+  project_id
+    string    **Definition:**
+    Repository project ID.
+  project_name
+    string    **Definition:**
+    Repository project name.
+  develop_mode
+    string    **Definition:**
+    Repository development mode.
+    **Value range:**
+    - **normal**
+    - **CR**
+  moderation_result
+    boolean    **Definition:**
+    Review status.
+  default_branch
+    string    **Definition:**
+    Default branch of the repository.
+    **Constraints:**
+    N/A.
+  avatar_url
+    string    **Definition:**
+    Repository icon URL.
+    **Constraints:**
+    N/A.
+  star_count
+    integer    **Definition:**
+    Follows.
+    **Constraints:**
+    N/A.
+  forks_count
+    integer    **Definition:**
+    Number of forks.
+    **Constraints:**
+    N/A.
+  open_issues_count
+    integer    **Definition:**
+    Number of enabling issues.
+    **Constraints:**
+    N/A.
+  open_merge_requests_count
+    integer    **Definition:**
+    Number of enabled CRs and MRs.
+    **Constraints:**
+    N/A.
+  last_activity_at
+    string    **Definition:**
+    Time when the last action was performed.
+    **Constraints:**
+    N/A.
+  namespace.id
+    integer    **Definition:**
+    Namespace ID.
+    **Constraints:**
+    N/A.
+  namespace.name
+    string    **Definition:**
+    Namespace name.
+    **Constraints:**
+    N/A.
+  namespace.path
+    string    **Definition:**
+    Path.
+    **Constraints:**
+    N/A.
+  namespace.develop_mode
+    string    **Definition:**
+    Development mode.
+    **Constraints:**
+    N/A.
+  namespace.kind
+    string    **Definition:**
+    Type.
+    **Constraints:**
+    N/A.
+  namespace.full_path
+    string    **Definition:**
+    Complete path.
+    **Constraints:**
+    N/A.
+  namespace.full_name
+    string    **Definition:**
+    Full name.
+    **Constraints:**
+    N/A.
+  namespace.parent_id
+    integer    **Definition:**
+    Parent ID.
+    **Constraints:**
+    N/A.
+  namespace.visibility_level
+    integer    **Definition:**
+    Visibility level.
+    **Constraints:**
+    N/A.
+  namespace.enable_file_control
+    boolean    **Definition:**
+    This API is used to enable file permission control.
+    **Constraints:**
+    N/A.
+  namespace.owner_id
+    integer    **Definition:**
+    Owner ID
+    **Constraints:**
+    N/A.
+  empty_repo
+    boolean    **Definition:**
+    Empty repository.
+    **Constraints:**
+    N/A.
+  starred
+    boolean    **Definition:**
+    Favorite or not.
+    **Constraints:**
+    N/A.
+  visibility
+    string    **Definition:**
+    Repository visibility level.
+    **Constraints:**
+    N/A.
+  security_tag
+    string    **Definition:**
+    Repository confidentiality level.
+    **Constraints:**
+    N/A.
+  security
+    string    **Definition:**
+    Repository confidentiality level.
+    **Constraints:**
+    N/A.
+  network_type
+    string    **Definition:**
+    Network type.
+    **Constraints:**
+    N/A.
+  owner.id
+    integer    **Definition:**
+    User ID.
+    **Constraints:**
+    N/A.
+  owner.name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  owner.username
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  owner.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: activated
+    - blocked: disabled
+  owner.service_license_status
+    integer    **Definition:**
+    Service-level permission status. **0**: Disabled; **1**: Enabled.
+    **Constraints:**
+    N/A.
+  owner.name_cn
+    string    **Definition:**
+    Username in Chinese.
+    **Constraints:**
+    N/A.
+  owner.nick_name
+    string    **Definition:**
+    User alias.
+    **Constraints:**
+    N/A.
+  owner.tenant_name
+    string    **Definition:**
+    Tenant name.
+    **Constraints:**
+    N/A.
+  creator.id
+    integer    **Definition:**
+    User ID.
+    **Constraints:**
+    N/A.
+  creator.name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  creator.username
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  creator.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: activated
+    - blocked: disabled
+  creator.service_license_status
+    integer    **Definition:**
+    Service-level permission status. **0**: Disabled; **1**: Enabled.
+    **Constraints:**
+    N/A.
+  creator.name_cn
+    string    **Definition:**
+    Username in Chinese.
+    **Constraints:**
+    N/A.
+  creator.nick_name
+    string    **Definition:**
+    User alias.
+    **Constraints:**
+    N/A.
+  creator.tenant_name
+    string    **Definition:**
+    Tenant name.
+    **Constraints:**
+    N/A.
+  creator_id
+    integer    **Definition:**
+    Creator ID.
+    **Constraints:**
+    N/A.
+  forked_from_repository.id
+    integer    **Definition:**
+    Repository ID.
+  forked_from_repository.description
+    string    **Definition:**
+    Repository description.
+  forked_from_repository.name
+    string    **Definition:**
+    Repository name.
+  forked_from_repository.name_with_namespace
+    string    **Definition:**
+    Repository full name.
+  forked_from_repository.path
+    string    **Definition:**
+    Repository path.
+  forked_from_repository.path_with_namespace
+    string    **Definition:**
+    Complete repository path.
+  forked_from_repository.created_at
+    string    **Definition:**
+    Creation time.
+  forked_from_repository.updated_at
+    string    **Definition:**
+    Update time.
+  forked_from_repository.archived
+    boolean    **Definition:**
+    Archived or not.
+  forked_from_repository.ssh_url_to_repo
+    string    **Definition:**
+    Repository SSH address.
+  forked_from_repository.http_url_to_repo
+    string    **Definition:**
+    HTTP address of the repository.
+  forked_from_repository.project_id
+    string    **Definition:**
+    Repository project ID.
+  forked_from_repository.project_name
+    string    **Definition:**
+    Repository project name.
+  forked_from_repository.develop_mode
+    string    **Definition:**
+    Repository development mode.
+    **Value range:**
+    - **normal**
+    - **CR**
+  forked_from_repository.moderation_result
+    boolean    **Definition:**
+    Review status.
+  encryption_status
+    string    **Definition**
+    Repository encryption status.
+    **Range**
+    - **encrypting**: The repository is being encrypted.
+    - **encrypted**: The repository is encrypted.
+    - **decrypting**: The repository is being decrypted.
+    - **decrypted**: The repository is decrypted.
+    **Default Value**
+    N/A
+  repo_encryption_enabled
+    boolean    **Definition**
+    Whether to enable repository encryption.
+    **Range**
+    - **true**: Enable the encryption.
+    - **false**: Disable the encryption.
+  uuid
+    string    **Definition:**
+    Unique repository identifier.
+    **Constraints:**
+    N/A.
+  ancestor_ids.[N]
+    array<integer>    **Definition:**
+    Ancestor repository ID list.
+    **Constraints:**
+    N/A.
+  ancestor_names.[N]
+    array<string>    **Definition:**
+    Ancestor repository name list.
+    **Constraints:**
+    N/A.
+  import_status
+    string    **Definition:**
+    Import status.
+    **Constraints:**
+    N/A.
+  import_url
+    string    **Definition:**
+    Import source address.
+    **Constraints:**
+    N/A.
+  import_error
+    string    **Definition:**
+    Information that indicates the import is error.
+    **Constraints:**
+    N/A.
+  repo_type
+    string    **Definition:**
+    Repository type.
+    **Constraints:**
+    N/A.
+  only_allow_merge_if_pipeline_succeeds
+    boolean    **Definition:**
+    Whether to merge only after the pipeline is successful.
+    **Constraints:**
+    N/A.
+  request_access_enabled
+    boolean    **Definition:**
+    Whether to enable access requests.
+    **Constraints:**
+    N/A.
+  only_allow_merge_if_all_discussions_are_resolved
+    boolean    **Definition:**
+    Whether to merge only after all review comments are confirmed.
+    **Constraints:**
+    N/A.
+  merge_method
+    string    **Definition:**
+    Merging method.
+    **Constraints:**
+    N/A.
+  fork_network_repositories.[N].id
+    integer    **Definition:**
+    Project ID.
+    **Constraints:**
+    N/A.
+  fork_network_repositories.[N].path_with_namespace
+    string    **Definition:**
+    Project path.
+    **Constraints:**
+    N/A.
+  permissions.repository_access.access_level
+    integer    **Definition:**
+    Access level.
+    **Constraints:**
+    N/A.
+  permissions.repository_access.notification_level
+    integer    **Definition:**
+    Notification level.
+    **Constraints:**
+    N/A.
+  permissions.group_access.access_level
+    integer    **Definition:**
+    Access level.
+    **Constraints:**
+    N/A.
+  permissions.group_access.notification_level
+    integer    **Definition:**
+    Notification level.
+    **Constraints:**
+    N/A.
+  repository_type
+    string    **Definition:**
+    Repository type.
+    **Constraints:**
+    N/A.
+  statistics.commit_count
+    integer    **Definition:**
+    Commits.
+    **Constraints:**
+    N/A.
+  statistics.storage_size
+    number    **Definition:**
+    Storage size.
+    **Constraints:**
+    N/A.
+  statistics.repository_size
+    number    **Definition:**
+    Repository size.
+    **Constraints:**
+    N/A.
+  statistics.lfs_objects_size
+    number    **Definition:**
+    Size of the LFS object.
+    **Constraints:**
+    N/A.
+  statistics.tenant_repo_size_limit
+    integer    **Definition:**
+    Limit of the tenant repository size.
+    **Constraints:**
+    N/A.
+  branch_count
+    integer    **Definition:**
+    Number of branches.
+    **Constraints:**
+    N/A.
+  tag_count
+    integer    **Definition:**
+    Number of tags.
+    **Constraints:**
+    N/A.
+  label_count
+    integer    **Definition:**
+    Number of tags.
+    **Constraints:**
+    N/A.
+  member_count
+    integer    **Definition:**
+    Number of members.
+    **Constraints:**
+    N/A.
+```
 
 ## Output Examples
 

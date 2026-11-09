@@ -51,8 +51,8 @@ hcloud GaussDBforopenGauss DeleteDatabaseSchema --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
-    "schema": "value"
+    "db_name": "string",
+    "schema": "string"
   },
   "path": {
     "instance_id": "value",

@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "jobs": [
       {}
     ],
-    "refresh": "value"
+    "refresh": "string"
   },
   "path": {
     "project_id": "value"

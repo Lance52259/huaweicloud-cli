@@ -43,8 +43,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "qos": {
-      "iops": 1,
-      "throughput": 1
+      "iops": 0,
+      "throughput": 0
     },
     "volume_ids": [
       {}

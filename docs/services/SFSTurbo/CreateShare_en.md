@@ -128,38 +128,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bss_param": {
-      "is_auto_pay": 1,
-      "is_auto_renew": 1,
-      "period_num": 1,
-      "period_type": 1
+      "is_auto_pay": 0,
+      "is_auto_renew": 0,
+      "period_num": 0,
+      "period_type": 2
     },
     "share": {
-      "availability_zone": "value",
-      "backup_id": "value",
-      "description": "value",
-      "enterprise_project_id": "value",
+      "availability_zone": "string",
+      "backup_id": "string",
+      "description": "string",
+      "enterprise_project_id": "string",
       "metadata": {
-        "auto_create_security_group_rules": "value",
-        "crypt_key_id": "value",
-        "dedicated_flavor": "value",
-        "dedicated_storage_id": "value",
-        "expand_type": "value",
-        "hpc_bw": "value",
-        "vault_id": "value"
+        "auto_create_security_group_rules": "true",
+        "crypt_key_id": "string",
+        "dedicated_flavor": "string",
+        "dedicated_storage_id": "string",
+        "expand_type": "string",
+        "hpc_bw": "string",
+        "vault_id": "string"
       },
-      "name": "value",
-      "security_group_id": "value",
-      "share_proto": "value",
-      "share_type": "value",
-      "size": 1,
-      "subnet_id": "value",
+      "name": "string",
+      "security_group_id": "string",
+      "share_proto": "string",
+      "share_type": "string",
+      "size": 0,
+      "subnet_id": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

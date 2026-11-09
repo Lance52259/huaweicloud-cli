@@ -77,13 +77,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "namespace": "value",
-    "swr_instance_domain": "value",
-    "swr_instance_id": "value",
-    "tag": "value",
-    "workspace_id": "value"
+    "description": "string",
+    "name": "string",
+    "namespace": "string",
+    "swr_instance_domain": "string",
+    "swr_instance_id": "string",
+    "tag": "string",
+    "workspace_id": "string"
   },
   "path": {
     "id": "value",

@@ -115,41 +115,41 @@ hcloud CMS CreateAutoLaunchGroup --skeleton
 ```json
 {
   "body": {
-    "allocation_strategy": "value",
+    "allocation_strategy": "lowest_price",
     "dry_run": true,
-    "excess_fulfilled_capacity_behavior": "value",
-    "guarantee_plan_id": "value",
-    "instances_behavior_with_expiration": "value",
-    "name": "value",
+    "excess_fulfilled_capacity_behavior": "terminate",
+    "guarantee_plan_id": "string",
+    "instances_behavior_with_expiration": "terminate",
+    "name": "string",
     "region_specs": [
       {
-        "expect_stable_capacity": 1,
-        "expect_target_capacity": 1,
+        "expect_stable_capacity": 0,
+        "expect_target_capacity": 0,
         "launch_template_config": {
           "launch_template": {
-            "launch_template_id": "value",
-            "version": "value"
+            "launch_template_id": "string",
+            "version": "string"
           },
           "overrides": [
             {
-              "availability_zone_id": "value",
-              "flavor_id": "value",
-              "priority": 1,
-              "spot_price": 1,
-              "weighted_capacity": 1
+              "availability_zone_id": "string",
+              "flavor_id": "string",
+              "priority": 0,
+              "spot_price": 0,
+              "weighted_capacity": 0
             }
           ]
         },
-        "region_id": "value"
+        "region_id": "string"
       }
     ],
-    "spot_price": 1,
-    "stable_capacity": 1,
-    "supply_option": "value",
-    "target_capacity": 1,
-    "type": "value",
-    "valid_since": "value",
-    "valid_until": "value"
+    "spot_price": 0,
+    "stable_capacity": 0,
+    "supply_option": "singlation",
+    "target_capacity": 20,
+    "type": "request或者maintain",
+    "valid_since": "string",
+    "valid_until": "string"
   },
   "path": {
     "domain_id": "value"

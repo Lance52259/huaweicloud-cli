@@ -48,11 +48,11 @@ hcloud DataArtsInsight BatchSaveAuth --skeleton
 ```json
 {
   "body": {
-    "auth_id": "value",
-    "auth_level": "value",
-    "authority": "value",
-    "resource_id": "value",
-    "resource_type": "value"
+    "auth_id": "de9cb4a863a94b0ba2887b80dc18d273",
+    "auth_level": "user",
+    "authority": "edit",
+    "resource_id": "d0d7919c-4e87-462e-bb32-da82bf8be44e",
+    "resource_type": "dashboard"
   },
   "path": {
     "project_id": "value"

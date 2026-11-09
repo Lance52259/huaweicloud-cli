@@ -46,12 +46,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "level": "value",
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name": "value"
   }
 }
@@ -69,6 +69,50 @@ hcloud CC ListBandwidthPackageLines/v3 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  bandwidth_package_lines.[N].local_region_id
+    string    Region ID.
+  bandwidth_package_lines.[N].remote_region_id
+    string    Region ID.
+  bandwidth_package_lines.[N].local_site_code
+    string    Site code.
+  bandwidth_package_lines.[N].remote_site_code
+    string    Site code.
+  bandwidth_package_lines.[N].support_levels.[N]
+    array<string>    List of supported classes.
+  bandwidth_package_lines.[N].spec_codes.[N].level
+    string    Bandwidth package class.
+  bandwidth_package_lines.[N].spec_codes.[N].name_cn
+    string    Instance name.
+  bandwidth_package_lines.[N].spec_codes.[N].name_en
+    string    Instance name.
+  bandwidth_package_lines.[N].spec_codes.[N].spec_code
+    string    Specification code of the bandwidth package.
+  bandwidth_package_lines.[N].spec_codes.[N].max_bandwidth
+    integer    Maximum bandwidth.
+  bandwidth_package_lines.[N].spec_codes.[N].min_bandwidth
+    integer    Minimum bandwidth.
+  bandwidth_package_lines.[N].spec_codes.[N].support_billing_modes.[N]
+    array<integer>    Billing mode of the bandwidth package on the Chinese mainland website or the International website.
+    - **1**: yearly/monthly on the Chinese mainland website
+    - **2**: yearly/monthly on the International website
+    - **3**: pay-per-use on the Chinese mainland website
+    - **4**: pay-per-use on the International website
+    - **5**: 95th percentile bandwidth billing on the Chinese mainland website
+    - **6**: 95th percentile bandwidth billing on the International website
+    - **7**: daily 95th percentile bandwidth billing on the Chinese mainland website
+    - **8**: daily 95th percentile bandwidth billing on the International website
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+```
 
 ## Output Examples
 

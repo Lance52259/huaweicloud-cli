@@ -60,8 +60,8 @@ hcloud DRIS CreateV2xEdgeApp --skeleton
 ```json
 {
   "body": {
-    "app_version": "value",
-    "edge_app_id": "value"
+    "app_version": "string",
+    "edge_app_id": "string"
   },
   "path": {
     "project_id": "value",

@@ -86,25 +86,25 @@ hcloud NAT CreateNatGateway --skeleton
 {
   "body": {
     "nat_gateway": {
-      "description": "value",
-      "enterprise_project_id": "value",
-      "internal_network_id": "value",
-      "name": "value",
-      "ngport_ip_address": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "internal_network_id": "string",
+      "name": "string",
+      "ngport_ip_address": "192.168.60.1",
       "prepaid_options": {
         "is_auto_pay": true,
         "is_auto_renew": true,
-        "period_num": 1,
-        "period_type": "value"
+        "period_num": 0,
+        "period_type": "month"
       },
-      "router_id": "value",
+      "router_id": "string",
       "session_conf": {
-        "icmp_session_expire_time": 1,
-        "tcp_session_expire_time": 1,
-        "tcp_time_wait_time": 1,
-        "udp_session_expire_time": 1
+        "icmp_session_expire_time": 0,
+        "tcp_session_expire_time": 0,
+        "tcp_time_wait_time": 0,
+        "udp_session_expire_time": 0
       },
-      "spec": "value",
+      "spec": "1",
       "tags": [
         {}
       ]

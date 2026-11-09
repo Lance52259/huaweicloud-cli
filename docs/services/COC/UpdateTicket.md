@@ -66,25 +66,25 @@ hcloud COC UpdateTicket --skeleton
 {
   "body": {
     "history_info": {
-      "action": "value"
+      "action": "change_set_change_result_success"
     },
     "sub_tickets": [
       {
-        "change_fail_type": "value",
-        "change_result": "value",
-        "comment": "value",
+        "change_fail_type": "fr_dependent_service_issue",
+        "change_result": "change_result_failed",
+        "comment": "备注信息",
         "is_monitor_found": true,
         "is_rollback_success": true,
         "is_verified_in_change_time": true,
-        "rollback_end_time": 1,
-        "rollback_start_time": 1,
-        "ticket_id": "value",
-        "verified_docs": "value"
+        "rollback_end_time": 1677674295413,
+        "rollback_start_time": 1677674295413,
+        "ticket_id": "b74acf6b-215c-4f4f-bff0-ad8bef57c8ad",
+        "verified_docs": "170b5-8756-489a-9f23-12e7"
       }
     ],
     "ticket_info": {
-      "phase": "value",
-      "work_flow_status": "value"
+      "phase": "phase_change_end",
+      "work_flow_status": "COMPLETE"
     }
   },
   "path": {

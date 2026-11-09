@@ -28,6 +28,18 @@ hcloud CC ListGcbTenantTags/v3 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key.
+  tags.[N].values.[N]
+    array<string>    List of tag values.
+  total_count
+    integer    Total records.
+  request_id
+    string    Request ID.
+```
 
 ## Output Examples
 

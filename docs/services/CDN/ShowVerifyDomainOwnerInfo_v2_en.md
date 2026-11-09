@@ -30,6 +30,27 @@ hcloud CDN ShowVerifyDomainOwnerInfo/v2 --cli-profile=profileName --domain_name=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  dns_verify_type
+    string    DNS record type. Possible values:
+    - **TXT**: TXT record
+  dns_verify_name
+    string    Name of the host record resolved by DNS.
+  file_verify_url
+    string    File upload URL.
+  domain_name
+    string    Domain name.
+  verify_domain_name
+    string    Verified domain name.
+  file_verify_filename
+    string    Name of the uploaded file.
+  verify_content
+    string    Verification value, which is the DNS record value or file content.
+  file_verify_domains.[N]
+    array<string>    List of domain names verified using file upload.
+```
 
 ## Output Examples
 

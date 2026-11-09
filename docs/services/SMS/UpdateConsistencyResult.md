@@ -49,11 +49,11 @@ hcloud SMS UpdateConsistencyResult --skeleton
   "body": {
     "consistency_result": [
       {
-        "dir_check": "value",
-        "num_different_files": 1,
-        "num_target_miss_files": 1,
-        "num_target_more_files": 1,
-        "num_total_files": 1
+        "dir_check": "string",
+        "num_different_files": 0,
+        "num_target_miss_files": 0,
+        "num_target_more_files": 0,
+        "num_total_files": 0
       }
     ]
   },

@@ -133,17 +133,17 @@ hcloud CodeArtsArtifact ListFiles --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "extension": "value",
-    "order_by": "value",
-    "page_no": 1,
-    "page_size": 1,
-    "parent_id": "value",
-    "project_id": "value",
-    "search_name": "value",
-    "search_type": "value",
-    "sort": "value",
-    "status": "value"
+    "category": "string",
+    "extension": "string",
+    "order_by": "string",
+    "page_no": 0,
+    "page_size": 0,
+    "parent_id": "string",
+    "project_id": "string",
+    "search_name": "string",
+    "search_type": "string",
+    "sort": "string",
+    "status": "string"
   }
 }
 ```

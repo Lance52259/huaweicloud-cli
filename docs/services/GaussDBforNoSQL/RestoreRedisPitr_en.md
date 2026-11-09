@@ -44,6 +44,15 @@ hcloud GaussDBforNoSQL RestoreRedisPitr --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    Task ID
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -52,14 +61,6 @@ hcloud GaussDBforNoSQL RestoreRedisPitr --cli-profile=profileName --project_id=v
 ```json
 {
   "job_id": "20f793fd-2703-4339-bfb5-f1c9065b15c8"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

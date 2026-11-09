@@ -81,33 +81,33 @@ hcloud AgentIdentity UpdateWorkloadIdentity --skeleton
         "custom_claims": [
           {
             "authorizing_claim_match_value": {
-              "claim_match_operator": "value",
+              "claim_match_operator": "EQUALS",
               "claim_match_value": {
-                "match_value_string": "value",
+                "match_value_string": "string",
                 "match_value_string_list": [
                   {}
                 ]
               }
             },
-            "inbound_token_claim_name": "value",
-            "inbound_token_claim_value_type": "value"
+            "inbound_token_claim_name": "string",
+            "inbound_token_claim_value_type": "STRING"
           }
         ],
-        "discovery_url": "value"
+        "discovery_url": "string"
       },
       "key_auth": {
         "api_keys": [
           {
-            "api_key": "value",
-            "api_key_name": "value"
+            "api_key": "string",
+            "api_key_name": "string"
           }
         ]
       }
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -132,38 +132,30 @@ hcloud AgentIdentity UpdateWorkloadIdentity --cli-profile=profileName --cli-json
 成功响应（HTTP 200）字段：
 
 ```text
-  workload_identity
-    string    -
-  workload_identity.allowed_resource_oauth2_return_urls
-    array    -
-  workload_identity.api_key_secret
-    string    -
+  workload_identity.name
+    string    The name of the workload identity.
+  workload_identity.urn
+    string    The URN of the workload identity.
+  workload_identity.allowed_resource_oauth2_return_urls.[N]
+    array<string>    The list item of allowed OAuth2 return URLs for resources associated with this workload identity.
+  workload_identity.authorizer_type
+    string    The authorizer type.
   workload_identity.api_key_secret.secret_id
     string    The secret identifier.
   workload_identity.api_key_secret.secret_name
     string    The secret name.
-  workload_identity.authorizer_type
-    string    -
-  workload_identity.created_at
-    string    -
-  workload_identity.created_by
-    string    -
-  workload_identity.created_by.identifier
-    string    工作负载身份创建者标识
   workload_identity.created_by.type
     string    工作负载身份创建者类型
-  workload_identity.name
-    string    -
-  workload_identity.tags
-    array    自定义标签列表。
-  workload_identity.tags.key
-    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
-  workload_identity.tags.value
-    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
+  workload_identity.created_by.identifier
+    string    工作负载身份创建者标识
+  workload_identity.created_at
+    string    Timestamp in RFC 3339 format (UTC)
   workload_identity.updated_at
-    string    -
-  workload_identity.urn
-    string    -
+    string    Timestamp in RFC 3339 format (UTC)
+  workload_identity.tags.[N].key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
+  workload_identity.tags.[N].value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
 ```
 
 ## 输出示例

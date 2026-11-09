@@ -58,15 +58,15 @@ hcloud KooMessage UpdateAimMsgSignature --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "apply_desc": "value",
-    "file_id": "value",
-    "is_involved_third": "value",
-    "power_attorney_file_id": "value",
-    "signature_name": "value",
-    "signature_source": 1,
-    "signature_type": "value",
-    "source_title_content": "value"
+    "app_id": "81a72bf6-8555-4bd3-87c3-40faf821e36b",
+    "apply_desc": "string",
+    "file_id": "xxxxxxxx-c074-4a0b-8184-c29c4394f1eb",
+    "is_involved_third": "no",
+    "power_attorney_file_id": "string",
+    "signature_name": "新应用SKU签名",
+    "signature_source": 0,
+    "signature_type": "NOTIFY_TYPE",
+    "source_title_content": "string"
   },
   "path": {
     "signature_id": "value"

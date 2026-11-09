@@ -35,6 +35,12 @@ hcloud CodeArtsRepo ListProjectMergeRequestCanBeAssignedUsers/v4 --cli-profile=p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    User information
+```
 
 ## Output Examples
 

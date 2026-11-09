@@ -58,15 +58,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "ACCESS_EXTERNAL_LOAD_BALANCE": true,
-    "CILIUM_IPV4POOL_CIDR": "value",
-    "DNS_SERVER_IP": "value",
-    "IAM_DOMAIN_ID": "value",
-    "MASTER-1": "value",
-    "MASTER-2": "value",
-    "MASTER-3": "value",
-    "NETWORK_CIDR": "value",
-    "NTP_SERVER_IP": "value",
-    "USERNAME": "value"
+    "CILIUM_IPV4POOL_CIDR": "string",
+    "DNS_SERVER_IP": "string",
+    "IAM_DOMAIN_ID": "string",
+    "MASTER-1": "string",
+    "MASTER-2": "string",
+    "MASTER-3": "string",
+    "NETWORK_CIDR": "string",
+    "NTP_SERVER_IP": "string",
+    "USERNAME": "string"
   },
   "path": {
     "clusterid": "value"

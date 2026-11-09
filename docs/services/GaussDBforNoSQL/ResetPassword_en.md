@@ -38,14 +38,6 @@ hcloud GaussDBforNoSQL ResetPassword --cli-profile=profileName --project_id=valu
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

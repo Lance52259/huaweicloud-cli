@@ -54,11 +54,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "indices": "value",
-    "rename_pattern": "value",
-    "rename_replacement": "value",
+    "indices": "myindex1,myindex2",
+    "rename_pattern": "string",
+    "rename_replacement": "string",
     "replace_exist_indices": true,
-    "target_cluster": "value"
+    "target_cluster": "ea244205-d641-45d9-9dcb-ab2236bcd07e"
   },
   "path": {
     "cluster_id": "value",

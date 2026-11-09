@@ -16,8 +16,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
-  --states.[N]
-    optional    array<string>    query    List of one or more states that you want to include in the response. If this parameter is not present, all requests are included in the response.
+  --states
+    optional    array    query    List of one or more states that you want to include in the response. If this parameter is not present, all requests are included in the response.
 ```
 
 ## Examples
@@ -37,7 +37,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -56,6 +56,22 @@ hcloud Organizations ListCloseAccountStatuses --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  close_account_statuses.[N].account_id
+    string    Unique ID of an account.
+  close_account_statuses.[N].created_at
+    string    Date and time when the CloseAccount request was made.
+  close_account_statuses.[N].updated_at
+    string    Date and time when the status of CloseAccount request was updated.
+  close_account_statuses.[N].organization_id
+    string    Unique ID of an organization.
+  close_account_statuses.[N].state
+    string    Status of the CloseAccount request. pending_closure indicates that the account is being closed. suspended indicates that the account has been closed.
+  close_account_statuses.[N].failure_reason
+    string    Reason for a request failure.
+```
 
 ## Output Examples
 

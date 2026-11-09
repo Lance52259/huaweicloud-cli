@@ -68,21 +68,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "contain_all": true,
     "contain_sub_ticket": true,
     "contain_total": true,
-    "page": 1,
-    "per_page": 1,
+    "page": 0,
+    "per_page": 0,
     "sort_filter": {
-      "field": "value",
-      "name": "value",
-      "operator": "value",
+      "field": "title",
+      "name": "title_like",
+      "operator": "in",
       "values": [
         {}
       ]
     },
     "string_filters": [
       {
-        "field": "value",
-        "name": "value",
-        "operator": "value",
+        "field": "title",
+        "name": "title_like",
+        "operator": "in",
         "values": [
           {}
         ]

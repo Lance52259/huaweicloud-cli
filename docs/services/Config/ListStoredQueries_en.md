@@ -68,28 +68,24 @@ hcloud Config ListStoredQueries --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  value.[N].id
+    string    ResourceQL ID
+  value.[N].name
+    string    Specifies the ResourceQL name.
+  value.[N].description
+    string    Specifies the ResourceQL description.
+  value.[N].type
+    string    Indicates a customized query type. The options are account and aggregator.
+  value.[N].expression
+    string    Specifies the ResourceQL expression.
+  value.[N].created
+    string    Specifies the ResourceQL creation time.
+  value.[N].updated
+    string    Specifies the time when ResourceQL is updated.
   page_info.current_count
     integer    Specifies the resource quantity on the current page.
   page_info.next_marker
     string    Specifies the marker value of the next page.
-  value
-    array    Specifies the list of advanced queries.
-  value.created
-    string    Specifies the ResourceQL creation time.
-  value.description
-    string    Specifies the ResourceQL description.
-  value.expression
-    string    Specifies the ResourceQL expression.
-  value.id
-    string    ResourceQL ID
-  value.name
-    string    Specifies the ResourceQL name.
-  value.type
-    string    Indicates a customized query type. The options are account and aggregator.
-  value.updated
-    string    Specifies the time when ResourceQL is updated.
 ```
 
 ## Output Examples

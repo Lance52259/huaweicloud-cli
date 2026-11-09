@@ -104,12 +104,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "alarm": true,
-    "image": "value",
+    "image": "string",
     "recognize_electronic_license": true,
     "return_issuing_authority": true,
     "return_text_location": true,
-    "side": "value",
-    "url": "value"
+    "side": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

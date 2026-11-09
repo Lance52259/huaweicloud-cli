@@ -54,13 +54,13 @@ hcloud DLI CreateFlinkSqlJobTemplate --skeleton
 ```json
 {
   "body": {
-    "desc": "value",
-    "job_type": "value",
-    "name": "value",
-    "sql_body": "value",
+    "desc": "模板描述。",
+    "job_type": "flink_sql_job",
+    "name": "simple_stream_sql",
+    "sql_body": "select * from source_table",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
@@ -83,6 +83,24 @@ hcloud DLI CreateFlinkSqlJobTemplate --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求是否成功
+  message
+    string    消息内容
+  template.create_time
+    integer    模板创建时间。
+  template.desc
+    string    模板描述。
+  template.job_type
+    string    作业模板类型。
+  template.name
+    string    模板名称。
+  template.template_id
+    integer    模板ID
+```
 
 ## 输出示例
 

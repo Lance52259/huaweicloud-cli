@@ -43,6 +43,116 @@ hcloud CodeArtsRepo ShowRepoLastStatistics/v4 --cli-profile=profileName --reposi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  event.id
+    integer    **参数解释：**
+    统计ID。
+    **默认取值：**
+    不涉及。
+  event.user_id
+    integer    **参数解释：**
+    用户ID。
+    **默认取值：**
+    不涉及。
+  event.project_id
+    integer    **参数解释：**
+    仓库ID。
+    **默认取值：**
+    不涉及。
+  event.branch
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节
+    **默认取值：**
+    不涉及。
+  event.status
+    string    **参数解释：**
+    统计状态。
+    **默认取值：**
+    0
+  event.stat_date
+    string    **参数解释：**
+    统计时间。
+  event.created_at
+    string    **参数解释：**
+    统计创建时间。
+  event.updated_at
+    string    **参数解释：**
+    统计更新时间。
+  total
+    integer    **参数解释：**
+    统计信息数量
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  statistics.[N].id
+    integer    **参数解释：**
+    统计ID。
+  statistics.[N].project_id
+    integer    **参数解释：**
+    仓库ID。
+  statistics.[N].branch
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节
+  statistics.[N].user_name
+    string    用户名
+  statistics.[N].add_lines
+    integer    **参数解释：**
+    增加行数。
+  statistics.[N].delete_lines
+    integer    **参数解释：**
+    删除行数。
+  statistics.[N].commit_count
+    integer    **参数解释：**
+    总的提交数量。
+  statistics.[N].created_at
+    string    **参数解释：**
+    最早提交时间。
+  statistics.[N].updated_at
+    string    **参数解释：**
+    最新更新时间。
+  codelines.[N].additions
+    integer    **参数解释：**
+    增加行数。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  codelines.[N].deletions
+    integer    **参数解释：**
+    删除行数。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  codelines.[N].date
+    string    **参数解释：**
+    日期，格式'yyyyMMdd',举例：20251030。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  count
+    integer    **参数解释：**
+    分支提交总数。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  all_branch_commits_count
+    integer    **参数解释：**
+    仓库提交总数。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+```
 
 ## 输出示例
 

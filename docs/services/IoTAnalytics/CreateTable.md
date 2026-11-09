@@ -72,24 +72,24 @@ hcloud IoTAnalytics CreateTable --skeleton
   "body": {
     "columns": [
       {
-        "column_name": "value",
-        "description": "value",
+        "column_name": "string",
+        "description": "string",
         "is_partition_column": true,
-        "type": "value"
+        "type": "string"
       }
     ],
-    "data_source": "value",
-    "data_store_id": "value",
-    "data_type": "value",
-    "date_format": "value",
-    "delimiter": "value",
-    "description": "value",
-    "escape_char": "value",
-    "quote_char": "value",
-    "table_alias": "value",
-    "table_name": "value",
-    "tags": "value",
-    "timestamp_format": "value",
+    "data_source": "string",
+    "data_store_id": "string",
+    "data_type": "string",
+    "date_format": "string",
+    "delimiter": "string",
+    "description": "string",
+    "escape_char": "string",
+    "quote_char": "string",
+    "table_alias": "string",
+    "table_name": "string",
+    "tags": "string",
+    "timestamp_format": "string",
     "with_column_header": true
   },
   "path": {

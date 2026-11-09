@@ -48,9 +48,9 @@ hcloud GaussDBforNoSQL ModifyPublicIp --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "public_ip": "value",
-    "public_ip_id": "value"
+    "action": "string",
+    "public_ip": "string",
+    "public_ip_id": "string"
   },
   "path": {
     "instance_id": "value",

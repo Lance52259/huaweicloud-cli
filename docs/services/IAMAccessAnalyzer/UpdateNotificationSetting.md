@@ -20,7 +20,7 @@
   --mc_switch
     required    boolean    body    是否开启消息中心通知开关。
   --smn_topic_urns.[N]
-    required    array<string>    body    -
+    required    array<string>    body    消息通知配置的SMN主题URN列表。
 ```
 
 ## 请求示例

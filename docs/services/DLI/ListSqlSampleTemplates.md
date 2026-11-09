@@ -38,17 +38,15 @@ hcloud DLI ListSqlSampleTemplates --cli-profile=profileName --project_id=value
     string    系统提示信息，执行成功时，信息可能为空。
   sqlCount
     integer    样例模板个数。
-  sqls
-    array    样例模板信息。
-  sqls.description
+  sqls.[N].description
     string    样例模板描述。
-  sqls.group
+  sqls.[N].group
     string    样例模板分组。
-  sqls.lang
+  sqls.[N].lang
     string    语言。
-  sqls.name
+  sqls.[N].name
     string    样例模板名称。
-  sqls.sql
+  sqls.[N].sql
     string    样例模板内容。
 ```
 

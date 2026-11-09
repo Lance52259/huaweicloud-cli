@@ -108,8 +108,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_ids": [
       {}
     ],
-    "is_auto_pay": "value",
-    "spec_code": "value"
+    "is_auto_pay": true,
+    "spec_code": "string"
   },
   "path": {
     "project_id": "value"

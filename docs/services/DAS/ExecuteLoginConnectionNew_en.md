@@ -49,15 +49,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "login": {
-      "username": "value"
+      "username": "root"
     },
     "logout": {
-      "username": "value"
+      "username": "root"
     },
     "retry_login": {
       "is_save_password": true,
-      "password": "value",
-      "username": "value"
+      "password": "xxx",
+      "username": "root"
     }
   },
   "path": {

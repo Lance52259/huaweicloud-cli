@@ -54,12 +54,12 @@ hcloud MSGSMS UpdateApp --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "create_sign_and_template": true,
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
-    "region": "value",
-    "up_link_addr": "value"
+    "app_name": "auto_test7890",
+    "create_sign_and_template": false,
+    "enterprise_project_id": "0",
+    "enterprise_project_name": "default",
+    "region": "cn",
+    "up_link_addr": "https://localhost/callback"
   },
   "path": {
     "id": "value",

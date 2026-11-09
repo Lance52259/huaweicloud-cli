@@ -38,6 +38,12 @@ hcloud AIDataLake CancelSparkJob --cli-profile=profileName --job_id=value --work
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

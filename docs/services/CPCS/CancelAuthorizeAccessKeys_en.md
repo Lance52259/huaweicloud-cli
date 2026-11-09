@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "access_key_ids": [
       {}
     ],
-    "app_id": "value"
+    "app_id": "string"
   },
   "path": {
     "cluster_id": "value",

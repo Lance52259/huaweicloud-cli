@@ -46,11 +46,11 @@ hcloud IDT ExecuteLogicalDeleteLatestVersionXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "masterId": 1,
-      "modifier": "value",
-      "version": "value"
+      "masterId": 0,
+      "modifier": "string",
+      "version": "string"
     }
   },
   "path": {

@@ -33,6 +33,20 @@ hcloud IdentityCenterStore DescribeGroupMembership --cli-profile=profileName --i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  group_id
+    string    Globally unique ID of an IAM Identity Center group in the identity source.
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  member_id
+    string    Group member ID.
+  member_id.user_id
+    string    Globally unique ID of an IAM Identity Center user in the identity source.
+  membership_id
+    string    Globally unique ID of a group membership in the identity source.
+```
 
 ## Output Examples
 

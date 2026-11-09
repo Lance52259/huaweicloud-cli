@@ -53,7 +53,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "destination": "value",
     "instance_id": "value",
-    "prefix": "value"
+    "prefix": "test\\"
   },
   "path": {
     "instance_id": "value",

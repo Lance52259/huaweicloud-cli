@@ -59,15 +59,15 @@ hcloud EVS BatchResizeVolumes --skeleton
 {
   "body": {
     "bss_param": {
-      "cloud_service_console_url": "value",
-      "is_auto_pay": "value",
-      "order_id": "value",
-      "promotion_info": "value"
+      "cloud_service_console_url": "string",
+      "is_auto_pay": "false",
+      "order_id": "string",
+      "promotion_info": "string"
     },
     "volumes": [
       {
-        "id": "value",
-        "new_size": 1
+        "id": "string",
+        "new_size": 0
       }
     ]
   },

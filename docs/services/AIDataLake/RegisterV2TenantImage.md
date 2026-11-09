@@ -25,6 +25,14 @@
       - FLINK_JOB：基于FlinkJob构建的自定义镜像。
       - AURA_JOB：基于AuraJobV2构建的自定义镜像。
     **默认取值**：不涉及。
+  --category
+    required    string    body    **参数解释**：自定义镜像分类。
+    **取值范围**：
+      - RAY_BASIC：基于Ray构建的自定义镜像。
+      - SPARK_JOB：基于SparkJob构建的自定义镜像。
+      - SPARK_SQL：基于SparkSql构建的自定义镜像。
+      - FLINK_JOB：基于FlinkJob构建的自定义镜像。
+      - AURA_JOB：基于AuraJobV2构建的自定义镜像。
   --image_url
     required    string    body    **参数解释**：自定义镜像的URL地址，由镜像仓库地址、镜像命名空间、镜像名称和镜像版本组成。
     **约束限制**：不涉及。
@@ -88,18 +96,18 @@ hcloud AIDataLake RegisterV2TenantImage --skeleton
     "architectures": [
       {}
     ],
-    "base_image_id": "value",
-    "base_image_version_id": "value",
-    "category": "value",
+    "base_image_id": "string",
+    "base_image_version_id": "string",
+    "category": {},
     "container_softwares": [
       {
-        "name": "value",
-        "version": "value"
+        "name": "jdk",
+        "version": "1.8"
       }
     ],
-    "description": "value",
-    "image_url": "value",
-    "type": "value"
+    "description": "string",
+    "image_url": "string",
+    "type": "STABLE"
   }
 }
 ```
@@ -116,9 +124,113 @@ hcloud AIDataLake RegisterV2TenantImage --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  image_id
+    string    **参数解释**：镜像ID。
+    **约束限制**：不涉及。
+    **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
+  category
+    string    **参数解释**：镜像分类。
+    **取值范围**：
+      - RAY_BASIC：基于Ray构建的自定义镜像。
+      - SPARK_JOB：基于SparkJob构建的自定义镜像。
+      - SPARK_SQL：基于SparkSql构建的自定义镜像。
+      - FLINK_JOB：基于FlinkJob构建的自定义镜像。
+      - AURA_JOB：基于AuraJobV2构建的自定义镜像。
+  category
+    string    **参数解释**：自定义镜像分类。
+    **取值范围**：
+      - RAY_BASIC：基于Ray构建的自定义镜像。
+      - SPARK_JOB：基于SparkJob构建的自定义镜像。
+      - SPARK_SQL：基于SparkSql构建的自定义镜像。
+      - FLINK_JOB：基于FlinkJob构建的自定义镜像。
+      - AURA_JOB：基于AuraJobV2构建的自定义镜像。
+  image_registry
+    string    **参数解释**：镜像域名。
+    **取值范围**：支持英文字母、数字、小数点及连字符，长度0~255个字符。
+  image_namespace
+    string    **参数解释**：镜像命名空间。
+    **取值范围**：由英文字母、数字、中划线和下划线组成，长度0~64个字符。
+  image_name
+    string    **参数解释**：镜像名。
+    **取值范围**：由中文字符、英文字母、数字、中划线和下划线组成，长度0~128个字符。
+  visibility
+    string    **参数解释**：可见性。
+    **取值范围**：
+      - PRIVATE：私有。用户自己创建的。
+      - PUBLIC：公共。查询所有公共的，包括其他用户创建的。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "category": {},
+  "image_id": "string",
+  "image_name": "string",
+  "image_namespace": "string",
+  "image_registry": "string",
+  "visibility": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

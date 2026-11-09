@@ -1798,108 +1798,108 @@ hcloud ModelArts CreateInferService --skeleton
 ```json
 {
   "body": {
-    "custom_metrics_path": "value",
-    "deploy_timeout_minutes": 1,
-    "deploy_type": "value",
-    "description": "value",
+    "custom_metrics_path": "string",
+    "deploy_timeout_minutes": 0,
+    "deploy_type": "SINGLE",
+    "description": "sample",
     "group_configs": [
       {
         "advanced_config": {
-          "custom_metrics_path": "value",
-          "deploy_timeout_minutes": 1,
+          "custom_metrics_path": "string",
+          "deploy_timeout_minutes": 0,
           "dynamic_routing_enable": true,
           "ems_enable": true,
-          "metric_api_path": "value",
-          "metric_api_port": "value",
-          "metric_api_scheme": "value",
+          "metric_api_path": "string",
+          "metric_api_port": "string",
+          "metric_api_scheme": "string",
           "mooncake_enable": true,
-          "port": 1,
-          "protocol": "value",
+          "port": 0,
+          "protocol": "string",
           "service_secret": {
             "group_enable": true,
-            "group_id": 1,
+            "group_id": 0,
             "secret_enable": true,
-            "secret_type": "value",
+            "secret_type": "string",
             "secret_volumes": [
               {
-                "mount_path": "value",
-                "secret_key": "value",
-                "secret_name": "value",
-                "secret_value": "value"
+                "mount_path": "string",
+                "secret_key": "string",
+                "secret_name": "string",
+                "secret_value": "string"
               }
             ]
           },
-          "strategy": "value",
+          "strategy": "string",
           "upgrade_config": {
             "rolling_update": {
-              "max_surge": "value",
-              "max_unavailable": "value"
+              "max_surge": "string",
+              "max_unavailable": "string"
             },
-            "type": "value"
+            "type": "string"
           }
         },
-        "count": 1,
-        "deploy_type": "value",
-        "description": "value",
-        "framework": "value",
+        "count": 0,
+        "deploy_type": "string",
+        "description": "string",
+        "framework": "COMMON",
         "high_avail_switch": true,
-        "id": "value",
+        "id": "string",
         "mirror_traffic_enable": true,
-        "mirror_traffic_weight": "value",
+        "mirror_traffic_weight": "string",
         "model": {
-          "address": "value",
-          "asset_id": "value",
-          "efs_sub_path": "value",
+          "address": "string",
+          "asset_id": "string",
+          "efs_sub_path": "string",
           "host_cache": true,
-          "mount_path": "value",
+          "mount_path": "string",
           "os_warm_up": true,
           "read_only": true,
-          "source": "value",
-          "source_name": "value"
+          "source": "string",
+          "source_name": "string"
         },
-        "name": "value",
-        "pool_id": "value",
-        "priority": 1,
-        "running_count": 1,
-        "schedule_strategy": "value",
-        "secret_name": "value",
-        "secret_type": "value",
+        "name": "string",
+        "pool_id": "string",
+        "priority": 0,
+        "running_count": 0,
+        "schedule_strategy": "string",
+        "secret_name": "string",
+        "secret_type": "string",
         "system_log_dump_enable": true,
         "unit_configs": [
           {
             "affinity": {
-              "affinity_type": "value",
+              "affinity_type": "string",
               "required": true,
-              "selection_mode": "value",
+              "selection_mode": "string",
               "targets": {
                 "{*}": "value"
               }
             },
-            "cmd": "value",
+            "cmd": "string",
             "codes": [
               {
-                "address": "value",
-                "efs_sub_path": "value",
-                "mount_path": "value",
+                "address": "string",
+                "efs_sub_path": "string",
+                "mount_path": "string",
                 "read_only": true,
-                "source": "value",
-                "source_id": "value"
+                "source": "string",
+                "source_id": "string"
               }
             ],
-            "count": 1,
+            "count": 0,
             "cpu_affinity": true,
             "custom_spec": {
-              "arch": "value",
-              "ascend": 1,
-              "cpu": 1,
-              "gpu": 1,
-              "memory": 1
+              "arch": "string",
+              "ascend": 0,
+              "cpu": 0,
+              "gpu": 0,
+              "memory": 0
             },
             "dumps": [
               {
-                "address": "value",
-                "mount_path": "value",
-                "source": "value"
+                "address": "string",
+                "mount_path": "string",
+                "source": "string"
               }
             ],
             "envs": {
@@ -1907,127 +1907,127 @@ hcloud ModelArts CreateInferService --skeleton
             },
             "files": [
               {
-                "address": "value",
-                "efs_sub_path": "value",
+                "address": "string",
+                "efs_sub_path": "string",
                 "host_cache": true,
-                "mount_path": "value",
+                "mount_path": "string",
                 "os_warm_up": true,
                 "read_only": true,
-                "source": "value",
-                "source_name": "value"
+                "source": "string",
+                "source_name": "string"
               }
             ],
-            "flavor": "value",
-            "flavor_display_name": "value",
-            "group_count": 1,
+            "flavor": "string",
+            "flavor_display_name": "string",
+            "group_count": 0,
             "group_policy": {
-              "schedule_scope": "value"
+              "schedule_scope": "string"
             },
-            "id": "value",
+            "id": "string",
             "image": {
-              "category": "value",
-              "id": "value",
-              "source": "value",
-              "swr_path": "value"
+              "category": "string",
+              "id": "string",
+              "source": "string",
+              "swr_path": "string"
             },
             "liveness_health": {
-              "check_method": "value",
-              "cmd": "value",
-              "failure_threshold": 1,
-              "initial_delay_seconds": 1,
-              "period_seconds": 1,
-              "protocol": "value",
-              "timeout_seconds": 1,
-              "url": "value"
+              "check_method": "string",
+              "cmd": "string",
+              "failure_threshold": 0,
+              "initial_delay_seconds": 0,
+              "period_seconds": 0,
+              "protocol": "string",
+              "timeout_seconds": 0,
+              "url": "string"
             },
             "models": [
               {
-                "address": "value",
-                "asset_id": "value",
-                "efs_sub_path": "value",
+                "address": "string",
+                "asset_id": "string",
+                "efs_sub_path": "string",
                 "host_cache": true,
-                "mount_path": "value",
+                "mount_path": "string",
                 "os_warm_up": true,
                 "read_only": true,
-                "source": "value",
-                "source_name": "value"
+                "source": "string",
+                "source_name": "string"
               }
             ],
-            "name": "value",
+            "name": "string",
             "npu_reset_enable": true,
-            "pool_resource_flavor": "value",
-            "port": 1,
+            "pool_resource_flavor": "string",
+            "port": 0,
             "readiness_health": {
-              "check_method": "value",
-              "cmd": "value",
-              "failure_threshold": 1,
-              "initial_delay_seconds": 1,
-              "period_seconds": 1,
-              "protocol": "value",
-              "timeout_seconds": 1,
-              "url": "value"
+              "check_method": "string",
+              "cmd": "string",
+              "failure_threshold": 0,
+              "initial_delay_seconds": 0,
+              "period_seconds": 0,
+              "protocol": "string",
+              "timeout_seconds": 0,
+              "url": "string"
             },
-            "recovery": "value",
-            "role": "value",
+            "recovery": "string",
+            "role": "string",
             "security_config": {
-              "group_id": 1,
-              "user_id": 1
+              "group_id": 0,
+              "user_id": 0
             },
             "startup_health": {
-              "check_method": "value",
-              "cmd": "value",
-              "failure_threshold": 1,
-              "initial_delay_seconds": 1,
-              "period_seconds": 1,
-              "protocol": "value",
-              "timeout_seconds": 1,
-              "url": "value"
+              "check_method": "string",
+              "cmd": "string",
+              "failure_threshold": 0,
+              "initial_delay_seconds": 0,
+              "period_seconds": 0,
+              "protocol": "string",
+              "timeout_seconds": 0,
+              "url": "string"
             },
             "termination_grace": {
-              "pre_stop_cmd": "value",
-              "termination_grace_period_seconds": 1
+              "pre_stop_cmd": "string",
+              "termination_grace_period_seconds": 0
             }
           }
         ],
-        "update_at": 1,
-        "version": "value",
-        "version_count": 1,
-        "version_id": "value",
-        "weight": 1,
-        "workload_type": "value"
+        "update_at": 1727320855887,
+        "version": "string",
+        "version_count": 2,
+        "version_id": "string",
+        "weight": 0,
+        "workload_type": "string"
       }
     ],
     "log_configs": [
       {
         "files": [
           {
-            "file_pattern": "value",
-            "log_path": "value"
+            "file_pattern": "string",
+            "log_path": "string"
           }
         ],
-        "log_group_id": "value",
-        "log_stream_id": "value",
-        "status": "value",
-        "type": "value"
+        "log_group_id": "string",
+        "log_stream_id": "string",
+        "status": "string",
+        "type": "string"
       }
     ],
-    "lts_strategy": "value",
-    "name": "value",
+    "lts_strategy": "POOL",
+    "name": "service001",
     "runtime_config": {
       "server_task_limit": {
-        "max_task": 1
+        "max_task": 0
       },
       "service_invoke": {
-        "auth_type": "value",
+        "auth_type": "string",
         "custom_urls": [
           {}
         ],
         "dynamic_routing_enable": true,
         "elb_connection": {
-          "ca_cert_id": "value",
-          "elb_id": "value",
+          "ca_cert_id": "string",
+          "elb_id": "string",
           "m_tls": true,
-          "server_cert_id": "value",
+          "server_cert_id": "string",
           "sni_cert_ids": [
             {}
           ]
@@ -2035,19 +2035,19 @@ hcloud ModelArts CreateInferService --skeleton
         "ems_enable": true,
         "fuse_configs": {
           "error_rate_fuse_enable": true,
-          "error_rate_threshold": 1
+          "error_rate_threshold": 0
         },
         "internet_access_enable": true,
         "intranet_approval_enable": true,
-        "metric_api_path": "value",
-        "metric_api_port": "value",
-        "metric_api_scheme": "value",
-        "port": 1,
-        "protocol": "value",
-        "request_retry_cnt_max": 1,
+        "metric_api_path": "string",
+        "metric_api_port": "string",
+        "metric_api_scheme": "string",
+        "port": 0,
+        "protocol": "string",
+        "request_retry_cnt_max": 0,
         "request_retry_enable": true,
-        "request_retry_interval_ms": 1,
-        "strategy": "value"
+        "request_retry_interval_ms": 0,
+        "strategy": "string"
       },
       "service_limit": {
         "ip_black_list": [
@@ -2057,23 +2057,23 @@ hcloud ModelArts CreateInferService --skeleton
           {}
         ],
         "rate_limit": {
-          "num": 1,
-          "unit": "value"
+          "num": 0,
+          "unit": "string"
         },
-        "request_size_limit": 1,
-        "request_timeout": 1
+        "request_size_limit": 0,
+        "request_timeout": 0
       },
       "service_secret": {
         "group_enable": true,
-        "group_id": 1,
+        "group_id": 0,
         "secret_enable": true,
-        "secret_type": "value",
+        "secret_type": "string",
         "secret_volumes": [
           {
-            "mount_path": "value",
-            "secret_key": "value",
-            "secret_name": "value",
-            "secret_value": "value"
+            "mount_path": "string",
+            "secret_key": "string",
+            "secret_name": "string",
+            "secret_value": "string"
           }
         ]
       },
@@ -2081,29 +2081,29 @@ hcloud ModelArts CreateInferService --skeleton
     },
     "schedule": [
       {
-        "duration": 1,
-        "time_unit": "value",
-        "type": "value"
+        "duration": 0,
+        "time_unit": "string",
+        "type": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ],
-    "task_type": "value",
-    "type": "value",
+    "task_type": "string",
+    "type": "REAL_TIME",
     "upgrade_config": {
       "rolling_update": {
-        "max_surge": "value",
-        "max_unavailable": "value"
+        "max_surge": "string",
+        "max_unavailable": "string"
       },
-      "type": "value"
+      "type": "string"
     },
-    "version": "value",
-    "workload_type": "value",
-    "workspace_id": "value"
+    "version": "0.0.1",
+    "workload_type": "string",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

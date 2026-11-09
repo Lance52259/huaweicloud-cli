@@ -44,14 +44,14 @@ hcloud GA CreateIpGroup --skeleton
 {
   "body": {
     "ip_group": {
-      "description": "value",
+      "description": "ip-group description",
       "ip_list": [
         {
-          "cidr": "value",
-          "description": "value"
+          "cidr": "127.0.0.0/24",
+          "description": "cidr description"
         }
       ],
-      "name": "value"
+      "name": "ip-group-name"
     }
   }
 }
@@ -69,6 +69,40 @@ hcloud GA CreateIpGroup --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    请求ID。
+  ip_group.id
+    string    IP地址组ID。
+  ip_group.name
+    string    IP地址组名称。
+  ip_group.description
+    string    IP地址组描述。
+  ip_group.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  ip_group.ip_list.[N].cidr
+    string    IP地址组中的IP网段，cidr格式。
+  ip_group.ip_list.[N].description
+    string    IP地址组中的IP网段描述。
+  ip_group.ip_list.[N].created_at
+    string    创建时间。
+  ip_group.associated_listeners.[N].listener_id
+    string    监听器ID。
+  ip_group.associated_listeners.[N].type
+    string    访问控制策略类型,即黑名单还是白名单, 取值：
+    - BLACK：黑名单
+    - WHITE：白名单
+  ip_group.created_at
+    string    创建时间。
+  ip_group.updated_at
+    string    更新时间。
+```
 
 ## 输出示例
 

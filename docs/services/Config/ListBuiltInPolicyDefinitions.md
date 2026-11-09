@@ -34,6 +34,60 @@ hcloud Config ListBuiltInPolicyDefinitions --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].id
+    string    策略id
+  value.[N].name
+    string    策略名字
+  value.[N].display_name
+    string    策略展示名
+  value.[N].policy_type
+    string    策略类型
+  value.[N].description
+    string    策略描述
+  value.[N].policy_rule_type
+    string    策略语法类型
+  value.[N].policy_rule
+    object    策略规则
+  value.[N].trigger_type
+    string    触发器类型，可选值：resource, period
+  value.[N].keywords.[N]
+    array<string>    关键字
+  value.[N].default_resource_types.[N].provider
+    string    云服务名称
+  value.[N].default_resource_types.[N].type
+    string    资源类型
+  value.[N].parameters.{*}.name
+    string    策略参数名字
+  value.[N].parameters.{*}.description
+    string    策略参数描述
+  value.[N].parameters.{*}.allowed_values.[N]
+    array<object>    策略参数允许值
+  value.[N].parameters.{*}.default_value
+    string    策略参数默认值
+  value.[N].parameters.{*}.minimum
+    number    策略参数的最小值，当参数类型为Integer或Float时生效。
+  value.[N].parameters.{*}.maximum
+    number    策略参数的最大值，当参数类型为Integer或Float时生效。
+  value.[N].parameters.{*}.min_items
+    integer    策略参数的最小项数，当参数类型为Array时生效。
+  value.[N].parameters.{*}.max_items
+    integer    策略参数的最大项数，当参数类型为Array时生效。
+  value.[N].parameters.{*}.min_length
+    integer    策略参数的最小字符串长度或每项的最小字符串长度，当参数类型为String或Array时生效。
+  value.[N].parameters.{*}.max_length
+    integer    策略参数的最大字符串长度或每项的最大字符串长度，当参数类型为String或Array时生效。
+  value.[N].parameters.{*}.pattern
+    string    策略参数的字符串正则要求或每项的字符串正则要求，当参数类型为String或Array时生效。
+  value.[N].parameters.{*}.type
+    string    策略参数类型
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

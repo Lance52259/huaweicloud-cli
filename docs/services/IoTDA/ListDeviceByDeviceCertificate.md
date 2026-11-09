@@ -51,9 +51,9 @@ hcloud IoTDA ListDeviceByDeviceCertificate --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "offset": 1
+    "limit": 0,
+    "marker": "string",
+    "offset": 0
   },
   "path": {
     "certificate_id": "value",

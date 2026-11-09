@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "associate_dc": [
         {}
       ],
-      "description": "value",
+      "description": "string",
       "disassociate_dc": [
         {}
       ],
-      "min_up_num": 1,
-      "name": "value"
+      "min_up_num": 0,
+      "name": "string"
     }
   },
   "path": {
@@ -79,6 +79,40 @@ hcloud DC UpdateLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  link_aggregation_group.id
+    string    Specifies the LAG ID.
+  link_aggregation_group.tenant_id
+    string    Specifies the project ID.
+  link_aggregation_group.name
+    string    Specifies the LAG name.
+  link_aggregation_group.description
+    string    Provides supplementary information about the LAG.
+  link_aggregation_group.work_mode
+    string    Specifies the negotiation mode of the LAG: static or LACP.
+  link_aggregation_group.min_up_num
+    integer    Specifies the lower threshold of active links in a LAG. When the number of active links is smaller than the lower threshold, the LAG status changes to **Down**.
+  link_aggregation_group.device_id
+    string    Specifies the ID of the device on which the LAG is used.
+  link_aggregation_group.status
+    string    Specifies the LAG status.
+  link_aggregation_group.admin_state_up
+    boolean    Specifies the administrative status of the LAG.
+  link_aggregation_group.enterprise_project_id
+    string    Specifies the ID of the enterprise project that the LAG belongs to.
+  link_aggregation_group.apply_time
+    string    Specifies the time when the LAG was requested. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.create_time
+    string    Specifies the time when the LAG was created. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.delete_time
+    string    Specifies the time when the LAG was deleted. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.public_border_group
+    string    Specifies the public border group corresponding to the AZ where the LAG is used.
+```
 
 ## Output Examples
 

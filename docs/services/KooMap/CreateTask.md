@@ -67,7 +67,7 @@ hcloud KooMap CreateTask --skeleton
 ```json
 {
   "body": {
-    "coordination": "value",
+    "coordination": "string",
     "csv_ids": [
       {}
     ],
@@ -80,14 +80,14 @@ hcloud KooMap CreateTask --skeleton
     "data_ids": [
       {}
     ],
-    "isClip": "value",
-    "isTile": "value",
-    "production_level": "value",
-    "shape_id": "value",
-    "task_description": "value",
-    "task_name": "value",
-    "task_type": "value",
-    "workspace_id": "value"
+    "isClip": "string",
+    "isTile": "string",
+    "production_level": "string",
+    "shape_id": "string",
+    "task_description": "string",
+    "task_name": "string",
+    "task_type": "string",
+    "workspace_id": "string"
   }
 }
 ```

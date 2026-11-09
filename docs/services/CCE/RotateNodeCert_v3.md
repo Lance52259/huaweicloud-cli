@@ -67,11 +67,11 @@ hcloud CCE RotateNodeCert/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "nodeList": [
       {
-        "nodeID": "value"
+        "nodeID": "string"
       }
     ]
   },

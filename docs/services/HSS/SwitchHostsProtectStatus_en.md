@@ -109,18 +109,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charging_mode": "value",
+    "charging_mode": "packet_cycle",
     "host_id_list": [
       {}
     ],
-    "resource_id": "value",
+    "resource_id": "af4d08ad-2b60-4916-a5cf-8d6a23956dda",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "version": "value"
+    "version": "hss.version.enterprise"
   },
   "path": {
     "project_id": "value"

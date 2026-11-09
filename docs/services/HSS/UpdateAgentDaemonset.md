@@ -120,22 +120,22 @@ hcloud HSS UpdateAgentDaemonset --skeleton
 ```json
 {
   "body": {
-    "agent_version": "value",
+    "agent_version": "3.2.10",
     "auto_upgrade": true,
-    "cce_protection_type": "value",
-    "charging_mode": "value",
-    "cluster_name": "value",
-    "invoked_service": "value",
-    "prefer_packet_cycle": true,
+    "cce_protection_type": "default",
+    "charging_mode": "default",
+    "cluster_name": "my_cluster_name",
+    "invoked_service": "hss",
+    "prefer_packet_cycle": false,
     "resource_info": {
-      "cpu_limit": "value",
-      "mem_limit": "value",
-      "mode": "value"
+      "cpu_limit": "0.2",
+      "mem_limit": "800",
+      "mode": "default"
     },
     "runtime_info": [
       {
-        "runtime_name": "value",
-        "runtime_path": "value"
+        "runtime_name": "podman_endpoint",
+        "runtime_path": "unix:///var/run/isulad.sock"
       }
     ],
     "schedule_info": {

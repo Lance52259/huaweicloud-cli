@@ -52,9 +52,9 @@ hcloud LakeFormation BatchExchangePartitions --skeleton
 ```json
 {
   "body": {
-    "dest_catalog_name": "value",
-    "dest_database_name": "value",
-    "dest_table_name": "value",
+    "dest_catalog_name": "hive",
+    "dest_database_name": "default",
+    "dest_table_name": "tbl",
     "partition_specification": {
       "{*}": "value"
     }

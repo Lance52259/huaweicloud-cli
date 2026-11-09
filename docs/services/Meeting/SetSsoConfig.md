@@ -82,24 +82,24 @@ hcloud Meeting SetSsoConfig --skeleton
 ```json
 {
   "body": {
-    "accFieldName": "value",
-    "androidSchemaUrl": "value",
-    "authorizeUrl": "value",
-    "clientId": "value",
-    "clientSecret": "value",
-    "domain": "value",
+    "accFieldName": "openid",
+    "androidSchemaUrl": "http://127.0.0.1:8444/schema/android",
+    "authorizeUrl": "http://127.0.0.1:8444/sns/userinfo",
+    "clientId": "18bc94a643bd4b93aab3179726120943",
+    "clientSecret": "fe2774a643ba4b33acf31797256d1320",
+    "domain": "clouddragon.huawei.com",
     "enableSSO": true,
-    "getTokenUrl": "value",
-    "getUserInfoUrl": "value",
-    "iosSchemaUrl": "value",
-    "oauth2ServerType": 1,
-    "pcSchemaUrl": "value",
-    "scope": "value",
-    "thirdAccessToken": "value",
-    "thirdEmail": "value",
-    "thirdHeadImgUrl": "value",
-    "thirdMobile": "value",
-    "thirdName": "value"
+    "getTokenUrl": "http://127.0.0.1:8444/sns/oauth2/access_token",
+    "getUserInfoUrl": "http://127.0.0.1:8444/sns/userinfo",
+    "iosSchemaUrl": "http://127.0.0.1:8444/schema/ios",
+    "oauth2ServerType": 0,
+    "pcSchemaUrl": "http://127.0.0.1:8444/schema/pc",
+    "scope": "string",
+    "thirdAccessToken": "access_token",
+    "thirdEmail": "string",
+    "thirdHeadImgUrl": "string",
+    "thirdMobile": "string",
+    "thirdName": "openid"
   }
 }
 ```

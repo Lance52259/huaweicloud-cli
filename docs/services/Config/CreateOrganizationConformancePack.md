@@ -56,14 +56,14 @@ hcloud Config CreateOrganizationConformancePack --skeleton
     "excluded_accounts": [
       {}
     ],
-    "name": "value",
-    "template_body": "value",
-    "template_key": "value",
-    "template_uri": "value",
+    "name": "string",
+    "template_body": "string",
+    "template_key": "string",
+    "template_uri": "string",
     "vars_structure": [
       {
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": {}
       }
     ]
   },
@@ -85,6 +85,28 @@ hcloud Config CreateOrganizationConformancePack --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  org_conformance_pack_id
+    string    组织合规规则包ID。
+  org_conformance_pack_name
+    string    组织合规规则包名称。
+  owner_id
+    string    组织合规规则包创建者。
+  organization_id
+    string    组织ID
+  org_conformance_pack_urn
+    string    组织合规规则包资源唯一标识。
+  vars_structure.[N].var_key
+    string    参数名称。
+  vars_structure.[N].var_value
+    object    参数的值。
+  created_at
+    string    组织合规规则包创建时间。
+  updated_at
+    string    组织合规规则包更新时间。
+```
 
 ## 输出示例
 

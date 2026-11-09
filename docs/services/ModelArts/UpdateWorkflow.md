@@ -159,14 +159,14 @@ hcloud ModelArts UpdateWorkflow --skeleton
       {
         "conditions": [
           {
-            "attribute": "value",
-            "operator": "value",
-            "value": "value"
+            "attribute": "string",
+            "operator": "string",
+            "value": {}
           }
         ],
         "delay": true,
-        "name": "value",
-        "type": "value",
+        "name": "eval_dataset",
+        "type": "dataset",
         "used_steps": [
           {}
         ],
@@ -175,47 +175,47 @@ hcloud ModelArts UpdateWorkflow --skeleton
         }
       }
     ],
-    "description": "value",
+    "description": "string",
     "labels": [
       {}
     ],
-    "name": "value",
+    "name": "string",
     "parameters": [
       {
         "constraint": {
           "{*}": "value"
         },
-        "default": "value",
+        "default": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
         "delay": true,
-        "description": "value",
+        "description": "该参数为一个算法的ID",
         "enum": [
           {}
         ],
-        "example": "value",
-        "format": "value",
-        "name": "value",
-        "type": "value",
+        "example": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
+        "format": "string",
+        "name": "training_algo_id",
+        "type": "str",
         "used_steps": [
           {}
         ],
-        "value": "value"
+        "value": "c5cbaab2-c54b-453d-a898-5583eda0a8e5"
       }
     ],
-    "smn_switch": "value",
+    "smn_switch": "string",
     "steps": [
       {
         "conditions": [
           {
-            "left": "value",
-            "right": "value",
-            "type": "value"
+            "left": {},
+            "right": {},
+            "type": "string"
           }
         ],
-        "created_at": "value",
+        "created_at": "string",
         "depend_steps": [
           {}
         ],
-        "description": "value",
+        "description": "string",
         "else_then_steps": [
           {}
         ],
@@ -224,38 +224,41 @@ hcloud ModelArts UpdateWorkflow --skeleton
         ],
         "inputs": [
           {
-            "data": "value",
-            "name": "value",
-            "type": "value",
-            "value": "value"
+            "data": {
+              "dataset_id": "0id4B4KncfMOALhLk9y",
+              "version_id": "fjnFcNxLkZzocqW8VlK"
+            },
+            "name": "training_set",
+            "type": "dataset：数据集。",
+            "value": {}
           }
         ],
-        "name": "value",
+        "name": "MyStep",
         "outputs": [
           {
             "config": {
               "{*}": "value"
             },
-            "name": "value",
-            "type": "value"
+            "name": "processed_dataset",
+            "type": "obs"
           }
         ],
         "policy": {
-          "max_execution_minutes": "value",
-          "poll_interval_seconds": "value"
+          "max_execution_minutes": "string",
+          "poll_interval_seconds": "string"
         },
         "properties": {
           "{*}": "value"
         },
-        "title": "value",
-        "type": "value"
+        "title": "string",
+        "type": "job"
       }
     ],
     "storages": [
       {
-        "name": "value",
-        "path": "value",
-        "type": "value"
+        "name": "storage_test",
+        "path": "test-storage/train",
+        "type": "obs"
       }
     ]
   },

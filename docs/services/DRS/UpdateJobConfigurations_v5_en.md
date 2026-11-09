@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "values": [
       {
-        "parameter_name": "value",
-        "parameter_value": "value"
+        "parameter_name": "string",
+        "parameter_value": "string"
       }
     ]
   },

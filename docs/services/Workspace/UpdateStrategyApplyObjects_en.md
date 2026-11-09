@@ -50,14 +50,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "add_objects": [
       {
-        "object_id": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_type": "DESKTOP"
       }
     ],
     "delete_ids": [
       {}
     ],
-    "operate_type": 1
+    "operate_type": 0
   },
   "path": {
     "project_id": "value",

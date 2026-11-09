@@ -25,12 +25,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order. The options are as follows:
+  --sort_dir
+    optional    array    query    Sorting order. The options are as follows:
     - desc: descending order
     - asc: ascending order
-  --sort_key.[N]
-    optional    array<string>    query    Pagination identifier
+  --sort_key
+    optional    array    query    Pagination identifier
 ```
 
 ## Examples
@@ -55,10 +55,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "limit": 1,
     "marker": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -77,6 +77,18 @@ hcloud CloudPond ListSupportedRegions/v1 --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  regions.[N].region_id
+    string    Region ID.
+  regions.[N].display_name
+    string    Region name.
+  page_info.next_marker
+    string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
+```
 
 ## Output Examples
 

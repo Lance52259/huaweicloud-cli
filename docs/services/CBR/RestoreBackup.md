@@ -54,18 +54,18 @@ hcloud CBR RestoreBackup --skeleton
   "body": {
     "restore": {
       "details": {
-        "destination_path": "value"
+        "destination_path": "string"
       },
       "mappings": [
         {
-          "backup_id": "value",
-          "volume_id": "value"
+          "backup_id": "string",
+          "volume_id": "string"
         }
       ],
       "power_on": true,
-      "resource_id": "value",
-      "server_id": "value",
-      "volume_id": "value"
+      "resource_id": "string",
+      "server_id": "string",
+      "volume_id": "string"
     }
   },
   "path": {

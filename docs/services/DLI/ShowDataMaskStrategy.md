@@ -42,13 +42,11 @@ hcloud DLI ShowDataMaskStrategy --cli-profile=profileName --project_id=value --s
     string    脱敏策略名称。
   project_id
     string    项目ID。
-  rules
-    array    列脱敏规则
-  rules.column_name
+  rules.[N].column_name
     string    列名。
-  rules.create_time
+  rules.[N].create_time
     integer    创建时间。
-  rules.rule_id
+  rules.[N].rule_id
     string    脱敏规则ID。
   strategy_id
     string    脱敏策略ID。

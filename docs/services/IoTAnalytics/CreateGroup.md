@@ -44,10 +44,10 @@ hcloud IoTAnalytics CreateGroup --skeleton
 ```json
 {
   "body": {
-    "cold_data_retention_policy": "value",
-    "description": "value",
-    "name": "value",
-    "warm_data_retention_policy": "value"
+    "cold_data_retention_policy": "string",
+    "description": "string",
+    "name": "string",
+    "warm_data_retention_policy": "string"
   },
   "path": {
     "project_id": "value"

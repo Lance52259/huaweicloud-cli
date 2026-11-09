@@ -30,6 +30,26 @@ hcloud RMS ShowTrackerConfig --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  channel.smn.region_id
+    string    Specifies the region ID.
+  channel.smn.project_id
+    string    Specifies the project ID.
+  channel.smn.topic_urn
+    string    Specifies the SMN topic URN.
+  channel.obs.bucket_name
+    string    Specifies the OBS bucket name.
+  channel.obs.region_id
+    string    Specifies the region ID.
+  selector.all_supported
+    boolean    Specifies whether to select all supported resources.
+  selector.resource_types.[N]
+    array<string>    Specifies the resource type.
+  agency_name
+    string    Specifies the IAM agency name.
+```
 
 ## Output Examples
 

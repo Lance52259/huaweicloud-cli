@@ -29,6 +29,12 @@ hcloud RGC DeregisterOrganizationalUnit --cli-profile=profileName --managed_orga
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  organizational_unit_operation_id
+    string    Operation ID of the asynchronous APIs.
+```
 
 ## Output Examples
 

@@ -56,6 +56,12 @@ hcloud CodeArtsRepo BatchValidateRepoNames/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    Check result
+```
 
 ## Output Examples
 

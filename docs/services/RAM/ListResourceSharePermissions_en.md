@@ -67,6 +67,28 @@ hcloud RAM ListResourceSharePermissions --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  associated_permissions.[N].permission_id
+    string    Permission ID.
+  associated_permissions.[N].permission_name
+    string    Name of the RAM managed permission.
+  associated_permissions.[N].resource_type
+    string    Resource type to which the permission applies.
+  associated_permissions.[N].status
+    string    Status of the permission.
+  associated_permissions.[N].created_at
+    string    Time when the permission was created.
+  associated_permissions.[N].updated_at
+    string    Time when the permission was last updated.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

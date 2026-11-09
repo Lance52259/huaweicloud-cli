@@ -49,10 +49,10 @@ hcloud AAD BatchCreateInstanceIpRule/v1 --skeleton
   "body": {
     "rules": [
       {
-        "forward_port": 1,
-        "forward_protocol": "value",
-        "source_ip": "value",
-        "source_port": 1
+        "forward_port": "8888",
+        "forward_protocol": "tcp",
+        "source_ip": "1.1.1.1,2.2.2.2",
+        "source_port": "8888"
       }
     ]
   },

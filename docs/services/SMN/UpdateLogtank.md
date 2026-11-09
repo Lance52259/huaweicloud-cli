@@ -44,8 +44,8 @@ hcloud SMN UpdateLogtank --skeleton
 ```json
 {
   "body": {
-    "log_group_id": "value",
-    "log_stream_id": "value"
+    "log_group_id": "d1b6c352-ee45-4196-9230-c74b7894e356",
+    "log_stream_id": "114960b4-1c26-48dd-93c2-4caae24aec49"
   },
   "path": {
     "logtank_id": "value",

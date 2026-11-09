@@ -35,8 +35,8 @@
       - true：使用。
       - false：不使用。
     **默认取值**：false。
-  --engine_types.[N]
-    optional    array<string>    query    **参数解释**：端点引擎类型列表。取值包括：
+  --engine_types
+    optional    array    query    **参数解释**：端点引擎类型列表。取值包括：
       - AuraJob：AuraJob引擎。
       - SparkSql：SparkSql引擎。
       - SparkJob：SparkJob引擎。
@@ -76,10 +76,10 @@ hcloud AIDataLake ListV2ProjectTags --skeleton
 {
   "path": {
     "project_id": "value",
-    "resource_type": "value"
+    "resource_type": "aidatalake-workspace"
   },
   "query": {
-    "engine_types.[N]": [
+    "engine_types": [
       "value1"
     ],
     "limit": 1,
@@ -101,9 +101,86 @@ hcloud AIDataLake ListV2ProjectTags --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total_count
+    integer    **参数解释**：项目标签总记录数。
+    **取值范围**：0~2147483647。
+  tags.[N].key
+    string    **参数解释**：项目资源标签的键。
+    **约束限制**：不涉及。
+    **取值范围**：长度1~128的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
+    **默认取值**：不涉及。
+  tags.[N].values.[N]
+    array<string>    **参数解释**：项目资源标签的值。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0~255个字符。
+    **默认取值**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "tags": [
+    {
+      "key": "tag_key",
+      "values": [
+        "tag_value"
+      ]
+    }
+  ],
+  "total_count": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

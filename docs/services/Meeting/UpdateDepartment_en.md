@@ -66,15 +66,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "deptName": "value",
+    "deptName": "Management Department",
     "designatedOutDeptCodes": [
       {}
     ],
-    "inPermission": "value",
-    "note": "value",
-    "outPermission": "value",
-    "parentDeptCode": "value",
-    "sortLevel": 1
+    "inPermission": "UNLIMITED",
+    "note": "Remark infomation",
+    "outPermission": "UNLIMITED",
+    "parentDeptCode": "1",
+    "sortLevel": 10000
   },
   "path": {
     "dept_code": "value"

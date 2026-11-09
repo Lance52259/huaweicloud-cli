@@ -32,6 +32,26 @@ hcloud EC ListEcnWithVpc --cli-profile=profileName --domain_id=value --ecn_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  ecn_vpc_relationships.[N].id
+    string    企业连接网络关联虚拟私有云ID
+  ecn_vpc_relationships.[N].vpc_id
+    string    虚拟私有云ID
+  ecn_vpc_relationships.[N].subnet_id
+    string    子网ID
+  ecn_vpc_relationships.[N].local_subnet_list.[N]
+    array<string>    本端子网列表
+  ecn_vpc_relationships.[N].remote_subnet_list.[N]
+    array<string>    对端子网列表
+  ecn_vpc_relationships.[N].region_id
+    string    区域ID
+  ecn_vpc_relationships.[N].status
+    string    状态
+  ecn_vpc_relationships.[N].created_at
+    string    创建时间
+```
 
 ## 输出示例
 

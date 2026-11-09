@@ -303,10 +303,10 @@ hcloud CodeArtsPipeline CreatePluginVersion --skeleton
 ```json
 {
   "body": {
-    "business_type": "value",
-    "business_type_display_name": "value",
-    "description": "value",
-    "display_name": "value",
+    "business_type": "Build",
+    "business_type_display_name": "构建",
+    "description": "这是一个测试插件",
+    "display_name": "测试插件",
     "execution_info": {
       "inner_execution_info": {
         "execution_type": "value",
@@ -321,35 +321,35 @@ hcloud CodeArtsPipeline CreatePluginVersion --skeleton
         ]
       }
     },
-    "icon_url": "value",
+    "icon_url": "string",
     "input_info": [
       {
-        "default_value": "value",
-        "layout_content": "value",
-        "name": "value",
-        "type": "value",
-        "validation": "value"
+        "default_value": "string",
+        "layout_content": "string",
+        "name": "string",
+        "type": "string",
+        "validation": "string"
       }
     ],
-    "is_private": 1,
-    "maintainers": "value",
-    "manifest_version": "value",
+    "is_private": 0,
+    "maintainers": "string",
+    "manifest_version": "string",
     "output_info": [
       {
-        "description": "value",
-        "name": "value",
-        "source": "value",
-        "type": "value",
-        "version": "value"
+        "description": "string",
+        "name": "string",
+        "source": "string",
+        "type": "string",
+        "version": "string"
       }
     ],
-    "plugin_composition_type": "value",
-    "plugin_name": "value",
-    "region": "value",
-    "runtime_attribution": "value",
-    "unique_id": "value",
-    "version": "value",
-    "version_description": "value"
+    "plugin_composition_type": "string",
+    "plugin_name": "my-test-plugin",
+    "region": "{region}",
+    "runtime_attribution": "agent",
+    "unique_id": "string",
+    "version": "0.0.1",
+    "version_description": "版本0.0.1，新增改动"
   },
   "path": {
     "domain_id": "value"

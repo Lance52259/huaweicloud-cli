@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "fw_instance_id": "value",
-    "item_id": "value",
-    "set_id": "value",
-    "type": "value"
+    "description": "string",
+    "fw_instance_id": "string",
+    "item_id": "string",
+    "set_id": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

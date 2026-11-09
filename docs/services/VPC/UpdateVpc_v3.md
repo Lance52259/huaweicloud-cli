@@ -53,8 +53,8 @@ hcloud VPC UpdateVpc/v3 --skeleton
   "body": {
     "dry_run": true,
     "vpc": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

@@ -70,30 +70,30 @@ hcloud OSM CreateFeedback --skeleton
 {
   "body": {
     "contacts": {
-      "address": "value",
-      "area": "value",
-      "company_name": "value",
+      "address": "xxxxxxxxxxx",
+      "area": "华南",
+      "company_name": "xxxx",
       "id_files": [
         {}
       ],
-      "id_type": 1,
-      "mail": "value",
-      "mobile": "value",
-      "name": "value",
-      "other_way": "value"
+      "id_type": 20,
+      "mail": "test@mail.com",
+      "mobile": "188xxxx6587",
+      "name": "name",
+      "other_way": "string"
     },
-    "content": "value",
+    "content": "侵权详情说明或举报内容及说明",
     "files": [
       {}
     ],
     "ip": {
-      "ip_area": "value",
-      "ip_content": "value",
-      "ip_number": "value",
-      "ip_type": "value"
+      "ip_area": "中国",
+      "ip_content": "知识产权情况简述",
+      "ip_number": "商标注册号/专利申请号",
+      "ip_type": "copyright"
     },
-    "title": "value",
-    "type": "value"
+    "title": "www.test.com",
+    "type": "infringement"
   }
 }
 ```

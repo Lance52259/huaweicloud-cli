@@ -80,6 +80,12 @@ hcloud CodeArtsRepo ListCommitAssociatedRefs/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<string>    Branch/tag list
+```
 
 ## Output Examples
 

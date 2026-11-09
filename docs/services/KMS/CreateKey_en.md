@@ -75,15 +75,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "key_alias": "value",
-    "key_description": "value",
-    "key_spec": "value",
-    "key_usage": "value",
-    "keystore_id": "value",
-    "origin": "value",
-    "sequence": "value",
-    "vm_id": "value"
+    "enterprise_project_id": "string",
+    "key_alias": "string",
+    "key_description": "string",
+    "key_spec": "AES_256",
+    "key_usage": "ENCRYPT_DECRYPT",
+    "keystore_id": "string",
+    "origin": "kms",
+    "sequence": "string",
+    "vm_id": "string"
   },
   "path": {
     "project_id": "value"

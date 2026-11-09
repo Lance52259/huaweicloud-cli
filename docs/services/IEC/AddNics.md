@@ -56,17 +56,17 @@ hcloud IEC AddNics --skeleton
 {
   "body": {
     "ipv6_bandwidth": {
-      "id": "value"
+      "id": "string"
     },
     "ipv6_enable": true,
-    "nic_num": 1,
+    "nic_num": 0,
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "instance_id": "value"

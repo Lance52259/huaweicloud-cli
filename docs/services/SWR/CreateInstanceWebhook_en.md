@@ -84,42 +84,42 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enabled": true,
     "event_types": [
       {}
     ],
-    "name": "value",
+    "name": "string",
     "scope_rules": [
       {
-        "repo_scope_mode": "value",
+        "repo_scope_mode": "string",
         "scope_selectors": {
           "{*}": [
             {
-              "decoration": "value",
-              "extras": "value",
-              "kind": "value",
-              "pattern": "value"
+              "decoration": "string",
+              "extras": "string",
+              "kind": "string",
+              "pattern": "string"
             }
           ]
         },
         "tag_selectors": [
           {
-            "decoration": "value",
-            "extras": "value",
-            "kind": "value",
-            "pattern": "value"
+            "decoration": "string",
+            "extras": "string",
+            "kind": "string",
+            "pattern": "string"
           }
         ]
       }
     ],
     "targets": [
       {
-        "address": "value",
-        "address_type": "value",
-        "auth_header": "value",
+        "address": "string",
+        "address_type": "string",
+        "auth_header": "string",
         "skip_cert_verify": true,
-        "type": "value"
+        "type": "string"
       }
     ]
   },

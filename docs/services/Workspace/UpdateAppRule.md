@@ -84,22 +84,22 @@ hcloud Workspace UpdateAppRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "rule": {
       "path_rule": {
-        "path": "value"
+        "path": "D:\\\\tmp"
       },
       "product_rule": {
-        "identify_condition": "value",
-        "process_name": "value",
-        "product_name": "value",
-        "product_version": "value",
-        "publisher": "value",
-        "support_os": "value",
-        "version": "value"
+        "identify_condition": "productName",
+        "process_name": "Huawei.exe",
+        "product_name": "HUAWEI",
+        "product_version": "1.0.0.1",
+        "publisher": "string",
+        "support_os": "Windows",
+        "version": "1.0.0.1"
       },
-      "scope": "value"
+      "scope": "PRODUCT"
     }
   },
   "path": {

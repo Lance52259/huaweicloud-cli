@@ -105,11 +105,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "calc_type": "value",
-    "domain_name": "value",
+    "calc_type": "bw_95",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "service_area": "value",
+    "enterprise_project_id": "all",
+    "service_area": "mainland_china",
     "start_time": 1
   }
 }
@@ -130,10 +130,8 @@ hcloud CDN ShowBandwidthCalc/v2 --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  bandwidth_calc
-    object    95th percentile bandwidth and average daily peak bandwidth information.
   bandwidth_calc.{*}
-    object    -
+    object    95th percentile bandwidth and average daily peak bandwidth information.
 ```
 
 ## Output Examples
@@ -144,16 +142,6 @@ Successful response (HTTP 200) fields:
 {
   "bandwidth_calc": {
     "{*}": {}
-  }
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
   }
 }
 ```

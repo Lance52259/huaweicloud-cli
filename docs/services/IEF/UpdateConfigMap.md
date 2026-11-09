@@ -49,7 +49,7 @@ hcloud IEF UpdateConfigMap --skeleton
       "configs": {
         "{*}": "value"
       },
-      "description": "value"
+      "description": "string"
     }
   },
   "path": {

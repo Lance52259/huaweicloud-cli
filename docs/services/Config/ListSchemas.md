@@ -34,6 +34,18 @@ hcloud Config ListSchemas --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].type
+    string    资源类型.
+  value.[N].schema
+    object    schema 内容.
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 
@@ -53,8 +65,7 @@ hcloud Config ListSchemas --cli-profile=profileName --domain_id=value
         "expireTime": "int",
         "ispSpec": "string",
         "serviceBandwidth": "int",
-        "specType": "int",
-        "type": "string"
+        "specType": "int"
       },
       "type": "aad.intances"
     }

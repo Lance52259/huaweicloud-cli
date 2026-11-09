@@ -72,30 +72,28 @@ hcloud ServiceStage ListApplications/v2 --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  applications
-    array    应用列表。
-  applications.component_count
-    integer    组件个数。
-  applications.create_time
-    integer    创建时间。
-  applications.creator
-    string    创建人。
-  applications.description
-    string    应用描述。
-  applications.enterprise_project_id
-    string    企业项目ID。
-  applications.id
-    string    应用ID。
-  applications.name
-    string    应用名称。
-  applications.project_id
-    string    项目ID。
-  applications.unified_model
-    string    是否开启统一模型
-  applications.update_time
-    integer    修改时间。
   count
     integer    应用总数。
+  applications.[N].component_count
+    integer    组件个数。
+  applications.[N].unified_model
+    string    是否开启统一模型
+  applications.[N].id
+    string    应用ID。
+  applications.[N].name
+    string    应用名称。
+  applications.[N].description
+    string    应用描述。
+  applications.[N].creator
+    string    创建人。
+  applications.[N].project_id
+    string    项目ID。
+  applications.[N].enterprise_project_id
+    string    企业项目ID。
+  applications.[N].create_time
+    integer    创建时间。
+  applications.[N].update_time
+    integer    修改时间。
 ```
 
 ## 输出示例
@@ -119,6 +117,16 @@ hcloud ServiceStage ListApplications/v2 --cli-profile=profileName --cli-jsonInpu
     }
   ],
   "count": 1
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

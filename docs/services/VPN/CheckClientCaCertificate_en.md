@@ -36,18 +36,18 @@ hcloud VPN CheckClientCaCertificate --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  expiration_time
-    string    Specifies the expiration time.
-  issuer
-    string    Specifies an issuer.
   name
     string    Specifies a certificate name.
-  serial_number
-    string    Specifies a serial number.
-  signature_algorithm
-    string    Specifies the signature algorithm of the client CA certificate.
+  issuer
+    string    Specifies an issuer.
   subject
     string    Specifies the body.
+  serial_number
+    string    Specifies a serial number.
+  expiration_time
+    string    Specifies the expiration time.
+  signature_algorithm
+    string    Specifies the signature algorithm of the client CA certificate.
 ```
 
 ## Output Examples

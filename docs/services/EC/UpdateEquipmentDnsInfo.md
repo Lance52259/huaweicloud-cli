@@ -45,8 +45,8 @@ hcloud EC UpdateEquipmentDnsInfo --skeleton
 ```json
 {
   "body": {
-    "master_dns": "value",
-    "slave_dns": "value"
+    "master_dns": "string",
+    "slave_dns": "string"
   },
   "path": {
     "domain_id": "value",

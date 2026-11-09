@@ -38,6 +38,15 @@ hcloud GaussDBforNoSQL ShowRedisPitrInfo --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  storage
+    string    **Definition**
+    Queries storage used for restoring a GeminiDB Redis instance to a specified point in time. Unit: GB
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -46,14 +55,6 @@ hcloud GaussDBforNoSQL ShowRedisPitrInfo --cli-profile=profileName --project_id=
 ```json
 {
   "storage": "10"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

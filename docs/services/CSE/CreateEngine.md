@@ -136,75 +136,75 @@ hcloud CSE CreateEngine --skeleton
 ```json
 {
   "body": {
-    "authType": "value",
+    "authType": "RBAC",
     "auth_cred": {
-      "pwd": "value"
+      "pwd": "string"
     },
     "azList": [
       {}
     ],
-    "capacityProductId": "value",
-    "description": "value",
-    "elbid": "value",
+    "capacityProductId": "string",
+    "description": "string",
+    "elbid": "string",
     "enginestateInfo": {
       "cluster": true,
       "singleEngine": true,
       "twinClusters": true
     },
     "enterpriseProject": {
-      "created_at": "value",
-      "description": "value",
-      "id": "value",
-      "label": "value",
-      "name": "value",
-      "status": 1,
-      "updated_at": "value"
+      "created_at": "string",
+      "description": "string",
+      "id": "string",
+      "label": "string",
+      "name": "string",
+      "status": 0,
+      "updated_at": "string"
     },
-    "flavor": "value",
+    "flavor": "cse.s1.small2",
     "flavorType": {
-      "availableCpuMemory": "value",
-      "availablePrefix": "value",
-      "cloudServiceType": "value",
-      "currentflavor": "value",
+      "availableCpuMemory": "string",
+      "availablePrefix": "string",
+      "cloudServiceType": "string",
+      "currentflavor": "string",
       "disable": true,
-      "flavor": "value",
-      "id": "value",
-      "licenseAmount": 1,
+      "flavor": "string",
+      "id": "string",
+      "licenseAmount": 0,
       "linear": true,
-      "microGatewayFlavor": "value",
+      "microGatewayFlavor": "string",
       "nodeFlavor": [
         {}
       ],
-      "nodeLimit": "value",
-      "spec": "value",
-      "specType": "value"
+      "nodeLimit": "string",
+      "spec": "string",
+      "specType": "string"
     },
     "inputs": {
       "{*}": "value"
     },
     "isFree": true,
     "maintenanceConfig": {
-      "time": "value",
-      "zone": "value"
+      "time": "string",
+      "zone": "string"
     },
-    "name": "value",
-    "networkId": "value",
-    "payment": "value",
-    "periodType": 1,
-    "productId": "value",
-    "publicIpId": "value",
+    "name": "string",
+    "networkId": "string",
+    "payment": 1,
+    "periodType": 0,
+    "productId": "string",
+    "publicIpId": "string",
     "resourceParams": {
-      "isAutoRenew": 1
+      "isAutoRenew": 0
     },
-    "specType": "value",
-    "subnetCidr": "value",
-    "subnetName": "value",
+    "specType": "CSE2",
+    "subnetCidr": "string",
+    "subnetName": "string",
     "tags": [
       {}
     ],
-    "vpc": "value",
-    "vpcCidr": "value",
-    "vpcId": "value"
+    "vpc": "string",
+    "vpcCidr": "string",
+    "vpcId": "string"
   },
   "path": {
     "project_id": "value"

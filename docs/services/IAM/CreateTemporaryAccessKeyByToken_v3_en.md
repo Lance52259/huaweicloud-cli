@@ -81,16 +81,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                   ]
                 }
               },
-              "Effect": "value",
+              "Effect": "Allow",
               "Resource": [
                 {}
               ]
             }
           ],
-          "Version": "value"
+          "Version": "1.1"
         },
         "token": {
-          "duration_seconds": 1
+          "duration_seconds": 3600
         }
       }
     }

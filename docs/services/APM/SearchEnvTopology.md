@@ -46,11 +46,11 @@ hcloud APM SearchEnvTopology --skeleton
 ```json
 {
   "body": {
-    "direction": "value",
-    "end_time": "value",
+    "direction": "string",
+    "end_time": "string",
     "filter_user": true,
-    "start_time": "value",
-    "target_env_id": 1
+    "start_time": "string",
+    "target_env_id": 0
   }
 }
 ```

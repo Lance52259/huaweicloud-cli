@@ -68,29 +68,29 @@ hcloud RMS CreatePolicyAssignments --skeleton
 {
   "body": {
     "custom_policy": {
-      "auth_type": "value",
+      "auth_type": "agency",
       "auth_value": {
         "{*}": "value"
       },
-      "function_urn": "value"
+      "function_urn": "string"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "parameters": {
       "{*}": {
-        "value": "value"
+        "value": {}
       }
     },
-    "period": "value",
-    "policy_assignment_type": "value",
-    "policy_definition_id": "value",
+    "period": "One_Hour",
+    "policy_assignment_type": "builtin",
+    "policy_definition_id": "string",
     "policy_filter": {
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_provider": "value",
-      "resource_type": "value",
-      "tag_key": "value",
-      "tag_value": "value"
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_provider": "string",
+      "resource_type": "string",
+      "tag_key": "string",
+      "tag_value": "string"
     }
   },
   "path": {
@@ -111,6 +111,50 @@ hcloud RMS CreatePolicyAssignments --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  policy_assignment_type
+    string    规则类型，包括预定义合规规则(builtin)和用户自定义合规规则(custom)
+  id
+    string    规则ID
+  name
+    string    规则名字
+  description
+    string    规则描述
+  policy_filter.region_id
+    string    区域ID
+  policy_filter.resource_provider
+    string    云服务名称
+  policy_filter.resource_type
+    string    资源类型
+  policy_filter.resource_id
+    string    资源ID
+  policy_filter.tag_key
+    string    标签键
+  policy_filter.tag_value
+    string    标签值
+  period
+    string    触发周期值，可选值：One_Hour, Three_Hours, Six_Hours, Twelve_Hours, TwentyFour_Hours
+  state
+    string    规则状态
+  created
+    string    规则创建时间
+  updated
+    string    规则更新时间
+  policy_definition_id
+    string    规则的策略ID
+  custom_policy.function_urn
+    string    自定义函数的urn
+  custom_policy.auth_type
+    string    自定义合规规则调用function方式
+  custom_policy.auth_value.{*}
+    object    method参数值，method为agency时，为{"agency_name":rms_fg_agency}, rms_fg_agency为授权RMS调用FunctionGraph接口的委托名称
+  parameters.{*}.value
+    object    规则参数值
+  created_by
+    string    规则的创建者
+```
 
 ## 输出示例
 

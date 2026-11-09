@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "indices": "value",
-    "name": "value"
+    "description": "string",
+    "indices": "myindex1,myindex2",
+    "name": "snapshot_001"
   },
   "path": {
     "cluster_id": "value",

@@ -60,10 +60,10 @@ hcloud DataArtsStudio UpdateDesignTableQuality --skeleton
 ```json
 {
   "body": {
-    "biz_type": "value",
-    "dirty_out_database": "value",
-    "dirty_out_prefix": "value",
-    "dirty_out_suffix": "value",
+    "biz_type": "TABLE_MODEL",
+    "dirty_out_database": "string",
+    "dirty_out_prefix": "string",
+    "dirty_out_suffix": "string",
     "dirty_out_switch": true
   },
   "path": {

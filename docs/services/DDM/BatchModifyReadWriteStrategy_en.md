@@ -36,7 +36,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --read_weight_list.[N].{*}
     optional    integer    body    **Parameter Explanation**：
     
-    Reading and Writing Strategies.
+    Percentage of instance reading and writing.
     
     **Constraints**：
     
@@ -61,6 +61,34 @@ hcloud DDM BatchModifyReadWriteStrategy --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  data
+    object    **Parameter Explanation**：
+    
+    Return message.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  request_id
+    string    **Parameter Explanation**：
+    
+    Request ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  success
+    boolean    **Parameter Explanation**：
+    
+    if successful
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

@@ -34,42 +34,42 @@ Successful response (HTTP 200) fields:
 ```text
   availability_zones
     string    Specifies the availability zones.
-  availability_zones.Professional1-NonFixedIP
-    string    Specifies the Professional1-NonFixedIP gateway Specifications.
-  availability_zones.Professional1-NonFixedIP.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.Professional1-NonFixedIP.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
-  availability_zones.Professional2-NonFixedIP
-    string    Specifies the Professional2-NonFixedIP gateway Specifications.
-  availability_zones.Professional2-NonFixedIP.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.Professional2-NonFixedIP.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
   availability_zones.basic
     string    Specifies the basic gateway Specifications.
-  availability_zones.basic.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.basic.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
-  availability_zones.gm
-    string    Specifies the GM gateway Specifications.
-  availability_zones.gm.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.gm.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
+  availability_zones.basic.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.basic.er.[N]
+    array<string>    Specifies AZs.
   availability_zones.professional1
     string    Specifies the professional1 gateway Specifications.
-  availability_zones.professional1.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.professional1.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
+  availability_zones.professional1.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.professional1.er.[N]
+    array<string>    Specifies AZs.
   availability_zones.professional2
     string    Specifies the professional2 gateway Specifications.
-  availability_zones.professional2.er
-    array    Specifies the list of AZs for VPN gateways associated with enterprise routers.
-  availability_zones.professional2.vpc
-    array    Specifies the list of AZs for VPN gateways associated with VPCs.
+  availability_zones.professional2.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.professional2.er.[N]
+    array<string>    Specifies AZs.
+  availability_zones.Professional1-NonFixedIP
+    string    Specifies the Professional1-NonFixedIP gateway Specifications.
+  availability_zones.Professional1-NonFixedIP.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.Professional1-NonFixedIP.er.[N]
+    array<string>    Specifies AZs.
+  availability_zones.Professional2-NonFixedIP
+    string    Specifies the Professional2-NonFixedIP gateway Specifications.
+  availability_zones.Professional2-NonFixedIP.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.Professional2-NonFixedIP.er.[N]
+    array<string>    Specifies AZs.
+  availability_zones.gm
+    string    Specifies the GM gateway Specifications.
+  availability_zones.gm.vpc.[N]
+    array<string>    Specifies AZs.
+  availability_zones.gm.er.[N]
+    array<string>    Specifies AZs.
   request_id
     string    Specifies a request ID.
 ```

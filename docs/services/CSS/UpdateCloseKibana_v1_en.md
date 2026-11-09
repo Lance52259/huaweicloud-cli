@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "eip_size": 1,
+    "eip_size": 5,
     "elb_white_list": {
       "enable_white_list": true,
-      "white_list": "value"
+      "white_list": "192.168.0.xx"
     }
   },
   "path": {

@@ -121,21 +121,21 @@ hcloud ProjectMan UpdatePlanInfo --skeleton
 ```json
 {
   "body": {
-    "baseline": "value",
-    "category": "value",
-    "created_by": "value",
-    "created_date": 1,
-    "description": "value",
-    "id": "value",
-    "modified_by": "value",
-    "owner": "value",
-    "parent_id": "value",
-    "plan_end_date": "value",
-    "plan_start_date": "value",
-    "state": "value",
-    "status": "value",
-    "title": "value",
-    "workload": "value"
+    "baseline": "baselined",
+    "category": "Iteration",
+    "created_by": "a360371833bf4c558f796fd707b44daf",
+    "created_date": 1706845715000,
+    "description": "描述",
+    "id": 956200745322848257,
+    "modified_by": "a360371833bf4c558f796fd707b44daf",
+    "owner": "a360371833bf4c558f796fd707b44daf",
+    "parent_id": 956239067176935424,
+    "plan_end_date": "2022-12-31",
+    "plan_start_date": "2022-12-08",
+    "state": "正在工作",
+    "status": "ended",
+    "title": "IR-01",
+    "workload": "string"
   },
   "path": {
     "plan_id": "value",

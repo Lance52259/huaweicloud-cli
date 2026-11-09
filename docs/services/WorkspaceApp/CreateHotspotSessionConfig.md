@@ -47,11 +47,11 @@ hcloud WorkspaceApp CreateHotspotSessionConfig --skeleton
 {
   "body": {
     "hotspot_exit_session_num": 1,
-    "hotspot_session_migration_enable": true,
+    "hotspot_session_migration_enable": false,
     "non_migrate_users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "xxx-xxx",
+        "user_name": "user001"
       }
     ]
   },

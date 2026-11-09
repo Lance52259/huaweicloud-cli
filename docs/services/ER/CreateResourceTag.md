@@ -52,8 +52,8 @@ hcloud ER CreateResourceTag --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {
@@ -76,6 +76,12 @@ hcloud ER CreateResourceTag --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 204）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

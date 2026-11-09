@@ -78,31 +78,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "binding_instance_id": "value",
-    "cdm_version": "value",
-    "cloud_service_type": "value",
-    "commodity_id": "value",
-    "eps_id": "value",
-    "extesion_package_type": "value",
-    "instance_name": "value",
-    "is_auto_renew": 1,
-    "net_id": "value",
-    "period_num": 1,
-    "period_type": 1,
-    "product_id": "value",
-    "promotion_info": "value",
-    "region_id": "value",
-    "resource_spec_code": "value",
-    "resource_type": "value",
-    "security_group_id": "value",
+    "availability_zone": "string",
+    "binding_instance_id": "string",
+    "cdm_version": "string",
+    "cloud_service_type": "string",
+    "commodity_id": "string",
+    "eps_id": "string",
+    "extesion_package_type": "string",
+    "instance_name": "string",
+    "is_auto_renew": 0,
+    "net_id": "string",
+    "period_num": 0,
+    "period_type": 0,
+    "product_id": "string",
+    "promotion_info": "string",
+    "region_id": "string",
+    "resource_spec_code": "string",
+    "resource_type": "string",
+    "security_group_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

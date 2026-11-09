@@ -59,16 +59,16 @@ hcloud ROMA CreateMultiTasks --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "crate task",
     "operation_types": [
       {}
     ],
-    "source_app_id": "value",
-    "target_app_id": "value",
-    "task_id": "value",
-    "task_name": "value",
-    "task_tag": "value",
-    "task_type": "value"
+    "source_app_id": "eaaa8ad0-f967-416a-ab73-d995ef656e89",
+    "target_app_id": "eaaa8ad0-f967-416a-ab73-d995ef656e89",
+    "task_id": "5b481c5c8e564ee4a301577e31d95159",
+    "task_name": "fdi_task_v2mysql-tomysql",
+    "task_tag": "fdi_autotest",
+    "task_type": "REALTIME"
   },
   "path": {
     "instance_id": "value",

@@ -45,11 +45,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "lines": [
       {}
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "linegroup_id": "value"

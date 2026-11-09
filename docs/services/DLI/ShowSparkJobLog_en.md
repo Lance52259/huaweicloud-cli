@@ -77,8 +77,8 @@ Successful response (HTTP 200) fields:
     integer    Start index of a log.
   id
     string    ID of a batch processing job.
-  log
-    array    Log of the current batch processing job.
+  log.[N]
+    array<string>    Log of the current batch processing job.
   total
     integer    Total number of records in a log.
 ```

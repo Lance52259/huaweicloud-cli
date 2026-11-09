@@ -50,8 +50,8 @@ hcloud CodeArtsRepo CreateCherryPickMergeRequest/v4 --skeleton
 ```json
 {
   "body": {
-    "branch": "value",
-    "message": "value",
+    "branch": "string",
+    "message": "string",
     "with_new_merge_request": true
   },
   "path": {
@@ -73,6 +73,16 @@ hcloud CodeArtsRepo CreateCherryPickMergeRequest/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  state
+    string    CherryPick结果
+  title
+    string    CherryPick标题
+  cherry_pick_branch_name
+    string    CherryPick临时分支名称
+```
 
 ## 输出示例
 

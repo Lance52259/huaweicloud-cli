@@ -17,16 +17,12 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --condition_expression
-    required    string    body    条件表达式
   --domain_id
     required    string    body    domainId
   --frequency.type
     required    string    body    时间类型。
   --notification_frequency
     required    integer    body    通知频率,单位(分钟)
-  --sql_alarm_level
-    required    string    body    告警级别
   --sql_alarm_rule_id
     required    string    body    SQL告警id
   --sql_alarm_rule_name
@@ -42,6 +38,30 @@
     >alarm_action_rule_name和notification_save_rule可以选填一个，如果都填，优先选择alarm_action_rule_name
   --alarm_rule_alias
     optional    string    body    规则名称
+  --condition_expression
+    optional    string    body    条件表达式
+  --condition_expressions.[N].alarm_level
+    optional    string    body    **参数解释：**
+    触发的告警级别。
+    **约束限制：**
+    不支持纯数字，不支持以数字开头的。
+    **取值范围：**
+    - Info：提示
+    - Minor：次要
+    - Major：重要
+    - Critical：紧急
+    **默认取值：**
+    不涉及。
+  --condition_expressions.[N].condition_expression
+    optional    string    body    **参数解释：**
+    触发告警的条件表达式。
+    **约束限制：**
+    - 不支持纯数字。
+    - 不支持以数字开头的。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --enterprise_project_id
     optional    string    body    **参数解释：**
     企业项目id信息。
@@ -64,6 +84,8 @@
     optional    boolean    body    是否管道符sql查询
   --recovery_policy
     optional    integer    body    恢复策略周期;默认为3
+  --sql_alarm_level
+    optional    string    body    告警级别
   --sql_alarm_rule_description
     optional    string    body    SQL告警信息描述
   --sql_requests.[N].custom_date.end
@@ -176,6 +198,12 @@ hcloud LTS UpdateSqlAlarmRule --skeleton
     "alarm_action_rule_name": "value",
     "alarm_rule_alias": "value",
     "condition_expression": "value",
+    "condition_expressions": [
+      {
+        "alarm_level": "value",
+        "condition_expression": "value"
+      }
+    ],
     "domain_id": "value",
     "enterprise_project_id": "value",
     "frequency": {
@@ -213,8 +241,8 @@ hcloud LTS UpdateSqlAlarmRule --skeleton
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "",
+        "value": ""
       }
     ],
     "trigger_condition_count": 1,
@@ -249,6 +277,38 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
     string    规则名称
   condition_expression
     string    条件表达式
+  condition_expressions
+    array    **参数解释：**
+    支持根据不同条件触发不同级别的告警。当使用该参数时，将优先使用该参数中的条件触发告警，无视condition_expression、sql_alarm_level参数。
+    **约束限制：**
+    不涉及。
+  condition_expressions.alarm_level
+    string    **参数解释：**
+    触发的告警级别。
+    **约束限制：**
+    不支持纯数字，不支持以数字开头的。
+    **取值范围：**
+    - Info：提示
+    - Minor：次要
+    - Major：重要
+    - Critical：紧急
+    **默认取值：**
+    不涉及。
+  condition_expressions.condition_expression
+    string    **参数解释：**
+    触发告警的条件表达式。
+    **约束限制：**
+    - 不支持纯数字。
+    - 不支持以数字开头的。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  create_time
+    integer    **参数解释：**
+    告警规则创建的时间，毫秒级的时间戳。
+    **取值范围**
+    不涉及。
   domain_id
     string    domainId
   frequency
@@ -357,6 +417,11 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
     日志组名称。
     **取值范围：**
     不涉及。
+  sql_requests.log_group_name_alias
+    string    **参数解释：**
+    日志组别名。
+    **约束限制：**
+    不涉及。
   sql_requests.log_stream_id
     string    **参数解释：**
     日志流ID。
@@ -366,6 +431,11 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
     string    **参数解释：**
     日志流名称。
     **取值范围：**
+    不涉及。
+  sql_requests.log_stream_name_alias
+    string    **参数解释：**
+    日志流别名。
+    **约束限制：**
     不涉及。
   sql_requests.search_time_range
     integer    **参数解释：**
@@ -411,6 +481,11 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
     触发条件：触发周期。
     **取值范围：**
     不涉及。
+  update_time
+    integer    **参数解释：**
+    告警规则最后一次修改的时间，毫秒级的时间戳。
+    **取值范围：**
+    不涉及。
   whether_recovery_policy
     boolean    **参数解释：**
     是否打开恢复通知。
@@ -428,6 +503,13 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
   "alarm_action_rule_name": "string",
   "alarm_rule_alias": "string",
   "condition_expression": "string",
+  "condition_expressions": [
+    {
+      "alarm_level": "string",
+      "condition_expression": "string"
+    }
+  ],
+  "create_time": 0,
   "domain_id": "string",
   "frequency": {
     "cron_expr": "string",
@@ -457,8 +539,10 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
       "is_time_range_relative": true,
       "log_group_id": "string",
       "log_group_name": "string",
+      "log_group_name_alias": "string",
       "log_stream_id": "string",
       "log_stream_name": "string",
+      "log_stream_name_alias": "string",
       "search_time_range": 0,
       "search_time_range_unit": "string",
       "sql": "string",
@@ -473,6 +557,7 @@ hcloud LTS UpdateSqlAlarmRule --cli-profile=profileName --cli-jsonInput=request.
   ],
   "trigger_condition_count": 0,
   "trigger_condition_frequency": 0,
+  "update_time": 0,
   "whether_recovery_policy": true
 }
 ```

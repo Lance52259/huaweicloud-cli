@@ -47,14 +47,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "application_id": "value",
-    "component_id": "value",
-    "domain_id": "value",
-    "group_id": "value",
+    "application_id": "6780dec23f1b240bc0295d11",
+    "component_id": "6823fb1d2717d06da8804777",
+    "domain_id": "string",
+    "group_id": "6823fb3a2717d06da880477f",
     "provider_obj": [
       {
-        "provider": "value",
-        "type": "value"
+        "provider": "ecs",
+        "type": "cloudservers"
       }
     ]
   }

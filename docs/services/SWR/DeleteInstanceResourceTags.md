@@ -46,8 +46,8 @@ hcloud SWR DeleteInstanceResourceTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

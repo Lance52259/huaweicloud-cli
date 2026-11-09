@@ -40,12 +40,10 @@ hcloud DLI ListResourcesTags --cli-profile=profileName --project_id=value --reso
 ```text
   count
     integer    标签数量。
-  tags
-    array    标签列表
-  tags.key
+  tags.[N].key
     string    Key
-  tags.values
-    array    Values
+  tags.[N].values.[N]
+    array<string>    Values
 ```
 
 ## 输出示例

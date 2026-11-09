@@ -27,6 +27,8 @@
     required    string    body    表示电子邮箱类型的字符串
   --emails.[N].value
     required    string    body    包含电子邮箱地址的字符串
+  --name
+    required    string    body    包含用户姓名信息的对象
   --name.family_name
     required    string    body    用户的姓氏
   --name.given_name
@@ -53,6 +55,8 @@
     optional    string    body    表示地址类型的字符串
   --emails.[N].verification_status
     optional    string    body    电子邮箱地址的验证状态
+  --enterprise
+    optional    string    body    包含用户工作相关信息的对象
   --enterprise.cost_center
     optional    string    body    成本中心
   --enterprise.department
@@ -61,6 +65,8 @@
     optional    string    body    分部
   --enterprise.employee_number
     optional    string    body    员工编号
+  --enterprise.manager
+    optional    string    body    经理
   --enterprise.manager.value
     optional    string    body    Manager信息
   --enterprise.organization
@@ -114,59 +120,59 @@ hcloud IdentityCenterStore CreateUser --skeleton
   "body": {
     "addresses": [
       {
-        "country": "value",
-        "formatted": "value",
-        "locality": "value",
-        "postal_code": "value",
+        "country": "string",
+        "formatted": "string",
+        "locality": "string",
+        "postal_code": "string",
         "primary": true,
-        "region": "value",
-        "street_address": "value",
-        "type": "value"
+        "region": "string",
+        "street_address": "string",
+        "type": "string"
       }
     ],
-    "display_name": "value",
+    "display_name": "string",
     "emails": [
       {
         "primary": true,
-        "type": "value",
-        "value": "value",
-        "verification_status": "value"
+        "type": "string",
+        "value": "string",
+        "verification_status": "NOT_VERIFIED"
       }
     ],
     "enterprise": {
-      "cost_center": "value",
-      "department": "value",
-      "division": "value",
-      "employee_number": "value",
+      "cost_center": "string",
+      "department": "string",
+      "division": "string",
+      "employee_number": "string",
       "manager": {
-        "value": "value"
+        "value": "string"
       },
-      "organization": "value"
+      "organization": "string"
     },
-    "locale": "value",
+    "locale": "string",
     "name": {
-      "family_name": "value",
-      "formatted": "value",
-      "given_name": "value",
-      "honorific_prefix": "value",
-      "honorific_suffix": "value",
-      "middle_name": "value"
+      "family_name": "string",
+      "formatted": "string",
+      "given_name": "string",
+      "honorific_prefix": "string",
+      "honorific_suffix": "string",
+      "middle_name": "string"
     },
-    "nickname": "value",
-    "password_mode": "value",
+    "nickname": "string",
+    "password_mode": "EMAIL",
     "phone_numbers": [
       {
         "primary": true,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       }
     ],
-    "preferred_language": "value",
-    "profile_url": "value",
-    "timezone": "value",
-    "title": "value",
-    "user_name": "value",
-    "user_type": "value"
+    "preferred_language": "string",
+    "profile_url": "string",
+    "timezone": "string",
+    "title": "string",
+    "user_name": "string",
+    "user_type": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -186,6 +192,16 @@ hcloud IdentityCenterStore CreateUser --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  user_id
+    string    身份源中IdentityCenter用户的全局唯一标识符（ID）
+  password
+    string    用于初始化密码的一次性密码
+```
 
 ## 输出示例
 

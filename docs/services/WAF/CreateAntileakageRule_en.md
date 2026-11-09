@@ -69,14 +69,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "block"
     },
-    "category": "value",
+    "category": "code",
     "contents": [
       {}
     ],
-    "description": "value",
-    "url": "value"
+    "description": "string",
+    "url": "string"
   },
   "path": {
     "policy_id": "value",

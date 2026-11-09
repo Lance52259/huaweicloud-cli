@@ -49,12 +49,12 @@ hcloud Workspace CreateUploadUrls --skeleton
 ```json
 {
   "body": {
-    "package_name": "value",
+    "package_name": "internal-doc-helper.tar.gz",
     "regions": [
       {}
     ],
-    "slug": "value",
-    "version": "value"
+    "slug": "internal-doc-helper",
+    "version": "1.0.0"
   }
 }
 ```

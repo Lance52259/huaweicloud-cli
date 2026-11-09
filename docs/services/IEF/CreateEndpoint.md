@@ -60,13 +60,13 @@ hcloud IEF CreateEndpoint --skeleton
 {
   "body": {
     "endpoint": {
-      "description": "value",
-      "ief_instance_id": "value",
-      "name": "value",
+      "description": "string",
+      "ief_instance_id": "string",
+      "name": "string",
       "properties": {
         "{*}": "value"
       },
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {

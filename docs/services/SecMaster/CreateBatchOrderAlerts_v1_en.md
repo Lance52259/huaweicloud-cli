@@ -60,11 +60,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "incident_content": {
       "incident_type": {
-        "category": "value",
-        "id": "value",
-        "incident_type": "value"
+        "category": "DDoS attack",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "incident_type": "DNS protocol attacks"
       },
-      "title": "value"
+      "title": "Attack incident."
     }
   },
   "path": {

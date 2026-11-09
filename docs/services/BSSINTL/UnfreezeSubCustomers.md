@@ -45,9 +45,9 @@ hcloud BSSINTL UnfreezeSubCustomers --skeleton
     "customer_ids": [
       {}
     ],
-    "indirect_partner_id": "value",
-    "reason": "value",
-    "unfreeze_type": "value"
+    "indirect_partner_id": "c9e731c********3122837b6",
+    "reason": "解冻原因",
+    "unfreeze_type": "ACCOUNT"
   }
 }
 ```

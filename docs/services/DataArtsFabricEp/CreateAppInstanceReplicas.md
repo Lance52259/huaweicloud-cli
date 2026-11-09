@@ -45,8 +45,8 @@ hcloud DataArtsFabricEp CreateAppInstanceReplicas --skeleton
     "app_instance_ids": [
       {}
     ],
-    "endpoint_id": "value",
-    "engine_instance_id": "value"
+    "endpoint_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "engine_instance_id": "ed61a6ac-8896-474d-b8dd-2ebc5b02bff8"
   },
   "path": {
     "workspace_id": "value"
@@ -69,6 +69,60 @@ hcloud DataArtsFabricEp CreateAppInstanceReplicas --cli-profile=profileName --cl
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

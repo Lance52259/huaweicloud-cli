@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desc": "value",
-    "locale": "value",
-    "name": "value",
-    "source": "value",
+    "desc": "It's a description",
+    "locale": "zh-cn",
+    "name": "keywords_template",
+    "source": "LTS",
     "templates": [
       {
-        "content": "value",
-        "sub_type": "value",
+        "content": "Alarm severity: ${event_severity};\nOccurrence time: ${starts_at};\nAlarm source: $event.metadata.resource_provider;\nResource type: $event.metadata.resource_type;\nResource ID: ${resources};\nStatistics Type: Keyword Statistics;\nexpression: $event.annotations.condition_expression;\ncurrent value: $event.annotations.current_value;\nStatistical period: $event.annotations.frequency;\nQuery time: $event.annotations.results[0].time;\nRun the $event.annotations.results[0].raw_results command to query logs.",
+        "sub_type": "email",
         "topic": "value"
       }
     ],

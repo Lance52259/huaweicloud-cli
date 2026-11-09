@@ -48,8 +48,8 @@ hcloud Live CheckDomainVerification/v1 --skeleton
 ```json
 {
   "body": {
-    "domain": "value",
-    "verify_type": "value"
+    "domain": "string",
+    "verify_type": "DNS"
   },
   "path": {
     "project_id": "value"

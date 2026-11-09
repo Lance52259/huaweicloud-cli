@@ -33,6 +33,20 @@ hcloud IAM CreateAccessKeyV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  access_key.user_id
+    string    IAM用户ID。
+  access_key.access_key_id
+    string    创建的永久访问密钥ID，即AK。
+  access_key.created_at
+    string    访问密钥创建时间。
+  access_key.secret_access_key
+    string    创建的SK。
+  access_key.status
+    string    访问密钥状态，可以为“启用”（active）或“停用”（inactive）。
+```
 
 ## 输出示例
 

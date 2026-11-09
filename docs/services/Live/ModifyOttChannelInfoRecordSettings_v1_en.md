@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "id": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "id": "channelId",
     "record_settings": {
-      "rollingbuffer_duration": 1
+      "rollingbuffer_duration": 0
     }
   },
   "path": {

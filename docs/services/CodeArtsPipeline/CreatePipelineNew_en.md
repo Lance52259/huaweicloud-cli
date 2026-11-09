@@ -623,12 +623,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "agency_name": "value",
     "cancel_strategy": "value",
     "concurrency_control": {
-      "concurrency_number": 1,
-      "create_time": 1,
-      "enable": true,
-      "exceed_action": "value",
-      "pipeline_id": "value",
-      "update_time": 1
+      "concurrency_number": 4,
+      "create_time": 1673495851000,
+      "enable": false,
+      "exceed_action": "ABORT",
+      "pipeline_id": "847a5317086c41798469d0868535943a",
+      "update_time": 1673495851000
     },
     "confidentiality_code": "value",
     "definition": "value",
@@ -660,17 +660,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "sources": [
       {
         "params": {
-          "alias": "value",
-          "codehub_id": "value",
-          "default_branch": "value",
-          "endpoint_id": "value",
-          "git_type": "value",
-          "git_url": "value",
-          "repo_name": "value",
-          "ssh_git_url": "value",
-          "web_url": "value"
+          "alias": "",
+          "codehub_id": 2111694089,
+          "default_branch": "master",
+          "endpoint_id": "",
+          "git_type": "codehub",
+          "git_url": "https://example.com/UnionSdkcsxm-wd00001/demo.git",
+          "repo_name": "demo",
+          "ssh_git_url": "git@example.com:UnionSdkcsxm-wd00001/demo.git",
+          "web_url": ""
         },
-        "type": "value"
+        "type": "code"
       }
     ],
     "triggers": [

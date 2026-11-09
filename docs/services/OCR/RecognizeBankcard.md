@@ -74,9 +74,9 @@ hcloud OCR RecognizeBankcard --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_text_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

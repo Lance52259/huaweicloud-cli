@@ -29,6 +29,20 @@ hcloud RGC ListConfigRuleCompliances --cli-profile=profileName --managed_account
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_id
+    string    纳管账号ID
+  config_rule_compliances.[N].rule_name
+    string    合规规则。
+  config_rule_compliances.[N].status
+    string    合规状态。
+  config_rule_compliances.[N].region
+    string    区域信息。
+  config_rule_compliances.[N].control_id
+    string    控制策略ID。
+```
 
 ## 输出示例
 

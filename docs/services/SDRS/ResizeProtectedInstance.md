@@ -54,11 +54,11 @@ hcloud SDRS ResizeProtectedInstance --skeleton
 {
   "body": {
     "resize": {
-      "dr_dedicated_host_id": "value",
-      "dr_flavorRef": "value",
-      "flavorRef": "value",
-      "production_dedicated_host_id": "value",
-      "production_flavorRef": "value"
+      "dr_dedicated_host_id": "string",
+      "dr_flavorRef": "string",
+      "flavorRef": "string",
+      "production_dedicated_host_id": "string",
+      "production_flavorRef": "string"
     }
   },
   "path": {

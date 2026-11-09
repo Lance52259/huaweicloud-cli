@@ -34,6 +34,28 @@ hcloud DLI ListAuthorizationPrivileges --cli-profile=profileName --project_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    对象类型
+  is_success
+    boolean    成功标识
+  message
+    string    响应信息
+  object_name
+    string    对象名称
+  object_type
+    string    对象类型
+  privileges.[N].is_admin
+    boolean    判断用户是否为管理员。
+  privileges.[N].object
+    string    授权对象，和赋权API中的“object”对应。
+  privileges.[N].privileges.[N]
+    array<string>    该用户在数据库上的权限。
+  privileges.[N].user_name
+    string    用户名称，即该用户在当前数据库上有权限。
+```
 
 ## 输出示例
 

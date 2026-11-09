@@ -341,26 +341,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "bindings": [
       {
-        "destination": "value",
-        "destination_type": "value",
-        "routing_key": "value",
-        "source": "value",
-        "vhost": "value"
+        "destination": "string",
+        "destination_type": "string",
+        "routing_key": "string",
+        "source": "string",
+        "vhost": "string"
       }
     ],
     "exchanges": [
       {
         "durable": true,
-        "name": "value",
-        "type": "value",
-        "vhost": "value"
+        "name": "string",
+        "type": "string",
+        "vhost": "string"
       }
     ],
     "queues": [
       {
         "durable": true,
-        "name": "value",
-        "vhost": "value"
+        "name": "string",
+        "vhost": "string"
       }
     ],
     "subscription_group_table": {
@@ -368,27 +368,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "consume_broadcast_enable": true,
         "consume_enable": true,
         "consume_from_min_enable": true,
-        "group_name": "value",
+        "group_name": "string",
         "notify_consumer_ids_changed_enable": true,
-        "retry_max_times": 1,
-        "retry_queue_nums": 1,
-        "which_broker_when_consume_slow": 1
+        "retry_max_times": 0,
+        "retry_queue_nums": 0,
+        "which_broker_when_consume_slow": 0
       }
     },
     "topic_config_table": {
       "{*}": {
         "order": true,
-        "perm": 1,
-        "read_queue_nums": 1,
-        "topic_filter_type": "value",
-        "topic_name": "value",
-        "topic_sys_flag": 1,
-        "write_queue_nums": 1
+        "perm": 0,
+        "read_queue_nums": 0,
+        "topic_filter_type": "string",
+        "topic_name": "string",
+        "topic_sys_flag": 0,
+        "write_queue_nums": 0
       }
     },
     "vhosts": [
       {
-        "name": "value"
+        "name": "string"
       }
     ]
   },

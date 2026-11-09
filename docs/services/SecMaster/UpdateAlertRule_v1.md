@@ -200,30 +200,30 @@ hcloud SecMaster UpdateAlertRule/v1 --skeleton
     "custom_properties": {
       "{*}": "value"
     },
-    "description": "value",
+    "description": "string",
     "event_grouping": true,
-    "query": "value",
-    "query_type": "value",
-    "rule_name": "value",
+    "query": "string",
+    "query_type": "SQL",
+    "rule_name": "Rule name",
     "schedule": {
-      "delay_interval": 1,
-      "frequency_interval": 1,
-      "frequency_unit": "value",
-      "overtime_interval": 1,
-      "period_interval": 1,
-      "period_unit": "value"
+      "delay_interval": 0,
+      "frequency_interval": 0,
+      "frequency_unit": "MINUTE",
+      "overtime_interval": 0,
+      "period_interval": 0,
+      "period_unit": "MINUTE"
     },
-    "severity": "value",
+    "severity": "TIPS",
     "simulation": true,
-    "status": "value",
+    "status": "ENABLED",
     "suppression": true,
     "triggers": [
       {
-        "accumulated_times": 1,
-        "expression": "value",
-        "mode": "value",
-        "operator": "value",
-        "severity": "value"
+        "accumulated_times": 0,
+        "expression": "string",
+        "mode": "COUNT",
+        "operator": "EQ",
+        "severity": "TIPS"
       }
     ]
   },

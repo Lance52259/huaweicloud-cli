@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "drain": true,
     "nodes": [
       {
-        "name": "value",
-        "quotaName": "value"
+        "name": "string",
+        "quotaName": "string"
       }
     ]
   },

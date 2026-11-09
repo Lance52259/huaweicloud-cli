@@ -44,8 +44,8 @@ hcloud VIAS UpdateVideoGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "video_group_name": "value",
+    "description": "string",
+    "video_group_name": "string",
     "video_source_ids": [
       {}
     ]

@@ -52,12 +52,12 @@ hcloud EG Refurbishobs --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "id": "value",
+    "agency_name": "string",
+    "id": "string",
     "transform": {
-      "template": "value",
-      "type": "value",
-      "value": "value"
+      "template": "{\"contant_boolean\": ${contant_boolean},\"contant_string\": \"${contant_string!\\\"default\\\"}\",\"varaible_string\": \"${contant_boolean}\",\"varaible_json_object\": ${varaible_json_object!\"null\"}}",
+      "type": "VARIABLE",
+      "value": "{\"contant_boolean\": true,\"contant_string\": \"constant\",\"varaible_string\": \"$.data.string\",\"varaible_json_object\": \"$.data.object\"}"
     }
   },
   "path": {

@@ -598,88 +598,88 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "admin_state_up": true,
       "autoscaling": {
         "enable": true,
-        "min_l7_flavor_id": "value"
+        "min_l7_flavor_id": "string"
       },
       "availability_zone_list": [
         {}
       ],
       "bandwidth": {
-        "id": "value"
+        "id": "string"
       },
-      "billing_info": "value",
-      "charge_mode": "value",
+      "billing_info": "string",
+      "charge_mode": "flavor",
       "deletion_protection_enable": true,
-      "description": "value",
+      "description": "string",
       "elb_virsubnet_ids": [
         {}
       ],
-      "enterprise_project_id": "value",
+      "enterprise_project_id": "string",
       "guaranteed": true,
-      "id": "value",
+      "id": "string",
       "ids": [
         {}
       ],
       "ip_target_enable": true,
       "ipv6_bandwidth": {
-        "id": "value"
+        "id": "string"
       },
-      "ipv6_vip_address": "value",
-      "ipv6_vip_port_id": "value",
-      "ipv6_vip_virsubnet_id": "value",
-      "l4_flavor_id": "value",
-      "l7_flavor_id": "value",
-      "name": "value",
-      "number": 1,
+      "ipv6_vip_address": "string",
+      "ipv6_vip_port_id": "string",
+      "ipv6_vip_virsubnet_id": "string",
+      "l4_flavor_id": "string",
+      "l7_flavor_id": "string",
+      "name": "string",
+      "number": 0,
       "prepaid_options": {
         "auto_pay": true,
         "auto_renew": true,
-        "cloud_service_console_url": "value",
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value"
+        "cloud_service_console_url": "string",
+        "period_num": 0,
+        "period_type": "month",
+        "promotion_info": "string"
       },
-      "project_id": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
-      "provider": "value",
+      "project_id": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "provider": "string",
       "proxy_protocol_extensions": [
         {
           "extension": {
-            "ep_id": "value",
-            "ep_service_id": "value"
+            "ep_id": "string",
+            "ep_service_id": "string"
           },
-          "ipv6_vip_address": "value",
-          "vip_address": "value"
+          "ipv6_vip_address": "string",
+          "vip_address": "string"
         }
       ],
       "publicip": {
         "bandwidth": {
-          "billing_info": "value",
-          "charge_mode": "value",
-          "id": "value",
-          "name": "value",
-          "share_type": "value",
-          "size": 1
+          "billing_info": "string",
+          "charge_mode": "bandwidth",
+          "id": "string",
+          "name": "string",
+          "share_type": "PER",
+          "size": 0
         },
-        "billing_info": "value",
-        "description": "value",
-        "ip_version": 1,
-        "network_type": "value"
+        "billing_info": "string",
+        "description": "string",
+        "ip_version": 0,
+        "network_type": "string"
       },
       "publicip_ids": [
         {}
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vip_address": "value",
-      "vip_port_id": "value",
-      "vip_subnet_cidr_id": "value",
-      "vpc_id": "value",
-      "waf_failure_action": "value"
+      "vip_address": "string",
+      "vip_port_id": "string",
+      "vip_subnet_cidr_id": "string",
+      "vpc_id": "string",
+      "waf_failure_action": "discard"
     }
   },
   "path": {

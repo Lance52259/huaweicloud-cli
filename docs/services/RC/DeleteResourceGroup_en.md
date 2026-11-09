@@ -33,15 +33,15 @@ hcloud RC DeleteResourceGroup --cli-profile=profileName --group_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  created
+  group_id
+    string    uuid
+  domain_id
+    string    -
+  group_name
     string    -
   description
     string    -
-  domain_id
-    string    -
-  group_id
-    string    uuid
-  group_name
+  created
     string    -
   updated
     string    -
@@ -52,14 +52,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "created": "string",
-  "description": "string",
-  "domain_id": "string",
-  "group_id": "string",
-  "group_name": "string",
-  "updated": "string"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

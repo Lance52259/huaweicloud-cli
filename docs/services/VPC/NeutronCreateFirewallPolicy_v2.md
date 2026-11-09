@@ -45,12 +45,12 @@ hcloud VPC NeutronCreateFirewallPolicy/v2 --skeleton
 {
   "body": {
     "firewall_policy": {
-      "audited": true,
-      "description": "value",
+      "audited": false,
+      "description": "description-01",
       "firewall_rules": [
         {}
       ],
-      "name": "value"
+      "name": "name-01"
     }
   }
 }

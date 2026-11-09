@@ -78,29 +78,29 @@ hcloud DLI CreateQueue --skeleton
 {
   "body": {
     "charging_mode": 1,
-    "cu_count": 1,
-    "description": "value",
-    "elastic_resource_pool_name": "value",
-    "engine": "value",
-    "enterprise_project_id": "value",
-    "feature": "value",
+    "cu_count": 16,
+    "description": "test",
+    "elastic_resource_pool_name": "string",
+    "engine": "string",
+    "enterprise_project_id": "string",
+    "feature": "string",
     "labels": [
       {}
     ],
-    "platform": "value",
+    "platform": "string",
     "properties": {
       "computeEngine": {
         "spark": {
-          "nativeEnabled": "value"
+          "nativeEnabled": "true"
         }
       }
     },
-    "queue_name": "value",
-    "queue_type": "value",
-    "resource_mode": 1,
+    "queue_name": "queue1",
+    "queue_type": "sql",
+    "resource_mode": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

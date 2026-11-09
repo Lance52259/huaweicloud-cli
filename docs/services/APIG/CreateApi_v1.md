@@ -324,108 +324,108 @@ hcloud APIG CreateApi/v1 --skeleton
 {
   "body": {
     "auth_opt": {
-      "app_code_auth_type": "value"
+      "app_code_auth_type": "DISABLE"
     },
-    "auth_type": "value",
-    "authorizer_id": "value",
+    "auth_type": "IAM",
+    "authorizer_id": "string",
     "backend_api": {
-      "authorizer_id": "value",
-      "remark": "value",
-      "req_method": "value",
-      "req_protocol": "value",
-      "req_uri": "value",
-      "timeout": 1,
-      "url_domain": "value",
-      "version": "value",
+      "authorizer_id": "7f9dab147a414f35a19d158da62e5264",
+      "remark": "描述",
+      "req_method": "GET",
+      "req_protocol": "HTTP",
+      "req_uri": "/bechmark",
+      "timeout": 3000,
+      "url_domain": "apig.example.com:7443",
+      "version": "v1",
       "vpc_info": {
-        "vpc_id": "value",
-        "vpc_proxy_host": "value"
+        "vpc_id": "7efb2b91155a4f6a9f45c5c95a6e4950",
+        "vpc_proxy_host": "www.example.com"
       },
       "vpc_status": 1
     },
     "backend_params": [
       {
-        "location": "value",
-        "name": "value",
-        "origin": "value",
-        "remark": "value",
-        "value": "value"
+        "location": "QUERY",
+        "name": "backParamName",
+        "origin": "REQUEST",
+        "remark": "后端参数描述",
+        "value": "paramName"
       }
     ],
-    "backend_type": "value",
-    "body_remark": "value",
-    "cors": true,
+    "backend_type": "HTTP",
+    "body_remark": "API请求体描述",
+    "cors": false,
     "func_info": {
-      "function_urn": "value",
-      "invocation_type": "value",
-      "remark": "value",
-      "timeout": 1,
-      "version": "value"
+      "function_urn": "urn:fss:cn-north-7:73d69ae0cfcf460190522d06b60f05ad:function:default:auto_testfunc00000",
+      "invocation_type": "async",
+      "remark": "描述信息",
+      "timeout": 3000,
+      "version": "v1"
     },
-    "group_id": "value",
-    "match_mode": "value",
+    "group_id": "b9be707660c5406394f8973e087bae20",
+    "match_mode": "NORMAL",
     "mock_info": {
-      "remark": "value",
-      "result_content": "value",
-      "version": "value"
+      "remark": "描述信息",
+      "result_content": "返回结果成功",
+      "version": "v1"
     },
-    "name": "value",
+    "name": "api_name",
     "policy_functions": [
       {
         "backend_params": [
           {
-            "location": "value",
-            "name": "value",
-            "origin": "value",
-            "remark": "value",
-            "value": "value"
+            "location": "QUERY",
+            "name": "backParamName",
+            "origin": "REQUEST",
+            "remark": "后端参数描述",
+            "value": "paramName"
           }
         ],
         "conditions": [
           {
-            "condition_origin": "value",
-            "condition_type": "value",
-            "condition_value": "value",
-            "req_param_name": "value"
+            "condition_origin": "param",
+            "condition_type": "exact",
+            "condition_value": "string",
+            "req_param_name": "string"
           }
         ],
-        "effect_mode": "value",
-        "function_urn": "value",
-        "invocation_type": "value",
-        "name": "value",
-        "timeout": 1,
-        "version": "value"
+        "effect_mode": "ALL",
+        "function_urn": "urn:fss:cn-north-7:73d69ae0cfcf460190522d06b60f05ad:function:default:auto_testfunc00000",
+        "invocation_type": "async",
+        "name": "string",
+        "timeout": 3000,
+        "version": "v1"
       }
     ],
     "policy_https": [
       {
         "backend_params": [
           {
-            "location": "value",
-            "name": "value",
-            "origin": "value",
-            "remark": "value",
-            "value": "value"
+            "location": "QUERY",
+            "name": "backParamName",
+            "origin": "REQUEST",
+            "remark": "后端参数描述",
+            "value": "paramName"
           }
         ],
         "conditions": [
           {
-            "condition_origin": "value",
-            "condition_type": "value",
-            "condition_value": "value",
-            "req_param_name": "value"
+            "condition_origin": "param",
+            "condition_type": "exact",
+            "condition_value": "string",
+            "req_param_name": "string"
           }
         ],
-        "effect_mode": "value",
-        "name": "value",
-        "req_method": "value",
-        "req_protocol": "value",
-        "req_uri": "value",
-        "timeout": 1,
-        "url_domain": "value",
+        "effect_mode": "ALL",
+        "name": "policyHttpBackName",
+        "req_method": "GET",
+        "req_protocol": "HTTP",
+        "req_uri": "/test",
+        "timeout": 3000,
+        "url_domain": "apig.example.com:7443",
         "vpc_info": {
-          "vpc_id": "value",
-          "vpc_proxy_host": "value"
+          "vpc_id": "7efb2b91155a4f6a9f45c5c95a6e4950",
+          "vpc_proxy_host": "www.example.com"
         },
         "vpc_status": 1
       }
@@ -434,57 +434,57 @@ hcloud APIG CreateApi/v1 --skeleton
       {
         "backend_params": [
           {
-            "location": "value",
-            "name": "value",
-            "origin": "value",
-            "remark": "value",
-            "value": "value"
+            "location": "QUERY",
+            "name": "backParamName",
+            "origin": "REQUEST",
+            "remark": "后端参数描述",
+            "value": "paramName"
           }
         ],
         "conditions": [
           {
-            "condition_origin": "value",
-            "condition_type": "value",
-            "condition_value": "value",
-            "req_param_name": "value"
+            "condition_origin": "param",
+            "condition_type": "exact",
+            "condition_value": "string",
+            "req_param_name": "string"
           }
         ],
-        "effect_mode": "value",
-        "name": "value",
-        "result_content": "value"
+        "effect_mode": "ALL",
+        "name": "string",
+        "result_content": "返回结果成功"
       }
     ],
-    "remark": "value",
-    "req_method": "value",
+    "remark": "API描述",
+    "req_method": "GET",
     "req_params": [
       {
-        "default_value": "value",
-        "enumerations": "value",
-        "json_schema": "value",
-        "location": "value",
-        "max_num": 1,
-        "max_size": 1,
-        "min_num": 1,
-        "min_size": 1,
-        "name": "value",
-        "regular": "value",
-        "remark": "value",
+        "default_value": "参数默认值",
+        "enumerations": "string",
+        "json_schema": "string",
+        "location": "QUERY",
+        "max_num": 0,
+        "max_size": 0,
+        "min_num": 0,
+        "min_size": 0,
+        "name": "paramName",
+        "regular": "string",
+        "remark": "描述信息",
         "required": 1,
-        "sample_value": "value",
-        "type": "value",
+        "sample_value": "参数示例值",
+        "type": "STRING",
         "valid_enable": 1
       }
     ],
-    "req_protocol": "value",
-    "req_uri": "value",
-    "response_id": "value",
-    "result_failure_sample": "value",
-    "result_normal_sample": "value",
+    "req_protocol": "HTTP",
+    "req_uri": "/test",
+    "response_id": "string",
+    "result_failure_sample": "失败返回示例",
+    "result_normal_sample": "正常响应示例",
     "tags": [
       {}
     ],
     "type": 1,
-    "version": "value"
+    "version": "v1"
   }
 }
 ```

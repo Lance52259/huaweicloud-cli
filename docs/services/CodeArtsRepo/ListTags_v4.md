@@ -103,6 +103,36 @@ hcloud CodeArtsRepo ListTags/v4 --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].name
+    string    标签名称
+  [N].message
+    string    标签描述
+  [N].target
+    string    目标commit_id
+  [N].gpgKey.gpg_name
+    string    gpg名称
+  [N].gpgKey.open_gpg_verified
+    boolean    是否开启gpg认证
+  [N].gpgKey.verification_status
+    integer    gpg认证状态
+  [N].gpgKey.gpg_primary_key_id
+    string    gpg初始化id
+  [N].gpgKey.gpg_nick_name
+    string    gpg昵称
+  [N].gpgKey.gpg_tenant_name
+    string    gpg租户昵称
+  [N].gpgKey.gpg_user_name
+    string    gpg用户名称
+  [N].can_delete
+    boolean    是否可以被删除
+  [N].can_read
+    boolean    是否可以被查看
+  [N].can_download
+    boolean    是否可以被下载
+```
 
 ## 输出示例
 

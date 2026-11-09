@@ -63,6 +63,12 @@ hcloud DDM ExecuteKillPhysicalProcesses --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  resp
+    string    Operation result.
+```
 
 ## Output Examples
 

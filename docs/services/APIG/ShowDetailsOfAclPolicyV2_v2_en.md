@@ -33,6 +33,27 @@ hcloud APIG ShowDetailsOfAclPolicyV2/v2 --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  acl_name
+    string    Name.
+  acl_type
+    string    Type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  acl_value
+    string    Access control objects.
+  entity_type
+    string    Object type.
+    - IP
+    - DOMAIN
+    - DOMAIN_ID
+  id
+    string    ID.
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

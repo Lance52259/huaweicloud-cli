@@ -70,13 +70,13 @@ hcloud CBS PostRequests --skeleton
       "domains": [
         {}
       ],
-      "top": 1
+      "top": 0
     },
-    "operate_type": 1,
-    "question": "value",
-    "session_id": "value",
+    "operate_type": 0,
+    "question": "string",
+    "session_id": "string",
     "threshold_enable": true,
-    "user_id": "value"
+    "user_id": "string"
   },
   "path": {
     "project_id": "value",

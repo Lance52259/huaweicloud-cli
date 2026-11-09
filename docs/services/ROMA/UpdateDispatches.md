@@ -61,12 +61,12 @@ hcloud ROMA UpdateDispatches --skeleton
 ```json
 {
   "body": {
-    "cron": "value",
+    "cron": "0 30 12 * * ?",
     "dispatch_interval": 1,
-    "period": "value",
-    "remark": "value",
-    "start_datetime": 1,
-    "use_quartz_cron": true
+    "period": "MIN",
+    "remark": "test",
+    "start_datetime": 1605234403206,
+    "use_quartz_cron": false
   },
   "path": {
     "dispatch_id": "value",

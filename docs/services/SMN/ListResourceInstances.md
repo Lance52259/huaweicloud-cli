@@ -151,17 +151,17 @@ hcloud SMN ListResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": 1000,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -169,16 +169,16 @@ hcloud SMN ListResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -186,7 +186,7 @@ hcloud SMN ListResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

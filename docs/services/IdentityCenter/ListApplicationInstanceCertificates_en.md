@@ -67,6 +67,30 @@ hcloud IdentityCenter ListApplicationInstanceCertificates --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_instance_certificates.[N].algorithm
+    string    Certificate generation algorithm.
+  application_instance_certificates.[N].certificate
+    string    Application certificate.
+  application_instance_certificates.[N].certificate_id
+    string    Application certificate ID.
+  application_instance_certificates.[N].expiry_date
+    integer    Certificate expiration time.
+  application_instance_certificates.[N].status
+    string    Certificate status.
+  application_instance_certificates.[N].key_size
+    string    Key size.
+  application_instance_certificates.[N].issue_date
+    integer    Certificate generation time.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

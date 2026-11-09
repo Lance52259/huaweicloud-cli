@@ -63,7 +63,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "defense_action": 1,
+    "defense_action": 101,
     "rule_ids": [
       {}
     ]

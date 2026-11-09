@@ -129,10 +129,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "file_id_list": [
         {}
       ],
-      "file_name": "value",
-      "file_type": "value",
+      "file_name": "string",
+      "file_type": "string",
       "risky": true,
-      "scan_type": "value"
+      "scan_type": "string"
     }
   },
   "path": {

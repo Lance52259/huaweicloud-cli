@@ -35,75 +35,63 @@ hcloud IAM ListOIDCProvidersV5/v5 --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  oidc_providers
-    array    **参数解释**：
-    OIDC 提供商列表。
-    
-    **取值范围**：
-    不涉及。
-  oidc_providers.client_ids
-    array    **参数解释**：
-    客户端 ID 列表。
-    
-    **取值范围**：
-    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
-  oidc_providers.created_at
-    string    **参数解释**：
-    提供商创建时间。
-    
-    **取值范围**：
-    不涉及。
-  oidc_providers.description
-    string    **参数解释**：
-    身份提供商描述。
-    
-    **取值范围**：
-    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
-  oidc_providers.name
-    string    **参数解释**：
-    OIDC 身份提供商的名称。
-    
-    **取值范围**：
-    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
-  oidc_providers.provider_id
+  oidc_providers.[N].provider_id
     string    **参数解释**：
     OIDC 身份提供商的 ID。
     
     **取值范围**：
     字符串长度在 1 到 64 之间，并且只能包含：字母、数字、中划线（-）。
-  oidc_providers.thumbprints
-    array    **参数解释**：
-    OIDC 身份提供商的服务器证书指纹列表。
+  oidc_providers.[N].name
+    string    **参数解释**：
+    OIDC 身份提供商的名称。
     
     **取值范围**：
-    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
-  oidc_providers.url
+    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
+  oidc_providers.[N].description
+    string    **参数解释**：
+    身份提供商描述。
+    
+    **取值范围**：
+    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
+  oidc_providers.[N].url
     string    **参数解释**：
     OIDC 身份提供商的 URL。
     
     **取值范围**：
     字符串长度在 1 到 255 之间。
-  oidc_providers.urn
+  oidc_providers.[N].urn
     string    **参数解释**：
     统一资源名称。
     
     **取值范围**：
     字符串长度在 16 到 1500 之间，并且只能包含：字母、数字、字符"/"、"="、"_"、":"、"-"。
-  page_info
-    object    **参数解释**：
-    分页信息。
+  oidc_providers.[N].client_ids.[N]
+    array<string>    **参数解释**：
+    客户端 ID 列表。
     
     **取值范围**：
-    不涉及。
-  page_info.current_count
-    integer    **参数解释**：
-    本页返回条目数量。
+    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
+  oidc_providers.[N].thumbprints.[N]
+    array<string>    **参数解释**：
+    OIDC 身份提供商的服务器证书指纹列表。
+    
+    **取值范围**：
+    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
+  oidc_providers.[N].created_at
+    string    **参数解释**：
+    提供商创建时间。
     
     **取值范围**：
     不涉及。
   page_info.next_marker
     string    **参数解释**：
     如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+    
+    **取值范围**：
+    不涉及。
+  page_info.current_count
+    integer    **参数解释**：
+    本页返回条目数量。
     
     **取值范围**：
     不涉及。

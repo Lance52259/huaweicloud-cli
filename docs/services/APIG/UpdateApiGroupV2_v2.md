@@ -48,8 +48,8 @@ hcloud APIG UpdateApiGroupV2/v2 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "remark": "value"
+    "name": "api_group_001",
+    "remark": "分组1"
   },
   "path": {
     "group_id": "value",

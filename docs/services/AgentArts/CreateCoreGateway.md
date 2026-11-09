@@ -106,8 +106,8 @@ hcloud AgentArts CreateCoreGateway --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "agent_gateway_id": "value",
+    "agency_name": "string",
+    "agent_gateway_id": "string",
     "authorizer_configuration": {
       "custom_jwt_authorizer": {
         "allowed_audience": [
@@ -122,51 +122,51 @@ hcloud AgentArts CreateCoreGateway --skeleton
         "custom_claims": [
           {
             "authorizing_claim_match_value": {
-              "match_operator": "value",
+              "match_operator": "equals",
               "match_value": {
-                "match_value_string": "value",
+                "match_value_string": "string",
                 "match_value_string_list": [
                   {}
                 ]
               }
             },
-            "inbound_token_claim_name": "value",
-            "inbound_token_claim_value_type": "value"
+            "inbound_token_claim_name": "string",
+            "inbound_token_claim_value_type": "string"
           }
         ],
-        "discovery_url": "value"
+        "discovery_url": "string"
       },
       "key_auth": {
         "api_keys": [
           {
-            "api_key": "value",
-            "api_key_name": "value"
+            "api_key": "string",
+            "api_key_name": "string"
           }
         ]
       }
     },
-    "authorizer_type": "value",
-    "description": "value",
+    "authorizer_type": "custom_jwt",
+    "description": "string",
     "log_delivery_configuration": {
       "enabled": true
     },
-    "name": "value",
+    "name": "string",
     "outbound_network_configuration": {
-      "network_mode": "value",
+      "network_mode": "public",
       "vpc_config": {
         "security_group_ids": [
           {}
         ],
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "vpc_id": "string"
       }
     },
     "protocol_configuration": {
       "mcp": {
         "search_configuration": {
-          "score_threshold": "value",
-          "search_type": "value",
-          "top_n": 1
+          "score_threshold": "string",
+          "search_type": "semantic",
+          "top_n": 0
         },
         "session_configuration": {
           "enabled": true
@@ -176,11 +176,11 @@ hcloud AgentArts CreateCoreGateway --skeleton
         ]
       }
     },
-    "protocol_type": "value",
+    "protocol_type": "mcp",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   }

@@ -108,31 +108,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "height": 1,
+    "description": "string",
+    "height": 0,
     "location": {
-      "location": "value",
-      "x_offset": 1,
-      "y_offset": 1
+      "location": "TOPLEFT",
+      "x_offset": 0,
+      "y_offset": 0
     },
-    "name": "value",
-    "picture_url": "value",
-    "scene": "value",
+    "name": "string",
+    "picture_url": "string",
+    "scene": "cloud_live",
     "text": {
-      "font": "value",
-      "font_color": "value",
-      "font_size": 1,
-      "format": "value",
+      "font": "string",
+      "font_color": "string",
+      "font_size": 0,
+      "format": "string",
       "location": {
-        "location": "value",
-        "x_offset": 1,
-        "y_offset": 1
+        "location": "TOPLEFT",
+        "x_offset": 0,
+        "y_offset": 0
       },
-      "shadow_color": "value",
-      "time_zone": "value"
+      "shadow_color": "#000000",
+      "time_zone": "UTC+0800"
     },
-    "type": 1,
-    "width": 1
+    "type": 0,
+    "width": 0
   },
   "path": {
     "project_id": "value"

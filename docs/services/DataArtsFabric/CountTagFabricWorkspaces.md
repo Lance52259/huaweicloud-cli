@@ -52,13 +52,13 @@ hcloud DataArtsFabric CountTagFabricWorkspaces --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "tag_value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "_sys_enterprise_project_id",
         "values": [
           {}
         ]
@@ -66,13 +66,13 @@ hcloud DataArtsFabric CountTagFabricWorkspaces --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "tag_key",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value"
@@ -106,6 +106,60 @@ hcloud DataArtsFabric CountTagFabricWorkspaces --cli-profile=profileName --cli-j
 ```json
 {
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

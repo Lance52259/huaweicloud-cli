@@ -34,6 +34,21 @@ hcloud CodeArtsRepo ShowNoteRequiredAttributes/v4 --cli-profile=profileName --re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].note_required_attributes.[N].name
+    string    **参数解释：**
+    必填字段名称。
+    描述：Body
+    严重程度：Severity
+    指派给：AssigneeId
+    意见分类：ReviewCategories
+    意见模块：ReviewModules
+  [N].note_required_attributes.[N].is_required
+    boolean    **参数解释：**
+    是否必填。
+```
 
 ## 输出示例
 

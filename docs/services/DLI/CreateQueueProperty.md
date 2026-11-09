@@ -48,14 +48,14 @@ hcloud DLI CreateQueueProperty --skeleton
   "body": {
     "properties": {
       "computeEngine": {
-        "maxInstance": 1,
+        "maxInstance": 2,
         "maxPrefetchInstance": 1,
         "spark": {
-          "nativeEnabled": "value"
+          "nativeEnabled": "true"
         }
       },
       "job": {
-        "maxConcurrent": 1
+        "maxConcurrent": 32
       }
     }
   },

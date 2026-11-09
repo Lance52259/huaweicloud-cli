@@ -78,10 +78,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "endpoint_uuid": "value",
+    "endpoint_uuid": "string",
     "force_fetch": true,
-    "password": "value",
-    "username": "value"
+    "password": "string",
+    "username": "string"
   },
   "path": {
     "repository_id": 1
@@ -101,6 +101,13 @@ hcloud CodeArtsRepo StartRemoteMirrorSynchronization/v4 --cli-profile=profileNam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  jid
+    string    **Definition**
+    Synchronization task ID.
+```
 
 ## Output Examples
 

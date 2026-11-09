@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "metric_code": "value",
-    "new_threshold": 1
+    "datastore_type": "mysql",
+    "metric_code": "sys001_cpu_usage",
+    "new_threshold": 87
   },
   "path": {
     "project_id": "value"

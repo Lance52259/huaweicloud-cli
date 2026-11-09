@@ -49,16 +49,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "principals": [
       {}
     ],
-    "resource_owner": "value",
+    "resource_owner": "self",
     "resource_share_ids": [
       {}
     ],
-    "resource_urn": "value"
+    "resource_urn": "string"
   }
 }
 ```
@@ -75,6 +75,24 @@ hcloud RAM SearchSharedPrincipals --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  shared_principals.[N].resource_share_id
+    string    ID of the resource share associated with the principal.
+  shared_principals.[N].id
+    string    Account ID of the principal or URN of the resource.
+  shared_principals.[N].created_at
+    string    Time when the principal was associated with the resource share.
+  shared_principals.[N].updated_at
+    string    Time when the resource share was last updated.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

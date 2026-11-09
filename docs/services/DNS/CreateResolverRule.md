@@ -43,14 +43,14 @@ hcloud DNS CreateResolverRule --skeleton
 ```json
 {
   "body": {
-    "domain_name": "value",
-    "endpoint_id": "value",
+    "domain_name": "string",
+    "endpoint_id": "string",
     "ipaddresses": [
       {
-        "ip": "value"
+        "ip": "string"
       }
     ],
-    "name": "value"
+    "name": "string"
   }
 }
 ```

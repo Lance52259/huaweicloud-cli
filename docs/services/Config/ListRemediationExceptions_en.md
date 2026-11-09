@@ -68,6 +68,22 @@ hcloud Config ListRemediationExceptions --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].resource_id
+    string    Resource ID.
+  value.[N].message
+    string    The reason for adding an exception.
+  value.[N].joined_at
+    string    The time when a remediation exception is added.
+  value.[N].created_by
+    string    The creator of a remediation exception.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

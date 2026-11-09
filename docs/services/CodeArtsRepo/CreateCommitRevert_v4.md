@@ -52,8 +52,8 @@ hcloud CodeArtsRepo CreateCommitRevert/v4 --skeleton
 ```json
 {
   "body": {
-    "branch": "value",
-    "message": "value",
+    "branch": "string",
+    "message": "string",
     "with_new_merge_request": true
   },
   "path": {
@@ -75,6 +75,60 @@ hcloud CodeArtsRepo CreateCommitRevert/v4 --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    id
+  message
+    string    消息
+  parent_ids.[N]
+    array<string>    父节点提交ID
+  authored_date
+    string    创建该分支的时间
+  author_name
+    string    创建者名称
+  author_email
+    string    创建者邮箱
+  committed_date
+    string    代码提交的日期和时间
+  committer_name
+    string    提交者名称
+  committer_email
+    string    提交者邮箱
+  open_gpg_verified
+    boolean    是否打开gpg校验
+  verification_status
+    integer    验证状态
+  gpg_primary_key_id
+    string    GPG公钥的标识符
+  name
+    string    用户名
+  gpg_nick_name
+    string    昵称
+  gpg_tenant_name
+    string    租户名
+  gpg_user_name
+    string    特定GPG用户相关的信息
+  short_id
+    string    8位commitId
+  created_at
+    string    创建时间
+  title
+    string    标题
+  author_avatar_url
+    string    作者头像url
+  committer_avatar_url
+    string    提交人头像url
+  state
+    string    以创建MR的形式Revert结果
+  cherry_pick_branch_name
+    string    CherryPick临时分支名
+  revert_branch_name
+    string    Revert临时分支名
+  iid
+    integer    变更请求 iid,仅变更请求返回
+```
 
 ## 输出示例
 

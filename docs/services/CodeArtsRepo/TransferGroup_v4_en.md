@@ -34,6 +34,64 @@ hcloud CodeArtsRepo TransferGroup/v4 --cli-profile=profileName --group_id=1 --ow
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    Repository group ID
+  full_name
+    string    Full name of the repository group
+  full_path
+    string    Full path of the repository group
+  my_role.id
+    integer    Member ID
+  my_role.access_level
+    integer    Member role value
+  my_role.role_namecn
+    string    Role name (CN)
+  my_role.role_namen
+    string    Role name
+  my_role.source_id
+    integer    Source repository group ID
+  my_role.source_type
+    string    Source type
+  my_role.user_id
+    integer    User ID
+  my_role.notification_level
+    integer    Suggestion level
+  my_role.created_at
+    string    Creation time
+  my_role.updated_at
+    string    Update time.
+  my_role.created_by_id
+    integer    Creator ID
+  my_role.invite_email
+    string    Invitation email
+  my_role.invite_token
+    string    Invitation token
+  my_role.invite_accepted_at
+    string    Invitation acceptance time
+  my_role.requested_at
+    string    Request time
+  my_role.expires_at
+    string    Expiration time
+  my_role.limited
+    boolean    Limit
+  my_role.isProjectAdmin
+    integer    Project administrator or not
+  my_role.isGroupCreator
+    integer    Organization creator or not
+  my_role.isRepoCreator
+    integer    Repository creator or not
+  my_role.roleShowFlag
+    integer    Display flag
+  name
+    string    Repository group name
+  parent_id
+    integer    Parent ID of the repository group
+  creator_id
+    integer    Repository group owner ID
+```
 
 ## Output Examples
 

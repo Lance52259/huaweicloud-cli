@@ -35,20 +35,14 @@ hcloud RC ListSchemas --cli-profile=profileName
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  value.[N].type
+    string    Resource type
+  value.[N].schema.{*}
+    string    schema content
   page_info.current_count
     integer    Number of resources on the current page
   page_info.next_marker
     string    Marker for the next page
-  value
-    array    schemas interface
-  value.schema
-    object    schema content
-  value.schema.{*}
-    string    -
-  value.type
-    string    Resource type
 ```
 
 ## Output Examples

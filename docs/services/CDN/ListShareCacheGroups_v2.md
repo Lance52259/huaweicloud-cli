@@ -47,6 +47,22 @@ hcloud CDN ListShareCacheGroups/v2 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    共享缓存配置总数量
+  share_cache_groups.[N].id
+    string    共享缓存ID
+  share_cache_groups.[N].group_name
+    string    共享缓存组名
+  share_cache_groups.[N].create_time
+    integer    共享缓存创建时间
+  share_cache_groups.[N].share_cache_records.[N].domain_name
+    string    共享缓存组关联域名
+  share_cache_groups.[N].primary_domain
+    string    共享缓存组主域名
+```
 
 ## 输出示例
 

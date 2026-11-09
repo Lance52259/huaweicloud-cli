@@ -35,6 +35,20 @@ hcloud CC ShowCrossBorderConsent/v3 --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  domain_cross_border_consent.domain_id
+    string    实例所属账号ID。
+  domain_cross_border_consent.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  domain_cross_border_consent.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  domain_cross_border_consent.current_status
+    string    当前状态
+```
 
 ## 输出示例
 

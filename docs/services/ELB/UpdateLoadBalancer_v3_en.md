@@ -381,49 +381,49 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "admin_state_up": true,
       "autoscaling": {
         "enable": true,
-        "min_l7_flavor_id": "value"
+        "min_l7_flavor_id": "string"
       },
-      "charge_mode": "value",
+      "charge_mode": "string",
       "deletion_protection_enable": true,
-      "description": "value",
+      "description": "string",
       "elb_virsubnet_ids": [
         {}
       ],
-      "gw_flavor_id": "value",
+      "gw_flavor_id": "string",
       "ip_target_enable": true,
       "ipv6_bandwidth": {
-        "id": "value"
+        "id": "string"
       },
-      "ipv6_vip_address": "value",
-      "ipv6_vip_port_id": "value",
-      "ipv6_vip_virsubnet_id": "value",
-      "l4_flavor_id": "value",
-      "l7_flavor_id": "value",
-      "name": "value",
+      "ipv6_vip_address": "string",
+      "ipv6_vip_port_id": "string",
+      "ipv6_vip_virsubnet_id": "string",
+      "l4_flavor_id": "string",
+      "l7_flavor_id": "string",
+      "name": "string",
       "prepaid_options": {
         "auto_pay": true,
-        "change_mode": "value",
-        "cloud_service_console_url": "value",
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value"
+        "change_mode": "immediate",
+        "cloud_service_console_url": "string",
+        "period_num": 0,
+        "period_type": "month",
+        "promotion_info": "string"
       },
-      "protection_reason": "value",
-      "protection_status": "value",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
       "proxy_protocol_extensions": [
         {
           "extension": {
-            "ep_id": "value",
-            "ep_service_id": "value"
+            "ep_id": "string",
+            "ep_service_id": "string"
           },
-          "ipv6_vip_address": "value",
-          "vip_address": "value"
+          "ipv6_vip_address": "string",
+          "vip_address": "string"
         }
       ],
-      "vip_address": "value",
-      "vip_port_id": "value",
-      "vip_subnet_cidr_id": "value",
-      "waf_failure_action": "value"
+      "vip_address": "string",
+      "vip_port_id": "string",
+      "vip_subnet_cidr_id": "string",
+      "waf_failure_action": "discard"
     }
   },
   "path": {

@@ -58,11 +58,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "console_url": "value",
+    "console_url": "string",
     "is_auto_pay": 1,
-    "is_auto_renew": 1,
-    "period_num": 1,
-    "period_type": 1
+    "is_auto_renew": 0,
+    "period_num": 0,
+    "period_type": 0
   },
   "path": {
     "cluster_id": "value",

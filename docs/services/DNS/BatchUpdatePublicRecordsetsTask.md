@@ -99,14 +99,14 @@ hcloud DNS BatchUpdatePublicRecordsetsTask --skeleton
     "filter": {
       "conditions": [
         {
-          "condition": "value",
-          "value": "value"
+          "condition": "string",
+          "value": "string"
         }
       ],
-      "relation": "value"
+      "relation": "string"
     },
     "update_info": {
-      "key": "value",
+      "key": "string",
       "values": [
         {}
       ]

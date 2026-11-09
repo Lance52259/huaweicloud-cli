@@ -44,7 +44,7 @@ hcloud DataArtsStudio BatchDeleteSecurityPermissionSetPermissions --skeleton
 ```json
 {
   "body": {
-    "dw_id": "value",
+    "dw_id": "string",
     "ids": [
       {}
     ]

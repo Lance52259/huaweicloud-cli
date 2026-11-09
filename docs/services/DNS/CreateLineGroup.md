@@ -44,11 +44,11 @@ hcloud DNS CreateLineGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "lines": [
       {}
     ],
-    "name": "value"
+    "name": "string"
   }
 }
 ```

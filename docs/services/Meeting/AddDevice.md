@@ -69,17 +69,17 @@ hcloud Meeting AddDevice --skeleton
 ```json
 {
   "body": {
-    "country": "value",
-    "deptCode": "value",
-    "description": "value",
-    "email": "value",
-    "model": "value",
-    "name": "value",
-    "phone": "value",
-    "prjCodeMode": 1,
-    "sendNotify": "value",
-    "sn": "value",
-    "status": 1
+    "country": "chinaPR",
+    "deptCode": "1",
+    "description": "description",
+    "email": "email@huawei.com",
+    "model": "TE30",
+    "name": "杭州XX大楼XXX会议室",
+    "phone": "+86123456789",
+    "prjCodeMode": 0,
+    "sendNotify": "0",
+    "sn": "I2lwxg01VgZWM1bmzEBzpC52ZvvOw3",
+    "status": 0
   }
 }
 ```

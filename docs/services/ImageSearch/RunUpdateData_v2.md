@@ -56,8 +56,8 @@ hcloud ImageSearch RunUpdateData/v2 --skeleton
     "custom_tags": {
       "{*}": "value"
     },
-    "desc": "value",
-    "item_id": "value"
+    "desc": "string",
+    "item_id": "string"
   },
   "path": {
     "project_id": "value",

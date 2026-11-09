@@ -22,8 +22,6 @@
     required    string    path    账号ID。
   --id
     required    string    path    实例ID。
-  --segment
-    required    object    body    -
   --segment.description
     optional    string    body    实例描述。不支持 <>。
   --segment.name
@@ -48,14 +46,14 @@ hcloud CC UpdateCloudConnectionSegment/v3 --skeleton
 {
   "body": {
     "segment": {
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value",
-    "id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -72,6 +70,34 @@ hcloud CC UpdateCloudConnectionSegment/v3 --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  segment.id
+    string    实例ID。
+  segment.domain_id
+    string    实例所属账号ID。
+  segment.cloud_connection_id
+    string    云连接实例ID。
+  segment.name
+    string    实例名称。
+  segment.description
+    string    实例描述。不支持 <>。
+  segment.state
+    string    云连接平面状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  segment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  segment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+```
 
 ## 输出示例
 

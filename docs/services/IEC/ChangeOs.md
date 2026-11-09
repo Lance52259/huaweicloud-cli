@@ -46,10 +46,10 @@ hcloud IEC ChangeOs --skeleton
 ```json
 {
   "body": {
-    "image_id": "value",
-    "key_name": "value",
+    "image_id": "e215580f-73ad-429d-b6f2-543394746666",
+    "key_name": "KeyPair-bda4",
     "metadata": {
-      "user_data": "value"
+      "user_data": "string"
     }
   },
   "path": {

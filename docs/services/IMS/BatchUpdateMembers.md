@@ -50,9 +50,9 @@ hcloud IMS BatchUpdateMembers --skeleton
     "images": [
       {}
     ],
-    "project_id": "value",
-    "status": "value",
-    "vault_id": "value"
+    "project_id": "edc89b490d7d4392898e19b2deb34797",
+    "status": "accepted",
+    "vault_id": "string"
   }
 }
 ```

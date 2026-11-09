@@ -64,9 +64,9 @@ hcloud Live UpdateDomainKeyChain/v1 --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "key": "value",
-    "timeout": 1
+    "auth_type": "d_sha256",
+    "key": "IbBIzklRGCyMEd18oPV9sxAuuwNIzT81",
+    "timeout": 3600
   },
   "path": {
     "project_id": "value"

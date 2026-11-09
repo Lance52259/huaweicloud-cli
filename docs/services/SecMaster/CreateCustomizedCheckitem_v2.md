@@ -109,28 +109,28 @@ hcloud SecMaster CreateCustomizedCheckitem/v2 --skeleton
 ```json
 {
   "body": {
-    "aggregation_handle_status": "value",
-    "audit_procedure": "value",
-    "cloud_server": "value",
-    "description": "value",
-    "impact": "value",
-    "level": "value",
-    "method": 1,
-    "name": "value",
-    "source": 1,
+    "aggregation_handle_status": "string",
+    "audit_procedure": "string",
+    "cloud_server": "cloudservices",
+    "description": "测试检查项",
+    "impact": "string",
+    "level": "medium",
+    "method": 0,
+    "name": "测试检查项",
+    "source": 2,
     "spec_checkitem_list": [
       {
-        "checkitem_uuid": "value",
-        "create_time": "value",
-        "language": "value",
-        "name": "value",
-        "remove_time": "value",
-        "specification_uuid": "value",
-        "uuid": "value"
+        "checkitem_uuid": "string",
+        "create_time": "string",
+        "language": "string",
+        "name": "string",
+        "remove_time": "string",
+        "specification_uuid": "string",
+        "uuid": "string"
       }
     ],
-    "uuid": "value",
-    "workflow_id": "value"
+    "uuid": "string",
+    "workflow_id": "string"
   },
   "path": {
     "project_id": "value",

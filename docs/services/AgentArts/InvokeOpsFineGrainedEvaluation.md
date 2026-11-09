@@ -174,31 +174,31 @@ hcloud AgentArts InvokeOpsFineGrainedEvaluation --skeleton
 {
   "body": {
     "data": {
-      "agent_output_variable": "value",
+      "agent_output_variable": "actual_output",
       "evaluation_object_config": {
-        "id": "value",
+        "id": "5d61ce56-ae88-4dbd-85e7-07a6b1f38b46",
         "inputs_mapping": {
-          "input": "value",
+          "input": "instruction",
           "workflow_input": {
-            "query": "value"
+            "query": "instruction"
           }
         },
-        "name": "value",
-        "type": "value",
-        "version": "value"
+        "name": "my-agent",
+        "type": "AGENT",
+        "version": "1772677877865"
       },
       "items": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "input",
+          "value": "请介绍一下量子计算的基本原理"
         }
       ],
       "trace_ids": [
         {}
       ]
     },
-    "evaluator_version": "value",
-    "scenario": "value",
+    "evaluator_version": "1.0.0",
+    "scenario": "dataset",
     "stream": true
   },
   "path": {

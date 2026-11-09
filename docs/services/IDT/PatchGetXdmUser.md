@@ -44,7 +44,7 @@ hcloud IDT PatchGetXdmUser --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
       "ids": [

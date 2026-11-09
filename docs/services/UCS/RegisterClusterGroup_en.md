@@ -42,13 +42,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "metadata": {
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "clusterIds": [
         {}
       ],
-      "description": "value"
+      "description": "string"
     }
   }
 }

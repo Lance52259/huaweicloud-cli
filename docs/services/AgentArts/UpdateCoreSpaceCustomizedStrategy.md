@@ -80,11 +80,11 @@ hcloud AgentArts UpdateCoreSpaceCustomizedStrategy --skeleton
 {
   "body": {
     "body": {
-      "name": "value",
+      "name": "string",
       "steps": [
         {
-          "instruction": "value",
-          "step_order": 1
+          "instruction": "string",
+          "step_order": 0
         }
       ]
     }

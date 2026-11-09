@@ -56,6 +56,15 @@ hcloud GaussDBforNoSQL CopyConfiguration --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  config_id
+    string    **Definition**
+    ID of the replicated parameter template.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -64,22 +73,6 @@ hcloud GaussDBforNoSQL CopyConfiguration --cli-profile=profileName --project_id=
 ```json
 {
   "config_id": "7b4e07852bd54016906e89461b3182cdpr06"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

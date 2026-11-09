@@ -66,11 +66,11 @@ hcloud GaussDBforopenGauss CreateDatabaseSchemas --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
+    "db_name": "string",
     "schemas": [
       {
-        "name": "value",
-        "owner": "value"
+        "name": "string",
+        "owner": "string"
       }
     ]
   },

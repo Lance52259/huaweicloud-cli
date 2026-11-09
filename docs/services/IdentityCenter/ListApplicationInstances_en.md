@@ -64,6 +64,174 @@ hcloud IdentityCenter ListApplicationInstances --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_instances.[N].active_certificate
+    string    Activated certificates.
+  application_instances.[N].active_certificate.algorithm
+    string    Certificate generation algorithm.
+  application_instances.[N].active_certificate.certificate
+    string    Application certificate.
+  application_instances.[N].active_certificate.certificate_id
+    string    Application certificate ID.
+  application_instances.[N].active_certificate.expiry_date
+    integer    Certificate expiration time.
+  application_instances.[N].active_certificate.status
+    string    Certificate status.
+  application_instances.[N].active_certificate.key_size
+    string    Key size.
+  application_instances.[N].active_certificate.issue_date
+    integer    Certificate generation time.
+  application_instances.[N].display
+    string    Display information of an application.
+  application_instances.[N].display.description
+    string    Application description.
+  application_instances.[N].display.display_name
+    string    Application display name.
+  application_instances.[N].display.icon
+    string    Application icon.
+  application_instances.[N].identity_provider_config
+    string    Identity provider configuration.
+  application_instances.[N].identity_provider_config.issuer_url
+    string    Identity provider issuer.
+  application_instances.[N].identity_provider_config.metadata_url
+    string    Identity provider metadata.
+  application_instances.[N].identity_provider_config.remote_login_url
+    string    Remote login link of the identity provider.
+  application_instances.[N].identity_provider_config.remote_logout_url
+    string    Remote logout link of the identity provider
+  application_instances.[N].application_instance_id
+    string    Unique ID of an application instance.
+  application_instances.[N].name
+    string    Application UUID.
+  application_instances.[N].visible
+    boolean    Whether an application is visible on the user portal.
+  application_instances.[N].response_config
+    string    Application attribute configuration.
+  application_instances.[N].response_config.properties.{*}.source.[N]
+    array<string>    Attribute mapping value.
+  application_instances.[N].response_config.subject
+    string    Subject attribute mapping configuration.
+  application_instances.[N].response_config.subject.source.[N]
+    array<string>    Attribute mapping value.
+  application_instances.[N].response_config.relay_state
+    string    Relay state.
+  application_instances.[N].response_config.ttl
+    string    Session expiration time.
+  application_instances.[N].response_schema_config
+    string    Configuration for application schema attribute mapping.
+  application_instances.[N].response_schema_config.properties.{*}.attr_name_format
+    string    Additional attribute format.
+  application_instances.[N].response_schema_config.properties.{*}.include
+    string    Included or not.
+  application_instances.[N].response_schema_config.subject
+    string    Schema configuration for subject attribute mapping.
+  application_instances.[N].response_schema_config.subject.name_id_format
+    string    NameID format.
+  application_instances.[N].response_schema_config.subject.include
+    string    Included or not.
+  application_instances.[N].response_schema_config.supported_name_id_formats.[N]
+    array<string>    Subject NameID format supported by an application.
+  application_instances.[N].security_config
+    string    Certificate configuration.
+  application_instances.[N].security_config.ttl
+    string    Certificate expiration time.
+  application_instances.[N].status
+    string    Application instance status.
+  application_instances.[N].template
+    string    Information about the template that an application depends on.
+  application_instances.[N].template.application
+    string    Display information of an application template.
+  application_instances.[N].template.application.application_id
+    string    Application ID. Its prefix is **app-**.
+  application_instances.[N].template.application.display
+    string    Display information of an application.
+  application_instances.[N].template.application.display.description
+    string    Application description.
+  application_instances.[N].template.application.display.display_name
+    string    Application display name.
+  application_instances.[N].template.application.display.icon
+    string    Application icon.
+  application_instances.[N].template.application.application_type
+    string    Application type.
+  application_instances.[N].template.response_config
+    string    Application attribute configuration.
+  application_instances.[N].template.response_config.properties.{*}.source.[N]
+    array<string>    Attribute mapping value.
+  application_instances.[N].template.response_config.subject
+    string    Subject attribute mapping configuration.
+  application_instances.[N].template.response_config.subject.source.[N]
+    array<string>    Attribute mapping value.
+  application_instances.[N].template.response_config.relay_state
+    string    Relay state.
+  application_instances.[N].template.response_config.ttl
+    string    Session expiration time.
+  application_instances.[N].template.response_schema_config
+    string    Mapping configuration of application attributes.
+  application_instances.[N].template.response_schema_config.properties.{*}.attr_name_format
+    string    Additional attribute format.
+  application_instances.[N].template.response_schema_config.properties.{*}.include
+    string    Included or not.
+  application_instances.[N].template.response_schema_config.subject
+    string    Schema configuration for subject attribute mapping.
+  application_instances.[N].template.response_schema_config.subject.name_id_format
+    string    NameID format.
+  application_instances.[N].template.response_schema_config.subject.include
+    string    Included or not.
+  application_instances.[N].template.response_schema_config.supported_name_id_formats.[N]
+    array<string>    Subject NameID format supported by an application.
+  application_instances.[N].template.sso_protocol
+    string    Supported protocols.
+  application_instances.[N].template.security_config
+    string    Certificate configuration.
+  application_instances.[N].template.security_config.ttl
+    string    Certificate expiration time.
+  application_instances.[N].template.service_provider_config
+    string    Service provider configuration.
+  application_instances.[N].template.service_provider_config.audience
+    string    SAML audience.
+  application_instances.[N].template.service_provider_config.require_request_signature
+    boolean    Whether a signature is required.
+  application_instances.[N].template.service_provider_config.consumers.[N].binding
+    string    SAML transmission protocol.
+  application_instances.[N].template.service_provider_config.consumers.[N].default_value
+    boolean    Whether the recipient is the default recipient.
+  application_instances.[N].template.service_provider_config.consumers.[N].location
+    string    SAML ACS Url
+  application_instances.[N].template.service_provider_config.start_url
+    string    Application startup URL.
+  application_instances.[N].template.template_id
+    string    Unique ID of an application template.
+  application_instances.[N].template.template_version
+    string    Application template version.
+  application_instances.[N].service_provider_config
+    string    Service provider configuration.
+  application_instances.[N].service_provider_config.audience
+    string    SAML audience.
+  application_instances.[N].service_provider_config.require_request_signature
+    boolean    Whether a signature is required.
+  application_instances.[N].service_provider_config.consumers.[N].binding
+    string    SAML transmission protocol.
+  application_instances.[N].service_provider_config.consumers.[N].default_value
+    boolean    Whether the recipient is the default recipient.
+  application_instances.[N].service_provider_config.consumers.[N].location
+    string    SAML ACS Url
+  application_instances.[N].service_provider_config.start_url
+    string    Application startup URL.
+  application_instances.[N].client_id
+    string    OIDC Client ID
+  application_instances.[N].end_user_visible
+    boolean    Visible to users or not.
+  application_instances.[N].managed_account
+    string    Account ID of a group member.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

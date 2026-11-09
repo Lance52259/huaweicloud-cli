@@ -119,16 +119,16 @@ hcloud CFW BatchCreateBlackWhiteList --skeleton
   "body": {
     "list_items": [
       {
-        "address": "value",
-        "address_type": 1,
-        "description": "value",
-        "direction": 1,
-        "port": "value",
-        "protocol": 1
+        "address": "1.1.1.1",
+        "address_type": 0,
+        "description": "string",
+        "direction": 0,
+        "port": "string",
+        "protocol": 6
       }
     ],
-    "list_type": 1,
-    "object_id": "value"
+    "list_type": 0,
+    "object_id": "string"
   },
   "path": {
     "project_id": "value"

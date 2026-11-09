@@ -101,20 +101,20 @@ hcloud eiHealth UpdateApp/v1 --skeleton
     "commands": [
       {}
     ],
-    "description": "value",
-    "icon": "value",
-    "image": "value",
+    "description": "description",
+    "icon": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTZweCIgaGVpZ2h0PSIxNnB4IiB2aWV3Qm94PSIwIDAgMTYgMTYiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8IS0tIEdlbmVyYXRvcjogU2tldGNoIDU2LjMgKDgxNzE2KSAtIGh0dHBzOi8vc2tldGNoLmNvbSAtLT4KICAgIDx0aXRsZT50YWJsZS1zdWNjZXNzPC90aXRsZT4KICAgIDxkZXNjPkNyZWF0ZWQgd2l0aCBTa2V0Y2guPC9kZXNjPgogICAgPGcgaWQ9Iumhtemdoi0xIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj4KICAgICAgICA8ZyBpZD0iSWNvbiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTI0LjAwMDAwMCwgLTE5Ny4wMDAwMDApIj4KICAgICAgICAgICAgPGcgaWQ9IuaIkOWKnyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQuMDAwMDAwLCAxOTcuMDAwMDAwKSI+CiAgICAgICAgICAgICAgICA8cGF0aCBkPSJNOCwwIEMzLjU4MiwwIDAsMy41ODIgMCw4IEMwLDEyLjQxOCAzLjU4MiwxNiA4LDE2IEMxMi40MTgsMTYgMTYsMTIuNDE4IDE2LDggQzE2LDMuNTgyIDEyLjQxOCwwIDgsMCBaIiBpZD0i5b2i54q2IiBmaWxsPSIjNjNBQzZEIiBmaWxsLXJ1bGU9Im5vbnplcm8iPjwvcGF0aD4KICAgICAgICAgICAgICAgIDxwb2x5Z29uIGlkPSLot6/lvoQiIGZpbGw9IiNGRkZGRkYiIHBvaW50cz0iNi45MDcgMTIuMDcxIDMuMDcxIDguMjM2IDQuNDg1IDYuODIyIDYuOTA2IDkuMjQzIDExLjUxNCA0LjYzNiAxMi45MjggNi4wNSI+PC9wb2x5Z29uPgogICAgICAgICAgICA8L2c+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4=",
+    "image": "gwj-test-01/busybox:latest",
     "inputs": [
       {
-        "concurrent": "value",
-        "description": "value",
+        "concurrent": "vars_iter",
+        "description": "parameter description",
         "enum": [
           {}
         ],
-        "name": "value",
-        "pattern": "value",
+        "name": "dir-parameter-in",
+        "pattern": "*.fastq",
         "required": true,
-        "type": "value",
+        "type": "DIRECTORY",
         "values": [
           {}
         ]
@@ -123,34 +123,34 @@ hcloud eiHealth UpdateApp/v1 --skeleton
     "labels": [
       {}
     ],
-    "name": "value",
+    "name": "demo-app-{@UniqueIndex}",
     "node_labels": [
       {}
     ],
     "outputs": [
       {
-        "description": "value",
+        "description": "parameter description",
         "enum": [
           {}
         ],
-        "name": "value",
-        "pattern": "value",
+        "name": "dir-parameter-out",
+        "pattern": "*.fastq",
         "required": true,
-        "type": "value",
+        "type": "DIRECTORY",
         "values": [
           {}
         ]
       }
     ],
     "resources": {
-      "cpu": "value",
-      "cpu_type": "value",
-      "gpu": "value",
-      "gpu_type": "value",
-      "memory": "value"
+      "cpu": "1C",
+      "cpu_type": "X86",
+      "gpu": "0",
+      "gpu_type": "GPU",
+      "memory": "1G"
     },
-    "summary": "value",
-    "version": "value"
+    "summary": "summary",
+    "version": "1.0.{@UniqueIndex}"
   },
   "path": {
     "app_id": "value",

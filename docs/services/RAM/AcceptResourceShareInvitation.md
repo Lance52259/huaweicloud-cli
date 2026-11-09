@@ -32,6 +32,26 @@ hcloud RAM AcceptResourceShareInvitation --cli-profile=profileName --resource_sh
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_share_invitation.receiver_account_id
+    string    接收资源共享邀请的账号ID。
+  resource_share_invitation.resource_share_id
+    string    资源共享实例的ID。
+  resource_share_invitation.resource_share_name
+    string    资源共享实例的名称。
+  resource_share_invitation.resource_share_invitation_id
+    string    资源共享邀请的ID。
+  resource_share_invitation.sender_account_id
+    string    发送资源共享邀请的账号ID。
+  resource_share_invitation.status
+    string    资源共享邀请的当前状态。
+  resource_share_invitation.created_at
+    string    创建邀请的时间。
+  resource_share_invitation.updated_at
+    string    最后一次更新邀请的时间。
+```
 
 ## 输出示例
 

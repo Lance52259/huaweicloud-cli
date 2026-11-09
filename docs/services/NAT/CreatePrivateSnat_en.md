@@ -48,13 +48,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "snat_rule": {
-      "cidr": "value",
-      "description": "value",
-      "gateway_id": "value",
+      "cidr": "string",
+      "description": "snat rule description",
+      "gateway_id": "0adefb29-a6c2-48a5-8637-2be67fa03fec",
       "transit_ip_ids": [
         {}
       ],
-      "virsubnet_id": "value"
+      "virsubnet_id": "3faa719d-6d18-4ccb-a5c7-33e65a09663e"
     }
   },
   "path": {

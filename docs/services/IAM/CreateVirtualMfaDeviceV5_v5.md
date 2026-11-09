@@ -32,6 +32,14 @@ hcloud IAM CreateVirtualMfaDeviceV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  virtual_mfa_device.serial_number
+    string    MFA设备序列号。
+  virtual_mfa_device.base32_string_seed
+    string    密钥信息，用于第三方生成图片验证码。
+```
 
 ## 输出示例
 

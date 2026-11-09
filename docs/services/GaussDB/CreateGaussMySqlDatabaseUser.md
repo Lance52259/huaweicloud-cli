@@ -60,18 +60,18 @@ hcloud GaussDB CreateGaussMySqlDatabaseUser --skeleton
   "body": {
     "users": [
       {
-        "comment": "value",
+        "comment": "string",
         "databases": [
           {
-            "name": "value",
+            "name": "string",
             "readonly": true
           }
         ],
         "hosts": [
           {}
         ],
-        "name": "value",
-        "password": "value"
+        "name": "string",
+        "password": "string"
       }
     ]
   },

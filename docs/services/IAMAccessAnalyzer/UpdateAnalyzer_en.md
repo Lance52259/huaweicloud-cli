@@ -20,7 +20,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --configuration.unused_access.unused_access_age
     optional    integer    body    Preset number of days for generating findings
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].account_ids.[N]
-    optional    array<string>    body    Account ID list.
+    optional    array<string>    body    Unique ID of an account.
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].key
     optional    string    body    Tag key
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].value
@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "configuration": {
       "unused_access": {
-        "unused_access_age": 1,
+        "unused_access_age": 0,
         "unused_analysis_rule": {
           "exclusions": [
             {
@@ -55,8 +55,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               ],
               "resource_tags": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ]
             }

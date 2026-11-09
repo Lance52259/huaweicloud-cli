@@ -66,6 +66,22 @@ hcloud RC ShowResourceRelations --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  relations.[N].resource_id
+    string    Resource ID
+  relations.[N].resource_type
+    string    Resource type
+  relations.[N].related_resource_type
+    string    Related resource type
+  relations.[N].related_resource_id
+    string    Related resource ID
+  page_info.current_count
+    integer    Number of resources on the current page
+  page_info.next_marker
+    string    Marker for the next page
+```
 
 ## Output Examples
 

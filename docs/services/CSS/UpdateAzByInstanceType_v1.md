@@ -59,11 +59,11 @@ hcloud CSS UpdateAzByInstanceType/v1 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
+    "agency": "css-test-agency",
     "indices_backup_check": true,
-    "migrate_type": "value",
-    "source_az": "value",
-    "target_az": "value"
+    "migrate_type": "multi_az_change",
+    "source_az": "cn-north-4c",
+    "target_az": "cn-north-4a,cn-north-4c"
   },
   "path": {
     "cluster_id": "value",

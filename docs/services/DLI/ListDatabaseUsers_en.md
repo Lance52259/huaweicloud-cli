@@ -40,13 +40,11 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
   message
     string    System prompt. If execution succeeds, the message may be left blank.
-  privileges
-    array    Permission information.
-  privileges.is_admin
+  privileges.[N].is_admin
     boolean    Whether the user is an administrator.
-  privileges.privileges
-    array    Permission of the user on the database.
-  privileges.user_name
+  privileges.[N].privileges.[N]
+    array<string>    Permission of the user on the database.
+  privileges.[N].user_name
     string    Name of the user who has permission on the current database.
 ```
 

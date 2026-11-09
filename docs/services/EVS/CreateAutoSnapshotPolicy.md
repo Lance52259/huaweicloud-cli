@@ -65,13 +65,13 @@ hcloud EVS CreateAutoSnapshotPolicy --skeleton
 {
   "body": {
     "snapshot_policy": {
-      "enterprise_project_id": "value",
-      "name": "value",
-      "repeat_interval_days": 1,
+      "enterprise_project_id": "string",
+      "name": "string",
+      "repeat_interval_days": 0,
       "repeat_weekdays": [
         {}
       ],
-      "retention_days": 1,
+      "retention_days": 0,
       "tags": {
         "{*}": "value"
       },

@@ -32,6 +32,14 @@ hcloud Organizations ListResourceTags --cli-profile=profileName --resource_type=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    键。最大长度127个unicode字符。 key不能为空。
+  tags.[N].values.[N]
+    array<string>    值。每个值最大长度255个unicode字符。不校验字符集。
+```
 
 ## 输出示例
 

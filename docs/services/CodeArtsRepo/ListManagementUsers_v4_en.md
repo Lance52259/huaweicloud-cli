@@ -40,6 +40,30 @@ hcloud CodeArtsRepo ListManagementUsers/v4 --cli-profile=profileName --repositor
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    **Definition**
+    Member name.
+    **Range**
+    N/A
+  [N].username
+    string    **Definition**
+    Username.
+    **Range**
+    N/A
+  [N].nick_name
+    string    **Definition**
+    Alias.
+    **Range**
+    N/A
+  [N].tenant_name
+    string    **Definition**
+    Tenant name.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

@@ -42,8 +42,8 @@ hcloud CSS BatchPluginAction/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "id": "value"
+    "action": "string",
+    "id": "string"
   },
   "path": {
     "clusterId": "value",

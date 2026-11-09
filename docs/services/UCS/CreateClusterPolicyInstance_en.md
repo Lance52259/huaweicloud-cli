@@ -45,12 +45,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "constraintTemplateID": "value",
-    "enforcementAction": "value",
+    "constraintTemplateID": "string",
+    "enforcementAction": "string",
     "namespaces": [
       {}
     ],
-    "parameters": "value"
+    "parameters": {}
   },
   "path": {
     "clusterid": "value"

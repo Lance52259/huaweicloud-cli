@@ -34,6 +34,12 @@ hcloud IdentityCenter GetApplicationAssignmentConfiguration --cli-profile=profil
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  assignment_required
+    boolean    应用程序是否需要分配
+```
 
 ## 输出示例
 

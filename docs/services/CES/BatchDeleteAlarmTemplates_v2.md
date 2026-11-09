@@ -54,7 +54,7 @@ hcloud CES BatchDeleteAlarmTemplates/v2 --skeleton
 ```json
 {
   "body": {
-    "delete_associate_alarm": true,
+    "delete_associate_alarm": false,
     "template_ids": [
       {}
     ]

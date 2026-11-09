@@ -53,7 +53,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "backup_type": "value",
         "destination": "value",
-        "period": "value",
+        "period": "\"* * 1,2,3,4,5,6,7\"",
         "prefix": "value"
       }
     ]

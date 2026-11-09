@@ -76,24 +76,24 @@ hcloud MSGSMS CreateTemplate --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "brackets": "value",
-    "flow_status": "value",
-    "region": "value",
+    "app_id": "9e61f59c-1a6b-4ee5-9651-5bca450694b3",
+    "brackets": "GB",
+    "flow_status": "Pending",
+    "region": "cn",
     "send_country": [
       {}
     ],
-    "sign_id": "value",
-    "template_content": "value",
-    "template_desc": "value",
-    "template_name": "value",
-    "template_type": "value",
-    "universal_template": 1,
+    "sign_id": "******10-c3fb-427e-965c-a98ae844c5bd",
+    "template_content": "test",
+    "template_desc": "test",
+    "template_name": "auto_test789",
+    "template_type": "NOTIFY_TYPE",
+    "universal_template": 0,
     "variable_attributes": [
       {
-        "variable_desc": "value",
+        "variable_desc": "test",
         "variable_index": 1,
-        "variable_type": "value"
+        "variable_type": "TEXT"
       }
     ]
   },

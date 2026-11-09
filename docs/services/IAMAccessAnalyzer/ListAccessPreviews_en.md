@@ -33,6 +33,27 @@ hcloud IAMAccessAnalyzer ListAccessPreviews --cli-profile=profileName --analyzer
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  access_previews.[N].access_preview_id
+    string    Unique identifier of an access preview
+  access_previews.[N].analyzer_id
+    string    Unique identifier of an analyzer
+  access_previews.[N].created_at
+    string    Time when the access preview was created
+  access_previews.[N].status
+    string    Status of an access preview.
+    - **creating**: The preview is being created.
+    - **completed**: The preview is created.
+    - **failed**: Failed to create the preview.
+  access_previews.[N].status_reason.code
+    string    Reason for the status of an access preview
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

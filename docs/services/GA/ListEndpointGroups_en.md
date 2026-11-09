@@ -76,6 +76,57 @@ hcloud GA ListEndpointGroups --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  endpoint_groups.[N].id
+    string    Specifies the endpoint group ID.
+  endpoint_groups.[N].name
+    string    Specifies the endpoint group name. The name can contain 1 to 64 characters. Only letters, digits, and hyphens (-) are allowed.
+  endpoint_groups.[N].description
+    string    Specifies the information about the endpoint group. The value can contain 0 to 255 characters. The following characters are not allowed: <>
+  endpoint_groups.[N].status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  endpoint_groups.[N].traffic_dial_percentage
+    integer    Specifies the percentage of traffic distributed to the endpoint group.
+  endpoint_groups.[N].region_id
+    string    Specifies the region where the endpoint group belongs.
+  endpoint_groups.[N].listeners.[N].id
+    string    Specifies the ID of the associated listener.
+  endpoint_groups.[N].created_at
+    string    Specifies when the endpoint group was added.
+  endpoint_groups.[N].updated_at
+    string    Specifies when the endpoint group was updated.
+  endpoint_groups.[N].domain_id
+    string    Specifies the tenant ID.
+  endpoint_groups.[N].frozen_info.status
+    integer    Specifies the status of a cloud service or resource. The value can be one of the following:
+    - **0**: unfrozen/normal (The cloud service will recover after being unfrozen.)
+    - **1**: frozen (Resources and data will be retained, but the cloud service cannot be used.)
+    - **2**: deleted/terminated (Both resources and data will be cleared.)
+  endpoint_groups.[N].frozen_info.effect
+    integer    Specifies the status of the resource after being frozen. The value can be one of the following:
+    - **1** (default): The resource is frozen and can be released.
+    - **2**: The resource is frozen and cannot be released.
+    - **3**: The resource is frozen and cannot be renewed.
+  endpoint_groups.[N].frozen_info.scene.[N]
+    array<string>    Specifies the service scenarios. The value can be one of the following:
+    - **ARREAR**: The cloud service is in arrears, including expiration of yearly/monthly resources and fee deduction failure of pay-per-use resources.
+    - **POLICE**: The cloud service is frozen for public security.
+    - **ILLEGAL**: The cloud service is frozen due to violation of laws and regulations.
+    - **VERIFY**: The cloud service is frozen because the user fails to pass the real-name authentication.
+    - **PARTNER**: A partner freezes their customer's resources.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

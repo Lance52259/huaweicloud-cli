@@ -42,13 +42,13 @@ hcloud UCS RegisterClusterGroup --skeleton
 {
   "body": {
     "metadata": {
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "clusterIds": [
         {}
       ],
-      "description": "value"
+      "description": "string"
     }
   }
 }

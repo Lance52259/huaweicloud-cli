@@ -31,6 +31,38 @@ hcloud IAMAccessAnalyzer ListNotificationSettings --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  notification_settings.[N].id
+    string    Unique identifier of the message notification configuration.
+  notification_settings.[N].urn
+    string    Unique resource identifier of the message notification configuration.
+  notification_settings.[N].analyzer_id
+    string    Unique identifier of an analyzer
+  notification_settings.[N].analyzer_name
+    string    Name of an analyzer
+  notification_settings.[N].analyzer_type
+    string    Type of an access analyzer.
+    - **account**: account-level external access analyzer
+    - **organization**: organization-level external access analyzer
+    - **account_unused_access**: account-level unused access analyzer
+    - **organization_unused_access**: organization-level unused access analyzer
+    - **account_privilege_escalation**: account-level privilege escalation access analyzer
+    - **account_iam_best_practice**: account-level IAM best practice analyzer
+  notification_settings.[N].mc_switch
+    boolean    Whether to enable message notifications.
+  notification_settings.[N].smn_topic_urns.[N]
+    array<string>    URN list of SMN topics configured for message notifications.
+  notification_settings.[N].created_at
+    string    Time when the message notification configuration is created.
+  notification_settings.[N].updated_at
+    string    Time when the message notification configuration was last updated.
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

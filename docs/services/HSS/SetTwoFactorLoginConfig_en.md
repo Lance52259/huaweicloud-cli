@@ -58,13 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auth_type": "value",
+    "auth_type": "string",
     "enabled": true,
     "host_id_list": [
       {}
     ],
-    "topic_display_name": "value",
-    "topic_urn": "value"
+    "topic_display_name": "string",
+    "topic_urn": "string"
   },
   "path": {
     "project_id": "value"

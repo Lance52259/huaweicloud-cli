@@ -32,6 +32,12 @@ hcloud GA DisassociateListener --cli-profile=profileName --ip_group_id=value --l
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

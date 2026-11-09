@@ -48,10 +48,10 @@ hcloud GES ExportGraph/v1 --skeleton
 ```json
 {
   "body": {
-    "edgeSetName": "value",
-    "graphExportPath": "value",
-    "schemaName": "value",
-    "vertexSetName": "value"
+    "edgeSetName": "set_edge.csv",
+    "graphExportPath": "demo_movie/",
+    "schemaName": "set_schema.xml",
+    "vertexSetName": "set_vertex.csv"
   },
   "path": {
     "graph_id": "value",

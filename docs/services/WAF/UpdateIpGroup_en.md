@@ -89,12 +89,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ip_remarks": {
       "{*}": "value"
     },
-    "ips": "value",
-    "name": "value"
+    "ips": "string",
+    "name": "string"
   },
   "path": {
     "id": "value",

@@ -44,8 +44,8 @@ hcloud GaussDB UpdateGaussMySqlInstanceEip --skeleton
 ```json
 {
   "body": {
-    "public_ip": "value",
-    "public_ip_id": "value"
+    "public_ip": "string",
+    "public_ip_id": "string"
   },
   "path": {
     "instance_id": "value",

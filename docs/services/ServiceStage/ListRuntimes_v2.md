@@ -32,16 +32,14 @@ hcloud ServiceStage ListRuntimes/v2 --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  runtimes
-    array    运行时列表。
-  runtimes.container_default_port
-    integer    容器默认端口。
-  runtimes.display_name
-    string    显示名称。
-  runtimes.type_desc
-    string    类型描述。
-  runtimes.type_name
+  runtimes.[N].type_name
     string    类型名称。
+  runtimes.[N].display_name
+    string    显示名称。
+  runtimes.[N].container_default_port
+    integer    容器默认端口。
+  runtimes.[N].type_desc
+    string    类型描述。
 ```
 
 ## 输出示例

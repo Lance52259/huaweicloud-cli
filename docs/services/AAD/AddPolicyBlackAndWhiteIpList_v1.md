@@ -44,7 +44,7 @@ hcloud AAD AddPolicyBlackAndWhiteIpList/v1 --skeleton
     "ip_list": [
       {}
     ],
-    "type": "value"
+    "type": "white"
   },
   "path": {
     "policy_id": "value"

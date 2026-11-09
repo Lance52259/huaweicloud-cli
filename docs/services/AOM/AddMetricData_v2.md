@@ -57,22 +57,22 @@ hcloud AOM AddMetricData/v2 --skeleton
 ```json
 {
   "body": {
-    "collect_time": 1,
+    "collect_time": 0,
     "metric": {
       "dimensions": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
-      "namespace": "value"
+      "namespace": "string"
     },
     "values": [
       {
-        "metric_name": "value",
-        "type": "value",
-        "unit": "value",
-        "value": 1
+        "metric_name": "string",
+        "type": "int",
+        "unit": "string",
+        "value": 0
       }
     ]
   },

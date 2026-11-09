@@ -84,11 +84,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "some description",
     "host_ids": [
       {}
     ],
-    "rule_type": "value"
+    "rule_type": "all_host"
   },
   "path": {
     "id": "value",

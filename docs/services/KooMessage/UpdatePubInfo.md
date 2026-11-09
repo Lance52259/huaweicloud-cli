@@ -79,13 +79,13 @@ hcloud KooMessage UpdatePubInfo --skeleton
     "authorization_files": [
       {}
     ],
-    "auto_get_port": 1,
-    "change_reason": "value",
+    "auto_get_port": 0,
+    "change_reason": "修改原因",
     "industry": 1,
-    "logo_img": "value",
-    "pub_abstract": "value",
-    "pub_name": "value",
-    "pub_remark": "value",
+    "logo_img": "718ae5c3add041048ff00b3d00a23852",
+    "pub_abstract": "修改的服务号简介",
+    "pub_name": "修改的服务号名称",
+    "pub_remark": "修改的服务号备注",
     "signs_for_auto_get_port": [
       {}
     ]

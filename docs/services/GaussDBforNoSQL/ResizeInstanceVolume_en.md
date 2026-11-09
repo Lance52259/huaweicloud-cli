@@ -37,6 +37,14 @@ hcloud GaussDBforNoSQL ResizeInstanceVolume --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Task ID. This parameter is returned only for pay-per-use instances.
+  order_id
+    string    Order ID. This parameter is returned when a yearly/monthly instance is created.
+```
 
 ## Output Examples
 
@@ -45,14 +53,6 @@ hcloud GaussDBforNoSQL ResizeInstanceVolume --cli-profile=profileName --project_
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

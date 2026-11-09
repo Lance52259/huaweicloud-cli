@@ -48,8 +48,8 @@ hcloud ServiceStage CreateTag/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "namespace": "value",
@@ -74,6 +74,12 @@ hcloud ServiceStage CreateTag/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    tag标签名称。
+```
 
 ## 输出示例
 

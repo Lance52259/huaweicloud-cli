@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "address": "value",
-    "agent_id": "value",
-    "app_id": 1,
-    "version": "value"
+    "address": "192.168.1.1",
+    "agent_id": 106,
+    "app_id": 3,
+    "version": "0.3.2"
   },
   "path": {
     "project_id": "value"

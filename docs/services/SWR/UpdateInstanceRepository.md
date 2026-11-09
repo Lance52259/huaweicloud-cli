@@ -44,7 +44,7 @@ hcloud SWR UpdateInstanceRepository --skeleton
 ```json
 {
   "body": {
-    "description": "value"
+    "description": "string"
   },
   "path": {
     "instance_id": "value",

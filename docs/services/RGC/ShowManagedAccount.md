@@ -29,6 +29,48 @@ hcloud RGC ShowManagedAccount --cli-profile=profileName --managed_account_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  landing_zone_version
+    string    纳管账号的Landing Zone版本。
+  manage_account_id
+    string    管理员账号ID。
+  account_id
+    string    纳管账号ID。
+  account_name
+    string    纳管账号名称。
+  account_type
+    string    纳管账号类型。
+  owner
+    string    纳管账号的创建来源，包括CUSTOM和RGC。
+  state
+    string    纳管账号状态。
+  message
+    string    错误状态描述信息。
+  parent_organizational_unit_id
+    string    父注册OU ID。
+  parent_organizational_unit_name
+    string    父注册OU名称。
+  identity_store_user_name
+    string    Identity Center用户名。
+  blueprint_product_id
+    string    模板ID。
+  blueprint_product_version
+    string    模板版本。
+  blueprint_status
+    string    模板部署状态，包括失败, 完成, 进行中。
+  is_blueprint_has_multi_account_resource
+    boolean    模板是否包含多账号资源。
+  regions.[N].region
+    string    区域名字。
+  regions.[N].region_status
+    string    区域的状态，取值为可用或者不可用。
+  created_at
+    string    纳管账号的创建时间。
+  updated_at
+    string    纳管账号的更新时间。
+```
 
 ## 输出示例
 

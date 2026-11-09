@@ -21,6 +21,8 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
+  --user
+    required    string    body    用户
   --user.name
     required    string    body    用户名
   --user.password
@@ -51,11 +53,11 @@ hcloud VPN CreateVpnUser --skeleton
 {
   "body": {
     "user": {
-      "description": "value",
-      "name": "value",
-      "password": "value",
-      "static_ip": "value",
-      "user_group_id": "value"
+      "description": "string",
+      "name": "string",
+      "password": "string",
+      "static_ip": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -80,12 +82,10 @@ hcloud VPN CreateVpnUser --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  request_id
-    string    请求ID
-  user
-    object    VPN用户
   user.id
     string    VPN用户ID
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

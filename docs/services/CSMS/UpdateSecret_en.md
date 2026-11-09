@@ -55,14 +55,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auto_rotation": true,
-    "description": "value",
+    "auto_rotation": "this is a demo secret auto rotation",
+    "description": "this is a demo",
     "event_subscriptions": [
       {}
     ],
-    "kms_key_id": "value",
-    "rotation_func_urn": "value",
-    "rotation_period": "value"
+    "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "rotation_func_urn": "urn:fss:{region}:46b6f338fc3445b8846c71dfb1fbxxxx:function:default:test2-0:latest",
+    "rotation_period": "this is a demo secret rotation period"
   },
   "path": {
     "project_id": "value",

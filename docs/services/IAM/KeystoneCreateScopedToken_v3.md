@@ -59,21 +59,21 @@ hcloud IAM KeystoneCreateScopedToken/v3 --skeleton
           {}
         ],
         "token": {
-          "id": "value"
+          "id": "MIIatAYJKoZIhvcNAQcCoIIapTCCGqECAQExDTALB..."
         }
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "0b95b78b67fa045b38104c12fb...",
+          "name": "IAMDomain"
         },
         "project": {
           "domain": {
-            "id": "value",
-            "name": "value"
+            "id": "0b95b78b67fa045b38104c12fb...",
+            "name": "IAMDomain"
           },
-          "id": "value",
-          "name": "value"
+          "id": "0b95b78b67fa045b38104c12fb...",
+          "name": "string"
         }
       }
     }

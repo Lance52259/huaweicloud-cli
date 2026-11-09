@@ -39,6 +39,28 @@ hcloud STS GetCallerIdentity --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_id
+    string    **Definition**:
+    Account ID.
+    
+    **Range**:
+    N/A.
+  principal_urn
+    string    **Definition**:
+    Principal URN.
+    
+    **Range**:
+    N/A.
+  principal_id
+    string    **Definition**:
+    Principal ID.
+    
+    **Range**:
+    N/A.
+```
 
 ## Output Examples
 

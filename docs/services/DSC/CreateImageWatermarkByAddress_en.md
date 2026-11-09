@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "blind_watermark": "value",
-    "dst_file": "value",
-    "image_watermark": "value",
-    "region_id": "value",
-    "src_file": "value"
+    "blind_watermark": "string",
+    "dst_file": "string",
+    "image_watermark": "string",
+    "region_id": "string",
+    "src_file": "string"
   },
   "path": {
     "project_id": "value"

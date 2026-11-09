@@ -193,15 +193,15 @@ hcloud CDN ShowDomainLocationStats/v2 --skeleton
 {
   "query": {
     "action": "value",
-    "country": "value",
-    "domain_name": "value",
+    "country": "cn",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain,country",
     "interval": 1,
-    "ip_version": "value",
-    "isp": "value",
-    "province": "value",
+    "ip_version": "ipv4",
+    "isp": "dianxin",
+    "province": "sichuan,guizhou",
     "start_time": 1,
     "stat_type": "value"
   }
@@ -231,13 +231,11 @@ hcloud CDN ShowDomainLocationStats/v2 --cli-profile=profileName --cli-jsonInput=
     - country：按国际&地区分组
     - province：按省份分组
     - isp：按运营商分组
-  result
+  result.{*}
     object    **参数解释：**
     按指定的分组方式组织的数据
     **取值范围：**
     不涉及
-  result.{*}
-    object    -
 ```
 
 ## 输出示例
@@ -249,16 +247,6 @@ hcloud CDN ShowDomainLocationStats/v2 --cli-profile=profileName --cli-jsonInput=
   "group_by": "string",
   "result": {
     "{*}": {}
-  }
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
   }
 }
 ```

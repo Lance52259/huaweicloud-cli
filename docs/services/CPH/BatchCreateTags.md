@@ -58,11 +58,11 @@ hcloud CPH BatchCreateTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

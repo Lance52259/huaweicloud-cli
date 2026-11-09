@@ -71,22 +71,22 @@ hcloud KooMessage CreateVmsSendTask --skeleton
   "body": {
     "dync_params": [
       {
-        "content_detail": "value",
-        "content_source": "value",
-        "content_type": "value",
-        "param_name": "value"
+        "content_detail": "http://abc.com/1.jpg",
+        "content_source": "url",
+        "content_type": "jpg",
+        "param_name": "参数1"
       }
     ],
-    "exdata": "value",
-    "expiration_time": 1,
+    "exdata": "自己添加的说明",
+    "expiration_time": 24,
     "individual_params": [
       {
         "dync_params": [
           {
-            "content_detail": "value",
-            "content_source": "value",
-            "content_type": "value",
-            "param_name": "value"
+            "content_detail": "http://abc.com/1.jpg",
+            "content_source": "url",
+            "content_type": "jpg",
+            "param_name": "参数1"
           }
         ],
         "mobiles": [
@@ -97,8 +97,8 @@ hcloud KooMessage CreateVmsSendTask --skeleton
     "mobiles": [
       {}
     ],
-    "task_name": "value",
-    "tpl_id": "value"
+    "task_name": "test_task_name",
+    "tpl_id": "600000000"
   }
 }
 ```

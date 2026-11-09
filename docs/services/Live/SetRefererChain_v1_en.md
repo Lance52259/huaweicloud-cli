@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain": "value",
-    "guard_switch": "value",
+    "domain": "string",
+    "guard_switch": "true",
     "referer_auth_list": [
       {}
     ],
-    "referer_config_empty": "value",
-    "referer_white_list": "value"
+    "referer_config_empty": "true",
+    "referer_white_list": "true"
   },
   "path": {
     "project_id": "value"

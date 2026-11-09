@@ -47,11 +47,11 @@ hcloud CFW ImportIpBlacklist --skeleton
 ```json
 {
   "body": {
-    "add_type": 1,
+    "add_type": 0,
     "effect_scope": [
       {}
     ],
-    "ip_blacklist": "value"
+    "ip_blacklist": "string"
   },
   "path": {
     "project_id": "value"

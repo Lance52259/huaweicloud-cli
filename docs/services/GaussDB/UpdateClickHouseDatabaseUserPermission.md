@@ -55,8 +55,8 @@ hcloud GaussDB UpdateClickHouseDatabaseUserPermission --skeleton
     "databases": [
       {}
     ],
-    "dml": 1,
-    "user_name": "value"
+    "dml": 0,
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

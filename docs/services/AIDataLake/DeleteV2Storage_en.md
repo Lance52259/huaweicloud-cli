@@ -37,9 +37,68 @@ hcloud AIDataLake DeleteV2Storage --cli-profile=profileName --storage_id=value -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  storage_id
+    string    **Parameter Description**: Storage resource ID.
+    **Value Range**: N/A.
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "storage_id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

@@ -43,6 +43,51 @@ hcloud CodeArtsRepo ListGroupAddableUserGroups/v4 --cli-profile=profileName --gr
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Unique ID.
+  [N].name
+    string    **Definition:**
+    Name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].user_group_id
+    string    **Definition:**
+    Member group ID.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].project_id
+    string    **Definition:**
+    Project ID.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].tenant_id
+    string    **Definition:**
+    Tenant ID.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].group_type
+    string    **Definition:**
+    Repository group type.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].member_count
+    integer    **Definition:**
+    Number of members.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].updated_at
+    string    **Definition:**
+    Update time.
+    **Value range:**
+    1 to 1,000 characters.
+```
 
 ## Output Examples
 

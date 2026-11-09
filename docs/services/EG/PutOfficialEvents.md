@@ -58,15 +58,17 @@ hcloud EG PutOfficialEvents --skeleton
   "body": {
     "events": [
       {
-        "data": "value",
-        "datacontenttype": "value",
-        "dataschema": "value",
-        "id": "value",
-        "source": "value",
-        "specversion": "value",
-        "subject": "value",
-        "time": "value",
-        "type": "value"
+        "data": {
+          "name": "value"
+        },
+        "datacontenttype": "application/json",
+        "dataschema": "https://github.com/cloudevents/cloudevent.json",
+        "id": "r652c3f4e52c4eab89265b7a09ae6196",
+        "source": "https://example.com/storage/tenant/container",
+        "specversion": "1.0",
+        "subject": "mynewfile.jpg",
+        "time": "2018-04-05T17:31:00Z",
+        "type": "blob_created"
       }
     ]
   },

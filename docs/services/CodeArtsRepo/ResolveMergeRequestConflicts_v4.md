@@ -59,13 +59,13 @@ hcloud CodeArtsRepo ResolveMergeRequestConflicts/v4 --skeleton
 ```json
 {
   "body": {
-    "commit_message": "value",
+    "commit_message": "string",
     "files": [
       {
-        "content": "value",
-        "new_path": "value",
-        "old_path": "value",
-        "sections": "value"
+        "content": "string",
+        "new_path": "string",
+        "old_path": "string",
+        "sections": {}
       }
     ]
   },
@@ -88,6 +88,13 @@ hcloud CodeArtsRepo ResolveMergeRequestConflicts/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  message
+    string    **参数解释：**
+    解决冲突结果信息
+```
 
 ## 输出示例
 

@@ -38,12 +38,12 @@ hcloud ServiceStage CreateProject/v2 --cli-profile=profileName --project_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
-  clone_url
-    string    项目的clone url路径。
   id
     string    项目ID。
   name
     string    项目名称。
+  clone_url
+    string    项目的clone url路径。
 ```
 
 ## 输出示例

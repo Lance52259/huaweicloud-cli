@@ -76,27 +76,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auth_type": "value",
+    "auth_type": "OTP",
     "otp_config_info": {
-      "app_id": "value",
-      "app_secret": "value",
+      "app_id": "string",
+      "app_secret": "string",
       "apply_objects": [
         {
-          "object_id": "value",
-          "object_name": "value",
-          "object_type": "value"
+          "object_id": "string",
+          "object_name": "string",
+          "object_type": "USER"
         }
       ],
       "apply_rule": {
-        "rule": "value",
-        "rule_type": "value"
+        "rule": "string",
+        "rule_type": "string"
       },
-      "auth_server_access_mode": "value",
-      "auth_url": "value",
-      "cert_content": "value",
+      "auth_server_access_mode": "INTERNET",
+      "auth_url": "string",
+      "cert_content": "string",
       "enable": true,
-      "id": "value",
-      "receive_mode": "value"
+      "id": "string",
+      "receive_mode": "VMFA"
     }
   },
   "path": {

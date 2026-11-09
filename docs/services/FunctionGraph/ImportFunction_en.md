@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file_code": "value",
-    "file_name": "value",
-    "file_type": "value",
-    "func_name": "value",
-    "package": "value"
+    "file_code": "xxxxxxxxxxx==",
+    "file_name": "test.zip",
+    "file_type": "zip",
+    "func_name": "test",
+    "package": "string"
   },
   "path": {
     "project_id": "value"

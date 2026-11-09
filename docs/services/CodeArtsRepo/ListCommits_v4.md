@@ -92,6 +92,16 @@ hcloud CodeArtsRepo ListCommits/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  commits.[N]
+    array<object>    commit相关信息
+  date_title.[N].day
+    string    时间（天）
+  date_title.[N].commits_count
+    integer    提交数量
+```
 
 ## 输出示例
 

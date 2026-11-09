@@ -33,6 +33,38 @@ hcloud ER ShowVpcAttachment --cli-profile=profileName --project_id=value --er_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  vpc_attachment.id
+    string    VPC连接ID
+  vpc_attachment.name
+    string    VPC连接名称
+  vpc_attachment.vpc_id
+    string    VPC id
+  vpc_attachment.virsubnet_id
+    string    VPC子网id
+  vpc_attachment.auto_create_vpc_routes
+    boolean    默认为false,当设置true时，会自动为VPC配置10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16三条路由，下一跳指向企业路由器。
+  vpc_attachment.state
+    string    VPC连接状态:pending|available|modifying|deleting|deleted|failed|initiating_request|rejected|pending_acceptance|freezed
+  vpc_attachment.created_at
+    string    创建时间
+  vpc_attachment.updated_at
+    string    更新时间
+  vpc_attachment.tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  vpc_attachment.tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  vpc_attachment.description
+    string    VPC连接描述信息
+  vpc_attachment.project_id
+    string    项目ID
+  vpc_attachment.vpc_project_id
+    string    vpc所属项目ID
+  request_id
+    string    请求id
+```
 
 ## 输出示例
 

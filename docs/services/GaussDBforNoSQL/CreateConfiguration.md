@@ -114,13 +114,13 @@ hcloud GaussDBforNoSQL CreateConfiguration --skeleton
 {
   "body": {
     "datastore": {
-      "mode": "value",
-      "type": "value",
-      "version": "value"
+      "mode": "string",
+      "type": "string",
+      "version": "string"
     },
-    "description": "value",
-    "instance_id": "value",
-    "name": "value",
+    "description": "string",
+    "instance_id": "string",
+    "name": "string",
     "values": {
       "{*}": "value"
     }

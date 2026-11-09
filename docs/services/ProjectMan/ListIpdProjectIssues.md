@@ -61,7 +61,7 @@ hcloud ProjectMan ListIpdProjectIssues --skeleton
     "filter": [
       {
         "{*}": {
-          "operator": "value",
+          "operator": "||",
           "values": [
             {}
           ]
@@ -69,8 +69,8 @@ hcloud ProjectMan ListIpdProjectIssues --skeleton
       }
     ],
     "page": {
-      "page_no": 1,
-      "page_size": 1
+      "page_no": 10,
+      "page_size": 10
     },
     "return_fields": [
       {}
@@ -78,7 +78,7 @@ hcloud ProjectMan ListIpdProjectIssues --skeleton
     "sort": [
       {
         "asc": true,
-        "field": "value"
+        "field": "string"
       }
     ]
   },

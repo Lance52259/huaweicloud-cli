@@ -63,6 +63,16 @@ hcloud GaussDBforNoSQL ApplyConfiguration --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Asynchronous task ID of the application parameter template
+  success
+    boolean    Whether the parameter template application task is successfully submitted.
+    - If the value is true, the task is successfully submitted.
+    - If the value is false, the task fails to be submitted.
+```
 
 ## Output Examples
 
@@ -72,14 +82,6 @@ hcloud GaussDBforNoSQL ApplyConfiguration --cli-profile=profileName --cli-jsonIn
 {
   "job_id": "463b4b58-d0e8-4e2b-9560-5dea4552fde9",
   "success": true
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

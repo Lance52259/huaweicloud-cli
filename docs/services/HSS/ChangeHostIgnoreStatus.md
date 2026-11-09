@@ -69,7 +69,7 @@ hcloud HSS ChangeHostIgnoreStatus --skeleton
     "host_id_list": [
       {}
     ],
-    "operate_type": "value"
+    "operate_type": "ignore"
   },
   "path": {
     "project_id": "value"

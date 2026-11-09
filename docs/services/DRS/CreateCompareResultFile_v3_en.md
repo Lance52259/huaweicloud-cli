@@ -53,9 +53,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compare_job_id": "value",
-    "compare_type": "value",
-    "time_zone": "value"
+    "compare_job_id": "string",
+    "compare_type": "string",
+    "time_zone": "string"
   },
   "path": {
     "job_id": "value",

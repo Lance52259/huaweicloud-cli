@@ -95,18 +95,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "spec": {
       "accessModes": [
@@ -116,29 +116,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       },
       "claimRef": {
-        "apiVersion": "value",
-        "fieldPath": "value",
-        "kind": "value",
-        "name": "value",
-        "namespace": "value",
-        "resourceVersion": "value",
-        "uid": "value"
+        "apiVersion": "string",
+        "fieldPath": "string",
+        "kind": "string",
+        "name": "string",
+        "namespace": "string",
+        "resourceVersion": "string",
+        "uid": "string"
       },
       "csi": {
-        "driver": "value",
-        "fsType": "value",
+        "driver": "string",
+        "fsType": "string",
         "readOnly": true,
         "volumeAttributes": {
           "{*}": "value"
         },
-        "volumeHandle": "value"
+        "volumeHandle": "string"
       },
       "mountOptions": [
         {}
       ],
-      "persistentVolumeReclaimPolicy": "value",
-      "storageClassName": "value",
-      "volumeMode": "value"
+      "persistentVolumeReclaimPolicy": "Delete",
+      "storageClassName": "string",
+      "volumeMode": "string"
     }
   }
 }

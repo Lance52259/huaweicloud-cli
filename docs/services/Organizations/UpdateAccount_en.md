@@ -32,6 +32,30 @@ hcloud Organizations UpdateAccount --cli-profile=profileName --account_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account.id
+    string    Unique ID of an account.
+  account.urn
+    string    Uniform resource name of the account.
+  account.join_method
+    string    How an account joined an organization.
+  account.status
+    string    Account status. It can be ACTIVE, SUSPENDED, or PENDING_CLOSURE.
+  account.joined_at
+    string    Date when an account joined an organization.
+  account.name
+    string    Account name.
+  account.mobile_phone
+    string    Phone number.
+  account.intl_number_prefix
+    string    Phone number prefix.
+  account.email
+    string    Email address.
+  account.description
+    string    Description message.
+```
 
 ## Output Examples
 

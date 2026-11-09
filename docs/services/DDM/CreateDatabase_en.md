@@ -67,15 +67,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "databases": [
       {
-        "name": "value",
-        "shard_mode": "value",
-        "shard_number": 1,
-        "shard_unit": 1,
+        "name": "mytestdb",
+        "shard_mode": "cluster",
+        "shard_number": 8,
+        "shard_unit": 8,
         "used_rds": [
           {
-            "adminPassword": "value",
-            "adminUser": "value",
-            "id": "value"
+            "adminPassword": "PassWord_234",
+            "adminUser": "root",
+            "id": "f296c394f13f48449d715bf99af07e59in01"
           }
         ]
       }
@@ -100,6 +100,12 @@ hcloud DDM CreateDatabase --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  databases.[N].name
+    string    Schema name.
+```
 
 ## Output Examples
 

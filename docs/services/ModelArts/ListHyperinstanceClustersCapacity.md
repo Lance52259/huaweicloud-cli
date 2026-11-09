@@ -52,12 +52,12 @@ hcloud ModelArts ListHyperinstanceClustersCapacity --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "flavor": "value",
+    "availability_zone": "string",
+    "flavor": "string",
     "hyperinstance_cluster_ids": [
       {}
     ],
-    "resource_flavor": "value"
+    "resource_flavor": "string"
   },
   "path": {
     "project_id": "value"

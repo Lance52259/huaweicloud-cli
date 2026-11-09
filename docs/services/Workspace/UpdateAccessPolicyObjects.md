@@ -48,9 +48,9 @@ hcloud Workspace UpdateAccessPolicyObjects --skeleton
   "body": {
     "policy_objects_list": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER"
       }
     ]
   },

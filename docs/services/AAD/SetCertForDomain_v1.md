@@ -47,11 +47,11 @@ hcloud AAD SetCertForDomain/v1 --skeleton
 ```json
 {
   "body": {
-    "cert_file": "value",
-    "cert_key_file": "value",
-    "cert_name": "value",
-    "domain_id": "value",
-    "op_type": 1
+    "cert_file": "-----BEGIN CERTIFICATE----- xxxx -----END CERTIFICATE-----",
+    "cert_key_file": "-----BEGIN RSA PRIVATE KEY----- xxxx -----END RSA PRIVATE KEY-----",
+    "cert_name": "cert",
+    "domain_id": "81c8xxxxxxxxxxxxxxxx11c9",
+    "op_type": 0
   },
   "path": {
     "project_id": "value"

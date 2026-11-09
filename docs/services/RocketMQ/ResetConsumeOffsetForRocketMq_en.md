@@ -72,8 +72,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "timestamp": 1,
-    "topic": "value"
+    "timestamp": 0,
+    "topic": "string"
   },
   "path": {
     "group": "value",

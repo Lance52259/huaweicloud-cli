@@ -29,6 +29,16 @@ hcloud RGC ShowManagedCoreAccount --cli-profile=profileName --account_type=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_id
+    string    ID of an enrolled account.
+  account_name
+    string    Name of an enrolled account.
+  core_resource_mappings.{*}
+    string    Mappings of core resources to fields.
+```
 
 ## Output Examples
 

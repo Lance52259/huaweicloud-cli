@@ -62,6 +62,46 @@ hcloud Config ListBuiltInConformancePackTemplates --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].id
+    string    Specifies the ID of a built-in assignment package template.
+  value.[N].template_key
+    string    Specifies the name of a built-in assignment package template.
+  value.[N].description
+    string    Specifies the description for a built-in assignment package template.
+  value.[N].template_body
+    string    Specifies the content of a built-in assignment package template.
+  value.[N].parameters.{*}.name
+    string    Specifies the name of a parameter for a built-in assignment package template.
+  value.[N].parameters.{*}.description
+    string    Specifies the description of a parameter for a built-in assignment package template.
+  value.[N].parameters.{*}.default_value
+    object    Specifies the default value of a parameter for a built-in assignment package.
+  value.[N].parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the parameter.
+  value.[N].parameters.{*}.minimum
+    number    Specifies the minimum value of the policy parameter.
+  value.[N].parameters.{*}.maximum
+    number    Specifies the maximum value of the policy parameter.
+  value.[N].parameters.{*}.min_items
+    integer    Specifies the minimum number of the policy parameter.
+  value.[N].parameters.{*}.max_items
+    integer    Specifies the maximum number of the policy parameter.
+  value.[N].parameters.{*}.min_length
+    integer    Specifies the minimum string length for policy parameters or for each item.
+  value.[N].parameters.{*}.max_length
+    integer    Specifies the maximum string length for policy parameters or for each item.
+  value.[N].parameters.{*}.pattern
+    string    Specifies the pattern for policy parameters or for each item.
+  value.[N].parameters.{*}.type
+    string    Specifies the type of a parameter for a built-in assignment package template.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

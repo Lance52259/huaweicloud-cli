@@ -46,13 +46,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_group": "value",
-    "engine_type": "value",
-    "instance_status": "value",
+    "engine_group": "mysql",
+    "engine_type": "mysql",
+    "instance_status": "normal",
     "metric_names": [
       {}
     ],
-    "order_value": "value"
+    "order_value": "cpu_usage"
   },
   "path": {
     "project_id": "value"

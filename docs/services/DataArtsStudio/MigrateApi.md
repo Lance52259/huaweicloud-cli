@@ -47,7 +47,7 @@ hcloud DataArtsStudio MigrateApi --skeleton
     "apis": [
       {}
     ],
-    "target_pid": "value"
+    "target_pid": "8c9850726a1ee050be2b67e43c688870"
   },
   "path": {
     "project_id": "value"

@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "db_name": "value",
-    "has_column_info": true,
-    "limit": 1,
-    "offset": 1,
-    "schema_name": "value",
-    "table_name": "value"
+    "db_name": "AUTO",
+    "has_column_info": false,
+    "limit": 10,
+    "offset": 0,
+    "schema_name": "",
+    "table_name": ""
   },
   "path": {
     "job_id": "value",

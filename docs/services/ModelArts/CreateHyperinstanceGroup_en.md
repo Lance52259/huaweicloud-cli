@@ -45,10 +45,10 @@ Successful response (HTTP 200) fields:
     string    **Definition**: Name of a hyperinstance group.
     **Default Value**: N/A
   npu_count_limit
-    string    **Definition**: Maximum number of NPUs.
+    integer    **Definition**: Maximum number of NPUs.
     **Default Value**: N/A
   npu_count
-    string    **Definition**: Number of NPUs.
+    integer    **Definition**: Number of NPUs.
     **Default Value**: N/A
   hyperinstance_cluster_id
     string    **Definition**: Supernode cluster ID.

@@ -59,7 +59,7 @@ hcloud DNS BatchDeleteRecordSets --skeleton
     "recordset_ids": [
       {}
     ],
-    "zone_type": "value"
+    "zone_type": "string"
   }
 }
 ```

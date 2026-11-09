@@ -115,6 +115,110 @@ hcloud CodeArtsRepo ListPersonalRepositoryImportRecords/v4 --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    主键ID。
+  [N].state
+    string    **参数解释：**
+    规则名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - finished, 导入成功
+    - fail, 导入失败
+    - importing, 导入中
+    **默认取值：**
+    不涉及。
+  [N].repository.id
+    integer    **参数解释：**
+    仓库ID。
+  [N].repository.description
+    string    **参数解释：**
+    仓库描述信息。
+  [N].repository.name
+    string    **参数解释：**
+    仓库名称。
+  [N].repository.name_with_namespace
+    string    **参数解释：**
+    仓库完整名称。
+  [N].repository.path
+    string    **参数解释：**
+    仓库路径。
+  [N].repository.path_with_namespace
+    string    **参数解释：**
+    仓库完整路径。
+  [N].repository.created_at
+    string    **参数解释：**
+    创建时间。
+  [N].repository.updated_at
+    string    **参数解释：**
+    更新时间。
+  [N].repository.archived
+    boolean    **参数解释：**
+    是否归档。
+  [N].repository.ssh_url_to_repo
+    string    **参数解释：**
+    仓库ssh地址。
+  [N].repository.http_url_to_repo
+    string    **参数解释：**
+    仓库http地址。
+  [N].repository.project_id
+    string    **参数解释：**
+    仓库所属项目ID。
+  [N].repository.project_name
+    string    **参数解释：**
+    仓库所属项目名称。
+  [N].repository.develop_mode
+    string    **参数解释：**
+    仓库开发模式。
+    **取值范围：**
+    - normal
+    - CR
+  [N].repository.moderation_result
+    boolean    **参数解释：**
+    审核状态。
+  [N].origin_full_name
+    string    **参数解释：**
+    源仓库路径。
+  [N].source_url
+    string    **参数解释：**
+    源仓库地址。
+  [N].source_type
+    string    **参数解释：**
+    导入来源。
+    **取值范围：**
+    - gitee
+    - self_managed_gitlab
+    - gitlab
+    - github
+    - git
+    - svn
+    - coding
+    - bitbucket
+    - gerrit
+    - codeup
+  [N].created_at
+    string    **参数解释：**
+    导入时间。
+  [N].finished_at
+    string    **参数解释：**
+    导入完成时间。
+  [N].repository_size
+    number    **参数解释：**
+    源仓库容量。
+  [N].error_message
+    string    **参数解释：**
+    失败原因。
+  [N].target_full_name
+    string    **参数解释：**
+    仓库路径。
+  [N].target_project_id
+    string    **参数解释：**
+    项目ID。
+```
 
 ## 输出示例
 

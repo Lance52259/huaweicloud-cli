@@ -142,14 +142,12 @@ hcloud DLI ShowSqlJobStatus --cli-profile=profileName --project_id=value --job_i
     约束限制:  无
     取值范围: 无
     默认取值: 无
-  tags
-    array    作业标签
-  tags.key
+  tags.[N].key
     string    参数解释:  键 示例: key
     约束限制:  长度大于等于1且小于等于128
     取值范围: 无
     默认取值: 无
-  tags.value
+  tags.[N].value
     string    参数解释:  值 示例: value
     约束限制:  长度大于等于1且小于等于255
     取值范围: 无

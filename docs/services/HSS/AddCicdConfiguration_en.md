@@ -82,7 +82,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cicd_name": "value",
+    "cicd_name": "abc",
     "image_whitelist": [
       {}
     ],

@@ -49,11 +49,11 @@ hcloud IoTEdge CreateEdgeApp/v2 --skeleton
 {
   "body": {
     "delivered_app": true,
-    "description": "value",
-    "edge_app_id": "value",
-    "edge_app_name": "value",
-    "function_type": "value",
-    "protocol": "value"
+    "description": "this is a test app",
+    "edge_app_id": "test-app",
+    "edge_app_name": "test-app",
+    "function_type": "DATA_PROCESSING",
+    "protocol": "string"
   },
   "path": {
     "project_id": "value"

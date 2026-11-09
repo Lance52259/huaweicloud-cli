@@ -264,65 +264,65 @@ hcloud ProjectMan BatchCreateIssuesV2 --skeleton
   "body": {
     "assigned_cc": [
       {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       }
     ],
     "assignee": {
-      "id": "value",
-      "name": "value",
-      "nick_name": "value"
+      "id": "a360371833bf4c558f796fd707b44daf",
+      "name": "这是用户名称",
+      "nick_name": "测试昵称"
     },
-    "business_domain": "value",
-    "category": "value",
-    "category_layer_id": "value",
-    "collaboratives": "value",
+    "business_domain": "software",
+    "category": "RR",
+    "category_layer_id": "string",
+    "collaboratives": 956489144260796416,
     "custom_fields": [
       {
-        "code": "value",
-        "value": "value"
+        "code": "c7073388365101674496",
+        "value": 881467547473321987
       }
     ],
-    "description": "value",
-    "feature_set": "value",
-    "ir2feature": "value",
-    "ir2rr": "value",
+    "description": "这是工作项的描述",
+    "feature_set": 956584293264568320,
+    "ir2feature": 956584293264568320,
+    "ir2rr": 956559072707911681,
     "labels": [
       {
         "category_types": [
           {}
         ],
-        "color": "value",
-        "id": "value",
-        "label_type": "value",
-        "title": "value"
+        "color": "#6DDEBB",
+        "id": 956308025419804673,
+        "label_type": "requirement",
+        "title": "红色标签"
       }
     ],
-    "link": "value",
-    "parent_id": "value",
-    "plan_end_date": "value",
-    "plan_pi": "value",
-    "priority": "value",
+    "link": "881467547473321986,881467547473321987",
+    "parent_id": 956239067176935424,
+    "plan_end_date": 1719136000000,
+    "plan_pi": 956200745322848257,
+    "priority": "中",
     "recipient": [
       {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       }
     ],
-    "related_network_security": "value",
-    "security_level": "value",
-    "status": "value",
+    "related_network_security": "yes",
+    "security_level": 1107549762994176003,
+    "status": "Start",
     "submitted_by": [
       {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       }
     ],
-    "title": "value",
-    "workload": "value"
+    "title": "IR-01",
+    "workload": 20
   },
   "path": {
     "project_id": "value"

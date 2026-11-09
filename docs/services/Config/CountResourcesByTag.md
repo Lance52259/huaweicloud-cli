@@ -49,13 +49,13 @@ hcloud Config CountResourcesByTag --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -81,6 +81,12 @@ hcloud Config CountResourcesByTag --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total_count
+    integer    总记录数
+```
 
 ## 输出示例
 

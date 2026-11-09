@@ -27,6 +27,110 @@ hcloud RGC ShowBestPracticeOverview --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_score
+    number    Overall governance score.
+  detect_time
+    string    Time when the check was completed.
+  organization_account.score
+    number    Score.
+  organization_account.detection_count
+    integer    Number of check items.
+  organization_account.high_risk_count
+    integer    Number of high-risk items.
+  organization_account.medium_risk_count
+    integer    Number of medium-risk items.
+  organization_account.low_risk_count
+    integer    Number of low-risk items.
+  organization_account.risk_item_description.[N]
+    array<string>    Risk description.
+  identity_permission.score
+    number    Score.
+  identity_permission.detection_count
+    integer    Number of check items.
+  identity_permission.high_risk_count
+    integer    Number of high-risk items.
+  identity_permission.medium_risk_count
+    integer    Number of medium-risk items.
+  identity_permission.low_risk_count
+    integer    Number of low-risk items.
+  identity_permission.risk_item_description.[N]
+    array<string>    Risk description.
+  network_planning.score
+    number    Score.
+  network_planning.detection_count
+    integer    Number of check items.
+  network_planning.high_risk_count
+    integer    Number of high-risk items.
+  network_planning.medium_risk_count
+    integer    Number of medium-risk items.
+  network_planning.low_risk_count
+    integer    Number of low-risk items.
+  network_planning.risk_item_description.[N]
+    array<string>    Risk description.
+  compliance_audit.score
+    number    Score.
+  compliance_audit.detection_count
+    integer    Number of check items.
+  compliance_audit.high_risk_count
+    integer    Number of high-risk items.
+  compliance_audit.medium_risk_count
+    integer    Number of medium-risk items.
+  compliance_audit.low_risk_count
+    integer    Number of low-risk items.
+  compliance_audit.risk_item_description.[N]
+    array<string>    Risk description.
+  financial_governance.score
+    number    Score.
+  financial_governance.detection_count
+    integer    Number of check items.
+  financial_governance.high_risk_count
+    integer    Number of high-risk items.
+  financial_governance.medium_risk_count
+    integer    Number of medium-risk items.
+  financial_governance.low_risk_count
+    integer    Number of low-risk items.
+  financial_governance.risk_item_description.[N]
+    array<string>    Risk description.
+  data_boundary.score
+    number    Score.
+  data_boundary.detection_count
+    integer    Number of check items.
+  data_boundary.high_risk_count
+    integer    Number of high-risk items.
+  data_boundary.medium_risk_count
+    integer    Number of medium-risk items.
+  data_boundary.low_risk_count
+    integer    Number of low-risk items.
+  data_boundary.risk_item_description.[N]
+    array<string>    Risk description.
+  om_monitor.score
+    number    Score.
+  om_monitor.detection_count
+    integer    Number of check items.
+  om_monitor.high_risk_count
+    integer    Number of high-risk items.
+  om_monitor.medium_risk_count
+    integer    Number of medium-risk items.
+  om_monitor.low_risk_count
+    integer    Number of low-risk items.
+  om_monitor.risk_item_description.[N]
+    array<string>    Risk description.
+  security_management.score
+    number    Score.
+  security_management.detection_count
+    integer    Number of check items.
+  security_management.high_risk_count
+    integer    Number of high-risk items.
+  security_management.medium_risk_count
+    integer    Number of medium-risk items.
+  security_management.low_risk_count
+    integer    Number of low-risk items.
+  security_management.risk_item_description.[N]
+    array<string>    Risk description.
+```
 
 ## Output Examples
 

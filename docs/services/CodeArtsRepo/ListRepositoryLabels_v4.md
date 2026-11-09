@@ -116,6 +116,12 @@ hcloud CodeArtsRepo ListRepositoryLabels/v4 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<string>    标签列表
+```
 
 ## 输出示例
 

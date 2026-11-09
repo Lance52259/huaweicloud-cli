@@ -38,6 +38,42 @@ hcloud AIDataLake ShowSparkOperatorState --cli-profile=profileName --operation_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    string    **参数解释**：操作状态，用于标识异步操作的当前执行状态。
+    **取值范围**：
+      - RUNNING：运行中。
+      - FAILED：失败。
+      - SUCCESS：成功。
+  operator_info
+    string    **参数解释**：操作详情描述。
+  operator_info.type
+    string    -
+  operator_info.type
+    string    **参数解释**：作业类型。
+    **约束限制**：固定值为 RESTART_CLUSTER。
+    **取值范围**：不涉及。
+    **默认取值**：RESTART_CLUSTER。
+  operator_info.endpoint_name
+    string    **参数解释**：SparkSql端点名称。
+    **取值范围**：只能由小写字母、数字及中划线组成，必须以小写字母开头，以小写字母或数字结尾，且长度为1~63个字符。
+  operator_info.restart_strategy
+    string    **参数解释**：集群重启策略，用于指定重启方式。
+    **取值范围**：        
+    - FORCE：强制重启，不等待正在运行的作业完成。
+    - GRACEFUL：优雅重启，等待所有正在运行的作业完成后再重启。
+  message
+    string    **参数解释**：操作描述信息，包含操作状态描述或失败时的错误信息。
+    **取值范围**：长度为0~1024个字符。
+  create_time
+    integer    **参数解释**：操作创建时间，用于记录操作提交的时间。
+    **取值范围**：Unix时间戳，单位为毫秒，取值范围为0~9223372036854775807。
+  end_time
+    integer    **参数解释**：操作结束时间，用于记录操作完成的时间。
+    **取值范围**：Unix时间戳，单位为毫秒，取值范围为0~9223372036854775807。
+```
 
 ## 输出示例
 

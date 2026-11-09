@@ -21,8 +21,8 @@
     optional    array    query    企业路由器ID
   --routeTableId
     optional    array    query    路由表ID
-  --type.[N]
-    optional    array<string>    query    支持过滤的配额类型：
+  --type
+    optional    array    query    支持过滤的配额类型：
     - er_instance: 企业路由器实例的配额和使用量
     - dc_attachment: 云专线网关连接的配额和使用量
     - vpc_attachment: VPC连接的配额和使用量
@@ -63,7 +63,7 @@ hcloud ER ShowQuotas --skeleton
     "routeTableId": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ],
     "vpcId": [
@@ -85,6 +85,22 @@ hcloud ER ShowQuotas --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.[N].quota_key
+    string    配额类型
+  quotas.[N].quota_limit
+    integer    可用的配额数，-1 代表不受限制
+  quotas.[N].used
+    integer    已使用的配额数量
+  quotas.[N].unit
+    string    用量单位
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+```
 
 ## 输出示例
 

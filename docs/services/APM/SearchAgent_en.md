@@ -59,7 +59,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "page": 1,
     "page_size": 1,
     "region": "value",
-    "status": "value"
+    "status": "online"
   }
 }
 ```

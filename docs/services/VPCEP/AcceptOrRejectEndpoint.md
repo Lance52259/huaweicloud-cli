@@ -44,7 +44,7 @@ hcloud VPCEP AcceptOrRejectEndpoint --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "receive",
     "endpoints": [
       {}
     ]

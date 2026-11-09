@@ -45,9 +45,9 @@ hcloud EdgeSec UpdateHttpReferenceTable --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value",
+    "description": "string",
+    "name": "string",
+    "type": "string",
     "values": [
       {}
     ]
@@ -73,20 +73,20 @@ hcloud EdgeSec UpdateHttpReferenceTable --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  description
-    string    引用表描述
   id
     string    引用表id
   name
     string    引用表名称
-  producer
-    integer    创建来源
-  timestamp
-    integer    引用表时间戳
   type
     string    引用表类型
-  values
-    array    引用表的值
+  description
+    string    引用表描述
+  timestamp
+    integer    引用表时间戳
+  values.[N]
+    array<string>    引用表的值
+  producer
+    integer    创建来源
 ```
 
 ## 输出示例

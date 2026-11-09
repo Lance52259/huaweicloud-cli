@@ -96,16 +96,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "auto_upgrade": true,
-    "cluster_name": "value",
+    "cluster_name": "my_cluster_name",
     "resource_info": {
-      "cpu_limit": "value",
-      "mem_limit": "value",
-      "mode": "value"
+      "cpu_limit": "0.2",
+      "mem_limit": "800",
+      "mode": "default"
     },
     "runtime_info": [
       {
-        "runtime_name": "value",
-        "runtime_path": "value"
+        "runtime_name": "podman_endpoint",
+        "runtime_path": "unix:///var/run/isulad.sock"
       }
     ],
     "schedule_info": {

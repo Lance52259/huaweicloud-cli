@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "keep_alive": true,
+    "keep_alive": false,
     "names": [
       {}
     ]

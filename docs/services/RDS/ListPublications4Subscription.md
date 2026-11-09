@@ -50,11 +50,11 @@ hcloud RDS ListPublications4Subscription --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "offset": 1,
-    "publication_instance_id": "value",
-    "publication_instance_name": "value",
-    "publication_name": "value"
+    "limit": 100,
+    "offset": 0,
+    "publication_instance_id": "1aa833000a124455a6801e83cca37e6ein04",
+    "publication_instance_name": "实例名",
+    "publication_name": "publication_name"
   },
   "path": {
     "instance_id": "value",

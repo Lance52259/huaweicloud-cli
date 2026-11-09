@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "client_type": "value",
+    "client_type": "ANDROID",
     "phone_ids": [
       {}
     ]

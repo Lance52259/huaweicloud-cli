@@ -61,15 +61,15 @@ hcloud ELB UpdatePool/v2 --skeleton
   "body": {
     "pool": {
       "admin_state_up": true,
-      "description": "value",
-      "lb_algorithm": "value",
-      "name": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
+      "description": "string",
+      "lb_algorithm": "string",
+      "name": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
       "session_persistence": {
-        "cookie_name": "value",
-        "persistence_timeout": 1,
-        "type": "value"
+        "cookie_name": "string",
+        "persistence_timeout": 0,
+        "type": "SOURCE_IP"
       }
     }
   },

@@ -45,7 +45,7 @@ hcloud CPH ImportTraffic --skeleton
     "phone_ids": [
       {}
     ],
-    "traffic_type": "value"
+    "traffic_type": ""
   },
   "path": {
     "project_id": "value"

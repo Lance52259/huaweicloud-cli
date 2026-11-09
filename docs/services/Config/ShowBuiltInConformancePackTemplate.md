@@ -32,6 +32,42 @@ hcloud Config ShowBuiltInConformancePackTemplate --cli-profile=profileName --tem
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    预定义合规包模板ID。
+  template_key
+    string    预定义合规包模板名称。
+  description
+    string    预定义合规包模板描述。
+  template_body
+    string    预定义合规包模板内容。
+  parameters.{*}.name
+    string    预定义合规包模板参数名字。
+  parameters.{*}.description
+    string    预定义合规包模板参数描述。
+  parameters.{*}.default_value
+    object    预定义合规包模板参数默认值。
+  parameters.{*}.allowed_values.[N]
+    array<object>    参数允许值。
+  parameters.{*}.minimum
+    number    策略参数的最小值，当参数类型为Integer或Float时生效。
+  parameters.{*}.maximum
+    number    策略参数的最大值，当参数类型为Integer或Float时生效。
+  parameters.{*}.min_items
+    integer    策略参数的最小项数，当参数类型为Array时生效。
+  parameters.{*}.max_items
+    integer    策略参数的最大项数，当参数类型为Array时生效。
+  parameters.{*}.min_length
+    integer    策略参数的最小字符串长度或每项的最小字符串长度，当参数类型为String或Array时生效。
+  parameters.{*}.max_length
+    integer    策略参数的最大字符串长度或每项的最大字符串长度，当参数类型为String或Array时生效。
+  parameters.{*}.pattern
+    string    策略参数的字符串正则要求或每项的字符串正则要求，当参数类型为String或Array时生效。
+  parameters.{*}.type
+    string    预定义合规包模板参数类型。
+```
 
 ## 输出示例
 

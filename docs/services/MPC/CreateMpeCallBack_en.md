@@ -75,26 +75,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "complete_ratio": 1,
-    "description": "value",
+    "complete_ratio": 0,
+    "description": "string",
     "meta_data": {
-      "audio_bit_rate": 1,
-      "audio_codec_name": "value",
-      "bit_rate": 1,
-      "channels": 1,
-      "codec_name": "value",
-      "duration": 1,
-      "frame_rate": 1,
-      "height": 1,
+      "audio_bit_rate": 0,
+      "audio_codec_name": "string",
+      "bit_rate": 0,
+      "channels": 0,
+      "codec_name": "string",
+      "duration": 0,
+      "frame_rate": 0,
+      "height": 0,
       "is_audio": true,
-      "pack_type": "value",
-      "sample": 1,
-      "video_size": 1,
-      "width": 1
+      "pack_type": "string",
+      "sample": 0,
+      "video_size": 0,
+      "width": 0
     },
-    "status": "value",
-    "task_id": "value",
-    "task_type": "value"
+    "status": "string",
+    "task_id": "string",
+    "task_type": "CONCAT"
   }
 }
 ```

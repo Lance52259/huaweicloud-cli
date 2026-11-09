@@ -64,22 +64,22 @@ hcloud EG CreateEventSource --skeleton
 ```json
 {
   "body": {
-    "channel_id": "value",
-    "description": "value",
+    "channel_id": "bd14144e-8f3c-43d6-bdfd-bf09b52c2b96",
+    "description": "first event source",
     "detail": {
-      "access_key": "value",
+      "access_key": "string",
       "enable_acl": true,
-      "group": "value",
-      "instance_id": "value",
-      "namesrv_address": "value",
-      "secret_key": "value",
+      "group": "string",
+      "instance_id": "string",
+      "namesrv_address": "string",
+      "secret_key": "string",
       "ssl_enable": true,
-      "subnet_id": "value",
-      "topic": "value",
-      "vpc_id": "value"
+      "subnet_id": "string",
+      "topic": "string",
+      "vpc_id": "string"
     },
-    "name": "value",
-    "type": "value"
+    "name": "first-source",
+    "type": "RABBITMQ"
   },
   "path": {
     "project_id": "value"

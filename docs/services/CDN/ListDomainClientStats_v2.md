@@ -104,12 +104,12 @@ hcloud CDN ListDomainClientStats/v2 --skeleton
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "uv"
   }
 }
 ```
@@ -126,6 +126,18 @@ hcloud CDN ListDomainClientStats/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  service_area
+    string    **参数解释：**
+    服务范围
+    **取值范围：**
+    - mainland_china：中国大陆
+    - outside_mainland_china：中国大陆境外
+  result.[N].{*}
+    object    -
+```
 
 ## 输出示例
 
@@ -187,16 +199,6 @@ hcloud CDN ListDomainClientStats/v2 --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "service_area": "mainland_china"
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

@@ -34,6 +34,53 @@ hcloud CC DisassociateSiteNetworkBandwidth/v3 --cli-profile=profileName --domain
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  site_connection.id
+    string    Instance ID.
+  site_connection.site_network_id
+    string    Site network ID.
+  site_connection.state
+    string    Site-to-site connection status.
+    
+    - **AVAILABLE**: The connection is available.
+    - **CREATING**: The connection is being created.
+    - **UPDATING**: The connection is being updated.
+    - **DELETING**: The connection is being deleted.
+    - **FREEZING**: The connection is being frozen.
+    - **UNFREEZING**: The connection is being unfrozen.
+    - **RECOVERING**: The connection is being recovered.
+    - **FAILED**: The connection failed.
+    - **FREEZED**: The connection is frozen.
+    - **DELETED**: The connection is deleted.
+  site_connection.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_connection.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_connection.edge_pair.[N]
+    array<string>    Definition of the two ends of a site-to-site connection. The length is fixed to an array of 2.
+  site_connection.cross_region_type
+    string    Communications within a region or between regions.
+    
+    - **intra-region**: communications within a region
+    - **inter-region**: communications between regions
+  site_connection.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  site_connection.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  site_connection.is_frozen
+    boolean    Whether the resource is frozen.
+  site_connection.frozen_effect
+    string    Resource frozen effect.
+    
+    - **RELEASABLE**: The resource is frozen and can be released.
+    - **UNRELEASABLE**: The resource is frozen and cannot be released.
+  site_connection.is_bind_bandwidth
+    boolean    Whether a bandwidth package is bound.
+```
 
 ## Output Examples
 

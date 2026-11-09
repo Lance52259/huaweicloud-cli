@@ -48,15 +48,15 @@ hcloud DNS CreateEndpoint --skeleton
 ```json
 {
   "body": {
-    "direction": "value",
+    "direction": "string",
     "ipaddresses": [
       {
-        "ip": "value",
-        "subnet_id": "value"
+        "ip": "string",
+        "subnet_id": "string"
       }
     ],
-    "name": "value",
-    "region": "value"
+    "name": "string",
+    "region": "string"
   }
 }
 ```

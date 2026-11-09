@@ -127,22 +127,22 @@ hcloud CES BatchListMetricData/v1 --skeleton
 ```json
 {
   "body": {
-    "filter": "value",
-    "from": 1,
+    "filter": "average",
+    "from": 1234567898765,
     "metrics": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metric_name": "value",
-        "namespace": "value"
+        "metric_name": "cpu_util",
+        "namespace": "SYS.ECS"
       }
     ],
-    "period": "value",
-    "to": 1
+    "period": "1",
+    "to": 1234567898765
   },
   "path": {
     "project_id": "value"

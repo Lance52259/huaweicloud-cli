@@ -35,6 +35,38 @@ hcloud DDM ListGroup --cli-profile=profileName --project_id=value --instance_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  group_list.[N].architecture
+    string    CPU architecture
+  group_list.[N].cpu_num_per_node
+    integer    Number of CPU cores per node
+  group_list.[N].endpoint
+    string    Connection address of a group. If load balancing is not enabled, the connection address of the node in the group is returned.
+  group_list.[N].id
+    string    Group ID
+  group_list.[N].ipv6_endpoint
+    string    IPv6 connection address of a group
+  group_list.[N].is_default_group
+    boolean    Whether it is a default group
+  group_list.[N].is_load_balance
+    boolean    Whether load balancing is enabled
+  group_list.[N].mem_num_per_node
+    integer    Memory size per node, in GB
+  group_list.[N].name
+    string    Group name
+  group_list.[N].node_list.[N].az
+    string    AZ where a node resides
+  group_list.[N].node_list.[N].id
+    string    Node ID
+  group_list.[N].node_list.[N].name
+    string    Node name
+  group_list.[N].role
+    string    group role type
+  total_count
+    integer    Total number
+```
 
 ## Output Examples
 
@@ -64,14 +96,6 @@ hcloud DDM ListGroup --cli-profile=profileName --project_id=value --instance_id=
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Invalid parameter"
 }
 ```
 

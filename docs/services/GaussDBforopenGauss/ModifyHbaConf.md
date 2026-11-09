@@ -185,18 +185,18 @@ hcloud GaussDBforopenGauss ModifyHbaConf --skeleton
 {
   "body": {
     "after_conf": {
-      "address": "value",
-      "database": "value",
-      "method": "value",
-      "type": "value",
-      "user": "value"
+      "address": "string",
+      "database": "string",
+      "method": "reject",
+      "type": "host",
+      "user": "string"
     },
     "before_conf": {
-      "address": "value",
-      "database": "value",
-      "method": "value",
-      "type": "value",
-      "user": "value"
+      "address": "string",
+      "database": "string",
+      "method": "reject",
+      "type": "host",
+      "user": "string"
     }
   },
   "path": {

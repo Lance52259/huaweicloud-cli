@@ -80,17 +80,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "custom_tags": {
       "{*}": "value"
     },
-    "desc": "value",
+    "desc": "string",
     "force": true,
-    "image_base64": "value",
-    "image_url": "value",
-    "item_id": "value",
+    "image_base64": "string",
+    "image_url": "string",
+    "item_id": "string",
     "keywords": [
       {}
     ],
     "optional_params": {
-      "box": "value",
-      "category": 1,
+      "box": "string",
+      "category": 0,
       "do_cls": true,
       "do_det": true
     }

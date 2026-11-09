@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "log_group_id": "value",
-    "log_stream_id": "value",
-    "template_id": "value",
+    "log_group_id": "a520d104-1d05-493f-8ab1-edd01db848f0",
+    "log_stream_id": "11061260-96cf-4dab-a7a3-ea0d7944b55b",
+    "template_id": "3927291c-6fef-4fa6-9515-xxxxxxxxxxxx",
     "template_name": "value",
-    "template_type": "value"
+    "template_type": "custom"
   },
   "path": {
     "project_id": "value"

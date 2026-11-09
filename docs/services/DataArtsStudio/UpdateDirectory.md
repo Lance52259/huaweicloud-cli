@@ -73,20 +73,20 @@ hcloud DataArtsStudio UpdateDirectory --skeleton
 ```json
 {
   "body": {
-    "create_by": "value",
-    "create_time": "value",
-    "description": "value",
+    "create_by": "string",
+    "create_time": "string",
+    "description": "string",
     "from_public": true,
-    "id": "value",
-    "name": "value",
-    "parent_id": "value",
-    "prev_id": "value",
-    "qualified_name": "value",
-    "ref_id": "value",
-    "root_id": "value",
-    "type": "value",
-    "update_by": "value",
-    "update_time": "value"
+    "id": "string",
+    "name": "string",
+    "parent_id": "string",
+    "prev_id": "string",
+    "qualified_name": "string",
+    "ref_id": "string",
+    "root_id": "string",
+    "type": "STANDARD_ELEMENT",
+    "update_by": "string",
+    "update_time": "string"
   },
   "path": {
     "project_id": "value"

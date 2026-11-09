@@ -20,8 +20,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Security token (session token) of your temporary security credentials. If a temporary security credential is used, this header is required.
   --instance_id
     required    string    path    Globally unique ID of an IAM Identity Center instance.
+  --instance_access_control_attribute_configuration
+    required    string    body    Update of ABAC configuration attributes.
   --instance_access_control_attribute_configuration.access_control_attributes.[N].key
     required    string    body    Name of the attribute associated with the identity in your identity source.
+  --instance_access_control_attribute_configuration.access_control_attributes.[N].value
+    required    string    body    Value used to map a specified attribute to the identity source.
   --instance_access_control_attribute_configuration.access_control_attributes.[N].value.source.[N]
     required    array<string>    body    Value used to map a specified attribute to the identity source.
 ```
@@ -46,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_access_control_attribute_configuration": {
       "access_control_attributes": [
         {
-          "key": "value",
+          "key": "string",
           "value": {
             "source": [
               {}

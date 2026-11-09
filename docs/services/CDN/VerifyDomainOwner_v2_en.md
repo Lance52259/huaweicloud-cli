@@ -35,6 +35,12 @@ hcloud CDN VerifyDomainOwner/v2 --cli-profile=profileName --domain_name=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    boolean    Whether the verification is successful. Possible values: **true** (yes) and **false** (no).
+```
 
 ## Output Examples
 

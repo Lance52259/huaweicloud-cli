@@ -27,6 +27,16 @@ hcloud CodeArtsRepo ShowTenantDevelopMode/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  cr_enable
+    boolean    **参数解释：**
+    是否开启cr模式。
+  repo_encryption_enabled
+    boolean    **参数解释：**
+    是否开启租户下加密设置。
+```
 
 ## 输出示例
 

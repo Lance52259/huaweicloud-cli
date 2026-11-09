@@ -100,6 +100,64 @@ hcloud CodeArtsRepo ListMergeRequestChanges/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].sha
+    string    Commit ID of the target version of the current change
+  [N].change_count
+    integer    Number of changed files
+  [N].diff_refs.base_sha
+    string    Commit ID of the common ancestor shared by target and source branches
+  [N].diff_refs.head_sha
+    string    Latest commit ID of the source branch
+  [N].diff_refs.start_sha
+    string    Latest commit ID of the target branch
+  [N].added_lines
+    integer    New line
+  [N].removed_lines
+    integer    Deleted line
+  [N].changes.[N].file_path
+    string    File path
+  [N].changes.[N].old_path
+    string    Change file source branch path
+  [N].changes.[N].new_path
+    string    Change file target branch path
+  [N].changes.[N].a_mode
+    string    Old file permissions
+  [N].changes.[N].b_mode
+    string    New file permissions
+  [N].changes.[N].mode_changed
+    boolean    Whether the file permission is changed
+  [N].changes.[N].file_type
+    string    File type
+  [N].changes.[N].new_file
+    boolean    New file or not
+  [N].changes.[N].renamed_file
+    boolean    Renamed file or not
+  [N].changes.[N].deleted_file
+    boolean    Deleted file or not
+  [N].changes.[N].diff
+    string    Change file content
+  [N].changes.[N].binary
+    boolean    Binary file or not
+  [N].changes.[N].too_large
+    boolean    Large file or not
+  [N].changes.[N].collapsed
+    boolean    Folded file or not
+  [N].changes.[N].added_lines
+    integer    New lines in a file
+  [N].changes.[N].removed_lines
+    integer    Lines deleted from the file
+  [N].changes.[N].content_sha
+    string    Latest commit ID of the file
+  [N].changes.[N].diff_refs.base_sha
+    string    Commit ID of the common ancestor shared by target and source branches
+  [N].changes.[N].diff_refs.head_sha
+    string    Latest commit ID of the source branch
+  [N].changes.[N].diff_refs.start_sha
+    string    Latest commit ID of the target branch
+```
 
 ## Output Examples
 

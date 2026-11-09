@@ -19,6 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --vpn_server
+    required    string    body    Specifies the vpn server.
   --vpn_server.client_auth_type
     optional    string    body    Specifies the client authentication mode.
   --vpn_server.client_cidr
@@ -57,22 +59,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vpn_server": {
-      "client_auth_type": "value",
-      "client_cidr": "value",
+      "client_auth_type": "CERT",
+      "client_cidr": "172.16.0.1/24",
       "dns_servers": [
         {}
       ],
-      "idp_name": "value",
+      "idp_name": "string",
       "local_subnets": [
         {}
       ],
       "server_certificate": {
-        "id": "value"
+        "id": "scsxxx9545502xxx"
       },
       "ssl_options": {
-        "encryption_algorithm": "value",
-        "port": 1,
-        "protocol": "value"
+        "encryption_algorithm": "AES-128-GCM",
+        "port": 443,
+        "protocol": "TCP"
       }
     }
   },

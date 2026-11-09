@@ -53,11 +53,11 @@ hcloud EdgeSec UpdateHttpGeoIpRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "geo_ip": "value",
-    "name": "value",
-    "status": 1,
-    "white": 1
+    "description": "string",
+    "geo_ip": "string",
+    "name": "string",
+    "status": 0,
+    "white": 0
   },
   "path": {
     "policy_id": "value",
@@ -81,24 +81,24 @@ hcloud EdgeSec UpdateHttpGeoIpRule --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  description
-    string    规则描述
-  geo_ip
-    string    地理位置
-  geo_tag_list
-    array    地理位置列表
   id
     string    规则id
   name
     string    规则名称
-  policy_name
-    string    规则所在策略名称
   policyid
     string    规则所在策略id
-  status
-    integer    规则开关状态
+  policy_name
+    string    规则所在策略名称
   timestamp
     integer    创建规则时间戳
+  description
+    string    规则描述
+  status
+    integer    规则开关状态
+  geo_ip
+    string    地理位置
+  geo_tag_list.[N]
+    array<string>    地理位置列表
   white
     integer    拦截/放行/仅记录
 ```

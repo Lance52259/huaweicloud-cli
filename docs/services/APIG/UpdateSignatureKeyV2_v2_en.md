@@ -72,11 +72,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "sign_algorithm": "value",
-    "sign_key": "value",
-    "sign_secret": "value",
-    "sign_type": "value"
+    "name": "signature01",
+    "sign_algorithm": "aes-128-cfb",
+    "sign_key": "abcd_123456789123456",
+    "sign_secret": "sig************ret",
+    "sign_type": "hmac"
   },
   "path": {
     "instance_id": "value",
@@ -98,6 +98,48 @@ hcloud APIG UpdateSignatureKeyV2/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    Signature key name. It can contain letters, digits, and underscores(_) and must start with a letter.
+  sign_algorithm
+    string    Signature algorithm. Specify a signature algorithm only when using an AES signature key. By default, no algorithm is used.
+  sign_key
+    string    Signature key.
+    - hmac: The value contains 8 to 32 characters, including letters, digits, underscores (_), and hyphens (-). It must start with a letter or digit. If not specified, a key is automatically generated.
+    - basic: The value contains 4 to 32 characters, including letters, digits, underscores (_), and hyphens (-). It must start with a letter. If not specified, a key is automatically generated.
+    - public_key: The value contains 8 to 512 characters, including letters, digits, and special characters (_-+/=). It must start with a letter, digit, plus sign (+), or slash (/). If not specified, a key is automatically generated.
+    - aes: The value contains 16 characters if the aes-128-cfb algorithm is used, or 32 characters if the aes-256-cfb algorithm is used. Letters, digits, and special characters (_-!@#$%+/=) are allowed. It must start with a letter, digit, plus sign (+), or slash (/). If not specified, a key is automatically generated.
+  sign_secret
+    string    Signature secret.
+    
+    - hmac: The value contains 16 to 64 characters. Letters, digits, and special characters (_-!@#$%) are allowed. It must start with a letter or digit. If not specified, a key is automatically generated.
+    
+    - basic: The value contains 8 to 64 characters. Letters, digits, and special characters (_-!@#$%) are allowed. It must start with a letter or digit. If not specified, a key is automatically generated.
+    
+    - public_key: The value can contain 16 to 2048 characters, including letters, digits, and special characters (_-!@#$%+/=). It must start with a letter, digit, plus sign (+), or slash (/). If not specified, a key is automatically generated.
+    
+    - aes: The value contains 16 characters, including letters, digits, and special characters (_-!@#$%+/=). It must start with a letter, digit, plus sign (+), or slash (/). If not specified, a key is automatically generated.
+  sign_type
+    string    Signature key type: 
+    - hmac
+    -basic
+    -public_key
+    -aes
+    
+    To use a basic signature key, ensure that your gateway version supports it. If your gateway does not support this type of signature key, contact technical support to upgrade your gateway. 
+    
+    To use a public_key signature key, ensure that the public_key feature has been configured for your gateway. For details, see "Appendix" > "Supported Features". If your gateway does not support this feature, contact technical support to enable it. 
+    
+    To use an AES signature key, ensure that your gateway version supports it. If your gateway does not support this type of signature key, contact technical support to upgrade your gateway.
+  create_time
+    string    Creation time.
+  id
+    string    Signature key ID.
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

@@ -431,11 +431,6 @@
     
     **默认取值：**
     false: 不区分大小写
-  --conditions.match.criteria.[N].criteria.[N]
-    optional    array<object>    body    **参数解释：**
-    嵌套条件列表
-    **约束限制：**
-    不涉及
   --conditions.match.criteria.[N].logic
     optional    string    body    **参数解释：**
     嵌套条件逻辑运算符
@@ -537,70 +532,70 @@ hcloud CDN CreateRuleNew/v2 --skeleton
     "actions": [
       {
         "access_control": {
-          "type": "value"
+          "type": "string"
         },
         "browser_cache_rule": {
-          "cache_type": "value",
-          "ttl": 1,
-          "ttl_unit": "value"
+          "cache_type": "ttl",
+          "ttl": 20,
+          "ttl_unit": "h"
         },
         "cache_rule": {
-          "follow_origin": "value",
-          "force_cache": "value",
-          "ttl": 1,
-          "ttl_unit": "value"
+          "follow_origin": "string",
+          "force_cache": "string",
+          "ttl": 0,
+          "ttl_unit": "string"
         },
         "error_code_cache": [
           {
-            "code": 1,
-            "ttl": 1
+            "code": 403,
+            "ttl": 60
           }
         ],
         "flexible_origin": [
           {
-            "bucket_access_key": "value",
-            "bucket_name": "value",
-            "bucket_region": "value",
-            "bucket_secret_key": "value",
-            "host_name": "value",
-            "http_port": 1,
-            "https_port": 1,
-            "ip_or_domain": "value",
-            "obs_bucket_type": "value",
-            "origin_protocol": "value",
-            "priority": 1,
-            "sources_type": "value",
+            "bucket_access_key": "string",
+            "bucket_name": "string",
+            "bucket_region": "string",
+            "bucket_secret_key": "string",
+            "host_name": "string",
+            "http_port": 0,
+            "https_port": 0,
+            "ip_or_domain": "string",
+            "obs_bucket_type": "string",
+            "origin_protocol": "string",
+            "priority": 0,
+            "sources_type": "string",
             "weight": 1
           }
         ],
         "http_response_header": [
           {
-            "action": "value",
-            "name": "value",
-            "value": "value"
+            "action": "string",
+            "name": "string",
+            "value": "string"
           }
         ],
         "origin_request_header": [
           {
-            "action": "value",
-            "name": "value",
+            "action": "set",
+            "name": "header",
             "value": "value"
           }
         ],
         "origin_request_url_rewrite": {
-          "rewrite_type": "value",
-          "source_url": "value",
-          "target_url": "value"
+          "rewrite_type": "string",
+          "source_url": "string",
+          "target_url": "string"
         },
         "request_limit_rule": {
-          "limit_rate_after": 1,
-          "limit_rate_value": 1
+          "limit_rate_after": 1024,
+          "limit_rate_value": 0
         },
         "request_url_rewrite": {
-          "execution_mode": "value",
-          "redirect_host": "value",
-          "redirect_status_code": 1,
-          "redirect_url": "value"
+          "execution_mode": "redirect",
+          "redirect_host": "http://www.example.com",
+          "redirect_status_code": 301,
+          "redirect_url": "/test/index.html"
         }
       }
     ],
@@ -609,25 +604,22 @@ hcloud CDN CreateRuleNew/v2 --skeleton
         "criteria": [
           {
             "case_sensitive": true,
-            "criteria": [
-              {}
-            ],
-            "logic": "value",
+            "logic": "string",
             "match_pattern": [
               {}
             ],
-            "match_target_name": "value",
-            "match_target_type": "value",
-            "match_type": "value",
+            "match_target_name": "string",
+            "match_target_type": "string",
+            "match_type": "string",
             "negate": true
           }
         ],
-        "logic": "value"
+        "logic": "string"
       }
     },
-    "name": "value",
-    "priority": 1,
-    "status": "value"
+    "name": "string",
+    "priority": 0,
+    "status": "string"
   },
   "path": {
     "domain_name": "value"

@@ -66,19 +66,19 @@ hcloud VIS UpdateStream --skeleton
 ```json
 {
   "body": {
-    "access_key": "value",
-    "access_type": "value",
-    "description": "value",
-    "encode_type": "value",
-    "share_type": "value",
-    "state": "value",
+    "access_key": "ALKJOWLKJSDNFGO******KSJDF",
+    "access_type": "RTMP",
+    "description": "",
+    "encode_type": "H264",
+    "share_type": "PRIVATE",
+    "state": "STOPPED",
     "tag": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "group",
+        "value": "number1"
       }
     ],
-    "url": "value"
+    "url": "https://xxxxxxxx.com/live"
   },
   "path": {
     "project_id": "value",

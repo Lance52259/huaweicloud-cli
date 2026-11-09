@@ -135,7 +135,7 @@ Successful response (HTTP 200) fields:
     - 200: enabled.
     - 300: sent.
   aiops_list.[N].create_time
-    string    **Parameter Explanation**：
+    integer    **Parameter Explanation**：
     Time when a cluster risk detection task is created.
     **Range of values**：
     Format: Unix timestamp.

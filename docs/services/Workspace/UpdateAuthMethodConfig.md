@@ -179,116 +179,116 @@ hcloud Workspace UpdateAuthMethodConfig --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "emergency_login_mode": "value",
-    "id": "value",
+    "auth_type": "RADIUS_GATEWAY",
+    "emergency_login_mode": "string",
+    "id": "string",
     "is_multi_domain_authenticate_enabled": true,
     "login_captcha": {
       "enabled": true,
-      "trigger_threshold": 1
+      "trigger_threshold": 0
     },
     "radius_gateway_config": {
-      "app_id": "value",
-      "cert_content": "value",
+      "app_id": "string",
+      "cert_content": "string",
       "enable": true,
-      "password": "value",
-      "token_url": "value",
-      "verification_cipher_url": "value"
+      "password": "string",
+      "token_url": "string",
+      "verification_cipher_url": "string"
     },
     "saml2_auth_config": {
-      "access_server_address": "value",
-      "identity_provider": "value",
+      "access_server_address": "https://xxx.xxx.xxx.xxx",
+      "identity_provider": "Entra ID",
       "idp_metadata_info": {
-        "content": "value",
-        "content_length": 1,
-        "create_time": 1,
-        "file_name": "value",
-        "id": "value",
-        "update_time": 1
+        "content": "MIIDcjCCAlq...",
+        "content_length": 1024,
+        "create_time": 1741330304,
+        "file_name": "idp-metadata.xml",
+        "id": "000a7711f04xxxxxxxxxxb0733d87421",
+        "update_time": 1741330304
       },
-      "unique_user_identifier": "value"
+      "unique_user_identifier": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
     },
     "sms_login_enabled": true,
     "third_party_auth_config": {
-      "auth_type": "value",
+      "auth_type": "string",
       "client_interface_config": {
-        "apply_platform": "value",
-        "id": "value",
-        "name": "value",
+        "apply_platform": "string",
+        "id": "string",
+        "name": "string",
         "pagination": {
           "{*}": "value"
         },
         "request": {
-          "body": "value",
+          "body": "string",
           "configs": {
             "{*}": "value"
           },
           "headers": {
             "{*}": "value"
           },
-          "method": "value",
+          "method": "string",
           "params": {
             "{*}": "value"
           },
-          "url": "value"
+          "url": "string"
         },
-        "response": "value",
-        "result_check": "value",
+        "response": "string",
+        "result_check": "string",
         "results": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       },
-      "custom_definition": "value",
+      "custom_definition": "string",
       "enable": true,
       "ldap_configs": [
         {
-          "administrator_dn": "value",
-          "administrator_password": "value",
-          "base_dn": "value",
-          "cert_content": "value",
-          "host": "value",
-          "object_class": "value",
-          "port": 1,
-          "security_type": "value",
+          "administrator_dn": "string",
+          "administrator_password": "string",
+          "base_dn": "string",
+          "cert_content": "string",
+          "host": "string",
+          "object_class": "string",
+          "port": 0,
+          "security_type": "USE_SSL",
           "use_ssl": true,
-          "user_dn": "value",
-          "username_attribute": "value"
+          "user_dn": "string",
+          "username_attribute": "string"
         }
       ],
-      "oauth_configs": "value",
+      "oauth_configs": "string",
       "server_interface_config": {
-        "apply_platform": "value",
-        "id": "value",
-        "name": "value",
+        "apply_platform": "string",
+        "id": "string",
+        "name": "string",
         "pagination": {
           "{*}": "value"
         },
         "request": {
-          "body": "value",
+          "body": "string",
           "configs": {
             "{*}": "value"
           },
           "headers": {
             "{*}": "value"
           },
-          "method": "value",
+          "method": "string",
           "params": {
             "{*}": "value"
           },
-          "url": "value"
+          "url": "string"
         },
-        "response": "value",
-        "result_check": "value",
+        "response": "string",
+        "result_check": "string",
         "results": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       },
-      "third_password_name": "value",
-      "third_password_update_type": "value",
-      "update_object": "value",
-      "update_type": "value"
+      "third_password_name": "string",
+      "third_password_update_type": "ADD",
+      "update_object": "string",
+      "update_type": "string"
     }
   },
   "path": {

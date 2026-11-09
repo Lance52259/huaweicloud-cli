@@ -51,11 +51,11 @@ hcloud DevStar CreateDeploymentJobs --skeleton
 {
   "body": {
     "cci": {
-      "image": "value"
+      "image": "swr.cn-north-7.xxx.com/xxx/app:1"
     },
     "function": {
-      "file_id": "value",
-      "handler": "value"
+      "file_id": "string",
+      "handler": "string"
     }
   },
   "path": {

@@ -239,7 +239,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "export_headers": [
       {}
     ],
-    "search_param": "value"
+    "search_param": "string"
   },
   "path": {
     "project_id": "value"

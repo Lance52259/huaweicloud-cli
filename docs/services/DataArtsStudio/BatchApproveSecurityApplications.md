@@ -45,7 +45,7 @@ hcloud DataArtsStudio BatchApproveSecurityApplications --skeleton
     "ids": [
       {}
     ],
-    "reason": "value"
+    "reason": "reject"
   },
   "path": {
     "project_id": "value"

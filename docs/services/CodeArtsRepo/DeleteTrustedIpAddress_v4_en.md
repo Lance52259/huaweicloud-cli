@@ -33,6 +33,15 @@ hcloud CodeArtsRepo DeleteTrustedIpAddress/v4 --cli-profile=profileName --id=1 -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    **Definition**:
+    Status code
+    - success: The API request is successful.
+    - fail: The API request failed.
+```
 
 ## Output Examples
 

@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "managed_role_id": "value"
+    "managed_role_id": "string"
   },
   "path": {
     "instance_id": "value",

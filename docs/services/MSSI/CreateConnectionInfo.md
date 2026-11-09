@@ -58,17 +58,17 @@ hcloud MSSI CreateConnectionInfo --skeleton
 ```json
 {
   "body": {
-    "auth_config": "value",
-    "auth_config_id": "value",
-    "auth_dynamic": "value",
-    "auth_info": "value",
-    "auth_prop": "value",
-    "auth_type": "value",
-    "cdm_params_config": "value",
-    "connection_name": "value",
-    "connector_id": "value",
-    "description": "value",
-    "host_config": "value"
+    "auth_config": {},
+    "auth_config_id": "string",
+    "auth_dynamic": {},
+    "auth_info": {},
+    "auth_prop": {},
+    "auth_type": "string",
+    "cdm_params_config": {},
+    "connection_name": "string",
+    "connector_id": "string",
+    "description": "string",
+    "host_config": {}
   },
   "path": {
     "project_id": "value"

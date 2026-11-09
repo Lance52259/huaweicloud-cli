@@ -62,23 +62,23 @@ hcloud AOM CreateWorkflow/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "this is s workFlow",
     "input": {
       "{*}": "value"
     },
-    "job_id": "value",
-    "job_name": "value",
-    "name": "value",
+    "job_id": "string",
+    "job_name": "string",
+    "name": "workflowTest",
     "quote": [
       {}
     ],
-    "service_name": "value",
-    "service_scenario": "value",
-    "tags": "value",
-    "task_type": "value",
-    "template_id": "value",
-    "template_name": "value",
-    "type": "value"
+    "service_name": "string",
+    "service_scenario": "string",
+    "tags": "testCMS=testCMS",
+    "task_type": "package,script,job,cloud,standard,customize",
+    "template_id": "string",
+    "template_name": "CMS::ECS::BulkyRunScript",
+    "type": "cron,manual"
   },
   "path": {
     "project_id": "value"

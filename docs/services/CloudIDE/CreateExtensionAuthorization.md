@@ -47,10 +47,10 @@ hcloud CloudIDE CreateExtensionAuthorization --skeleton
 ```json
 {
   "body": {
-    "extension_version": "value",
-    "identifier": "value",
-    "instance_id": "value",
-    "status": "value"
+    "extension_version": "string",
+    "identifier": "string",
+    "instance_id": "string",
+    "status": "AGREE"
   },
   "path": {
     "instance_id": "value"

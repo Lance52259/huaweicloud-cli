@@ -57,6 +57,16 @@ hcloud CDN ListSpecialConfiguration/v2 --cli-profile=profileName --domain_name=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of records.
+  specialConfigurations.[N].create_time
+    integer    Creation time.
+  specialConfigurations.[N].note
+    string    Memo.
+```
 
 ## Output Examples
 
@@ -71,16 +81,6 @@ hcloud CDN ListSpecialConfiguration/v2 --cli-profile=profileName --domain_name=v
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

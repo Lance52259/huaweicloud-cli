@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ids": [
       {}
     ],
-    "reason": "value"
+    "reason": "reject"
   },
   "path": {
     "project_id": "value"

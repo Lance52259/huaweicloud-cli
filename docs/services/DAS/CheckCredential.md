@@ -44,9 +44,9 @@ hcloud DAS CheckCredential --skeleton
 ```json
 {
   "body": {
-    "ak": "value",
-    "bucket_name": "value",
-    "sk": "value"
+    "ak": "ak",
+    "bucket_name": "obs-bucket-test",
+    "sk": "sk"
   },
   "path": {
     "instance_id": "value",

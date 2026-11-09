@@ -33,28 +33,26 @@ hcloud EdgeSec ShowHttpIpGroup --cli-profile=profileName --ip_group_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  description
-    string    IP地址组备注
   id
     string    IP地址组id
-  ips
-    string    IP地址/地址段
   name
     string    IP地址组名称
-  rules
-    array    使用IP地址组的策略和规则列表
-  rules.policy_id
-    string    策略id
-  rules.policy_name
-    string    策略名称
-  rules.rule_id
-    string    策略下的规则id
-  rules.rule_name
-    string    策略下的规则名称
+  ips
+    string    IP地址/地址段
   size
     string    IP地址/地址段大小
+  description
+    string    IP地址组备注
   timestamp
     integer    创建IP地址组的时间
+  rules.[N].rule_id
+    string    策略下的规则id
+  rules.[N].rule_name
+    string    策略下的规则名称
+  rules.[N].policy_id
+    string    策略id
+  rules.[N].policy_name
+    string    策略名称
 ```
 
 ## 输出示例

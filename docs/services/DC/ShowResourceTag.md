@@ -36,6 +36,20 @@ hcloud DC ShowResourceTag --cli-profile=profileName --project_id=value --resourc
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  sys_tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  sys_tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

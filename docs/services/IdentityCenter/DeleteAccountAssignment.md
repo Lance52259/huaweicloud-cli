@@ -49,11 +49,11 @@ hcloud IdentityCenter DeleteAccountAssignment --skeleton
 ```json
 {
   "body": {
-    "permission_set_id": "value",
-    "principal_id": "value",
-    "principal_type": "value",
-    "target_id": "value",
-    "target_type": "value"
+    "permission_set_id": "string",
+    "principal_id": "string",
+    "principal_type": "USER",
+    "target_id": "string",
+    "target_type": "ACCOUNT"
   },
   "path": {
     "instance_id": "value"
@@ -73,6 +73,30 @@ hcloud IdentityCenter DeleteAccountAssignment --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_assignment_deletion_status
+    string    描述权限集操作执行状态的对象
+  account_assignment_deletion_status.created_date
+    integer    创建日期
+  account_assignment_deletion_status.failure_reason
+    string    失败原因
+  account_assignment_deletion_status.permission_set_id
+    string    权限集唯一标识
+  account_assignment_deletion_status.principal_id
+    string    IAM身份中心中的一个实体身份唯一标识，例如用户或用户组
+  account_assignment_deletion_status.principal_type
+    string    操作的实体类型
+  account_assignment_deletion_status.request_id
+    string    请求唯一标识
+  account_assignment_deletion_status.status
+    string    权限集授权状态
+  account_assignment_deletion_status.target_id
+    string    目标实体的唯一标识
+  account_assignment_deletion_status.target_type
+    string    实体类型
+```
 
 ## 输出示例
 

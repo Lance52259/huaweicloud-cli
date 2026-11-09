@@ -44,8 +44,8 @@ hcloud IdentityCenterStore UpdateExternalIdPConfigurationForDirectory --skeleton
 ```json
 {
   "body": {
-    "entity_id": "value",
-    "login_url": "value"
+    "entity_id": "string",
+    "login_url": "string"
   },
   "path": {
     "identity_store_id": "value",

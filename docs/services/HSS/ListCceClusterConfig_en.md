@@ -66,8 +66,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "cluster_info_list": [
       {
-        "cluster_id": "value",
-        "cluster_name": "value"
+        "cluster_id": "cluster id",
+        "cluster_name": "my_cluster_name"
       }
     ]
   },

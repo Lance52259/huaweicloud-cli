@@ -51,10 +51,10 @@ hcloud DDM ExpandInstanceNodes --skeleton
     "available_zones": [
       {}
     ],
-    "flavor_id": "value",
-    "group_id": "value",
+    "flavor_id": "8f2e696c-a9c1-30bd-af90-25522bc67606",
+    "group_id": "f080abf2010d45118068c28c8958f5fcgr09",
     "is_auto_pay": true,
-    "node_number": 1
+    "node_number": 2
   },
   "path": {
     "instance_id": "value",

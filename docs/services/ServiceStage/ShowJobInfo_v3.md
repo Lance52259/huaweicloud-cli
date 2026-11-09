@@ -73,8 +73,8 @@ hcloud ServiceStage ShowJobInfo/v3 --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  job
-    string    -
+  task_count
+    integer    -
   job.execution_status
     string    -
   job.job_id
@@ -83,23 +83,19 @@ hcloud ServiceStage ShowJobInfo/v3 --cli-profile=profileName --cli-jsonInput=req
     string    -
   job.rollback_enabled
     boolean    -
-  task_count
-    integer    -
-  tasks
-    array    -
-  tasks.created_at
+  tasks.[N].created_at
     string    -
-  tasks.messages
+  tasks.[N].update_at
     string    -
-  tasks.task_id
+  tasks.[N].messages
     string    -
-  tasks.task_name
+  tasks.[N].task_id
     string    -
-  tasks.task_status
+  tasks.[N].task_name
     string    -
-  tasks.task_type
+  tasks.[N].task_status
     string    -
-  tasks.update_at
+  tasks.[N].task_type
     string    -
 ```
 
@@ -127,6 +123,26 @@ hcloud ServiceStage ShowJobInfo/v3 --cli-profile=profileName --cli-jsonInput=req
       "update_at": "string"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

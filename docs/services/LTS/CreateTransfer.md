@@ -162,23 +162,23 @@ hcloud LTS CreateTransfer --skeleton
 ```json
 {
   "body": {
-    "log_group_id": "value",
+    "log_group_id": "8ba9e43f-be60-4d8c-9015-xxxxxxxxxxxx",
     "log_streams": [
       {
-        "log_stream_id": "value",
+        "log_stream_id": "c776e1a7-8548-430a-afe5-xxxxxxxxxxxx",
         "log_stream_name": "value"
       }
     ],
     "log_transfer_info": {
       "log_agency_transfer": {
-        "agency_domain_id": "value",
-        "agency_domain_name": "value",
-        "agency_name": "value",
-        "agency_project_id": "value",
-        "be_agency_domain_id": "value",
-        "be_agency_project_id": "value"
+        "agency_domain_id": "1d26cc8c86a840e28a4f8d0d078xxxxx",
+        "agency_domain_name": "paas_apm_z004xxxxx_xx",
+        "agency_name": "test20210325",
+        "agency_project_id": "2a473356cca5487f8373be891bfxxxxx",
+        "be_agency_domain_id": "1d26cc8c86a840e28a4f8d0d078xxxxx",
+        "be_agency_project_id": "2a473356cca5487f8373be891bfxxxxx"
       },
-      "log_storage_format": "value",
+      "log_storage_format": "XXX",
       "log_transfer_detail": {
         "dis_id": "value",
         "dis_name": "value",
@@ -208,8 +208,8 @@ hcloud LTS CreateTransfer --skeleton
           {}
         ]
       },
-      "log_transfer_mode": "value",
-      "log_transfer_status": "value",
+      "log_transfer_mode": "cycle",
+      "log_transfer_status": "ENABLE",
       "log_transfer_type": "value"
     }
   },

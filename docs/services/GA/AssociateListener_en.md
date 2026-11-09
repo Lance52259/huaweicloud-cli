@@ -36,6 +36,12 @@ hcloud GA AssociateListener --cli-profile=profileName --ip_group_id=value --list
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

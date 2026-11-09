@@ -54,7 +54,7 @@ hcloud HSS UpdatePolicy --skeleton
       {
         "chk_feature_id": 1,
         "enabled": 1,
-        "feature_configure": "value",
+        "feature_configure": "/guiserver/rule/create;/guiserver/rule/update",
         "protective_action": 1
       }
     ]

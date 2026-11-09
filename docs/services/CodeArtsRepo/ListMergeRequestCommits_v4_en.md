@@ -78,6 +78,44 @@ hcloud CodeArtsRepo ListMergeRequestCommits/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    commit id
+  [N].short_id
+    string    Commit short ID
+  [N].title
+    string    Commit title
+  [N].message
+    string    Commit message
+  [N].author_name
+    string    Commit author name
+  [N].name
+    string    Username
+  [N].user_name
+    string    Username
+  [N].tenant_name
+    string    Tenant name
+  [N].nick_name
+    string    Alias
+  [N].authored_date
+    string    Initial commit date (local commit date)
+  [N].committed_date
+    string    Commit date (date when the commit is pushed to the repository)
+  [N].committer_name
+    string    Committer name
+  [N].gpg_primary_key_id
+    string    pgp key id
+  [N].open_gpg_verified
+    boolean    Whether GPG public key verification is enabled
+  [N].verification_status
+    boolean    Whether GPG public key verification is passed
+  [N].parent_ids.[N]
+    array<string>    Commit parent commit node
+  [N].created_at
+    string    Commit creation time recorded in the database
+```
 
 ## Output Examples
 

@@ -92,12 +92,12 @@ hcloud CES BatchUpdateOneClickAlarmPoliciesEnabledState/v2 --skeleton
 ```json
 {
   "body": {
-    "action_type": "value",
+    "action_type": "string",
     "alarm_policy_ids": [
       {}
     ],
     "enabled": true,
-    "retain_when_all_disabled": true
+    "retain_when_all_disabled": false
   },
   "path": {
     "alarm_id": "value",

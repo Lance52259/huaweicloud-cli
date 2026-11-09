@@ -40,7 +40,7 @@ hcloud OptVerse CreateTask/v2 --skeleton
 ```json
 {
   "body": {
-    "input_json": "value"
+    "input_json": {}
   },
   "path": {
     "project_id": "value",

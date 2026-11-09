@@ -69,32 +69,32 @@ hcloud WAF UpdateBotMTenantPolicy --skeleton
     "scenario_annotations": [
       {
         "request_inspection": {
-          "email": "value",
-          "password": "value",
-          "payload_type": "value",
-          "phone": "value",
-          "username": "value"
+          "email": "string",
+          "password": "string",
+          "payload_type": "JSON",
+          "phone": "string",
+          "username": "string"
         },
         "response_inspection": {
-          "component_type": "value",
+          "component_type": "JSON",
           "fail": [
             {}
           ],
-          "json_path": "value",
+          "json_path": "string",
           "success": [
             {}
           ]
         },
-        "scenario_type": "value",
+        "scenario_type": "LOGIN",
         "url_match": {
-          "operator": "value",
-          "value": "value"
+          "operator": "EQUAL",
+          "value": "string"
         }
       }
     ],
     "user_tag": {
-      "match_field": "value",
-      "match_field_index": "value"
+      "match_field": "string",
+      "match_field_index": "string"
     }
   },
   "path": {

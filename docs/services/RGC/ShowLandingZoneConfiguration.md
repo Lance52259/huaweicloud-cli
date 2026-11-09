@@ -27,6 +27,42 @@ hcloud RGC ShowLandingZoneConfiguration --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  common_configuration.home_region
+    string    主区域名。
+  common_configuration.cloud_trail_type
+    boolean    CTS配置状态。
+  common_configuration.identity_center_status
+    string    是否设置Landing Zone的identity center。
+  common_configuration.organization_structure_type
+    string    设置organization的类型。STANDARD和NON_STANDARD。
+  logging_configuration.logging_bucket_name
+    string    日志桶名称。
+  logging_configuration.access_logging_bucket.retention_days
+    integer    桶保留天数。
+  logging_configuration.access_logging_bucket.enable_multi_az
+    boolean    是否允许多AZ存储。
+  logging_configuration.logging_bucket.retention_days
+    integer    桶保留天数。
+  logging_configuration.logging_bucket.enable_multi_az
+    boolean    是否允许多AZ存储。
+  organization_structure.[N].organizational_unit_name
+    string    注册OU名称。
+  organization_structure.[N].organizational_unit_type
+    string    可设置的注册OU类型。包括核心注册OU和自定义注册OU。
+  organization_structure.[N].accounts.[N].account_name
+    string    纳管账号名称。
+  organization_structure.[N].accounts.[N].account_id
+    string    纳管账号的唯一标识符（ID）。
+  organization_structure.[N].accounts.[N].account_type
+    string    纳管账号类型。类型包括LOGGING，SECURITY。
+  regions.[N].region
+    string    区域名字。
+  regions.[N].region_configuration_status
+    string    区域状态。
+```
 
 ## 输出示例
 

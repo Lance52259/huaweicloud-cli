@@ -112,42 +112,42 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "autoscale_policy": {
       "auto_isolation_enable": true,
-      "auto_isolation_max_num": 1,
-      "autoscale_type": "value",
-      "idle_retention_duration": 1,
-      "max_auto_created": 1,
-      "min_idle": 1,
-      "min_retention": 1,
-      "once_auto_created": 1
+      "auto_isolation_max_num": 0,
+      "autoscale_type": "ACCESS_CREATED",
+      "idle_retention_duration": 0,
+      "max_auto_created": 0,
+      "min_idle": 0,
+      "min_retention": 0,
+      "once_auto_created": 0
     },
-    "availability_zone": "value",
+    "availability_zone": "string",
     "data_volumes": [
       {
-        "id": "value",
-        "iops": 1,
-        "kms_id": "value",
-        "throughput": 1,
-        "type": "value"
+        "id": "string",
+        "iops": 0,
+        "kms_id": "string",
+        "throughput": 0,
+        "type": "string"
       }
     ],
-    "description": "value",
-    "desktop_name_policy_id": "value",
-    "disconnected_retention_period": 1,
+    "description": "string",
+    "desktop_name_policy_id": "string",
+    "disconnected_retention_period": 0,
     "enable_autoscale": true,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "in_maintenance_mode": true,
-    "name": "value",
-    "ou_name": "value",
+    "name": "string",
+    "ou_name": "string",
     "root_volume": {
-      "id": "value",
-      "iops": 1,
-      "kms_id": "value",
-      "throughput": 1,
-      "type": "value"
+      "id": "string",
+      "iops": 0,
+      "kms_id": "string",
+      "throughput": 0,
+      "type": "string"
     },
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
     "subnet_ids": [
@@ -155,15 +155,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "user_reset_policy": {
       "enable": true,
-      "reset_count_per_day": 1
+      "reset_count_per_day": 0
     },
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "pool_id": "value",

@@ -162,96 +162,96 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "jobs": [
       {
-        "bytes_read": 1,
-        "bytes_written": 1,
-        "creation-date": 1,
-        "creation-user": "value",
+        "bytes_read": 1521288,
+        "bytes_written": 1521288,
+        "creation-date": 1628327321403,
+        "creation-user": "cdm",
         "delete_rows": 1,
         "driver-config-values": {
           "configs": [
             {
-              "id": 1,
+              "id": 79,
               "inputs": [
                 {
-                  "name": "value",
-                  "type": "value",
-                  "value": "value"
+                  "name": "fromJobConfig.schemaName",
+                  "type": "STRING",
+                  "value": "rf_database"
                 }
               ],
-              "name": "value",
-              "type": "value"
+              "name": "fromJobConfig",
+              "type": "link"
             }
           ],
           "extended-configs": {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         },
         "enabled": true,
-        "execute_create_date": 1,
-        "execute_start_date": 1,
-        "execute_update_date": 1,
-        "external_id": "value",
+        "execute_create_date": 1496654788622,
+        "execute_start_date": 1496654788622,
+        "execute_update_date": 1496654788622,
+        "external_id": "job_local1202051771_0002",
         "files_read": 1,
         "files_written": 1,
-        "flag": 1,
+        "flag": 0,
         "from-config-values": {
           "configs": [
             {
-              "id": 1,
+              "id": 79,
               "inputs": [
                 {
-                  "name": "value",
-                  "type": "value",
-                  "value": "value"
+                  "name": "fromJobConfig.schemaName",
+                  "type": "STRING",
+                  "value": "rf_database"
                 }
               ],
-              "name": "value",
-              "type": "value"
+              "name": "fromJobConfig",
+              "type": "link"
             }
           ],
           "extended-configs": {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         },
-        "from-connector-name": "value",
-        "from-link-name": "value",
-        "group_name": "value",
+        "from-connector-name": "generic-jdbc-connector",
+        "from-link-name": "mysql_link",
+        "group_name": "DEFAULT",
         "id": 1,
-        "is_incre_job": true,
-        "is_incrementing": true,
-        "is_use_sql": true,
-        "job_type": "value",
-        "name": "value",
-        "rows_read": 1,
+        "is_incre_job": false,
+        "is_incrementing": false,
+        "is_use_sql": false,
+        "job_type": "NORMAL_JOB",
+        "name": "mysql2hive",
+        "rows_read": 60,
         "rows_written": 1,
-        "status": "value",
+        "status": "BOOTING",
         "to-config-values": {
           "configs": [
             {
-              "id": 1,
+              "id": 79,
               "inputs": [
                 {
-                  "name": "value",
-                  "type": "value",
-                  "value": "value"
+                  "name": "fromJobConfig.schemaName",
+                  "type": "STRING",
+                  "value": "rf_database"
                 }
               ],
-              "name": "value",
-              "type": "value"
+              "name": "fromJobConfig",
+              "type": "link"
             }
           ],
           "extended-configs": {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         },
-        "to-connector-name": "value",
-        "to-link-name": "value",
-        "type": "value",
-        "update-date": 1,
-        "update-user": "value",
+        "to-connector-name": "generic-jdbc-connector",
+        "to-link-name": "hive_link",
+        "type": "NORMAL_JOB",
+        "update-date": 1628327531681,
+        "update-user": "cdm",
         "update_rows": 1,
         "write_rows": 1
       }

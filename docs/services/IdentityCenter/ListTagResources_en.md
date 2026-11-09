@@ -67,6 +67,20 @@ hcloud IdentityCenter ListTagResources --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key.
+  tags.[N].value
+    string    Tag value, which can be an empty string but cannot be null.
+  page_info
+    string    Pagination information.。
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

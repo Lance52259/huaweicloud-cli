@@ -95,12 +95,12 @@ hcloud HSS SetWtpProtectionStatusInfo --skeleton
 ```json
 {
   "body": {
-    "charging_mode": "value",
+    "charging_mode": "packet_cycle",
     "host_id_list": [
       {}
     ],
-    "resource_id": "value",
-    "status": true
+    "resource_id": "a8b8c960-0057-4c32-9ece-567a3641ff25",
+    "status": false
   },
   "path": {
     "project_id": "value"

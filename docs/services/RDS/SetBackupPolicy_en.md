@@ -62,8 +62,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "backup_policy": {
       "keep_days": 1,
-      "period": "value",
-      "start_time": "value"
+      "period": "1,2,3,4",
+      "start_time": "08:15-09:15"
     },
     "reserve_backups": true
   },

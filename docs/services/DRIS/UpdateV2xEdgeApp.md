@@ -60,7 +60,7 @@ hcloud DRIS UpdateV2xEdgeApp --skeleton
 ```json
 {
   "body": {
-    "app_version": "value"
+    "app_version": "string"
   },
   "path": {
     "edge_app_id": "value",

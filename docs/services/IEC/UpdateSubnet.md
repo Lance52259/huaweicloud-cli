@@ -77,10 +77,10 @@ hcloud IEC UpdateSubnet --skeleton
         {}
       ],
       "ipv6_enable": true,
-      "name": "value",
-      "pool_id": "value",
-      "primary_dns": "value",
-      "secondary_dns": "value"
+      "name": "string",
+      "pool_id": "string",
+      "primary_dns": "4.4.4.4",
+      "secondary_dns": " 4.4.4.4"
     }
   },
   "path": {

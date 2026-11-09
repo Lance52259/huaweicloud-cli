@@ -34,6 +34,75 @@ hcloud CodeArtsRepo ShowRepositoryNavigationSchema/v4 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    结果标识。
+    **约束限制：**
+    不涉及。
+  message
+    string    **参数解释：**
+    结果消息。
+    **约束限制：**
+    不涉及。
+  schema.version
+    string    **参数解释：**
+    代码导航版本。
+    **约束限制：**
+    不涉及。
+  schema.maximum_file_size
+    integer    **参数解释：**
+    支持的最大文件大小。
+    **约束限制：**
+    不涉及。
+  schema.maximum_line_length
+    integer    **参数解释：**
+    支持的最大行数。
+    **约束限制：**
+    不涉及。
+  schema.maximum_truncate_line
+    integer    **参数解释：**
+    每行支持的最大字符数，超过将截断。
+    **约束限制：**
+    不涉及。
+  schema.create_at
+    string    **参数解释：**
+    索引创建时间。
+    **约束限制：**
+    不涉及。
+  schema.update_at
+    string    **参数解释：**
+    索引更新时间。
+    **约束限制：**
+    不涉及。
+  schema.rebuild_at
+    string    **参数解释：**
+    索引重建时间。
+    **约束限制：**
+    不涉及。
+  schema.last_build_at
+    string    **参数解释：**
+    索引最近构建时间。
+    **约束限制：**
+    不涉及。
+  schema.build_times
+    integer    **参数解释：**
+    索引构建次数。
+    **约束限制：**
+    不涉及。
+  schema.query_times
+    integer    **参数解释：**
+    请求次数。
+    **约束限制：**
+    不涉及。
+  schema.outline_times
+    integer    **参数解释：**
+    索引大纲请求次数。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 
@@ -53,7 +122,6 @@ hcloud CodeArtsRepo ShowRepositoryNavigationSchema/v4 --cli-profile=profileName 
     "outline_times": 0,
     "query_times": 0,
     "rebuild_at": "",
-    "type": "string",
     "update_at": "",
     "version": "VERSION 1.5"
   }

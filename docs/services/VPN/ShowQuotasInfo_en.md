@@ -34,13 +34,11 @@ Successful response (HTTP 200) fields:
 ```text
   quotas
     string    Specifies the quotas.
-  quotas.resources
-    array    Specifies resources.
-  quotas.resources.quota
-    integer    Specifies the quota upper limit.
-  quotas.resources.type
+  quotas.resources.[N].type
     string    Specifies the resource type.
-  quotas.resources.used
+  quotas.resources.[N].quota
+    integer    Specifies the quota upper limit.
+  quotas.resources.[N].used
     integer    Specifies the number of resources in use.
   request_id
     string    Specifies a request ID.

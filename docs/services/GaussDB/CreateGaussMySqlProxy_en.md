@@ -77,24 +77,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "flavor_ref": "value",
-    "new_node_auto_add_status": "value",
-    "new_node_weight": 1,
-    "node_num": 1,
+    "flavor_ref": "string",
+    "new_node_auto_add_status": "string",
+    "new_node_weight": 0,
+    "node_num": 0,
     "nodes_read_weight": [
       {
-        "id": "value",
-        "weight": 1
+        "id": "string",
+        "weight": 0
       }
     ],
-    "proxy_ip": "value",
-    "proxy_mode": "value",
-    "proxy_name": "value",
+    "proxy_ip": "string",
+    "proxy_mode": "readwrite",
+    "proxy_name": "string",
     "proxy_nodes_az_list": [
       {}
     ],
-    "route_mode": 1,
-    "subnet_id": "value"
+    "route_mode": 0,
+    "subnet_id": "string"
   },
   "path": {
     "instance_id": "value",

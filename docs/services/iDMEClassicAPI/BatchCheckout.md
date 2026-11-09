@@ -177,16 +177,16 @@ hcloud iDMEClassicAPI BatchCheckout --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "creator": "value",
+        "creator": "test1",
         "customLinkSet": [
           {}
         ],
-        "masterId": "value",
-        "modifier": "value",
-        "workCopyType": "value"
+        "masterId": "602146893727801345",
+        "modifier": "test1",
+        "workCopyType": "BOTH"
       }
     ]
   },

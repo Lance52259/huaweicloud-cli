@@ -64,24 +64,24 @@ hcloud Workspace CreateAccessPolicy --skeleton
 {
   "body": {
     "policy": {
-      "access_control_type": "value",
-      "blacklist_type": "value",
+      "access_control_type": "ACCESS_TYPE",
+      "blacklist_type": "INTERNET",
       "ip_list": [
         {
-          "ip_address": "value",
-          "subnet_mask": "value"
+          "ip_address": "string",
+          "subnet_mask": "string"
         }
       ],
-      "ip_total_count": 1,
+      "ip_total_count": 0,
       "is_block_all": true,
       "is_enable": true,
-      "policy_name": "value"
+      "policy_name": "string"
     },
     "policy_objects_list": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER"
       }
     ]
   },

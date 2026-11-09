@@ -540,7 +540,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
     "dimension_names": {
@@ -551,15 +551,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "effective_timezone": "value",
+    "effective_timezone": "GMT-08:00",
     "enabled_alarm_ids": [
       {}
     ],
-    "is_reset": true,
-    "notification_begin_time": "value",
+    "is_reset": false,
+    "notification_begin_time": "00:00",
     "notification_enabled": true,
-    "notification_end_time": "value",
-    "notification_manner": "value",
+    "notification_end_time": "23:59",
+    "notification_manner": "NOTIFICATION_GROUP",
     "notification_policy_ids": [
       {}
     ],
@@ -568,29 +568,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "one_click_alarm_id": "value",
+    "one_click_alarm_id": "o1619578505263QkW3b66yo",
     "one_click_update_alarms": [
       {
-        "alarm_id": "value",
+        "alarm_id": "al123232232341232132",
         "alarm_notifications": [
           {
             "notification_list": [
               {}
             ],
-            "type": "value"
+            "type": "notification"
           }
         ],
-        "description": "value",
+        "description": "hello world",
         "enabled": true,
-        "name": "value",
-        "namespace": "value",
-        "notification_begin_time": "value",
+        "name": "alarm1",
+        "namespace": "SYS.ECS",
+        "notification_begin_time": "00:00",
         "notification_enabled": true,
-        "notification_end_time": "value",
-        "notification_manner": "value",
+        "notification_end_time": "23:59",
+        "notification_manner": "NOTIFICATION_POLICY",
         "notification_policy_ids": [
           {}
         ],
@@ -599,38 +599,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "notification_list": [
               {}
             ],
-            "type": "value"
+            "type": "notification"
           }
         ],
         "policies": [
           {
-            "comparison_operator": "value",
-            "count": 1,
-            "dimension_name": "value",
+            "comparison_operator": "\u003e=",
+            "count": 5,
+            "dimension_name": "instance_id,disk",
             "enabled": true,
-            "filter": "value",
+            "filter": "sum",
             "hierarchical_value": {
-              "critical": 1,
-              "info": 1,
-              "major": 1,
-              "minor": 1
+              "critical": 12,
+              "info": 4,
+              "major": 10,
+              "minor": 8
             },
-            "level": 1,
-            "metric_name": "value",
-            "namespace": "value",
-            "period": 1,
-            "suppress_duration": 1,
-            "unit": "value",
-            "value": 1
+            "level": 0,
+            "metric_name": "cpu_util",
+            "namespace": "SYS.ECS",
+            "period": 0,
+            "suppress_duration": 0,
+            "unit": "%",
+            "value": 0
           }
         ],
         "resources": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "type": "value"
+        "type": "EVENT.SYS"
       }
     ]
   },

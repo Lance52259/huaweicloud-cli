@@ -42,10 +42,10 @@ hcloud CloudIDE CreateEvent --skeleton
 ```json
 {
   "body": {
-    "component": "value",
-    "data": "value",
-    "object": "value",
-    "verb": "value"
+    "component": "codebot",
+    "data": "{}",
+    "object": "/api/path",
+    "verb": "access"
   }
 }
 ```

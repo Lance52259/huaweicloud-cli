@@ -50,14 +50,7 @@
     **默认取值：**
     不涉及。
   --related_ids.[N]
-    optional    array<string>    body    **参数解释：**
-    关联工作项列表。
-     **约束限制：**
-    无。
-     **取值范围：**
-    无。
-    **默认取值：**
-    不涉及。
+    optional    array<string>    body    关联工作项编号
 ```
 
 ## 请求示例
@@ -77,9 +70,9 @@ hcloud CodeArtsRepo CreateBranch/v4 --skeleton
 ```json
 {
   "body": {
-    "branch": "value",
-    "description": "value",
-    "ref": "value",
+    "branch": "string",
+    "description": "string",
+    "ref": "string",
     "related_ids": [
       {}
     ]
@@ -102,6 +95,139 @@ hcloud CodeArtsRepo CreateBranch/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  name
+    string    分支名称
+  default
+    boolean    是否为默认分支
+  can_delete
+    boolean    用户是否为默认分支
+  can_read
+    boolean    是否为默认分支
+  can_download
+    boolean    是否为默认分支
+  can_push
+    boolean    是否为默认分支
+  commit.id
+    string    id
+  commit.message
+    string    消息
+  commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  commit.authored_date
+    string    创建该分支的时间
+  commit.author_name
+    string    创建者名称
+  commit.author_email
+    string    创建者邮箱
+  commit.committed_date
+    string    代码提交的日期和时间
+  commit.committer_name
+    string    提交者名称
+  commit.committer_email
+    string    提交者邮箱
+  commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  commit.verification_status
+    integer    验证状态
+  commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  commit.name
+    string    用户名
+  commit.gpg_nick_name
+    string    昵称
+  commit.gpg_tenant_name
+    string    租户名
+  commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  commit.short_id
+    string    短id
+  commit.created_at
+    string    创建时间
+  commit.title
+    string    标题
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    关联工作项ID
+  commit.relate_url.[N].related_url
+    string    关联工作URL
+  commit.nick_name
+    string    标题
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    用户名
+  commit.author_id
+    integer    作者id
+  merged
+    boolean    所有提交是否合入到默认分支
+  protected
+    boolean    是否为保护分支
+  created_at
+    string    创建时间
+  creator.id
+    integer    **参数解释：**
+    用户id。
+  creator.name
+    string    **参数解释：**
+    用户名称。
+  creator.username
+    string    **参数解释：**
+    用户名。
+  creator.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  creator.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  creator.avatar_url
+    string    用户头像url
+  creator.avatar_path
+    string    用户头像路径
+  creator.email
+    string    用户邮箱
+  creator.name_cn
+    string    用户中文名称
+  creator.web_url
+    string    用户个人首页
+  creator.nick_name
+    string    用户昵称
+  creator.tenant_name
+    string    租户名称
+  creator.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  description
+    string    分支描述
+  create_source
+    string    基于分支
+  create_source_exists
+    boolean    基于分支是否存在
+  latest_pipeline.id
+    integer    流水线ID
+  latest_pipeline.web_url
+    string    流水线链接
+  latest_pipeline.sha
+    string    commit id
+  latest_pipeline.ref
+    string    分支
+  latest_pipeline.status
+    string    流水线状态，pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  opened_mr_count
+    integer    该分支正在开启的合并请求个数
+  diverging_commit_counts.behind
+    integer    落后默认分支提交数量
+  diverging_commit_counts.ahead
+    integer    领先默认分支提交数量
+```
 
 ## 输出示例
 

@@ -218,23 +218,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "block_page": {
       "custom_page": {
-        "content": "value",
-        "content_type": "value",
-        "status_code": "value"
+        "content": "string",
+        "content_type": "text/html",
+        "status_code": "string"
       },
-      "redirect_url": "value",
-      "template": "value"
+      "redirect_url": "string",
+      "template": "string"
     },
-    "certificateid": "value",
-    "certificatename": "value",
-    "cipher": "value",
+    "certificateid": "string",
+    "certificatename": "string",
+    "cipher": "cipher_1",
     "circuit_breaker": {
-      "block_time": 1,
-      "dead_num": 1,
-      "dead_ratio": 1,
-      "superposition_num": 1,
-      "sus_block_time": 1,
-      "suspend_num": 1,
+      "block_time": 0,
+      "dead_num": 0,
+      "dead_ratio": 0,
+      "superposition_num": 0,
+      "sus_block_time": 0,
+      "suspend_num": 0,
       "switch": true
     },
     "exclusive_ip": true,
@@ -242,43 +242,43 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "{*}": "value"
     },
     "flag": {
-      "cname": "value",
-      "ipv6": "value",
-      "is_dual_az": "value",
-      "pci_3ds": "value",
-      "pci_dss": "value"
+      "cname": "old",
+      "ipv6": "true",
+      "is_dual_az": "true",
+      "pci_3ds": "true",
+      "pci_dss": "true"
     },
     "forward_header_map": {
       "{*}": "value"
     },
     "http2_enable": true,
     "ipv6_enable": true,
-    "paid_type": "value",
+    "paid_type": "prePaid",
     "proxy": true,
     "server": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "front_protocol": "value",
-        "port": 1,
-        "type": "value",
-        "weight": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "front_protocol": "HTTP",
+        "port": 0,
+        "type": "ipv4",
+        "weight": 0
       }
     ],
     "timeout_config": {
-      "connect_timeout": 1,
-      "read_timeout": 1,
-      "send_timeout": 1
+      "connect_timeout": 0,
+      "read_timeout": 0,
+      "send_timeout": 0
     },
-    "tls": "value",
+    "tls": "TLS v1.0",
     "traffic_mark": {
-      "cookie": "value",
-      "params": "value",
+      "cookie": "string",
+      "params": "string",
       "sip": [
         {}
       ]
     },
-    "web_tag": "value"
+    "web_tag": "string"
   },
   "path": {
     "instance_id": "value",

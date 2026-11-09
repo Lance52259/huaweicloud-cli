@@ -51,13 +51,13 @@ hcloud DDS RestoreInstance --skeleton
 {
   "body": {
     "source": {
-      "backup_id": "value",
-      "instance_id": "value",
-      "restore_time": "value",
-      "type": "value"
+      "backup_id": "string",
+      "instance_id": "string",
+      "restore_time": "string",
+      "type": "string"
     },
     "target": {
-      "instance_id": "value"
+      "instance_id": "string"
     }
   },
   "path": {

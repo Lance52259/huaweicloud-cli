@@ -82,6 +82,16 @@ hcloud CSS ShowElbDetail/v1 --cli-profile=profileName --project_id=value --clust
     string    监听器的监听协议。
   listener.protocol_port
     integer    监听器的前端监听端口。
+  listener.default_tls_container_ref
+    string    **参数解释**：
+    负载均衡器监听器的服务端证书。
+    **取值范围**：
+    不涉及
+  listener.client_ca_tls_container_ref
+    string    **参数解释**：
+    负载均衡器监听器的ca证书。
+    **取值范围**：
+    不涉及
   listener.ipgroup.type
     string    **参数解释**：
     访问控制组的类型。

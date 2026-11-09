@@ -68,20 +68,25 @@ hcloud IoTEdge AddDevice/v2 --skeleton
 {
   "body": {
     "auth_info": {
-      "auth_type": "value",
-      "fingerprint": "value",
-      "secret": "value",
+      "auth_type": "SECRET",
+      "fingerprint": "dc0f1016f495157344ac5f1296335cff725ef22f",
+      "secret": "3b935a250c50dc2c6d481d048cefdc3c",
       "secure_access": true,
-      "timeout": 1
+      "timeout": 300
     },
-    "config": "value",
-    "description": "value",
-    "device_name": "value",
-    "extension_info": "value",
-    "gateway_id": "value",
-    "node_id": "value",
-    "product_id": "value",
-    "space_id": "value"
+    "config": {
+      "ip": "127.0.0.1"
+    },
+    "description": "watermeter device",
+    "device_name": "dianadevice",
+    "extension_info": {
+      "aaa": "xxx",
+      "bbb": 0
+    },
+    "gateway_id": "d4922d8a-6c8e-4396-852c-164aefa6638f",
+    "node_id": "ABC123456789",
+    "product_id": "b640f4c203b7910fc3cbd446ed437cbd",
+    "space_id": "jeQDJQZltU8iKgFFoW060F5SGZka"
   },
   "path": {
     "edge_node_id": "value",

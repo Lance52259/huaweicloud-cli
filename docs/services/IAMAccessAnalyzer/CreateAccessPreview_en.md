@@ -48,17 +48,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "configurations": {
       "iam_agency": {
-        "trust_policy": "value"
+        "trust_policy": "string"
       },
       "kms_cmk": {
-        "grants": "value"
+        "grants": "string"
       },
       "obs_bucket": {
-        "bucket_acl": "value",
-        "bucket_policy": "value"
+        "bucket_acl": "string",
+        "bucket_policy": "string"
       }
     },
-    "resource_urn": "value"
+    "resource_urn": "string"
   },
   "path": {
     "analyzer_id": "value"
@@ -78,6 +78,12 @@ hcloud IAMAccessAnalyzer CreateAccessPreview --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  access_preview_id
+    string    Unique identifier of an access preview
+```
 
 ## Output Examples
 

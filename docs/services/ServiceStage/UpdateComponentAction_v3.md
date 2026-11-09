@@ -48,13 +48,13 @@ hcloud ServiceStage UpdateComponentAction/v3 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "start",
     "parameters": {
       "hosts": [
         {}
       ],
-      "replica": 1,
-      "version": "value"
+      "replica": 0,
+      "version": "string"
     }
   },
   "path": {
@@ -94,6 +94,26 @@ hcloud ServiceStage UpdateComponentAction/v3 --cli-profile=profileName --cli-jso
 {
   "job_id": "string",
   "result": "succeeded"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

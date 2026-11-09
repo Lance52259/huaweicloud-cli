@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "fw_instance_id": "value",
-    "object_id": "value",
-    "status": 1
+    "fw_instance_id": "string",
+    "object_id": "string",
+    "status": 0
   },
   "path": {
     "project_id": "value"

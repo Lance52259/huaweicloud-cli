@@ -33,6 +33,22 @@ hcloud IdentityCenterOIDC StartDeviceAuthorization --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  device_code
+    string    设备在轮询会话令牌时使用的设备码
+  expires_in
+    integer    设备码失效时间（以秒为单位）
+  interval
+    integer    指示轮询会话时，客户端在两次尝试之间必须等待的秒数
+  user_code
+    string    一次性用户验证码。授权正在使用的设备时需要此操作
+  verification_uri
+    string    使用一次性用户验证码授权设备的验证页面的URI
+  verification_uri_complete
+    string    客户端可用于自动启动浏览器的备用URL。此过程跳过用户访问验证页面并输入代码的手动步骤
+```
 
 ## 输出示例
 

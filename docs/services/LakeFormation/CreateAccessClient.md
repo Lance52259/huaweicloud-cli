@@ -58,15 +58,15 @@ hcloud LakeFormation CreateAccessClient --skeleton
   "body": {
     "access_connections": [
       {
-        "domain": "value",
-        "vpcep_id": "value",
-        "vpcep_service_name": "value"
+        "domain": "string",
+        "vpcep_id": "string",
+        "vpcep_service_name": "string"
       }
     ],
-    "access_mode": "value",
-    "name": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "access_mode": "SYSTEM",
+    "name": "LakeFormation_client",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -56,10 +56,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
+    "description": "Windows Server 2016 OpenOffice",
+    "enterprise_project_id": "0",
     "execute_sysprep": true,
-    "name": "value"
+    "name": "Windows Server 2016 OpenOffice"
   },
   "path": {
     "project_id": "value",

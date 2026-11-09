@@ -49,8 +49,8 @@ hcloud CloudRTC UpdateRecordCallback/v2 --skeleton
 ```json
 {
   "body": {
-    "auth_key": "value",
-    "url": "value"
+    "auth_key": "string",
+    "url": "string"
   },
   "path": {
     "app_id": "value"

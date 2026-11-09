@@ -73,7 +73,7 @@ hcloud HSS UpdateWebTamperRaspPath --skeleton
 ```json
 {
   "body": {
-    "rasp_path": "value"
+    "rasp_path": "/usr/local/tomcat/bin"
   },
   "path": {
     "host_id": "value",

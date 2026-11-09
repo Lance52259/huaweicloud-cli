@@ -65,23 +65,23 @@ hcloud SWR UpdateInstanceRegistry --skeleton
 {
   "body": {
     "credential": {
-      "access_key": "value",
-      "access_secret": "value",
-      "type": "value"
+      "access_key": "string",
+      "access_secret": "string",
+      "type": "string"
     },
-    "description": "value",
+    "description": "string",
     "dns_conf": {
       "hosts": {
         "{*}": "value"
       }
     },
     "insecure": true,
-    "instance_id": "value",
-    "name": "value",
-    "project_id": "value",
-    "region_id": "value",
-    "type": "value",
-    "url": "value"
+    "instance_id": "string",
+    "name": "string",
+    "project_id": "string",
+    "region_id": "string",
+    "type": "string",
+    "url": "string"
   },
   "path": {
     "instance_id": "value",

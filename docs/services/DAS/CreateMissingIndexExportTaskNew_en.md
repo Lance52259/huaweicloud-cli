@@ -60,21 +60,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "collect_time": 1,
+    "bucket_name": "obs_xxx",
+    "collect_time": 1764145334687,
     "conditions": [
       {
-        "field": "value",
-        "max_value": 1,
-        "min_value": 1
+        "field": "string",
+        "max_value": 0,
+        "min_value": 0
       }
     ],
     "cur_page": 1,
-    "export_type": "value",
-    "object_name": "value",
-    "per_page": 1,
+    "export_type": "missingindexscript",
+    "object_name": "table_name",
+    "per_page": 10,
     "sort_asc": true,
-    "sort_field": "value"
+    "sort_field": "table_name"
   },
   "path": {
     "instance_id": "value",

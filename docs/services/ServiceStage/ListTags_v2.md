@@ -35,6 +35,12 @@ hcloud ServiceStage ListTags/v2 --cli-profile=profileName --project_id=value --X
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N]
+    array<string>    项目tag标签列表。
+```
 
 ## 输出示例
 

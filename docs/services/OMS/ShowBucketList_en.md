@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "ak": "value",
-    "app_id": "value",
-    "cloud_type": "value",
-    "connection_string": "value",
-    "json_auth_file": "value",
-    "sk": "value"
+    "ak": "xxxxak",
+    "app_id": "apptest123",
+    "cloud_type": "HuaweiCloud",
+    "connection_string": "string",
+    "json_auth_file": "string",
+    "sk": "xxxxsk"
   },
   "path": {
     "project_id": "value"

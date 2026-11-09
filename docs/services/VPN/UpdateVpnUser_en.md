@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Specifies a user ID.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --user
+    required    string    body    Specifies the vpn user.
   --user.description
     optional    string    body    Specifies the user description.
   --user.static_ip
@@ -47,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "user": {
-      "description": "value",
-      "static_ip": "value",
-      "user_group_id": "value"
+      "description": "string",
+      "static_ip": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -75,26 +77,24 @@ hcloud VPN UpdateVpnUser --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
-  user
-    string    -
-  user.created_at
-    string    Specifies the creation time.
-  user.description
-    string    Specifies the user description.
   user.id
     string    Specifies a user ID.
   user.name
     string    Specifies a username.
-  user.static_ip
-    string    Specifies the static ip address.
-  user.updated_at
-    string    Specifies the update time.
+  user.description
+    string    Specifies the user description.
   user.user_group_id
     string    Specifies the ID of the user group to which a user belongs.
   user.user_group_name
     string    Specifies the name of the user group to which a user belongs.
+  user.created_at
+    string    Specifies the creation time.
+  user.updated_at
+    string    Specifies the update time.
+  user.static_ip
+    string    Specifies the static ip address.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

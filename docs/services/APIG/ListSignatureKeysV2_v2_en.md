@@ -73,6 +73,16 @@ hcloud APIG ListSignatureKeysV2/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  signs.[N]
+    array<string>    Signature key list.
+```
 
 ## Output Examples
 

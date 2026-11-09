@@ -45,8 +45,8 @@ hcloud Meeting SetParticipantView --skeleton
 ```json
 {
   "body": {
-    "participantID": "value",
-    "viewType": 1
+    "participantID": "af50e9e63b4111ea9668df997d1c89da",
+    "viewType": 2
   },
   "query": {
     "conferenceID": "value",

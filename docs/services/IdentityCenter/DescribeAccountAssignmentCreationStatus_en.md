@@ -34,6 +34,30 @@ hcloud IdentityCenter DescribeAccountAssignmentCreationStatus --cli-profile=prof
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_assignment_creation_status
+    string    Execution status of a permission set operation.
+  account_assignment_creation_status.created_date
+    integer    Creation date.
+  account_assignment_creation_status.failure_reason
+    string    Failure cause.
+  account_assignment_creation_status.permission_set_id
+    string    Unique ID of a permission set.
+  account_assignment_creation_status.principal_id
+    string    Unique ID of a principal (for example, a user or group) in IAM Identity Center.
+  account_assignment_creation_status.principal_type
+    string    Principal type of an operation.
+  account_assignment_creation_status.request_id
+    string    Unique ID of a request.
+  account_assignment_creation_status.status
+    string    Authorization status of a permission set.
+  account_assignment_creation_status.target_id
+    string    Unique ID of a target principal.
+  account_assignment_creation_status.target_type
+    string    Principal type.
+```
 
 ## Output Examples
 

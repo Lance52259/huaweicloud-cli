@@ -285,11 +285,11 @@ hcloud iDMEClassicAPI ListQueryTarget --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "latestOnly": true,
-      "sourceId": "value",
-      "targetType": "value"
+      "sourceId": 614786412419489792,
+      "targetType": "Student"
     }
   },
   "path": {

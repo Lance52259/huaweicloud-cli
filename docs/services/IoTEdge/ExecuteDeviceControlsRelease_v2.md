@@ -48,12 +48,12 @@ hcloud IoTEdge ExecuteDeviceControlsRelease/v2 --skeleton
 ```json
 {
   "body": {
-    "control_id": "value",
-    "priority": 1,
+    "control_id": "string",
+    "priority": 8,
     "properties": [
       {}
     ],
-    "service_id": "value"
+    "service_id": "string"
   },
   "path": {
     "device_id": "value",

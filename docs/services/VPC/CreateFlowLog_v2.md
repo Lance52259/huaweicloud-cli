@@ -65,14 +65,14 @@ hcloud VPC CreateFlowLog/v2 --skeleton
 {
   "body": {
     "flow_log": {
-      "description": "value",
+      "description": "string",
       "index_enabled": true,
-      "log_group_id": "value",
-      "log_topic_id": "value",
-      "name": "value",
-      "resource_id": "value",
-      "resource_type": "value",
-      "traffic_type": "value"
+      "log_group_id": "string",
+      "log_topic_id": "string",
+      "name": "string",
+      "resource_id": "string",
+      "resource_type": "port",
+      "traffic_type": "all"
     }
   },
   "path": {

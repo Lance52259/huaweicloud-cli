@@ -78,7 +78,7 @@ hcloud HSS RecreateVulScanTask --skeleton
     "host_ids": [
       {}
     ],
-    "range_type": "value"
+    "range_type": "specific_host"
   },
   "path": {
     "project_id": "value",

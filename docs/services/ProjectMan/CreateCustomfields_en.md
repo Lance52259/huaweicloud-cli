@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "memo": "value",
-    "name": "value",
-    "options": "value",
-    "scrum_type": "value",
-    "type": "value"
+    "memo": "Description 1",
+    "name": "Name 1",
+    "options": "Drop-down option 1, drop-down option 2",
+    "scrum_type": "Bug",
+    "type": "select"
   },
   "path": {
     "project_id": "value"

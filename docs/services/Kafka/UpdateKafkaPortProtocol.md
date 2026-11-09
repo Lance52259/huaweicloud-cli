@@ -55,12 +55,12 @@ hcloud Kafka UpdateKafkaPortProtocol --skeleton
 {
   "body": {
     "enable": true,
-    "pass_word": "value",
-    "protocol": "value",
+    "pass_word": "string",
+    "protocol": "private_plain_enable",
     "sasl_enabled_mechanisms": [
       {}
     ],
-    "user_name": "value"
+    "user_name": "string"
   },
   "path": {
     "engine": "value",

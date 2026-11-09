@@ -77,9 +77,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command_type": "value",
-    "input_dataobject": "value",
-    "task_id": "value"
+    "command_type": "ActionInstanceTerminateCommand",
+    "input_dataobject": "string",
+    "task_id": "string"
   },
   "path": {
     "instance_id": "value",

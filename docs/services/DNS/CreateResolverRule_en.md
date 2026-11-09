@@ -43,14 +43,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain_name": "value",
-    "endpoint_id": "value",
+    "domain_name": "string",
+    "endpoint_id": "string",
     "ipaddresses": [
       {
-        "ip": "value"
+        "ip": "string"
       }
     ],
-    "name": "value"
+    "name": "string"
   }
 }
 ```

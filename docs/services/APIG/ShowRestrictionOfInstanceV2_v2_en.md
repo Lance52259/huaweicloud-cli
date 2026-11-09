@@ -31,6 +31,14 @@ hcloud APIG ShowRestrictionOfInstanceV2/v2 --cli-profile=profileName --project_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_subnet_cidr
+    string    CIDR block of the IP network segment of the resource tenant.
+  restrict_cidrs.[N]
+    array<string>    CIDR block list of the restricted IP network segment.
+```
 
 ## Output Examples
 

@@ -27,10 +27,10 @@
     - TestBandwidth (不收费的测试带宽，仅保留最小带宽，用于测试跨地域连通性）
   --connection_type
     optional    string    query    连接类型，支持。
-  --global_connection_bandwidth_id.[N]
-    optional    array<string>    query    根据带宽包ID过滤。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
+  --global_connection_bandwidth_id
+    optional    array    query    根据带宽包ID过滤。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
   --is_cross_region
     optional    boolean    query    是否跨地域。
   --limit
@@ -38,14 +38,14 @@
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --name.[N]
-    optional    array<string>    query    根据名称查询，可查询多个名称。
+  --name
+    optional    array    query    根据名称查询，可查询多个名称。
   --sort_dir
     optional    string    query    指定排序是升序还是降序（asc为升序，desc为降序）。
   --sort_key
     optional    string    query    排序字段。
-  --state.[N]
-    optional    array<string>    query    根据状态查询，可查询多个状态。
+  --state
+    optional    array    query    根据状态查询，可查询多个状态。
 ```
 
 ## 请求示例
@@ -65,28 +65,31 @@ hcloud CC ListCentralNetworkConnections/v3 --skeleton
 ```json
 {
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "bandwidth_type": "value",
     "connection_type": "value",
-    "global_connection_bandwidth_id.[N]": [
-      "value1"
+    "global_connection_bandwidth_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
     ],
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "is_cross_region": true,
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "is_cross_region": [
+      true,
+      false
     ],
-    "sort_dir": "value",
-    "sort_key": "value",
-    "state.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
+    ],
+    "sort_dir": "asc",
+    "sort_key": "id",
+    "state": [
+      "available"
     ]
   }
 }
@@ -104,6 +107,20 @@ hcloud CC ListCentralNetworkConnections/v3 --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  central_network_connections.[N]
+    array<string>    中心网络连接。
+```
 
 ## 输出示例
 

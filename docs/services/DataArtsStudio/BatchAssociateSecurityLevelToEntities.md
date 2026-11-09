@@ -45,7 +45,7 @@ hcloud DataArtsStudio BatchAssociateSecurityLevelToEntities --skeleton
     "guids": [
       {}
     ],
-    "security_level": "value"
+    "security_level": "string"
   },
   "path": {
     "project_id": "value"

@@ -72,6 +72,54 @@ hcloud CodeArtsRepo ListSubmodules/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].repo_id
+    integer    **参数解释：**
+    仓库ID。
+  [N].branch
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节。
+  [N].path
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节
+  [N].git_url
+    string    **参数解释：**
+    子模块Git地址。
+  [N].submodule_branch
+    string    **参数解释：**
+    子模块分支名。
+    **取值范围：**
+    最小1个字节，最大200字节。
+  [N].namespace_uuid
+    string    组织名/组织名.../仓库名
+  [N].submodule_repo_id
+    integer    **参数解释：**
+    子模块仓库ID。
+  [N].repo_name
+    string    **参数解释：**
+    子模块仓库名称。
+  [N].sub_commitId
+    string    **参数解释：**
+    子模块仓库提交。
+  [N].deployKey_status
+    integer    **参数解释：**
+    部署密钥同步状态。
+    **取值范围：**
+    - 0，不同步。
+    - 1，同步。
+  [N].status
+    integer    **参数解释：**
+    子模块状态。
+    **取值范围：**
+    - 0，异常。
+    - 1，正常。
+```
 
 ## 输出示例
 

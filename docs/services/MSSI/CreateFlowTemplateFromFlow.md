@@ -44,9 +44,9 @@ hcloud MSSI CreateFlowTemplateFromFlow --skeleton
 ```json
 {
   "body": {
-    "template_description": "value",
-    "template_label": "value",
-    "template_name": "value"
+    "template_description": "模板描述",
+    "template_label": "模板标签",
+    "template_name": "模板名称"
   },
   "path": {
     "flow_id": "value",

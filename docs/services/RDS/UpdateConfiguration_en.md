@@ -52,7 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "description": "value",
     "name": "value",
     "values": {
-      "{*}": "value"
+      "{*}": {
+        "max_connections": "10"
+      }
     }
   },
   "path": {

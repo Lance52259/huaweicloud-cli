@@ -72,12 +72,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dbcache_rule_id": "value",
-    "ttl": "value",
+    "dbcache_rule_id": "string",
+    "ttl": "string",
     "value_columns": [
       {}
     ],
-    "value_separator": "value"
+    "value_separator": "string"
   },
   "path": {
     "project_id": "value"

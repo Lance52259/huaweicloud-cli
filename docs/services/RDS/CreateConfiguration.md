@@ -66,7 +66,9 @@ hcloud RDS CreateConfiguration --skeleton
     "description": "value",
     "name": "value",
     "values": {
-      "{*}": "value"
+      "{*}": {
+        "max_connections": "10"
+      }
     }
   },
   "path": {

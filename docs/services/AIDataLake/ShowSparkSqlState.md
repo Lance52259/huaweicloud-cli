@@ -38,6 +38,24 @@ hcloud AIDataLake ShowSparkSqlState --cli-profile=profileName --statement_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  statement_id
+    string    **参数解释**：SparkSql作业的ID，用于唯一标识一次SparkSql作业执行。
+    **取值范围**：采用UUID格式，长度为36个字符，例如：6c98db52-cac2-4ff1-9a91-b7793e95557d。
+  state
+    string    **参数解释**：SparkSql作业的执行状态。
+    **取值范围**：
+      - QUEUED：排队中。
+      - RUNNING：运行中。
+      - CANCELING：取消中。
+      - CANCELED：已取消。
+      - FAILED：运行失败。
+      - QUEUED_TIMEOUT：排队超时。
+      - RUNNING_TIMEOUT：运行超时。
+      - SUCCEED：运行成功。
+```
 
 ## 输出示例
 

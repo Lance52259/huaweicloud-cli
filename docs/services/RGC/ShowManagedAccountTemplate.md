@@ -29,6 +29,28 @@ hcloud RGC ShowManagedAccountTemplate --cli-profile=profileName --managed_accoun
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  manage_account_id
+    string    管理员账号ID。
+  account_id
+    string    纳管账号ID。
+  account_name
+    string    纳管账号名称。
+  blueprint_product_id
+    string    模板ID。
+  blueprint_product_name
+    string    模板名称。
+  blueprint_product_version
+    string    模板版本。
+  blueprint_status
+    string    模板部署状态，包括失败, 完成, 进行中。
+  blueprint_product_impl_type
+    string    模板实现类型。
+  blueprint_product_impl_detail
+    string    模板详情
+```
 
 ## 输出示例
 

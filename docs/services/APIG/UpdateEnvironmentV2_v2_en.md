@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "remark": "value"
+    "name": "DEV",
+    "remark": "Development environment"
   },
   "path": {
     "env_id": "value",
@@ -67,6 +67,18 @@ hcloud APIG UpdateEnvironmentV2/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  create_time
+    string    Creation time.
+  id
+    string    Environment ID.
+  name
+    string    Environment name.
+  remark
+    string    Description.
+```
 
 ## Output Examples
 

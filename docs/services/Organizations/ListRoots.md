@@ -34,6 +34,26 @@ hcloud Organizations ListRoots --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  roots.[N].id
+    string    根的唯一标识符（ID）。
+  roots.[N].urn
+    string    根的统一资源名称。
+  roots.[N].name
+    string    根的名称。
+  roots.[N].policy_types.[N].status
+    string    与根关联的策略类型状态。要将指定类型的策略绑定到根或该根中的组织单元或账号，该策略必须在组织中可用，并在该根已启用。enabled：启用；pending_enable：启用中；disabled：禁用；pending_disable：禁用中。
+  roots.[N].policy_types.[N].type
+    string    策略类型的名称，service_control_policy：服务控制策略；tag_policy：标签策略。
+  roots.[N].created_at
+    string    根的创建时间。
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null。
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

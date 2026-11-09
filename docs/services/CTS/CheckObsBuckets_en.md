@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "buckets": [
       {
-        "bucket_location": "value",
-        "bucket_name": "value",
+        "bucket_location": "string",
+        "bucket_name": "string",
         "is_support_trace_files_encryption": true,
-        "kms_id": "value"
+        "kms_id": "string"
       }
     ]
   },

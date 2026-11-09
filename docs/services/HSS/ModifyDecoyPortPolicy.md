@@ -81,12 +81,12 @@ hcloud HSS ModifyDecoyPortPolicy --skeleton
     "host_id": [
       {}
     ],
-    "os_type": "value",
-    "policy_name": "value",
+    "os_type": "Linux",
+    "policy_name": "string",
     "ports_list": [
       {
-        "port": 1,
-        "protocol": "value"
+        "port": 11,
+        "protocol": 11
       }
     ],
     "white_ip": [

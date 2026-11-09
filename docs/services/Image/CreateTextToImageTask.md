@@ -57,9 +57,9 @@ hcloud Image CreateTextToImageTask --skeleton
       "common": {
         "inference": {
           "image_nums": 1,
-          "prompt": "value",
+          "prompt": "老虎",
           "resolution": "value",
-          "seed": 1
+          "seed": 42
         }
       }
     },

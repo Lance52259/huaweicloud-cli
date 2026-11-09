@@ -80,9 +80,125 @@ hcloud DataArtsFabric ListEndpoints --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    符合条件的endpoint总数
+  endpoints.[N]
+    array<string>    Endpoint简要信息
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "endpoints": [
+    {
+      "cap": {
+        "cap_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "version_id": "0b5633ba2b904511ad514346f4d23d4b"
+      },
+      "create_time": "2023-05-30T12:24:30.401Z",
+      "custom_image_id": "0b5633ba2b904511ad514346f4d23d4b",
+      "description": "description",
+      "error_code": "string",
+      "error_msg": "string",
+      "id": "0b5633ba2b904511ad514346f4d23d4b",
+      "name": "endpoint1",
+      "owner": {
+        "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "domain_name": "string",
+        "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "user_name": "string"
+      },
+      "ray_resource": {
+        "head_group_spec": {
+          "spec_code": "string"
+        },
+        "worker_group_spec": [
+          {
+            "max_replicas": 0,
+            "min_replicas": 0,
+            "name": "string",
+            "spec_code": "string"
+          }
+        ]
+      },
+      "reserved_resource": {
+        "apu": {
+          "max_num": 100,
+          "spec_code": "dpu.d1x",
+          "warm_up_num": 1
+        },
+        "dpu": {
+          "max_num": 100,
+          "spec_code": "dpu.d1x",
+          "warm_up_num": 1
+        },
+        "mu": {
+          "max": 0,
+          "min": 0,
+          "spec_code": "string"
+        }
+      },
+      "status": "CREATING",
+      "type": "job",
+      "update_time": "2023-05-30T12:24:30.401Z",
+      "visibility": "string"
+    }
+  ],
+  "total": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

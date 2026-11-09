@@ -60,6 +60,36 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    This field is used when type is set to DAILY or WEEKLY.
   --keywords_alarm_rule_description
     optional    string    body    Keyword Alarm Description
+  --keywords_requests.[N].conditions.[N].alarm_level
+    optional    string    body    **Parameter description:**
+    Alarm level.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - Info
+    - Minor
+    - Major
+    - Critical
+    **Default value:**
+    N/A.
+  --keywords_requests.[N].conditions.[N].condition
+    optional    string    body    **Parameter description:**
+    Trigger condition. An alarm is triggered when this condition is met.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  --keywords_requests.[N].conditions.[N].number
+    optional    integer    body    **Parameter description:**
+    Number of matches. An alarm is triggered when the number of logs returned by the keyword search reaches the specified number.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
   --keywords_requests.[N].custom_date.end
     optional    integer    body    -
   --keywords_requests.[N].custom_date.end_unit
@@ -122,6 +152,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "keywords_requests": [
       {
         "condition": "value",
+        "conditions": [
+          {
+            "alarm_level": "CRITICAL",
+            "condition": "cpu_usage \u003e 80",
+            "number": 5
+          }
+        ],
         "custom_date": {
           "end": 1,
           "end_unit": "value",

@@ -91,15 +91,15 @@ hcloud AOS UpdateStack --skeleton
   "body": {
     "agencies": [
       {
-        "agency_name": "value",
-        "agency_urn": "value",
-        "provider_name": "value"
+        "agency_name": "string",
+        "agency_urn": "string",
+        "provider_name": "string"
       }
     ],
-    "description": "value",
+    "description": "string",
     "enable_auto_rollback": true,
     "enable_deletion_protection": true,
-    "stack_id": "value"
+    "stack_id": "string"
   },
   "path": {
     "project_id": "value",

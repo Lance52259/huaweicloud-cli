@@ -59,7 +59,7 @@ hcloud DNS BatchDeleteZones --skeleton
     "zone_ids": [
       {}
     ],
-    "zone_type": "value"
+    "zone_type": "string"
   }
 }
 ```

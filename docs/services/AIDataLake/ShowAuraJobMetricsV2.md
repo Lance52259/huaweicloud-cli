@@ -87,9 +87,111 @@ hcloud AIDataLake ShowAuraJobMetricsV2 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  data.[N].collection_time
+    integer    **参数解释**：数据时间（秒）。
+    **取值范围**：1~2147483647。
+  data.[N].values.[N].metric_name
+    string    **参数解释**：指标名称。
+    **约束限制**：
+      - CPU_RATE：CPU使用率。
+      - CPU_USAGE：CPU使用核数。
+      - CPU_LIMIT：CPU限制核数。
+      - MEM_RATE：内存使用率。
+      - MEM_USAGE：内存使用量（GB）。
+      - MEM_LIMIT：内存限制量（GB）。
+      - GPU_RATE：GPU使用率。
+      - GPU_MEM_RATE：显存使用率。
+      - GPU_MEM_USAGE：显存使用量（MB）。
+      - NPU_RATE：NPU使用率。
+      - NPU_MEM_RATE：NPU存储使用率。
+      - NPU_MEM_USAGE：NPU存储使用量（MB）。
+  data.[N].values.[N].metric_value
+    number    **参数解释**：指标值。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+[
+  {
+    "collection_time": 1757916260,
+    "values": [
+      {
+        "metric_name": "CPU_RATE",
+        "metric_value": 0.5
+      },
+      {
+        "metric_name": "CPU_USAGE",
+        "metric_value": 2
+      },
+      {
+        "metric_name": "CPU_LIMIT",
+        "metric_value": 4
+      }
+    ]
+  }
+]
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

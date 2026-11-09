@@ -71,50 +71,46 @@ hcloud EdgeSec ShowHttpBlockTrustIpRules --cli-profile=profileName --cli-jsonInp
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Protection rule list
-  items.addr
-    string    IP address/address segment
-  items.description
-    string    Rule description
-  items.followed_action_id
-    string    Attack penalty rule ID
-  items.id
+  total
+    integer    Number of protection rules in a policy
+  items.[N].id
     string    Rule ID.
-  items.ip_group
-    string    -
-  items.ip_group.create_time
-    integer    Timestamp when an IP address group is created
-  items.ip_group.description
-    string    IP address group description
-  items.ip_group.id
-    string    IP address group ID
-  items.ip_group.ips
-    array    IP address/address segment list
-  items.ip_group.name
-    string    IP address group name
-  items.ip_group.size
-    integer    IP address/address segment size
-  items.name
+  items.[N].name
     string    Rule name.
-  items.policy_id
+  items.[N].policy_id
     string    ID of the policy to which the rule belongs
-  items.policy_name
+  items.[N].policy_name
     string    Name of the policy to which the rule belongs
-  items.status
+  items.[N].timestamp
+    integer    Time when a rule is created
+  items.[N].description
+    string    Rule description
+  items.[N].status
     integer    Rule status:
     - 0: disabled
     - 1: enabled
-  items.timestamp
-    integer    Time when a rule is created
-  items.white
+  items.[N].addr
+    string    IP address/address segment
+  items.[N].white
     integer    - 0: Block
     - 1: Allow
     - 2: Record only
+  items.[N].followed_action_id
+    string    Attack penalty rule ID
+  items.[N].ip_group.id
+    string    IP address group ID
+  items.[N].ip_group.name
+    string    IP address group name
+  items.[N].ip_group.ips.[N]
+    array<string>    IP address/address segment list
+  items.[N].ip_group.size
+    integer    IP address/address segment size
+  items.[N].ip_group.description
+    string    IP address group description
+  items.[N].ip_group.create_time
+    integer    Timestamp when an IP address group is created
   size
     integer    Number of IP addresses or IP address segments in a protection rule
-  total
-    integer    Number of protection rules in a policy
 ```
 
 ## Output Examples

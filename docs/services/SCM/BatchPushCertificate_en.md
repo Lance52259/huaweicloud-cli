@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "target_projects": [
       {}
     ],
-    "target_service": "value"
+    "target_service": "string"
   },
   "path": {
     "certificate_id": "value"

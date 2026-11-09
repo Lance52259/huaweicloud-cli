@@ -57,11 +57,11 @@ hcloud FRS CreateFaceSet --skeleton
   "body": {
     "external_fields": {
       "{*}": {
-        "type": "value"
+        "type": "string"
       }
     },
-    "face_set_capacity": 1,
-    "face_set_name": "value"
+    "face_set_capacity": 0,
+    "face_set_name": "string"
   },
   "path": {
     "project_id": "value"

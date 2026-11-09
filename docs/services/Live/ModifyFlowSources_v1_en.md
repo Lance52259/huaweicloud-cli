@@ -77,18 +77,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ],
       "decryption": {
-        "algorithm": "value",
-        "key_type": "value",
-        "passphrase": "value"
+        "algorithm": "aes128",
+        "key_type": "speke",
+        "passphrase": "string"
       },
-      "description": "value",
-      "health_status": "value",
+      "description": "",
+      "health_status": "CONNECTED",
       "min_latency": 1,
-      "name": "value",
-      "protocol": "value",
-      "source_listener_address": "value",
-      "source_listener_port": 1,
-      "stream_id": "value"
+      "name": "",
+      "protocol": "srt-caller",
+      "source_listener_address": "",
+      "source_listener_port": 5000,
+      "stream_id": ""
     }
   },
   "path": {

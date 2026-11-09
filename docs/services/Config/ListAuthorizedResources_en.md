@@ -18,8 +18,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Specifies the domain ID.
-  --ep_id.[N]
-    optional    array<string>    query    Specifies the list of enterprise project IDs.
+  --ep_id
+    optional    array    query    Specifies the list of enterprise project IDs.
   --id
     optional    string    query    Specifies the resource ID.
   --limit
@@ -28,14 +28,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Specifies the pagination parameter. You can use the marker value returned in the previous request as the number of the first page of records to return in this request.
   --name
     optional    string    query    Specifies the resource name.
-  --project_id.[N]
-    optional    array<string>    query    Specifies the project ID.
-  --region_id.[N]
-    optional    array<string>    query    Specifies the region ID list.
+  --project_id
+    optional    array    query    Specifies the project ID.
+  --region_id
+    optional    array    query    Specifies the region ID list.
   --tag
     optional    object    query    Specifies the tag.
-  --type.[N]
-    optional    array<string>    query    Specifies the resource type (provider.type).
+  --type
+    optional    array    query    Specifies the resource type (provider.type).
 ```
 
 ## Examples
@@ -58,21 +58,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "id": "value",
     "limit": 1,
     "marker": "value",
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
     "tag": "value",
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -91,6 +91,16 @@ hcloud Config ListAuthorizedResources --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    Specifies the resource list.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

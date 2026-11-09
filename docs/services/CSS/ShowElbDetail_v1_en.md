@@ -82,6 +82,10 @@ Successful response (HTTP 200) fields:
     string    The listening protocol of the listener.
   listener.protocol_port
     integer    The front-end listening port of the listener.
+  listener.default_tls_container_ref
+    string    -
+  listener.client_ca_tls_container_ref
+    string    -
   listener.ipgroup.type
     string    **Parameter Explanation**：
     The type of access control group.

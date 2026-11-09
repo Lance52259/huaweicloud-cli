@@ -53,13 +53,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -89,6 +89,22 @@ hcloud Config ListResourcesByTag --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Resource ID.
+  resources.[N].resource_detail
+    object    Resource details.The field is reserved for extension and defaults to an empty string.
+  resources.[N].tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  resources.[N].tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+  resources.[N].resource_name
+    string    Resource name. If no resource is specified, this parameter is an empty array by default. For EIP, IPs will be returned.
+  total_count
+    integer    The total number of records.
+```
 
 ## Output Examples
 

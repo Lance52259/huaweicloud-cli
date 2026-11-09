@@ -242,71 +242,71 @@ hcloud CPTS UpdateNewCase --skeleton
 ```json
 {
   "body": {
-    "case_id": 1,
+    "case_id": 150,
     "case_info": {
-      "description": "value",
+      "description": "this is description",
       "label_names": [
         {}
       ],
-      "preparation": "value",
+      "preparation": "this is prerequisites",
       "rank": 1,
-      "status_code": 1,
+      "status_code": 0,
       "steps": [
         {
-          "expect_result": "value",
-          "test_step": "value"
+          "expect_result": "response status code 200",
+          "test_step": "this is test steps"
         }
       ]
     },
-    "case_type": 1,
-    "collect_log_policy": 1,
+    "case_type": 0,
+    "collect_log_policy": 0,
     "contents": [
       {
-        "conditions": "value",
+        "conditions": {},
         "content": [
           {
             "content": {
-              "bitrate_type": 1,
-              "body_type": 1,
+              "bitrate_type": 0,
+              "body_type": 0,
               "bodys": [
                 {}
               ],
-              "check_end_length": "value",
-              "check_end_str": "value",
-              "check_end_type": "value",
-              "connect_timeout": 1,
+              "check_end_length": {},
+              "check_end_str": {},
+              "check_end_type": {},
+              "connect_timeout": 5000,
               "connect_type": 1,
-              "duration": 1,
-              "flv_url": "value",
+              "duration": 0,
+              "flv_url": "string",
               "headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "Content-Type",
+                  "value": "application/json"
                 }
               ],
-              "http_version": "value",
-              "method": "value",
-              "name": "value",
+              "http_version": "HTTP/1.1",
+              "method": "GET",
+              "name": "Msg-fe27",
               "protocol_type": 1,
-              "retry_delay": 1,
-              "retry_time": 1,
-              "return_timeout": 1,
-              "return_timeout_param": "value",
-              "rtmp_url": "value",
-              "url": "value"
+              "retry_delay": 0,
+              "retry_time": 0,
+              "return_timeout": 5000,
+              "return_timeout_param": "string",
+              "rtmp_url": "string",
+              "url": "http://1.1.1.1"
             },
-            "content_type": 1
+            "content_type": 2
           }
         ],
-        "content_id": 1,
-        "data": "value",
-        "data_type": 1,
-        "index": 1,
+        "content_id": 0,
+        "data": {},
+        "data_type": 0,
+        "index": 0,
         "is_disabled": true,
-        "selected_temp_name": "value"
+        "selected_temp_name": "string"
       }
     ],
-    "directory_id": 1,
+    "directory_id": 0,
     "for_loop_params": [
       {}
     ],
@@ -316,90 +316,90 @@ hcloud CPTS UpdateNewCase --skeleton
     "link_app_list": [
       {}
     ],
-    "name": "value",
+    "name": "1",
     "setup_contents": [
       {
-        "conditions": "value",
+        "conditions": {},
         "content": [
           {
             "content": {
-              "bitrate_type": 1,
-              "body_type": 1,
+              "bitrate_type": 0,
+              "body_type": 0,
               "bodys": [
                 {}
               ],
-              "check_end_length": "value",
-              "check_end_str": "value",
-              "check_end_type": "value",
-              "connect_timeout": 1,
+              "check_end_length": {},
+              "check_end_str": {},
+              "check_end_type": {},
+              "connect_timeout": 5000,
               "connect_type": 1,
-              "duration": 1,
-              "flv_url": "value",
+              "duration": 0,
+              "flv_url": "string",
               "headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "Content-Type",
+                  "value": "application/json"
                 }
               ],
-              "http_version": "value",
-              "method": "value",
-              "name": "value",
+              "http_version": "HTTP/1.1",
+              "method": "GET",
+              "name": "Msg-fe27",
               "protocol_type": 1,
-              "retry_delay": 1,
-              "retry_time": 1,
-              "return_timeout": 1,
-              "return_timeout_param": "value",
-              "rtmp_url": "value",
-              "url": "value"
+              "retry_delay": 0,
+              "retry_time": 0,
+              "return_timeout": 5000,
+              "return_timeout_param": "string",
+              "rtmp_url": "string",
+              "url": "http://1.1.1.1"
             },
-            "content_type": 1
+            "content_type": 2
           }
         ],
-        "content_id": 1,
-        "data": "value",
-        "data_type": 1,
-        "index": 1,
+        "content_id": 0,
+        "data": {},
+        "data_type": 0,
+        "index": 0,
         "is_disabled": true,
-        "selected_temp_name": "value"
+        "selected_temp_name": "string"
       }
     ],
-    "sort": 1,
+    "sort": 0,
     "stages": [
       {
         "count": 1,
         "current_tps": 1,
-        "current_user_num": 1,
-        "end_time": 1,
-        "issue_num": 1,
-        "loop_count": 1,
-        "max_duration": 1,
-        "maximum": 1,
+        "current_user_num": 10,
+        "end_time": 0,
+        "issue_num": 10,
+        "loop_count": 2,
+        "max_duration": 30,
+        "maximum": 3,
         "minimum": 1,
-        "name": "value",
-        "operate_mode": 1,
+        "name": "Stage-f1u1",
+        "operate_mode": 0,
         "peak_load_kpis": {
           "average_response_time": {
-            "comparison": "value",
-            "value": 1
+            "comparison": "\u003c=",
+            "value": 60000
           },
           "success_rate": {
-            "comparison": "value",
-            "value": 1
+            "comparison": "\u003c=",
+            "value": 60000
           }
         },
-        "pressure_mode": 1,
-        "ramp_up": 1,
-        "start_time": 1,
-        "step_duration": 1,
+        "pressure_mode": 0,
+        "ramp_up": 30,
+        "start_time": 0,
+        "step_duration": 30,
         "step_size": 1,
-        "time": 1,
+        "time": 60,
         "tps_value": 1,
-        "voltage_regulating_mode": 1
+        "voltage_regulating_mode": 0
       }
     ],
     "status": 1,
-    "temp_id": 1,
-    "user_replicas": 1
+    "temp_id": 0,
+    "user_replicas": 0
   },
   "path": {
     "case_id": 1,

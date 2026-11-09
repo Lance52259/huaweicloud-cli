@@ -54,9 +54,9 @@ hcloud ImageSearch RunAddPicture/v1 --skeleton
 ```json
 {
   "body": {
-    "file": "value",
-    "path": "value",
-    "tags": "value"
+    "file": "string",
+    "path": "string",
+    "tags": {}
   },
   "path": {
     "instance_name": "value",

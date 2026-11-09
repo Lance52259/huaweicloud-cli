@@ -34,6 +34,34 @@ hcloud RAM ShowPermission --cli-profile=profileName --permission_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission.id
+    string    Permission ID.
+  permission.name
+    string    Permission name.
+  permission.resource_type
+    string    Resource type.
+  permission.content
+    string    Impact and actions allowed by the permission.
+  permission.is_resource_type_default
+    boolean    Whether the permission is the default permission for the resource type.
+  permission.created_at
+    string    Time when the permission was created.
+  permission.updated_at
+    string    Time when the permission was last updated.
+  permission.permission_urn
+    string    URN for the permission.
+  permission.permission_type
+    string    Type of the permission.
+  permission.default_version
+    boolean    Whether the current version is the default version.
+  permission.version
+    integer    Version of the permission.
+  permission.status
+    string    Status of the permission.
+```
 
 ## Output Examples
 

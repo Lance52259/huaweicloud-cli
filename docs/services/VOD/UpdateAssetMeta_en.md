@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "category_id": 1,
-    "description": "value",
-    "tags": "value",
-    "title": "value"
+    "asset_id": "string",
+    "category_id": 0,
+    "description": "string",
+    "tags": "string",
+    "title": "string"
   },
   "path": {
     "project_id": "value"

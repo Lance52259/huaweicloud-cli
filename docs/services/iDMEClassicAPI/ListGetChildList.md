@@ -251,9 +251,9 @@ hcloud iDMEClassicAPI ListGetChildList --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "parentId": "value"
+      "parentId": 553535480021389312
     }
   },
   "path": {

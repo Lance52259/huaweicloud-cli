@@ -77,38 +77,38 @@ hcloud VCM CreateAudioJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "input": {
       "data": [
         {
-          "bucket": "value",
-          "path": "value",
-          "url": "value"
+          "bucket": "string",
+          "path": "string",
+          "url": "string"
         }
       ],
-      "type": "value"
+      "type": "obs"
     },
-    "name": "value",
+    "name": "string",
     "output": {
       "hosting": {
         "check_obs_after_end_state": true,
         "obs": {
-          "bucket": "value",
-          "path": "value"
+          "bucket": "video-test",
+          "path": "output/"
         },
-        "result_json_overdue_at": "value"
+        "result_json_overdue_at": "string"
       },
       "obs": {
-        "bucket": "value",
-        "path": "value"
+        "bucket": "video-test",
+        "path": "output/"
       }
     },
     "service_config": {
       "common": {
-        "categories": "value"
+        "categories": "string"
       }
     },
-    "service_version": "value"
+    "service_version": "string"
   },
   "path": {
     "project_id": "value"

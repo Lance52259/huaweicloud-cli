@@ -50,12 +50,12 @@ hcloud DDS SetAuditlogPolicy --skeleton
 ```json
 {
   "body": {
-    "audit_scope": "value",
+    "audit_scope": "string",
     "audit_types": [
       {}
     ],
-    "keep_days": 1,
-    "reserve_auditlogs": "value"
+    "keep_days": 0,
+    "reserve_auditlogs": "string"
   },
   "path": {
     "instance_id": "value",

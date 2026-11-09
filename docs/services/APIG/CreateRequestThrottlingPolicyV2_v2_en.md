@@ -65,16 +65,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_call_limits": 1,
-    "app_call_limits": 1,
-    "enable_adaptive_control": "value",
-    "ip_call_limits": 1,
-    "name": "value",
-    "remark": "value",
+    "api_call_limits": 800,
+    "app_call_limits": 300,
+    "enable_adaptive_control": false,
+    "ip_call_limits": 600,
+    "name": "throttleName",
+    "remark": "Total: 800 calls/second; user: 500 calls/second; app: 300 calls/second; IP address: 600 calls/second",
     "time_interval": 1,
-    "time_unit": "value",
+    "time_unit": "SECOND",
     "type": 1,
-    "user_call_limits": 1
+    "user_call_limits": 500
   },
   "path": {
     "instance_id": "value",
@@ -95,6 +95,46 @@ hcloud APIG CreateRequestThrottlingPolicyV2/v2 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  api_call_limits
+    integer    Maximum number of times an API can be accessed within a specified period. The value of this parameter cannot exceed the default limit 200 TPS. You can change the default limit to meet service requirements. The maximum value is 2,147,483,647. Enter a positive integer.
+  app_call_limits
+    integer    Maximum number of times the API can be accessed by an app within the same period. The value of this parameter cannot exceed the user call limit. The maximum value is 2,147,483,647. Enter a positive integer.
+  enable_adaptive_control
+    string    Indicates whether to enable dynamic request throttling.
+    - TRUE
+    - FALSE
+    
+    Currently, this parameter is not supported.
+  ip_call_limits
+    integer    Maximum number of times the API can be accessed by an IP address within the same period. The value of this parameter cannot exceed the API call limit. The maximum value is 2,147,483,647. Enter a positive integer.
+  name
+    string    Request throttling policy name. It can contain 3 to 64 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  remark
+    string    Description of the request throttling policy, which can contain a maximum of 255 characters.
+  time_interval
+    integer    Period of time for limiting the number of API calls. This parameter applies with each API call limit. The maximum value is 2,147,483,647. Enter a positive integer.
+  time_unit
+    string    Time unit for limiting the number of API calls.
+  type
+    integer    Type of the request throttling policy.
+    - 1: API-based, limiting the maximum number of times a single API bound to the policy can be called within the specified period.
+    - 2: API-shared, limiting the maximum number of times all APIs bound to the policy can be called within the specified period.
+  user_call_limits
+    integer    Maximum number of times the API can be accessed by a user within the same period. The value of this parameter cannot exceed the Max. API Requests. The maximum value is 2,147,483,647. Enter a positive integer.
+  bind_num
+    integer    Number of APIs to which the request throttling policy has been bound.
+  create_time
+    string    Creation time.
+  id
+    string    Request throttling policy ID.
+  is_inclu_special_throttle
+    integer    Indicates whether an excluded request throttling configuration has been created.
+    - 1: yes
+    - 2: no
+```
 
 ## Output Examples
 

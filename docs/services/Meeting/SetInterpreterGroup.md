@@ -88,36 +88,36 @@ hcloud Meeting SetInterpreterGroup --skeleton
   "body": {
     "interpreterGroups": [
       {
-        "firstLanguage": "value",
-        "groupID": "value",
-        "groupName": "value",
-        "groupType": "value",
+        "firstLanguage": "string",
+        "groupID": "string",
+        "groupName": "string",
+        "groupType": "string",
         "interpreters": [
           {
             "aiDigitalInfo": {
-              "digitalAccount": "value",
-              "digitalName": "value",
-              "localAuthAppId": "value",
-              "localAuthInfo": "value",
-              "localAuthUrl": "value",
-              "localConfAddr": "value",
-              "localConfId": "value",
+              "digitalAccount": "string",
+              "digitalName": "string",
+              "localAuthAppId": "string",
+              "localAuthInfo": "string",
+              "localAuthUrl": "string",
+              "localConfAddr": "string",
+              "localConfId": "string",
               "localNeedProxy": true,
-              "presenterAccount": "value",
-              "presenterName": "value",
-              "presenterRealNameAccount": "value",
-              "presenterUserID": "value",
-              "type": "value"
+              "presenterAccount": "string",
+              "presenterName": "string",
+              "presenterRealNameAccount": "string",
+              "presenterUserID": "string",
+              "type": "string"
             },
-            "callNumber": "value",
-            "interpreterId": "value",
-            "interpreterType": "value",
-            "loginAccount": "value",
-            "name": "value",
-            "userID": "value"
+            "callNumber": "string",
+            "interpreterId": "string",
+            "interpreterType": "string",
+            "loginAccount": "string",
+            "name": "string",
+            "userID": "string"
           }
         ],
-        "secondLanguage": "value"
+        "secondLanguage": "string"
       }
     ]
   },

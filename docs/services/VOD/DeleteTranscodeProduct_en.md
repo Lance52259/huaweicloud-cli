@@ -47,18 +47,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_id": "value",
+    "asset_id": "string",
     "delete_infos": [
       {
-        "group_id": "value",
+        "group_id": "string",
         "products": [
           {
-            "url": "value"
+            "url": "string"
           }
         ]
       }
     ],
-    "delete_type": "value"
+    "delete_type": "GROUP"
   },
   "path": {
     "project_id": "value"

@@ -55,9 +55,9 @@ hcloud DAS ListAutoIncrementUsage --skeleton
     "database": [
       {}
     ],
-    "limit": "value",
-    "offsite": "value",
-    "ratio": "value",
+    "limit": "50",
+    "offsite": "0",
+    "ratio": "0",
     "real_time": true
   },
   "path": {

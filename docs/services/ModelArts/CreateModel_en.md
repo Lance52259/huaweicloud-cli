@@ -145,88 +145,96 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "apis": [
       {
         "input_params": {
-          "properties": "value",
-          "type": "value"
+          "properties": {
+            "images": {
+              "type": "file"
+            }
+          },
+          "type": "object"
         },
-        "method": "value",
+        "method": "post",
         "output_params": {
-          "properties": "value",
-          "type": "value"
+          "properties": {
+            "images": {
+              "type": "file"
+            }
+          },
+          "type": "object"
         },
-        "protocol": "value",
-        "url": "value"
+        "protocol": "string",
+        "url": "string"
       }
     ],
     "dependencies": [
       {
-        "installer": "value",
+        "installer": "pip",
         "packages": [
           {
-            "package_name": "value",
-            "package_version": "value",
-            "restraint": "value"
+            "package_name": "string",
+            "package_version": "string",
+            "restraint": "EXACT"
           }
         ]
       }
     ],
-    "description": "value",
-    "execution_code": "value",
-    "initial_config": "value",
+    "description": "string",
+    "execution_code": "string",
+    "initial_config": "string",
     "input_params": [
       {
-        "max": 1,
-        "method": "value",
-        "min": 1,
-        "param_desc": "value",
-        "param_name": "value",
-        "param_type": "value",
-        "protocol": "value",
-        "url": "value"
+        "max": 0,
+        "method": "post",
+        "min": 0,
+        "param_desc": "string",
+        "param_name": "string",
+        "param_type": "int",
+        "protocol": "string",
+        "url": "string"
       }
     ],
     "install_type": [
       {}
     ],
-    "model_algorithm": "value",
+    "model_algorithm": "string",
     "model_docs": [
       {
-        "doc_name": "value",
-        "doc_url": "value"
+        "doc_name": "Example",
+        "doc_url": "http://some_safe_host"
       }
     ],
-    "model_metrics": "value",
-    "model_name": "value",
-    "model_type": "value",
-    "model_version": "value",
+    "model_metrics": "string",
+    "model_name": "string",
+    "model_type": "TensorFlow",
+    "model_version": "string",
     "output_params": [
       {
-        "max": 1,
-        "method": "value",
-        "min": 1,
-        "param_desc": "value",
-        "param_name": "value",
-        "param_type": "value",
-        "protocol": "value",
-        "url": "value"
+        "max": 0,
+        "method": "post",
+        "min": 0,
+        "param_desc": "string",
+        "param_name": "string",
+        "param_type": "int",
+        "protocol": "string",
+        "url": "string"
       }
     ],
-    "runtime": "value",
-    "source_copy": "value",
-    "source_job_id": "value",
-    "source_job_version": "value",
-    "source_location": "value",
-    "source_type": "value",
+    "runtime": "python2.7",
+    "source_copy": "string",
+    "source_job_id": "string",
+    "source_job_version": "string",
+    "source_location": "string",
+    "source_type": "auto",
     "template": {
-      "infer_format": "value",
-      "template_id": "value",
+      "infer_format": "string",
+      "template_id": "string",
       "template_inputs": [
         {
-          "input": "value",
-          "input_id": "value"
+          "input": "string",
+          "input_id": "string"
         }
       ]
     },
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

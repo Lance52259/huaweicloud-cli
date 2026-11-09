@@ -101,6 +101,12 @@ hcloud CodeArtsRepo ListRepositoryForks/v4 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    Repository information.
+```
 
 ## Output Examples
 

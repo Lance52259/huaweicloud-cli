@@ -92,24 +92,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "agree_privacy_protection": true,
-    "cert_brand": "value",
-    "cert_type": "value",
-    "domain_numbers": 1,
-    "domain_type": "value",
-    "effective_time": 1,
-    "enterprise_project_id": "value",
+    "cert_brand": "string",
+    "cert_type": "string",
+    "domain_numbers": 0,
+    "domain_type": "string",
+    "effective_time": 0,
+    "enterprise_project_id": "string",
     "is_auto_pay": true,
-    "order_id": "value",
-    "order_number": 1,
-    "primary_domain_type": "value",
-    "single_domain_number": 1,
+    "order_id": "string",
+    "order_number": 0,
+    "primary_domain_type": "string",
+    "single_domain_number": 0,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "wildcard_domain_number": 1
+    "wildcard_domain_number": 0
   }
 }
 ```

@@ -44,10 +44,10 @@ hcloud IoTEdge CreateApp/v3 --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "app_name": "value",
-    "app_type": "value",
-    "description": "value"
+    "app_id": "test-app",
+    "app_name": "test-app",
+    "app_type": "CloudService",
+    "description": "this is a test app"
   },
   "path": {
     "project_id": "value"

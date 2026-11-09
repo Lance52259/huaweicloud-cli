@@ -69,32 +69,32 @@ hcloud CSE CreateHttp2Rpc --skeleton
 {
   "body": {
     "dubbo": {
-      "group": "value",
+      "group": "string",
       "methods": [
         {
-          "headersAttach": "value",
+          "headersAttach": "string",
           "httpMethods": [
             {}
           ],
-          "httpPath": "value",
+          "httpPath": "string",
           "params": [
             {
-              "paramKey": "value",
-              "paramSource": "value",
-              "paramType": "value"
+              "paramKey": "string",
+              "paramSource": "string",
+              "paramType": "string"
             }
           ],
-          "serviceMethod": "value"
+          "serviceMethod": "string"
         }
       ],
-      "service": "value",
-      "version": "value"
+      "service": "string",
+      "version": "string"
     },
-    "gatewayId": "value",
-    "name": "value",
-    "pluginConfig": "value",
-    "routeDestinationName": "value",
-    "routeName": "value"
+    "gatewayId": "string",
+    "name": "string",
+    "pluginConfig": {},
+    "routeDestinationName": "string",
+    "routeName": "string"
   },
   "path": {
     "gateway_id": "value",

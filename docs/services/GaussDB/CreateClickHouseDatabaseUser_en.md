@@ -60,9 +60,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "databases": [
       {}
     ],
-    "dml": 1,
-    "password": "value",
-    "user_name": "value"
+    "dml": 0,
+    "password": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

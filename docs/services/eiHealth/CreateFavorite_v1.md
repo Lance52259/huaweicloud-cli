@@ -50,12 +50,12 @@ hcloud eiHealth CreateFavorite/v1 --skeleton
 ```json
 {
   "body": {
-    "display_info": "value",
-    "location_info": "value",
-    "resource_id": "value",
-    "resource_name": "value",
-    "resource_type": "value",
-    "type": "value"
+    "display_info": "{\"smiles\":\"c1ccccc1\",\"molecule_name\":\"AA-173/40757587\"}",
+    "location_info": "{\"receptor_idx\":\"1\",\"result_idx\":\"1\"}",
+    "resource_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+    "resource_name": "demo-resource",
+    "resource_type": "OPTIMIZATION",
+    "type": "MICROMOLECULE"
   },
   "path": {
     "eihealth_project_id": "value",

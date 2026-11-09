@@ -30,6 +30,51 @@ hcloud CodeArtsRepo ShowTenantRepoEncryptionSetting/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  tenant_id
+    string    **Definition**
+    Tenant ID.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  encryption_type
+    string    **Definition**:
+    Encryption type.
+    **Range**: 
+    **KMS** indicates that KMS encryption is enabled. **normal** or **null** indicates that KMS encryption is disabled.
+  default_encryption_enabled
+    boolean    **Definition**
+    Whether to enable the default encryption settings under the tenant.
+  cmk_key_name
+    string    **Definition**
+    Name of the encryption master key.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  cmk_key_id
+    string    **Definition**
+    ID of the encryption master key.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  id
+    integer    **Definition**
+    Record ID.
+  key_state
+    string    **Definition**
+    Status of the encryption master key.
+    **Range**
+    **1**: To-be-activated. **2**: Enabled. **3**: Disabled. **4**: Pending deletion. **5**: Pending import.
+  region
+    string    **Definition**
+    Current region.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  region_type
+    string    **Definition**
+    Region type.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+```
 
 ## Output Examples
 

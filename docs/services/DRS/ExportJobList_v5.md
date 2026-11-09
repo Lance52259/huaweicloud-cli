@@ -158,29 +158,29 @@ hcloud DRS ExportJobList/v5 --skeleton
 ```json
 {
   "body": {
-    "billing_mode": "value",
-    "billing_tag": "value",
-    "completed_at": "value",
-    "create_at": "value",
+    "billing_mode": "0",
+    "billing_tag": "0",
+    "completed_at": "string",
+    "create_at": "string",
     "dbs_instance_ids": [
       {}
     ],
-    "description": "value",
-    "direction": "value",
-    "engine_type": "value",
-    "enterprise_project_id": "value",
-    "inner_ip": "value",
-    "instance_ip": "value",
-    "job_type": "value",
-    "name": "value",
-    "net_type": "value",
-    "public_ip": "value",
-    "sort_dir": "value",
-    "sort_key": "value",
-    "spec_type": "value",
-    "status": "value",
-    "tag": "value",
-    "task_type": "value"
+    "description": "string",
+    "direction": "up",
+    "engine_type": "string",
+    "enterprise_project_id": "string",
+    "inner_ip": "string",
+    "instance_ip": "string",
+    "job_type": "migration",
+    "name": "string",
+    "net_type": "eip",
+    "public_ip": "string",
+    "sort_dir": "string",
+    "sort_key": "string",
+    "spec_type": "2xlarge",
+    "status": "CREATING",
+    "tag": " {11: \"12\"}",
+    "task_type": "FULL_INCR_TRANS"
   },
   "path": {
     "project_id": "value"

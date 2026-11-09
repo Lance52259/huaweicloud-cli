@@ -77,23 +77,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "listener": {
       "admin_state_up": true,
-      "client_ca_tls_container_ref": "value",
-      "connection_limit": 1,
-      "default_pool_id": "value",
-      "default_tls_container_ref": "value",
-      "description": "value",
+      "client_ca_tls_container_ref": "string",
+      "connection_limit": 0,
+      "default_pool_id": "string",
+      "default_tls_container_ref": "string",
+      "description": "string",
       "http2_enable": true,
       "insert_headers": {
         "X-Forwarded-ELB-IP": true,
         "X-Forwarded-Host": true
       },
-      "name": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
+      "name": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
       "sni_container_refs": [
         {}
       ],
-      "tls_ciphers_policy": "value"
+      "tls_ciphers_policy": "string"
     }
   },
   "path": {

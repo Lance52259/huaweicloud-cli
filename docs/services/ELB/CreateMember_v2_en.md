@@ -53,13 +53,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "member": {
-      "address": "value",
+      "address": "string",
       "admin_state_up": true,
-      "name": "value",
-      "protocol_port": 1,
-      "subnet_id": "value",
-      "tenant_id": "value",
-      "weight": 1
+      "name": "string",
+      "protocol_port": 0,
+      "subnet_id": "string",
+      "tenant_id": "string",
+      "weight": 0
     }
   },
   "path": {

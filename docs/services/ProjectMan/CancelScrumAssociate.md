@@ -71,10 +71,10 @@ hcloud ProjectMan CancelScrumAssociate --skeleton
 ```json
 {
   "body": {
-    "attachIssueId": 1,
-    "attachProjectUUId": "value",
-    "issueId": 1,
-    "projectUUId": "value"
+    "attachIssueId": 71058792,
+    "attachProjectUUId": "45fba8eff9f3492585ce846767028f73",
+    "issueId": 71058791,
+    "projectUUId": "45fba8eff9f3492585ce846767028f73"
   }
 }
 ```

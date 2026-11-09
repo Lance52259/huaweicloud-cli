@@ -50,15 +50,15 @@ hcloud IDT CheckUniqueFolder --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
-      "key": "value",
+      "id": 0,
+      "key": "string",
       "parentNode": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       },
-      "value": "value"
+      "value": "string"
     }
   },
   "path": {

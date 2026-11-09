@@ -213,31 +213,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "business_type": "value",
-    "business_type_display_name": "value",
-    "description": "value",
-    "display_name": "value",
+    "business_type": "Build",
+    "business_type_display_name": "Build",
+    "description": "This is a test extension.",
+    "display_name": "Test extension.",
     "execution_info": {
       "inner_execution_info": "value"
     },
-    "icon_url": "value",
+    "icon_url": "string",
     "input_info": [
       {
-        "default_value": "value",
-        "layout_content": "value",
-        "name": "value",
-        "type": "value",
-        "validation": "value"
+        "default_value": "string",
+        "layout_content": "string",
+        "name": "string",
+        "type": "string",
+        "validation": "string"
       }
     ],
-    "is_private": 1,
-    "maintainers": "value",
-    "plugin_name": "value",
-    "region": "value",
-    "runtime_attribution": "value",
-    "unique_id": "value",
-    "version": "value",
-    "version_description": "value"
+    "is_private": 0,
+    "maintainers": "string",
+    "plugin_name": "my-test-plugin",
+    "region": "{region}",
+    "runtime_attribution": "agent",
+    "unique_id": "string",
+    "version": "0.0.1",
+    "version_description": "Version 0.0.1, new changes"
   },
   "path": {
     "domain_id": "value"

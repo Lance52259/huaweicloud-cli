@@ -125,42 +125,42 @@ hcloud CBH CreateInstance/v2 --skeleton
 ```json
 {
   "body": {
-    "attach_disk_size": 1,
-    "availability_zone": "value",
-    "charging_mode": 1,
-    "enterprise_project_id": "value",
-    "instance_name": "value",
+    "attach_disk_size": 0,
+    "availability_zone": "string",
+    "charging_mode": 0,
+    "enterprise_project_id": "string",
+    "instance_name": "string",
     "ipv6_enable": true,
-    "is_auto_pay": 1,
-    "is_auto_renew": 1,
+    "is_auto_pay": 0,
+    "is_auto_renew": 0,
     "network": {
       "private_ip": {
-        "floating_ip": "value",
-        "ip": "value",
-        "slave_ip": "value"
+        "floating_ip": "string",
+        "ip": "string",
+        "slave_ip": "string"
       },
       "public_ip": {
-        "id": "value",
-        "public_eip": "value"
+        "id": "string",
+        "public_eip": "string"
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "subnet_id": "string",
+      "vpc_id": "string"
     },
-    "password": "value",
-    "period_num": 1,
-    "period_type": 1,
-    "region": "value",
-    "slave_availability_zone": "value",
-    "specification": "value",
+    "password": "string",
+    "period_num": 0,
+    "period_type": 0,
+    "region": "string",
+    "slave_availability_zone": "string",
+    "specification": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

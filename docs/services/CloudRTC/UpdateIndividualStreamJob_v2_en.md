@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "record_param": {
-      "record_rule_id": "value"
+      "record_rule_id": "string"
     }
   },
   "path": {

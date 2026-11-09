@@ -39,20 +39,21 @@ hcloud DC CreateAgreement --cli-profile=profileName --domain_id=value --agreemen
 成功响应（HTTP 201）字段：
 
 ```text
-  agreement
-    object    -
-  agreement.agreement_id
-    string    合约id
-  agreement.agreement_status
-    string    -
-  agreement.agreement_type
-    string    -
   agreement.domain_id
     string    domain id
+  agreement.agreement_id
+    string    合约id
+  agreement.agreement_type
+    string    合约类型:
+    - DC_OUT_TRAFFIC_FEE_CONFIRM: 出云流量费确认函
+  agreement.agreement_status
+    string    合约状态:
+    - SIGNED: 已签约
+    - UNSIGNED: 未签约
+  agreement.url
+    string    合约url
   agreement.signed_time
     string    签约时间
-  agreement.url
-    string    -
 ```
 
 ## 输出示例

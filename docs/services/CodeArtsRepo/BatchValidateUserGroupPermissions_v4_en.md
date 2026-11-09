@@ -16,7 +16,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 
 ```text
   --[N].group_id
-    required    string    body    **Definition**:
+    optional    string    body    **Definition**:
     **Definition**:
     Repository group ID, which is the numeric ID next to Group ID on the repository group homepage.
   --[N].group_name
@@ -34,13 +34,32 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ## Examples
 
 ```bash
-hcloud CodeArtsRepo BatchValidateUserGroupPermissions/v4 --cli-profile=profileName --[N].group_id=value
+hcloud CodeArtsRepo BatchValidateUserGroupPermissions/v4 --cli-profile=profileName
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  [N].can_create_group
+    boolean    **Definition**:
+    Whether a repository group can be created.
+  [N].can_craete_project
+    boolean    **Definition**:
+    Whether a repository can be created.
+  [N].can_set_group
+    boolean    **Definition**:
+    Whether a repository group can be set.
+  [N].group_id
+    integer    **Definition**:
+    Repository group ID
+  [N].group_visibility
+    string    **Definition**:
+    Visibility. The value can be private or public.
+```
 
 ## Output Examples
 

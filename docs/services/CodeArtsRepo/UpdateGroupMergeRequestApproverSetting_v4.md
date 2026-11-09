@@ -74,8 +74,8 @@ hcloud CodeArtsRepo UpdateGroupMergeRequestApproverSetting/v4 --skeleton
     "append_reviewer_ids": [
       {}
     ],
-    "approval_required_approvers": 1,
-    "approval_required_reviewers": 1,
+    "approval_required_approvers": 0,
+    "approval_required_reviewers": 0,
     "approver_ids": [
       {}
     ],
@@ -90,7 +90,7 @@ hcloud CodeArtsRepo UpdateGroupMergeRequestApproverSetting/v4 --skeleton
     "reviewer_ids": [
       {}
     ],
-    "target": "value"
+    "target": "string"
   },
   "path": {
     "group_id": 1,
@@ -111,6 +111,52 @@ hcloud CodeArtsRepo UpdateGroupMergeRequestApproverSetting/v4 --cli-profile=prof
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    **参数解释：**
+     设置主键id。
+  target
+    string    **参数解释：**
+     分支，可使用*作为通配符使用，如：dev* 指以dev开头的所有分支
+  target_type
+    string    设置类型，当前仅开放branch类型
+  is_use_approval
+    boolean    是否为审核模式，审核模式：true 评分模式：false
+  approval_required_reviewers
+    integer    最小检视人数
+  approval_required_approvers
+    integer    最小审核人数
+  reset_approvals_on_push
+    boolean    推送时是否重置审核门禁状态
+  reset_reviewers_on_push
+    boolean    推送时是否重置检视门禁状态
+  approvers_from_project
+    boolean    是否开启仅能从以下审核/检视人中追加审核人/检视人
+  append_reviewer_ids.[N]
+    array<integer>    追加检视人id列表
+  append_reviewers.[N]
+    array<object>    用户信息
+  append_approver_ids.[N]
+    array<integer>    追加审核人id列表
+  append_approvers.[N]
+    array<object>    用户信息
+  only_merge_when_pipeline_pass
+    boolean    是否开启流水线门禁
+  assignee_ids.[N]
+    array<integer>    合并人id列表
+  assignees.[N]
+    array<object>    用户信息
+  approver_ids.[N]
+    array<integer>    审核人id列表
+  approvers.[N]
+    array<object>    用户信息
+  reviewer_ids.[N]
+    array<integer>    检视人id列表
+  reviewers.[N]
+    array<object>    用户信息
+```
 
 ## 输出示例
 

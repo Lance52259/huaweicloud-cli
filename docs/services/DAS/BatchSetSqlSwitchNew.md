@@ -46,13 +46,13 @@ hcloud DAS BatchSetSqlSwitchNew --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "instance_ids": [
       {}
     ],
-    "retention_hours": 1,
+    "retention_hours": 168,
     "switch_on": true,
-    "switch_type": "value"
+    "switch_type": "fullsql"
   },
   "path": {
     "project_id": "value"

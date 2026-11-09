@@ -91,29 +91,29 @@ hcloud VPC CreateSubNetworkInterface/v3 --skeleton
     "sub_network_interface": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
-      "description": "value",
-      "instance_id": "value",
-      "instance_type": "value",
+      "description": "string",
+      "instance_id": "string",
+      "instance_type": "string",
       "ipv6_enable": true,
-      "ipv6_ip_address": "value",
-      "parent_id": "value",
-      "private_ip_address": "value",
-      "project_id": "value",
+      "ipv6_ip_address": "string",
+      "parent_id": "string",
+      "private_ip_address": "string",
+      "project_id": "string",
       "security_groups": [
         {}
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "virsubnet_id": "value",
-      "vlan_id": "value"
+      "virsubnet_id": "string",
+      "vlan_id": "string"
     }
   },
   "path": {

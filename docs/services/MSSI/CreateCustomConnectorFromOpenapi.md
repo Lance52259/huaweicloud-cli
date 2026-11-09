@@ -61,23 +61,23 @@ hcloud MSSI CreateCustomConnectorFromOpenapi --skeleton
 {
   "body": {
     "api_config": {
-      "name": "value"
+      "name": "string"
     },
     "auth_content": {
-      "auth_config": "value",
-      "auth_dynamic": "value",
+      "auth_config": {},
+      "auth_dynamic": {},
       "auth_info": {
         "{*}": "value"
       },
-      "auth_prop": "value",
-      "auth_type": "value",
-      "cdm_params_config": "value",
-      "host_config": "value"
+      "auth_prop": {},
+      "auth_type": "string",
+      "cdm_params_config": {},
+      "host_config": {}
     },
-    "connector_created_type": "value",
-    "connector_type": "value",
-    "icon": "value",
-    "swagger": "value"
+    "connector_created_type": "string",
+    "connector_type": "string",
+    "icon": "base64",
+    "swagger": "json"
   },
   "path": {
     "project_id": "value"

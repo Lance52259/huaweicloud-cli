@@ -34,6 +34,45 @@ hcloud CodeArtsRepo ShowLastPushEventInRepository/v4 --cli-profile=profileName -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  ref
+    string    **Definition:**
+    Branch or tag name.
+    **Value range:**
+    N/A.
+  created_at
+    string    **Definition:**
+    Creation time.
+    **Value range:**
+    N/A.
+  repository.id
+    integer    **Definition:**
+    Repository ID.
+    **Value range:**
+    N/A.
+  repository.name
+    string    **Definition:**
+    Repository name.
+    **Value range:**
+    N/A.
+  repository.path
+    string    **Definition:**
+    Repository path.
+    **Value range:**
+    N/A.
+  repository.path_with_namespace
+    string    **Definition:**
+    Complete repository path.
+    **Value range:**
+    N/A.
+  repository.project_name
+    string    **Definition:**
+    Repository project name.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

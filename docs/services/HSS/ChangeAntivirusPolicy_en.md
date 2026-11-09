@@ -104,26 +104,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "auto",
     "file_types": [
       {}
     ],
     "host_ids": [
       {}
     ],
-    "ignore_dir": "value",
-    "policy_id": "value",
-    "policy_name": "value",
-    "scan_dir": "value",
-    "scan_hour": 1,
-    "scan_minute": 1,
-    "scan_period": "value",
+    "ignore_dir": "/root",
+    "policy_id": "string",
+    "policy_name": "string",
+    "scan_dir": "/root",
+    "scan_hour": 16,
+    "scan_minute": 56,
+    "scan_period": "day",
     "scan_period_date": 1,
-    "scan_time": 1,
-    "scan_type": "value",
-    "start_type": "value",
-    "timezone_offset": 1,
-    "whether_paid_task": true
+    "scan_time": 1615564800000,
+    "scan_type": "quick",
+    "start_type": "now",
+    "timezone_offset": -480,
+    "whether_paid_task": false
   },
   "path": {
     "project_id": "value"

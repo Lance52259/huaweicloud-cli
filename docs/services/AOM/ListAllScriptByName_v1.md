@@ -56,16 +56,16 @@ hcloud AOM ListAllScriptByName/v1 --skeleton
 ```json
 {
   "body": {
-    "create_by": "value",
-    "enterprise_project_id": "value",
-    "is_default": "value",
-    "name": "value",
-    "order_by_column": "value",
-    "page_num": 1,
-    "page_size": 1,
-    "project_id": "value",
-    "script_id": "value",
-    "sort_order": "value"
+    "create_by": "string",
+    "enterprise_project_id": "string",
+    "is_default": "string",
+    "name": "string",
+    "order_by_column": "string",
+    "page_num": 0,
+    "page_size": 0,
+    "project_id": "string",
+    "script_id": "string",
+    "sort_order": "string"
   },
   "path": {
     "project_id": "value"

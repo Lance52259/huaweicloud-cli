@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "application": "value",
+    "application": "string",
     "can_push": true,
-    "key": "value",
-    "key_title": "value"
+    "key": "string",
+    "key_title": "string"
   },
   "path": {
     "repository_id": 1

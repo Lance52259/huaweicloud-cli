@@ -48,13 +48,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "polling": [
       {
-        "order": 1,
+        "order": 0,
         "subscription_urns": [
           {}
         ]
       }
     ],
-    "protocol": "value"
+    "protocol": "callnotify"
   },
   "path": {
     "notify_policy_id": "value",

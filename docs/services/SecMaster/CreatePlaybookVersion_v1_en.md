@@ -172,22 +172,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_strategy": "value",
+    "action_strategy": "ASYNC",
     "actions": [
       {
-        "action_id": "value",
-        "action_type": "value",
-        "description": "value",
-        "name": "value",
-        "sort_order": "value"
+        "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "action_type": "AOP_WORKFLOW",
+        "description": "This is a description.",
+        "name": "Name.",
+        "sort_order": "string"
       }
     ],
-    "dataclass_id": "value",
+    "dataclass_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
     "dataobject_create": true,
     "dataobject_delete": true,
     "dataobject_update": true,
-    "description": "value",
-    "playbook_id": "value",
+    "description": "This is a description.",
+    "playbook_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
     "rule": {
       "rule": {
         "conditions": [
@@ -195,29 +195,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "data": [
               {}
             ],
-            "detail": "value",
-            "name": "value"
+            "detail": "Funcion : XXX",
+            "name": "logic1"
           }
         ],
-        "cron": "value",
-        "end_time": "value",
-        "end_type": "value",
-        "execution_type": "value",
-        "expression_type": "value",
+        "cron": "*/5 * * * * ?",
+        "end_time": "2021-01-30T23:00:00Z+0800",
+        "end_type": "FOREVER",
+        "execution_type": "PARALLEL",
+        "expression_type": "common",
         "logics": [
           {}
         ],
-        "only_once": true,
-        "repeat_range": "value",
-        "schedule_type": "value",
-        "start_time": "value",
-        "start_type": "value"
+        "only_once": false,
+        "repeat_range": "2021-01-30T23:00:00Z+0800~2021-01-30T23:00:00Z+0800",
+        "schedule_type": "second",
+        "start_time": "2021-01-30T23:00:00Z+0800",
+        "start_type": "IMMEDIATELY"
       }
     },
     "rule_enable": true,
-    "rule_id": "value",
-    "trigger_type": "value",
-    "workspace_id": "value"
+    "rule_id": "4185bbd2-9d18-4362-92cb-46df0b24fe4e",
+    "trigger_type": "EVENT",
+    "workspace_id": "string"
   },
   "path": {
     "playbook_id": "value",

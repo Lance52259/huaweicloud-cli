@@ -58,7 +58,7 @@ hcloud Live UpdateGeoBlockingConfig/v1 --skeleton
 ```json
 {
   "body": {
-    "app": "value",
+    "app": "live",
     "area_whitelist": [
       {}
     ]

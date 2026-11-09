@@ -117,6 +117,7 @@ hcloud VPC ShowSubnet/v2 --cli-profile=profileName --project_id=value --subnet_i
 {
   "subnet": {
     "availability_zone": "aa-bb-cc",
+    "available_ip_address_count": 251,
     "cidr": "192.168.20.0/24",
     "description": "",
     "dhcp_enable": true,
@@ -124,6 +125,7 @@ hcloud VPC ShowSubnet/v2 --cli-profile=profileName --project_id=value --subnet_i
       "114.xx.xx.114",
       "114.xx.xx.115"
     ],
+    "enable_network_address_usage_metrics": false,
     "extra_dhcp_opts": [
       {
         "opt_name": "ntp",

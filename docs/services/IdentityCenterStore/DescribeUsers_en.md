@@ -62,6 +62,110 @@ hcloud IdentityCenterStore DescribeUsers --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  users.[N].addresses.[N].country
+    string    Country or region.
+  users.[N].addresses.[N].formatted
+    string    Formatted address information.
+  users.[N].addresses.[N].locality
+    string    Location.
+  users.[N].addresses.[N].postal_code
+    string    Postal code.
+  users.[N].addresses.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary address.
+  users.[N].addresses.[N].region
+    string    Region.
+  users.[N].addresses.[N].street_address
+    string    Street.
+  users.[N].addresses.[N].type
+    string    Address type.
+  users.[N].display_name
+    string    Display name of a user.
+  users.[N].emails.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary email address.
+  users.[N].emails.[N].type
+    string    Email address type.
+  users.[N].emails.[N].value
+    string    Email address.
+  users.[N].emails.[N].verification_status
+    string    Verification status of an email address.
+  users.[N].external_id
+    string    Identifier assigned by an external identity source to a resource.
+  users.[N].external_ids.[N].id
+    string    Resource ID issued by an external identity provider.
+  users.[N].external_ids.[N].issuer
+    string    Issuer of an external ID.
+  users.[N].identity_store_id
+    string    Globally unique ID of an identity source.
+  users.[N].locale
+    string    Geographical area or location of a user.
+  users.[N].name
+    string    User's name.
+  users.[N].name.family_name
+    string    Family name of a user.
+  users.[N].name.formatted
+    string    Formatted name to be displayed.
+  users.[N].name.given_name
+    string    Given name of a user.
+  users.[N].name.honorific_prefix
+    string    Prefix of a user's name.
+  users.[N].name.honorific_suffix
+    string    Suffix of a user's name.
+  users.[N].name.middle_name
+    string    Middle name of a user.
+  users.[N].nickname
+    string    User alias.
+  users.[N].phone_numbers.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary phone number.
+  users.[N].phone_numbers.[N].type
+    string    Phone number type.
+  users.[N].phone_numbers.[N].value
+    string    Phone number.
+  users.[N].preferred_language
+    string    User's preferred language.
+  users.[N].profile_url
+    string    URL associated with a user.
+  users.[N].timezone
+    string    User time zone.
+  users.[N].title
+    string    User title.
+  users.[N].user_id
+    string    Globally unique ID of an IAM Identity Center user in the identity source.
+  users.[N].user_name
+    string    Username, which uniquely identifies a user.
+  users.[N].user_type
+    string    User type.
+  users.[N].created_at
+    integer    Timestamp when a user is created.
+  users.[N].created_by
+    string    Creator.
+  users.[N].updated_at
+    integer    Timestamp when a user is updated.
+  users.[N].updated_by
+    string    Updater.
+  users.[N].email_verified
+    boolean    Boolean value, indicating whether the email address of a user is verified.
+  users.[N].enabled
+    boolean    Boolean value, indicating whether a user is enabled.
+  users.[N].enterprise
+    string    User work information.
+  users.[N].enterprise.cost_center
+    string    Cost Center.
+  users.[N].enterprise.department
+    string    Department.
+  users.[N].enterprise.division
+    string    Division.
+  users.[N].enterprise.employee_number
+    string    Employee ID.
+  users.[N].enterprise.manager
+    string    Manager.
+  users.[N].enterprise.manager.value
+    string    Manager information.
+  users.[N].enterprise.organization
+    string    Organization.
+```
 
 ## Output Examples
 

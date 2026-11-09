@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_id": "value",
-    "organization_id": "value",
-    "project_id": "value"
+    "account_id": "test",
+    "organization_id": "test",
+    "project_id": "2b31ed520xxxxxxebedb6e57xxxxxxxx"
   },
   "query": {
     "enterprise_project_id": "value"

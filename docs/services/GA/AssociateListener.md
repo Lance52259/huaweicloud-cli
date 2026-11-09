@@ -36,6 +36,12 @@ hcloud GA AssociateListener --cli-profile=profileName --ip_group_id=value --list
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

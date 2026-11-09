@@ -64,9 +64,9 @@ hcloud KooPhone ExecuteInstanceAuthToken --cli-profile=profileName --instance_id
   data.resource.kp_id
     string    云机实例Id，如whklpuo1
   data.resource.fingerprint_id
-        真机指纹
+    integer    真机指纹
   data.resource.ip_proxy
-        ip代理
+    integer    ip代理
   data.resource.app_ip_synchronize_list
     string    指定应用
   data.device_token

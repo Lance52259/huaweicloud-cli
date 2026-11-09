@@ -78,25 +78,25 @@ hcloud IoTDA CreateOtaPackage --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "custom_info": "value",
-    "description": "value",
+    "app_id": "61f7e74d036aca5be29e1ed4",
+    "custom_info": "更新了XX功能，修复了XXXX问题",
+    "description": "package for version V1.0 and V1.1",
     "file_location": {
       "obs_location": {
-        "bucket_name": "value",
-        "object_key": "value",
-        "region_name": "value",
-        "sign": "value",
-        "sign_method": "value"
+        "bucket_name": "abc",
+        "object_key": "bbb/upgrade.bin",
+        "region_name": "cn-north-4",
+        "sign": "595124473f866b033dfa1f7e831c8c99a12f6143f392dfa996a819010842c99d",
+        "sign_method": "SHA256"
       }
     },
-    "module_name": "value",
-    "package_type": "value",
-    "product_id": "value",
+    "module_name": "MCU",
+    "package_type": "firmwarePackage",
+    "product_id": "5ba24f5ebbe8f56f5a14f605",
     "support_source_versions": [
       {}
     ],
-    "version": "value"
+    "version": "V2.0"
   },
   "path": {
     "project_id": "value"

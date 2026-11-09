@@ -60,19 +60,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datastore_type": "value",
+    "datastore_type": "mysql",
     "db_list": [
       {}
     ],
-    "end_at": 1,
+    "end_at": 1742819500000,
     "keyword_list": [
       {}
     ],
-    "node_id": "value",
+    "node_id": "09ab88b8a12340569ac056af284011d9no01",
     "operation_list": [
       {}
     ],
-    "start_at": 1,
+    "start_at": 1742815900000,
     "status_list": [
       {}
     ],

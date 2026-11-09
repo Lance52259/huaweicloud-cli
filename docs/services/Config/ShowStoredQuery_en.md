@@ -35,18 +35,18 @@ hcloud Config ShowStoredQuery --cli-profile=profileName --domain_id=value --quer
 Successful response (HTTP 200) fields:
 
 ```text
-  created
-    string    Specifies the ResourceQL creation time.
-  description
-    string    Specifies the ResourceQL description.
-  expression
-    string    Specifies the ResourceQL expression.
   id
     string    ResourceQL ID
   name
     string    Specifies the ResourceQL name.
+  description
+    string    Specifies the ResourceQL description.
   type
     string    Indicates a customized query type. The options are account and aggregator.
+  expression
+    string    Specifies the ResourceQL expression.
+  created
+    string    Specifies the ResourceQL creation time.
   updated
     string    Specifies the time when ResourceQL is updated.
 ```

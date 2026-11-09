@@ -35,6 +35,12 @@ hcloud ServiceStage ListTags/v2 --cli-profile=profileName --project_id=value --X
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N]
+    array<string>    Project tag list.
+```
 
 ## Output Examples
 

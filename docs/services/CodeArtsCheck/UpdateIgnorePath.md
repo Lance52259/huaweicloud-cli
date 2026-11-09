@@ -20,15 +20,31 @@
   --task_id
     required    string    path    任务ID
   --ignore_path_settings.[N].checkbox_status
-    required    string    body    屏蔽状态，包括unchecked(不屏蔽)、all(全屏蔽)、half(半屏蔽)
+    optional    string    body    **参数解释：**
+    屏蔽状态。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - unchecked：取消屏蔽
+    - all：全部屏蔽
+    - half：半屏蔽，用于目录，表示目录下部分子目录、文件需要屏蔽
+    **默认取值：**
+    不涉及。
   --ignore_path_settings.[N].file_path
-    required    string    body    目录或文件路径
+    optional    string    body    **参数解释：**
+    需要屏蔽的目录或文件路径。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CodeArtsCheck UpdateIgnorePath --cli-profile=profileName --project_id=value --task_id=value --ignore_path_settings.[N].checkbox_status=value --ignore_path_settings.[N].file_path=value
+hcloud CodeArtsCheck UpdateIgnorePath --cli-profile=profileName --project_id=value --task_id=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

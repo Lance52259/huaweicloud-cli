@@ -82,16 +82,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "admin_state_up": true,
-    "certificate": "value",
-    "description": "value",
-    "domain": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "private_key": "value",
-    "protection_reason": "value",
-    "protection_status": "value",
-    "source": "value",
-    "type": "value"
+    "certificate": "string",
+    "description": "string",
+    "domain": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
+    "private_key": "string",
+    "protection_reason": "string",
+    "protection_status": "nonProtection",
+    "source": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

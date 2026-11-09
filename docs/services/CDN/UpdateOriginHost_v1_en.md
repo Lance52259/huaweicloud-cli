@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "origin_host": {
-      "customize_domain": "value",
-      "origin_host_type": "value"
+      "customize_domain": "string",
+      "origin_host_type": "accelerate"
     }
   },
   "path": {

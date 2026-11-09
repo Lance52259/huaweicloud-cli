@@ -58,23 +58,23 @@ hcloud IoTEdge UpdateModule/v2 --skeleton
 ```json
 {
   "body": {
-    "app_version": "value",
+    "app_version": "1.1.0",
     "container_settings": {
       "configs": {
         "container_port_list": [
           {
-            "container_port": 1,
-            "host_ip": "value",
-            "host_port": 1
+            "container_port": 0,
+            "host_ip": "string",
+            "host_port": 0
           }
         ]
       },
-      "custom_envs": "value",
-      "extra_hosts": "value"
+      "custom_envs": {},
+      "extra_hosts": {}
     },
-    "desired_state": "value",
-    "force_upgrade": true,
-    "module_name": "value"
+    "desired_state": "RUNNING",
+    "force_upgrade": false,
+    "module_name": "edge_module"
   },
   "path": {
     "edge_node_id": "value",

@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_server_group_id": "value",
-    "description": "value",
-    "name": "value"
+    "app_server_group_id": "1",
+    "description": "Software Development Application Group of *XXX* Company",
+    "name": "Process development application group"
   },
   "path": {
     "app_group_id": "value",

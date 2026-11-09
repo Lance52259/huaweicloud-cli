@@ -46,12 +46,12 @@ hcloud DataArtsFabric CreateMessageNotificationPolicy --skeleton
   "body": {
     "message_notification_policy_list": [
       {
-        "message_type": "value",
-        "name_pattern": "value",
+        "message_type": "job",
+        "name_pattern": "ray_job*",
         "notification_types": [
           {}
         ],
-        "topic_urn": "value"
+        "topic_urn": "smn:topic:xxxxxxx"
       }
     ]
   },
@@ -73,9 +73,88 @@ hcloud DataArtsFabric CreateMessageNotificationPolicy --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    id
+  message_type
+    string    消息类型。job:任务执行结果。
+  name_pattern
+    string    名称样式，用来匹配消息类型中所有符合该样式的消息。比如，message_type设置为job，name_pattern设置为ray_job*，表示匹配到所有以"ray_job"开头的job发出的消息。
+  notification_types.[N]
+    array<string>    通知类型。SUCCESS:成功通知；FAILED：失败通知
+  topic_urn
+    string    消息通知主题。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "id": "ray_job_123456789",
+  "message_type": "job",
+  "name_pattern": "ray_job*",
+  "notification_types": "[SUCCESS,FAILED]",
+  "topic_urn": "smn:topic:xxxxxxx"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

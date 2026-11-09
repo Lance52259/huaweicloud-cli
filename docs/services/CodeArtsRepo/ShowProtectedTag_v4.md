@@ -43,6 +43,66 @@ hcloud CodeArtsRepo ShowProtectedTag/v4 --cli-profile=profileName --repository_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    保护Tag ID。
+    **取值范围：**
+    1-2147483647
+  name
+    string    **参数解释：**
+    分支名称或通配符。
+    **取值范围：**
+    不涉及
+  actions.[N].action
+    string    **参数解释：**
+    事件名称。
+    **取值范围：**
+    不涉及。
+  actions.[N].enable
+    boolean    **参数解释：**
+    是否启用。
+    **取值范围：**
+    - true，开启规则限制。
+    - false，未开启规则限制。
+  actions.[N].users.[N]
+    array<object>    **参数解释：**
+    白名单用户列表。
+    **取值范围：**
+    不涉及。
+  actions.[N].user_teams.[N].id
+    integer    **参数解释：**
+    用户组ID。
+    **取值范围：**
+    1-2147483647
+  actions.[N].user_teams.[N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    不涉及。
+  actions.[N].roles.[N].id
+    integer    **参数解释：**
+    角色ID。
+    **取值范围：**
+    1-2147483647
+  actions.[N].roles.[N].name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    不涉及。
+  actions.[N].roles.[N].related_role_id
+    string    **参数解释：** 
+    关联角色ID。
+    **取值范围：**
+    不涉及。
+  actions.[N].roles.[N].chinese_name
+    string    **参数解释：**
+    角色中文名。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

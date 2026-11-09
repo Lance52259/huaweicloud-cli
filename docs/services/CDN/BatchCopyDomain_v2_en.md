@@ -61,8 +61,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "config_list": [
         {}
       ],
-      "source_domain": "value",
-      "target_domain": "value"
+      "source_domain": "www.source.com",
+      "target_domain": "www.target1.com,www.target2.com,www.target3.com"
     }
   }
 }
@@ -80,6 +80,18 @@ hcloud CDN BatchCopyDomain/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result.[N].reason
+    string    Failure cause. This parameter is unavailable when the response is successful.
+  result.[N].status
+    string    Batch operation result. Possible values:
+    - **success**
+    - **fail**
+  result.[N].domain_name
+    string    Domain name.
+```
 
 ## Output Examples
 
@@ -99,16 +111,6 @@ hcloud CDN BatchCopyDomain/v2 --cli-profile=profileName --cli-jsonInput=request.
       "status": "fail"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0002",
-    "error_msg": "Unauthorized"
-  }
 }
 ```
 

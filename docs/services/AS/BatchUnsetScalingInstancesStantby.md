@@ -46,9 +46,9 @@ hcloud AS BatchUnsetScalingInstancesStantby --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "instance_append": "value",
-    "instance_delete": "value",
+    "action": "EXIT_STANDBY",
+    "instance_append": "no",
+    "instance_delete": "yes",
     "instances_id": [
       {}
     ]

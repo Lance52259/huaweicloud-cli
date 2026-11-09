@@ -66,24 +66,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "jobs": [
       {
         "config_transformation": {
-          "col_names": "value",
-          "db_name": "value",
-          "db_table_name": "value",
-          "indexs": "value",
-          "prim_key_or_index": "value",
-          "table_name": "value",
-          "values": "value"
+          "col_names": "string",
+          "db_name": "string",
+          "db_table_name": "string",
+          "indexs": "string",
+          "prim_key_or_index": "string",
+          "table_name": "string",
+          "values": "string"
         },
-        "job_id": "value",
+        "job_id": "string",
         "object_info": [
           {
-            "id": "value",
-            "select": "value"
+            "id": "string",
+            "select": "string"
           }
         ],
         "transformation_info": {
-          "transformation_type": "value",
-          "value": "value"
+          "transformation_type": "contentConditionalFilter",
+          "value": "string"
         }
       }
     ]

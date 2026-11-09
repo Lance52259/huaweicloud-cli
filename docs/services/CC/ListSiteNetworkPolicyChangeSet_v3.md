@@ -39,17 +39,13 @@ hcloud CC ListSiteNetworkPolicyChangeSet/v3 --cli-profile=profileName --domain_i
 ```text
   request_id
     string    请求ID。
-  page_info
-    string    -
   page_info.next_marker
     string    向后分页标识符。
   page_info.previous_marker
     string    向前分页标识符。
   page_info.current_count
     integer    当前列表中资源数量。
-  site_network_policy_change_set
-    string    -
-  site_network_policy_change_set.operation_id
+  site_network_policy_change_set.[N].operation_id
     string    操作类型。
     - AddSiteNetworkSite: 新增分支网络站点
     - RemoveSiteNetworkSite: 删除分支网络站点
@@ -64,15 +60,10 @@ hcloud CC ListSiteNetworkPolicyChangeSet/v3 --cli-profile=profileName --domain_i
 ```json
 {
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
+    "current_count": 1
   },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "site_network_policy_change_set": [
-    {
-      "operation_id": "AddSiteNetworkSite"
-    }
+    "string"
   ]
 }
 ```

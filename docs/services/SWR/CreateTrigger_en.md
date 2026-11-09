@@ -62,18 +62,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "app_type": "value",
-    "application": "value",
-    "cluster_id": "value",
-    "cluster_name": "value",
-    "cluster_ns": "value",
-    "condition": "value",
-    "container": "value",
-    "enable": "value",
-    "name": "value",
-    "trigger_mode": "value",
-    "trigger_type": "value"
+    "action": "string",
+    "app_type": "string",
+    "application": "string",
+    "cluster_id": "string",
+    "cluster_name": "string",
+    "cluster_ns": "string",
+    "condition": "string",
+    "container": "string",
+    "enable": "string",
+    "name": "string",
+    "trigger_mode": "string",
+    "trigger_type": "string"
   },
   "path": {
     "namespace": "value",

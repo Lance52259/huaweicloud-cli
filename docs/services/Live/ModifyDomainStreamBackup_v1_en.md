@@ -63,7 +63,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "publish_domain": "value",
+    "publish_domain": "string",
     "stream_backup_enable": true
   },
   "path": {

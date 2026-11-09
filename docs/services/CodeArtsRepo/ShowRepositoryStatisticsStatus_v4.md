@@ -34,6 +34,60 @@ hcloud CodeArtsRepo ShowRepositoryStatisticsStatus/v4 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  can_statistics
+    boolean    **参数解释：**
+    是否能被统计。
+    **取值范围：**
+    - true，可以被统计。
+    - false，不可被统计。
+  reason
+    integer    **参数解释：**
+    是否能被统计。
+    **取值范围：**
+    - 0，表示用户次数和仓库次数都没用完。
+    - 1，表示仓库次数用完。
+    - 2，表示用户次数用完。
+    - 3, 表示仓库次数和用户次数都用完
+  event.id
+    integer    **参数解释：**
+    统计ID。
+    **默认取值：**
+    不涉及。
+  event.user_id
+    integer    **参数解释：**
+    用户ID。
+    **默认取值：**
+    不涉及。
+  event.project_id
+    integer    **参数解释：**
+    仓库ID。
+    **默认取值：**
+    不涉及。
+  event.branch
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节
+    **默认取值：**
+    不涉及。
+  event.status
+    string    **参数解释：**
+    统计状态。
+    **默认取值：**
+    0
+  event.stat_date
+    string    **参数解释：**
+    统计时间。
+  event.created_at
+    string    **参数解释：**
+    统计创建时间。
+  event.updated_at
+    string    **参数解释：**
+    统计更新时间。
+```
 
 ## 输出示例
 

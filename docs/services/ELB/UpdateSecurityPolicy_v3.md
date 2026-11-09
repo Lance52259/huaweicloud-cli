@@ -93,8 +93,8 @@ hcloud ELB UpdateSecurityPolicy/v3 --skeleton
       "ciphers": [
         {}
       ],
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "protocols": [
         {}
       ]

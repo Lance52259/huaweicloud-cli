@@ -57,15 +57,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "asset_ids": [
       {}
     ],
-    "cycle": "value",
-    "name": "value",
+    "cycle": "ONCE",
+    "name": "string",
     "open": true,
     "rule_group_ids": [
       {}
     ],
-    "start_time": 1,
-    "time_zone": "value",
-    "topic_urn": "value",
+    "start_time": 0,
+    "time_zone": "string",
+    "topic_urn": "string",
     "use_nlp": true
   },
   "path": {

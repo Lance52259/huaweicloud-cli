@@ -62,17 +62,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "inventoryId": "value",
+    "inventoryId": "string",
     "metricItems": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metricName": "value",
-        "namespace": "value"
+        "metricName": "string",
+        "namespace": "PAAS.CONTAINER"
       }
     ]
   },

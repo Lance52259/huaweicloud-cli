@@ -30,12 +30,12 @@
     optional    string    query    资源名称
   --region_id
     optional    string    query    区域ID
-  --sort_key.[N]
-    optional    array<string>    query    排序字段列表，仅支持createdAt和updatedAt
-  --sort_value.[N]
-    optional    array<string>    query    排序顺序列表，仅支持asc和desc
-  --tags.[N]
-    optional    array<string>    query    标签列表
+  --sort_key
+    optional    array    query    排序字段列表，仅支持createdAt和updatedAt
+  --sort_value
+    optional    array    query    排序顺序列表，仅支持asc和desc
+  --tags
+    optional    array    query    标签列表
   --type
     optional    string    query    资源类型（provider.type）
 ```
@@ -64,13 +64,13 @@ hcloud RC ListAllResources --skeleton
     "marker": "value",
     "name": "value",
     "region_id": "value",
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "sort_value.[N]": [
+    "sort_value": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -90,6 +90,16 @@ hcloud RC ListAllResources --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N]
+    array<string>    资源列表
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

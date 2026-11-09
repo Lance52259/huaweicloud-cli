@@ -76,18 +76,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "attendees": [
       {
-        "accountId": "value",
-        "deptName": "value",
-        "deptUUID": "value",
-        "email": "value",
-        "name": "value",
-        "phone": "value",
-        "phone2": "value",
-        "phone3": "value",
-        "role": 1,
-        "sms": "value",
-        "type": "value",
-        "userUUID": "value"
+        "accountId": "nanjinghuiyizhongxin",
+        "deptName": "Greater China Sales Department",
+        "deptUUID": "16888",
+        "email": "",
+        "name": "Najing Site",
+        "phone": "+991111234666",
+        "phone2": "",
+        "phone3": "",
+        "role": 0,
+        "sms": "",
+        "type": "normal",
+        "userUUID": "2b8a5f45123d459ebacb8ef8ea32ed66"
       }
     ]
   },

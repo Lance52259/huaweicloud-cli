@@ -22,7 +22,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --bucket_name
     required    string    body    The OBS bucket where the certificate file is stored (the bucket type must be either standard storage or infrequent access storage; archive storage is not supported).
   --certs_object
-    required    string    body    Certificate file object. The size of the certificate file must not exceed 1MB. The certificate name must be between 4 and 32 characters, starting with a letter and ending with one of the following extensions: (.cer|.crt|.rsa|.jks|.pem|.p10|.pfx|.p12|.csr|.der|.keystore). It can include letters, numbers, hyphens, underscores, or periods, but must not contain any other special characters.
+    required    string    body    -
 ```
 
 ## Examples

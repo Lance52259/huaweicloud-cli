@@ -49,6 +49,15 @@ hcloud GaussDBforNoSQL ModifyPort --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    Task ID
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -57,22 +66,6 @@ hcloud GaussDBforNoSQL ModifyPort --cli-profile=profileName --project_id=value -
 ```json
 {
   "job_id": "4008c8914b624785a02ab7966d4d"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

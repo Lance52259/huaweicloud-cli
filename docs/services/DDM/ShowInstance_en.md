@@ -31,6 +31,69 @@ hcloud DDM ShowInstance --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  access_ip
+    string    Address for accessing the DDM instance.
+  access_port
+    string    Port for accessing the DDM instance.
+  admin_user_name
+    string    Username of the administrator. The username: 
+    - Can include 1 to 32 characters. 
+    - Must start with a letter.
+    - Can contain only letters, digits, and underscores (_).
+  available_zone
+    string    Name of the AZ where the DDM instance is located.
+  core_count
+    string    Number of CPUs.
+  created
+    string    Time when the DDM instance is created.
+  enable_ssl
+    boolean    Whether the instance enable SSL.
+  engine_version
+    string    Engine version (core version).
+  enterprise_project_id
+    string    Enterprise project ID.
+  error_msg
+    string    Response message. This parameter is not returned if no abnormality occurs.
+  flavor_ref
+    string    Resource specification code of the new node class.
+  id
+    string    DDM instance ID.
+  name
+    string    DDM instance name.
+  node_count
+    integer    Number of nodes.
+  node_status
+    string    Node status.
+  nodes.[N].group_id
+    string    group_id.
+  nodes.[N].ip
+    string    IP address for accessing the DDM instance node.
+  nodes.[N].node_id
+    string    node_id.
+  nodes.[N].port
+    string    Port for accessing the DDM instance node.
+  nodes.[N].status
+    string    Status of the DDM instance node.
+  order_id
+    string    Order ID No value is returned when a pay-per-use instance is created.
+  project_id
+    string    Project ID.
+  ram_capacity
+    string    Memory size in GB.
+  security_group_id
+    string    Security group ID.
+  status
+    string    DDM instance status.
+  subnet_id
+    string    Subnet ID.
+  updated
+    string    Time when the DDM instance is last updated.
+  vpc_id
+    string    VPC ID.
+```
 
 ## Output Examples
 

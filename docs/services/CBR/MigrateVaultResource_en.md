@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_vault_id": "value",
+    "destination_vault_id": "string",
     "resource_ids": [
       {}
     ]

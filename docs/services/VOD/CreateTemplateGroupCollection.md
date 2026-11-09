@@ -44,8 +44,8 @@ hcloud VOD CreateTemplateGroupCollection --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "template_group_list": [
       {}
     ]

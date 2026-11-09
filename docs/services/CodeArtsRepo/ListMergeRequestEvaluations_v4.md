@@ -72,6 +72,72 @@ hcloud CodeArtsRepo ListMergeRequestEvaluations/v4 --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    评价id。
+  merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  level
+    integer    **参数解释：**
+    分数。
+  created_at
+    string    **参数解释：**
+    创建时间。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  content
+    string    **参数解释：**
+    评价文本内容。
+  user.id
+    integer    **参数解释：**
+    用户id。
+  user.name
+    string    **参数解释：**
+    用户名称。
+  user.username
+    string    **参数解释：**
+    用户名。
+  user.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  user.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  user.avatar_url
+    string    用户头像url
+  user.avatar_path
+    string    用户头像路径
+  user.email
+    string    用户邮箱
+  user.name_cn
+    string    用户中文名称
+  user.web_url
+    string    用户个人首页
+  user.nick_name
+    string    用户昵称
+  user.tenant_name
+    string    租户名称
+  user.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  custom_evaluations.[N].id
+    integer    **参数解释：**
+    自定义评价id。
+  custom_evaluations.[N].evaluation_type_id
+    integer    评价类型id
+  custom_evaluations.[N].level
+    integer    评价等级
+  custom_evaluations.[N].name
+    string    评价名称
+```
 
 ## 输出示例
 

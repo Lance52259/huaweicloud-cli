@@ -46,9 +46,9 @@ hcloud AS BatchProtectScalingInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "instance_append": "value",
-    "instance_delete": "value",
+    "action": "PROTECT",
+    "instance_append": "no",
+    "instance_delete": "yes",
     "instances_id": [
       {}
     ]

@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "columns": [
       {
-        "name": "value",
+        "name": "string",
         "primary_key": true,
-        "type": "value"
+        "type": "INTEGER"
       }
     ],
     "data": [
@@ -58,7 +58,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       }
     ],
-    "watermark_key": "value"
+    "watermark_key": "string"
   },
   "path": {
     "project_id": "value"

@@ -76,6 +76,16 @@ hcloud APIG ListEnvironmentVariablesV2/v2 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  variables.[N]
+    array<string>    Environment variable list.
+```
 
 ## Output Examples
 

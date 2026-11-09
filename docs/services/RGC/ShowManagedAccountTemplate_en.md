@@ -29,6 +29,28 @@ hcloud RGC ShowManagedAccountTemplate --cli-profile=profileName --managed_accoun
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  manage_account_id
+    string    Management account ID.
+  account_id
+    string    ID of an enrolled account.
+  account_name
+    string    Name of an enrolled account.
+  blueprint_product_id
+    string    Template ID.
+  blueprint_product_name
+    string    Template name.
+  blueprint_product_version
+    string    Template version.
+  blueprint_status
+    string    Template deployment status. It can be failed, completed, or processing.
+  blueprint_product_impl_type
+    string    How the template is implemented.
+  blueprint_product_impl_detail
+    string    Template details.
+```
 
 ## Output Examples
 

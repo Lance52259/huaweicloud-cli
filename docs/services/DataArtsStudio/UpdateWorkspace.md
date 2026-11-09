@@ -82,24 +82,24 @@ hcloud DataArtsStudio UpdateWorkspace --skeleton
 ```json
 {
   "body": {
-    "biz_catalog_ids": "value",
-    "create_by": "value",
-    "create_time": "value",
+    "biz_catalog_ids": "string",
+    "create_by": "string",
+    "create_time": "string",
     "databases": [
       {}
     ],
-    "description": "value",
-    "dw_type": "value",
+    "description": "string",
+    "dw_type": "MRS_HIVE",
     "frequent": true,
-    "id": "value",
+    "id": "string",
     "is_physical": true,
-    "level": "value",
-    "name": "value",
-    "table_model_prefix": "value",
+    "level": "SDI",
+    "name": "string",
+    "table_model_prefix": "string",
     "top": true,
-    "type": "value",
-    "update_by": "value",
-    "update_time": "value"
+    "type": "THIRD_NF",
+    "update_by": "string",
+    "update_time": "string"
   },
   "path": {
     "project_id": "value"

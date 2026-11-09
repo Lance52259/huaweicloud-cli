@@ -72,12 +72,12 @@ hcloud eiHealth CreateMolDockingJob/v1 --skeleton
 ```json
 {
   "body": {
-    "engine": "value",
+    "engine": "AUTODOCK_VINA",
     "ligand": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
     "receptor": {
       "add_hydrogen": true,
@@ -85,17 +85,17 @@ hcloud eiHealth CreateMolDockingJob/v1 --skeleton
         "center": [
           {}
         ],
-        "padding": 1,
+        "padding": 0,
         "size": [
           {}
         ]
       },
-      "name": "value",
+      "name": "target1",
       "receptor": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
       "remove_ion": true,
       "remove_ligand": true,

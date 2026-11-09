@@ -87,37 +87,37 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "config": {
       "alert_config": {
-        "enable": true,
-        "topic_urn": "value",
-        "type": "value"
+        "enable": false,
+        "topic_urn": "urn:smn:demo-region:07b0ce6bc80026fa2f4ac004953d4a7a:csb-subscriptions-create",
+        "type": "SMN"
       },
       "threshold_list": [
         {
           "enable": true,
-          "resource_spec_code": "value",
-          "source_resource_spec_code": "value",
-          "threshold": 1,
-          "unit": "value"
+          "resource_spec_code": "siem.collection",
+          "source_resource_spec_code": "csb.professional",
+          "threshold": 20,
+          "unit": "GB"
         }
       ]
     },
     "is_auto_renew": 1,
-    "operate_type": "value",
+    "operate_type": "CREATE",
     "period_num": 1,
-    "period_type": 1,
+    "period_type": 2,
     "product_list": [
       {
         "resource_size": 1,
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "resource_spec_code": "secmaster.professional",
+        "resource_type": "xxx.resource.type.secmaster.typical"
       }
     ],
-    "promotion_info": "value",
-    "scene": "value",
+    "promotion_info": "string",
+    "scene": "PREPAID",
     "tag_list": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "dept",
+        "value": "dev"
       }
     ]
   },

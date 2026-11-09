@@ -68,119 +68,105 @@ hcloud EdgeSec ShowHttpCcRules --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    CC rule list
-  items.action
-    string    -
-  items.action.category
+  total
+    integer    Number of CC rules in a policy
+  items.[N].id
+    string    Rule ID
+  items.[N].name
+    string    Rule name
+  items.[N].priority
+    integer    Priority of a CC rule. A larger value indicates a higher priority. The default value is 1.
+  items.[N].policy_id
+    string    ID of the policy to which the rule belongs
+  items.[N].policy_name
+    string    Name of the policy to which the rule belongs
+  items.[N].timestamp
+    integer    Time when a rule is created
+  items.[N].description
+    string    Rule description
+  items.[N].status
+    integer    Rule enabling status
+  items.[N].mode
+    integer    Rule type (0: standard; 1: advanced)
+  items.[N].total_num
+    integer    Number of requests of all users in a period
+  items.[N].limit_num
+    integer    Number of requests of a single user in a period
+  items.[N].limit_period
+    integer    Rate limit period
+  items.[N].lock_time
+    integer    Lock duration
+  items.[N].tag_type
+    string    Protection mode
+  items.[N].tag_index
+    string    Protection mode tag
+  items.[N].tag_condition.category
+    string    Protection rule field
+  items.[N].tag_condition.index
+    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
+  items.[N].tag_condition.contents.[N]
+    array<string>    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
+  items.[N].tag_condition.logic_operation
+    string    Condition matching logic
+    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
+    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
+    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
+  items.[N].tag_condition.value_list_id
+    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
+  items.[N].tag_condition.size
+    integer    This field is used if the protection rule involves a threshold.
+  items.[N].tag_condition.check_all_indexes_logic
+    integer    - 1: all subfields
+    - 2: any subfield
+  items.[N].unlock_num
+    integer    Number of allow actions
+  items.[N].domain_aggregation
+    boolean    Aggregate domain name
+  items.[N].conditions.[N].category
+    string    Protection rule field
+  items.[N].conditions.[N].index
+    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
+  items.[N].conditions.[N].contents.[N]
+    array<string>    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
+  items.[N].conditions.[N].logic_operation
+    string    Condition matching logic
+    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
+    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
+    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
+  items.[N].conditions.[N].value_list_id
+    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
+  items.[N].conditions.[N].size
+    integer    This field is used if the protection rule involves a threshold.
+  items.[N].conditions.[N].check_all_indexes_logic
+    integer    - 1: all subfields
+    - 2: any subfield
+  items.[N].action.category
     string    Operation type,
     - block: block.
     - pass: allow.
     - log: Only log detected attacks.
-  items.action.detail
-    string    -
-  items.action.detail.redirect_url
-    string    URL to which the page is redirected.
-  items.action.detail.response
-    string    -
-  items.action.detail.response.content
-    string    Content
-  items.action.detail.response.content_type
-    string    Content type.
-  items.action.followed_action_id
+  items.[N].action.followed_action_id
     string    Attack punishment rule ID. This parameter is available only when category is set to block.
-  items.conditions
-    array    The parameters in the condition list are complex and are cascaded. Add a false alarm masking rule on the console. Press F12 to view the request parameters whose path suffix is /cc-rule and method is POST.
-  items.conditions.category
-    string    Protection rule field
-  items.conditions.check_all_indexes_logic
-    integer    - 1: all subfields
-    - 2: any subfield
-  items.conditions.contents
-    array    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
-  items.conditions.index
-    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
-  items.conditions.logic_operation
-    string    Condition matching logic
-    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
-    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
-    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
-  items.conditions.size
-    integer    This field is used if the protection rule involves a threshold.
-  items.conditions.value_list_id
-    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
-  items.description
-    string    Rule description
-  items.domain_aggregation
-    boolean    Aggregate domain name
-  items.id
-    string    Rule ID
-  items.limit_num
-    integer    Number of requests of a single user in a period
-  items.limit_period
-    integer    Rate limit period
-  items.lock_time
-    integer    Lock duration
-  items.mode
-    integer    Rule type (0: standard; 1: advanced)
-  items.name
-    string    Rule name
-  items.period_type
-    string    Type of the daily effective time period. Currently, only day is supported.
-  items.policy_id
-    string    ID of the policy to which the rule belongs
-  items.policy_name
-    string    Name of the policy to which the rule belongs
-  items.priority
-    integer    Priority of a CC rule. A larger value indicates a higher priority. The default value is 1.
-  items.producer
+  items.[N].action.detail.redirect_url
+    string    URL to which the page is redirected.
+  items.[N].action.detail.response.content_type
+    string    Content type.
+  items.[N].action.detail.response.content
+    string    Content
+  items.[N].producer
     integer    Source
-  items.start
-    integer    Start time of the customized effective period
-  items.status
-    integer    Rule enabling status
-  items.tag_condition
-    string    -
-  items.tag_condition.category
-    string    Protection rule field
-  items.tag_condition.check_all_indexes_logic
-    integer    - 1: all subfields
-    - 2: any subfield
-  items.tag_condition.contents
-    array    Logical matching content of the condition list. This parameter is mandatory when the value of logic_operation does not end with any or all.
-  items.tag_condition.index
-    string    Subfield. When category is set to params, cookie, or header, this parameter is mandatory and you need to set this parameter based on the site requirements.
-  items.tag_condition.logic_operation
-    string    Condition matching logic
-    - If the field type category is url, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, or len_not_equal.
-    - If the field type category is ip or ipv6, the matching logic can be equal, not_equal, equal_any, or not_equal_all.
-    - If the field type category is params, cookie, or header, the matching logic can be contain, not_contain, equal, not_equal, prefix, not_prefix, suffix, not_suffix, contain_any, not_contain_all, equal_any, not_equal_all, equal_any, not_equal_all, prefix_any, not_prefix_all, suffix_any, not_suffix_all, len_greater, len_less, len_equal, len_not_equal, num_greater, num_less, num_equal, num_not_equal, exist, or not_exist.
-  items.tag_condition.size
-    integer    This field is used if the protection rule involves a threshold.
-  items.tag_condition.value_list_id
-    string    ID of the referenced table This parameter is mandatory when the value of logic_operation ends with any or all. In addition, the referenced table type must be the same as the category type.
-  items.tag_index
-    string    Protection mode tag
-  items.tag_type
-    string    Protection mode
-  items.terminal
-    integer    End time of the customized effective period
-  items.time_mode
+  items.[N].time_mode
     string    Effective mode
-  items.time_range
-    array    Daily effective time period
-  items.time_range.end
-    integer    End time of the daily effective period
-  items.time_range.st
+  items.[N].start
+    integer    Start time of the customized effective period
+  items.[N].terminal
+    integer    End time of the customized effective period
+  items.[N].period_type
+    string    Type of the daily effective time period. Currently, only day is supported.
+  items.[N].time_range.[N].st
     integer    Start time of the daily effective period
-  items.timestamp
-    integer    Time when a rule is created
-  items.total_num
-    integer    Number of requests of all users in a period
-  items.unlock_num
-    integer    Number of allow actions
-  total
-    integer    Number of CC rules in a policy
+  items.[N].time_range.[N].end
+    integer    End time of the daily effective period
 ```
 
 ## Output Examples

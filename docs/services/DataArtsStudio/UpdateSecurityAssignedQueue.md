@@ -44,8 +44,8 @@ hcloud DataArtsStudio UpdateSecurityAssignedQueue --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "queue_attr": 1
+    "description": "string",
+    "queue_attr": 0
   },
   "path": {
     "id": "value",

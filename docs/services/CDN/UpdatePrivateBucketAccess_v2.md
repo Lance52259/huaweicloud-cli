@@ -36,6 +36,12 @@ hcloud CDN UpdatePrivateBucketAccess/v2 --cli-profile=profileName --domain_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    boolean    桶开启关闭状态（true：开启；false：关闭）
+```
 
 ## 输出示例
 

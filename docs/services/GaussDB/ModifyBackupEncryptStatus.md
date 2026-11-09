@@ -48,9 +48,9 @@ hcloud GaussDB ModifyBackupEncryptStatus --skeleton
 ```json
 {
   "body": {
-    "encryption_status": "value",
-    "kms_key_id": "value",
-    "type": "value"
+    "encryption_status": "on",
+    "kms_key_id": "string",
+    "type": "kms"
   },
   "path": {
     "instance_id": "value",

@@ -166,41 +166,41 @@ hcloud KooMessage CreatePubInfo --skeleton
       "menu": {
         "menu_items": [
           {
-            "action_type": "value",
-            "content": "value",
+            "action_type": "OPEN_URL",
+            "content": "https://www.xxxx.com",
             "ext_msg": {
-              "app_id": "value",
-              "browser_floor_url": "value",
-              "depend_engine_ver": "value",
-              "open_in_browser": "value",
-              "package_name": "value",
-              "third_service_name": "value",
-              "web_title": "value"
+              "app_id": "string",
+              "browser_floor_url": "string",
+              "depend_engine_ver": "string",
+              "open_in_browser": "string",
+              "package_name": "string",
+              "third_service_name": "string",
+              "web_title": "string"
             },
-            "name": "value"
+            "name": "string"
           }
         ]
       }
     },
     "portal_request_body": {
-      "background_img": "value",
+      "background_img": "2f808aeae54f42b6b60f354d076bb63b",
       "fastapps": [
         {
-          "deeplink": "value",
-          "depend_engine_version": "value",
-          "description": "value",
-          "logo_img": "value",
-          "name": "value"
+          "deeplink": "string",
+          "depend_engine_version": "string",
+          "description": "string",
+          "logo_img": "string",
+          "name": "string"
         }
       ],
       "hw_pubs": [
         {}
       ],
-      "summary": "value",
+      "summary": "主页简介",
       "tels": [
         {
-          "tel": "value",
-          "usage": "value"
+          "tel": "string",
+          "usage": "string"
         }
       ]
     },
@@ -211,12 +211,12 @@ hcloud KooMessage CreatePubInfo --skeleton
       "authorization_files": [
         {}
       ],
-      "auto_get_port": 1,
+      "auto_get_port": 0,
       "industry": 1,
-      "logo_img": "value",
-      "pub_abstract": "value",
-      "pub_name": "value",
-      "pub_remark": "value",
+      "logo_img": "718ae5c3add041048ff00b3d00a23852",
+      "pub_abstract": "服务号简介",
+      "pub_name": "服务号名称",
+      "pub_remark": "服务号备注",
       "signs_for_auto_get_port": [
         {}
       ]

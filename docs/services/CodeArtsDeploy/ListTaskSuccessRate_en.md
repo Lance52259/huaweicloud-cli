@@ -42,8 +42,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_date": "value",
-    "start_date": "value",
+    "end_date": "2022-02-03",
+    "start_date": "2022-02-02",
     "task_ids": [
       {}
     ]

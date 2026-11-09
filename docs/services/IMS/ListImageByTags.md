@@ -64,17 +64,17 @@ hcloud IMS ListImageByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
+        "key": "key1",
         "value": "value"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -82,16 +82,16 @@ hcloud IMS ListImageByTags --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -99,7 +99,7 @@ hcloud IMS ListImageByTags --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

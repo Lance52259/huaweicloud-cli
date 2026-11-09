@@ -44,7 +44,7 @@ hcloud BCC CreateTemplate --skeleton
     "template_contents": [
       {}
     ],
-    "template_name": "value"
+    "template_name": "string"
   },
   "path": {
     "domain_id": "value"

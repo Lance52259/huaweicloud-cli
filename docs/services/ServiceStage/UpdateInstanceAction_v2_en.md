@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "start",
     "parameters": {
       "hosts": [
         {}
       ],
-      "replica": 1,
-      "version": "value"
+      "replica": 0,
+      "version": "string"
     }
   },
   "path": {
@@ -94,6 +94,26 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "job_id": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

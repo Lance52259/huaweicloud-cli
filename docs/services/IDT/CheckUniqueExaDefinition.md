@@ -48,12 +48,12 @@ hcloud IDT CheckUniqueExaDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
-      "key": "value",
-      "parentNodeId": 1,
-      "value": "value"
+      "id": 0,
+      "key": "string",
+      "parentNodeId": 0,
+      "value": "string"
     }
   },
   "path": {

@@ -35,45 +35,6 @@ hcloud EdgeSec ShowHttpAccessControlRule --cli-profile=profileName --policy_id=v
 Successful response (HTTP 200) fields:
 
 ```text
-  action
-    string    -
-  action.category
-    string    Operation type,
-    - block: block.
-    - pass: allow.
-    - log: Only log detected attacks.
-  action.detail
-    string    -
-  action.detail.redirect_url
-    string    URL to which the page is redirected.
-  action.detail.response
-    string    -
-  action.detail.response.content
-    string    Content
-  action.detail.response.content_type
-    string    Content type.
-  action.followed_action_id
-    string    Attack punishment rule ID. This parameter is available only when category is set to block.
-  conditions
-    array    Hit condition.
-  conditions.category
-    string    Field type. The options are url, custom_asn, custom_geoip, robot, user-agent, ip, params, cookie, referer, header, method, request_line, request, response_code, response_length, response_time, response_header and response_body.
-  conditions.check_all_indexes_logic
-    integer    1. All subfields/2. Any subfield
-  conditions.contents
-    array    Content list
-  conditions.index
-    string    Subfield: 
-    - If the field type is url, custom_asn, custom_geoip, robot, user-agent, referer, request_line, method, request, response_code, response_length, response_time or response_body, the index parameter does not need to be passed in.
-    - If the field type is params, cookie, header, or response_header and the subfield is customized, the index field is a customized subfield.
-  conditions.logic_operation
-    string    Processing logic
-  conditions.size
-    integer    This field is used if the protection rule involves a threshold.
-  conditions.value_list_id
-    string    ID of the reference table
-  description
-    string    Rule description.
   id
     string    Rule ID.
   name
@@ -82,20 +43,51 @@ Successful response (HTTP 200) fields:
     string    ID of the policy to which the rule belongs.
   policy_name
     string    Name of the policy to which the rule belongs.
-  priority
-    integer    Priority
-  producer
-    integer    Source
-  start
-    integer    Effective time
-  status
-    integer    Rule enabling status
-  terminal
-    integer    Expiration time
-  time
-    boolean    Whether to set the effective time
   timestamp
     integer    Time when a rule is created
+  description
+    string    Rule description.
+  status
+    integer    Rule enabling status
+  time
+    boolean    Whether to set the effective time
+  start
+    integer    Effective time
+  terminal
+    integer    Expiration time
+  priority
+    integer    Priority
+  conditions.[N].category
+    string    Field type. The options are url, custom_asn, custom_geoip, robot, user-agent, ip, params, cookie, referer, header, method, request_line, request, response_code, response_length, response_time, response_header and response_body.
+  conditions.[N].index
+    string    Subfield: 
+    - If the field type is url, custom_asn, custom_geoip, robot, user-agent, referer, request_line, method, request, response_code, response_length, response_time or response_body, the index parameter does not need to be passed in.
+    - If the field type is params, cookie, header, or response_header and the subfield is customized, the index field is a customized subfield.
+  conditions.[N].contents.[N]
+    array<string>    Content list
+  conditions.[N].logic_operation
+    string    Processing logic
+  conditions.[N].value_list_id
+    string    ID of the reference table
+  conditions.[N].size
+    integer    This field is used if the protection rule involves a threshold.
+  conditions.[N].check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  action.category
+    string    Operation type,
+    - block: block.
+    - pass: allow.
+    - log: Only log detected attacks.
+  action.followed_action_id
+    string    Attack punishment rule ID. This parameter is available only when category is set to block.
+  action.detail.redirect_url
+    string    URL to which the page is redirected.
+  action.detail.response.content_type
+    string    Content type.
+  action.detail.response.content
+    string    Content
+  producer
+    integer    Source
 ```
 
 ## Output Examples

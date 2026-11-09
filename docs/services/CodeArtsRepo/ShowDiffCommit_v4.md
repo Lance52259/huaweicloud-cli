@@ -86,6 +86,81 @@ hcloud CodeArtsRepo ShowDiffCommit/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  diffs.[N].old_path
+    string    旧文件
+  diffs.[N].new_path
+    string    新文件
+  diffs.[N].a_mode
+    string    旧文件类型
+  diffs.[N].b_mode
+    string    新文件类型
+  diffs.[N].file_path
+    string    文件路径
+  diffs.[N].new_file
+    boolean    是否新增
+  diffs.[N].file_type
+    string    文件类型
+  diffs.[N].renamed_file
+    boolean    是否重命名
+  diffs.[N].deleted_file
+    boolean    是否删除文件
+  diffs.[N].diff
+    string    比较结果
+  diffs.[N].binary
+    boolean    是否二进制
+  diffs.[N].too_large
+    boolean    是否过大
+  diffs.[N].collapsed
+    boolean    是否折叠
+  diffs.[N].added_lines
+    integer    增加行数
+  diffs.[N].removed_lines
+    integer    删除行数
+  diff_refs.base_sha
+    string    **参数解释：**
+    目标分支的基准提交哈希。
+    **取值范围：**
+    不涉及。
+  diff_refs.head_sha
+    string    **参数解释：**
+    源分支的最新提交哈希。
+    **取值范围：**
+    不涉及。
+  diff_refs.start_sha
+    string    **参数解释：**
+    合并请求开始时的提交哈希，通常与base_sha相同。
+    **取值范围：**
+    不涉及。
+  added_lines
+    integer    **参数解释：**
+    增加行数。
+    **取值范围：**
+    不涉及。
+  removed_lines
+    integer    **参数解释：**
+    删除行数。
+    **取值范围：**
+    不涉及。
+  change_file_count
+    integer    **参数解释：**
+    更改文件数目。
+    **取值范围：**
+    不涉及。
+  change_line_count
+    integer    **参数解释：**
+    更改行数。
+    **取值范围：**
+    不涉及。
+  too_large
+    boolean    **参数解释：**
+    是否过大。
+    **取值范围：**
+    - true，大文件。
+    - false，非大文件
+```
 
 ## 输出示例
 

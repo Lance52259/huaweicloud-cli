@@ -154,78 +154,78 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "authorized_objects": [
       {
-        "created_at": "value",
-        "domain": "value",
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value",
-        "user_group": "value"
+        "created_at": "string",
+        "domain": "string",
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER",
+        "user_group": "string"
       }
     ],
     "autoscale_policy": {
       "auto_isolation_enable": true,
-      "auto_isolation_max_num": 1,
-      "autoscale_type": "value",
-      "idle_retention_duration": 1,
-      "max_auto_created": 1,
-      "min_idle": 1,
-      "min_retention": 1,
-      "once_auto_created": 1
+      "auto_isolation_max_num": 0,
+      "autoscale_type": "ACCESS_CREATED",
+      "idle_retention_duration": 0,
+      "max_auto_created": 0,
+      "min_idle": 0,
+      "min_retention": 0,
+      "once_auto_created": 0
     },
-    "availability_zone": "value",
+    "availability_zone": "string",
     "data_volumes": [
       {
-        "id": "value",
-        "iops": 1,
-        "kms_id": "value",
-        "resource_spec_code": "value",
-        "size": 1,
-        "throughput": 1,
-        "type": "value"
+        "id": "string",
+        "iops": 0,
+        "kms_id": "string",
+        "resource_spec_code": "string",
+        "size": 0,
+        "throughput": 0,
+        "type": "string"
       }
     ],
-    "description": "value",
-    "desktop_name_policy_id": "value",
-    "disconnected_retention_period": 1,
-    "domain": "value",
+    "description": "string",
+    "desktop_name_policy_id": "string",
+    "disconnected_retention_period": 0,
+    "domain": "string",
     "enable_autoscale": true,
-    "enterprise_project_id": "value",
-    "flavor_id": "value",
-    "image_id": "value",
-    "image_type": "value",
-    "name": "value",
-    "ou_name": "value",
-    "product_id": "value",
+    "enterprise_project_id": "string",
+    "flavor_id": "string",
+    "image_id": "string",
+    "image_type": "string",
+    "name": "string",
+    "ou_name": "string",
+    "product_id": "string",
     "root_volume": {
-      "id": "value",
-      "iops": 1,
-      "kms_id": "value",
-      "resource_spec_code": "value",
-      "size": 1,
-      "throughput": 1,
-      "type": "value"
+      "id": "string",
+      "iops": 0,
+      "kms_id": "string",
+      "resource_spec_code": "string",
+      "size": 0,
+      "throughput": 0,
+      "type": "string"
     },
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
-    "size": 1,
+    "size": 0,
     "subnet_ids": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "type": "value",
+    "type": "DYNAMIC",
     "user_reset_policy": {
       "enable": true,
-      "reset_count_per_day": 1
+      "reset_count_per_day": 0
     },
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

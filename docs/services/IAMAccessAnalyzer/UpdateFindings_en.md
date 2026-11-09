@@ -22,7 +22,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **active**
     - **archived**
   --ids.[N]
-    optional    array<string>    body    Unique identifier array of findings to be updated
+    optional    array<string>    body    Unique identifier of a finding
   --resource_urn
     optional    string    body    Unique identifier of a resource
 ```
@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ids": [
       {}
     ],
-    "resource_urn": "value",
-    "status": "value"
+    "resource_urn": "string",
+    "status": "active"
   },
   "path": {
     "analyzer_id": "value"

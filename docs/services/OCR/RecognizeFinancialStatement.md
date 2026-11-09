@@ -106,14 +106,14 @@ hcloud OCR RecognizeFinancialStatement --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_confidence": true,
     "return_excel": true,
     "return_image_size": true,
     "return_rectification_matrix": true,
     "return_table_location": true,
     "return_text_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

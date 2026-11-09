@@ -62,27 +62,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "data": {
       "{*}": "value"
     },
     "immutable": true,
-    "kind": "value",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "stringData": {
       "{*}": "value"
     },
-    "type": "value"
+    "type": "string"
   }
 }
 ```

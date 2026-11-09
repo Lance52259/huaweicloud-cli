@@ -47,13 +47,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "principals": [
       {}
     ],
-    "resource_owner": "value",
-    "resource_urn": "value"
+    "resource_owner": "self",
+    "resource_urn": "string"
   }
 }
 ```
@@ -70,6 +70,20 @@ hcloud RAM SearchDistinctPrincipals --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  distinct_shared_principals.[N].id
+    string    Account ID of the principal or resource owner, or URN of the resource in the resource share.
+  distinct_shared_principals.[N].updated_at
+    string    Time when the resource share was last updated.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

@@ -72,12 +72,12 @@ hcloud CES ListAgentStatus/v3 --skeleton
 ```json
 {
   "body": {
-    "extension_name": "value",
-    "extension_status": "value",
+    "extension_name": "telescope",
+    "extension_status": "none",
     "instance_ids": [
       {}
     ],
-    "uniagent_status": "value"
+    "uniagent_status": "none"
   },
   "path": {
     "project_id": "value"

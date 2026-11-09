@@ -34,26 +34,24 @@ hcloud VPN ListConnectionIpsecSa --cli-profile=profileName --project_id=value --
 成功响应（HTTP 200）字段：
 
 ```text
+  sa_infos.[N].id
+    string    网段协商ID
+  sa_infos.[N].source_ip_cidr
+    string    源IP网段
+  sa_infos.[N].dest_ip_cidr
+    string    目的IP网段
+  sa_infos.[N].packets_sent
+    number    发送包
+  sa_infos.[N].packets_recv
+    number    接收包
+  sa_infos.[N].traffic_sent
+    number    发送流量(Byte)
+  sa_infos.[N].traffic_recv
+    number    接收流量(Byte)
+  sa_infos.[N].collected_at
+    string    数据收集时间
   request_id
     string    请求ID
-  sa_infos
-    array    -
-  sa_infos.collected_at
-    string    数据收集时间
-  sa_infos.dest_ip_cidr
-    string    目的IP网段
-  sa_infos.id
-    string    网段协商ID
-  sa_infos.packets_recv
-    number    接收包
-  sa_infos.packets_sent
-    number    发送包
-  sa_infos.source_ip_cidr
-    string    源IP网段
-  sa_infos.traffic_recv
-    number    接收流量(Byte)
-  sa_infos.traffic_sent
-    number    发送流量(Byte)
 ```
 
 ## 输出示例

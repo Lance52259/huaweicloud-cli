@@ -43,7 +43,7 @@ hcloud NAT UpdatePrivateSnat --skeleton
 {
   "body": {
     "snat_rule": {
-      "description": "value",
+      "description": "snat rule description",
       "transit_ip_ids": [
         {}
       ]

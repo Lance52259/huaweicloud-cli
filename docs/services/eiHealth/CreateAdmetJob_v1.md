@@ -67,24 +67,24 @@ hcloud eiHealth CreateAdmetJob/v1 --skeleton
 ```json
 {
   "body": {
-    "base_model_id": "value",
+    "base_model_id": "pangu-drug-model",
     "basic_info": {
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "model_ids": [
       {}
     ],
     "molecule_file": {
-      "count": 1,
+      "count": 0,
       "file": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "PRIVATE",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       }
     },
     "save_fingerprint": true

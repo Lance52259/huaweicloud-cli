@@ -54,10 +54,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rules": [
       {
-        "disable": true,
-        "rule_name": "value",
-        "schedule": "value",
-        "target_replicas": 1
+        "disable": false,
+        "rule_name": "autoscalingrule001",
+        "schedule": "0 0 * * *",
+        "target_replicas": 2
       }
     ]
   },

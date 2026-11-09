@@ -49,14 +49,14 @@ hcloud CC ListSiteNetworkPolicies/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value",
-    "site_network_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "sort_dir": "value",
-    "sort_key": "value"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "sort_dir": "asc",
+    "sort_key": "id"
   }
 }
 ```
@@ -78,32 +78,14 @@ hcloud CC ListSiteNetworkPolicies/v3 --cli-profile=profileName --cli-jsonInput=r
 ```text
   request_id
     string    请求ID。
-  page_info
-    string    -
   page_info.next_marker
     string    向后分页标识符。
   page_info.previous_marker
     string    向前分页标识符。
   page_info.current_count
     integer    当前列表中资源数量。
-  site_network_policies
-    array    分支网络策略列表。
-  site_network_policies.id
-    string    -
-  site_network_policies.name
-    string    -
-  site_network_policies.description
-    string    实例描述。不支持 <>。
-  site_network_policies.version
-    string    -
-  site_network_policies.created_at
-    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_network_policies.updated_at
-    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_network_policies.domain_id
-    string    -
-  site_network_policies.topology
-    string    -
+  site_network_policies.[N]
+    array<string>    分支网络策略详情。
 ```
 
 ## 输出示例
@@ -113,22 +95,10 @@ hcloud CC ListSiteNetworkPolicies/v3 --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
+    "current_count": 1
   },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "site_network_policies": [
-    {
-      "created_at": "string",
-      "description": "description",
-      "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-      "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-      "name": "name",
-      "topology": "mesh",
-      "updated_at": "string",
-      "version": 1
-    }
+    {}
   ]
 }
 ```

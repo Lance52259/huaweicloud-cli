@@ -32,31 +32,29 @@ hcloud ServiceStage ListAuthorizations/v2 --cli-profile=profileName --project_id
 成功响应（HTTP 200）字段：
 
 ```text
-  authorizations
-    array    授权列表。
-  authorizations.avartar
-    string    头像。
-  authorizations.create_time
-    integer    创建时间。
-  authorizations.name
+  authorizations.[N].name
     string    授权名称。
-  authorizations.repo_home
-    string    仓库主页。
-  authorizations.repo_host
-    string    仓库地址。
-  authorizations.repo_type
+  authorizations.[N].repo_type
     string    仓库类型。
     取值范围：github、gitlab、gitee、bitbucket、devcloud。
-  authorizations.repo_user
+  authorizations.[N].repo_host
+    string    仓库地址。
+  authorizations.[N].repo_home
+    string    仓库主页。
+  authorizations.[N].repo_user
     string    仓库用户名。
-  authorizations.status
-    integer    状态。
-  authorizations.tag
-    string    授权局点的类型，默认为null。
-  authorizations.token_type
+  authorizations.[N].avartar
+    string    头像。
+  authorizations.[N].token_type
     string    授权方式。
-  authorizations.update_time
+  authorizations.[N].create_time
+    integer    创建时间。
+  authorizations.[N].update_time
     integer    修改时间。
+  authorizations.[N].status
+    integer    状态。
+  authorizations.[N].tag
+    string    授权局点的类型，默认为null。
   count
     integer    仓库授权数量。
 ```

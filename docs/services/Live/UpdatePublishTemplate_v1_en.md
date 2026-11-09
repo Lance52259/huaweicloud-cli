@@ -59,11 +59,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auth_sign_key": "value",
-    "call_back_area": "value",
-    "call_back_ssl_ca": "value",
+    "auth_sign_key": "string",
+    "call_back_area": "mainland_china",
+    "call_back_ssl_ca": "-----BEGIN CERTIFICATE-----\r\nMIID....\r\n-----END CERTIFICATE-----",
     "call_back_ssl_verify": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

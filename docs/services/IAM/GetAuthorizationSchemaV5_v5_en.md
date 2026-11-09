@@ -30,6 +30,52 @@ hcloud IAM GetAuthorizationSchemaV5/v5 --cli-profile=profileName --service_code=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  version
+    string    Version number of a service authorization summary.
+  actions.[N].name
+    string    Three-segment action name, for example, **iam:policies:createV5"**.
+  actions.[N].access_level
+    string    Access level granted when this action is used in a policy.
+  actions.[N].permission_only
+    boolean    Indicates whether this action is used only as a permission and does not correspond to any operation.
+  actions.[N].description.en_US
+    string    Description in English.
+  actions.[N].description.zh_CN
+    string    Description in Chinese.
+  actions.[N].aliases.[N]
+    array<string>    Three-segment action name, for example, **iam:policies:createV5"**.
+  actions.[N].resources.[N].urn_template
+    string    Uniform resource name template, which indicates that the uniform resource name of this resource can be used to grant permissions to an action.
+  actions.[N].resources.[N].required
+    boolean    Indicates whether a resource type is mandatory for this action. That is, the action must involve operations on this resource type. For example, **subnet** is a mandatory resource type of **vpc:subnets:get**, and **ou** is an optional resource type of **organizations::tagResource**, because the resource operated by **organizations::tagResource** may also be an account or policy.
+  actions.[N].resources.[N].condition_keys.[N]
+    array<string>    Name of a condition key.
+  actions.[N].condition_keys.[N]
+    array<string>    Name of a condition key.
+  resources.[N].type_name
+    string    Resource type name of a cloud service.
+  resources.[N].urn_template
+    string    Uniform resource name template, which indicates that the uniform resource name of this resource can be used to grant permissions to an action.
+  conditions.[N].key
+    string    Name of a condition key.
+  conditions.[N].value_type
+    string    Data type of a condition value.
+  conditions.[N].multi_valued
+    boolean    Indicates whether a condition value has multiple values.
+  conditions.[N].description.en_US
+    string    Description in English.
+  conditions.[N].description.zh_CN
+    string    Description in Chinese.
+  operations.[N].operation_id
+    string    Operation identifier of the OpenAPI.
+  operations.[N].operation_action
+    string    Three-segment action name, for example, **iam:policies:createV5"**.
+  operations.[N].dependent_actions.[N]
+    array<string>    Three-segment action name, for example, **iam:policies:createV5"**.
+```
 
 ## Output Examples
 

@@ -32,16 +32,14 @@ hcloud ServiceStage ListRuntimes/v2 --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  runtimes
-    array    Runtime list.
-  runtimes.container_default_port
-    integer    Default container port.
-  runtimes.display_name
-    string    Display name.
-  runtimes.type_desc
-    string    Type description.
-  runtimes.type_name
+  runtimes.[N].type_name
     string    Type name.
+  runtimes.[N].display_name
+    string    Display name.
+  runtimes.[N].container_default_port
+    integer    Default container port.
+  runtimes.[N].type_desc
+    string    Type description.
 ```
 
 ## Output Examples

@@ -54,13 +54,13 @@ hcloud DDS RestoreInstanceFromCollection --skeleton
       {
         "collections": [
           {
-            "new_name": "value",
-            "old_name": "value",
-            "restore_collection_time": "value"
+            "new_name": "string",
+            "old_name": "string",
+            "restore_collection_time": "string"
           }
         ],
-        "database": "value",
-        "restore_database_time": "value"
+        "database": "string",
+        "restore_database_time": "string"
       }
     ]
   },

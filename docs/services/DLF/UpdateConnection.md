@@ -48,10 +48,10 @@ hcloud DLF UpdateConnection --skeleton
 ```json
 {
   "body": {
-    "config": "value",
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "config": {},
+    "description": "string",
+    "name": "string",
+    "type": "DWS"
   },
   "path": {
     "connection_name": "value",

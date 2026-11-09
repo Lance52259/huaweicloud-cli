@@ -27,6 +27,16 @@ hcloud RGC ListLandingZoneVersion --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].version
+    string    Landing Zone version。
+  [N].release_date
+    string    The publish time of Landing Zone version。
+  [N].release_notes
+    string    The publish explanation Landing Zone version。
+```
 
 ## Output Examples
 

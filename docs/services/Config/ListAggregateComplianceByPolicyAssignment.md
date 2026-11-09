@@ -49,11 +49,11 @@ hcloud Config ListAggregateComplianceByPolicyAssignment --skeleton
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "compliance_state": "value",
-      "policy_assignment_name": "value"
+      "account_id": "string",
+      "compliance_state": "NonCompliant",
+      "policy_assignment_name": "string"
     }
   },
   "path": {
@@ -78,6 +78,28 @@ hcloud Config ListAggregateComplianceByPolicyAssignment --cli-profile=profileNam
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregate_policy_assignments.[N].policy_assignment_id
+    string    合规规则ID
+  aggregate_policy_assignments.[N].policy_assignment_name
+    string    合规规则名称
+  aggregate_policy_assignments.[N].compliance.compliance_state
+    string    合规结果。
+  aggregate_policy_assignments.[N].compliance.resource_details.compliant_count
+    integer    合规数量
+  aggregate_policy_assignments.[N].compliance.resource_details.non_compliant_count
+    integer    不合规数量
+  aggregate_policy_assignments.[N].account_id
+    string    源帐号ID。
+  aggregate_policy_assignments.[N].account_name
+    string    帐户名称
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

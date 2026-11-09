@@ -44,10 +44,10 @@ hcloud IDT DeleteXDmSearchServRelationLogXdmSearchServRelationLog --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
-      "modifier": "value"
+      "id": 0,
+      "modifier": "string"
     }
   },
   "path": {

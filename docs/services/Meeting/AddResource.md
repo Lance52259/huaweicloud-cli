@@ -67,11 +67,11 @@ hcloud Meeting AddResource --skeleton
 ```json
 {
   "body": {
-    "count": 1,
-    "expireDate": 1,
-    "id": "value",
-    "type": "value",
-    "typeId": "value"
+    "count": 10,
+    "expireDate": 2549030400000,
+    "id": "ff108081699b36cd0119c411a0980153",
+    "type": "VMR",
+    "typeId": "ff808081699b56cb0169c411a0980152"
   },
   "path": {
     "corp_id": "value"

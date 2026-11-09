@@ -46,12 +46,12 @@ hcloud Meeting SetAttendeeLanChannel --skeleton
 ```json
 {
   "body": {
-    "includeOriginalVoice": 1,
-    "listenLanChannel": "value",
+    "includeOriginalVoice": 0,
+    "listenLanChannel": "string",
     "participantIDs": [
       {}
     ],
-    "speakLanChannel": "value"
+    "speakLanChannel": "string"
   },
   "query": {
     "conferenceID": "value"

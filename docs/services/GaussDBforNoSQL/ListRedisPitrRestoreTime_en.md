@@ -105,6 +105,20 @@ hcloud GaussDBforNoSQL ListRedisPitrRestoreTime --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  restore_time.[N]
+    array<string>    **Definition**
+    Time points that the Redis backup can be restored to. The time point is in the yyyy-mm-ddThh:mm:ssZ format. T is the separator between calendar and hourly notation of time, and Z indicates the time zone offset.
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total time points that a Redis backup can be restored to.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -117,14 +131,6 @@ hcloud GaussDBforNoSQL ListRedisPitrRestoreTime --cli-profile=profileName --cli-
     "2022-06-01T18:55:20+0800"
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

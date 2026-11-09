@@ -56,11 +56,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "external_fields": {
       "{*}": {
-        "type": "value"
+        "type": "string"
       }
     },
-    "face_set_capacity": 1,
-    "face_set_name": "value"
+    "face_set_capacity": 0,
+    "face_set_name": "string"
   },
   "path": {
     "project_id": "value"

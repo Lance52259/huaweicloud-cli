@@ -216,63 +216,63 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_status": 1,
+    "access_status": 0,
     "block_page": {
       "custom_page": {
-        "content": "value",
-        "content_type": "value",
-        "status_code": "value"
+        "content": "string",
+        "content_type": "text/html",
+        "status_code": "string"
       },
-      "redirect_url": "value",
-      "template": "value"
+      "redirect_url": "string",
+      "template": "string"
     },
-    "certificateid": "value",
-    "certificatename": "value",
-    "cipher": "value",
+    "certificateid": "string",
+    "certificatename": "string",
+    "cipher": "cipher_1",
     "circuit_breaker": {
-      "block_time": 1,
-      "dead_num": 1,
-      "dead_ratio": 1,
-      "superposition_num": 1,
-      "sus_block_time": 1,
-      "suspend_num": 1,
+      "block_time": 0,
+      "dead_num": 0,
+      "dead_ratio": 0,
+      "superposition_num": 0,
+      "sus_block_time": 0,
+      "suspend_num": 0,
       "switch": true
     },
     "flag": {
-      "pci_3ds": "value",
-      "pci_dss": "value"
+      "pci_3ds": "true",
+      "pci_dss": "true"
     },
     "forward_header_map": {
       "{*}": "value"
     },
-    "locked": 1,
-    "mode": "value",
+    "locked": 0,
+    "mode": "string",
     "pool_ids": [
       {}
     ],
-    "protect_status": 1,
+    "protect_status": -1,
     "proxy": true,
     "server": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "front_protocol": "value",
-        "port": 1,
-        "type": "value",
-        "vpc_id": "value",
-        "weight": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "front_protocol": "HTTP",
+        "port": 0,
+        "type": "ipv4",
+        "vpc_id": "string",
+        "weight": 0
       }
     ],
     "timeout_config": {
-      "connect_timeout": 1,
-      "read_timeout": 1,
-      "send_timeout": 1
+      "connect_timeout": 0,
+      "read_timeout": 0,
+      "send_timeout": 0
     },
-    "timestamp": 1,
-    "tls": "value",
+    "timestamp": 0,
+    "tls": "TLS v1.0",
     "traffic_mark": {
-      "cookie": "value",
-      "params": "value",
+      "cookie": "string",
+      "params": "string",
       "sip": [
         {}
       ]

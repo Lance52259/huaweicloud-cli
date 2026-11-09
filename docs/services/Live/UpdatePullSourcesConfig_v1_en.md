@@ -72,10 +72,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "additional_args": {
       "{*}": "value"
     },
-    "play_domain": "value",
-    "scheme": "value",
-    "source_port": 1,
-    "source_type": "value",
+    "play_domain": "pull.test.com",
+    "scheme": "http",
+    "source_port": 1934,
+    "source_type": "domain",
     "sources": [
       {}
     ],

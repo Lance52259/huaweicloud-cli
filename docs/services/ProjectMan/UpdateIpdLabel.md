@@ -49,9 +49,9 @@ hcloud ProjectMan UpdateIpdLabel --skeleton
     "category_types": [
       {}
     ],
-    "color": "value",
-    "label_type": "value",
-    "title": "value"
+    "color": "#FA9841",
+    "label_type": "feature",
+    "title": "Tag-01"
   },
   "path": {
     "label_id": "value",

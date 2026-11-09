@@ -51,16 +51,16 @@ hcloud APIExplorer PublishApi --skeleton
   "body": {
     "open_apis": [
       {
-        "content": "value",
-        "file_name": "value",
-        "language": "value"
+        "content": "string",
+        "file_name": "ecs_v2.yaml",
+        "language": "zh-cn"
       }
     ],
-    "product_short": "value",
+    "product_short": "ECS",
     "regions": [
       {
-        "endpoint": "value",
-        "region_id": "value"
+        "endpoint": "ecs.br-iaas-odin1.ulanqab.huawei.com",
+        "region_id": "br-iaas-odin1"
       }
     ]
   }

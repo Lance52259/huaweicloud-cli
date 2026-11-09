@@ -52,9 +52,9 @@ hcloud NAT UpdatePrivateNat --skeleton
 {
   "body": {
     "gateway": {
-      "description": "value",
-      "name": "value",
-      "spec": "value"
+      "description": "private-nat-gateway-description",
+      "name": "private-nat-gateway-name",
+      "spec": "Small"
     }
   },
   "path": {

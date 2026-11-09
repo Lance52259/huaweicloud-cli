@@ -174,44 +174,44 @@ hcloud VOD PublishAssetFromObs --skeleton
 ```json
 {
   "body": {
-    "auto_encrypt": 1,
-    "auto_preheat": 1,
-    "auto_publish": 1,
-    "category_id": 1,
-    "description": "value",
+    "auto_encrypt": 0,
+    "auto_preheat": 0,
+    "auto_publish": 0,
+    "category_id": 0,
+    "description": "string",
     "input": {
-      "bucket": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "location": "string",
+      "object": "string"
     },
-    "output_bucket": "value",
-    "output_path": "value",
+    "output_bucket": "string",
+    "output_path": "string",
     "review": {
-      "interval": 1,
-      "politics": 1,
-      "porn": 1,
-      "template_id": "value",
-      "terrorism": 1
+      "interval": 0,
+      "politics": 0,
+      "porn": 0,
+      "template_id": "string",
+      "terrorism": 0
     },
-    "storage_mode": 1,
-    "tags": "value",
-    "template_group_name": "value",
+    "storage_mode": 0,
+    "tags": "string",
+    "template_group_name": "string",
     "thumbnail": {
-      "aspect_ratio": 1,
-      "cover_position": 1,
+      "aspect_ratio": 0,
+      "cover_position": 0,
       "dots": [
         {}
       ],
-      "format": 1,
-      "max_length": 1,
-      "quantity": 1,
-      "quantity_time": 1,
-      "time": 1,
-      "type": "value"
+      "format": 0,
+      "max_length": 0,
+      "quantity": 0,
+      "quantity_time": 0,
+      "time": 0,
+      "type": "time"
     },
-    "title": "value",
-    "video_type": "value",
-    "workflow_name": "value"
+    "title": "string",
+    "video_type": "MP4",
+    "workflow_name": "string"
   },
   "path": {
     "project_id": "value"

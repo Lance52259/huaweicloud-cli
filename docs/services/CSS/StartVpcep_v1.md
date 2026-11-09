@@ -51,7 +51,7 @@ hcloud CSS StartVpcep/v1 --skeleton
 {
   "body": {
     "dualstack_enable": true,
-    "endpoint_with_dns_name": true,
+    "endpoint_with_dns_name": "true",
     "profession_vpcep": true
   },
   "path": {

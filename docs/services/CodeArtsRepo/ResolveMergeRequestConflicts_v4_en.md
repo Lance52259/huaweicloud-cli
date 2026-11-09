@@ -59,13 +59,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "commit_message": "value",
+    "commit_message": "string",
     "files": [
       {
-        "content": "value",
-        "new_path": "value",
-        "old_path": "value",
-        "sections": "value"
+        "content": "string",
+        "new_path": "string",
+        "old_path": "string",
+        "sections": {}
       }
     ]
   },
@@ -88,6 +88,13 @@ hcloud CodeArtsRepo ResolveMergeRequestConflicts/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  message
+    string    **Definition**
+    Conflict resolution result.
+```
 
 ## Output Examples
 

@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "be_flavor_id": "value",
-    "fe_flavor_id": "value"
+    "be_flavor_id": "string",
+    "fe_flavor_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -30,6 +30,28 @@ hcloud IAM ShowUserV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  user.description
+    string    IAM用户描述信息，长度为0到255个字符，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+  user.user_name
+    string    IAM用户名，长度为1到64个字符，只包含字母、数字、"_"、"-"、"."和空格的字符串，且首位不能为数字。
+  user.is_root_user
+    boolean    IAM用户是否为根用户。
+  user.created_at
+    string    IAM用户创建时间。
+  user.user_id
+    string    IAM用户ID。
+  user.urn
+    string    统一资源名称。
+  user.enabled
+    boolean    IAM用户是否启用。
+  user.tags.[N].tag_key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,64]。
+  user.tags.[N].tag_value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,128]。
+```
 
 ## 输出示例
 

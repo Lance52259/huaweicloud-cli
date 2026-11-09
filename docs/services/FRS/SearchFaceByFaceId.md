@@ -63,8 +63,8 @@ hcloud FRS SearchFaceByFaceId --skeleton
 ```json
 {
   "body": {
-    "face_id": "value",
-    "filter": "value",
+    "face_id": "string",
+    "filter": "string",
     "return_fields": [
       {}
     ],
@@ -73,8 +73,8 @@ hcloud FRS SearchFaceByFaceId --skeleton
         "{*}": "value"
       }
     ],
-    "threshold": 1,
-    "top_n": 1
+    "threshold": 0,
+    "top_n": 0
   },
   "path": {
     "face_set_name": "value",

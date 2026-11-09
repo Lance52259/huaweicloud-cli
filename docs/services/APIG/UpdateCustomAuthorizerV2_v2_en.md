@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Custom authorizer ID.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
-  --AuthorizerCreate
-    required    object    body    -
   --authorizer_type
     required    string    body    Type of the custom authentication. Currently, only the function type FUNC is supported.
   --authorizer_uri
@@ -85,25 +83,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "AuthorizerCreate": "value",
-    "authorizer_alias_uri": "value",
-    "authorizer_type": "value",
-    "authorizer_uri": "value",
-    "authorizer_version": "value",
+    "authorizer_alias_uri": "urn:fss:xx-xxx-4:106506b9a92342df9a5025fc12351cfc:function:defau:apigDemo_1592617458814:!v1",
+    "authorizer_type": "FUNC",
+    "authorizer_uri": "string",
+    "authorizer_version": "v1",
     "identities": [
       {
-        "location": "value",
-        "name": "value",
-        "validation": "value"
+        "location": "HEADER",
+        "name": "header",
+        "validation": "string"
       }
     ],
-    "ld_api_id": "value",
-    "name": "value",
+    "ld_api_id": "string",
+    "name": "Authorizer_demo",
     "need_body": true,
-    "network_type": "value",
-    "ttl": 1,
-    "type": "value",
-    "user_data": "value"
+    "network_type": "V1",
+    "ttl": 5,
+    "type": "FRONTEND",
+    "user_data": "authorizer_test"
   },
   "path": {
     "authorizer_id": "value",
@@ -125,6 +122,65 @@ hcloud APIG UpdateCustomAuthorizerV2/v2 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  authorizer_alias_uri
+    string    Function alias URN.
+    
+    If both a function alias URN and version are passed, the alias URN will be used and the version will be ignored.
+  authorizer_type
+    string    Type of the custom authentication. Currently, only the function type FUNC is supported.
+  authorizer_uri
+    string    Function URN.
+  authorizer_version
+    string    Function version.
+    
+    If both a function alias URN and version are passed, the alias URN will be used and the version will be ignored.
+  identities.[N].location
+    string    Parameter location.
+  identities.[N].name
+    string    Parameter name.
+  identities.[N].validation
+    string    Parameter verification expression. The default value is null, indicating that no verification is performed.
+  ld_api_id
+    string    Custom backend ID.
+    
+    Currently, this parameter is not supported.
+  name
+    string    Custom authorizer name.
+    
+    It can contain 3 to 64 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  need_body
+    boolean    Indicates whether to send the body.
+  network_type
+    string    Function network architecture:
+    - V1: non-VPC
+    - V2: VPC
+  ttl
+    integer    Maximum cache age.
+  type
+    string    Custom authorizer type.
+    
+    - FRONTEND
+    - BACKEND
+    
+    Modification is not allowed.
+  user_data
+    string    User data.
+  create_time
+    string    Creation time.
+  id
+    string    Custom authorizer ID.
+  roma_app_id
+    string    ID of the application to which the custom authorizer belongs.
+    
+    Currently, this parameter is not supported.
+  roma_app_name
+    string    Name of the application to which the custom authorizer belongs.
+    
+    Currently, this parameter is not supported.
+```
 
 ## Output Examples
 

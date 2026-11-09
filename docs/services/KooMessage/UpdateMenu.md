@@ -89,22 +89,22 @@ hcloud KooMessage UpdateMenu --skeleton
 ```json
 {
   "body": {
-    "change_reason": "value",
+    "change_reason": "string",
     "menu": {
       "menu_items": [
         {
-          "action_type": "value",
-          "content": "value",
+          "action_type": "OPEN_URL",
+          "content": "https://www.xxxx.com",
           "ext_msg": {
-            "app_id": "value",
-            "browser_floor_url": "value",
-            "depend_engine_ver": "value",
-            "open_in_browser": "value",
-            "package_name": "value",
-            "third_service_name": "value",
-            "web_title": "value"
+            "app_id": "string",
+            "browser_floor_url": "string",
+            "depend_engine_ver": "string",
+            "open_in_browser": "string",
+            "package_name": "string",
+            "third_service_name": "string",
+            "web_title": "string"
           },
-          "name": "value"
+          "name": "string"
         }
       ]
     }

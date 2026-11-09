@@ -55,13 +55,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "bandwidth_rule": [
       {
         "admin_state_up": true,
-        "description": "value",
-        "egress_guarented_size": 1,
-        "egress_size": 1,
-        "name": "value",
+        "description": "string",
+        "egress_guarented_size": 0,
+        "egress_size": 0,
+        "name": "string",
         "publicip_info": [
           {
-            "publicip_id": "value"
+            "publicip_id": "string"
           }
         ]
       }

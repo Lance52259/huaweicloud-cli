@@ -24,11 +24,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --log_type
     required    string    body    Log type. The types of logs that can be queried are **deprecation**, **indexingSlow**, **searchSlow**, and **instance**.
   --keyword
-    optional    string    body    Based on the keyword that needs to be filtered according to the log content field value, note that the searched logs contain the keyword.
+    optional    string    body    -
   --level
     optional    string    body    Log level. The levels of logs that can be queried are **INFO**, **ERROR**, **DEBUG**, and **WARN**.
   --limit
-    optional    integer    body    Specify the number of log entries to return; the default is 100 entries, with a maximum of 10,000 entries, and the total log size should not exceed 1MB.
+    optional    integer    body    -
   --time_index
     optional    string    body    Return logs before the specified time.
 ```
@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_name": "value",
-    "keyword": "value",
-    "level": "value",
-    "limit": 1,
-    "log_type": "value",
-    "time_index": "value"
+    "instance_name": "css-4312-ess-esn-1-1",
+    "keyword": "string",
+    "level": "INFO",
+    "limit": 0,
+    "log_type": "instance",
+    "time_index": "string"
   },
   "path": {
     "cluster_id": "value",

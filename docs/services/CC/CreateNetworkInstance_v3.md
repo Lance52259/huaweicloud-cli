@@ -18,8 +18,6 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --network_instance
-    required    object    body    -
   --network_instance.cidrs.[N]
     required    array<string>    body    网络实例发布的网段路由列表。
   --network_instance.cloud_connection_id
@@ -63,18 +61,18 @@ hcloud CC CreateNetworkInstance/v3 --skeleton
       "cidrs": [
         {}
       ],
-      "cloud_connection_id": "value",
-      "description": "value",
-      "instance_domain_id": "value",
-      "instance_id": "value",
-      "name": "value",
-      "project_id": "value",
-      "region_id": "value",
-      "type": "value"
+      "cloud_connection_id": "a3bad42033b84e269e9bbdf67aa8e72b",
+      "description": "description",
+      "instance_domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
+      "instance_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "name": "name",
+      "project_id": "32f7402e18154ce5861c9989df956394",
+      "region_id": "region-abc",
+      "type": "vpc"
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -91,6 +89,45 @@ hcloud CC CreateNetworkInstance/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    请求ID。
+  network_instance.id
+    string    实例ID。
+  network_instance.name
+    string    实例名称。
+  network_instance.description
+    string    实例描述。不支持 <>。
+  network_instance.domain_id
+    string    实例所属账号ID。
+  network_instance.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  network_instance.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  network_instance.cloud_connection_id
+    string    云连接实例ID。
+  network_instance.instance_id
+    string    网络实例（VPC，VGW）的ID。
+  network_instance.instance_domain_id
+    string    网络实例（VPC，VGW）所属账号ID。
+  network_instance.region_id
+    string    RegionID。
+  network_instance.project_id
+    string    实例所属项目ID。
+  network_instance.status
+    string    网络实例的状态。
+    - ACTIVE：处理成功。
+    - PENDING：处理中。
+    - ERROR：处理失败。
+  network_instance.type
+    string    网络实例的类型。
+    - vpc：虚拟私有云。
+    - vgw：虚拟网关。
+  network_instance.cidrs.[N]
+    array<string>    网络实例发布的网段路由列表。
+```
 
 ## 输出示例
 

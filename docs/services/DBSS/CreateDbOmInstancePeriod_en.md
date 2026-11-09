@@ -130,29 +130,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "asset_nums": 1,
-    "availability_zone": "value",
-    "charging_mode": 1,
-    "cloud_service_type": "value",
-    "comment": "value",
-    "composite_product_id": "value",
-    "deploy_mode": "value",
-    "discount_id": "value",
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
-    "hx_password": "value",
+    "availability_zone": "az1",
+    "charging_mode": 0,
+    "cloud_service_type": "DBSS",
+    "comment": "",
+    "composite_product_id": "",
+    "deploy_mode": "CLOUD",
+    "discount_id": "",
+    "enterprise_project_id": "062dffcf1880d41f2ff5c0139d9379af",
+    "flavor_ref": "s6.xlage.4",
+    "hx_password": "abc",
     "image_business_type": 1,
-    "is_auto_renew": 1,
-    "name": "value",
+    "is_auto_renew": 0,
+    "name": "testInstance",
     "nics": [
       {
-        "ip_address": "value",
-        "subnet_id": "value"
+        "ip_address": "",
+        "subnet_id": "1094567c-e799-4e10-a680-143097064c09"
       }
     ],
     "outside_ins_config": {
-      "master_node_ip": "value",
-      "slave_node_ip": "value",
-      "virtual_ip": "value"
+      "master_node_ip": "192.168.2.3",
+      "slave_node_ip": "192.168.2.4",
+      "virtual_ip": "100.123.2.3"
     },
     "period_num": 1,
     "period_type": 1,
@@ -161,44 +161,44 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "all_resource_names": [
           {}
         ],
-        "cloud_service_type": "value",
-        "display_id": "value",
-        "product_id": "value",
-        "product_spec_desc": "value",
-        "resource_name": "value",
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "cloud_service_type": "string",
+        "display_id": "string",
+        "product_id": "string",
+        "product_spec_desc": "string",
+        "resource_name": "string",
+        "resource_spec_code": "string",
+        "resource_type": "string"
       }
     ],
-    "promotion_activity_id": "value",
-    "promotion_info": "value",
+    "promotion_activity_id": "string",
+    "promotion_info": "string",
     "public_ip": {
       "eip": {
         "bandwidth": {
-          "chargemode": "value",
-          "productid": "value",
-          "sharetype": "value",
-          "size": 1
+          "chargemode": "string",
+          "productid": "string",
+          "sharetype": "string",
+          "size": 0
         },
-        "ipproductid": "value",
-        "iptype": "value"
+        "ipproductid": "string",
+        "iptype": "string"
       },
-      "id": "value"
+      "id": "string"
     },
-    "region_id": "value",
+    "region_id": "string",
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
-    "subscription_num": 1,
+    "subscription_num": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "tagKey",
         "value": "value"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

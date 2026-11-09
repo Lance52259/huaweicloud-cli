@@ -34,6 +34,42 @@ hcloud IdentityCenter DescribeApplication --cli-profile=profileName --applicatio
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  application_urn
+    string    应用程序URN
+  application_provider_urn
+    string    应用程序提供商URN
+  assignment_config
+    string    应用程序是否需要分配
+  assignment_config.assignment_required
+    boolean    应用程序是否需要分配
+  created_date
+    integer    创建时间
+  description
+    string    应用程序描述
+  instance_urn
+    string    IAM身份中心实例URN
+  name
+    string    应用程序显示名
+  portal_options
+    string    门户选项设置
+  portal_options.visible
+    boolean    应用程序在门户是否可见
+  portal_options.visibility
+    string    应用程序在门户可见性
+  portal_options.sign_in_options
+    string    门户登录选项
+  portal_options.sign_in_options.origin
+    string    IAM身份中心跳转应用程序的方式
+  portal_options.sign_in_options.application_url
+    string    接受应用程序身份验证请求的Url
+  status
+    string    状态
+  application_account
+    string    华为云账号
+```
 
 ## 输出示例
 

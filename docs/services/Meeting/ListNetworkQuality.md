@@ -48,8 +48,8 @@ hcloud Meeting ListNetworkQuality --skeleton
   "body": {
     "users": [
       {
-        "accessMediaType": "value",
-        "pid": "value"
+        "accessMediaType": "string",
+        "pid": "string"
       }
     ]
   },

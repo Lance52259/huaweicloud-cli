@@ -104,19 +104,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enlarge_threshold": 1,
-    "max_flavor": "value",
-    "max_read_only_count": 1,
-    "monitor_cycle": 1,
-    "read_only_weight": 1,
+    "enlarge_threshold": 0,
+    "max_flavor": "string",
+    "max_read_only_count": 0,
+    "monitor_cycle": 5,
+    "read_only_weight": 0,
     "reduce_enabled": true,
-    "reduce_threshold": 1,
+    "reduce_threshold": 0,
     "scaling_strategy": {
-      "flavor_switch": "value",
-      "read_only_switch": "value"
+      "flavor_switch": "string",
+      "read_only_switch": "string"
     },
-    "silence_cycle": 1,
-    "status": "value"
+    "silence_cycle": 3,
+    "status": "ON"
   },
   "path": {
     "instance_id": "value",

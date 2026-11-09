@@ -52,13 +52,13 @@ hcloud DRS BatchSetSpeed/v3 --skeleton
   "body": {
     "speed_limits": [
       {
-        "job_id": "value",
+        "job_id": "string",
         "speed_limit": [
           {
-            "begin": "value",
-            "end": "value",
+            "begin": "string",
+            "end": "string",
             "is_utc": true,
-            "speed": "value"
+            "speed": "string"
           }
         ]
       }

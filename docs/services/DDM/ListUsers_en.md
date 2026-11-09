@@ -35,6 +35,40 @@ hcloud DDM ListUsers --cli-profile=profileName --project_id=value --instance_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  page_no
+    integer    Current page.
+  page_size
+    integer    Data records on the current page.
+  total_page
+    integer    Total number of pages.
+  total_record
+    integer    Total number of records.
+  users.[N].base_authority.[N]
+    array<string>    Basic permissions of the DDM account.
+    
+    The value can be CREATE, DROP, ALTER, INDEX, INSERT, DELETE, UPDATE, and SELECT.
+  users.[N].created
+    integer    Time when the DDM account is created in the UNIX timestamp format.
+  users.[N].databases.[N].description
+    string    Schema description.
+  users.[N].databases.[N].name
+    string    Name of the schema associated with the DDM account.
+  users.[N].description
+    string    Description of the DDM account.
+  users.[N].extend_authority.[N]
+    array<string>    Extended permissions of the DDM account. This parameter is unavailable since August 2021 and was deleted in September 2021.
+    
+    The value can be fulltableDelete, fulltableSelect, or fulltableUpdate.
+  users.[N].name
+    string    Username of the DDM account.
+  users.[N].password_last_changed
+    integer    Time when the DDM account is modified in the UNIX timestamp format.
+  users.[N].status
+    string    Status of the DDM account.
+```
 
 ## Output Examples
 

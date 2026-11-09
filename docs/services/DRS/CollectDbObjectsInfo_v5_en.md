@@ -57,8 +57,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "db_names": [
       {}
     ],
-    "is_refresh": "value",
-    "type": "value"
+    "is_refresh": "string",
+    "type": "string"
   },
   "path": {
     "job_id": "value",

@@ -31,6 +31,12 @@ hcloud MRS ListSyncStatus/v2 --cli-profile=profileName --project_id=value --clus
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_synchronizing
+    boolean    whether the IAM synchronization task in progress
+```
 
 ## Output Examples
 

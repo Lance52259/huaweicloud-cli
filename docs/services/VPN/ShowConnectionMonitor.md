@@ -36,20 +36,20 @@ hcloud VPN ShowConnectionMonitor --cli-profile=profileName --project_id=value --
 ```text
   connection_monitor
     string    VPN连接监控
-  connection_monitor.destination_ip
-    string    VPN连接监控的目的地址
   connection_monitor.id
     string    VPN连接监控ID
-  connection_monitor.proto_type
-    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
-  connection_monitor.source_ip
-    string    VPN连接监控的源地址
   connection_monitor.status
     string    VPN连接监控状态
-  connection_monitor.type
-    string    监控类型，取值范围：gateway
   connection_monitor.vpn_connection_id
     string    VPN连接监控对应的VPN连接ID
+  connection_monitor.type
+    string    监控类型，取值范围：gateway
+  connection_monitor.source_ip
+    string    VPN连接监控的源地址
+  connection_monitor.destination_ip
+    string    VPN连接监控的目的地址
+  connection_monitor.proto_type
+    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
   request_id
     string    请求id
 ```

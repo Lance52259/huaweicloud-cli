@@ -75,21 +75,19 @@ hcloud DLI ListDatabases --cli-profile=profileName --cli-jsonInput=request.json
 ```text
   database_count
     integer    数据库的总数。
-  databases
-    array    查询所有数据库的响应参数。
-  databases.database_name
+  databases.[N].database_name
     string    数据库名称。
-  databases.description
+  databases.[N].description
     string    数据库相关的描述信息。
-  databases.enterprise_project_id
+  databases.[N].enterprise_project_id
     string    企业项目ID，“0”表示default，即默认的企业项目。关于如何设置企业项目请参考《企业管理用户指南》。
     说明：
     开通了企业管理服务的用户可设置该参数绑定指定的项目。
-  databases.owner
+  databases.[N].owner
     string    数据库的创建者。
-  databases.resource_id
+  databases.[N].resource_id
     string    资源ID。
-  databases.table_number
+  databases.[N].table_number
     integer    数据库中表的个数。
   is_success
     boolean    执行请求是否成功。“true”表示请求执行成功。
@@ -105,14 +103,7 @@ hcloud DLI ListDatabases --cli-profile=profileName --cli-jsonInput=request.json
 {
   "database_count": 1,
   "databases": [
-    {
-      "database_name": "db1",
-      "description": "this is for test",
-      "enterprise_project_id": "string",
-      "owner": "tenant1",
-      "resource_id": "string",
-      "table_number": 15
-    }
+    "string"
   ],
   "is_success": true,
   "message": "message"

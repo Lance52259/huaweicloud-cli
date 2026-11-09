@@ -101,11 +101,11 @@ hcloud ELB BatchUpdateMembers/v3 --skeleton
     "members": [
       {
         "admin_state_up": true,
-        "availability_zone": "value",
-        "id": "value",
-        "name": "value",
-        "protocol_port": 1,
-        "weight": 1
+        "availability_zone": "string",
+        "id": "string",
+        "name": "string",
+        "protocol_port": 0,
+        "weight": 0
       }
     ]
   },

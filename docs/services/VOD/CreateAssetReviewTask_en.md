@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_id": "value",
+    "asset_id": "string",
     "review": {
-      "interval": 1,
-      "politics": 1,
-      "porn": 1,
-      "template_id": "value",
-      "terrorism": 1
+      "interval": 0,
+      "politics": 0,
+      "porn": 0,
+      "template_id": "string",
+      "terrorism": 0
     }
   },
   "path": {

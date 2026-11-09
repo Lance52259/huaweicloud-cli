@@ -43,8 +43,8 @@ hcloud SWR CreateNamespaceAuth --skeleton
 {
   "body": {
     "auth": 1,
-    "user_id": "value",
-    "user_name": "value"
+    "user_id": "fb3f175c1fd146ab8cdae3272be6107b",
+    "user_name": "user01"
   },
   "path": {
     "namespace": "value"

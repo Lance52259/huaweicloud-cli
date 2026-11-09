@@ -31,20 +31,6 @@ hcloud CodeArtsCheck ListTaskRuleset --cli-profile=profileName --project_id=valu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  [N].template_id
-    string    规则集id
-  [N].language
-    string    规则集语言
-  [N].template_name
-    string    规则集名称
-  [N].type
-    string    规则集状态optional：可选，selected：已选
-  [N].status
-    string    规则集属性0 是默认用户规则集,1 是系统默认规则集
-```
 
 ## 输出示例
 

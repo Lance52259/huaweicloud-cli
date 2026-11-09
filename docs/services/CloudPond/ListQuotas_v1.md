@@ -30,6 +30,21 @@ hcloud CloudPond ListQuotas/v1 --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.resources.[N].type
+    string    资源类型
+    取值范围：
+     - edge_site：边缘小站
+     - compute_device：计算设备
+  quotas.resources.[N].quota
+    integer    资源的总配额
+    约束：资源的默认配额数可以修改，默认配置：边缘小站（10）
+  quotas.resources.[N].used
+    integer    已创建的资源个数
+    取值范围：0~quota值
+```
 
 ## 输出示例
 

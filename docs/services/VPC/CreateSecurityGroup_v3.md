@@ -57,13 +57,13 @@ hcloud VPC CreateSecurityGroup/v3 --skeleton
   "body": {
     "dry_run": true,
     "security_group": {
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

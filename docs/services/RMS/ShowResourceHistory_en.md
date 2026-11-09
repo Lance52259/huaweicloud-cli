@@ -74,6 +74,64 @@ hcloud RMS ShowResourceHistory --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  items.[N].domain_id
+    string    Specifies the user ID.
+  items.[N].resource_id
+    string    Specifies the resource ID.
+  items.[N].resource_type
+    string    Specifies the resource type.
+  items.[N].capture_time
+    string    Specifies the time when the resource is captured by RMS.
+  items.[N].status
+    string    Specifies the resource status.
+  items.[N].relations.[N].relation_type
+    string    Specifies the relationship type.
+  items.[N].relations.[N].from_resource_type
+    string    Specifies the type of the source resource.
+  items.[N].relations.[N].to_resource_type
+    string    Specifies the type of the destination resource.
+  items.[N].relations.[N].from_resource_id
+    string    Specifies the source resource ID.
+  items.[N].relations.[N].to_resource_id
+    string    Specifies the destination resource ID.
+  items.[N].resource.id
+    string    Specifies the resource ID.
+  items.[N].resource.name
+    string    Specifies the resource name.
+  items.[N].resource.provider
+    string    Specifies the provider name.
+  items.[N].resource.type
+    string    Specifies the resource type.
+  items.[N].resource.region_id
+    string    Specifies the region ID.
+  items.[N].resource.project_id
+    string    Specifies the project ID in OpenStack.
+  items.[N].resource.project_name
+    string    Specifies the project name in OpenStack.
+  items.[N].resource.ep_id
+    string    Specifies the enterprise project ID.
+  items.[N].resource.ep_name
+    string    Specifies the enterprise project name.
+  items.[N].resource.checksum
+    string    Specifies the resource checksum.
+  items.[N].resource.created
+    string    Specifies the time when the resource is created.
+  items.[N].resource.updated
+    string    Specifies the time when the resource is updated.
+  items.[N].resource.provisioning_state
+    string    Specifies the status of the operation that causes the resource change.
+  items.[N].resource.tags.{*}
+    string    Specifies the resource tag.
+  items.[N].resource.properties.{*}
+    object    Specifies the resource properties.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

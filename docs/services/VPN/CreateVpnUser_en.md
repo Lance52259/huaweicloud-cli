@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --user
+    required    string    body    Specifies the user.
   --user.name
     required    string    body    Specifies a username.
   --user.password
@@ -51,11 +53,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "user": {
-      "description": "value",
-      "name": "value",
-      "password": "value",
-      "static_ip": "value",
-      "user_group_id": "value"
+      "description": "string",
+      "name": "string",
+      "password": "string",
+      "static_ip": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -80,12 +82,10 @@ hcloud VPN CreateVpnUser --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 201) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
-  user
-    object    -
   user.id
     string    Specifies a VPN user ID.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

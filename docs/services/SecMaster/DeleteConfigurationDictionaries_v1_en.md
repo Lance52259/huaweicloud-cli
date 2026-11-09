@@ -48,12 +48,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dict_list": [
       {
-        "dict_id": "value",
-        "dict_key": "value",
-        "language": "value"
+        "dict_id": "1",
+        "dict_key": "alert_comments",
+        "language": "zh"
       }
     ],
-    "is_built_in": true
+    "is_built_in": false
   },
   "path": {
     "project_id": "value"

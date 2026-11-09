@@ -81,6 +81,99 @@ hcloud CodeArtsRepo ListItemCommits/v4 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    关联Id。
+    **取值范围：**
+    不涉及
+  [N].title
+    string    **参数解释：**
+    合并请求标题。
+    **取值范围：**
+    不涉及。
+  [N].result
+    integer    **参数解释：**
+    仓库状态。
+    **取值范围：**
+    - 1，关联成功。
+    - 2，关联失败。
+    - 3，流转成功。
+  [N].type
+    string    **参数解释：**
+    关联提交类型。
+    **取值范围：**
+    - commit，提交。
+    - branch，分支。
+    - mergerequest，合并请求。
+  [N].message
+    string    **参数解释：**
+    关联失败的失败原因。
+    **取值范围：**
+    不涉及。
+  [N].item_id
+    string    **参数解释：**
+    工作项Id。
+    **取值范围：**
+    不涉及。
+  [N].repository_id
+    string    **参数解释：**
+    仓库Id。
+    **取值范围：**
+    不涉及。
+  [N].branch_name
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    不涉及。
+  [N].user_name
+    string    **参数解释：**
+    用户名。
+    **取值范围：**
+    不涉及。
+  [N].commit_id
+    string    **参数解释：**
+    提交Id。
+    **取值范围：**
+    不涉及。
+  [N].commit_short_id
+    string    **参数解释：**
+    提交短Id。
+    **取值范围：**
+    不涉及。
+  [N].commit_msg
+    string    **参数解释：**
+    提交信息。
+    **取值范围：**
+    不涉及。
+  [N].commit_url
+    string    **参数解释：**
+    提交访问地址。
+    **取值范围：**
+    不涉及。
+  [N].iam_id
+    string    **参数解释：**
+    iamId。
+    **取值范围：**
+    不涉及。
+  [N].create_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    不涉及。
+  [N].update_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    不涉及。
+  [N].item_url
+    string    **参数解释：**
+    工作项访问地址。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

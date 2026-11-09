@@ -177,68 +177,68 @@ hcloud VCM CreateVideoJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "input": {
       "data": [
         {
-          "bucket": "value",
+          "bucket": "string",
           "certificate_check": true,
-          "device_id": "value",
-          "id": "value",
-          "node_id": "value",
-          "path": "value",
-          "rtsp_path_in_response": "value",
-          "stream_name": "value",
-          "url": "value"
+          "device_id": "string",
+          "id": "string",
+          "node_id": "string",
+          "path": "string",
+          "rtsp_path_in_response": "string",
+          "stream_name": "string",
+          "url": "string"
         }
       ],
-      "type": "value",
+      "type": "obs",
       "vcn": {
-        "ip": "value",
-        "password": "value",
-        "port": "value",
-        "username": "value"
+        "ip": "string",
+        "password": "string",
+        "port": "string",
+        "username": "string"
       }
     },
-    "name": "value",
+    "name": "string",
     "output": {
       "dis": {
-        "data_category": "value",
-        "stream_name": "value"
+        "data_category": "string",
+        "stream_name": "string"
       },
       "hosting": {
         "check_obs_after_end_state": true,
         "obs": {
-          "bucket": "value",
-          "path": "value"
+          "bucket": "video-test",
+          "path": "output/"
         },
-        "result_json_overdue_at": "value"
+        "result_json_overdue_at": "string"
       },
       "localpath": {
-        "data_category": "value",
-        "mount_source_path": "value"
+        "data_category": "string",
+        "mount_source_path": "string"
       },
       "obs": {
-        "bucket": "value",
-        "path": "value"
+        "bucket": "video-test",
+        "path": "output/"
       },
       "webhook": {
-        "data_category": "value",
-        "headers": "value",
-        "url": "value"
+        "data_category": "string",
+        "headers": "string",
+        "url": "string"
       }
     },
     "service_config": {
       "common": {
-        "categories": "value",
-        "frame_interval": 1,
-        "text_categories": "value",
-        "upload": "value",
-        "use_ocr": "value",
-        "use_sis": "value"
+        "categories": "porn,politics",
+        "frame_interval": "5",
+        "text_categories": "abuse,porn",
+        "upload": "false",
+        "use_ocr": "false",
+        "use_sis": "false"
       }
     },
-    "service_version": "value"
+    "service_version": "1.2"
   },
   "path": {
     "project_id": "value"

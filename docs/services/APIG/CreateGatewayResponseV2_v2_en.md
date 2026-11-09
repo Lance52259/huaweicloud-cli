@@ -50,17 +50,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "string",
     "responses": {
       "{*}": {
-        "body": "value",
+        "body": "string",
         "headers": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "status": 1
+        "status": 0
       }
     }
   },
@@ -84,6 +84,30 @@ hcloud APIG CreateGatewayResponseV2/v2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  create_time
+    string    Creation time.
+  default
+    boolean    Indicates whether the group response is the default response.
+  id
+    string    Response ID.
+  name
+    string    Response name.
+  responses.{*}.body
+    string    Response body template.
+  responses.{*}.headers.[N].key
+    string    Key of the custom group response header, which can contain 1 to 128 characters of letters, digits, and hyphens (-).
+  responses.{*}.headers.[N].value
+    string    Value of the custom group response header, which is a string of 1 to 1,024 characters.
+  responses.{*}.status
+    integer    HTTP status code of the response. The value ranges from 200 to 599, but cannot be 444.
+  responses.{*}.default
+    boolean    Indicates whether the response is the default response.
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

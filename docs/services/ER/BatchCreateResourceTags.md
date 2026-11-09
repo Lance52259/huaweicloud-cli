@@ -58,11 +58,11 @@ hcloud ER BatchCreateResourceTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -86,6 +86,12 @@ hcloud ER BatchCreateResourceTags --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 204）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

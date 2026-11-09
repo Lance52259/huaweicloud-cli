@@ -21,10 +21,10 @@
     required    string    path    全域接入网关ID
   --peer_link_id
     required    string    path    全域接入网关对等体
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    显示字段列表
 ```
 
 ## 请求示例
@@ -49,10 +49,10 @@ hcloud DC ShowPeerLink --skeleton
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -74,54 +74,48 @@ hcloud DC ShowPeerLink --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  peer_link
-    string    -
-  peer_link.bandwidth_info
-    string    -
+  peer_link.id
+    string    peer link ID。
+  peer_link.tenant_id
+    string    租户项目ID
+  peer_link.name
+    string    专线内部连接(peer link)名字
+  peer_link.description
+    string    描述信息
+  peer_link.reason
+    string    失败原因
+  peer_link.global_dc_gateway_id
+    string    对应的专线全域接入网关ID
   peer_link.bandwidth_info.bandwidth_size
     integer    带宽值
   peer_link.bandwidth_info.gcb_id
     string    购买全域互连带宽包ID
-  peer_link.create_owner
-    string    创建归属服务名
-    - cc 云连接
-    - dc 云专线
-  peer_link.created_time
-    string    创建时间。
-  peer_link.description
-    string    描述信息
-  peer_link.global_dc_gateway_id
-    string    对应的专线全域接入网关ID
-  peer_link.id
-    string    peer link ID。
-  peer_link.instance_id
-    string    实例ID
-  peer_link.name
-    string    专线内部连接(peer link)名字
-  peer_link.peer_site
-    string    -
   peer_link.peer_site.gateway_id
     string    对端网关的ID
   peer_link.peer_site.link_id
     string    对端网关连接的ID(如：对端为ER时为attachment ID,对端为GDGW时为对端的PeerLink Id
-  peer_link.peer_site.project_id
-    string    对等体站点的项目ID
   peer_link.peer_site.region_id
     string    对端网关所在的Region
   peer_link.peer_site.site_code
     string    专线全域接入网关对应的站点位置
+  peer_link.peer_site.project_id
+    string    对等体站点的项目ID
   peer_link.peer_site.type
     string    对等体的类型
     - ER 企业路由器
     - GDGW 全域接入网关
-  peer_link.reason
-    string    失败原因
   peer_link.status
-    string    -
-  peer_link.tenant_id
-    string    租户项目ID
+    string    关联连接状态， - PENDING_CREATE (创建中) - PENDING_UPDATE (更新中) - ACTIVE (可用状态) - ERROR (失败状态)
+  peer_link.created_time
+    string    创建时间。
   peer_link.updated_time
     string    更新时间。
+  peer_link.create_owner
+    string    创建归属服务名
+    - cc 云连接
+    - dc 云专线
+  peer_link.instance_id
+    string    实例ID
   request_id
     string    请求ID。
 ```
@@ -144,14 +138,7 @@ hcloud DC ShowPeerLink --cli-profile=profileName --cli-jsonInput=request.json
     "id": "deddb081-a65b-4d3f-881a-c6a60114e9ad",
     "instance_id": "0851a5e0-6623-42c2-bb02-b8956e313dd8",
     "name": "peer_to_BJ4",
-    "peer_site": {
-      "gateway_id": "string",
-      "link_id": "string",
-      "project_id": "cn-north4",
-      "region_id": "cn-north4",
-      "site_code": "area-subArea-city",
-      "type": "ER"
-    },
+    "peer_site": "string",
     "reason": "global-dc-gateway-to-bj-region",
     "status": "ACTIVE",
     "tenant_id": "cef6293371db41929ffd7459d5fd6e01",

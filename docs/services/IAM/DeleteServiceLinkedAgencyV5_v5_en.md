@@ -30,6 +30,12 @@ hcloud IAM DeleteServiceLinkedAgencyV5/v5 --cli-profile=profileName --agency_id=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  deletion_task_id
+    string    ID of a deleted task.
+```
 
 ## Output Examples
 

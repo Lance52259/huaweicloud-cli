@@ -34,6 +34,20 @@ hcloud RAM ListResourceShareTags --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签"键"的标识符或名称。您可以将标签的值设置为空字符串，但不能设置为null。
+  tags.[N].values.[N]
+    array<string>    值。每个值最大长度255个字符 。不校验字符集。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

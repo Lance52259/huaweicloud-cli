@@ -45,11 +45,11 @@ hcloud DAS CancelShareConnections --skeleton
 ```json
 {
   "body": {
-    "shared_conn_id": "value",
+    "shared_conn_id": "string",
     "users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

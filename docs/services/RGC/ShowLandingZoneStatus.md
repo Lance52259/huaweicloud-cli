@@ -27,6 +27,30 @@ hcloud RGC ShowLandingZoneStatus --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  deployed_version
+    string    部署的Landing Zone版本。
+  landing_zone_status
+    string    Landing Zone的设置状态，包括进行中，已完成。
+  percentage_complete
+    integer    Landing Zone的完成进度。
+  percentage_details.[N].percentage_name
+    string    进度名称。
+  percentage_details.[N].percentage_status
+    string    进度状态。
+  landing_zone_action_type
+    string    Landing Zone当前需要执行的动作。
+  message.[N].level
+    string    Landing Zone的错误级别。
+  message.[N].message
+    string    Landing Zone详细的错误信息。
+  regions.[N].region
+    string    区域名字。
+  regions.[N].region_configuration_status
+    string    区域状态。
+```
 
 ## 输出示例
 

@@ -86,29 +86,29 @@ hcloud OptVerse CreateModelService/v1 --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "chat_id": "value",
-    "description": "value",
-    "infer_type": "value",
-    "name": "value",
-    "platform": "value",
-    "request_mode": "value",
+    "asset_id": "220795a9ac73c6ca5c848ab5f483f068",
+    "chat_id": "220795a9ac73c6ca5c83232343555",
+    "description": "this is a service",
+    "infer_type": "online",
+    "name": "test-service",
+    "platform": "Modelarts",
+    "request_mode": "REAL_TIME",
     "service_config": {
       "custom_spec": {
-        "ascend": "value",
-        "cpu": "value",
-        "gpu": "value",
-        "memory": "value"
+        "ascend": "string",
+        "cpu": "string",
+        "gpu": "string",
+        "memory": "string"
       },
-      "instance_count": 1,
-      "request_limit_per_second": 1,
-      "request_size_limit": 1,
-      "request_timeout": 1,
+      "instance_count": 0,
+      "request_limit_per_second": 0,
+      "request_size_limit": 0,
+      "request_timeout": 0,
       "user_env": {
         "{*}": "value"
       }
     },
-    "train_obs_output": "value"
+    "train_obs_output": "obs://bucket-demo/"
   },
   "path": {
     "project_id": "value"

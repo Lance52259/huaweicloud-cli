@@ -94,9 +94,9 @@ hcloud CDN SetStatsConfig/v2 --skeleton
         "enable": true
       }
     },
-    "config_type": 1,
-    "resource_name": "value",
-    "resource_type": "value"
+    "config_type": 0,
+    "resource_name": "all",
+    "resource_type": "www.example.com"
   }
 }
 ```
@@ -116,16 +116,6 @@ hcloud CDN SetStatsConfig/v2 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 输出示例
 
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## 常见错误码
 

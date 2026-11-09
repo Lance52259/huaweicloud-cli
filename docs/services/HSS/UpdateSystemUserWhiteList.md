@@ -55,8 +55,8 @@ hcloud HSS UpdateSystemUserWhiteList --skeleton
 ```json
 {
   "body": {
-    "host_id": "value",
-    "remarks": "value",
+    "host_id": "string",
+    "remarks": "remarks",
     "system_user_name_list": [
       {}
     ]

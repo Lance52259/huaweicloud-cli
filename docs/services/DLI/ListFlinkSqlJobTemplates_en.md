@@ -70,6 +70,30 @@ hcloud DLI ListFlinkSqlJobTemplates --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Message.
+  template_list.templates.[N].create_time
+    integer    Time when the template was created.
+  template_list.templates.[N].desc
+    string    Template description.
+  template_list.templates.[N].job_type
+    string    Template type.
+  template_list.templates.[N].name
+    string    Template name.
+  template_list.templates.[N].sql_body
+    string    Stream SQL statement, which includes at least the following three parts: source, query, and sink.
+  template_list.templates.[N].template_id
+    integer    Template ID
+  template_list.templates.[N].update_time
+    integer    Time when the template was updated.
+  template_list.total_count
+    integer    Total number of templates.
+```
 
 ## Output Examples
 

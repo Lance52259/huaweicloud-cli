@@ -35,21 +35,19 @@ hcloud EC ListEcnAccessPointByEcnId --cli-profile=profileName --domain_id=value 
 成功响应（HTTP 200）字段：
 
 ```text
-  access_points
-    array    -
-  access_points.attach_vpc_count
-    integer    关联VPC数量
-  access_points.bandwidth_size
-    integer    带宽
-  access_points.bind_ieg_count
-    integer    绑定智能企业网关数量
-  access_points.created_at
-    string    创建时间
-  access_points.id
+  access_points.[N].id
     string    企业连接网络接入点ID
-  access_points.region_id
+  access_points.[N].region_id
     string    区域ID
-  access_points.updated_at
+  access_points.[N].bandwidth_size
+    integer    带宽
+  access_points.[N].bind_ieg_count
+    integer    绑定智能企业网关数量
+  access_points.[N].attach_vpc_count
+    integer    关联VPC数量
+  access_points.[N].created_at
+    string    创建时间
+  access_points.[N].updated_at
     string    更新时间
 ```
 

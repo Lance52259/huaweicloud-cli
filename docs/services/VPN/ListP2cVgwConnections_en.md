@@ -38,32 +38,30 @@ hcloud VPN ListP2cVgwConnections --cli-profile=profileName --project_id=value --
 Successful response (HTTP 200) fields:
 
 ```text
-  connections
-    array    Specifies the connections.
-  connections.client_ip
-    string    Specifies the IP address of a client.
-  connections.client_user_name
-    string    Specifies the username of a client.
-  connections.client_virtual_ip
-    string    Specifies the virtual IP address of a client.
-  connections.connection_established_time
-    string    Specifies the time when a connection is established.
-  connections.connection_id
+  connections.[N].connection_id
     string    Specifies a connection ID.
-  connections.inbound_bytes
-    integer    Specifies the number of inbound bytes.
-  connections.inbound_packets
+  connections.[N].client_virtual_ip
+    string    Specifies the virtual IP address of a client.
+  connections.[N].client_ip
+    string    Specifies the IP address of a client.
+  connections.[N].client_user_name
+    string    Specifies the username of a client.
+  connections.[N].inbound_packets
     integer    Specifies the number of inbound packets.
-  connections.outbound_bytes
-    integer    Specifies the number of outbound bytes.
-  connections.outbound_packets
+  connections.[N].outbound_packets
     integer    Specifies the number of outbound packets.
-  connections.timestamp
+  connections.[N].inbound_bytes
+    integer    Specifies the number of inbound bytes.
+  connections.[N].outbound_bytes
+    integer    Specifies the number of outbound bytes.
+  connections.[N].connection_established_time
+    string    Specifies the time when a connection is established.
+  connections.[N].timestamp
     string    Specifies the timestamp.
-  request_id
-    string    Specifies a request ID.
   total_count
     integer    Indicates the total number of resources.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

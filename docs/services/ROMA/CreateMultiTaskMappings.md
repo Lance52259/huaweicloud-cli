@@ -75,36 +75,36 @@ hcloud ROMA CreateMultiTaskMappings --skeleton
 {
   "body": {
     "ext_info": {
-      "server_id": "value"
+      "server_id": "1111"
     },
     "mapping_columns": [
       {
-        "source_column": "value",
-        "source_column_length": "value",
-        "source_column_type": "value",
-        "target_column": "value",
-        "target_column_length": "value",
-        "target_column_type": "value"
+        "source_column": "ID",
+        "source_column_length": "100",
+        "source_column_type": "VARCHAR",
+        "target_column": "ID",
+        "target_column_length": "100",
+        "target_column_type": "VARCHAR"
       }
     ],
     "source_columns": [
       {
-        "field_length": "value",
-        "field_name": "value",
-        "field_type": "value"
+        "field_length": "100",
+        "field_name": "ID",
+        "field_type": "VARCHAR"
       }
     ],
-    "source_datasource_id": "value",
-    "source_table": "value",
+    "source_datasource_id": "30969b205e8f4392a25fb321112d1753",
+    "source_table": "Schema.Table1",
     "target_columns": [
       {
-        "field_length": "value",
-        "field_name": "value",
-        "field_type": "value"
+        "field_length": "100",
+        "field_name": "ID",
+        "field_type": "VARCHAR"
       }
     ],
-    "target_datasource_id": "value",
-    "target_table": "value"
+    "target_datasource_id": "30969b205e8f4392a25fb321112d1753",
+    "target_table": "Schema.Table2"
   },
   "path": {
     "instance_id": "value",

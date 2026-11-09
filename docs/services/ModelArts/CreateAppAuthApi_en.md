@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_method": "value",
-    "api_name": "value",
-    "api_path": "value",
-    "api_remark": "value",
-    "api_url": "value",
-    "auth_type": "value",
+    "api_method": "GET",
+    "api_name": "string",
+    "api_path": "string",
+    "api_remark": "string",
+    "api_url": "string",
+    "auth_type": "NONE",
     "support_app_code": true,
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

@@ -67,17 +67,17 @@ hcloud CAE CreateMonitorSystem --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "MonitorSystem",
     "spec": {
-      "access_key": "value",
-      "access_token": "value",
-      "access_value": "value",
-      "apm_application": "value",
-      "image_pull_policy": "value",
-      "instrumentation": "value",
-      "type": "value",
-      "version": "value"
+      "access_key": "string",
+      "access_token": "string",
+      "access_value": "string",
+      "apm_application": "string",
+      "image_pull_policy": "Always",
+      "instrumentation": "manual",
+      "type": "opentelemetry",
+      "version": "string"
     }
   },
   "path": {

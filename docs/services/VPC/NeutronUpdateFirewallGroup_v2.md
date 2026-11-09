@@ -53,10 +53,10 @@ hcloud VPC NeutronUpdateFirewallGroup/v2 --skeleton
   "body": {
     "firewall_group": {
       "admin_state_up": true,
-      "description": "value",
-      "egress_firewall_policy_id": "value",
-      "ingress_firewall_policy_id": "value",
-      "name": "value",
+      "description": "description-01",
+      "egress_firewall_policy_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62",
+      "ingress_firewall_policy_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62",
+      "name": "name-01",
       "ports": [
         {}
       ]

@@ -47,7 +47,7 @@ hcloud MetaStudio SignSpecialAgreement --skeleton
 ```json
 {
   "body": {
-    "agreement_type": "value",
+    "agreement_type": "AUTO_PAY",
     "to_sign": true
   },
   "path": {

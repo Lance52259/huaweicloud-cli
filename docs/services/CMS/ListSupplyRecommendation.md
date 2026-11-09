@@ -91,16 +91,16 @@ hcloud CMS ListSupplyRecommendation --skeleton
             {}
           ],
           "memory_gb_per_vcpu": {
-            "max": 1,
-            "min": 1
+            "max": 0,
+            "min": 0
           },
           "memory_mb": {
-            "max": 1,
-            "min": 1
+            "max": 0,
+            "min": 0
           },
           "vcpu_count": {
-            "max": 1,
-            "min": 1
+            "max": 0,
+            "min": 0
           }
         }
       ]
@@ -108,19 +108,19 @@ hcloud CMS ListSupplyRecommendation --skeleton
     "flavor_ids": [
       {}
     ],
-    "limit": 1,
+    "limit": 0,
     "locations": [
       {
-        "availability_zone_id": "value",
-        "region_id": "value"
+        "availability_zone_id": "string",
+        "region_id": "string"
       }
     ],
-    "marker": "value",
+    "marker": "string",
     "option": {
       "enable_spot": true,
-      "result_granularity": "value"
+      "result_granularity": "BY_REGION"
     },
-    "strategy": "value"
+    "strategy": "CAPACITY"
   },
   "path": {
     "domain_id": "value"

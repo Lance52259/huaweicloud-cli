@@ -54,10 +54,10 @@ hcloud IoTDA ShowTargetsInDevicePolicy --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "offset": 1,
-    "target_type": "value"
+    "limit": 0,
+    "marker": "string",
+    "offset": 0,
+    "target_type": "product"
   },
   "path": {
     "policy_id": "value",

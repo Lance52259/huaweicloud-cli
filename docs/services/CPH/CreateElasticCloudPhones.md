@@ -89,50 +89,50 @@ hcloud CPH CreateElasticCloudPhones --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "count": 1,
+    "availability_zone": "string",
+    "count": 0,
     "data_volume": {
-      "size": 1,
-      "volume_type": "value"
+      "size": 0,
+      "volume_type": "string"
     },
-    "enterprise_project_id": "value",
-    "image_id": "value",
-    "keypair_name": "value",
+    "enterprise_project_id": "string",
+    "image_id": "string",
+    "keypair_name": "string",
     "market_options": {
-      "charging_mode": "value",
+      "charging_mode": "string",
       "prepaid_options": {
         "auto_pay": true,
         "auto_renew": true,
-        "period_num": 1,
-        "period_type": "value"
+        "period_num": 0,
+        "period_type": "string"
       }
     },
-    "model_name": "value",
-    "name": "value",
+    "model_name": "string",
+    "name": "string",
     "nics": [
       {
-        "ipv6_bandwidth_id": "value",
+        "ipv6_bandwidth_id": "string",
         "ipv6_enable": true,
-        "subnet_id": "value"
+        "subnet_id": "string"
       }
     ],
     "public_ip": {
       "bandwidth": {
-        "charging_mode": "value",
-        "id": "value",
-        "share_type": "value",
-        "size": 1
+        "charging_mode": "string",
+        "id": "string",
+        "share_type": "string",
+        "size": 0
       },
-      "id": "value",
-      "type": "value"
+      "id": "string",
+      "type": "string"
     },
     "security_group_ids": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

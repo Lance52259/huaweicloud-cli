@@ -51,11 +51,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "server_certificate_config": {
-      "ocsp_server_ca_id": "value",
+      "ocsp_server_ca_id": "5c90fa7d3c4e4405e8525079",
       "ocsp_ssl_enable": true,
       "ocsp_stapling_enable": true
     },
-    "server_certificate_id": "value"
+    "server_certificate_id": "5c90fa7d3c4e4405e8525079"
   },
   "path": {
     "configuration_id": "value",

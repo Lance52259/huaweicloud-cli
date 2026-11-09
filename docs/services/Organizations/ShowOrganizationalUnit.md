@@ -32,6 +32,18 @@ hcloud Organizations ShowOrganizationalUnit --cli-profile=profileName --organiza
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  organizational_unit.id
+    string    与组织单元关联的唯一标识符（ID）。
+  organizational_unit.urn
+    string    组织单元的统一资源名称。
+  organizational_unit.name
+    string    组织单元的名称。
+  organizational_unit.created_at
+    string    组织单元的创建时间。
+```
 
 ## 输出示例
 

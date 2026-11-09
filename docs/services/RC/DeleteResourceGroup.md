@@ -33,15 +33,15 @@ hcloud RC DeleteResourceGroup --cli-profile=profileName --group_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  created
+  group_id
+    string    uuid
+  domain_id
+    string    -
+  group_name
     string    -
   description
     string    -
-  domain_id
-    string    -
-  group_id
-    string    uuid
-  group_name
+  created
     string    -
   updated
     string    -
@@ -52,14 +52,7 @@ hcloud RC DeleteResourceGroup --cli-profile=profileName --group_id=value
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "created": "string",
-  "description": "string",
-  "domain_id": "string",
-  "group_id": "string",
-  "group_name": "string",
-  "updated": "string"
-}
+"string"
 ```
 ### 错误响应示例（HTTP 400）
 

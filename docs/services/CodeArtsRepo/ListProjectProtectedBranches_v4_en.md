@@ -81,6 +81,74 @@ hcloud CodeArtsRepo ListProjectProtectedBranches/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    Unique ID of the protected branch.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  [N].name
+    string    **Definition**
+    Name of the protected branch.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+    **Constraints**
+    N/A
+    **Default Value**
+    N/A
+  [N].actions.[N].action
+    string    **Definition**:
+    Event name
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].enable
+    boolean    **Definition**:
+    Enabled or not
+  [N].actions.[N].users.[N]
+    array<object>    User information
+  [N].actions.[N].user_teams.[N].id
+    integer    **Definition:**
+    User group ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **Definition:**
+    User group name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].id
+    integer    **Definition**:
+    Unique role ID
+  [N].actions.[N].roles.[N].name
+    string    **Definition**:
+    Role name
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].roles.[N].related_role_id
+    string    **Definition**:
+    Role ID
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].roles.[N].chinese_name
+    string    **Definition**:
+    Role name (CN)
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].addition_switchers.[N].name
+    string    **Definition**:
+    Name of the forced operation
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].addition_switchers.[N].enable
+    boolean    **Definition**:
+    Whether to force open this operation.
+```
 
 ## Output Examples
 

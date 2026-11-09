@@ -54,17 +54,17 @@ hcloud SecMaster CreateServiceAgency/v1 --skeleton
   "body": {
     "organizations": [
       {
-        "account_id": "value",
-        "organization_id": "value"
+        "account_id": "78ce06b9b2484e9a8c40d38ca081c222",
+        "organization_id": "78ce06b9b2484e9a8c40d38ca081c222"
       }
     ],
     "role_descriptions": [
       {
-        "description": "value",
-        "display_name": "value",
-        "id": "value",
-        "role_description": "value",
-        "scope": "value"
+        "description": "获取RMS中租户资产信息",
+        "display_name": "RMS ReadOnlyAccess",
+        "id": "78ce06b9b2484e9a8c40d38ca081c222",
+        "role_description": "资产管理服务只读权限",
+        "scope": "DOMAIN"
       }
     ]
   },

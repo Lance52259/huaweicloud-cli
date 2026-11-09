@@ -22,7 +22,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --is_all
     required    boolean    body    Indicates whether to delete all sessions.
   --session_ids.[N]
-    optional    array<string>    body    ID of the session to be deleted.  When is_all is set to false, session_ids is mandatory.
+    optional    array<string>    body    Session ID.
 ```
 
 ## Examples

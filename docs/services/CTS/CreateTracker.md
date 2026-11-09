@@ -93,9 +93,9 @@ hcloud CTS CreateTracker --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "cts_admin_trust",
     "data_bucket": {
-      "data_bucket_name": "value",
+      "data_bucket_name": "string",
       "data_event": [
         {}
       ]
@@ -104,22 +104,22 @@ hcloud CTS CreateTracker --skeleton
     "is_organization_tracker": true,
     "is_support_trace_files_encryption": true,
     "is_support_validate": true,
-    "kms_id": "value",
+    "kms_id": "13a4207c-7abe-4b68-8510-16b84c3b5504",
     "management_event_selector": {
       "exclude_service": [
         {}
       ]
     },
     "obs_info": {
-      "bucket_lifecycle": 1,
-      "bucket_name": "value",
-      "compress_type": "value",
-      "file_prefix_name": "value",
-      "is_obs_created": true,
+      "bucket_lifecycle": "30",
+      "bucket_name": "obs-f1da",
+      "compress_type": "gzip",
+      "file_prefix_name": "yO8Q",
+      "is_obs_created": "true",
       "is_sort_by_service": true
     },
-    "tracker_name": "value",
-    "tracker_type": "value"
+    "tracker_name": "data-tracker-name",
+    "tracker_type": "system"
   },
   "path": {
     "project_id": "value"

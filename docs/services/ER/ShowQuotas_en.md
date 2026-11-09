@@ -21,8 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    array    query    enterprise router ID
   --routeTableId
     optional    array    query    route table ID
-  --type.[N]
-    optional    array<string>    query    Quota types that support filtering:
+  --type
+    optional    array    query    Quota types that support filtering:
     - er_instance: Quotas and usage for enterprise router instances
     - dc_attachment: Quotas and usage for dc attachment
     - vpc_attachment: Quotas and usage for vpc attachment
@@ -63,7 +63,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "routeTableId": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ],
     "vpcId": [
@@ -85,6 +85,22 @@ hcloud ER ShowQuotas --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.[N].quota_key
+    string    quotas type
+  quotas.[N].quota_limit
+    integer    The number of available quotas, -1 means unlimited
+  quotas.[N].used
+    integer    number of quota used
+  quotas.[N].unit
+    string    unit of usage
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+```
 
 ## Output Examples
 

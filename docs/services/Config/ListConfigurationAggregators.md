@@ -65,6 +65,32 @@ hcloud Config ListConfigurationAggregators --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  configuration_aggregators.[N].aggregator_name
+    string    资源聚合器名称。
+  configuration_aggregators.[N].aggregator_id
+    string    资源聚合器ID。
+  configuration_aggregators.[N].aggregator_urn
+    string    资源聚合器标识符。
+  configuration_aggregators.[N].aggregator_type
+    string    聚合器类型。
+  configuration_aggregators.[N].account_aggregation_sources.domain_ids.[N]
+    array<string>    domain_id。
+  configuration_aggregators.[N].updated_at
+    string    资源聚合器更新时间。
+  configuration_aggregators.[N].created_at
+    string    资源聚合器创建时间。
+  configuration_aggregators.[N].tags.[N].key
+    string    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
+  configuration_aggregators.[N].tags.[N].value
+    string    值。每个值最大长度255个unicode字符。value符合3.2 VALUE字符集规范。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

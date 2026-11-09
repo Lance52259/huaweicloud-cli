@@ -67,9 +67,9 @@ hcloud DWS ExecuteFlavorChange --skeleton
 ```json
 {
   "body": {
-    "change_mode": "value",
+    "change_mode": "string",
     "force_backup": true,
-    "target_flavor_id": "value"
+    "target_flavor_id": "string"
   },
   "path": {
     "cluster_id": "value",

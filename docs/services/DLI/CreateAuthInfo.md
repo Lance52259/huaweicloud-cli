@@ -60,18 +60,18 @@ hcloud DLI CreateAuthInfo --skeleton
 ```json
 {
   "body": {
-    "auth_info_name": "value",
-    "certificate_location": "value",
-    "datasource_type": "value",
-    "key_password": "value",
-    "keystore_location": "value",
-    "keystore_password": "value",
-    "keytab": "value",
-    "krb5_conf": "value",
-    "password": "value",
-    "truststore_location": "value",
-    "truststore_password": "value",
-    "user_name": "value"
+    "auth_info_name": "string",
+    "certificate_location": "string",
+    "datasource_type": "string",
+    "key_password": "string",
+    "keystore_location": "string",
+    "keystore_password": "string",
+    "keytab": "string",
+    "krb5_conf": "string",
+    "password": "string",
+    "truststore_location": "string",
+    "truststore_password": "string",
+    "user_name": "string"
   },
   "path": {
     "project_id": "value"

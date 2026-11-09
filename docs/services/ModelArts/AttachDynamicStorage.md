@@ -70,10 +70,10 @@ hcloud ModelArts AttachDynamicStorage --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "efs_id": "value",
-    "mount_path": "value",
-    "uri": "value"
+    "category": "OBSFS",
+    "efs_id": "string",
+    "mount_path": "/data/mnt/path/",
+    "uri": "obs://modelarts/notebook/"
   },
   "path": {
     "instance_id": "value",

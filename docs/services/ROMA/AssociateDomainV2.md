@@ -48,8 +48,8 @@ hcloud ROMA AssociateDomainV2 --skeleton
 {
   "body": {
     "is_http_redirect_to_https": true,
-    "min_ssl_version": "value",
-    "url_domain": "value"
+    "min_ssl_version": "TLSv1.1",
+    "url_domain": "www.company.com"
   },
   "path": {
     "group_id": "value",

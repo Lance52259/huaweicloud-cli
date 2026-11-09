@@ -50,12 +50,12 @@ hcloud DRS ListCompareResult/v3 --skeleton
 ```json
 {
   "body": {
-    "content_compare_id": "value",
+    "content_compare_id": "string",
     "current_page": 1,
-    "job_id": "value",
-    "line_compare_id": "value",
-    "object_level_compare_id": "value",
-    "per_page": 1
+    "job_id": "string",
+    "line_compare_id": "string",
+    "object_level_compare_id": "string",
+    "per_page": 2
   },
   "path": {
     "project_id": "value"

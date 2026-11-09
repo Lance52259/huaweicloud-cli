@@ -136,14 +136,14 @@ hcloud GaussDBforopenGauss SetNewBackupPolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "differential_period": "value",
-      "enable_standby_backup": true,
-      "file_split_size": 1,
-      "keep_days": 1,
-      "period": "value",
-      "prefetch_block": 1,
-      "rate_limit": 1,
-      "start_time": "value"
+      "differential_period": 30,
+      "enable_standby_backup": false,
+      "file_split_size": 1000,
+      "keep_days": 10,
+      "period": "1,2,3,4",
+      "prefetch_block": 1000,
+      "rate_limit": 20,
+      "start_time": "21:00-22:00"
     }
   },
   "path": {

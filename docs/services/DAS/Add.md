@@ -60,18 +60,18 @@ hcloud DAS Add --skeleton
 ```json
 {
   "body": {
-    "db_list": "value",
-    "end_at": 1,
-    "instance_id": "value",
-    "keyword": "value",
-    "node_id": "value",
-    "operation_list": "value",
-    "sql_template_ids": "value",
-    "start_at": 1,
-    "status_list": "value",
-    "thread_id_list": "value",
-    "trx_id_list": "value",
-    "user_list": "value"
+    "db_list": "",
+    "end_at": 1763713931000,
+    "instance_id": "bcfa975193f1402fa11a6d4fd6baf5fbin01",
+    "keyword": "",
+    "node_id": "",
+    "operation_list": "",
+    "sql_template_ids": "",
+    "start_at": 1763713601000,
+    "status_list": "",
+    "thread_id_list": "",
+    "trx_id_list": "",
+    "user_list": ""
   },
   "path": {
     "project_id": "value"

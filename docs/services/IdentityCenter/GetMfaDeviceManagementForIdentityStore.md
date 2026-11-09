@@ -32,6 +32,14 @@ hcloud IdentityCenter GetMfaDeviceManagementForIdentityStore --cli-profile=profi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identity_store_id
+    string    关联到IAM身份中心实例的身份源的全局唯一标识符（ID）。
+  user_permission
+    string    允许用户自行操作的MFA行为
+```
 
 ## 输出示例
 

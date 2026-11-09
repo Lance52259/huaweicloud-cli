@@ -64,18 +64,18 @@ hcloud BCC CreateReportSetting --skeleton
 {
   "body": {
     "enabled": true,
-    "frequency": 1,
+    "frequency": 7,
     "region_ids": [
       {}
     ],
-    "report_name_prefix": "value",
-    "report_template_name": "value",
+    "report_name_prefix": "my-report-",
+    "report_template_name": "my-template-name",
     "resource_types": [
       {}
     ],
-    "retention_duration": 1,
-    "setting_name": "value",
-    "time_range": 1
+    "retention_duration": 100,
+    "setting_name": "my-setting-name",
+    "time_range": 7
   },
   "path": {
     "domain_id": "value"

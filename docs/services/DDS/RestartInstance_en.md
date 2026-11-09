@@ -93,8 +93,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "is_force": true,
     "is_serial": true,
-    "target_id": "value",
-    "target_type": "value"
+    "target_id": "string",
+    "target_type": "mongos"
   },
   "path": {
     "instance_id": "value",

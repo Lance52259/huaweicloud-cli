@@ -76,6 +76,52 @@ hcloud CodeArtsRepo ListMergeRequestApproverSettings/v4 --cli-profile=profileNam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    **Definition**
+    Primary key ID.
+  [N].target
+    string    **Definition**
+    Branch. The asterisk (*) can be used as a wildcard. For example, dev* indicates all branches starting with dev.
+  [N].target_type
+    string    Setting type. Currently, only the branch type is available.
+  [N].is_use_approval
+    boolean    Approval mode or not. Approval mode: true; score mode: false
+  [N].approval_required_reviewers
+    integer    Minimum number of reviewers
+  [N].approval_required_approvers
+    integer    Minimum number of approvers
+  [N].reset_approvals_on_push
+    boolean    Whether to reset approving gate status during push
+  [N].reset_reviewers_on_push
+    boolean    Whether to reset review gate status during push
+  [N].approvers_from_project
+    boolean    Whether to add approvers or reviewers only from the following
+  [N].append_reviewer_ids.[N]
+    array<integer>    ID list of reviewers to be added
+  [N].append_reviewers.[N]
+    array<object>    User information
+  [N].append_approver_ids.[N]
+    array<integer>    ID list of approvers to be added
+  [N].append_approvers.[N]
+    array<object>    User information
+  [N].only_merge_when_pipeline_pass
+    boolean    Whether to enable the pipeline gate
+  [N].assignee_ids.[N]
+    array<integer>    Merger ID list
+  [N].assignees.[N]
+    array<object>    User information
+  [N].approver_ids.[N]
+    array<integer>    Approver ID list
+  [N].approvers.[N]
+    array<object>    User information
+  [N].reviewer_ids.[N]
+    array<integer>    Reviewer ID list
+  [N].reviewers.[N]
+    array<object>    User information
+```
 
 ## Output Examples
 

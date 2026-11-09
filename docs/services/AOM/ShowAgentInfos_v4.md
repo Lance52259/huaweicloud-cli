@@ -53,8 +53,8 @@ hcloud AOM ShowAgentInfos/v4 --skeleton
     "ecs_id_list": [
       {}
     ],
-    "page": 1,
-    "page_size": 1
+    "page": 0,
+    "page_size": 0
   }
 }
 ```

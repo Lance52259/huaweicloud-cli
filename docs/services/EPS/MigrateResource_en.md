@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "associated": true,
-    "project_id": "value",
-    "region_id": "value",
-    "resource_id": "value",
-    "resource_type": "value"
+    "project_id": "string",
+    "region_id": "string",
+    "resource_id": "string",
+    "resource_type": "string"
   },
   "path": {
     "enterprise_project_id": "value"

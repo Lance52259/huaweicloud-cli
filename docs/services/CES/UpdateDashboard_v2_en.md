@@ -207,22 +207,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dashboard_name": "value",
+    "dashboard_name": "Huawei Cloud full-screen monitoring dashboard.",
     "extend_info": {
-      "display_time": 1,
+      "display_time": 0,
       "enable_legend": true,
       "enable_screen_auto_play": true,
-      "filter": "value",
-      "from": 1,
-      "full_screen_widget_num": 1,
-      "period": "value",
-      "refresh_time": 1,
-      "screen_color": "value",
-      "time_interval": 1,
-      "to": 1
+      "filter": "average",
+      "from": 0,
+      "full_screen_widget_num": 0,
+      "period": "1",
+      "refresh_time": 0,
+      "screen_color": "string",
+      "time_interval": 10000,
+      "to": 0
     },
     "is_favorite": true,
-    "row_widget_num": 1
+    "row_widget_num": 3
   },
   "path": {
     "dashboard_id": "value",

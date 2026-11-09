@@ -79,53 +79,43 @@ hcloud AIDataLake ListV2RayFederations --cli-profile=profileName --cli-jsonInput
 Successful response (HTTP 200) fields:
 
 ```text
-  ray_federations
-    array    **Parameter Description**: Rayfederation endpoint list。
-  ray_federations.create_time
-    string    -
-  ray_federations.creator
-    string    **Parameter Description**: Resource owner information.
-  ray_federations.creator.domain_id
-    string    **Parameter Description**: Tenant ID.
-    **Value Range**: Length is 1-64 characters.
-  ray_federations.creator.domain_name
-    string    **Parameter Description**: Tenant name.
-    **Value Range**: Length is 1-64 characters.
-  ray_federations.creator.user_id
-    string    **Parameter Description**: User ID.
-    **Value Range**: Length is 1-64 characters.
-  ray_federations.creator.user_name
-    string    **Parameter Description**: User name.
-    **Value Range**: Length is 1-64 characters.
-  ray_federations.description
-    string    **Parameter Description**: RayFederation endpoint description.
-    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is 0-1024 characters.
-  ray_federations.display_name
-    string    **Parameter Description**: Rayfederation endpoint display name.
-    **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
-  ray_federations.error
-    string    **Parameter Description**: Text message content returned on failure, including error code and error description.
-  ray_federations.error.error_code
-    string    **Parameter Description**: Error code when status is failed.
-    **Value Range**: Length is0~36characters.
-  ray_federations.error.error_msg
-    string    **Parameter Description**: Error when status is failed message.
-    **Value Range**: Length is 0-1024 characters.
-  ray_federations.id
+  total
+    integer    **Parameter Description**: RayFederation endpoint total record count.
+    **Value Range**: Integer greater than or equal to 0.
+  ray_federations.[N].id
     string    **Parameter Description**: Rayfederation endpoint ID.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
-  ray_federations.name
+  ray_federations.[N].name
     string    **Parameter Description**: Rayfederation endpoint name.
     **Value Range**: Supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number, length is 1-63 characters.
-  ray_federations.ray_cluster_list
-    array    **Parameter Description**: RayCluster Endpoint information list.
-  ray_federations.ray_cluster_list.id
+  ray_federations.[N].display_name
+    string    **Parameter Description**: Rayfederation endpoint display name.
+    **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
+  ray_federations.[N].description
+    string    **Parameter Description**: RayFederation endpoint description.
+    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is 0-1024 characters.
+  ray_federations.[N].status
+    string    **Parameter Description**: Ray federation endpoint status.
+    **Value Range**: 
+      - RUNNING: Running.
+      - LIMITED_AVAILABLE: Some endpoints available.
+      - FAULT: Fault.
+      - WAITING: Waiting.
+  ray_federations.[N].error
+    string    **Parameter Description**: Text message content returned on failure, including error code and error description.
+  ray_federations.[N].error.error_code
+    string    **Parameter Description**: Error code when status is failed.
+    **Value Range**: Length is0~36characters.
+  ray_federations.[N].error.error_msg
+    string    **Parameter Description**: Error when status is failed message.
+    **Value Range**: Length is 0-1024 characters.
+  ray_federations.[N].ray_cluster_list.[N].id
     string    **Parameter Description**: RayClusterEndpoint ID.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
-  ray_federations.ray_cluster_list.name
+  ray_federations.[N].ray_cluster_list.[N].name
     string    **Parameter Description**: RayClusterEndpoint name.
     **Value Range**: Supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number, length is 1-63 characters.
-  ray_federations.ray_cluster_list.status
+  ray_federations.[N].ray_cluster_list.[N].status
     string    **Parameter Description**: RayCluster endpoint status.
     **Value Range**: 
       - CREATING: Creating.
@@ -140,18 +130,30 @@ Successful response (HTTP 200) fields:
       - INACTIVE: Inactive.
       - ON_DEMAND_FROZEN: On-demand frozen.
       - ABNORMAL: Abnormal.
-  ray_federations.status
-    string    **Parameter Description**: Ray federation endpoint status.
-    **Value Range**: 
-      - RUNNING: Running.
-      - LIMITED_AVAILABLE: Some endpoints available.
-      - FAULT: Fault.
-      - WAITING: Waiting.
-  ray_federations.update_time
+  ray_federations.[N].create_time
     string    -
-  total
-    integer    **Parameter Description**: RayFederation endpoint total record count.
-    **Value Range**: Integer greater than or equal to 0.
+  ray_federations.[N].create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  ray_federations.[N].update_time
+    string    -
+  ray_federations.[N].update_time
+    string    **Parameter Description**: Resource update time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  ray_federations.[N].creator
+    string    **Parameter Description**: Resource owner information.
+  ray_federations.[N].creator.domain_name
+    string    **Parameter Description**: Tenant name.
+    **Value Range**: Length is 1-64 characters.
+  ray_federations.[N].creator.domain_id
+    string    **Parameter Description**: Tenant ID.
+    **Value Range**: Length is 1-64 characters.
+  ray_federations.[N].creator.user_name
+    string    **Parameter Description**: User name.
+    **Value Range**: Length is 1-64 characters.
+  ray_federations.[N].creator.user_id
+    string    **Parameter Description**: User ID.
+    **Value Range**: Length is 1-64 characters.
 ```
 
 ## Output Examples
@@ -162,7 +164,7 @@ Successful response (HTTP 200) fields:
 {
   "ray_federations": [
     {
-      "create_time": "2025-01-10T03:37:12.000+00:00",
+      "create_time": {},
       "creator": {
         "domain_id": "string",
         "domain_name": "string",
@@ -185,10 +187,55 @@ Successful response (HTTP 200) fields:
         }
       ],
       "status": "RUNNING",
-      "update_time": "2025-01-10T03:37:12.000+00:00"
+      "update_time": {}
     }
   ],
   "total": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

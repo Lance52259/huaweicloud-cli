@@ -125,10 +125,10 @@ hcloud iDMEClassicAPI ShowLogicalDeleteUsingPost --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "id": "value",
-      "modifier": "value"
+      "id": "777",
+      "modifier": "test1"
     }
   },
   "path": {

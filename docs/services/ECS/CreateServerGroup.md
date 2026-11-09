@@ -56,7 +56,7 @@ hcloud ECS CreateServerGroup --skeleton
 {
   "body": {
     "server_group": {
-      "name": "value",
+      "name": "test",
       "policies": [
         {}
       ]

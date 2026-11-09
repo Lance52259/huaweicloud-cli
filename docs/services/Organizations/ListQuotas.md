@@ -30,6 +30,20 @@ hcloud Organizations ListQuotas --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.resources.[N].type
+    string    配额类型。account：账号；organizational_unit：组织单元；policy：策略。
+  quotas.resources.[N].quota
+    integer    配额数量。
+  quotas.resources.[N].min
+    integer    最小配额。
+  quotas.resources.[N].max
+    integer    最大配额。
+  quotas.resources.[N].used
+    integer    已使用数量。
+```
 
 ## 输出示例
 

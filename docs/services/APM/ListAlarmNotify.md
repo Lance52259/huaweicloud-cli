@@ -44,10 +44,10 @@ hcloud APM ListAlarmNotify --skeleton
 ```json
 {
   "body": {
-    "alarm_data_id": 1,
-    "page": 1,
-    "page_size": 1,
-    "region": "value"
+    "alarm_data_id": 0,
+    "page": 0,
+    "page_size": 0,
+    "region": "string"
   }
 }
 ```

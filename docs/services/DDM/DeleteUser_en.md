@@ -33,6 +33,12 @@ hcloud DDM DeleteUser --cli-profile=profileName --project_id=value --instance_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    Username of the DDM account.
+```
 
 ## Output Examples
 

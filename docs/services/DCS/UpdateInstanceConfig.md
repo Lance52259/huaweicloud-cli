@@ -46,9 +46,9 @@ hcloud DCS UpdateInstanceConfig --skeleton
   "body": {
     "redis_config": [
       {
-        "param_id": "value",
-        "param_name": "value",
-        "param_value": "value"
+        "param_id": 1,
+        "param_name": "timeout",
+        "param_value": 100
       }
     ]
   },

@@ -72,8 +72,8 @@ hcloud DWS UpdateSchemas --skeleton
 ```json
 {
   "body": {
-    "perm_space": "value",
-    "schema_name": "value"
+    "perm_space": "string",
+    "schema_name": "string"
   },
   "path": {
     "cluster_id": "value",

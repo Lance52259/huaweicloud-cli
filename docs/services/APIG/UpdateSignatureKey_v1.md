@@ -43,9 +43,9 @@ hcloud APIG UpdateSignatureKey/v1 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "sign_key": "value",
-    "sign_secret": "value"
+    "name": "signature01",
+    "sign_key": "abcd_123456789123456",
+    "sign_secret": "sig******ret"
   },
   "path": {
     "sign_id": "value"

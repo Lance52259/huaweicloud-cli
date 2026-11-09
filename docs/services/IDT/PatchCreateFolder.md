@@ -110,56 +110,56 @@ hcloud IDT PatchCreateFolder --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "aclEntry": "value",
-        "businessCode": "value",
+        "aclEntry": "string",
+        "businessCode": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "description": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
-        "extAttrMap": "value",
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
+        "extAttrMap": {},
         "extAttrs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": {}
           }
         ],
-        "id": 1,
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
         "parentNode": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "rdmExtensionType": "value",
+        "rdmExtensionType": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "type": "value"
+        "type": "string"
       }
     ]
   },

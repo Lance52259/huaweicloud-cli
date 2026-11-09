@@ -116,42 +116,42 @@ hcloud IoTDM CreateInstance --skeleton
 {
   "body": {
     "additional_params": {
-      "ciphering_algorithm": "value",
+      "ciphering_algorithm": "COMMON_ALGORITHM",
       "port_info": {
-        "app_amqps_port": 1,
-        "app_https_port": 1,
-        "app_mqtts_port": 1,
-        "device_coap_port": 1,
-        "device_coaps_port": 1,
-        "device_https_port": 1,
-        "device_mqtt_port": 1,
-        "device_mqtts_port": 1
+        "app_amqps_port": 5671,
+        "app_https_port": 443,
+        "app_mqtts_port": 8883,
+        "device_coap_port": 5683,
+        "device_coaps_port": 5684,
+        "device_https_port": 443,
+        "device_mqtt_port": 1883,
+        "device_mqtts_port": 8883
       },
-      "security_group_id": "value",
-      "smn_topic_urn": "value",
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "security_group_id": "d22e47e9-cfad-4254-8a29-d2a56a07681d",
+      "smn_topic_urn": "urn:smn:regionId:762bdb3251034f268af0e395c53ebcd:test_topic_v1",
+      "subnet_id": "d22e47e9-cfad-4254-8a29-d2a56a076",
+      "vpc_id": "d22e47e9-cfad-4254-8a29-d2a56a076811"
     },
     "charge_info": {
-      "charge_mode": "value",
-      "is_auto_pay": true,
-      "is_auto_renew": true,
+      "charge_mode": "prePaid",
+      "is_auto_pay": "true",
+      "is_auto_renew": "true",
       "period_num": 1,
-      "period_type": "value",
-      "promotion_infos": "value"
+      "period_type": "year",
+      "promotion_infos": "string"
     },
-    "description": "value",
-    "enterprise_project_id": "value",
+    "description": "IoTDA instance for test.",
+    "enterprise_project_id": "d22e47e9-cfad-4254-8a29-d2a56a07681d",
     "flavor": {
       "size": 1,
-      "type": "value"
+      "type": "iotda.standard.s1"
     },
-    "instance_type": "value",
-    "name": "value",
+    "instance_type": "standard",
+    "name": "iotda_instance",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "PRO",
+        "value": "yes"
       }
     ]
   },

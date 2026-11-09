@@ -32,7 +32,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --tags.[N].key
     optional    string    body    The tag key.
   --tags.[N].values.[N]
-    optional    array<string>    body    The list of tag values.
+    optional    array<string>    body    The tag value.
 ```
 
 ## Examples
@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "name"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -89,6 +89,26 @@ hcloud GA ListResourcesByTag --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Specifies the resource ID.
+  resources.[N].resource_name
+    string    Specifies resource name.
+  resources.[N].tags.[N].key
+    string    The tag key.
+    - A key can contain 1 to 128 characters. It cannot be left blank.
+    - A key can contain UTF-8 letters, digits, spaces, and the following characters _.:=+-@
+    - Do not enter a tag key starting with **_sys_**. Tag keys starting with **_sys_** are system tags.
+  resources.[N].tags.[N].value
+    string    The tag value.
+    - A value can contain 0 to 255 characters.
+    - A value can contain UTF-8 letters, digits, spaces, and the following characters _.:/=+-@
+    - The tag value can be empty or null.
+  total_count
+    integer    Specifies the total number of resources.
+```
 
 ## Output Examples
 

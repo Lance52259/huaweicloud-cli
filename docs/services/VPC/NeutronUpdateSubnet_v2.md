@@ -58,8 +58,8 @@ hcloud VPC NeutronUpdateSubnet/v2 --skeleton
     "subnet": {
       "allocation_pools": [
         {
-          "end": "value",
-          "start": "value"
+          "end": "string",
+          "start": "string"
         }
       ],
       "dns_nameservers": [
@@ -68,11 +68,11 @@ hcloud VPC NeutronUpdateSubnet/v2 --skeleton
       "enable_dhcp": true,
       "host_routes": [
         {
-          "destination": "value",
-          "nexthop": "value"
+          "destination": "string",
+          "nexthop": "string"
         }
       ],
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

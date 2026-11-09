@@ -69,14 +69,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       }
     },
-    "command_param": "value",
-    "description": "value",
-    "execute_path": "value",
-    "name": "value",
-    "sandbox_enable": true,
-    "state": "value",
-    "version": "value",
-    "work_path": "value"
+    "command_param": "",
+    "description": "Google Chrome",
+    "execute_path": "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "name": "Chrome",
+    "sandbox_enable": false,
+    "state": "NORMAL",
+    "version": "99.0.4844.51",
+    "work_path": "C:\\Users\\zhangSan\\AppData\\Local\\Google\\Chrome"
   },
   "path": {
     "app_group_id": "value",

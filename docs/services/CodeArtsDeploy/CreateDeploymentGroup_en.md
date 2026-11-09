@@ -48,13 +48,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "is_proxy_mode": 1,
-    "name": "value",
-    "os": "value",
-    "project_id": "value",
-    "region_name": "value",
-    "slave_cluster_id": "value"
+    "name": "string",
+    "os": "windows",
+    "project_id": "string",
+    "region_name": "string",
+    "slave_cluster_id": "string"
   }
 }
 ```

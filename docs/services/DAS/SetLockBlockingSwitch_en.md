@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "instance_id": "value",
-    "retention_hours": 1,
-    "switch_on": true
+    "engine_type": "sqlserver",
+    "instance_id": "string",
+    "retention_hours": 168,
+    "switch_on": false
   },
   "path": {
     "project_id": "value"

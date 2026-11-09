@@ -34,6 +34,14 @@ hcloud EC ShowEquipmentDnsInfo --cli-profile=profileName --domain_id=value --equ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  master_dns
+    string    主DNS
+  slave_dns
+    string    备DNS
+```
 
 ## 输出示例
 

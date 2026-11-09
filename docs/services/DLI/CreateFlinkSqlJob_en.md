@@ -131,56 +131,56 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "checkpoint_enabled": true,
-    "checkpoint_interval": 1,
+    "checkpoint_enabled": false,
+    "checkpoint_interval": 10,
     "checkpoint_mode": 1,
-    "cu_number": 1,
-    "desc": "value",
-    "dirty_data_strategy": "value",
+    "cu_number": 2,
+    "desc": "ECS Job.",
+    "dirty_data_strategy": "\"0\"",
     "edge_group_ids": [
       {}
     ],
-    "execution_agency_urn": "value",
-    "flink_log_config": "value",
-    "flink_version": "value",
-    "idle_state_retention": 1,
-    "job_type": "value",
-    "log_enabled": true,
-    "manager_cu_number": 1,
-    "name": "value",
-    "obs_bucket": "value",
+    "execution_agency_urn": "string",
+    "flink_log_config": "string",
+    "flink_version": "string",
+    "idle_state_retention": 100,
+    "job_type": "flink_opensource_sql_job",
+    "log_enabled": false,
+    "manager_cu_number": 0,
+    "name": "myjob",
+    "obs_bucket": "my_obs_bucket",
     "parallel_number": 1,
-    "queue_name": "value",
+    "queue_name": "queue",
     "resource_config": {
       "jobmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       },
-      "max_slot": 1,
-      "parallel_number": 1,
+      "max_slot": 0,
+      "parallel_number": 0,
       "taskmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       }
     },
-    "resource_config_version": "value",
-    "restart_when_exception": true,
-    "resume_checkpoint": true,
-    "resume_max_num": 1,
-    "run_mode": "value",
-    "runtime_config": "value",
-    "smn_topic": "value",
-    "sql_body": "value",
+    "resource_config_version": "string",
+    "restart_when_exception": false,
+    "resume_checkpoint": false,
+    "resume_max_num": 0,
+    "run_mode": "shared_cluster",
+    "runtime_config": "string",
+    "smn_topic": "cs_job_exception",
+    "sql_body": "select * from source_table",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "template_id": 1,
-    "tm_cus": 1,
-    "tm_slot_num": 1,
-    "udf_jar_url": "value"
+    "template_id": 100000,
+    "tm_cus": 0,
+    "tm_slot_num": 0,
+    "udf_jar_url": "group/test.jar"
   },
   "path": {
     "project_id": "value"
@@ -200,6 +200,20 @@ hcloud DLI CreateFlinkSqlJob --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value true indicates that the request is executed.
+  job.job_id
+    integer    Job ID.
+  job.status_desc
+    string    Description of current job status, including the cause of abnormal status and suggestions.
+  job.status_name
+    string    Name of job status.
+  message
+    string    Messages
+```
 
 ## Output Examples
 

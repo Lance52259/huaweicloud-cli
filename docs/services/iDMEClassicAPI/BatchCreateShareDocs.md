@@ -211,16 +211,16 @@ hcloud iDMEClassicAPI BatchCreateShareDocs --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "auth_type": "value",
-        "modifier": "value",
-        "share_user_id": "value",
-        "share_user_name": "value",
-        "shared_user_id": "value",
-        "shared_user_name": "value",
-        "structured_doc_id": "value"
+        "auth_type": "string",
+        "modifier": "string",
+        "share_user_id": "string",
+        "share_user_name": "string",
+        "shared_user_id": "string",
+        "shared_user_name": "string",
+        "structured_doc_id": "string"
       }
     ]
   },

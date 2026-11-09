@@ -69,13 +69,13 @@ hcloud CodeArtsRepo AddTrustedIpAddress/v4 --skeleton
 ```json
 {
   "body": {
-    "download_flag": 1,
-    "ip_end": "value",
-    "ip_start": "value",
-    "ip_type": 1,
-    "remark": "value",
-    "upload_flag": 1,
-    "view_flag": 1
+    "download_flag": 0,
+    "ip_end": "string",
+    "ip_start": "string",
+    "ip_type": 0,
+    "remark": "string",
+    "upload_flag": 0,
+    "view_flag": 0
   },
   "path": {
     "id": 1
@@ -95,6 +95,66 @@ hcloud CodeArtsRepo AddTrustedIpAddress/v4 --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    **参数解释：**
+    白名单id。
+  repository_id
+    integer    **参数解释：**
+    仓库id。
+  ip_range
+    string    **参数解释：**
+    ip范围。
+  ip_type
+    integer    **参数解释：**
+    格式类型。
+    - 0，表示指定ip。
+    - 1，表示ip范围。
+    - 2，表示CIDR。
+  ip_start
+    string    **参数解释：**
+    起始ip。
+  ip_end
+    string    **参数解释：**
+    结束ip。
+  view_flag
+    integer    **参数解释：**
+    是否允许访问代码仓库。
+    - 0，表示禁止访问。
+    - 1，表示允许访问。
+  download_flag
+    integer    **参数解释：**
+    是否允许下载代码。
+    - 0，表示禁止下载。
+    - 1，表示允许下载。
+  upload_flag
+    integer    **参数解释：**
+    是否允许提交代码。
+    - 0，表示禁止提交。
+    - 1，表示允许提交。
+  remark
+    string    **参数解释：**
+    备注。
+    **取值范围：**
+    字符串长度不少于0，不超过200。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **参数解释：**
+    MMM dd, yyyy hh:mm:ss a
+  updated_at
+    string    **参数解释：**
+    更新时间。
+    **参数解释：**
+    MMM dd, yyyy hh:mm:ss a
+  order_flag
+    integer    **参数解释：**
+    排序。
+    - 0，表示默认规则。
+    - 1，表示自定义规则。
+```
 
 ## 输出示例
 

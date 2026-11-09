@@ -62,13 +62,13 @@ hcloud CMS UpdateAutoLaunchGroup --skeleton
 ```json
 {
   "body": {
-    "excess_fulfilled_capacity_behavior": "value",
-    "guarantee_plan_id": "value",
-    "instances_behavior_with_expiration": "value",
-    "name": "value",
-    "spot_price": 1,
-    "stable_capacity": 1,
-    "target_capacity": 1
+    "excess_fulfilled_capacity_behavior": "terminate",
+    "guarantee_plan_id": "string",
+    "instances_behavior_with_expiration": "terminate",
+    "name": "string",
+    "spot_price": 0,
+    "stable_capacity": 0,
+    "target_capacity": 0
   },
   "path": {
     "auto_launch_group_id": "value",

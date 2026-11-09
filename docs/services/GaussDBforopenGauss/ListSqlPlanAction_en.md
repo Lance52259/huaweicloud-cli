@@ -91,9 +91,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "offset": "value",
-    "page_size": "value",
-    "sql_id": "value"
+    "offset": 0,
+    "page_size": 10,
+    "sql_id": "948101031"
   },
   "path": {
     "instance_id": "value",

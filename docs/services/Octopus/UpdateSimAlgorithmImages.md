@@ -54,14 +54,14 @@ hcloud Octopus UpdateSimAlgorithmImages --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "created_at": 1,
-    "id": 1,
-    "keyword": "value",
-    "pkg_log_dir": "value",
-    "updated_at": 1,
-    "url": "value",
-    "workspace": "value"
+    "command": "string",
+    "created_at": 0,
+    "id": 0,
+    "keyword": "string",
+    "pkg_log_dir": "string",
+    "updated_at": 0,
+    "url": "string",
+    "workspace": "string"
   },
   "path": {
     "id": 1,
@@ -85,22 +85,22 @@ hcloud Octopus UpdateSimAlgorithmImages --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  command
-    string    运行命令
-  created_at
-    number    -
+  url
+    string    -
   id
     integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  command
+    string    运行命令
+  workspace
+    string    运行目录，构建类型需要
   keyword
     string    算法关键字
   pkg_log_dir
     string    目录打包路径
-  updated_at
-    number    -
-  url
-    string    -
-  workspace
-    string    运行目录，构建类型需要
 ```
 
 ## 输出示例

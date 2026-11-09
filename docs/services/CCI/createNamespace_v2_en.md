@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
@@ -57,7 +57,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "finalizers": [

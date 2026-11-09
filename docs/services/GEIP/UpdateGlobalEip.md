@@ -19,9 +19,9 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP的ID
   --dry_run
     optional    boolean    body    -
   --global_eip.description
@@ -52,8 +52,8 @@ hcloud GEIP UpdateGlobalEip --skeleton
   "body": {
     "dry_run": true,
     "global_eip": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {
@@ -75,6 +75,19 @@ hcloud GEIP UpdateGlobalEip --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  global_eip
+    string    全域弹性公网IP信息
+  global_eip.id
+    string    全域弹性公网IP的ID
+  global_eip.name
+    string    - 功能说明：全域弹性公网IP名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+  job_id
+    string    本次请求的job id
+```
 
 ## 输出示例
 

@@ -70,10 +70,6 @@ hcloud Octopus QueryJobLogDetail --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
@@ -82,6 +78,8 @@ hcloud Octopus QueryJobLogDetail --cli-profile=profileName --cli-jsonInput=reque
     string    内容
   payload.item.end_byte
     integer    文件末位字节
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

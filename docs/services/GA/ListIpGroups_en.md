@@ -34,6 +34,44 @@ hcloud GA ListIpGroups --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  ip_groups.[N].id
+    string    Specifies the ID of the IP address group.
+  ip_groups.[N].name
+    string    Specifies the name of the IP address group.
+  ip_groups.[N].description
+    string    Describes the IP address group.
+  ip_groups.[N].status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  ip_groups.[N].ip_list.[N].cidr
+    string    Specifies the CIDR block in the IP address group.
+  ip_groups.[N].ip_list.[N].description
+    string    Describes the CIDR block in the IP address group.
+  ip_groups.[N].ip_list.[N].created_at
+    string    Specifies the time when the resource was created.
+  ip_groups.[N].associated_listeners.[N].listener_id
+    string    Specifies the listener ID.
+  ip_groups.[N].associated_listeners.[N].type
+    string    Specifies the access control policy type. The value can be one of the following:
+    - BLACK: blacklist
+    - WHITE: whitelist
+  ip_groups.[N].created_at
+    string    Specifies the time when the resource was created.
+  ip_groups.[N].updated_at
+    string    Specifies the time when the resource was updated.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+```
 
 ## Output Examples
 

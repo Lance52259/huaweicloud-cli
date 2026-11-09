@@ -66,7 +66,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "source": {
       "backup_id": "value",
       "database_name": {
-        "{*}": "value"
+        "{*}": {
+          "oldDbName": "newDbName"
+        }
       },
       "instance_id": "value",
       "restore_all_database": true,

@@ -96,17 +96,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_value": "value",
+    "asset_value": "important",
     "export_header_list": [
       {}
     ],
-    "export_size": 1,
-    "group_name": "value",
-    "host_ip": "value",
-    "host_name": "value",
-    "status": "value",
-    "vul_id": "value",
-    "vul_type": "value"
+    "export_size": 0,
+    "group_name": "string",
+    "host_ip": "string",
+    "host_name": "string",
+    "status": "linux_vul",
+    "vul_id": "string",
+    "vul_type": "linux_vul"
   },
   "path": {
     "project_id": "value"

@@ -20,6 +20,8 @@
     optional    string    query    当用户开启企业项目功能时，该参数生效，表示在当前企业项目下添加缓存刷新任务，"all"代表所有项目。注意：当使用子帐号调用接口时，该参数必传。
     
     您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id。
+  --refresh_task
+    required    string    body    缓存刷新设置。
   --refresh_task.urls.[N]
     required    array<string>    body    需要刷新的URL必须带有“http://”或“https://”，多个URL用逗号分隔（"url1", "url2"），单个url的长度限制为4096字符，单次最多输入1000个url，如果输入的是目录，支持100个目录刷新。
       > - 如果您需要刷新的URL中有中文，请同时刷新中文URL（输入中文URL且不开启zh_url_encode）和转码后的URL（输入中文URL且开启zh_url_encode）。
@@ -50,12 +52,12 @@ hcloud CDN CreateRefreshTasks/v2 --skeleton
 {
   "body": {
     "refresh_task": {
-      "mode": "value",
-      "type": "value",
+      "mode": "all",
+      "type": "file",
       "urls": [
         {}
       ],
-      "zh_url_encode": true
+      "zh_url_encode": false
     }
   },
   "query": {
@@ -76,6 +78,12 @@ hcloud CDN CreateRefreshTasks/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  refresh_task
+    string    任务ID。
+```
 
 ## 输出示例
 

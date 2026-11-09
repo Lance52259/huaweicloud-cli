@@ -136,23 +136,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "data": [
             {}
           ],
-          "detail": "value",
-          "name": "value"
+          "detail": "Funcion : XXX",
+          "name": "logic1"
         }
       ],
-      "cron": "value",
-      "end_time": "value",
-      "end_type": "value",
-      "execution_type": "value",
-      "expression_type": "value",
+      "cron": "*/5 * * * * ?",
+      "end_time": "2021-01-30T23:00:00Z+0800",
+      "end_type": "FOREVER",
+      "execution_type": "PARALLEL",
+      "expression_type": "common",
       "logics": [
         {}
       ],
-      "only_once": true,
-      "repeat_range": "value",
-      "schedule_type": "value",
-      "start_time": "value",
-      "start_type": "value"
+      "only_once": false,
+      "repeat_range": "2021-01-30T23:00:00Z+0800~2021-01-30T23:00:00Z+0800",
+      "schedule_type": "second",
+      "start_time": "2021-01-30T23:00:00Z+0800",
+      "start_type": "IMMEDIATELY"
     }
   },
   "path": {

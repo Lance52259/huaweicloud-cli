@@ -142,20 +142,20 @@ hcloud HSS UpgradeAgents --skeleton
 ```json
 {
   "body": {
-    "asset_value": "value",
-    "group_id": "value",
-    "host_id": "value",
+    "asset_value": "common",
+    "group_id": "7dc07653-a46d-44f7-ac27-5471bf98ace2",
+    "host_id": "string",
     "host_id_list": [
       {}
     ],
-    "host_name": "value",
+    "host_name": "string",
     "operate_all": true,
-    "os_type": "value",
-    "policy_group_id": "value",
-    "private_ip": "value",
-    "protect_status": "value",
-    "public_ip": "value",
-    "version": "value"
+    "os_type": "Linux",
+    "policy_group_id": "65088ae1-1000-4c91-b9fa-2e5590ed1212",
+    "private_ip": "string",
+    "protect_status": "string",
+    "public_ip": "string",
+    "version": "string"
   },
   "path": {
     "project_id": "value"

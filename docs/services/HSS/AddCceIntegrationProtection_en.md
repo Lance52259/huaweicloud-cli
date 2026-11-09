@@ -101,12 +101,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cce_protection_type": "value",
-    "charging_mode": "value",
-    "cluster_id": "value",
-    "cluster_name": "value",
-    "cluster_type": "value",
-    "prefer_packet_cycle": true
+    "cce_protection_type": "default",
+    "charging_mode": "default",
+    "cluster_id": "default",
+    "cluster_name": "default",
+    "cluster_type": "default",
+    "prefer_packet_cycle": false
   },
   "path": {
     "project_id": "value"

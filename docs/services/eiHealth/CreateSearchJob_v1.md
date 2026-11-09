@@ -69,8 +69,8 @@ hcloud eiHealth CreateSearchJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "custom_databases": [
       {}
@@ -81,10 +81,10 @@ hcloud eiHealth CreateSearchJob/v1 --skeleton
     "model_ids": [
       {}
     ],
-    "scaffold": "value",
-    "search_method": "value",
-    "smiles": "value",
-    "top_n": 1
+    "scaffold": "CN(C)CCN(C)C1",
+    "search_method": "ECFP_4",
+    "smiles": "CN(C)CCN(C)C1=NC(OCC(F)(F)F)=C(NC2=NC=CC(=N2)C2=CN(C)C3=C2C=CC=C3)C=C1NC(=O)C=C",
+    "top_n": 0
   },
   "path": {
     "eihealth_project_id": "value",

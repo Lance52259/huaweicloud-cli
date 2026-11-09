@@ -38,22 +38,22 @@ hcloud VPN ShowClientCa --cli-profile=profileName --project_id=value --client_ca
 ```text
   client_ca_certificate
     string    客户端CA证书
-  client_ca_certificate.created_at
-    string    创建时间
-  client_ca_certificate.expiration_time
-    string    过期时间
   client_ca_certificate.id
     string    ID
-  client_ca_certificate.issuer
-    string    颁发者
   client_ca_certificate.name
     string    证书名
-  client_ca_certificate.serial_number
-    string    序列号
-  client_ca_certificate.signature_algorithm
-    string    客户端 CA 证书签名算法
+  client_ca_certificate.issuer
+    string    颁发者
   client_ca_certificate.subject
     string    主体
+  client_ca_certificate.serial_number
+    string    序列号
+  client_ca_certificate.expiration_time
+    string    过期时间
+  client_ca_certificate.signature_algorithm
+    string    客户端 CA 证书签名算法
+  client_ca_certificate.created_at
+    string    创建时间
   client_ca_certificate.updated_at
     string    更新时间
   request_id

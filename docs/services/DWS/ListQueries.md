@@ -143,19 +143,19 @@ hcloud DWS ListQueries --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
+    "cluster_id": "string",
     "conditions": [
       {
-        "field": "value",
-        "operator": "value",
-        "value": "value"
+        "field": "string",
+        "operator": "string",
+        "value": "string"
       }
     ],
-    "limit": "value",
-    "offset": "value",
-    "order_by": "value",
-    "project_id": "value",
-    "target": "value"
+    "limit": "string",
+    "offset": "string",
+    "order_by": "string",
+    "project_id": "string",
+    "target": "string"
   },
   "path": {
     "cluster_id": "value",

@@ -94,33 +94,33 @@ hcloud SecMaster SearchCheckitems/v2 --skeleton
 ```json
 {
   "body": {
-    "catalog_uuid": "value",
-    "compliance_package_id": "value",
+    "catalog_uuid": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+    "compliance_package_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
     "condition": {
       "conditions": [
         {
           "data": [
             {}
           ],
-          "name": "value"
+          "name": "title"
         }
       ],
       "logics": [
         {}
       ]
     },
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "order": "value",
-    "query_mode": "value",
-    "severity": "value",
-    "sort_by": "value",
+    "limit": 10,
+    "name": "启用透明数据加密",
+    "offset": 0,
+    "order": "DESC",
+    "query_mode": "CheckResult",
+    "severity": "High",
+    "sort_by": "last_observed_time",
     "source_list": [
       {}
     ],
-    "suggestion": "value",
-    "type": 1
+    "suggestion": "SQLServer实例部署在不同的可用区，可提高容灾能力。",
+    "type": 0
   },
   "path": {
     "project_id": "value",

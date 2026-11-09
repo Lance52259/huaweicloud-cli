@@ -149,133 +149,133 @@ hcloud IEF UpdateDeviceTemplateById --skeleton
 {
   "body": {
     "device_template": {
-      "access_protocol": "value",
+      "access_protocol": "string",
       "attributes": {
         "{*}": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         }
       },
-      "description": "value",
+      "description": "string",
       "property_visitors": {
         "{*}": {
           "access_mode": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "browse_name": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "data_max": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "data_min": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "expected_datatype": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "is_registerswap": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "is_swap": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "node_id": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "original_datatype": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_index": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_num": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_type": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "sample_interval": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "scale_index": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           }
         }
       },
       "tags": {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       },
       "twin": {
         "{*}": {
           "excepted": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
-            "value": "value"
+            "value": "string"
           },
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true
         }

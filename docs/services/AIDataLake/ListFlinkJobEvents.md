@@ -89,6 +89,25 @@ hcloud AIDataLake ListFlinkJobEvents --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    **参数解释**：作业事件总个数。
+    **取值范围**：0~2147483647。
+  job_events.[N].event_id
+    string    **参数解释**：运行事件ID。
+    **取值范围**：UUIDv7格式，固定36位，由英文小写字母、数字及中划线组成。
+  job_events.[N].create_time
+    integer    **参数解释**：事件创建时间戳。
+    **取值范围**：0~4102416000000，13位毫秒时间戳。
+  job_events.[N].event_name
+    string    **参数解释**：运行事件名称。
+    **取值范围**：1~128个字符。
+  job_events.[N].event_message
+    string    **参数解释**：运行事件信息。
+    **取值范围**：0~1024个字符。
+```
 
 ## 输出示例
 
@@ -105,6 +124,51 @@ hcloud AIDataLake ListFlinkJobEvents --cli-profile=profileName --cli-jsonInput=r
       "event_name": "CREATE"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01011001",
+  "error_msg": "Invalid parameter",
+  "solution_msg": "Please check the input parameters according to the documentation."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.01051001",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 does not exist",
+  "solution_msg": "Please check if Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is entered correctly or has been deleted."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

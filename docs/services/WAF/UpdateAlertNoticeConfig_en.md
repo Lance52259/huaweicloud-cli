@@ -68,16 +68,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "enabled": true,
     "is_all_enterprise_project": true,
-    "locale": "value",
-    "name": "value",
-    "nearly_expired_time": 1,
-    "notice_class": "value",
-    "sendfreq": 1,
+    "locale": "string",
+    "name": "string",
+    "nearly_expired_time": 0,
+    "notice_class": "string",
+    "sendfreq": 0,
     "threat": [
       {}
     ],
-    "times": 1,
-    "topic_urn": "value"
+    "times": 0,
+    "topic_urn": "string"
   },
   "path": {
     "alert_id": "value",

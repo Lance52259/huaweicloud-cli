@@ -156,11 +156,11 @@ hcloud GaussDB CreateBackupResourcePackage --skeleton
     "charge_info": {
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     },
-    "num": 1,
-    "spec_code": "value"
+    "num": 0,
+    "spec_code": "string"
   },
   "path": {
     "project_id": "value"

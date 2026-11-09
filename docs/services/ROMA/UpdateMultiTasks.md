@@ -51,12 +51,12 @@ hcloud ROMA UpdateMultiTasks --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "crate task",
     "operation_types": [
       {}
     ],
-    "repulling_snapshot": true,
-    "task_tag": "value"
+    "repulling_snapshot": false,
+    "task_tag": "fdi_autotest"
   },
   "path": {
     "instance_id": "value",

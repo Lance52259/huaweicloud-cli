@@ -65,6 +65,44 @@ hcloud Config ListConformancePacks --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].id
+    string    合规规则包ID。
+  value.[N].name
+    string    合规规则包名称。
+  value.[N].stack_id
+    string    资源栈（stack）的唯一ID。
+  value.[N].stack_name
+    string    资源栈（stack）的名称。
+  value.[N].deployment_id
+    string    部署ID。
+  value.[N].created_at
+    string    合规规则包创建时间。
+  value.[N].updated_at
+    string    合规规则包更新时间。
+  value.[N].template_key
+    string    预定义合规规则包模板名称。
+  value.[N].template_uri
+    string    合规规则包模板OBS地址
+  value.[N].agency_name
+    string    委托名称
+  value.[N].status
+    string    合规规则包部署状态。
+  value.[N].error_message
+    string    部署或删除合规规则包错误时的错误信息
+  value.[N].vars_structure.[N].var_key
+    string    参数名称。
+  value.[N].vars_structure.[N].var_value
+    object    参数的值。
+  value.[N].created_by
+    string    创建者
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

@@ -72,26 +72,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "agent_import_param_list": [
       {
-        "account": "value",
-        "agent_id": "value",
-        "coc_cmdb_id": "value",
-        "inner_ip": "value",
-        "os_type": "value",
-        "password": "value",
-        "port": 1,
-        "vpc_id": "value"
+        "account": "string",
+        "agent_id": "string",
+        "coc_cmdb_id": "string",
+        "inner_ip": "string",
+        "os_type": "string",
+        "password": "string",
+        "port": 0,
+        "vpc_id": "string"
       }
     ],
     "icagent_install_flag": true,
-    "installer_agent_id": "value",
+    "installer_agent_id": "string",
     "plugin_install_base_param": {
-      "domain_ak": "value",
-      "domain_sk": "value",
-      "install_version": "value"
+      "domain_ak": "string",
+      "domain_sk": "string",
+      "install_version": "string"
     },
-    "proxy_region_id": 1,
+    "proxy_region_id": 0,
     "public_net_flag": true,
-    "version": "value"
+    "version": "string"
   },
   "path": {
     "project_id": "value"

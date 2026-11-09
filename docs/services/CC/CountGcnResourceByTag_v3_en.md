@@ -51,13 +51,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -65,7 +65,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -88,6 +88,12 @@ hcloud CC CountGcnResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    The number of central networks in the list.
+```
 
 ## Output Examples
 

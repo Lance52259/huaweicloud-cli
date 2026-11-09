@@ -68,6 +68,28 @@ hcloud RAM DisassociateResourceShare --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_share_associations.[N].associated_entity
+    string    Associated entity. It can be the resource URN, account ID, URN of the root OU,or URN of another OU.
+  resource_share_associations.[N].association_type
+    string    Entity type in the association.
+  resource_share_associations.[N].created_at
+    string    Time when the association was created.
+  resource_share_associations.[N].updated_at
+    string    Time when the association was last updated.
+  resource_share_associations.[N].external
+    boolean    Whether the principle is in the same organization as the resource owner.
+  resource_share_associations.[N].resource_share_id
+    string    ID of the resource share.
+  resource_share_associations.[N].resource_share_name
+    string    Name of the resource share.
+  resource_share_associations.[N].status
+    string    Status of the association.
+  resource_share_associations.[N].status_message
+    string    Description of the status to the association.
+```
 
 ## Output Examples
 

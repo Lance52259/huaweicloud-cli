@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },
@@ -76,6 +76,12 @@ hcloud GA CreateTags --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

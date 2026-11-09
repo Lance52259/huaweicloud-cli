@@ -31,6 +31,49 @@ hcloud GaussDBforNoSQL ShowInstanceConfiguration --cli-profile=profileName --pro
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configuration_parameters.[N].description
+    string    Parameter description
+  configuration_parameters.[N].name
+    string    Parameter name
+  configuration_parameters.[N].readonly
+    boolean    Whether the parameter is read-only.
+    - If the value is false, the parameter is not read-only.
+    - If the value is true, the parameter is read-only.
+  configuration_parameters.[N].restart_required
+    boolean    Whether the instance needs to be restarted.
+    - If the value is false, restart is not required.
+    - If the value is true, restart is required.
+  configuration_parameters.[N].type
+    string    Parameter type. The value can be string, integer, boolean, list, or float.
+  configuration_parameters.[N].value
+    string    Parameter value
+  configuration_parameters.[N].value_range
+    string    Value range. For example, the value of the Integer type ranges from 0 to 1, and the value of the Boolean type is true or false.
+  created
+    string    Creation time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+  datastore_name
+    string    Database name.
+  datastore_version_name
+    string    Database version.
+  id
+    string    param group template id
+  mode
+    string    DB instance type
+    GeminiDB Cassandra Cluster type is "Cluster"
+    GeminiDB Mongo ReplicaSet type is "ReplicaSet"
+    GeminiDB Mongo Sharding type is "Sharding"
+    GeminiDB Influx Cluster type is "Cluster"
+    GeminiDB Influx InfluxdbSingle type is "InfluxdbSingle"
+    GeminiDB Redis Cluster type is "Cluster"
+    GeminiDB Redis Replication type is "Replication"
+  updated
+    string    Update time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+```
 
 ## Output Examples
 
@@ -55,14 +98,6 @@ hcloud GaussDBforNoSQL ShowInstanceConfiguration --cli-profile=profileName --pro
   "id": "9ad6bc82146e4043a50c963ab3bf09adpr06",
   "mode": "Cluster",
   "updated": "2018-10-11 11:40:44"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

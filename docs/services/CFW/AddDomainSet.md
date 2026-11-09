@@ -118,17 +118,17 @@ hcloud CFW AddDomainSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "domain_names": [
       {
-        "description": "value",
-        "domain_name": "value"
+        "description": "string",
+        "domain_name": "string"
       }
     ],
-    "domain_set_type": 1,
-    "fw_instance_id": "value",
-    "name": "value",
-    "object_id": "value"
+    "domain_set_type": 0,
+    "fw_instance_id": "string",
+    "name": "string",
+    "object_id": "string"
   },
   "path": {
     "project_id": "value"

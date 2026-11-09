@@ -108,14 +108,14 @@ hcloud GaussDBforopenGauss ShowGlobalSlowSqlDetail --skeleton
 ```json
 {
   "body": {
-    "component_type": "value",
-    "end_time": 1,
-    "instance_id": "value",
+    "component_type": "dn",
+    "end_time": 1742198997000,
+    "instance_id": "f65049fe0c1840b4b0b3c9cedf5ab530in14",
     "node_ids": [
       {}
     ],
-    "sql_id": "value",
-    "start_time": 1
+    "sql_id": "72339069014681397",
+    "start_time": 1742179117000
   },
   "path": {
     "instance_id": "value",

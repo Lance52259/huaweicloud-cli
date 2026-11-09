@@ -47,10 +47,10 @@ hcloud AAD UpdatePackageIp/v1 --skeleton
   "body": {
     "protected_ip_list": [
       {
-        "id": "value",
-        "ip": "value",
-        "name": "value",
-        "type": "value"
+        "id": "0c613ff9-2b63-4aa2-9333-e03541fe0d9a",
+        "ip": "1.1.1.1",
+        "name": "name",
+        "type": "ELB"
       }
     ]
   },

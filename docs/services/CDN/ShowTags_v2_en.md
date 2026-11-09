@@ -30,6 +30,14 @@ hcloud CDN ShowTags/v2 --cli-profile=profileName --resource_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key. The value can contain 1 to 128 UTF-8 characters, including letters, digits, spaces, and the following characters: _.:=+-@
+  tags.[N].value
+    string    Tag value. The value can contain up to 255 UTF-8 characters, including letters, digits, spaces, and the following characters: _.:=+-@
+```
 
 ## Output Examples
 

@@ -52,9 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command_name": "value",
-    "paras": "value",
-    "service_id": "value"
+    "command_name": "ON_OFF",
+    "paras": {
+      "value": "ON"
+    },
+    "service_id": "b1224afb-e9f0-4916-8220-b6bab568e888"
   },
   "path": {
     "device_id": "value",

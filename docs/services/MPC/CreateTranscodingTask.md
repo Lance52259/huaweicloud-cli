@@ -1069,7 +1069,7 @@ hcloud MPC CreateTranscodingTask --skeleton
   "body": {
     "additional_manifests": [
       {
-        "manifest_name_modifier": "value",
+        "manifest_name_modifier": "string",
         "selected_outputs": [
           {}
         ]
@@ -1077,225 +1077,225 @@ hcloud MPC CreateTranscodingTask --skeleton
     ],
     "audio_process": {
       "auto_volume_setting": {
-        "low_limit": "value",
-        "target_value": "value"
+        "low_limit": "string",
+        "target_value": "string"
       },
-      "origin_reserve_policy": "value",
-      "volume": "value",
-      "volume_expr": 1
+      "origin_reserve_policy": "RESERVE",
+      "volume": "auto",
+      "volume_expr": 0
     },
     "audio_track": {
-      "left": 1,
-      "right": 1,
-      "type": 1
+      "left": 0,
+      "right": 0,
+      "type": 0
     },
     "av_parameters": [
       {
         "audio": {
-          "bitrate": 1,
-          "channels": 1,
-          "codec": 1,
-          "output_policy": "value",
-          "sample_rate": 1
+          "bitrate": 0,
+          "channels": 0,
+          "codec": 0,
+          "output_policy": "transcode",
+          "sample_rate": 0
         },
         "common": {
           "PVC": true,
-          "PVC_strength": "value",
-          "PVC_version": "value",
+          "PVC_strength": "string",
+          "PVC_version": "string",
           "QDS": true,
-          "dash_interval": 1,
-          "hls_interval": 1,
-          "pack_type": 1
+          "dash_interval": 0,
+          "hls_interval": 0,
+          "pack_type": 0
         },
         "output": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "output_filename": "value",
+        "output_filename": "string",
         "video": {
           "GOP_structure": true,
-          "aspect_ratio": 1,
-          "bframes_count": 1,
-          "bitrate": 1,
-          "black_cut": 1,
-          "buf_size": 1,
-          "codec": 1,
-          "crf": "value",
-          "frame_rate": 1,
-          "frame_rate_float": 1,
-          "height": 1,
-          "level": 1,
-          "max_bitrate": 1,
-          "max_iframes_interval": 1,
-          "output_policy": "value",
-          "preset": 1,
-          "profile": 1,
-          "ref_frames_count": 1,
-          "sr_factor": "value",
-          "stream_name": "value",
+          "aspect_ratio": 0,
+          "bframes_count": 0,
+          "bitrate": 0,
+          "black_cut": 0,
+          "buf_size": 0,
+          "codec": 0,
+          "crf": {},
+          "frame_rate": 0,
+          "frame_rate_float": 0,
+          "height": 0,
+          "level": 0,
+          "max_bitrate": 0,
+          "max_iframes_interval": 0,
+          "output_policy": "transcode",
+          "preset": 0,
+          "profile": 0,
+          "ref_frames_count": 0,
+          "sr_factor": "string",
+          "stream_name": "string",
           "sync_timestamp": true,
-          "width": 1
+          "width": 0
         }
       }
     ],
     "crop": {
-      "duration": 1
+      "duration": 0
     },
     "digital_watermark": {
-      "profile": "value"
+      "profile": "ROBUST"
     },
-    "domain_name": "value",
+    "domain_name": "string",
     "encryption": {
       "hls_encrypt": {
-        "algorithm": "value",
-        "iv": "value",
-        "key": "value",
-        "url": "value"
+        "algorithm": "string",
+        "iv": "string",
+        "key": "string",
+        "url": "string"
       },
       "multidrm": {
-        "content_id": "value",
+        "content_id": "string",
         "drm_list": [
           {}
         ],
-        "emi": 1,
-        "encrypt_audio": 1,
-        "streaming_mode": "value"
+        "emi": 0,
+        "encrypt_audio": 0,
+        "streaming_mode": "DASH"
       },
-      "preview_duration": 1
+      "preview_duration": 0
     },
     "image_sprites": [
       {
         "output": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "output_object_name": "value",
+        "output_object_name": "string",
         "params": {
-          "column_count": 1,
-          "fill_type": "value",
-          "format": "value",
-          "height": 1,
-          "resolution_adaptive": "value",
-          "row_count": 1,
-          "sample_interval": 1,
-          "sample_type": "value",
-          "width": 1
+          "column_count": 0,
+          "fill_type": "stretch",
+          "format": "jpg",
+          "height": 0,
+          "resolution_adaptive": "open",
+          "row_count": 0,
+          "sample_interval": 0,
+          "sample_type": "PERCENT",
+          "width": 0
         },
-        "webvtt_object_name": "value"
+        "webvtt_object_name": "string"
       }
     ],
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "metadata": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
     "multi_audio": {
       "audio_files": [
         {
           "input": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
           "tracks_info": [
             {
-              "channel_layout": "value",
-              "language": "value"
+              "channel_layout": "string",
+              "language": "string"
             }
           ]
         }
       ],
-      "default_language": "value",
+      "default_language": "string",
       "tracks_info": [
         {
-          "channel_layout": "value",
-          "language": "value"
+          "channel_layout": "string",
+          "language": "string"
         }
       ]
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output_filenames": [
       {}
     ],
-    "pipeline_id": "value",
-    "priority": 1,
-    "project_id": "value",
+    "pipeline_id": "string",
+    "priority": 0,
+    "project_id": "string",
     "quality_enhance": {
-      "normal_enhance": "value",
-      "revive": "value",
-      "sdr_to_hdr": "value",
-      "video_enhance": "value",
+      "normal_enhance": "normal",
+      "revive": "normal",
+      "sdr_to_hdr": "SDRtoHDR10",
+      "video_enhance": "REGENERATION",
       "video_settings": {
-        "frc": "value"
+        "frc": "ENABLED"
       }
     },
     "special_effect": {
-      "auto_detect": "value",
+      "auto_detect": "string",
       "effect_infos": [
         {
-          "dx": "value",
-          "dy": "value",
-          "height": "value",
-          "start_time": "value",
-          "stop_time": "value",
-          "width": "value"
+          "dx": "string",
+          "dy": "string",
+          "height": "string",
+          "start_time": "string",
+          "stop_time": "string",
+          "width": "string"
         }
       ],
-      "type": "value"
+      "type": "Blur"
     },
     "subtitle": {
       "input": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "inputs": [
         {
           "input": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
-          "language": "value"
+          "language": "string"
         }
       ],
-      "subtitle_type": 1
+      "subtitle_type": 0
     },
     "system_process": {
-      "append_type": "value",
+      "append_type": "SUBTITLE",
       "dash_index": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "hls_index": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       }
     },
-    "task_id": "value",
+    "task_id": "string",
     "template_extend": {
       "audio": {
         "channels": [
@@ -1304,73 +1304,73 @@ hcloud MPC CreateTranscodingTask --skeleton
         "codecs": [
           {}
         ],
-        "output_policy": "value"
+        "output_policy": "transcode"
       },
       "video": {
-        "preset": "value"
+        "preset": "SPEED"
       }
     },
-    "tenant_project_id": "value",
+    "tenant_project_id": "string",
     "thumbnail": {
       "out": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "params": {
-        "amount": 1,
-        "aspect_ratio": 1,
+        "amount": 0,
+        "aspect_ratio": 0,
         "dots": [
           {}
         ],
         "dots_ms": [
           {}
         ],
-        "duration": 1,
-        "format": 1,
-        "frame_type": "value",
-        "height": 1,
-        "max_length": 1,
-        "output_filename": "value",
-        "start_time": 1,
-        "threshold": 1,
-        "time": 1,
-        "type": "value",
-        "width": 1
+        "duration": 0,
+        "format": 0,
+        "frame_type": "INTRA",
+        "height": 0,
+        "max_length": 0,
+        "output_filename": "string",
+        "start_time": 0,
+        "threshold": 0,
+        "time": 0,
+        "type": "TIME",
+        "width": 0
       },
-      "tar": 1
+      "tar": 0
     },
     "thumbnails": [
       {
         "out": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
         "params": {
-          "amount": 1,
-          "aspect_ratio": 1,
+          "amount": 0,
+          "aspect_ratio": 0,
           "dots": [
             {}
           ],
           "dots_ms": [
             {}
           ],
-          "duration": 1,
-          "format": 1,
-          "frame_type": "value",
-          "height": 1,
-          "max_length": 1,
-          "output_filename": "value",
-          "start_time": 1,
-          "threshold": 1,
-          "time": 1,
-          "type": "value",
-          "width": 1
+          "duration": 0,
+          "format": 0,
+          "frame_type": "INTRA",
+          "height": 0,
+          "max_length": 0,
+          "output_filename": "string",
+          "start_time": 0,
+          "threshold": 0,
+          "time": 0,
+          "type": "TIME",
+          "width": 0
         },
-        "tar": 1
+        "tar": 0
       }
     ],
     "trans_template_id": [
@@ -1379,67 +1379,67 @@ hcloud MPC CreateTranscodingTask --skeleton
     "trans_template_list": [
       {
         "output": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "output_filename": "value",
-        "template_id": 1
+        "output_filename": "string",
+        "template_id": 0
       }
     ],
-    "user_data": "value",
+    "user_data": "string",
     "video_process": {
-      "adaptation": "value",
+      "adaptation": "SHORT",
       "black_enhance": {
-        "early_report": "value",
-        "position": "value",
-        "start_time": "value"
+        "early_report": "on",
+        "position": "string",
+        "start_time": "string"
       },
-      "fill_type": "value",
-      "hls_init_count": 1,
-      "hls_init_interval": 1,
-      "hls_segment_type": "value",
-      "hls_storage_type": "value",
-      "rotate": 1,
-      "upsample": 1
+      "fill_type": "string",
+      "hls_init_count": 0,
+      "hls_init_interval": 0,
+      "hls_segment_type": "mpegts",
+      "hls_storage_type": "composite",
+      "rotate": 0,
+      "upsample": 0
     },
     "vip_user": true,
     "watermarks": [
       {
         "image_watermark": {
-          "base": "value",
-          "dx": "value",
-          "dy": "value",
-          "height": "value",
-          "image_process": "value",
-          "random_time_max": "value",
-          "random_time_min": "value",
-          "referpos": "value",
-          "timeline_duration": "value",
-          "timeline_start": "value",
-          "width": "value"
+          "base": "input",
+          "dx": "string",
+          "dy": "string",
+          "height": "string",
+          "image_process": "string",
+          "random_time_max": "string",
+          "random_time_min": "string",
+          "referpos": "string",
+          "timeline_duration": "string",
+          "timeline_start": "string",
+          "width": "string"
         },
         "input": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "template_id": "value",
-        "text_context": "value",
+        "template_id": "string",
+        "text_context": "string",
         "text_watermark": {
-          "base": "value",
-          "dx": "value",
-          "dy": "value",
-          "font_color": "value",
-          "font_name": "value",
-          "font_size": 1,
-          "random_time_max": "value",
-          "random_time_min": "value",
-          "referpos": "value",
-          "timeline_duration": "value",
-          "timeline_start": "value"
+          "base": "input",
+          "dx": "string",
+          "dy": "string",
+          "font_color": "string",
+          "font_name": "string",
+          "font_size": 0,
+          "random_time_max": "string",
+          "random_time_min": "string",
+          "referpos": "string",
+          "timeline_duration": "string",
+          "timeline_start": "string"
         }
       }
     ]

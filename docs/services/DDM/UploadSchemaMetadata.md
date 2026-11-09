@@ -46,12 +46,12 @@ hcloud DDM UploadSchemaMetadata --skeleton
 ```json
 {
   "body": {
-    "compressed_databases_info": "value",
+    "compressed_databases_info": "string",
     "dn_instance": [
       {
-        "admin_password": "value",
-        "admin_user": "value",
-        "dn_instance_id": "value"
+        "admin_password": "string",
+        "admin_user": "string",
+        "dn_instance_id": "string"
       }
     ]
   },

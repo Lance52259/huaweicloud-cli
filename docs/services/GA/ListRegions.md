@@ -27,6 +27,20 @@ hcloud GA ListRegions --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  regions.[N].region_id
+    string    区域ID。
+  regions.[N].area
+    string    区域所属地区，取值：
+    - OUTOFCM： 中国大陆以外
+    - CM：中国大陆
+  regions.[N].supported_endpoint_types.[N]
+    array<string>    终端节点类型。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

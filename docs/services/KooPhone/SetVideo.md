@@ -60,21 +60,21 @@ hcloud KooPhone SetVideo --skeleton
     ],
     "instance_settings": [
       {
-        "encoding_type": "value",
-        "network_type": "value",
+        "encoding_type": "H264",
+        "network_type": "WIFI",
         "video_spec_groups": [
           {
             "definition_1080P": {
-              "code_rate": 1,
-              "fps": 1
+              "code_rate": 0,
+              "fps": 0
             },
             "definition_540P": {
-              "code_rate": 1,
-              "fps": 1
+              "code_rate": 0,
+              "fps": 0
             },
             "definition_720P": {
-              "code_rate": 1,
-              "fps": 1
+              "code_rate": 0,
+              "fps": 0
             }
           }
         ]

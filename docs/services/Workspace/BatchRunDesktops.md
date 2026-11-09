@@ -49,8 +49,8 @@ hcloud Workspace BatchRunDesktops --skeleton
     "desktop_ids": [
       {}
     ],
-    "op_type": "value",
-    "type": "value"
+    "op_type": "string",
+    "type": "SOFT"
   },
   "path": {
     "project_id": "value"

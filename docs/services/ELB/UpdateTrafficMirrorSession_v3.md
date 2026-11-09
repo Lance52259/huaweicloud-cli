@@ -109,14 +109,14 @@ hcloud ELB UpdateTrafficMirrorSession/v3 --skeleton
 {
   "body": {
     "traffic_mirror_session": {
-      "description": "value",
-      "name": "value",
-      "packet_length": 1,
-      "project_id": "value",
+      "description": "string",
+      "name": "string",
+      "packet_length": 0,
+      "project_id": "string",
       "traffic_mirror_enable": true,
-      "traffic_mirror_target_id": "value",
-      "traffic_mirror_target_type": "value",
-      "virtual_network_id": 1
+      "traffic_mirror_target_id": "string",
+      "traffic_mirror_target_type": "string",
+      "virtual_network_id": 0
     }
   },
   "path": {

@@ -55,10 +55,10 @@ hcloud EIP BatchCreateSharedBandwidths/v2 --skeleton
 {
   "body": {
     "bandwidth": {
-      "count": 1,
-      "name": "value",
-      "public_border_group": "value",
-      "size": 1
+      "count": 0,
+      "name": "string",
+      "public_border_group": "string",
+      "size": 0
     }
   },
   "path": {

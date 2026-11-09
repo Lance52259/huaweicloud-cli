@@ -33,6 +33,30 @@ hcloud CC ShowCloudConnectionRoutes/v3 --cli-profile=profileName --domain_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  cloud_connection_route.id
+    string    实例ID。
+  cloud_connection_route.cloud_connection_id
+    string    云连接实例ID。
+  cloud_connection_route.domain_id
+    string    实例所属账号ID。
+  cloud_connection_route.instance_id
+    string    网络实例（VPC，VGW）的ID。
+  cloud_connection_route.project_id
+    string    实例所属项目ID。
+  cloud_connection_route.region_id
+    string    RegionID。
+  cloud_connection_route.destination
+    string    目的地址。
+  cloud_connection_route.type
+    string    路由条目下一跳指向的网络实例的类型。
+    - VPC：虚拟私有云。
+    - VGW：虚拟网关。
+```
 
 ## 输出示例
 

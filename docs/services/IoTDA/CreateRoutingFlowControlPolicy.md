@@ -59,11 +59,11 @@ hcloud IoTDA CreateRoutingFlowControlPolicy --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "limit": 1,
-    "policy_name": "value",
-    "scope": "value",
-    "scope_value": "value"
+    "description": "description",
+    "limit": 1000,
+    "policy_name": "policyName",
+    "scope": "CHANNEL",
+    "scope_value": "HTTP_FORWARDING"
   },
   "path": {
     "project_id": "value"

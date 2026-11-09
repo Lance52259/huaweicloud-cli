@@ -89,7 +89,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "subnet": {
-      "description": "value",
+      "description": "string",
       "dhcp_enable": true,
       "dnsList": [
         {}
@@ -97,14 +97,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "enable_network_address_usage_metrics": true,
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "ntp",
+          "opt_value": "string"
         }
       ],
       "ipv6_enable": true,
-      "name": "value",
-      "primary_dns": "value",
-      "secondary_dns": "value"
+      "name": "string",
+      "primary_dns": "string",
+      "secondary_dns": "string"
     }
   },
   "path": {

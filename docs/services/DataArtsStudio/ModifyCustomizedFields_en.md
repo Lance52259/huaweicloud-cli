@@ -80,21 +80,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "fields": [
       {
-        "create_by": "value",
-        "create_time": "value",
-        "description": "value",
-        "id": "value",
-        "name_ch": "value",
-        "name_en": "value",
+        "create_by": "string",
+        "create_time": "string",
+        "description": "string",
+        "id": "string",
+        "name_ch": "string",
+        "name_en": "string",
         "not_null": true,
-        "optional_values": "value",
-        "ordinal": 1,
-        "type": "value",
-        "update_by": "value",
-        "update_time": "value"
+        "optional_values": "string",
+        "ordinal": 0,
+        "type": "TABLE",
+        "update_by": "string",
+        "update_time": "string"
       }
     ],
-    "type": "value"
+    "type": "TABLE"
   },
   "path": {
     "project_id": "value"

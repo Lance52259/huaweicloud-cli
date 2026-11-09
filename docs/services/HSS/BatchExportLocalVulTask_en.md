@@ -99,24 +99,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_latest_scan_time": 1,
-    "end_latest_update_time": 1,
-    "handle_status": "value",
+    "end_latest_scan_time": 0,
+    "end_latest_update_time": 0,
+    "handle_status": "unhandled",
     "has_container": true,
     "image_id_list": [
       {}
     ],
-    "image_name": "value",
-    "image_size": 1,
-    "image_version": "value",
+    "image_name": "string",
+    "image_size": 0,
+    "image_version": "string",
     "operate_all": true,
-    "scan_status": "value",
-    "start_latest_scan_time": 1,
-    "start_latest_update_time": 1,
+    "scan_status": "success",
+    "start_latest_scan_time": 0,
+    "start_latest_update_time": 0,
     "vul_id_list": [
       {}
     ],
-    "vul_type": "value"
+    "vul_type": "string"
   },
   "path": {
     "project_id": "value"

@@ -79,11 +79,11 @@ hcloud CCE UpdateAutopilotClusterEip/v3 --skeleton
 {
   "body": {
     "spec": {
-      "action": "value",
-      "bandwidth": "value",
-      "elasticIp": "value",
+      "action": "bind",
+      "bandwidth": "string",
+      "elasticIp": "string",
       "spec": {
-        "id": "value"
+        "id": "string"
       }
     }
   },

@@ -70,15 +70,15 @@ hcloud CSS ListCerts/v1 --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  certsRecords.id
+  certsRecords.[N].id
     string    证书记录ID。
-  certsRecords.status
+  certsRecords.[N].status
     string    证书状态。
-  certsRecords.fileLocation
+  certsRecords.[N].fileLocation
     string    证书记录文件位置。
-  certsRecords.fileName
+  certsRecords.[N].fileName
     string    证书记录文件名称。
-  certsRecords.updateAt
+  certsRecords.[N].updateAt
     string    证书记录更新时间。
   totalSize
     integer    证书记录数量。

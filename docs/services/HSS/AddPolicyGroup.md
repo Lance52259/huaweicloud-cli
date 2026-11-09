@@ -73,9 +73,9 @@ hcloud HSS AddPolicyGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "group_id": "value",
-    "name": "value"
+    "description": "description",
+    "group_id": "f1a342a1-0e6e-3dd9-94b6-a73717d7b72c",
+    "name": "policy_group_name"
   },
   "path": {
     "project_id": "value"

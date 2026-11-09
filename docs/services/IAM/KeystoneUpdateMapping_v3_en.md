@@ -57,10 +57,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "local": [
             {
               "group": {
-                "name": "value"
+                "name": "LocalGroup"
               },
               "user": {
-                "name": "value"
+                "name": "LocalUser"
               }
             }
           ],
@@ -72,8 +72,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "not_any_of": [
                 {}
               ],
-              "regex": true,
-              "type": "value"
+              "regex": false,
+              "type": "UserName"
             }
           ]
         }

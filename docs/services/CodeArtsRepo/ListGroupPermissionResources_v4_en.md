@@ -34,6 +34,56 @@ hcloud CodeArtsRepo ListGroupPermissionResources/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  use_project_permission
+    boolean    **Definition**
+    Whether to use the project permission.
+  resources.[N].id
+    integer    **Definition**
+    Resource ID.
+  resources.[N].name
+    string    **Definition**
+    Resource name.
+    **Range**
+    1–1,000 characters.
+  resources.[N].name_cn
+    string    **Definition**
+    Resource name in Chinese.
+    **Range**
+    1–1,000 characters.
+  resources.[N].resource_name_display
+    string    **Definition**
+    Name of the disabled resource.
+    **Range**
+    1–1,000 characters.
+  resources.[N].resource_name_cn_display
+    string    **Definition**
+    Name of the disabled resource in Chinese.
+    **Range**
+    1–1,000 characters.
+  resources.[N].path
+    string    **Definition**
+    Permission path.
+    **Range**
+    1–1,000 characters.
+  resources.[N].scope
+    string    **Definition**
+    Resource type.
+    **Range**
+    1–1,000 characters.
+  resources.[N].created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+  resources.[N].updated_at
+    string    **Definition**
+    Update time.
+    **Range**
+    1–1,000 characters.
+```
 
 ## Output Examples
 

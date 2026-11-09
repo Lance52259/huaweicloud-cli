@@ -69,13 +69,13 @@ hcloud WorkspaceApp AddAppGroupAuthorization --skeleton
   "body": {
     "accounts": [
       {
-        "account": "value",
-        "account_type": "value",
-        "domain": "value",
-        "email": "value",
-        "id": "value",
-        "platform_type": "value",
-        "telephone_number": "value"
+        "account": "zhangsan*",
+        "account_type": "USER",
+        "domain": "siv.***.huawei.com",
+        "email": "email**@huawei.com",
+        "id": "zhangsan*",
+        "platform_type": "AD",
+        "telephone_number": "13****00"
       }
     ],
     "app_group_ids": [

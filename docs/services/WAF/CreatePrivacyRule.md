@@ -88,10 +88,10 @@ hcloud WAF CreatePrivacyRule --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "index": "value",
-    "url": "value"
+    "category": "params",
+    "description": "string",
+    "index": "string",
+    "url": "string"
   },
   "path": {
     "policy_id": "value",

@@ -32,6 +32,22 @@ hcloud RC UpdateResourceGroup --cli-profile=profileName --group_id=value --descr
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  group_id
+    string    uuid
+  domain_id
+    string    -
+  group_name
+    string    -
+  description
+    string    -
+  created
+    string    -
+  updated
+    string    -
+```
 
 ## Output Examples
 

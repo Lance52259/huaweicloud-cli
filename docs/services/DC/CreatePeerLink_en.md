@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "peer_link": {
-      "description": "value",
-      "name": "value",
+      "description": "peer link test",
+      "name": "peer-link-test",
       "peer_site": {
-        "gateway_id": "value",
-        "project_id": "value",
-        "region_id": "value"
+        "gateway_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
+        "project_id": "92ea72fe26294aa180a2712c28e43c21",
+        "region_id": "cn-north-7"
       }
     }
   },
@@ -80,53 +80,47 @@ hcloud DC CreatePeerLink --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 201) fields:
 
 ```text
-  peer_link
-    string    -
-  peer_link.bandwidth_info
-    string    -
-  peer_link.bandwidth_info.bandwidth_size
-    integer    Specifies the bandwidth.
-  peer_link.bandwidth_info.gcb_id
-    string    Specifies the global connection bandwidth ID.
-  peer_link.created_time
-    string    Specifies the time when the peer link was added.
-  peer_link.description
-    string    Provides supplementary information about the peer link.
-  peer_link.global_dc_gateway_id
-    string    Specifies the global DC gateway ID.
+  request_id
+    string    Specifies the request ID.
   peer_link.id
     string    Specifies the peer link ID.
   peer_link.instance_id
     string    Specifies the peer link ID.
+  peer_link.tenant_id
+    string    Specifies the tenant ID.
   peer_link.name
     string    Specifies the peer link name.
-  peer_link.peer_site
-    string    -
+  peer_link.description
+    string    Provides supplementary information about the peer link.
+  peer_link.global_dc_gateway_id
+    string    Specifies the global DC gateway ID.
+  peer_link.bandwidth_info.bandwidth_size
+    integer    Specifies the bandwidth.
+  peer_link.bandwidth_info.gcb_id
+    string    Specifies the global connection bandwidth ID.
   peer_link.peer_site.gateway_id
     string    Specifies the global DC gateway ID.
   peer_link.peer_site.link_id
     string    Specifies the peer link ID.
-  peer_link.peer_site.project_id
-    string    Specifies the project ID.
   peer_link.peer_site.region_id
     string    Specifies the site ID.
+  peer_link.peer_site.project_id
+    string    Specifies the project ID.
   peer_link.peer_site.site_code
     string    Specifies the site code.
   peer_link.peer_site.type
     string    Specifies the peer link type.
-  peer_link.reason
-    string    Specifies the cause of the failure to add the peer link.
   peer_link.status
     string    Specifies the status of the peer link.
     
     - **ACTIVE**: The peer link is normal.
     - **ERROR**: The peer link is abnormal.
-  peer_link.tenant_id
-    string    Specifies the tenant ID.
+  peer_link.reason
+    string    Specifies the cause of the failure to add the peer link.
+  peer_link.created_time
+    string    Specifies the time when the peer link was added.
   peer_link.updated_time
     string    Specifies the time when the peer link was updated.
-  request_id
-    string    Specifies the request ID.
 ```
 
 ## Output Examples

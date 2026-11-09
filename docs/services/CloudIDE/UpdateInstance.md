@@ -44,9 +44,9 @@ hcloud CloudIDE UpdateInstance --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "refresh_interval": "value"
+    "description": "test",
+    "display_name": "test",
+    "refresh_interval": 60
   },
   "path": {
     "instance_id": "value"

@@ -70,9 +70,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "broadcast": true,
         "consume_orderly": true,
         "enabled": true,
-        "group_desc": "value",
-        "name": "value",
-        "retry_max_time": 1
+        "group_desc": "string",
+        "name": "string",
+        "retry_max_time": 0
       }
     ]
   },

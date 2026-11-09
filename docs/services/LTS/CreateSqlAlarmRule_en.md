@@ -17,16 +17,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --condition_expression
-    required    string    body    Condition expression
   --domain_id
     required    string    body    domainId
   --frequency.type
     required    string    body    Time type.
   --notification_frequency
     required    integer    body    Notification frequency, in minutes.
-  --sql_alarm_level
-    required    string    body    Alarm Severity
   --sql_alarm_rule_name
     required    string    body    SQL Alarm Name
   --sql_requests.[N].log_group_id
@@ -38,6 +34,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --alarm_action_rule_name
     optional    string    body    Alarm Action Rule Name
     >Either alarm_action_rule_name or notification_save_rule can be set. If both alarm_action_rule_name and notification_save_rule are set, alarm_action_rule_name is preferred.
+  --condition_expression
+    optional    string    body    Condition expression
+  --condition_expressions.[N].alarm_level
+    optional    string    body    -
+  --condition_expressions.[N].condition_expression
+    optional    string    body    -
   --enterprise_project_id
     optional    string    body    -
   --frequency.cron_expr
@@ -57,6 +59,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Indicates whether to query the pipe character SQL.
   --recovery_policy
     optional    integer    body    Restoration policy period. The default value is 3.
+  --sql_alarm_level
+    optional    string    body    Alarm Severity
   --sql_alarm_rule_description
     optional    string    body    SQL Alarm Description
   --sql_requests.[N].custom_date.end
@@ -108,6 +112,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "alarm_action_rule_name": "value",
     "condition_expression": "value",
+    "condition_expressions": [
+      {
+        "alarm_level": "value",
+        "condition_expression": "value"
+      }
+    ],
     "domain_id": "value",
     "enterprise_project_id": "value",
     "frequency": {

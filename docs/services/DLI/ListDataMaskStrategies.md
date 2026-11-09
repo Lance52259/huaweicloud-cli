@@ -73,29 +73,25 @@ hcloud DLI ListDataMaskStrategies --cli-profile=profileName --cli-jsonInput=requ
 成功响应（HTTP 200）字段：
 
 ```text
-  strategies
-    array    脱敏策略
-  strategies.create_time
+  strategies.[N].create_time
     integer    创建时间
-  strategies.database_name
+  strategies.[N].database_name
     string    数据库名称。
-  strategies.name
+  strategies.[N].name
     string    脱敏策略名称。
-  strategies.project_id
+  strategies.[N].project_id
     string    项目ID。
-  strategies.rules
-    array    列脱敏规则
-  strategies.rules.column_name
+  strategies.[N].rules.[N].column_name
     string    列名。
-  strategies.rules.create_time
+  strategies.[N].rules.[N].create_time
     integer    创建时间。
-  strategies.rules.rule_id
+  strategies.[N].rules.[N].rule_id
     string    脱敏规则ID。
-  strategies.strategy_id
+  strategies.[N].strategy_id
     string    脱敏策略ID。
-  strategies.table_name
+  strategies.[N].table_name
     string    表名称。
-  strategies.update_time
+  strategies.[N].update_time
     integer    更新时间
 ```
 

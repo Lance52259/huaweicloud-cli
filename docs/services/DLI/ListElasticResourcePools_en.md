@@ -70,6 +70,60 @@ hcloud DLI ListElasticResourcePools --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    Quantity
+  elastic_resource_pools.[N].actual_cu
+    integer    Actual CUs.
+  elastic_resource_pools.[N].charging_mode
+    integer    Billing mode
+  elastic_resource_pools.[N].cidr_in_vpc
+    string    Subnet.
+  elastic_resource_pools.[N].create_time
+    integer    Created
+  elastic_resource_pools.[N].current_cu
+    integer    Current CUs.
+  elastic_resource_pools.[N].description
+    string    Resource pool description.
+  elastic_resource_pools.[N].elastic_resource_pool_name
+    string    Resource pool name.
+  elastic_resource_pools.[N].enterprise_project_id
+    string    Enterprise project ID.
+  elastic_resource_pools.[N].fail_reason
+    string    Failure cause.
+  elastic_resource_pools.[N].id
+    integer    Id of resource pool
+  elastic_resource_pools.[N].ipv6_cidr_in_subnet
+    string    IPv6 subnet segment
+  elastic_resource_pools.[N].ipv6_enable
+    boolean    enable IPv6
+  elastic_resource_pools.[N].label.{*}
+    string    Specifies the elastic resource pool attribute field. The resource pool of the standard edition is used by default. {"spec":"basic"} indicates the basic edition resource pool. {"billing_spec_code":"developer"}: indicates the developer resource pool. Currently, other attribute settings are not supported.
+  elastic_resource_pools.[N].manager
+    string    Elastic resource pool type
+  elastic_resource_pools.[N].max_cu
+    integer    Maximum CUs.
+  elastic_resource_pools.[N].min_cu
+    integer    Minimum CUs.
+  elastic_resource_pools.[N].owner
+    string    Username
+  elastic_resource_pools.[N].prepay_cu
+    integer    Prepaid CUs.
+  elastic_resource_pools.[N].queues.[N]
+    array<string>    -
+  elastic_resource_pools.[N].resource_id
+    string    Resource ID.
+  elastic_resource_pools.[N].status
+    string    Status
+  elastic_resource_pools.[N].update_time
+    integer    Update time.
+  is_success
+    boolean    Whether the operation is successful.
+  message
+    string    Message
+```
 
 ## Output Examples
 

@@ -147,7 +147,7 @@ hcloud IEF CreateAppVersions --skeleton
 {
   "body": {
     "version": {
-      "arch": "value",
+      "arch": "string",
       "args": [
         {}
       ],
@@ -155,84 +155,84 @@ hcloud IEF CreateAppVersions --skeleton
         {}
       ],
       "configs": {
-        "dns_policy": "value",
+        "dns_policy": "string",
         "host_network": true,
         "host_pid": true,
         "ports": [
           {
-            "container_port": 1,
-            "host_ip": "value",
-            "host_port": 1
+            "container_port": 0,
+            "host_ip": "string",
+            "host_port": 0
           }
         ],
         "privileged": true,
-        "restart_policy": "value",
-        "run_as_user": 1
+        "restart_policy": "string",
+        "run_as_user": 0
       },
       "envs": [
         {
-          "field_path": "value",
-          "name": "value",
-          "value": "value",
+          "field_path": "string",
+          "name": "string",
+          "value": "string",
           "value_from": {
             "configmap": {
-              "key": "value",
-              "name": "value"
+              "key": "string",
+              "name": "string"
             },
             "secret": {
-              "key": "value",
-              "name": "value"
+              "key": "string",
+              "name": "string"
             }
           }
         }
       ],
-      "image_url": "value",
+      "image_url": "string",
       "liveness_probe": {
-        "exec_command": "value",
+        "exec_command": "string",
         "http_get": {
-          "host": "value",
-          "path": "value",
-          "port": 1,
-          "scheme": "value"
+          "host": "string",
+          "path": "string",
+          "port": 0,
+          "scheme": "string"
         },
-        "initial_delay_seconds": 1,
-        "timeout_seconds": 1
+        "initial_delay_seconds": 0,
+        "timeout_seconds": 0
       },
-      "npu_type": "value",
+      "npu_type": "string",
       "readiness_probe": {
-        "exec_command": "value",
+        "exec_command": "string",
         "http_get": {
-          "host": "value",
-          "path": "value",
-          "port": 1,
-          "scheme": "value"
+          "host": "string",
+          "path": "string",
+          "port": 0,
+          "scheme": "string"
         },
-        "initial_delay_seconds": 1,
-        "timeout_seconds": 1
+        "initial_delay_seconds": 0,
+        "timeout_seconds": 0
       },
       "resources": {
         "limits": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         },
         "requests": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         }
       },
-      "version": "value",
+      "version": "string",
       "volumes": [
         {
-          "default_mode": 1,
-          "destination": "value",
-          "name": "value",
+          "default_mode": 0,
+          "destination": "string",
+          "name": "string",
           "read_only": true,
-          "source": "value",
-          "type": "value"
+          "source": "string",
+          "type": "string"
         }
       ]
     }

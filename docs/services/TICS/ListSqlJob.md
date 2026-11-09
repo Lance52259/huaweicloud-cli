@@ -35,6 +35,40 @@ hcloud TICS ListSqlJob --cli-profile=profileName --project_id=value --league_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].approval_status
+    string    作业审批状态，APPROVED.审批通过，APPROVING.审批中，NEW.新建，REJECTED.驳回，REVOKED.撤销
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].creator_id
+    string    创建人id
+  lists.[N].creator_name
+    string    创建人名称
+  lists.[N].deleted
+    boolean    删除标记
+  lists.[N].description
+    string    作业描述
+  lists.[N].domain_id
+    string    作业发起方domainId
+  lists.[N].id
+    string    作业id
+  lists.[N].job_type
+    string    作业类型，SQL.联合SQL分析,HFL.横向联邦学习,VFL.纵向联邦学习,PREDICT.预测，DATA_EXCHANGE.数据交换
+  lists.[N].league_id
+    string    联盟id
+  lists.[N].name
+    string    作业名称
+  lists.[N].update_time
+    string    变更时间
+  lists.[N].update_user_id
+    string    变更人id
+  lists.[N].update_user_name
+    string    变更人名称
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

@@ -51,15 +51,15 @@ hcloud TMS ListResource --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "offset": 1,
-    "project_id": "value",
+    "limit": 0,
+    "offset": 0,
+    "project_id": "string",
     "resource_types": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

@@ -62,19 +62,19 @@ hcloud KMS ListKmsByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "string",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": "value",
-    "sequence": "value",
+    "offset": "string",
+    "sequence": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

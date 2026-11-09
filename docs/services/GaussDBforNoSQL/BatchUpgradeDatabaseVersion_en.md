@@ -62,6 +62,18 @@ hcloud GaussDBforNoSQL BatchUpgradeDatabaseVersion --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  upgrade_results.[N].error_code
+    string    Error code returned only when a patch installation task fails to be submitted
+  upgrade_results.[N].error_message
+    string    Failure cause returned only when a patch installation task fails to be submitted
+  upgrade_results.[N].instance_id
+    string    Instance ID
+  upgrade_results.[N].job_id
+    string    Task ID returned only when a patch installation task is successfully submitted
+```
 
 ## Output Examples
 

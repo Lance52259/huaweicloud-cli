@@ -17,8 +17,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Specifies an enterprise project ID.
+  --enterprise_project_id
+    optional    array    query    Specifies an enterprise project ID.
   --vpn_connection_id
     optional    string    query    Specifies a VPN connection ID.
 ```
@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
     "vpn_connection_id": "value"
@@ -66,22 +66,20 @@ hcloud VPN ListConnectionMonitors --cli-profile=profileName --cli-jsonInput=requ
 Successful response (HTTP 200) fields:
 
 ```text
-  connection_monitors
-    array    VPN connection monitoring list.
-  connection_monitors.destination_ip
-    string    Specifies the destination address to be monitored.
-  connection_monitors.id
+  connection_monitors.[N].id
     string    Specifies the ID of a VPN connection monitor.
-  connection_monitors.proto_type
-    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
-  connection_monitors.source_ip
-    string    Specifies the source address to be monitored.
-  connection_monitors.status
+  connection_monitors.[N].status
     string    Specifies the status of a VPN connection monitor.
-  connection_monitors.type
-    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
-  connection_monitors.vpn_connection_id
+  connection_monitors.[N].vpn_connection_id
     string    Specifies the ID of the VPN connection to be monitored.
+  connection_monitors.[N].type
+    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
+  connection_monitors.[N].source_ip
+    string    Specifies the source address to be monitored.
+  connection_monitors.[N].destination_ip
+    string    Specifies the destination address to be monitored.
+  connection_monitors.[N].proto_type
+    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
   request_id
     string    Specifies a request ID.
 ```

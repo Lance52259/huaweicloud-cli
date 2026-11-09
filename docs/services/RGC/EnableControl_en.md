@@ -42,14 +42,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "identifier": "value",
+    "identifier": "string",
     "parameters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": {}
       }
     ],
-    "target_identifier": "value"
+    "target_identifier": "string"
   }
 }
 ```
@@ -66,6 +66,12 @@ hcloud RGC EnableControl --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  control_operate_request_id
+    string    Operation ID of a governance policy.
+```
 
 ## Output Examples
 

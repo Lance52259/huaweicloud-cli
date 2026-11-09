@@ -72,6 +72,22 @@ hcloud DDM ShowProcessesAuditLog --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  process_audit_logs.[N].execute_time
+    string    Time in the UTC format
+  process_audit_logs.[N].execute_user_name
+    string    Name of the user who executes the task
+  process_audit_logs.[N].instance_id
+    string    Instance ID
+  process_audit_logs.[N].instance_name
+    string    Instance name
+  process_audit_logs.[N].process_id
+    string    Session ID
+  total_count
+    integer    Total number
+```
 
 ## Output Examples
 

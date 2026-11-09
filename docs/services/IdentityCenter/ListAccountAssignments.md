@@ -70,6 +70,24 @@ hcloud IdentityCenter ListAccountAssignments --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_assignments.[N].account_id
+    string    账号的唯一标识
+  account_assignments.[N].permission_set_id
+    string    权限集唯一标识.
+  account_assignments.[N].principal_id
+    string    IAM身份中心中的一个实体身份唯一标识，例如用户或用户组
+  account_assignments.[N].principal_type
+    string    绑定的实体类型
+  page_info
+    string    包含分页信息的对象
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

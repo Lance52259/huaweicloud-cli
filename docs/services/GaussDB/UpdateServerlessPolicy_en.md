@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "max_vcpus": 1,
-    "min_vcpus": 1
+    "max_vcpus": 0,
+    "min_vcpus": 0
   },
   "path": {
     "instance_id": "value",

@@ -85,7 +85,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "all_hosts": true,
+    "all_hosts": "false",
     "host_ids": [
       {}
     ],

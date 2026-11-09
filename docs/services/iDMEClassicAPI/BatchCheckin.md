@@ -124,11 +124,11 @@ hcloud iDMEClassicAPI BatchCheckin --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "masterId": "value",
-        "modifier": "value"
+        "masterId": "602146893727801345",
+        "modifier": "test1"
       }
     ]
   },

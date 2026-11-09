@@ -59,12 +59,12 @@ hcloud Workspace EstimateDesktopPoolChangeImage --skeleton
     "desktop_ids": [
       {}
     ],
-    "desktop_pool_id": "value",
-    "handle_type": "value",
-    "image_id": "value",
-    "image_spec_code": "value",
-    "image_type": "value",
-    "promotion_plan_id": "value"
+    "desktop_pool_id": "string",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "image_id": "string",
+    "image_spec_code": "string",
+    "image_type": "string",
+    "promotion_plan_id": "string"
   },
   "path": {
     "project_id": "value"

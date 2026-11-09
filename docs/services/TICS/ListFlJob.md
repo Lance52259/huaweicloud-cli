@@ -35,6 +35,38 @@ hcloud TICS ListFlJob --cli-profile=profileName --project_id=value --league_id=v
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].algorithm_type
+    string    纵向联邦算法类型枚举，XG_BOOST.XGBoost,LIGHT_BGM.LightGBM,LOGISTIC_REGRESSION.逻辑回归,NEURAL_NETWORK.神经网络，FIBINET.FIBINET
+  lists.[N].approval_status
+    string    fl作业审批状态，APPROVED.审批通过，APPROVING.审批中，NEW.新建，REJECTED.驳回，REVOKED.撤销
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].creator_name
+    string    创建人名称
+  lists.[N].description
+    string    作业描述
+  lists.[N].ext
+    string    参数等额外信息
+  lists.[N].hfl_platform_type
+    string    联邦学习运行平台枚举值，LOCAL.本地
+  lists.[N].hfl_type
+    string    fl作业类型枚举,TRAIN.训练,EVALUATE.评估
+  lists.[N].is_single_predict
+    boolean    单方还是双方预测
+  lists.[N].job_id
+    string    作业id
+  lists.[N].job_name
+    string    作业名称
+  lists.[N].job_type
+    string    作业类型,SQL.联合SQL分析,HFL.横向联邦学习,VFL.纵向联邦学习,PREDICT.预测，DATA_EXCHANGE.数据交换
+  lists.[N].learning_task_type
+    string    纵向联邦任务类型,CLASSIFICATION.分类，REGRESSION.拟合
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

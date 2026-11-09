@@ -39,6 +39,16 @@ hcloud APIG UpdateIngressEipV2/v2 --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    Gateway ID.
+  job_id
+    string    Task ID.
+  message
+    string    Public access address change task.
+```
 
 ## Output Examples
 

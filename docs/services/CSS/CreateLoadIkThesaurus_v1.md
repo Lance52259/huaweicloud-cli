@@ -61,14 +61,14 @@ hcloud CSS CreateLoadIkThesaurus/v1 --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "extra_main_object": "value",
-    "extra_stop_object": "value",
-    "main_object": "value",
-    "static_main_object": "value",
-    "static_stop_object": "value",
-    "stop_object": "value",
-    "synonym_object": "value"
+    "bucket_name": "test-bucket",
+    "extra_main_object": "word/extraMain.txt",
+    "extra_stop_object": "word/extraStop.txt",
+    "main_object": "word/main.dic",
+    "static_main_object": "word/staticMain.txt",
+    "static_stop_object": "word/staticStop.txt",
+    "stop_object": "word/stop.dic",
+    "synonym_object": "word/synonym.dic"
   },
   "path": {
     "cluster_id": "value",

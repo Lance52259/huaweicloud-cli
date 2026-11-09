@@ -45,8 +45,8 @@ hcloud CBR UpdateMemberStatus --skeleton
 ```json
 {
   "body": {
-    "status": "value",
-    "vault_id": "value"
+    "status": "accepted",
+    "vault_id": "string"
   },
   "path": {
     "backup_id": "value",

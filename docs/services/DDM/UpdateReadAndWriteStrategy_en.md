@@ -40,7 +40,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "read_weight": "value"
+    "read_weight": {}
   },
   "path": {
     "instance_id": "value",
@@ -61,6 +61,14 @@ hcloud DDM UpdateReadAndWriteStrategy --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_id
+    string    DDM instance ID.
+  success
+    boolean    Whether the operation is successful.
+```
 
 ## Output Examples
 

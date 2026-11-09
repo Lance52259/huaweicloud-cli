@@ -75,53 +75,45 @@ hcloud DLI ListEnhancedConnections --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  connections
-    array    跨源连接信息列表。
-  connections.available_queue_info
-    array    各个队列创建对等连接的信息。
-  connections.available_queue_info.err_msg
+  connections.[N].available_queue_info.[N].err_msg
     string    状态为失败时的详细报错信息。
-  connections.available_queue_info.name
+  connections.[N].available_queue_info.[N].name
     string    队列名称。
-  connections.available_queue_info.peer_id
+  connections.[N].available_queue_info.[N].peer_id
     string    对等连接ID。
-  connections.available_queue_info.status
+  connections.[N].available_queue_info.[N].status
     string    连接状态。CREATING：跨源连接正在创建中；ACTIVE：跨源连接创建成功，与目的地址连接正常；FAILED：跨源连接创建失败。
-  connections.available_queue_info.update_time
+  connections.[N].available_queue_info.[N].update_time
     integer    更新时间。
-  connections.create_time
+  connections.[N].create_time
     integer    创建连接的时间。为UTC的时间戳。
-  connections.dest_network_id
+  connections.[N].dest_network_id
     string    对应服务的子网网络标识。
-  connections.dest_vpc_id
+  connections.[N].dest_vpc_id
     string    对应服务的虚拟私有云标识。
-  connections.elastic_resource_pools
-    array    各个弹性资源池创建对等连接的信息。
-  connections.elastic_resource_pools.err_msg
+  connections.[N].elastic_resource_pools.[N].err_msg
     string    状态为失败时的详细报错信息。
-  connections.elastic_resource_pools.name
+  connections.[N].elastic_resource_pools.[N].name
     string    队列名称。
-  connections.elastic_resource_pools.peer_id
+  connections.[N].elastic_resource_pools.[N].peer_id
     string    对等连接ID。
-  connections.elastic_resource_pools.status
+  connections.[N].elastic_resource_pools.[N].status
     string    连接状态。CREATING：跨源连接正在创建中；ACTIVE：跨源连接创建成功，与目的地址连接正常；FAILED：跨源连接创建失败。
-  connections.elastic_resource_pools.update_time
+  connections.[N].elastic_resource_pools.[N].update_time
     integer    更新时间。
-  connections.hosts
-    array    用户自定义主机信息
-  connections.hosts.ip
+  connections.[N].hosts.[N].ip
     string    主机对应的IPv4地址。
-  connections.hosts.name
+  connections.[N].hosts.[N].name
     string    自定义主机名称。长度128，数字字母下划线("_")横杠("-")句点(".")组成，字母开头。
-  connections.id
+  connections.[N].id
     string    连接ID，用于标识跨源连接的UUID。
-  connections.ipv6_enable
+  connections.[N].ipv6_enable
     boolean    是否启用IPv6。
-  connections.isPrivis
+  connections.[N].isPrivis
     boolean    该增强跨源连接如果做过项目赋权，则该字段是"false"，否则为"true"。
-  connections.name
+  connections.[N].name
     string    创建连接时，用户自定义的连接名称。
-  connections.status
+  connections.[N].status
     string    连接状态，包括以下两种状态：
     ACTIVE：已激活
     DELETED：已删除

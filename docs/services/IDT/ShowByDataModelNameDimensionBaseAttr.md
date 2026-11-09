@@ -44,9 +44,9 @@ hcloud IDT ShowByDataModelNameDimensionBaseAttr --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "dataModelName": "value",
+      "dataModelName": "string",
       "decrypt": true
     }
   },

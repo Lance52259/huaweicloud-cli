@@ -46,14 +46,14 @@ hcloud DDM ExpandDdmInstanceNodes --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "f080abf2010d45118068c28c8958f5fcgr09",
     "is_auto_pay": true,
     "nodes": [
       {
-        "available_zone": "value"
+        "available_zone": "az1"
       }
     ],
-    "subnet_id": "value"
+    "subnet_id": "f942f970-1a02-4eee-8927-xxxxxxxx"
   },
   "path": {
     "instance_id": "value",

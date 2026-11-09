@@ -50,14 +50,14 @@ hcloud DAS ListAnalysisResult --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "datastore_type": "value",
-    "end_time": 1,
+    "action": "slowSqlAnalysis",
+    "datastore_type": "MySQL",
+    "end_time": 1729103093329,
     "metrics": [
       {}
     ],
-    "node_id": "value",
-    "start_time": 1
+    "node_id": "string",
+    "start_time": 1728103093329
   },
   "path": {
     "instance_id": "value",

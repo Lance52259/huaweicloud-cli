@@ -53,14 +53,14 @@ hcloud VPC BatchDeletePortTags/v3 --skeleton
   "body": {
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

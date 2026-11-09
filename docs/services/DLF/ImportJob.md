@@ -48,11 +48,11 @@ hcloud DLF ImportJob --skeleton
 ```json
 {
   "body": {
-    "executeUser": "value",
-    "jobsParam": "value",
-    "params": "value",
-    "path": "value",
-    "sameNamePolicy": "value"
+    "executeUser": "string",
+    "jobsParam": {},
+    "params": {},
+    "path": "string",
+    "sameNamePolicy": "SKIP"
   },
   "path": {
     "project_id": "value"

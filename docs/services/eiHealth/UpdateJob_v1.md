@@ -79,32 +79,32 @@ hcloud eiHealth UpdateJob/v1 --skeleton
       {
         "inputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
-        "io_acc_type": "value",
-        "output_dir": "value",
+        "io_acc_type": "SFS",
+        "output_dir": "/job",
         "outputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
         "resources": {
-          "cpu": "value",
-          "cpu_type": "value",
-          "gpu": "value",
-          "gpu_type": "value",
-          "memory": "value"
+          "cpu": "1C",
+          "cpu_type": "X86",
+          "gpu": "0",
+          "gpu_type": "GPU",
+          "memory": "1G"
         },
-        "task_name": "value"
+        "task_name": "app1-1"
       }
     ]
   },

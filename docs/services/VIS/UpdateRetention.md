@@ -76,13 +76,13 @@ hcloud VIS UpdateRetention --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "format": "value",
-    "path": "value",
-    "slice_in_minute": 1,
-    "state": "value",
-    "store_type": "value",
-    "timezone": "value"
+    "bucket": "obs-momo",
+    "format": "FLV",
+    "path": "path/to/video/",
+    "slice_in_minute": "1",
+    "state": "ACTIVE",
+    "store_type": "obs",
+    "timezone": "GMT+8:00"
   },
   "path": {
     "project_id": "value",

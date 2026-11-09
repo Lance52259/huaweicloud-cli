@@ -67,19 +67,19 @@ hcloud Workspace BatchRebuildDesktopsSystemDisk --skeleton
 ```json
 {
   "body": {
-    "delay_time": 1,
+    "delay_time": 0,
     "desktop_ids": [
       {}
     ],
-    "encrypt_type": "value",
-    "enterprise_project_id": "value",
-    "handle_type": "value",
-    "image_id": "value",
-    "image_type": "value",
-    "kms_id": "value",
-    "message": "value",
-    "order_id": "value",
-    "os_type": "value"
+    "encrypt_type": "KEEP",
+    "enterprise_project_id": "string",
+    "handle_type": "string",
+    "image_id": "string",
+    "image_type": "string",
+    "kms_id": "string",
+    "message": "string",
+    "order_id": "string",
+    "os_type": "string"
   },
   "path": {
     "project_id": "value"

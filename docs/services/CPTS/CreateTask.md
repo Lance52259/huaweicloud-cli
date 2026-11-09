@@ -46,9 +46,9 @@ hcloud CPTS CreateTask --skeleton
 ```json
 {
   "body": {
-    "bench_concurrent": 1,
-    "name": "value",
-    "operate_mode": 1,
+    "bench_concurrent": 100,
+    "name": "task",
+    "operate_mode": 2,
     "project_id": 1,
     "temps": [
       {}

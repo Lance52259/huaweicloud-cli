@@ -33,6 +33,18 @@ hcloud RGC ListManagedOrganizationalUnits --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  managed_organizational_units.[N]
+    array<string>    注册OU信息。
+  page_info
+    string    本页返回条目数量。
+  page_info.next_marker
+    string    在标签请求参数中使用以获取输出的下一部分。重复此操作，直到响应元素返回null。如果存在，则表示可用的输出比当前响应中包含的输出多。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

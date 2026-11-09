@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "nics": [
       {
-        "ip_address": "value",
-        "subnet_id": "value"
+        "ip_address": "192.168.0.1",
+        "subnet_id": "894f69c6-a1a3-4606-ab33-cc11ff7cd11a"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "4cba9711-2f53-4300-a52e-2442773acaac"
   },
   "path": {
     "id": "value",

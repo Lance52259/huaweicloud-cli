@@ -110,49 +110,49 @@ hcloud APM ShowSpanSearch --skeleton
 ```json
 {
   "body": {
-    "app_id": 1,
-    "biz_code": "value",
-    "biz_id": 1,
-    "class_name": "value",
-    "code": 1,
+    "app_id": 0,
+    "biz_code": "string",
+    "biz_id": 0,
+    "class_name": "string",
+    "code": 0,
     "codes": [
       {}
     ],
     "contain_tags_content": true,
-    "domain_id": 1,
-    "end_time_string": "value",
-    "env_id": 1,
-    "error_reasons": "value",
-    "global_path": "value",
-    "global_trace_id": "value",
+    "domain_id": 0,
+    "end_time_string": "string",
+    "env_id": 0,
+    "error_reasons": "string",
+    "global_path": "string",
+    "global_trace_id": "string",
     "has_error": true,
-    "http_method": "value",
-    "instance_id": 1,
+    "http_method": "string",
+    "instance_id": 0,
     "is_async": true,
     "order_param": {
-      "field": "value",
-      "order": "value"
+      "field": "string",
+      "order": ""
     },
-    "page": 1,
-    "page_size": 1,
-    "parameters": "value",
-    "real_source": "value",
+    "page": 0,
+    "page_size": 0,
+    "parameters": "string",
+    "real_source": "string",
     "real_source_full_match": true,
-    "region": "value",
-    "source": "value",
+    "region": "string",
+    "source": "string",
     "source_full_match": true,
-    "span_id": "value",
-    "start_time": 1,
-    "start_time_string": "value",
+    "span_id": "string",
+    "start_time": 0,
+    "start_time_string": "string",
     "tags": {
       "{*}": "value"
     },
-    "tags_content": "value",
-    "time_used": 1,
-    "time_used_max": "value",
-    "time_used_min": 1,
-    "trace_id": "value",
-    "type": "value"
+    "tags_content": "string",
+    "time_used": 0,
+    "time_used_max": "string",
+    "time_used_min": 0,
+    "trace_id": "string",
+    "type": "string"
   }
 }
 ```

@@ -82,24 +82,24 @@ hcloud CodeArtsInspector CreatePurchaseOrder/v2 --skeleton
 {
   "body": {
     "charging_mode": 1,
-    "cloud_service_type": "value",
+    "cloud_service_type": "hws.service.type.webscan",
     "is_auto_pay": 1,
     "is_auto_renew": 1,
     "period_num": 1,
-    "period_type": 1,
+    "period_type": 2,
     "product_infos": [
       {
-        "cloud_service_type": "value",
-        "product_id": "value",
-        "resouce_size_measure_id": 1,
+        "cloud_service_type": "hws.service.type.webscan",
+        "product_id": "00301-197022-0--0",
+        "resouce_size_measure_id": 14,
         "resource_size": 1,
-        "resource_speccode": "value",
-        "resource_type": "value"
+        "resource_speccode": "vss.domain.enterprise",
+        "resource_type": "hws.resource.type.vss.domain"
       }
     ],
-    "project_id": "value",
-    "promotion_info": "value",
-    "region_id": "value"
+    "project_id": "fc6d40abe7e54492b7c7aa5a29d6cbacd",
+    "promotion_info": "",
+    "region_id": "global-cbc-1"
   },
   "path": {
     "project_id": "value",

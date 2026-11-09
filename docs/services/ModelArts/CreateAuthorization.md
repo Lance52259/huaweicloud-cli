@@ -78,12 +78,12 @@ hcloud ModelArts CreateAuthorization --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "secret_key": "value",
-    "type": "value",
-    "user_id": "value",
-    "user_name": "value",
-    "user_type": "value"
+    "content": "modelarts_agency",
+    "secret_key": "****ypbrPP2EKBdmzfi2EaR0DOVCFvPizLjL****",
+    "type": "agency",
+    "user_id": "****d80fb058844ae8b82aa66d9fe****",
+    "user_name": "string",
+    "user_type": "string"
   },
   "path": {
     "project_id": "value"

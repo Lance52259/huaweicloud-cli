@@ -31,12 +31,16 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Specifies whether to enable NQA.
   --vpn_connections.[N].ha_role
     optional    string    body    Specifies the HA role of a VPN connection.
+  --vpn_connections.[N].ikepolicy
+    optional    string    body    Specifies the ike policy.
   --vpn_connections.[N].ikepolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connections.[N].ikepolicy.authentication_method
     optional    string    body    Specifies the authentication method used during IKE negotiation.
   --vpn_connections.[N].ikepolicy.dh_group
     optional    string    body    Specifies a DH group.
+  --vpn_connections.[N].ikepolicy.dpd
+    optional    string    body    Specifies the dpd.
   --vpn_connections.[N].ikepolicy.dpd.interval
     optional    integer    body    Specifies the DPD idle timeout period.
   --vpn_connections.[N].ikepolicy.dpd.msg
@@ -59,6 +63,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Specifies the customer ID type.
   --vpn_connections.[N].ikepolicy.phase1_negotiation_mode
     optional    string    body    Specifies the negotiation mode. This field is available when the IKE version is v1.
+  --vpn_connections.[N].ipsecpolicy
+    optional    string    body    Specifies the ipsec policy.
   --vpn_connections.[N].ipsecpolicy.authentication_algorithm
     optional    string    body    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
   --vpn_connections.[N].ipsecpolicy.encapsulation_mode
@@ -126,38 +132,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "vpn_connections": [
       {
-        "cgw_id": "value",
+        "cgw_id": "aee7f7e4-2114-4472-9d8b-bf9cfa283f61",
         "enable_health_check": true,
         "enable_hub": true,
         "enable_nqa": true,
-        "ha_role": "value",
+        "ha_role": "master",
         "ikepolicy": {
-          "authentication_algorithm": "value",
-          "authentication_method": "value",
-          "dh_group": "value",
+          "authentication_algorithm": "sha1",
+          "authentication_method": "pre-share",
+          "dh_group": "group15",
           "dpd": {
-            "interval": 1,
-            "msg": "value",
-            "timeout": 1
+            "interval": 0,
+            "msg": "seq-hash-notify",
+            "timeout": 0
           },
-          "encryption_algorithm": "value",
-          "ike_version": "value",
-          "lifetime_seconds": 1,
-          "local_id": "value",
-          "local_id_type": "value",
-          "peer_id": "value",
-          "peer_id_type": "value",
-          "phase1_negotiation_mode": "value"
+          "encryption_algorithm": "aes-128",
+          "ike_version": "v1",
+          "lifetime_seconds": 86400,
+          "local_id": "string",
+          "local_id_type": "ip",
+          "peer_id": "string",
+          "peer_id_type": "ip",
+          "phase1_negotiation_mode": "main"
         },
         "ipsecpolicy": {
-          "authentication_algorithm": "value",
-          "encapsulation_mode": "value",
-          "encryption_algorithm": "value",
-          "lifetime_seconds": 1,
-          "pfs": "value",
-          "transform_protocol": "value"
+          "authentication_algorithm": "sha1",
+          "encapsulation_mode": "tunnel",
+          "encryption_algorithm": "3des",
+          "lifetime_seconds": 3600,
+          "pfs": "string",
+          "transform_protocol": "esp"
         },
-        "name": "value",
+        "name": "vpn-8245",
         "peer_subnets": [
           {}
         ],
@@ -169,8 +175,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "destination": [
               {}
             ],
-            "rule_index": 1,
-            "source": "value"
+            "rule_index": 0,
+            "source": "string"
           }
         ],
         "policy_rules_v6": [
@@ -178,22 +184,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "destination": [
               {}
             ],
-            "rule_index": 1,
-            "source": "value"
+            "rule_index": 0,
+            "source": "string"
           }
         ],
-        "psk": "value",
-        "style": "value",
+        "psk": "123asd!@#",
+        "style": "policy",
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "tunnel_local_address": "value",
-        "tunnel_peer_address": "value",
-        "vgw_id": "value",
-        "vgw_ip": "value"
+        "tunnel_local_address": "169.254.43.1/30",
+        "tunnel_peer_address": "169.254.43.2/30",
+        "vgw_id": "aee7f7e4-2114-4472-9d8b-bf9cfa283f61",
+        "vgw_ip": "2cc906a2-20a1-490d-9a10-9e9970c470aa"
       }
     ]
   },
@@ -218,116 +224,108 @@ hcloud VPN BatchCreateVpnConnection --cli-profile=profileName --cli-jsonInput=re
 Successful response (HTTP 201) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
-  vpn_connections
-    array    Specifies the vpn connections.
-  vpn_connections.cgw_id
-    string    Specifies a customer gateway ID.
-  vpn_connections.created_at
-    string    Specifies the creation time.
-  vpn_connections.enable_health_check
-    boolean    Specifies whether to enable health check.
-  vpn_connections.enable_hub
-    boolean    Specifies whether to enable hub.
-  vpn_connections.enable_nqa
-    boolean    Specifies whether to enable NQA.
-  vpn_connections.enterprise_project_id
-    string    Specifies an enterprise project ID.
-  vpn_connections.ha_role
-    string    Specifies the HA role of a VPN connection.
-  vpn_connections.id
+  vpn_connections.[N].id
     string    Specifies a VPN connection ID.
-  vpn_connections.ikepolicy
-    string    Specifies the ike policy.
-  vpn_connections.ikepolicy.authentication_algorithm
-    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
-  vpn_connections.ikepolicy.authentication_method
-    string    Specifies the authentication method used during IKE negotiation.
-  vpn_connections.ikepolicy.dh_group
-    string    Specifies a DH group.
-  vpn_connections.ikepolicy.dpd
-    string    Specifies the dpd.
-  vpn_connections.ikepolicy.dpd.interval
-    integer    Specifies the DPD idle timeout period.
-  vpn_connections.ikepolicy.dpd.msg
-    string    Specifies the DPD packet format.
-  vpn_connections.ikepolicy.dpd.timeout
-    integer    Specifies the interval for retransmitting DPD packets.
-  vpn_connections.ikepolicy.encryption_algorithm
-    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
-  vpn_connections.ikepolicy.ike_version
-    string    Specifies the IKE version.
-  vpn_connections.ikepolicy.lifetime_seconds
-    integer    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
-  vpn_connections.ikepolicy.local_id
-    string    Specifies the local ID.
-  vpn_connections.ikepolicy.local_id_type
-    string    Specifies the local ID type.
-  vpn_connections.ikepolicy.peer_id
-    string    Specifies the customer ID.
-  vpn_connections.ikepolicy.peer_id_type
-    string    Specifies the customer ID type.
-  vpn_connections.ikepolicy.phase1_negotiation_mode
-    string    Specifies the negotiation mode. This field is available when the IKE version is v1.
-  vpn_connections.ipsecpolicy
-    string    Specifies the ipsec policy.
-  vpn_connections.ipsecpolicy.authentication_algorithm
-    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
-  vpn_connections.ipsecpolicy.encapsulation_mode
-    string    Specifies the encapsulation mode. Currently
-  vpn_connections.ipsecpolicy.encryption_algorithm
-    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security
-  vpn_connections.ipsecpolicy.lifetime_seconds
-    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
-  vpn_connections.ipsecpolicy.pfs
-    string    Specifies the DH group used by PFS.
-  vpn_connections.ipsecpolicy.transform_protocol
-    string    Specifies the transport mode.
-  vpn_connections.name
+  vpn_connections.[N].name
     string    Specifies a VPN connection name.
-  vpn_connections.peer_subnets
-    array    Specifies a customer CIDR block.
-  vpn_connections.peer_subnets_v6
-    array    Specifies the customer ipv6 subnet.
-  vpn_connections.policy_rules
-    array    Specifies policy rules in policy-based mode.
-  vpn_connections.policy_rules.destination
-    array    Specifies a destination CIDR block.
-  vpn_connections.policy_rules.rule_index
-    integer    Specifies a rule ID.
-  vpn_connections.policy_rules.source
-    string    Specifies a source CIDR block.
-  vpn_connections.policy_rules_v6
-    array    Specifies ipv6 policy rules in policy-based mode.
-  vpn_connections.policy_rules_v6.destination
-    array    Specifies a destination CIDR block.
-  vpn_connections.policy_rules_v6.rule_index
-    integer    Specifies a rule ID.
-  vpn_connections.policy_rules_v6.source
-    string    Specifies a source CIDR block.
-  vpn_connections.style
+  vpn_connections.[N].vgw_id
+    string    Specifies a VPN gateway ID.
+  vpn_connections.[N].vgw_ip
+    string    VGW IP
+  vpn_connections.[N].style
     string    Specifies the connection type.
     The value range is [POLICY, STATIC, BGP].
     POLICY: policy-based mode
     STATIC: static routing mode
     BGP: BGP routing mode
-  vpn_connections.tags
-    array    Specifies a tag.
-  vpn_connections.tags.key
-    string    Specifies a tag key.
-  vpn_connections.tags.value
-    string    Specifies a tag value.
-  vpn_connections.tunnel_local_address
+  vpn_connections.[N].cgw_id
+    string    Specifies a customer gateway ID.
+  vpn_connections.[N].peer_subnets.[N]
+    array<string>    Specifies a customer CIDR block.
+  vpn_connections.[N].tunnel_local_address
     string    Specifies the local tunnel interface address.
-  vpn_connections.tunnel_peer_address
+  vpn_connections.[N].tunnel_peer_address
     string    Specifies the peer tunnel interface address.
-  vpn_connections.updated_at
+  vpn_connections.[N].enable_nqa
+    boolean    Specifies whether to enable NQA.
+  vpn_connections.[N].enable_hub
+    boolean    Specifies whether to enable hub.
+  vpn_connections.[N].enable_health_check
+    boolean    Specifies whether to enable health check.
+  vpn_connections.[N].policy_rules.[N].rule_index
+    integer    Specifies a rule ID.
+  vpn_connections.[N].policy_rules.[N].source
+    string    Specifies a source CIDR block.
+  vpn_connections.[N].policy_rules.[N].destination.[N]
+    array<string>    Specifies a destination CIDR block.
+  vpn_connections.[N].ikepolicy
+    string    Specifies the ike policy.
+  vpn_connections.[N].ikepolicy.ike_version
+    string    Specifies the IKE version.
+  vpn_connections.[N].ikepolicy.phase1_negotiation_mode
+    string    Specifies the negotiation mode. This field is available when the IKE version is v1.
+  vpn_connections.[N].ikepolicy.authentication_algorithm
+    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  vpn_connections.[N].ikepolicy.encryption_algorithm
+    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
+  vpn_connections.[N].ikepolicy.dh_group
+    string    Specifies a DH group.
+  vpn_connections.[N].ikepolicy.authentication_method
+    string    Specifies the authentication method used during IKE negotiation.
+  vpn_connections.[N].ikepolicy.lifetime_seconds
+    integer    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
+  vpn_connections.[N].ikepolicy.local_id_type
+    string    Specifies the local ID type.
+  vpn_connections.[N].ikepolicy.local_id
+    string    Specifies the local ID.
+  vpn_connections.[N].ikepolicy.peer_id_type
+    string    Specifies the customer ID type.
+  vpn_connections.[N].ikepolicy.peer_id
+    string    Specifies the customer ID.
+  vpn_connections.[N].ikepolicy.dpd
+    string    Specifies the dpd.
+  vpn_connections.[N].ikepolicy.dpd.interval
+    integer    Specifies the DPD idle timeout period.
+  vpn_connections.[N].ikepolicy.dpd.timeout
+    integer    Specifies the interval for retransmitting DPD packets.
+  vpn_connections.[N].ikepolicy.dpd.msg
+    string    Specifies the DPD packet format.
+  vpn_connections.[N].ipsecpolicy
+    string    Specifies the ipsec policy.
+  vpn_connections.[N].ipsecpolicy.authentication_algorithm
+    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  vpn_connections.[N].ipsecpolicy.encryption_algorithm
+    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security
+  vpn_connections.[N].ipsecpolicy.pfs
+    string    Specifies the DH group used by PFS.
+  vpn_connections.[N].ipsecpolicy.transform_protocol
+    string    Specifies the transport mode.
+  vpn_connections.[N].ipsecpolicy.lifetime_seconds
+    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
+  vpn_connections.[N].ipsecpolicy.encapsulation_mode
+    string    Specifies the encapsulation mode. Currently
+  vpn_connections.[N].created_at
+    string    Specifies the creation time.
+  vpn_connections.[N].updated_at
     string    Specifies the update time.
-  vpn_connections.vgw_id
-    string    Specifies a VPN gateway ID.
-  vpn_connections.vgw_ip
-    string    VGW IP
+  vpn_connections.[N].enterprise_project_id
+    string    Specifies an enterprise project ID.
+  vpn_connections.[N].ha_role
+    string    Specifies the HA role of a VPN connection.
+  vpn_connections.[N].tags.[N].key
+    string    Specifies a tag key.
+  vpn_connections.[N].tags.[N].value
+    string    Specifies a tag value.
+  vpn_connections.[N].peer_subnets_v6.[N]
+    array<string>    Specifies the customer ipv6 subnet.
+  vpn_connections.[N].policy_rules_v6.[N].rule_index
+    integer    Specifies a rule ID.
+  vpn_connections.[N].policy_rules_v6.[N].source
+    string    Specifies a source CIDR block.
+  vpn_connections.[N].policy_rules_v6.[N].destination.[N]
+    array<string>    Specifies a destination CIDR block.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

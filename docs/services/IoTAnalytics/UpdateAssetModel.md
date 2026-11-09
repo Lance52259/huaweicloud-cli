@@ -146,111 +146,111 @@ hcloud IoTAnalytics UpdateAssetModel --skeleton
       {
         "aggregate": {
           "expression": {
-            "formula": "value",
+            "formula": "string",
             "formulas": [
               {
-                "formula": "value",
-                "name": "value"
+                "formula": "string",
+                "name": "string"
               }
             ],
-            "time_range": "value"
+            "time_range": "string"
           },
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_model_id": "value",
-                "asset_model_name": "value",
-                "property_name": "value",
-                "type": "value"
+                "asset_model_id": "string",
+                "asset_model_name": "string",
+                "property_name": "string",
+                "type": "string"
               }
             }
           ],
-          "output_property": "value",
+          "output_property": "string",
           "outputs": [
             {
-              "name": "value",
-              "output_asset_model_id": "value",
-              "output_asset_model_name": "value",
-              "output_property": "value"
+              "name": "string",
+              "output_asset_model_id": "string",
+              "output_asset_model_name": "string",
+              "output_property": "string"
             }
           ],
           "schedule": {
-            "period": "value"
+            "period": "string"
           }
         },
-        "display_name": "value",
-        "name": "value",
+        "display_name": "string",
+        "name": "string",
         "stream": {
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_model_id": "value",
-                "asset_model_name": "value",
-                "property_name": "value",
-                "type": "value"
+                "asset_model_id": "string",
+                "asset_model_name": "string",
+                "property_name": "string",
+                "type": "string"
               }
             }
           ],
-          "job_id": "value",
+          "job_id": "string",
           "outputs": [
             {
-              "name": "value",
-              "output_property": "value"
+              "name": "string",
+              "output_property": "string"
             }
           ]
         },
         "transform": {
           "expression": {
-            "formula": "value",
+            "formula": "string",
             "formulas": [
               {
-                "formula": "value",
-                "name": "value"
+                "formula": "string",
+                "name": "string"
               }
             ]
           },
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_model_id": "value",
-                "asset_model_name": "value",
-                "property_name": "value",
-                "type": "value"
+                "asset_model_id": "string",
+                "asset_model_name": "string",
+                "property_name": "string",
+                "type": "string"
               }
             }
           ],
-          "output_property": "value",
+          "output_property": "string",
           "outputs": [
             {
-              "name": "value",
-              "output_asset_model_id": "value",
-              "output_asset_model_name": "value",
-              "output_property": "value"
+              "name": "string",
+              "output_asset_model_id": "string",
+              "output_asset_model_name": "string",
+              "output_property": "string"
             }
           ]
         },
-        "type": "value"
+        "type": "string"
       }
     ],
-    "display_name": "value",
+    "display_name": "string",
     "properties": [
       {
         "data_schema": {
-          "data_type": "value",
-          "max": 1,
-          "max_length": 1,
-          "min": 1,
-          "min_length": 1
+          "data_type": "string",
+          "max": 0,
+          "max_length": 0,
+          "min": 0,
+          "min_length": 0
         },
-        "display_name": "value",
+        "display_name": "string",
         "is_tag": true,
-        "name": "value",
-        "source_type": "value",
-        "unit": "value",
-        "value": "value"
+        "name": "string",
+        "source_type": "string",
+        "unit": "string",
+        "value": {}
       }
     ]
   },

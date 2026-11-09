@@ -37,6 +37,52 @@ hcloud CodeArtsRepo ShowMergeRequestVotesDetail/v4 --cli-profile=profileName --m
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  scores
+    integer    **Definition**
+    Total score of all scorers.
+  merge_request_id
+    integer    **Definition**
+    MR ID.
+  merge_request_creator
+    string    **Definition**
+    MR author name.
+  votes.[N].id
+    integer    **Definition**
+    Scoring record ID.
+  votes.[N].score
+    integer    **Definition**
+    Score.
+  votes.[N].author_name
+    string    **Definition**
+    Author.
+  votes.[N].author_username
+    string    **Definition**
+    Author username.
+  votes.[N].created_at
+    string    **Definition**
+    Creation time.
+  votes.[N].updated_at
+    string    **Definition**
+    Update time.
+  votes.[N].last_committed_id
+    string    **Definition**
+    ID of the last commit record.
+  votes.[N].author_id
+    integer    **Definition**
+    Author ID.
+  votes.[N].avatar_url
+    string    **Definition**
+    Author profile picture URL.
+  votes.[N].nick_name
+    string    **Definition**
+    Author alias.
+  votes.[N].tenant_name
+    string    **Definition**
+    Author tenant name.
+```
 
 ## Output Examples
 

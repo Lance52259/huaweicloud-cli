@@ -91,28 +91,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "": "value",
-    "date_list": "value",
+    "date_list": "1,2,28,L",
     "day_interval": 1,
-    "description": "value",
-    "expire_time": "value",
-    "month_list": "value",
+    "description": "Used for power-on and power-off",
+    "expire_time": "2022-03-07T10:40:43.858Z",
+    "month_list": "1,3,12",
     "schedule_task_policy": {
-      "enforcement_enable": true
+      "enforcement_enable": false
     },
-    "scheduled_date": "value",
-    "scheduled_time": "value",
-    "scheduled_type": "value",
+    "scheduled_date": "2022-12-23",
+    "scheduled_time": "09:00:00",
+    "scheduled_type": "day",
     "target_infos": [
       {
-        "target_id": "value",
-        "target_name": "value",
-        "target_type": "value"
+        "target_id": "",
+        "target_name": "Test desktop",
+        "target_type": "SERVER"
       }
     ],
-    "task_name": "value",
-    "task_type": "value",
-    "time_zone": "value",
-    "week_list": "value"
+    "task_name": "Scheduled Startup Task",
+    "task_type": "RESTART_SERVER",
+    "time_zone": "Asia/Shanghai",
+    "week_list": "1,2,7"
   },
   "path": {
     "project_id": "value"

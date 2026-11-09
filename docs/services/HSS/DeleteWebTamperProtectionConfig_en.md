@@ -68,7 +68,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "protection_config_id_list": [
       {}
     ],
-    "type": "value"
+    "type": "container_wtp"
   },
   "path": {
     "project_id": "value"

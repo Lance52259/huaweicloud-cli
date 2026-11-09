@@ -34,18 +34,16 @@ hcloud DLI ShowSqlJobSystemDefendRule --cli-profile=profileName --project_id=val
 成功响应（HTTP 201）字段：
 
 ```text
-  actions
-    array    可执行的动作
+  actions.[N]
+    array<string>    可执行的动作
   category
     string    规则状态类型
   desc
     string    规则描述
-  engines
-    array    支持的引擎
+  engines.[N]
+    array<string>    支持的引擎
   no_limit
     boolean    规则是否有限制值
-  param
-    string    -
   param.defaultValue
     integer    阀值默认值
   param.desc
@@ -69,12 +67,7 @@ hcloud DLI ShowSqlJobSystemDefendRule --cli-profile=profileName --project_id=val
   "desc": "string",
   "engines": "spark",
   "no_limit": true,
-  "param": {
-    "defaultValue": 20,
-    "desc": "string",
-    "max": 120,
-    "min": 20
-  },
+  "param": "string",
   "rule_id": "static_0001"
 }
 ```

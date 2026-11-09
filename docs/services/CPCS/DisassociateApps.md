@@ -43,7 +43,7 @@ hcloud CPCS DisassociateApps --skeleton
     "app_ids": [
       {}
     ],
-    "cluster_id": "value"
+    "cluster_id": "string"
   },
   "path": {
     "project_id": "value"

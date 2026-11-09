@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
+    "category": "linux",
+    "description": "test_description",
     "is_public": true
   },
   "path": {

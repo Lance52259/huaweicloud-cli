@@ -56,26 +56,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dest_network_id": "value",
-    "dest_vpc_id": "value",
+    "dest_network_id": "78f2562a-36e4-4b39-95b9-f5aab22e1281",
+    "dest_vpc_id": "22094d8f-c310-4621-913d-4c4d655d8495",
     "elastic_resource_pools": [
       {}
     ],
     "hosts": [
       {
-        "ip": "value",
-        "name": "value"
+        "ip": "192.168.0.2",
+        "name": "ecs-97f8-0001"
       }
     ],
-    "name": "value",
+    "name": "test",
     "queues": [
       {}
     ],
-    "routetable_id": "value",
+    "routetable_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -64,15 +64,15 @@ hcloud DBSS SetAlarmTopicConfigInfo --skeleton
 ```json
 {
   "body": {
-    "alarm_cpu": 1,
-    "alarm_disk": 1,
-    "alarm_memory": 1,
-    "alarm_num": 1,
+    "alarm_cpu": 80,
+    "alarm_disk": 80,
+    "alarm_memory": 80,
+    "alarm_num": 10,
     "alarm_risk": [
       {}
     ],
-    "alarm_switch": "value",
-    "alarm_topic_urn": "value"
+    "alarm_switch": "string",
+    "alarm_topic_urn": "urn:smn:cn-north-7:b9351f98c724428xxxxxxxxx:DBSS-Message"
   },
   "path": {
     "instance_id": "value",

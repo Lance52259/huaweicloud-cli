@@ -75,12 +75,12 @@ hcloud SecMaster UpdatePipeIndex/v1 --skeleton
     "mapping": {
       "{*}": {
         "is_chinese_exist": true,
-        "type": "value"
+        "type": "text"
       }
     },
-    "pipe_id": "value",
-    "status": "value",
-    "timestamp_field": "value"
+    "pipe_id": "string",
+    "status": "open",
+    "timestamp_field": "string"
   },
   "path": {
     "pipe_id": "value",

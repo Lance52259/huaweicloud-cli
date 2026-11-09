@@ -56,13 +56,13 @@ hcloud Meeting CreateVisionActiveCode --skeleton
 ```json
 {
   "body": {
-    "country": "value",
-    "deptCode": "value",
-    "description": "value",
-    "devName": "value",
-    "devType": "value",
-    "emailAddr": "value",
-    "smsNumber": "value"
+    "country": "string",
+    "deptCode": "string",
+    "description": "string",
+    "devName": "string",
+    "devType": "string",
+    "emailAddr": "string",
+    "smsNumber": "string"
   }
 }
 ```

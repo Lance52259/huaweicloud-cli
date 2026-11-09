@@ -121,36 +121,36 @@ hcloud MPC CreateExtractTask --skeleton
   "body": {
     "encryption": {
       "hls_encrypt": {
-        "algorithm": "value",
-        "iv": "value",
-        "key": "value",
-        "url": "value"
+        "algorithm": "string",
+        "iv": "string",
+        "key": "string",
+        "url": "string"
       },
       "multidrm": {
-        "content_id": "value",
+        "content_id": "string",
         "drm_list": [
           {}
         ],
-        "emi": 1,
-        "encrypt_audio": 1,
-        "streaming_mode": "value"
+        "emi": 0,
+        "encrypt_audio": 0,
+        "streaming_mode": "DASH"
       },
-      "preview_duration": 1
+      "preview_duration": 0
     },
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "sync": 1,
-    "user_data": "value"
+    "sync": 0,
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

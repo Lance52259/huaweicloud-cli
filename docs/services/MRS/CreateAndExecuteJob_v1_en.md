@@ -101,17 +101,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "arguments": "value",
-    "cluster_id": "value",
-    "file_action": "value",
-    "hive_script_path": "value",
-    "hql": "value",
-    "input": "value",
-    "jar_path": "value",
-    "job_log": "value",
-    "job_name": "value",
-    "job_type": 1,
-    "output": "value"
+    "arguments": "string",
+    "cluster_id": "string",
+    "file_action": "string",
+    "hive_script_path": "string",
+    "hql": "string",
+    "input": "string",
+    "jar_path": "string",
+    "job_log": "string",
+    "job_name": "string",
+    "job_type": 0,
+    "output": "string"
   },
   "path": {
     "project_id": "value"

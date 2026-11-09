@@ -50,16 +50,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group": "value",
+    "group": "gatk",
     "is_async": true,
-    "kind": "value",
+    "kind": "jar",
     "paths": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -86,21 +86,19 @@ Successful response (HTTP 200) fields:
 ```text
   create_time
     integer    UNIX timestamp when a package group is uploaded.
-  details
-    array    Details about a group resource package.
-  details.create_time
+  details.[N].create_time
     integer    UNIX time when a resource package is uploaded. The timestamp is expressed in milliseconds.
-  details.is_async
+  details.[N].is_async
     boolean    Whether to upload a resource package asynchronously.
-  details.resource_name
+  details.[N].resource_name
     string    Resource name.
-  details.resource_type
+  details.[N].resource_type
     string    Resource type.
-  details.status
+  details.[N].status
     string    Value UPLOADING indicates that the resource package group is being uploaded. Value READY indicates that the resource package has been uploaded. Value FAILED indicates that the resource package fails to be uploaded.
-  details.underlying_name
+  details.[N].underlying_name
     string    Name of the resource packages in a queue.
-  details.update_time
+  details.[N].update_time
     integer    UNIX time when the uploaded resource package is updated. The timestamp is in milliseconds.
   group_name
     string    Module name.
@@ -108,8 +106,8 @@ Successful response (HTTP 200) fields:
     boolean    Whether to upload a package group asynchronously.
   owner
     string    Owner of a resource package.
-  resources
-    array    List of names of resource packages contained in the group.
+  resources.[N]
+    array<string>    List of names of resource packages contained in the group.
   status
     string    Status of a package group to be uploaded.
   update_time

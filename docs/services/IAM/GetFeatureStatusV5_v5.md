@@ -30,6 +30,12 @@ hcloud IAM GetFeatureStatusV5/v5 --cli-profile=profileName --feature_name=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  feature_status
+    string    功能状态。
+```
 
 ## 输出示例
 

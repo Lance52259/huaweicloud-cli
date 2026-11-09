@@ -69,88 +69,74 @@ hcloud EdgeSec ShowHttpPolicies --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Content of the policy.
-  items.action
-    string    -
-  items.action.category
-    string    Protection level.
-  items.action.followed_action_id
-    string    Attack penalty rule ID.
-  items.bind_host
-    array    Basic information about the protected domain.
-  items.bind_host.hostname
-    string    Domain name.
-  items.bind_host.id
-    string    Domain name ID.
-  items.extend
-    object    Extended field.
-  items.extend.{*}
-    string    -
-  items.full_detection
-    boolean    Detection mode in the precise protection rule.
-  items.id
-    string    Policy ID.
-  items.level
-    integer    Protection level.
-  items.name
-    string    Protection policy name.
-  items.options
-    string    -
-  items.options.anticrawler
-    boolean    Whether the JavaScript anti-crawler rule is enabled.
-  items.options.antileakage
-    boolean    Whether the information leakage prevention is enabled.
-  items.options.antitamper
-    boolean    Whether the web tamper protection is enabled.
-  items.options.bot_enable
-    boolean    Whether full anti-crawler protection is enabled.
-  items.options.cc
-    boolean    Whether the CC attack protection rule is enabled.
-  items.options.common
-    boolean    Whether general check is enabled.
-  items.options.crawler
-    boolean    Whether anti-crawler protection with feature libraries is enabled.
-  items.options.crawler_engine
-    boolean    Whether the search engine is enabled.
-  items.options.crawler_other
-    boolean    Whether other crawler check is enabled.
-  items.options.crawler_scanner
-    boolean    Whether the scanner is enabled.
-  items.options.crawler_script
-    boolean    Whether the JavaScript anti-crawler is enabled.
-  items.options.custom
-    boolean    Whether precise protection is enabled.
-  items.options.followed_action
-    boolean    Whether known attack source detection is enabled.
-  items.options.geoip
-    boolean    Whether the geolocation rule is enabled.
-  items.options.ignore
-    boolean    Whether false alarm masking is enabled.
-  items.options.privacy
-    boolean    Whether data masking is enabled.
-  items.options.third_bot_river
-    boolean    Whether the third-party BOT is enabled
-  items.options.webattack
-    boolean    Whether basic web protection is enabled.
-  items.options.webshell
-    boolean    Whether web shell detection is enabled
-  items.options.whiteblackip
-    boolean    Whether blacklist and whitelist protection is enabled.
-  items.robot_action
-    string    -
-  items.robot_action.category
-    string    Protection level.
-  items.robot_action.followed_action_id
-    string    Attack penalty rule ID.
-  items.third_bot_options
-    object    Third-party BOT operation.
-  items.third_bot_options.{*}
-    object    -
-  items.wap_managed_ruleset_id
-    string    ID of the hosting rule set for basic web protection.
   total
     integer    Total number of policies.
+  items.[N].id
+    string    Policy ID.
+  items.[N].name
+    string    Protection policy name.
+  items.[N].level
+    integer    Protection level.
+  items.[N].full_detection
+    boolean    Detection mode in the precise protection rule.
+  items.[N].action.category
+    string    Protection level.
+  items.[N].action.followed_action_id
+    string    Attack penalty rule ID.
+  items.[N].robot_action.category
+    string    Protection level.
+  items.[N].robot_action.followed_action_id
+    string    Attack penalty rule ID.
+  items.[N].options.webattack
+    boolean    Whether basic web protection is enabled.
+  items.[N].options.common
+    boolean    Whether general check is enabled.
+  items.[N].options.bot_enable
+    boolean    Whether full anti-crawler protection is enabled.
+  items.[N].options.crawler
+    boolean    Whether anti-crawler protection with feature libraries is enabled.
+  items.[N].options.crawler_engine
+    boolean    Whether the search engine is enabled.
+  items.[N].options.crawler_scanner
+    boolean    Whether the scanner is enabled.
+  items.[N].options.crawler_script
+    boolean    Whether the JavaScript anti-crawler is enabled.
+  items.[N].options.crawler_other
+    boolean    Whether other crawler check is enabled.
+  items.[N].options.webshell
+    boolean    Whether web shell detection is enabled
+  items.[N].options.cc
+    boolean    Whether the CC attack protection rule is enabled.
+  items.[N].options.custom
+    boolean    Whether precise protection is enabled.
+  items.[N].options.followed_action
+    boolean    Whether known attack source detection is enabled.
+  items.[N].options.whiteblackip
+    boolean    Whether blacklist and whitelist protection is enabled.
+  items.[N].options.geoip
+    boolean    Whether the geolocation rule is enabled.
+  items.[N].options.ignore
+    boolean    Whether false alarm masking is enabled.
+  items.[N].options.privacy
+    boolean    Whether data masking is enabled.
+  items.[N].options.antitamper
+    boolean    Whether the web tamper protection is enabled.
+  items.[N].options.antileakage
+    boolean    Whether the information leakage prevention is enabled.
+  items.[N].options.anticrawler
+    boolean    Whether the JavaScript anti-crawler rule is enabled.
+  items.[N].options.third_bot_river
+    boolean    Whether the third-party BOT is enabled
+  items.[N].bind_host.[N].id
+    string    Domain name ID.
+  items.[N].bind_host.[N].hostname
+    string    Domain name.
+  items.[N].extend.{*}
+    string    Extended field.
+  items.[N].third_bot_options.{*}
+    object    Third-party BOT operation.
+  items.[N].wap_managed_ruleset_id
+    string    ID of the hosting rule set for basic web protection.
 ```
 
 ## Output Examples

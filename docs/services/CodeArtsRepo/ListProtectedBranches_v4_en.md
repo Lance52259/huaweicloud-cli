@@ -78,6 +78,66 @@ hcloud CodeArtsRepo ListProtectedBranches/v4 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    ID of the protected branch.
+    **Value range:**
+    1–2147483647
+  [N].name
+    string    **Definition:**
+    Branch name or wildcard.
+    **Value range:**
+    N/A.
+  [N].actions.[N].action
+    string    **Definition:**
+    Event name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].enable
+    boolean    **Definition:**
+    Whether to enable.
+    **Value range:**
+    - **true**: Yes.
+    - **false**: No.
+  [N].actions.[N].users.[N]
+    array<object>    **Definition:**
+    Whitelisted user list.
+    **Value range:**
+    N/A.
+  [N].actions.[N].user_teams.[N].id
+    integer    **Definition:**
+    User group ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **Definition:**
+    User group name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].id
+    integer    **Definition:**
+    Role ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].roles.[N].name
+    string    **Definition:**
+    Role name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].related_role_id
+    string    **Definition:**
+    Associated role ID.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].chinese_name
+    string    **Definition:**
+    Role name in Chinese.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

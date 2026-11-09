@@ -94,10 +94,10 @@ hcloud GaussDBforopenGauss ChangeDeploymentSolution --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "logger_az": "value",
-    "master_az": "value",
-    "solution": "value"
+    "availability_zone": "az0.dc0,BMS_az7.dc2,BMS_az8.dc2",
+    "logger_az": "BMS_az7.dc2",
+    "master_az": "az0.dc0",
+    "solution": "logger"
   },
   "path": {
     "instance_id": "value",

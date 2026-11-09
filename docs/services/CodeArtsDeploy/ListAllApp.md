@@ -50,13 +50,13 @@ hcloud CodeArtsDeploy ListAllApp --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "page": 1,
-    "project_id": "value",
-    "search": "value",
-    "size": 1,
-    "sort_by": "value",
-    "sort_name": "value",
+    "group_id": "string",
+    "page": 0,
+    "project_id": "string",
+    "search": "string",
+    "size": 0,
+    "sort_by": "string",
+    "sort_name": "name",
     "states": [
       {}
     ]

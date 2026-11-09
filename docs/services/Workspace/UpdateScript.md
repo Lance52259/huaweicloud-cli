@@ -46,10 +46,10 @@ hcloud Workspace UpdateScript --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "name": "value",
-    "version": "value"
+    "content": "string",
+    "description": "xxx",
+    "name": "Script01",
+    "version": "string"
   },
   "path": {
     "project_id": "value",

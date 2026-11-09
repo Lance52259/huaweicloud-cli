@@ -25,7 +25,7 @@
   --aggregator_type
     required    string    body    聚合器类型（ACCOUNT | ORGANIZATION）。
   --account_aggregation_sources.domain_ids.[N]
-    optional    array<string>    body    帐号列表。
+    optional    array<string>    body    domain_id。
 ```
 
 ## 请求示例
@@ -50,8 +50,8 @@ hcloud RMS UpdateConfigurationAggregator --skeleton
         {}
       ]
     },
-    "aggregator_name": "value",
-    "aggregator_type": "value"
+    "aggregator_name": "string",
+    "aggregator_type": "string"
   },
   "path": {
     "aggregator_id": "value",
@@ -72,6 +72,24 @@ hcloud RMS UpdateConfigurationAggregator --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregator_name
+    string    资源聚合器名称。
+  aggregator_id
+    string    资源聚合器ID。
+  aggregator_urn
+    string    资源聚合器标识符。
+  aggregator_type
+    string    聚合器类型。
+  account_aggregation_sources.domain_ids.[N]
+    array<string>    domain_id。
+  updated_at
+    string    资源聚合器更新时间。
+  created_at
+    string    资源聚合器创建时间。
+```
 
 ## 输出示例
 

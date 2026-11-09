@@ -34,6 +34,16 @@ hcloud IdentityCenter ListProfiles --cli-profile=profileName --application_insta
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  application_profiles.[N].name
+    string    关联关系名称，默认为Default
+  application_profiles.[N].status
+    string    关联关系状态，默认为ENABLED
+  application_profiles.[N].profile_id
+    string    实体与应用程序关联ID
+```
 
 ## 输出示例
 

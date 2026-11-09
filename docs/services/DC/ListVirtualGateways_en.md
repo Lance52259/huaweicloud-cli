@@ -17,24 +17,24 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Specifies the enterprise project ID for querying instances.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --id.[N]
-    optional    array<string>    query    Specifies the resource ID for querying instances.
+  --enterprise_project_id
+    optional    array    query    Specifies the enterprise project ID for querying instances.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --id
+    optional    array    query    Specifies the resource ID for querying instances.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
-  --vpc_id.[N]
-    optional    array<string>    query    Specifies the VPC ID by which virtual gateways are queried.
+  --vpc_id
+    optional    array    query    Specifies the VPC ID by which virtual gateways are queried.
 ```
 
 ## Examples
@@ -57,22 +57,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "vpc_id.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "vpc_id": [
       "value1"
     ]
   }
@@ -94,56 +96,50 @@ hcloud DC ListVirtualGateways --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  request_id
+    string    Specifies the request ID.
+  virtual_gateways.[N].id
+    string    Specifies the virtual gateway ID.
+  virtual_gateways.[N].vpc_id
+    string    Specifies the ID of the VPC connected by the virtual gateway.
+  virtual_gateways.[N].enterprise_router_id
+    string    Specifies the ID of the enterprise router that the virtual gateway is attached to.
+  virtual_gateways.[N].tenant_id
+    string    Specifies the ID of the project that the instance belongs to.
+  virtual_gateways.[N].name
+    string    Specifies the virtual gateway name.
+  virtual_gateways.[N].description
+    string    Provides supplementary information about the virtual gateway.
+  virtual_gateways.[N].type
+    string    Specifies the virtual gateway type. The value can only be **default**.
+  virtual_gateways.[N].local_ep_group.[N]
+    array<string>    Specifies the IPv4 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC.
+  virtual_gateways.[N].local_ep_group_ipv6.[N]
+    array<string>    Specifies the IPv6 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC. This is a reserved field.
+  virtual_gateways.[N].admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  virtual_gateways.[N].status
+    string    Specifies the virtual gateway status, which can be **ACTIVE**, **DOWN**, **BUILD**, **ERROR**, **PENDING_CREATE**, **PENDING_UPDATE**, or **PENDING_DELETE**.
+  virtual_gateways.[N].bgp_asn
+    integer    Specifies the local BGP ASN of the virtual gateway.
+  virtual_gateways.[N].enterprise_project_id
+    string    Specifies the ID of the enterprise project that the virtual gateway belongs to.
+  virtual_gateways.[N].device_id
+    string    Specifies the ID of the device that the virtual interface belongs to.
+  virtual_gateways.[N].redundant_device_id
+    string    Specifies the ID of the redundant device.
+  virtual_gateways.[N].public_border_group
+    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site.
+  virtual_gateways.[N].tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  virtual_gateways.[N].tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
   page_info.current_count
     integer    Specifies the number of resources in the current list.
   page_info.next_marker
     string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
-  page_info.previous_marker
-    string    Specifies the marker of the previous page. The value is the resource UUID.
-  request_id
-    string    Specifies the request ID.
-  virtual_gateways
-    array    Specifies parameters for creating a virtual gateway.
-  virtual_gateways.admin_state_up
-    boolean    Specifies the administrative status, which can be **true** or **false**.
-  virtual_gateways.bgp_asn
-    integer    Specifies the local BGP ASN of the virtual gateway.
-  virtual_gateways.description
-    string    Provides supplementary information about the virtual gateway.
-  virtual_gateways.device_id
-    string    Specifies the ID of the device that the virtual interface belongs to.
-  virtual_gateways.enterprise_project_id
-    string    Specifies the ID of the enterprise project that the virtual gateway belongs to.
-  virtual_gateways.enterprise_router_id
-    string    Specifies the ID of the enterprise router that the virtual gateway is attached to.
-  virtual_gateways.id
-    string    Specifies the virtual gateway ID.
-  virtual_gateways.local_ep_group
-    array    Specifies the IPv4 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC.
-  virtual_gateways.local_ep_group_ipv6
-    array    Specifies the IPv6 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC. This is a reserved field.
-  virtual_gateways.name
-    string    Specifies the virtual gateway name.
-  virtual_gateways.public_border_group
-    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site.
-  virtual_gateways.redundant_device_id
-    string    Specifies the ID of the redundant device.
-  virtual_gateways.status
-    string    Specifies the virtual gateway status, which can be **ACTIVE**, **DOWN**, **BUILD**, **ERROR**, **PENDING_CREATE**, **PENDING_UPDATE**, or **PENDING_DELETE**.
-  virtual_gateways.tags
-    array    Specifies the tags.
-  virtual_gateways.tags.key
-    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
-  virtual_gateways.tags.value
-    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
-  virtual_gateways.tenant_id
-    string    Specifies the ID of the project that the instance belongs to.
-  virtual_gateways.type
-    string    Specifies the virtual gateway type. The value can only be **default**.
-  virtual_gateways.vpc_id
-    string    Specifies the ID of the VPC connected by the virtual gateway.
 ```
 
 ## Output Examples

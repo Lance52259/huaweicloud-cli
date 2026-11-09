@@ -62,32 +62,6 @@ hcloud CodeArtsCheck ListRules --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  info.[N].rule_set
-    string    规则集规范分类
-  info.[N].rule_id
-    string    规则id
-  info.[N].rule_language
-    string    规则所属语言
-  info.[N].rule_name
-    string    规则名称
-  info.[N].rule_severity
-    string    规则问题级别
-  info.[N].rule_tages
-    string    规则标签
-  info.[N].right_example
-    string    正确示例
-  info.[N].error_example
-    string    错误示例
-  info.[N].revise_opinion
-    string    修改建议
-  info.[N].rule_desc
-    string    规则描述
-  total
-    integer    总数
-```
 
 ## 输出示例
 

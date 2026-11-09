@@ -34,6 +34,22 @@ hcloud Organizations ListOrganizationalUnits --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  organizational_units.[N].id
+    string    Unique ID of an OU.
+  organizational_units.[N].urn
+    string    Uniform resource name of the OU.
+  organizational_units.[N].name
+    string    OU name.
+  organizational_units.[N].created_at
+    string    Time when the OU was created.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

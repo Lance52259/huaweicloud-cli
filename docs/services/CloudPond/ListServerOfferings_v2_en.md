@@ -22,10 +22,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --pay_mode.[N]
-    optional    array<string>    query    Billing mode
-  --period_num.[N]
-    optional    array<integer>    query    Purchase duration
+  --pay_mode
+    optional    array    query    Billing mode
+  --period_num
+    optional    array    query    Purchase duration
   --zone_code
     optional    string    query    Area code
 ```
@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "limit": 1,
     "marker": "value",
-    "pay_mode.[N]": [
+    "pay_mode": [
       "value1"
     ],
-    "period_num.[N]": [
+    "period_num": [
       "value1"
     ],
     "zone_code": "value"
@@ -78,64 +78,66 @@ hcloud CloudPond ListServerOfferings/v2 --cli-profile=profileName --cli-jsonInpu
 Successful response (HTTP 200) fields:
 
 ```text
-  offerings
-    array    Offering list.
-  offerings.id
+  offerings.[N].id
     string    The server offering ID.
-  offerings.product_info
-    string    -
-  offerings.product_info.cloud_service_type
-    string    Cloud service type.
-  offerings.product_info.resource_spec_code
-    string    Resource code.
-  offerings.product_info.resource_type
-    string    Resource type.
-  offerings.sale_cycles
-    array    -
-  offerings.sale_cycles.pay_mode
-    string    -
-  offerings.sale_cycles.period_num
-    integer    The number of sales cycles.
-  offerings.sale_cycles.period_type
-    string    -
-  offerings.scene_code
-    string    Sales scenario code.
-  offerings.spec
-    string    -
-  offerings.spec.cpu_architecture
-    string    CPU architecture
-  offerings.spec.cpu_name
-    string    Name
-  offerings.spec.flavor_type
-    string    Server resource flavor type.
-  offerings.spec.id
-    string    Server specification ID.
-  offerings.spec.memory
-    integer    Available memory size (GB).
-  offerings.spec.name
-    string    Server specification name
-  offerings.spec.performance_type
-    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
-  offerings.spec.power
-    integer    Rack power (w).
-  offerings.spec.server_type
-    string    -
-  offerings.spec.storage_capacity
-    integer    Available storage capacity (TiB).
-  offerings.spec.unit
-    integer    Device height (U spaces).
-  offerings.spec.vcpus
-    integer    The number of available vCPU cores.
-  offerings.status
-    string    -
-  offerings.zone_code
+  offerings.[N].zone_code
     string    Area code, which indicates that devices can be purchased and deployed in this area.
-  page_info
-    string    -
-  page_info.current_count
-    integer    Number of records on the current page
+  offerings.[N].scene_code
+    string    Sales scenario code.
+  offerings.[N].status
+    string    Rack status.
+    - **TESTING**: testing
+    - **ONSALE**: on sale
+    - **SUSPENDED**: discontinued
+    - **RETIREMENT**: product retirement
+  offerings.[N].spec.id
+    string    Server specification ID.
+  offerings.[N].spec.name
+    string    Server specification name
+  offerings.[N].spec.server_type
+    string    Server type.
+    **COMPUTE**: compute server
+    **NETWORK**: network server
+    **BLOCK_STORAGE**: disk storage server
+  offerings.[N].spec.flavor_type
+    string    Server resource flavor type.
+  offerings.[N].spec.performance_type
+    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
+  offerings.[N].spec.power
+    integer    Rack power (w).
+  offerings.[N].spec.unit
+    integer    Device height (U spaces).
+  offerings.[N].spec.vcpus
+    integer    The number of available vCPU cores.
+  offerings.[N].spec.memory
+    integer    Available memory size (GB).
+  offerings.[N].spec.storage_capacity
+    integer    Available storage capacity (TiB).
+  offerings.[N].spec.cpu_name
+    string    Name
+  offerings.[N].spec.cpu_architecture
+    string    CPU architecture
+  offerings.[N].product_info.cloud_service_type
+    string    Cloud service type.
+  offerings.[N].product_info.resource_type
+    string    Resource type.
+  offerings.[N].product_info.resource_spec_code
+    string    Resource code.
+  offerings.[N].sale_cycles.[N].pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  offerings.[N].sale_cycles.[N].period_type
+    string    Yearly/Monthly type.
+    - **year**
+  offerings.[N].sale_cycles.[N].period_num
+    integer    The number of sales cycles.
   page_info.next_marker
     string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

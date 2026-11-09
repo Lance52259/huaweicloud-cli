@@ -182,13 +182,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
-    "logic_db_name": "value",
-    "project_id": "value",
-    "request_id": "value",
-    "sql_black_list_full_check": "value",
-    "sql_black_list_prefix_check": "value",
-    "sql_black_list_regex_check": "value"
+    "instance_id": "string",
+    "logic_db_name": "string",
+    "project_id": "string",
+    "request_id": "string",
+    "sql_black_list_full_check": "string",
+    "sql_black_list_prefix_check": "string",
+    "sql_black_list_regex_check": "string"
   },
   "path": {
     "instance_id": "value",
@@ -210,6 +210,34 @@ hcloud DDM ModifySqlBlackList --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  sql_black_list_full_check
+    string    **Parameter Explanation.**：
+    
+    Full-match SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  sql_black_list_prefix_check
+    string    **Parameter Explanation.**：
+    
+    Prefix matching for SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  sql_black_list_regex_check
+    string    **Parameter Explanation.**：
+    
+    Regular expression matching of SQL blacklist.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

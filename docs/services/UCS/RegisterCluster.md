@@ -69,8 +69,8 @@ hcloud UCS RegisterCluster --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
@@ -78,19 +78,19 @@ hcloud UCS RegisterCluster --skeleton
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "uid": "value"
+      "name": "string",
+      "uid": "string"
     },
     "spec": {
-      "category": "value",
-      "city": "value",
-      "clusterGroupID": "value",
-      "country": "value",
-      "manageType": "value",
-      "projectID": "value",
-      "provider": "value",
-      "region": "value",
-      "type": "value"
+      "category": "string",
+      "city": "string",
+      "clusterGroupID": "string",
+      "country": "string",
+      "manageType": "string",
+      "projectID": "string",
+      "provider": "string",
+      "region": "string",
+      "type": "string"
     }
   }
 }

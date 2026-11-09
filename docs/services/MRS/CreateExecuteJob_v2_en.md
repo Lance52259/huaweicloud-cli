@@ -73,8 +73,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "arguments": [
       {}
     ],
-    "job_name": "value",
-    "job_type": "value",
+    "job_name": "distCp_test",
+    "job_type": "DistCp",
     "properties": {
       "{*}": "value"
     }
@@ -98,6 +98,17 @@ hcloud MRS CreateExecuteJob/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_submit_result.job_id
+    string    Job ID.
+  job_submit_result.state
+    string    Job submission status.
+    Enums:
+    - COMPLETE: The job is submitted.
+    - FAILED: Failed to submit the job.
+```
 
 ## Output Examples
 

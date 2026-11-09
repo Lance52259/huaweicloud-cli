@@ -72,6 +72,56 @@ hcloud CodeArtsRepo ListTenantEncryptedRepositories/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  [N].repo_id
+    integer    **Definition**
+    Code repository ID.
+  [N].repo_name
+    string    **Definition**
+    Code repository name.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].full_path
+    string    **Definition**
+    Full path of the code repository.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].project_id
+    string    **Definition**
+    Project ID.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].project_name
+    string    **Definition**
+    Project name.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].owner_id
+    integer    **Definition**
+    ID of the code repository owner.
+  [N].owner_iam_id
+    string    **Definition**
+    IAM ID of the code repository owner.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].owner_tenant_name
+    string    **Definition**
+    Tenant ID of the code repository owner.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].owner_nick_name
+    string    **Definition**
+    Alias of the code repository owner.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].owner_name
+    string    **Definition**
+    Name of the code repository owner.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+```
 
 ## Output Examples
 

@@ -44,9 +44,9 @@ hcloud EPS UpdateEnterpriseProject --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "description": "描述",
+    "name": "enterprise_project1",
+    "type": "string"
   },
   "path": {
     "enterprise_project_id": "value"

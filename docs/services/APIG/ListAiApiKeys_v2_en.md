@@ -67,6 +67,17 @@ hcloud APIG ListAiApiKeys/v2 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  ai_api_keys.[N]
+    array<string>    AIAPIKey List, displays anonymized AIAPIKeys that have been created.
+    The upper limit for the number of AIAPIKeys that can be created can be adjusted through quota settings.
+```
 
 ## Output Examples
 

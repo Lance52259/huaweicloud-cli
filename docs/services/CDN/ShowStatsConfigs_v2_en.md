@@ -58,6 +58,77 @@ hcloud CDN ShowStatsConfigs/v2 --cli-profile=profileName --config_type=1
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    **Definition**
+    Number of Analytics configurations.
+    **Range**
+    N/A
+  data.[N].config_type
+    integer    **Definition**
+    Configuration type.
+    **Range**
+    - **0**: popular content statistics
+    - **1**: Cloud Eye reporting
+  data.[N].resource_type
+    string    **Definition**
+    Resource type.
+    **Range**
+    - **domain**: Domain name. Set **resource_name** to a domain name.
+    - **account**: Account. Set **resource_name** to an account.
+  data.[N].resource_name
+    string    **Definition**
+    Resource name.
+    > Account or domain name
+    
+    **Constraints**
+    N/A
+    **Range**
+    Separate domain names with commas (,).
+  data.[N].config_info.url.enable
+    boolean    **Definition**
+    Configuration status.
+    **Constraints**
+    N/A
+    **Range**
+    - **true**: enabled
+    - **false**: disabled
+    **Default Value**
+    N/A
+  data.[N].config_info.url.limit
+    integer    **Definition**
+    Number of top entries for the specified metric to report in the popular content statistics.
+    > For example, **top_url 100** or **top_url 1000**.
+    
+    **Constraints**
+    N/A
+    **Range**
+    0-2000
+    **Default Value**
+    N/A
+  data.[N].config_info.url.sort_by_code
+    boolean    **Definition**
+    Whether popular content statistics metrics can be reported broken down by status code.
+    **Constraints**
+    N/A
+    **Range**
+    - **true**: Popular content statistics metrics are reported broken down by status code.
+    - **false**: Popular content statistics metrics are not reported broken down by status code.
+    **Default Value**
+    N/A
+  data.[N].config_info.ua.enable
+    boolean    **Definition**
+    Configuration status.
+    **Constraints**
+    N/A
+    **Range**
+    - **true**: enabled
+    - **false**: disabled
+    **Default Value**
+    N/A
+```
 
 ## Output Examples
 
@@ -83,16 +154,6 @@ hcloud CDN ShowStatsConfigs/v2 --cli-profile=profileName --config_type=1
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

@@ -268,46 +268,46 @@ hcloud AgentArts UpdateCoreGatewayTarget --skeleton
     "credential_provider_configuration": {
       "credential_provider": {
         "api_key_credential_provider": {
-          "credential_location": "value",
-          "credential_parameter_name": "value",
-          "credential_prefix": "value",
-          "provider_name": "value"
+          "credential_location": "header",
+          "credential_parameter_name": "string",
+          "credential_prefix": "string",
+          "provider_name": "string"
         },
         "iam_credential_provider": {
-          "provider_name": "value"
+          "provider_name": "string"
         },
         "oauth_credential_provider": {
           "custom_parameters": {
             "{*}": "value"
           },
-          "default_return_url": "value",
-          "grant_type": "value",
-          "provider_name": "value",
+          "default_return_url": "string",
+          "grant_type": "client_credentials",
+          "provider_name": "string",
           "scopes": [
             {}
           ]
         }
       },
-      "credential_provider_type": "value"
+      "credential_provider_type": "iam"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "target_configuration": {
       "cloud_service_open_api": {
-        "payload": "value"
+        "payload": "string"
       },
       "dedicated_gateway_api": {
         "obs": {
-          "bucket_name": "value",
-          "object_key": "value"
+          "bucket_name": "string",
+          "object_key": "string"
         },
-        "payload": "value"
+        "payload": "string"
       },
       "inference": {
-        "endpoint": "value",
+        "endpoint": "string",
         "model_mapping": {
           "provider_prefix": {
-            "separator": "value",
+            "separator": ".",
             "strip": true
           }
         },
@@ -316,20 +316,20 @@ hcloud AgentArts UpdateCoreGatewayTarget --skeleton
             "models": [
               {}
             ],
-            "path": "value"
+            "path": "string"
           }
         ]
       },
       "mcp_server": {
-        "endpoint": "value",
-        "server_type": "value"
+        "endpoint": "string",
+        "server_type": "sse"
       },
       "openapi": {
         "obs": {
-          "bucket_name": "value",
-          "object_key": "value"
+          "bucket_name": "string",
+          "object_key": "string"
         },
-        "payload": "value"
+        "payload": "string"
       }
     }
   },

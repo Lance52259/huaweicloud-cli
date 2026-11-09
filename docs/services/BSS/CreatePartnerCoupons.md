@@ -64,15 +64,15 @@ hcloud BSS CreatePartnerCoupons --skeleton
     "customer_ids": [
       {}
     ],
-    "expire_time": "value",
-    "face_value": 1,
-    "indirect_partner_id": "value",
-    "memo": "value",
+    "expire_time": "2017-12-17T10:32:02Z",
+    "face_value": "1.11",
+    "indirect_partner_id": "c9e731c4663646988ef4cdb3122837b6",
+    "memo": "请尽快使用，防止过期。",
     "product_ids": [
       {}
     ],
-    "quota_id": "value",
-    "valid_time": "value"
+    "quota_id": "2018011615520150",
+    "valid_time": "2017-12-17T10:32:02Z"
   }
 }
 ```

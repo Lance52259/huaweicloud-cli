@@ -84,33 +84,33 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "attendees": [
       {
-        "appId": "value",
-        "deptName": "value",
-        "email": "value",
-        "isHardTerminal": true,
-        "phone": "value",
-        "sms": "value",
-        "userAccount": "value",
-        "userName": "value"
+        "appId": "af87ec8167ef1edf003df339533f9741",
+        "deptName": "部门A",
+        "email": "alice@example.com",
+        "isHardTerminal": false,
+        "phone": "+86XXXXXXXXXXX",
+        "sms": "+86XXXXXXXXXXX",
+        "userAccount": "alice@example.com",
+        "userName": "Alice"
       }
     ],
-    "audiencePasswd": "value",
-    "audienceScope": 1,
-    "callRestriction": true,
-    "description": "value",
-    "duration": 1,
-    "enableRecording": "value",
-    "guestPasswd": "value",
+    "audiencePasswd": 333333,
+    "audienceScope": 0,
+    "callRestriction": false,
+    "description": "周例行网络研讨会, 周一召开。",
+    "duration": 120,
+    "enableRecording": "Y",
+    "guestPasswd": 222222,
     "notifySetting": {
-      "enableCalendar": "value",
-      "enableEmail": "value",
-      "enableSms": "value"
+      "enableCalendar": "Y",
+      "enableEmail": "N",
+      "enableSms": "Y"
     },
-    "scope": 1,
-    "startTime": "value",
-    "subject": "value",
-    "timeZoneId": 1,
-    "vmrID": "value"
+    "scope": 0,
+    "startTime": "2020-12-12 09:30",
+    "subject": "周例行网络研讨会",
+    "timeZoneId": 56,
+    "vmrID": "ff80808167ef1edf0167f339533f05a8"
   }
 }
 ```

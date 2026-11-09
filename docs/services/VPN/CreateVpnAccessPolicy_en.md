@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --access_policy
+    required    string    body    Specifies the access policy request body of vpn.
   --access_policy.dest_ip_cidrs.[N]
     required    array<string>    body    Specifies a destination CIDR block. At least one CIDR block must be specified.
   --access_policy.name
@@ -49,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "access_policy": {
-      "description": "value",
+      "description": "string",
       "dest_ip_cidrs": [
         {}
       ],
-      "name": "value",
-      "user_group_id": "value"
+      "name": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -79,8 +81,6 @@ hcloud VPN CreateVpnAccessPolicy --cli-profile=profileName --cli-jsonInput=reque
 Successful response (HTTP 201) fields:
 
 ```text
-  access_policy
-    object    Specifies the access policy request body of vpn.
   access_policy.id
     string    Specifies the ID of an access policy.
   request_id

@@ -27,6 +27,20 @@ hcloud RGC ShowAvailableUpdates --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  baseline_update_available
+    boolean    用户当前的Landing Zone版本是否为最新版本。
+  control_update_available
+    boolean    当前账号下是否有新的控制策略。
+  landing_zone_update_available
+    boolean    Landing Zone是否可更新。
+  service_landing_zone_version
+    string    Landing Zone当前最新的版本号。
+  user_landing_zone_version
+    string    用户当前的Landing Zone版本。
+```
 
 ## 输出示例
 

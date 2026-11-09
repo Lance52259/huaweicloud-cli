@@ -56,6 +56,20 @@ hcloud GaussDBforNoSQL ShowPasswordlessConfig --cli-profile=profileName --projec
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  config_ips.[N]
+    array<string>    **Definition**
+    Password-free configuration, which involves IP addresses and CIDR blocks. Only IPv4 addresses or CIDR blocks are supported.
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of password-free configurations
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -67,22 +81,6 @@ hcloud GaussDBforNoSQL ShowPasswordlessConfig --cli-profile=profileName --projec
     "10.23.26.0/24"
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -40,6 +40,14 @@ hcloud GEIP ListGeipSegmentCountFilterTags --cli-profile=profileName --X-Apig-Ap
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  total_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

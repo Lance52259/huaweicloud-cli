@@ -44,8 +44,8 @@ hcloud DLI RunQueueAction --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "cu_count": 1,
+    "action": "restart",
+    "cu_count": 0,
     "force": true
   },
   "path": {
@@ -67,6 +67,20 @@ hcloud DLI RunQueueAction --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求执行是否成功。“true”表示请求执行成功。
+  job_id
+    string    当force为true的时候返回的jobId，可以根据job_id的状态来看最终结果
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+  queue_name
+    string    扩缩容的队列名称。
+  result
+    boolean    扩缩容结果
+```
 
 ## 输出示例
 

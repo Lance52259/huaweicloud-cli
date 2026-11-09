@@ -139,88 +139,88 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "basicConfig": {
-      "customFields": "value",
-      "executeUser": "value",
-      "instanceTimeout": 1,
-      "owner": "value",
-      "priority": 1,
-      "taskPriority": 1
+      "customFields": {},
+      "executeUser": "string",
+      "instanceTimeout": 0,
+      "owner": "string",
+      "priority": 0,
+      "taskPriority": 0
     },
-    "directory": "value",
-    "jobType": "value",
-    "name": "value",
+    "directory": "string",
+    "jobType": "BATCH",
+    "name": "string",
     "nodes": [
       {
         "condition": [
           {
-            "expression": "value",
-            "preNodeName": "value"
+            "expression": "string",
+            "preNodeName": "string"
           }
         ],
         "cronTrigger": {
           "dependJobs": [
             {
-              "dependFailPolicy": "value",
-              "dependPeriod": "value",
-              "jobs": "value"
+              "dependFailPolicy": "FAIL",
+              "dependPeriod": "string",
+              "jobs": "string"
             }
           ],
           "dependPrePeriod": true,
-          "endTime": "value",
-          "expression": "value",
-          "startTime": "value"
+          "endTime": "string",
+          "expression": "string",
+          "startTime": "string"
         },
         "eventTrigger": {
-          "channel": "value",
-          "concurrent": 1,
-          "eventType": "value",
-          "failPolicy": "value",
-          "readPolicy": "value"
+          "channel": "string",
+          "concurrent": 0,
+          "eventType": "string",
+          "failPolicy": "string",
+          "readPolicy": "string"
         },
-        "failPolicy": "value",
+        "failPolicy": "FAIL",
         "location": {
-          "x": 1,
-          "y": 1
+          "x": 0,
+          "y": 0
         },
-        "maxExecutionTime": 1,
-        "name": "value",
-        "nodeProperties": "value",
-        "nodeType": "value",
-        "pollingInterval": 1,
-        "preNodeNames": "value",
-        "retryInterval": 1,
-        "retryTimes": 1
+        "maxExecutionTime": 0,
+        "name": "string",
+        "nodeProperties": "string",
+        "nodeType": "HiveSQL",
+        "pollingInterval": 0,
+        "preNodeNames": "string",
+        "retryInterval": 0,
+        "retryTimes": 0
       }
     ],
     "params": [
       {
-        "name": "value",
-        "paramType": "value",
-        "value": "value"
+        "name": "string",
+        "paramType": "variable",
+        "value": "string"
       }
     ],
     "schedule": {
       "cron": {
         "dependJobs": [
           {
-            "dependFailPolicy": "value",
-            "dependPeriod": "value",
-            "jobs": "value"
+            "dependFailPolicy": "FAIL",
+            "dependPeriod": "string",
+            "jobs": "string"
           }
         ],
         "dependPrePeriod": true,
-        "endTime": "value",
-        "expression": "value",
-        "startTime": "value"
+        "endTime": "string",
+        "expression": "string",
+        "startTime": "string"
       },
       "event": {
-        "channel": "value",
-        "concurrent": 1,
-        "eventType": "value",
-        "failPolicy": "value",
-        "readPolicy": "value"
+        "channel": "string",
+        "concurrent": 0,
+        "eventType": "string",
+        "failPolicy": "string",
+        "readPolicy": "string"
       },
-      "scheType": "value"
+      "scheType": "EXECUTE_ONCE"
     }
   },
   "path": {

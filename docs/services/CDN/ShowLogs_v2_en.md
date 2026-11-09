@@ -119,6 +119,24 @@ hcloud CDN ShowLogs/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of records.
+  logs.[N].domain_name
+    string    Domain name.
+  logs.[N].start_time
+    integer    Query start time. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  logs.[N].end_time
+    integer    Query end time. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  logs.[N].name
+    string    Log file name.
+  logs.[N].size
+    integer    File size, in bytes.
+  logs.[N].link
+    string    Download link.
+```
 
 ## Output Examples
 

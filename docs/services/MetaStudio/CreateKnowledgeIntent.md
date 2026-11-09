@@ -48,9 +48,9 @@ hcloud MetaStudio CreateKnowledgeIntent --skeleton
 ```json
 {
   "body": {
-    "answer": "value",
-    "name": "value",
-    "skill_id": "value"
+    "answer": "我是云笙",
+    "name": "你是谁",
+    "skill_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

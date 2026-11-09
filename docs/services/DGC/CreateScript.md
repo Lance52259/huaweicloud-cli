@@ -86,25 +86,25 @@ hcloud DGC CreateScript --skeleton
   "body": {
     "approvers": [
       {
-        "approverName": "value"
+        "approverName": "string"
       }
     ],
     "configuration": {
       "{*}": "value"
     },
-    "connectionName": "value",
-    "content": "value",
-    "database": "value",
-    "description": "value",
-    "directory": "value",
-    "id": "value",
-    "modifyTime": "value",
-    "name": "value",
-    "owner": "value",
-    "queueName": "value",
-    "targetStatus": "value",
-    "type": "value",
-    "version": 1
+    "connectionName": "string",
+    "content": "string",
+    "database": "string",
+    "description": "string",
+    "directory": "string",
+    "id": "string",
+    "modifyTime": "string",
+    "name": "string",
+    "owner": "string",
+    "queueName": "string",
+    "targetStatus": "SAVED",
+    "type": "FlinkSQL",
+    "version": 0
   },
   "path": {
     "project_id": "value"

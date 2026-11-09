@@ -18,8 +18,8 @@
 ```text
   --X-Security-Token
     optional    string    header    如果正在使用临时安全凭据，则此header是必需的，该值是临时安全凭据的安全令牌（会话令牌）。
-  --states.[N]
-    optional    array<string>    query    要包含在响应中的一个或多个状态的列表。如果此参数不存在，则所有请求都包含在响应中。
+  --states
+    optional    array    query    要包含在响应中的一个或多个状态的列表。如果此参数不存在，则所有请求都包含在响应中。
 ```
 
 ## 请求示例
@@ -39,7 +39,7 @@ hcloud Organizations ListCloseAccountStatuses --skeleton
 ```json
 {
   "query": {
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -58,6 +58,22 @@ hcloud Organizations ListCloseAccountStatuses --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  close_account_statuses.[N].account_id
+    string    账号的唯一标识符（ID）。
+  close_account_statuses.[N].created_at
+    string    请求关闭账号的日期和时间。
+  close_account_statuses.[N].updated_at
+    string    请求关闭账号状态更新的日期和时间。
+  close_account_statuses.[N].organization_id
+    string    组织的唯一标识符（ID）。
+  close_account_statuses.[N].state
+    string    关闭账号的状态，pending_closure：关闭中，suspended：已关闭
+  close_account_statuses.[N].failure_reason
+    string    如果请求失败，则说明失败原因。
+```
 
 ## 输出示例
 

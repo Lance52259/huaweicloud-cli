@@ -90,17 +90,17 @@ hcloud HSS CreateSecurityGroupPolicy --skeleton
 ```json
 {
   "body": {
-    "policy_name": "value",
+    "policy_name": "glz-test",
     "security_groups": [
       {
-        "security_group_description": "value",
-        "security_group_id": "value",
-        "security_group_name": "value"
+        "security_group_description": "测试用安全组",
+        "security_group_id": "6daf50f9-88d8-44f8-84d2-4426b255314a",
+        "security_group_name": "gz-test"
       }
     ],
-    "workload_id": "value",
-    "workload_name": "value",
-    "workload_type": "value"
+    "workload_id": "3d30ed8a-5534-4b40-9977-dbd83aa22b35",
+    "workload_name": "log-agent-log-operator",
+    "workload_type": "deployments"
   },
   "path": {
     "cluster_id": "value",

@@ -208,15 +208,15 @@ hcloud DRS BatchSetObjects/v3 --skeleton
       {
         "job": [
           {
-            "id": "value",
-            "object_alias_name": "value",
-            "object_name": "value",
-            "object_type": "value",
-            "parent_id": "value",
-            "select": "value"
+            "id": "string",
+            "object_alias_name": "string",
+            "object_name": "string",
+            "object_type": "database",
+            "parent_id": "string",
+            "select": "string"
           }
         ],
-        "job_id": "value",
+        "job_id": "string",
         "selected": true,
         "sync_database": true
       }

@@ -77,6 +77,28 @@ hcloud DLI ListElasticResourcePoolScaleRecords --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    返回数组长度
+  items.[N].current_cu
+    integer    扩缩容后CU
+  items.[N].fail_reason
+    string    失败原因
+  items.[N].max_cu
+    integer    最大Cu
+  items.[N].min_cu
+    integer    最小CU
+  items.[N].origin_cu
+    integer    扩缩容前CU
+  items.[N].record_time
+    integer    操作完成时间
+  items.[N].status
+    string    扩缩容成功或者失败的状态
+  items.[N].target_cu
+    integer    扩缩容预期CU
+```
 
 ## 输出示例
 

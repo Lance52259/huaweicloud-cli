@@ -77,11 +77,11 @@ hcloud ModelArts DeleteInferServiceTag --skeleton
 ```json
 {
   "body": {
-    "resource_id": "value",
+    "resource_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -17,18 +17,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --resource_id.[N]
-    optional    array<string>    query    Specifies the resource ID used for querying switchover test records.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --resource_id
+    optional    array    query    Specifies the resource ID used for querying switchover test records.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
 ```
@@ -53,18 +53,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -81,6 +83,39 @@ hcloud DC ListSwitchoverTestRecords --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  switchover_test_records.[N].id
+    string    Specifies the unique ID of the switchover test record.
+  switchover_test_records.[N].tenant_id
+    string    Specifies the tenant ID.
+  switchover_test_records.[N].resource_id
+    string    Specifies the ID of the resource on which the switchover test is to be performed.
+  switchover_test_records.[N].resource_type
+    string    Specifies the type of the resource on which the switchover test is to be performed.
+  switchover_test_records.[N].operation
+    string    Specifies whether to perform a switchover test. Value options: **shutdown** and **undo_shutdown**
+  switchover_test_records.[N].start_time
+    string    Specifies the start time of the switchover test. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  switchover_test_records.[N].end_time
+    string    Specifies the end time of the switchover test. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  switchover_test_records.[N].operate_status
+    string    Specifies the switchover test status.
+    
+    - **STARTING**: initial status
+    - **INPROGRESS**: delivering configuration
+    - **COMPLETE**: configuration delivered
+    - **ERROR**: Configuration delivery failed
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
+  page_info.current_count
+    integer    Specifies the number of resources in the current list.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
+```
 
 ## Output Examples
 

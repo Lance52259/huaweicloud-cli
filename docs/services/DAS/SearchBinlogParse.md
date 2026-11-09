@@ -60,17 +60,17 @@ hcloud DAS SearchBinlogParse --skeleton
   "body": {
     "column_list": [
       {
-        "column_name": "value",
-        "column_value": "value"
+        "column_name": "user_id",
+        "column_value": "12345"
       }
     ],
     "cur_page": 1,
-    "db_name": "value",
-    "end_time": 1,
-    "per_page": 1,
-    "start_time": 1,
-    "table_name": "value",
-    "task_id": 1,
+    "db_name": "test_db",
+    "end_time": 1641081599000,
+    "per_page": 10,
+    "start_time": 1640995200000,
+    "table_name": "test_table",
+    "task_id": 12345,
     "type_list": [
       {}
     ]

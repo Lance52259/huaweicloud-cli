@@ -75,14 +75,14 @@ hcloud APIG UpdateGatewayResponseTypeV2/v2 --skeleton
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "string",
     "headers": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "status": 1
+    "status": 0
   },
   "path": {
     "group_id": "value",

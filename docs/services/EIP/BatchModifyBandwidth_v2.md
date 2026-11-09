@@ -58,10 +58,10 @@ hcloud EIP BatchModifyBandwidth/v2 --skeleton
   "body": {
     "bandwidths": [
       {
-        "charge_mode": "value",
-        "id": "value",
-        "name": "value",
-        "size": 1
+        "charge_mode": "bandwidth",
+        "id": "string",
+        "name": "string",
+        "size": 0
       }
     ]
   },

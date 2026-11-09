@@ -94,30 +94,30 @@ hcloud CraftArtsIPDCenter SearchWosForPage --skeleton
 ```json
 {
   "body": {
-    "actual_end_time": "value",
-    "actual_start_time": "value",
-    "customer_code": "value",
-    "customer_id": "value",
-    "customer_name": "value",
-    "erp_plan_end_time": "value",
-    "erp_plan_start_time": "value",
-    "erp_wo_order": "value",
+    "actual_end_time": "string",
+    "actual_start_time": "string",
+    "customer_code": "string",
+    "customer_id": "string",
+    "customer_name": "string",
+    "erp_plan_end_time": "string",
+    "erp_plan_start_time": "string",
+    "erp_wo_order": "string",
     "extAttrs": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "type": "string",
+        "value": {}
       }
     ],
-    "extendDimension": "value",
-    "hold_flag": "value",
-    "part_no": "value",
-    "rdmExtensionType": "value",
-    "site_no": "value",
-    "solution_flag": "value",
-    "split_flag": "value",
-    "wo_id": "value",
-    "wo_order": "value",
+    "extendDimension": "string",
+    "hold_flag": "string",
+    "part_no": "string",
+    "rdmExtensionType": "string",
+    "site_no": "string",
+    "solution_flag": "string",
+    "split_flag": "string",
+    "wo_id": "string",
+    "wo_order": "string",
     "wo_status_list": [
       {}
     ],

@@ -124,25 +124,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "execution_plan_name": "value",
-    "stack_id": "value",
-    "template_body": "value",
-    "template_uri": "value",
-    "vars_body": "value",
+    "description": "string",
+    "execution_plan_name": "string",
+    "stack_id": "string",
+    "template_body": "string",
+    "template_uri": "string",
+    "vars_body": "string",
     "vars_structure": [
       {
         "encryption": {
           "kms": {
-            "cipher_text": "value",
-            "id": "value"
+            "cipher_text": "string",
+            "id": "string"
           }
         },
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": "string"
       }
     ],
-    "vars_uri": "value"
+    "vars_uri": "string"
   },
   "path": {
     "project_id": "value",

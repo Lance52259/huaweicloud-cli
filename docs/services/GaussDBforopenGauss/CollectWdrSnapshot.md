@@ -79,8 +79,8 @@ hcloud GaussDBforopenGauss CollectWdrSnapshot --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "start_time": "value",
+    "end_time": "2023-08-02T11:10:31+0800",
+    "start_time": "2023-08-01T11:10:31+0800",
     "wdr_type": [
       {}
     ]

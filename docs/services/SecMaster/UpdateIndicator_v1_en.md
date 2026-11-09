@@ -99,41 +99,41 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_object": {
-      "confidence": 1,
-      "create_time": "value",
+      "confidence": 81,
+      "create_time": "2021-01-30T23:00:00Z+0800",
       "data_source": {
-        "domain_id": "value",
-        "product_feature": "value",
-        "product_name": "value",
-        "project_id": "value",
-        "region_id": "value",
-        "source_type": 1
+        "domain_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "product_feature": "test",
+        "product_name": "test",
+        "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "source_type": 3
       },
       "defanged": true,
       "environment": {
-        "domain_id": "value",
-        "project_id": "value",
-        "region_id": "value",
-        "vendor_type": "value"
+        "domain_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "vendor_type": "MyXXX"
       },
-      "first_report_time": "value",
+      "first_report_time": "2021-01-30T23:00:00Z+0800",
       "granular_marking": 1,
-      "id": "value",
+      "id": "ab814b2dfab9fe8c0676587301a636d3",
       "indicator_type": {
-        "id": "value",
-        "indicator_type": "value"
+        "id": "ab814b2dfab9fe8c0676587301a636d3",
+        "indicator_type": "indicator_type"
       },
-      "is_deleted": true,
-      "labels": "value",
-      "last_report_time": "value",
-      "name": "value",
-      "project_id": "value",
-      "revoked": true,
-      "status": "value",
-      "update_time": "value",
-      "value": "value",
-      "verdict": "value",
-      "workspace_id": "value"
+      "is_deleted": false,
+      "labels": "OPEN",
+      "last_report_time": "2021-01-30T23:00:00Z+0800",
+      "name": "Name.",
+      "project_id": "ab814b2dfab9fe8c0676587301a636d3",
+      "revoked": false,
+      "status": "Open",
+      "update_time": "2021-01-30T23:00:00Z+0800",
+      "value": "ip",
+      "verdict": "Open",
+      "workspace_id": "ab814b2dfab9fe8c0676587301a636d3"
     }
   },
   "path": {

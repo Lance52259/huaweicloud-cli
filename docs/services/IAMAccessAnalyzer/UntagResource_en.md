@@ -20,7 +20,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --resource_type
     required    string    path    Resource type. Enumerated value:analyzers
   --tag_keys.[N]
-    required    array<string>    body    List of tag keys to be deleted
+    required    array<string>    body    Tag key
 ```
 
 ## Examples

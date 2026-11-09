@@ -34,6 +34,44 @@ hcloud CC DeleteCloudConnectionVpcAttachment/v3 --cli-profile=profileName --clou
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  vpc_attachment.id
+    string    Instance ID.
+  vpc_attachment.name
+    string    Instance name.
+  vpc_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  vpc_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  vpc_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  vpc_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  vpc_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  vpc_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  vpc_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  vpc_attachment.vpc_id
+    string    VPC ID.
+  vpc_attachment.vpc_project_id
+    string    Project ID of the VPC.
+  vpc_attachment.vpc_virsubnet_id
+    string    VPC subnet ID.
+  vpc_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

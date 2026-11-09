@@ -50,12 +50,12 @@ hcloud RDS ListRemoteDb --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "login_user_name": "value",
-    "login_user_password": "value",
-    "offset": 1,
-    "server_ip": "value",
-    "server_port": "value"
+    "limit": 100,
+    "login_user_name": "rdsuser",
+    "login_user_password": "password",
+    "offset": 0,
+    "server_ip": "192.168.0.1",
+    "server_port": "1433"
   },
   "path": {
     "instance_id": "value",

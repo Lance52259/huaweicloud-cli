@@ -44,7 +44,7 @@ hcloud Meeting InviteOperateVideo --skeleton
 ```json
 {
   "body": {
-    "status": 1
+    "status": 0
   },
   "query": {
     "conferenceID": "value",

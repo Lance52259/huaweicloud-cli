@@ -43,6 +43,62 @@ hcloud CodeArtsRepo ShowCommitStatistics/v4 --cli-profile=profileName --reposito
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  commits.[N].author_name
+    string    **参数解释：**
+    作者名称。
+  commits.[N].date
+    string    **参数解释：**
+    提交日期。
+  commits.[N].nick_name
+    string    **参数解释：**
+    昵称。
+  commits.[N].tenant_name
+    string    **参数解释：**
+    租户名。
+  commits.[N].user_name
+    string    **参数解释：**
+    用户名。
+  commits.[N].is_merge
+    boolean    **参数解释：**
+    是否通过merge合入。
+    **取值范围：**
+    - true，通过merge合入。
+    - false，非通过merge合入。
+  statistics.[N].id
+    integer    **参数解释：**
+    统计ID。
+  statistics.[N].project_id
+    integer    **参数解释：**
+    仓库ID。
+  statistics.[N].branch
+    string    **参数解释：**
+    分支名。
+    **取值范围：**
+    最小1个字节，最大200字节
+  statistics.[N].user_name
+    string    用户名
+  statistics.[N].add_lines
+    integer    **参数解释：**
+    增加行数。
+  statistics.[N].delete_lines
+    integer    **参数解释：**
+    删除行数。
+  statistics.[N].commit_count
+    integer    **参数解释：**
+    总的提交数量。
+  statistics.[N].created_at
+    string    **参数解释：**
+    最早提交时间。
+  statistics.[N].updated_at
+    string    **参数解释：**
+    最新更新时间。
+  total
+    integer    **参数解释：**
+    总数。
+```
 
 ## 输出示例
 

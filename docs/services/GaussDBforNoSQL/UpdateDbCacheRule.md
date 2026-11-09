@@ -44,12 +44,12 @@ hcloud GaussDBforNoSQL UpdateDbCacheRule --skeleton
 ```json
 {
   "body": {
-    "dbcache_rule_id": "value",
-    "ttl": "value",
+    "dbcache_rule_id": "string",
+    "ttl": "string",
     "value_columns": [
       {}
     ],
-    "value_separator": "value"
+    "value_separator": "string"
   },
   "path": {
     "project_id": "value"

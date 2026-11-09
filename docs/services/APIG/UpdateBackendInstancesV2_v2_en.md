@@ -30,37 +30,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     
     If this parameter is specified, only the backend instances in the backend server group defined by members are modified. Input parameters of other backend server groups are ignored. For example, if member_group_name=primary is passed, only backend instances of backend server group 105c6902457144a4820dff8b1ad63331 in members are modified.
   --members.[N]
-    optional    object    body    Backend instances.
-  --members.[N].ecs_id
-    optional    string    body    Backend server ID.
-    
-    This parameter is required if the backend instance type is ecs. The value can contain 1 to 64 characters, including letters, digits, hyphens (-), and underscores (_).
-  --members.[N].ecs_name
-    optional    string    body    Backend server name.
-    
-    This parameter is required if the backend instance type is ecs. The value can contain 1 to 64 characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
-  --members.[N].host
-    optional    string    body    Backend server address.
-    
-    This parameter is required when the member type is IP address.
-  --members.[N].is_backup
-    optional    boolean    body    Indicates whether the backend service is a standby node. 
-    
-    After you enable this option, the corresponding backend service serves as the standby node and works only when all non-standby nodes are faulty. 
-    
-    This function is supported only when your gateway has been upgraded to the corresponding version. If your gateway does not support this function, contact technical support.
-  --members.[N].member_group_name
-    optional    string    body    Backend server group name. The server group facilitates backend service address modification.
-  --members.[N].port
-    optional    integer    body    Backend server port.
-  --members.[N].status
-    optional    integer    body    Backend server status.
-      - 1: available
-      - 2: unavailable
-  --members.[N].weight
-    optional    integer    body    Weight.
-    
-    The higher the weight is, the more requests a backend service will receive.
+    optional    array<string>    body    Backend instances.
 ```
 
 ## Examples
@@ -80,18 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "member_group_name": "value",
+    "member_group_name": "string",
     "members": [
-      {
-        "ecs_id": "value",
-        "ecs_name": "value",
-        "host": "value",
-        "is_backup": true,
-        "member_group_name": "value",
-        "port": 1,
-        "status": 1,
-        "weight": 1
-      }
+      {}
     ]
   },
   "path": {
@@ -114,6 +75,16 @@ hcloud APIG UpdateBackendInstancesV2/v2 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  members.[N]
+    array<string>    Cloud server list.
+```
 
 ## Output Examples
 

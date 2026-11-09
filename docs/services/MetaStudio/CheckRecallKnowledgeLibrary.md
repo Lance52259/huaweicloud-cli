@@ -54,11 +54,11 @@ hcloud MetaStudio CheckRecallKnowledgeLibrary --skeleton
 ```json
 {
   "body": {
-    "knowledge_library_id": "value",
-    "knowledge_type": "value",
-    "query": "value",
-    "score": 1,
-    "topk": 1
+    "knowledge_library_id": "业务咨询",
+    "knowledge_type": "QUESTION_ANSWER",
+    "query": "你叫什么名字",
+    "score": 0.7,
+    "topk": 10
   },
   "path": {
     "project_id": "value"

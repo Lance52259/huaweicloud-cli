@@ -68,6 +68,28 @@ hcloud RAM DisassociateResourceShare --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_share_associations.[N].associated_entity
+    string    绑定的实体。这可以是共享资源的URN、账号ID、组织根的URN或OU的URN之一。
+  resource_share_associations.[N].association_type
+    string    绑定中包含的实体类型。
+  resource_share_associations.[N].created_at
+    string    绑定被创建的时间。
+  resource_share_associations.[N].updated_at
+    string    最后一次更新绑定的时间。
+  resource_share_associations.[N].external
+    boolean    标识资源使用者是否和共享的拥有者属于同一个组织
+  resource_share_associations.[N].resource_share_id
+    string    资源共享实例的ID。
+  resource_share_associations.[N].resource_share_name
+    string    资源共享实例的名称。
+  resource_share_associations.[N].status
+    string    绑定的当前状态。
+  resource_share_associations.[N].status_message
+    string    绑定的当前状态的描述。
+```
 
 ## 输出示例
 

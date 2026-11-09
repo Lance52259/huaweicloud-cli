@@ -62,11 +62,11 @@ hcloud APIG ExportApiDefinitionsAsync/v2 --skeleton
     "apis": [
       {}
     ],
-    "define": "value",
-    "env_id": "value",
-    "group_id": "value",
-    "type": "value",
-    "version": "value"
+    "define": "spec",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
+    "group_id": "aa35dd27fcb9475f8b1b19669ba60309",
+    "type": "json",
+    "version": "v1"
   },
   "path": {
     "instance_id": "value",

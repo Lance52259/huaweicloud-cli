@@ -67,6 +67,20 @@ hcloud CDN ListBanUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    查询结果总数。
+  ban_urls.[N].type
+    string    封禁类型。
+  ban_urls.[N].url
+    string    url信息。
+  ban_urls.[N].create_time
+    integer    创建时间戳（毫秒）。
+  ban_urls.[N].modify_time
+    integer    更新时间戳（毫秒）。
+```
 
 ## 输出示例
 

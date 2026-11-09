@@ -38,6 +38,12 @@ hcloud GaussDBforNoSQL DeleteBackup --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID.
+```
 
 ## Output Examples
 
@@ -46,14 +52,6 @@ hcloud GaussDBforNoSQL DeleteBackup --cli-profile=profileName --project_id=value
 ```json
 {
   "job_id": "f85104b5-4a9c-4e0f-9505-fc5409d8f7ae"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

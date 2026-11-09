@@ -47,7 +47,7 @@ hcloud CDN CreatePreheatingTasks/v1 --skeleton
       "urls": [
         {}
       ],
-      "zh_url_encode": true
+      "zh_url_encode": false
     }
   },
   "query": {

@@ -331,109 +331,109 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "affinity": {
       "preferred_during_scheduling_ignored_during_execution": [
         {
-          "key": "value",
-          "operator": "value",
+          "key": "string",
+          "operator": "string",
           "values": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ],
       "required_during_scheduling_ignored_during_execution": [
         {
-          "key": "value",
-          "operator": "value",
+          "key": "string",
+          "operator": "string",
           "values": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ]
     },
     "custom_spec": {
-      "arch": "value",
-      "category": "value",
-      "cpu": 1,
-      "gpu": 1,
-      "gpu_type": "value",
-      "memory": 1,
-      "resource_flavor": "value"
+      "arch": "string",
+      "category": "string",
+      "cpu": 0,
+      "gpu": 0,
+      "gpu_type": "string",
+      "memory": 0,
+      "resource_flavor": "string"
     },
     "data_volumes": [
       {
-        "capacity": 1,
-        "category": "value",
-        "dew_secret_name": "value",
-        "id": "value",
-        "mount_path": "value",
-        "ownership": "value",
+        "capacity": 0,
+        "category": "OBS",
+        "dew_secret_name": "string",
+        "id": "string",
+        "mount_path": "string",
+        "ownership": "MANAGED",
         "read_only": true,
-        "uri": "value"
+        "uri": "string"
       }
     ],
-    "description": "value",
-    "duration": 1,
+    "description": "string",
+    "duration": 0,
     "endpoints": [
       {
         "key_pair_names": [
           {}
         ],
-        "service": "value"
+        "service": "string"
       }
     ],
-    "feature": "value",
-    "flavor": "value",
+    "feature": "DEFAULT",
+    "flavor": "string",
     "hooks": {
       "container_hooks": {
         "post_start": {
-          "mode": "value",
-          "script": "value",
-          "type": "value"
+          "mode": "string",
+          "script": "string",
+          "type": "string"
         },
         "pre_start": {
-          "mode": "value",
-          "script": "value",
-          "type": "value"
+          "mode": "string",
+          "script": "string",
+          "type": "string"
         }
       }
     },
-    "image_id": "value",
+    "image_id": "string",
     "lease": {
-      "duration": 1,
-      "type": "value"
+      "duration": 3600000,
+      "type": "timing"
     },
-    "name": "value",
-    "pool_id": "value",
+    "name": "string",
+    "pool_id": "string",
     "public_network_config": {
-      "public_network_type": "value"
+      "public_network_type": "string"
     },
     "run_user": {
-      "gid": 1,
-      "uid": 1
+      "gid": 0,
+      "uid": 0
     },
     "user_vpc": {
       "connect_cidrs": [
         {}
       ],
-      "eip_id": "value",
-      "nat_id": "value",
+      "eip_id": "string",
+      "nat_id": "string",
       "security_group_ids": [
         {}
       ],
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "subnet_id": "string",
+      "vpc_id": "string"
     },
     "volume": {
-      "capacity": 1,
-      "category": "value",
-      "dew_secret_name": "value",
-      "id": "value",
-      "mount_path": "value",
-      "ownership": "value",
+      "capacity": 0,
+      "category": "OBS",
+      "dew_secret_name": "string",
+      "id": "string",
+      "mount_path": "string",
+      "ownership": "MANAGED",
       "read_only": true,
-      "uri": "value"
+      "uri": "string"
     },
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -481,8 +481,6 @@ Successful response (HTTP 200) fields:
     **Range**:
     - **NOTEBOOK**: You can access notebook instances using HTTPS.
     - **SSH**: You can remotely access notebook instances through SSH.
-  endpoints.[N].key_pair_names.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
   endpoints.[N].service
     string    **Definition**: Method for accessing the notebook instance.
     **Range**:
@@ -491,6 +489,10 @@ Successful response (HTTP 200) fields:
   endpoints.[N].uri
     string    **Definition**: Private IP address of the instance.
     **Range**: N/A
+  endpoints.[N].key_pair_names.[N]
+    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
+  endpoints.[N].extensions.{*}
+    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application. **key** indicates the name of the extended configuration, and **value** indicates the value of the extended configuration.
   fail_reason
     string    **Definition**: Instance failure cause.
     **Range**: N/A

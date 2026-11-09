@@ -149,39 +149,39 @@ hcloud GaussDBforopenGauss CreateRestoreInstance --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "az1,az2",
     "backup_strategy": {
-      "keep_days": 1,
-      "start_time": "value"
+      "keep_days": 0,
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "postPaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     },
-    "configuration_id": "value",
-    "disk_encryption_id": "value",
-    "enable_force_switch": true,
-    "enable_parallel_restore": true,
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
-    "name": "value",
-    "password": "value",
-    "port": "value",
+    "configuration_id": "452408-ef4b-44c5-94be-305145fg",
+    "disk_encryption_id": "24ae42b5-4009-4ea2-b66a-0b211e424dab",
+    "enable_force_switch": false,
+    "enable_parallel_restore": false,
+    "enterprise_project_id": "24ae42b5-4009-4ea2-b66a-0b211e424dab",
+    "flavor_ref": "gaussdb.opengauss.ee.dn.m6.2xlarge.8.in",
+    "name": "test",
+    "password": "test@1234",
+    "port": "8000",
     "restore_point": {
-      "backup_id": "value",
-      "instance_id": "value"
+      "backup_id": "8f643d252d834a4c916b2db4322f99552734br14",
+      "instance_id": "b000d7c91f1749da87315700793a11d4in14"
     },
-    "security_group_id": "value",
-    "subnet_id": "value",
-    "time_zone": "value",
+    "security_group_id": "7aa51dbf-5b63-40db-9724-dad3c4828b58",
+    "subnet_id": "f1df08c5-71d1-406a-aff0-de435a51007b",
+    "time_zone": "UTC+08:00",
     "volume": {
-      "size": 1,
-      "type": "value"
+      "size": 40,
+      "type": "ULTRAHIGH"
     },
-    "vpc_id": "value"
+    "vpc_id": "674e9b42-cd8d-4d25-a2e6-5abcc565b961"
   },
   "path": {
     "project_id": "value"

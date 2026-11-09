@@ -48,10 +48,10 @@ hcloud SecMaster UpdateRetrieveScript/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "directory": "value",
-    "script": "value",
-    "script_name": "value"
+    "description": "test description",
+    "directory": "目录分组",
+    "script": "select status, count(*) as count from table group by status",
+    "script_name": "脚本"
   },
   "path": {
     "project_id": "value",

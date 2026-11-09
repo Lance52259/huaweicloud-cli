@@ -55,8 +55,8 @@ hcloud IEF CreateTag --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

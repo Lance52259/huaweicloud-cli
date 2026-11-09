@@ -58,11 +58,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -86,6 +86,12 @@ hcloud ER BatchCreateResourceTags --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

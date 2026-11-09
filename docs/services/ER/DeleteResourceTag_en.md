@@ -41,6 +41,12 @@ hcloud ER DeleteResourceTag --cli-profile=profileName --project_id=value --key=v
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

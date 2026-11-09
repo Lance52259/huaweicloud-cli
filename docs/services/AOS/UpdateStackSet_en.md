@@ -116,16 +116,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "administration_agency_name": "value",
-    "administration_agency_urn": "value",
-    "call_identity": "value",
-    "initial_stack_description": "value",
-    "managed_agency_name": "value",
+    "administration_agency_name": "string",
+    "administration_agency_urn": "string",
+    "call_identity": "SELF",
+    "initial_stack_description": "string",
+    "managed_agency_name": "string",
     "managed_operation": {
       "enable_parallel_operation": true
     },
-    "stack_set_description": "value",
-    "stack_set_id": "value"
+    "stack_set_description": "string",
+    "stack_set_id": "string"
   },
   "path": {
     "stack_set_name": "value"

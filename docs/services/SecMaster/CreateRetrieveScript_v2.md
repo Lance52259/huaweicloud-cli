@@ -62,12 +62,12 @@ hcloud SecMaster CreateRetrieveScript/v2 --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
-    "script": "value",
-    "script_name": "value",
-    "table_id": "value"
+    "category": "ANALYSIS",
+    "description": "test description",
+    "directory": "目录分组",
+    "script": "select status, count(*) as count from table group by status",
+    "script_name": "脚本",
+    "table_id": "00000000-0000-0000-0000-000000000000"
   },
   "path": {
     "project_id": "value",

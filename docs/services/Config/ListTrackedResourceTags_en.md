@@ -68,6 +68,18 @@ hcloud Config ListTrackedResourceTags --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Specifies the tag key.
+  tags.[N].value.[N]
+    array<string>    Specifies the tag value.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

@@ -51,6 +51,9 @@ Successful response (HTTP 200) fields:
   metadata.creationTimestamp
     string    **Definition**: Network creation time. For example, **2025-11-01T03:49:41Z**.
     **Range**: N/A
+  metadata.deletionTimestamp
+    string    **Definition**: Network deletion time. Example: **2025-12-01T03:49:41Z**.
+    **Range**: N/A
   metadata.labels.os.modelarts/name
     string    **Definition**: Displayed name of a resource pool.
     **Range*: The value can contain 4 to 32 characters. It must start with a lowercase letter and cannot end with a hyphen (-). Digits and hyphens (-) are allowed.

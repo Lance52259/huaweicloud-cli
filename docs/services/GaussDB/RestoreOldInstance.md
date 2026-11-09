@@ -50,11 +50,11 @@ hcloud GaussDB RestoreOldInstance --skeleton
 ```json
 {
   "body": {
-    "backup_id": "value",
-    "restore_time": 1,
-    "source_instance_id": "value",
-    "target_instance_id": "value",
-    "type": "value"
+    "backup_id": "string",
+    "restore_time": 0,
+    "source_instance_id": "string",
+    "target_instance_id": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

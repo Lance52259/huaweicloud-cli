@@ -87,21 +87,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "loadbalancer": {
       "admin_state_up": true,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "prepaid_options": {
         "auto_pay": true,
         "auto_renew": true,
-        "period_num": 1,
-        "period_type": "value"
+        "period_num": 0,
+        "period_type": "month"
       },
-      "protection_reason": "value",
-      "protection_status": "value",
-      "provider": "value",
-      "tenant_id": "value",
-      "vip_address": "value",
-      "vip_subnet_id": "value"
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "provider": "vlb",
+      "tenant_id": "string",
+      "vip_address": "string",
+      "vip_subnet_id": "string"
     }
   },
   "path": {

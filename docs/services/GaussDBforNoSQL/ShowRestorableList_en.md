@@ -56,6 +56,50 @@ hcloud GaussDBforNoSQL ShowRestorableList --cli-profile=profileName --project_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  restorable_instances.[N].engine_name
+    string    **Definition**
+    API name
+    **Range**
+    N/A
+  restorable_instances.[N].engine_version
+    string    **Definition**
+    API version
+    **Range**
+    N/A
+  restorable_instances.[N].instance_id
+    string    **Definition**
+    Instance ID
+    **Range**
+    N/A
+  restorable_instances.[N].instance_mode
+    string    **Definition**
+    Instance mode
+    **Range**
+    N/A
+  restorable_instances.[N].security_group_ids.[N]
+    array<string>    **Definition**
+    Security group IDs
+    **Range**
+    N/A
+  restorable_instances.[N].subnet_ids.[N]
+    array<string>    **Definition**
+    Subnet IDs
+    **Range**
+    N/A
+  restorable_instances.[N].vpc_id
+    string    **Definition**
+    VPC ID
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of instances that can be restored
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

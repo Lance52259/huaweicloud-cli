@@ -53,13 +53,13 @@ hcloud SDRS CreateProtectionGroup --skeleton
 {
   "body": {
     "server_group": {
-      "description": "value",
-      "domain_id": "value",
-      "dr_type": "value",
-      "name": "value",
-      "source_availability_zone": "value",
-      "source_vpc_id": "value",
-      "target_availability_zone": "value"
+      "description": "string",
+      "domain_id": "string",
+      "dr_type": "migration",
+      "name": "string",
+      "source_availability_zone": "string",
+      "source_vpc_id": "string",
+      "target_availability_zone": "string"
     }
   },
   "path": {

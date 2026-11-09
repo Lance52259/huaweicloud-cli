@@ -145,6 +145,16 @@
     optional    string    body    字段值
   --demo_log
     optional    string    body    示例日志
+  --disable_labels_prefix
+    optional    boolean    body    **参数解释：**
+    是否对结构化上报方式中labels字段中非内置字段添加__labels__.前缀的行为进行禁用。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true：禁用，不添加__labels__.前缀。
+    - false：不禁用，即添加__labels__.前缀。
+    **默认取值：**
+    不涉及。
   --encoding_format
     optional    string    body    编码格式，支持UTF-8，GDB默认UTF-8
   --environment_id
@@ -320,6 +330,7 @@ hcloud LTS CreateAccessConfig --skeleton
       }
     ],
     "demo_log": "value",
+    "disable_labels_prefix": true,
     "encoding_format": "value",
     "environment_id": "value",
     "host_group_info": {

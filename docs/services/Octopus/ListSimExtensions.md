@@ -76,24 +76,22 @@ hcloud Octopus ListSimExtensions --cli-profile=profileName --cli-jsonInput=reque
     string    -
   previous
     string    -
-  results
-    array    -
-  results.created_at
-    number    -
-  results.filename
-    string    文件名称
-  results.id
-    integer    -
-  results.mount_path
-    string    加载路径
-  results.name
-    string    名称
-  results.status
-    integer    -
-  results.updated_at
-    number    -
-  results.url
+  results.[N].url
     string    -
+  results.[N].id
+    integer    -
+  results.[N].created_at
+    number    -
+  results.[N].updated_at
+    number    -
+  results.[N].status
+    integer    -
+  results.[N].name
+    string    名称
+  results.[N].filename
+    string    文件名称
+  results.[N].mount_path
+    string    加载路径
 ```
 
 ## 输出示例

@@ -33,6 +33,20 @@ hcloud DLI ImportFlinkJobs --cli-profile=profileName --project_id=value --zip_fi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    string    执行请求是否成功。“true”表示请求执行成功。
+  job_mapping.[N].new_job_id
+    integer    导入完成后作业ID，若is_cover=false，服务中已有同名的作业，则为-1。
+  job_mapping.[N].old_job_id
+    integer    导入文件中的作业ID。
+  job_mapping.[N].remark
+    string    导入作业结果信息。
+  message
+    string    消息内容。
+```
 
 ## 输出示例
 

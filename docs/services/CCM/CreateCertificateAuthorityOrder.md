@@ -59,22 +59,22 @@ hcloud CCM CreateCertificateAuthorityOrder --skeleton
 ```json
 {
   "body": {
-    "charging_mode": 1,
-    "cloud_service_type": "value",
-    "enterprise_project_id": "value",
-    "is_auto_pay": 1,
-    "is_auto_renew": 1,
-    "period_num": 1,
-    "period_type": 1,
+    "charging_mode": 0,
+    "cloud_service_type": "string",
+    "enterprise_project_id": "string",
+    "is_auto_pay": 0,
+    "is_auto_renew": 0,
+    "period_num": 0,
+    "period_type": 0,
     "product_infos": [
       {
-        "cloud_service_type": "value",
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "cloud_service_type": "string",
+        "resource_spec_code": "string",
+        "resource_type": "string"
       }
     ],
-    "promotion_info": "value",
-    "subscription_num": 1
+    "promotion_info": "string",
+    "subscription_num": 0
   }
 }
 ```

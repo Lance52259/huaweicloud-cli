@@ -90,27 +90,27 @@ hcloud Image RunImageWisedesignCombine --skeleton
 ```json
 {
   "body": {
-    "canvas_h": 1,
-    "canvas_w": 1,
+    "canvas_h": 500,
+    "canvas_w": 500,
     "layers": [
       {
         "backgroundattrs": {
-          "backgroundtype": "value",
-          "color": "value",
-          "image": "value",
-          "url": "value"
+          "backgroundtype": "image",
+          "color": "#FFFFFF",
+          "image": "/9j/4AAQSkZJRgABAgEASABIAAD/4RFZRXhpZgAATU0AKgAAAAgABwESAA...",
+          "url": ""
         },
-        "flipx": true,
-        "flipy": true,
-        "h": 1,
-        "id": 1,
-        "image_base64": "value",
-        "image_url": "value",
-        "opacity": 1,
-        "rotate": 1,
-        "w": 1,
-        "x": 1,
-        "y": 1
+        "flipx": false,
+        "flipy": false,
+        "h": 50,
+        "id": 0,
+        "image_base64": "/9j/4AAQSkZJRgABAgEASABIAAD/4RFZRXhpZgAATU0AKgAAAAgABwESAA...",
+        "image_url": "",
+        "opacity": 0.8,
+        "rotate": 150,
+        "w": 50,
+        "x": 0,
+        "y": 0
       }
     ]
   },

@@ -55,7 +55,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "target_user": "value",
+    "target_user": "string",
     "zone_names": [
       {}
     ]

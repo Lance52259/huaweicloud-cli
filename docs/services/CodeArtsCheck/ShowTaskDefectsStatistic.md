@@ -29,24 +29,6 @@ hcloud CodeArtsCheck ShowTaskDefectsStatistic --cli-profile=profileName --task_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  severity.critical
-    integer    致命问题数
-  severity.major
-    integer    严重问题数
-  severity.minor
-    integer    一般问题数
-  severity.suggestion
-    integer    提示问题数
-  status.unresolved
-    integer    未解决
-  status.resolved
-    integer    已解决
-  status.dismissed
-    integer    已忽略
-```
 
 ## 输出示例
 

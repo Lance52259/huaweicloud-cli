@@ -30,6 +30,40 @@ hcloud RMS ListBuiltInPolicyDefinitions --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].id
+    string    策略id
+  value.[N].name
+    string    策略名字
+  value.[N].policy_type
+    string    策略类型
+  value.[N].description
+    string    策略描述
+  value.[N].policy_rule_type
+    string    策略语法类型
+  value.[N].policy_rule
+    object    策略规则
+  value.[N].trigger_type
+    string    触发器类型，可选值：resource, period
+  value.[N].keywords.[N]
+    array<string>    关键字
+  value.[N].parameters.{*}.name
+    string    策略参数名字
+  value.[N].parameters.{*}.description
+    string    策略参数描述
+  value.[N].parameters.{*}.allowed_values.[N]
+    array<object>    策略参数允许值
+  value.[N].parameters.{*}.default_value
+    string    策略参数默认值
+  value.[N].parameters.{*}.type
+    string    策略参数类型
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

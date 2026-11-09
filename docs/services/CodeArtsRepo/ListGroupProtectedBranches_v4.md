@@ -86,6 +86,19 @@ hcloud CodeArtsRepo ListGroupProtectedBranches/v4 --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  [N]
+    array<object>    **参数解释：**
+    代码组下保护分支。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+```
 
 ## 输出示例
 

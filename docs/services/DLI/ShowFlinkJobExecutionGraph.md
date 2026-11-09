@@ -31,6 +31,28 @@ hcloud DLI ShowFlinkJobExecutionGraph --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  execute_graph.duration
+    integer    作业运行时长。
+  execute_graph.end-time
+    integer    作业停止时间。
+  execute_graph.isStoppable
+    boolean    是否可停止。
+  execute_graph.jid
+    string    flink作业id。
+  execute_graph.name
+    string    flink作业名字。
+  execute_graph.start-time
+    integer    作业启动时间。
+  execute_graph.state
+    string    作业运行状态。
+  is_success
+    string    请求是否成功
+  message
+    string    消息内容。
+```
 
 ## 输出示例
 

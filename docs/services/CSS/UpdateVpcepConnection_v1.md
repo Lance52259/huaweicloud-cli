@@ -44,7 +44,7 @@ hcloud CSS UpdateVpcepConnection/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "receive",
     "endpoint_id_list": [
       {}
     ]

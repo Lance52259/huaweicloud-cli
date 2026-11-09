@@ -182,13 +182,13 @@ hcloud DDM ModifySqlBlackList --skeleton
 ```json
 {
   "body": {
-    "instance_id": "value",
-    "logic_db_name": "value",
-    "project_id": "value",
-    "request_id": "value",
-    "sql_black_list_full_check": "value",
-    "sql_black_list_prefix_check": "value",
-    "sql_black_list_regex_check": "value"
+    "instance_id": "string",
+    "logic_db_name": "string",
+    "project_id": "string",
+    "request_id": "string",
+    "sql_black_list_full_check": "string",
+    "sql_black_list_prefix_check": "string",
+    "sql_black_list_regex_check": "string"
   },
   "path": {
     "instance_id": "value",

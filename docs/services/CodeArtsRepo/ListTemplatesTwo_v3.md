@@ -50,9 +50,9 @@ hcloud CodeArtsRepo ListTemplatesTwo/v3 --skeleton
 ```json
 {
   "body": {
-    "code_description": "value",
-    "code_title": "value",
-    "creator_name": "value",
+    "code_description": "string",
+    "code_title": "string",
+    "creator_name": "string",
     "entertype": [
       {}
     ],
@@ -62,7 +62,7 @@ hcloud CodeArtsRepo ListTemplatesTwo/v3 --skeleton
     "plateform": [
       {}
     ],
-    "template_type": "value"
+    "template_type": "string"
   },
   "path": {
     "repository_uuid": "value"

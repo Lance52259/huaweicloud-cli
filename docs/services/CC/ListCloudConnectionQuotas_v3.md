@@ -52,12 +52,12 @@ hcloud CC ListCloudConnectionQuotas/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "cloud_connection_id": "value",
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "quota_type": "value",
     "region_id": "value"
   }
@@ -76,6 +76,14 @@ hcloud CC ListCloudConnectionQuotas/v3 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  quotas.[N]
+    array<string>    配额实例
+```
 
 ## 输出示例
 

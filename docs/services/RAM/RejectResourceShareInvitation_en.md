@@ -32,6 +32,26 @@ hcloud RAM RejectResourceShareInvitation --cli-profile=profileName --resource_sh
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_share_invitation.receiver_account_id
+    string    ID of the account that receives the resource sharing invitation.
+  resource_share_invitation.resource_share_id
+    string    ID of the resource share.
+  resource_share_invitation.resource_share_name
+    string    Name of the resource share.
+  resource_share_invitation.resource_share_invitation_id
+    string    ID of the resource sharing invitation.
+  resource_share_invitation.sender_account_id
+    string    ID of the account that sends a resource sharing invitation.
+  resource_share_invitation.status
+    string    Status of the resource sharing invitation.
+  resource_share_invitation.created_at
+    string    Time when the invitation was created.
+  resource_share_invitation.updated_at
+    string    Time when the invitation was last updated.
+```
 
 ## Output Examples
 

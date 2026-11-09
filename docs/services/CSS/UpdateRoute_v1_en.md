@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "configkey": "value",
-    "configtype": "value",
-    "configvalue": "value"
+    "configkey": "10.5.2.1",
+    "configtype": "add_ip",
+    "configvalue": "255.255.255.255"
   },
   "path": {
     "cluster_id": "value",

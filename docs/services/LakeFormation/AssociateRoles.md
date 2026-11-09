@@ -50,8 +50,8 @@ hcloud LakeFormation AssociateRoles --skeleton
 ```json
 {
   "body": {
-    "principal_source": "value",
-    "role_name": "value"
+    "principal_source": "LOCAL",
+    "role_name": "admin"
   },
   "path": {
     "instance_id": "value",

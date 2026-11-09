@@ -45,9 +45,9 @@ hcloud Meeting RenameParticipant --skeleton
 ```json
 {
   "body": {
-    "newName": "value",
-    "number": "value",
-    "participantID": "value"
+    "newName": "南京分会场-鼓楼",
+    "number": "+991111234666",
+    "participantID": "af50e9e63b4111ea9668df997d1c89da"
   },
   "query": {
     "conferenceID": "value"

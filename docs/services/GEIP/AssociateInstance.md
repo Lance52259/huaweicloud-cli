@@ -21,9 +21,9 @@
   --binding-instance-service
     optional    string    header    绑定接口可以加，标识请求是从哪个服务调过来的
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP的ID
   --dry_run
     optional    boolean    body    -
   --global_eip.associate_instance_info.instance_id
@@ -94,30 +94,30 @@ hcloud GEIP AssociateInstance --skeleton
     "dry_run": true,
     "global_eip": {
       "associate_instance_info": {
-        "instance_id": "value",
-        "instance_type": "value",
-        "project_id": "value",
-        "region": "value",
-        "service_id": "value",
-        "service_type": "value"
+        "instance_id": "string",
+        "instance_type": "string",
+        "project_id": "string",
+        "region": "string",
+        "service_id": "string",
+        "service_type": "string"
       },
       "gc_bandwidth_info": {
-        "bandwidth": 1,
-        "charge_mode": "value",
-        "description": "value",
-        "enterprise_project_id": "value",
-        "id": "value",
-        "local_area": "value",
-        "name": "value",
-        "remote_area": "value",
-        "size": 1,
+        "bandwidth": 0,
+        "charge_mode": "bwd",
+        "description": "string",
+        "enterprise_project_id": "string",
+        "id": "string",
+        "local_area": "string",
+        "name": "string",
+        "remote_area": "string",
+        "size": 0,
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "type": "value"
+        "type": "Region"
       }
     }
   },
@@ -140,6 +140,19 @@ hcloud GEIP AssociateInstance --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  global_eip
+    string    全域弹性公网IP信息
+  global_eip.id
+    string    全域弹性公网IP的ID
+  global_eip.name
+    string    - 功能说明：全域弹性公网IP名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+  job_id
+    string    本次请求的job id
+```
 
 ## 输出示例
 

@@ -65,20 +65,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "URL": "value",
-    "additional": "value",
-    "alarmDesc": "value",
-    "alarmId": "value",
-    "alarmLevel": "value",
-    "alarmName": "value",
-    "alarmSource": "value",
-    "alarmStatus": "value",
-    "applicationId": "value",
-    "nameSpace": "value",
-    "regionId": "value",
-    "resourceId": "value",
-    "resourceName": "value",
-    "time": 1
+    "URL": "https://xxx.com",
+    "additional": {},
+    "alarmDesc": "string",
+    "alarmId": "18cfxxxxxxxxxx0f8",
+    "alarmLevel": "Critical",
+    "alarmName": "Cpu Using Overage Alerts",
+    "alarmSource": "coc",
+    "alarmStatus": "alarm",
+    "applicationId": "18cfa0a5ef8d",
+    "nameSpace": "shanghai",
+    "regionId": "cn-north-4",
+    "resourceId": "18cxxxxxxxxxxxxff68625",
+    "resourceName": "machine-1",
+    "time": 1709118444540
   },
   "path": {
     "integration_key": "value"

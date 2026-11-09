@@ -50,14 +50,14 @@ hcloud CodeArtsDeploy CreateHostCluster --skeleton
 ```json
 {
   "body": {
-    "ansible_type": 1,
-    "description": "value",
+    "ansible_type": 0,
+    "description": "string",
     "is_proxy_mode": 1,
-    "name": "value",
-    "os": "value",
-    "project_id": "value",
-    "slave_cluster_id": "value",
-    "slave_resource_type": "value"
+    "name": "string",
+    "os": "windows",
+    "project_id": "string",
+    "slave_cluster_id": "string",
+    "slave_resource_type": "self-hosted"
   }
 }
 ```

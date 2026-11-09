@@ -259,38 +259,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "container_wtp_info": {
-      "cluster_id": "value",
+      "cluster_id": "71axxxxx-0xxf-4xxa-bd28-5exxxxx1817f",
       "cluster_label_list": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "app_name",
+          "value": "test_app"
         }
       ],
-      "host_id": "value",
+      "host_id": "92axxxxx-1xx0-5xxb-3d27-5exxxxx12290",
       "protect_image_list": [
         {
           "exclude_file_types": [
             {}
           ],
-          "image_name": "value",
-          "image_type": "value",
-          "image_version": "value",
+          "image_name": "registry-cbu.huawei.com/scc_hss_container/hostguard",
+          "image_type": "custom",
+          "image_version": "3.2.22.x86_64",
           "protect_directory_info_list": [
             {
-              "backup_directory": "value",
+              "backup_directory": "/var/temp/wtp_backup",
               "exclude_child_directory_list": [
                 {}
               ],
               "exclude_file_list": [
                 {}
               ],
-              "protect_directory": "value"
+              "protect_directory": "/root/www"
             }
           ]
         }
       ],
-      "protect_type": "value",
-      "web_app_name": "value"
+      "protect_type": "cluster",
+      "web_app_name": "my_web_app"
     },
     "monitor_process": true,
     "open_protection_immediately": true,
@@ -298,14 +298,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "privileged_process_list": [
       {}
     ],
-    "protect_mode": "value",
+    "protect_mode": "alarm",
     "quota_info": {
-      "charging_mode": "value",
+      "charging_mode": "packet_cycle",
       "resource_id_list": [
         {}
       ]
     },
-    "type": "value"
+    "type": "container_wtp"
   },
   "path": {
     "project_id": "value"

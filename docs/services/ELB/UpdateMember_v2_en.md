@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "member": {
       "admin_state_up": true,
-      "name": "value",
-      "weight": 1
+      "name": "string",
+      "weight": 0
     }
   },
   "path": {

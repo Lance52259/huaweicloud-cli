@@ -43,8 +43,8 @@ hcloud CPH PushShareFiles --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "object_path": "value",
+    "bucket_name": "bucketA",
+    "object_path": "my_apps/test.tar",
     "server_ids": [
       {}
     ]

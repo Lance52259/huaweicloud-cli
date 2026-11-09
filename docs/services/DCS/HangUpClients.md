@@ -45,7 +45,7 @@ hcloud DCS HangUpClients --skeleton
     "client_addrs": [
       {}
     ],
-    "node_id": "value"
+    "node_id": "8f7ee181-88e2-49b7-a4bf-81f18f93a135"
   },
   "path": {
     "instance_id": "value",

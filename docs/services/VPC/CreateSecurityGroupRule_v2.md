@@ -73,16 +73,16 @@ hcloud VPC CreateSecurityGroupRule/v2 --skeleton
 {
   "body": {
     "security_group_rule": {
-      "description": "value",
-      "direction": "value",
-      "ethertype": "value",
-      "port_range_max": 1,
-      "port_range_min": 1,
-      "protocol": "value",
-      "remote_address_group_id": "value",
-      "remote_group_id": "value",
-      "remote_ip_prefix": "value",
-      "security_group_id": "value"
+      "description": "string",
+      "direction": "string",
+      "ethertype": "string",
+      "port_range_max": 0,
+      "port_range_min": 0,
+      "protocol": "string",
+      "remote_address_group_id": "string",
+      "remote_group_id": "string",
+      "remote_ip_prefix": "string",
+      "security_group_id": "string"
     }
   },
   "path": {

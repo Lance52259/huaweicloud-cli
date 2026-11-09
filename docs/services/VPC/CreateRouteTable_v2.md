@@ -82,17 +82,17 @@ hcloud VPC CreateRouteTable/v2 --skeleton
 {
   "body": {
     "routetable": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "routes": [
         {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
+          "description": "string",
+          "destination": "string",
+          "nexthop": "string",
+          "type": "string"
         }
       ],
-      "vpc_id": "value"
+      "vpc_id": "575c5798-bb62-4500-a8dc-174ef7d8685f"
     }
   },
   "path": {

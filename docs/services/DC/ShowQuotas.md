@@ -17,8 +17,8 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --type.[N]
-    optional    array<string>    query    支持过滤的配额类型：
+  --type
+    optional    array    query    支持过滤的配额类型：
     - physicalConnect:  物理连接direct_connect实例的配额和使用量
     - virtualInterface: 虚拟接口virtual-interface的配额和使用量
     - [connectGateway: 连接网关（用于关联GEIP）的配额和使用量](tag:hws)
@@ -47,7 +47,7 @@ hcloud DC ShowQuotas --skeleton
     "project_id": "value"
   },
   "query": {
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -66,6 +66,18 @@ hcloud DC ShowQuotas --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  quotas.resources.[N].type
+    string    配额类型
+  quotas.resources.[N].quota
+    integer    可用的配额数，-1 代表不受限制
+  quotas.resources.[N].used
+    integer    已使用的配额数量
+  quotas.resources.[N].unit
+    string    用量单位
+```
 
 ## 输出示例
 

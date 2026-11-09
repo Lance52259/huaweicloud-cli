@@ -44,9 +44,9 @@ hcloud IDT ShowByCodeXdmPolicySet --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "code": "value",
+      "code": "string",
       "decrypt": true
     }
   },

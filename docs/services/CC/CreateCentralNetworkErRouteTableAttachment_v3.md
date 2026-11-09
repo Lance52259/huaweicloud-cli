@@ -20,8 +20,6 @@
     required    string    path    中心网络的ID。
   --domain_id
     required    string    path    账号ID。
-  --central_network_er_route_table_attachment
-    required    object    body    -
   --central_network_er_route_table_attachment.attached_er_id
     required    string    body    被挂载的企业路由器ID。
   --central_network_er_route_table_attachment.attached_er_table_id
@@ -73,26 +71,26 @@ hcloud CC CreateCentralNetworkErRouteTableAttachment/v3 --skeleton
 {
   "body": {
     "central_network_er_route_table_attachment": {
-      "attached_er_id": "value",
-      "attached_er_table_id": "value",
-      "attached_er_table_project_id": "value",
-      "attached_er_table_region_id": "value",
-      "attachment_id": "value",
+      "attached_er_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "attached_er_table_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "attached_er_table_project_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "attached_er_table_region_id": "region-abc",
+      "attachment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
       "auto_associate_route_enabled": true,
       "auto_propagate_route_enabled": true,
-      "central_network_plane_id": "value",
-      "description": "value",
-      "enterprise_router_id": "value",
-      "enterprise_router_project_id": "value",
-      "enterprise_router_region_id": "value",
-      "enterprise_router_table_id": "value",
-      "hosted_cloud": "value",
-      "name": "value"
+      "central_network_plane_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "description": "description",
+      "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "enterprise_router_project_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "enterprise_router_region_id": "region-abc",
+      "enterprise_router_table_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "hosted_cloud": "HWCloud",
+      "name": "name"
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -109,6 +107,90 @@ hcloud CC CreateCentralNetworkErRouteTableAttachment/v3 --cli-profile=profileNam
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_er_route_table_attachment.id
+    string    实例ID。
+  central_network_er_route_table_attachment.name
+    string    实例名称。
+  central_network_er_route_table_attachment.description
+    string    实例描述。不支持 <>。
+  central_network_er_route_table_attachment.domain_id
+    string    实例所属账号ID。
+  central_network_er_route_table_attachment.state
+    string    中心网络连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FREEZING (冻结中)
+    - UNFREEZING (解冻中)
+    - RECOVERING (恢复中)
+    - FAILED (失败)
+    - DELETED (已删除)
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_er_route_table_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_er_route_table_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_er_route_table_attachment.central_network_id
+    string    中心网络ID。
+  central_network_er_route_table_attachment.central_network_plane_id
+    string    中心网络平面ID。
+  central_network_er_route_table_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  central_network_er_route_table_attachment.is_frozen
+    boolean    是否冻结。
+  central_network_er_route_table_attachment.bandwidth_type
+    string    带宽类型包括：
+    - BandwidthPackage (按带宽计费，需要绑定全域互联带宽，并指定分配带宽大小)
+    - TestBandwidth (不收费的测试带宽，仅保留最小带宽，用于测试跨地域连通性）
+  central_network_er_route_table_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  central_network_er_route_table_attachment.enterprise_router_id
+    string    企业路由器的ID。
+  central_network_er_route_table_attachment.enterprise_router_project_id
+    string    企业路由器的项目ID。
+  central_network_er_route_table_attachment.enterprise_router_region_id
+    string    ER路由器的regionID。
+  central_network_er_route_table_attachment.enterprise_router_attachment_id
+    string    企业路由器的连接ID。
+  central_network_er_route_table_attachment.auto_associate_route_enabled
+    boolean    使能自动创建关联路由
+  central_network_er_route_table_attachment.auto_propagate_route_enabled
+    boolean    使能自动创建传播路由
+  central_network_er_route_table_attachment.enterprise_router_table_id
+    string    企业路由器的路由表ID。
+  central_network_er_route_table_attachment.enterprise_router_site_code
+    string    中心网络企业路由器的站点编码。
+  central_network_er_route_table_attachment.attached_er_table_project_id
+    string    被挂载的企业路由器的项目ID。
+  central_network_er_route_table_attachment.attached_er_table_region_id
+    string    ER路由器的regionID。
+  central_network_er_route_table_attachment.attached_er_id
+    string    被挂载的企业路由器ID。
+  central_network_er_route_table_attachment.attached_er_table_id
+    string    被挂载的企业路由器的路由表ID。
+  central_network_er_route_table_attachment.attached_er_attachment_id
+    string    被挂载的企业路由器的连接ID。
+  central_network_er_route_table_attachment.attached_er_table_site_code
+    string    被挂载的企业路由器的站点编码。
+  central_network_er_route_table_attachment.hosted_cloud
+    string    - HWCloud (华为云)
+    - Ireland (爱尔兰)
+  central_network_er_route_table_attachment.approved_state
+    string    审批状态。
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_er_route_table_attachment.reason
+    string    审批拒绝创建企业路由表附件的原因。
+```
 
 ## 输出示例
 

@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ips_ids": [
       {}
     ],
-    "object_id": "value",
-    "status": "value"
+    "object_id": "string",
+    "status": "OBSERVE"
   },
   "path": {
     "project_id": "value"

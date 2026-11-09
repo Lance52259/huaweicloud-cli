@@ -80,11 +80,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "permissions": [
           {
             "enabled": true,
-            "permission_id": 1
+            "permission_id": 0
           }
         ],
-        "role_id": "value",
-        "role_name": "value"
+        "role_id": "string",
+        "role_name": "string"
       }
     ]
   },
@@ -107,6 +107,14 @@ hcloud CodeArtsRepo UpdateRepositoryResourcePermissions/v4 --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    integer    Response status code.
+  message
+    string    Returned information.
+```
 
 ## Output Examples
 

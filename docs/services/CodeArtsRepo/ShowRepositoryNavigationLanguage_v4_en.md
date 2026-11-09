@@ -34,6 +34,30 @@ hcloud CodeArtsRepo ShowRepositoryNavigationLanguage/v4 --cli-profile=profileNam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Result identifier.
+    **Constraints**
+    N/A
+  message
+    string    **Definition**
+    Result message.
+    **Constraints**
+    N/A
+  language_list.[N].name
+    string    **Definition**
+    Language name.
+    **Constraints**
+    N/A
+  language_list.[N].extension_list.[N]
+    array<string>    **Definition**
+    File name extension.
+    **Constraints**
+    N/A
+```
 
 ## Output Examples
 

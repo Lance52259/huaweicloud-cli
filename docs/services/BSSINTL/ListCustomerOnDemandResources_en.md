@@ -56,18 +56,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "customer_id": "value",
-    "effective_time_begin": "value",
-    "effective_time_end": "value",
-    "indirect_partner_id": "value",
-    "limit": 1,
-    "offset": 1,
-    "region_code": "value",
+    "customer_id": "c9e731c4663646988ef4cdb3122837b6",
+    "effective_time_begin": "2019-05-15T18:49:32Z",
+    "effective_time_end": "2020-05-15T18:49:32Z",
+    "indirect_partner_id": "051a8a834180d3fb0f25c006b1998800",
+    "limit": "10",
+    "offset": "0",
+    "region_code": "ap-southeast-1",
     "resource_ids": [
       {}
     ],
-    "service_type_code": "value",
-    "status": 1
+    "service_type_code": "hws.service.type.ec2",
+    "status": "1"
   }
 }
 ```

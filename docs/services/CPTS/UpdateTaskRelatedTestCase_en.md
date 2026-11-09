@@ -51,10 +51,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "case_id_list": [
       {}
     ],
-    "name": "value",
-    "operate_mode": 1,
-    "parallel": true,
-    "project_id": 1
+    "name": "task",
+    "operate_mode": 2,
+    "parallel": false,
+    "project_id": 17543
   },
   "path": {
     "project_id": "value",

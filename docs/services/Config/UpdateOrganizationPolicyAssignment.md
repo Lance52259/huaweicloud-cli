@@ -47,19 +47,19 @@
   --custom_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].key
     optional    string    body    标签key
   --custom_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].values.[N]
-    optional    array<string>    body    标签值列表
+    optional    array<string>    body    标签值
   --custom_policy_assignment_metadata.policy_filter_v2.region_ids.[N]
-    optional    array<string>    body    区域ID列表
+    optional    array<string>    body    区域ID
   --custom_policy_assignment_metadata.policy_filter_v2.resource_ids.[N]
-    optional    array<string>    body    资源ID列表
+    optional    array<string>    body    资源ID
   --custom_policy_assignment_metadata.policy_filter_v2.resource_types.[N]
-    optional    array<string>    body    云服务列表
+    optional    array<string>    body    云服务类型，例如iam.users
   --custom_policy_assignment_metadata.policy_filter_v2.tag_key_logic
     optional    string    body    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
   --custom_policy_assignment_metadata.policy_filter_v2.tags.[N].key
     optional    string    body    标签key
   --custom_policy_assignment_metadata.policy_filter_v2.tags.[N].values.[N]
-    optional    array<string>    body    标签值列表
+    optional    array<string>    body    标签值
   --excluded_accounts.[N]
     optional    array<string>    body    需要排除配置规则的帐号。
   --managed_policy_assignment_metadata.description
@@ -87,19 +87,19 @@
   --managed_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].key
     optional    string    body    标签key
   --managed_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].values.[N]
-    optional    array<string>    body    标签值列表
+    optional    array<string>    body    标签值
   --managed_policy_assignment_metadata.policy_filter_v2.region_ids.[N]
-    optional    array<string>    body    区域ID列表
+    optional    array<string>    body    区域ID
   --managed_policy_assignment_metadata.policy_filter_v2.resource_ids.[N]
-    optional    array<string>    body    资源ID列表
+    optional    array<string>    body    资源ID
   --managed_policy_assignment_metadata.policy_filter_v2.resource_types.[N]
-    optional    array<string>    body    云服务列表
+    optional    array<string>    body    云服务类型，例如iam.users
   --managed_policy_assignment_metadata.policy_filter_v2.tag_key_logic
     optional    string    body    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
   --managed_policy_assignment_metadata.policy_filter_v2.tags.[N].key
     optional    string    body    标签key
   --managed_policy_assignment_metadata.policy_filter_v2.tags.[N].values.[N]
-    optional    array<string>    body    标签值列表
+    optional    array<string>    body    标签值
 ```
 
 ## 请求示例
@@ -120,27 +120,27 @@ hcloud Config UpdateOrganizationPolicyAssignment --skeleton
 {
   "body": {
     "custom_policy_assignment_metadata": {
-      "description": "value",
-      "function_urn": "value",
+      "description": "string",
+      "function_urn": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
+      "period": "One_Hour",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       },
       "policy_filter_v2": {
-        "exclude_tag_key_logic": "value",
+        "exclude_tag_key_logic": "AND",
         "exclude_tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -155,10 +155,10 @@ hcloud Config UpdateOrganizationPolicyAssignment --skeleton
         "resource_types": [
           {}
         ],
-        "tag_key_logic": "value",
+        "tag_key_logic": "AND",
         "tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -170,27 +170,27 @@ hcloud Config UpdateOrganizationPolicyAssignment --skeleton
       {}
     ],
     "managed_policy_assignment_metadata": {
-      "description": "value",
+      "description": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
-      "policy_definition_id": "value",
+      "period": "One_Hour",
+      "policy_definition_id": "string",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       },
       "policy_filter_v2": {
-        "exclude_tag_key_logic": "value",
+        "exclude_tag_key_logic": "AND",
         "exclude_tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -205,10 +205,10 @@ hcloud Config UpdateOrganizationPolicyAssignment --skeleton
         "resource_types": [
           {}
         ],
-        "tag_key_logic": "value",
+        "tag_key_logic": "AND",
         "tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -216,7 +216,7 @@ hcloud Config UpdateOrganizationPolicyAssignment --skeleton
         ]
       }
     },
-    "organization_policy_assignment_name": "value"
+    "organization_policy_assignment_name": "string"
   },
   "path": {
     "organization_id": "value",
@@ -240,68 +240,56 @@ hcloud Config UpdateOrganizationPolicyAssignment --cli-profile=profileName --cli
 成功响应（HTTP 200）字段：
 
 ```text
-  created_at
-    string    创建时间。
-  description
-    string    描述信息。
+  owner_id
+    string    组织合规规则创建者。
   organization_id
     string    组织ID。
+  organization_policy_assignment_urn
+    string    组织合规规则资源唯一标识。
   organization_policy_assignment_id
     string    组织合规规则ID。
   organization_policy_assignment_name
     string    组织合规规则名称。
-  organization_policy_assignment_urn
-    string    组织合规规则资源唯一标识。
-  owner_id
-    string    组织合规规则创建者。
-  parameters
-    object    规则参数。
-  parameters.{*}
-    string    -
-  parameters.{*}.value
-    object    规则参数值
+  description
+    string    描述信息。
   period
     string    触发周期。
-  policy_definition_id
-    string    策略ID。
-  policy_filter
-    string    -
   policy_filter.region_id
     string    区域ID
-  policy_filter.resource_id
-    string    资源ID
   policy_filter.resource_provider
     string    云服务名称
   policy_filter.resource_type
     string    资源类型
+  policy_filter.resource_id
+    string    资源ID
   policy_filter.tag_key
     string    标签键
   policy_filter.tag_value
     string    标签值
-  policy_filter_v2
-    string    -
-  policy_filter_v2.exclude_tag_key_logic
-    string    参数exclude_tags的取值逻辑，例如exclude_tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
-  policy_filter_v2.exclude_tags
-    array    排除标签列表，排除标签列表比生效标签列表有更高的优先级
-  policy_filter_v2.exclude_tags.key
-    string    标签key
-  policy_filter_v2.exclude_tags.values
-    array    标签值列表
-  policy_filter_v2.region_ids
-    array    区域ID列表
-  policy_filter_v2.resource_ids
-    array    资源ID列表
-  policy_filter_v2.resource_types
-    array    云服务列表
+  policy_filter_v2.region_ids.[N]
+    array<string>    区域ID
+  policy_filter_v2.resource_types.[N]
+    array<string>    云服务类型，例如iam.users
+  policy_filter_v2.resource_ids.[N]
+    array<string>    资源ID
   policy_filter_v2.tag_key_logic
     string    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
-  policy_filter_v2.tags
-    array    生效标签列表
-  policy_filter_v2.tags.key
+  policy_filter_v2.tags.[N].key
     string    标签key
-  policy_filter_v2.tags.values
-    array    标签值列表
+  policy_filter_v2.tags.[N].values.[N]
+    array<string>    标签值
+  policy_filter_v2.exclude_tag_key_logic
+    string    参数exclude_tags的取值逻辑，例如exclude_tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  policy_filter_v2.exclude_tags.[N].key
+    string    标签key
+  policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    标签值
+  parameters.{*}.value
+    object    规则参数值
+  policy_definition_id
+    string    策略ID。
+  created_at
+    string    创建时间。
   updated_at
     string    更新时间。
 ```

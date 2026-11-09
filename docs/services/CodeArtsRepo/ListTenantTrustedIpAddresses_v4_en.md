@@ -33,6 +33,69 @@ hcloud CodeArtsRepo ListTenantTrustedIpAddresses/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    **Definition**
+    IP address whitelist ID.
+  [N].user_id
+    integer    **Definition**
+    User ID.
+  [N].domain_id
+    string    **Definition**
+    Tenant ID.
+  [N].ip_range
+    string    **Definition**
+    IP address range.
+  [N].ip_type
+    integer    **Definition**
+    Format type.
+    - 0: indicates a specified IP address.
+    - 1: indicates the IP address range.
+    - 2: indicates CIDR.
+  [N].ip_start
+    string    **Definition**
+    Start IP address.
+  [N].ip_end
+    string    **Definition**
+    End IP address.
+  [N].view_flag
+    integer    **Definition**
+    Whether to allow access to the repository.
+    - 0: indicates that the access is forbidden.
+    - 1: indicates that the access is allowed.
+  [N].download_flag
+    integer    **Definition**
+    Whether to allow code download.
+    - 0: indicates that the download is forbidden.
+    - 1: indicates that the download is allowed.
+  [N].upload_flag
+    integer    **Definition**
+    Whether to allow code commit.
+    - 0: indicates that the commit is forbidden.
+    - 1: indicates that the commit is allowed.
+  [N].remark
+    string    **Definition**
+    Remarks.
+    **Range**
+    Mandatory. Max. 200 characters.
+  [N].created_at
+    string    **Definition**
+    Creation time.
+    **Definition**
+    MMM dd, yyyy hh:mm:ss a
+  [N].updated_at
+    string    **Definition**
+    Update time.
+    **Definition**
+    MMM dd, yyyy hh:mm:ss a
+  [N].order_flag
+    integer    **Definition**
+    Sorting.
+    - 0: indicates the default rule.
+    - 1: indicates the custom rule.
+```
 
 ## Output Examples
 

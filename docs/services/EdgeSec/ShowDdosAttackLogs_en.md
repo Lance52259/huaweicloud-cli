@@ -69,20 +69,18 @@ hcloud EdgeSec ShowDdosAttackLogs --cli-profile=profileName --cli-jsonInput=requ
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Attack log details
-  items.attack_time
-    integer    DDoS attack time
-  items.avg_bps
-    integer    Average attack traffic bandwidth
-  items.avg_pps
-    integer    Peak attack traffic bandwidth
-  items.max_bps
-    integer    Average packet forwarding rate
-  items.max_pps
-    integer    Peak packet forwarding rate
   total
     integer    Number of attack logs
+  items.[N].attack_time
+    integer    DDoS attack time
+  items.[N].avg_bps
+    integer    Average attack traffic bandwidth
+  items.[N].avg_pps
+    integer    Peak attack traffic bandwidth
+  items.[N].max_bps
+    integer    Average packet forwarding rate
+  items.[N].max_pps
+    integer    Peak packet forwarding rate
 ```
 
 ## Output Examples

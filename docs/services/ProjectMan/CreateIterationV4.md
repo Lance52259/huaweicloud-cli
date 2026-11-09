@@ -44,10 +44,10 @@ hcloud ProjectMan CreateIterationV4 --skeleton
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "description": "value",
-    "end_time": "value",
-    "name": "value"
+    "begin_time": "2020-07-12",
+    "description": "合并region",
+    "end_time": "2020-07-19",
+    "name": "迭代1"
   },
   "path": {
     "project_id": "value"

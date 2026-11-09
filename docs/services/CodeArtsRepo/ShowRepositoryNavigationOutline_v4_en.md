@@ -98,6 +98,75 @@ hcloud CodeArtsRepo ShowRepositoryNavigationOutline/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Result identifier.
+    **Constraints**
+    N/A
+  message
+    string    **Definition**
+    Result message.
+    **Constraints**
+    N/A
+  file_path
+    string    **Definition**
+    File path.
+    **Constraints**
+    N/A
+  revision
+    string    **Definition**
+    Version number (commit ID).
+    **Constraints**
+    N/A
+  symbols.[N].def.tag_name
+    string    **Definition**
+    Label name.
+    **Constraints**
+    N/A
+  symbols.[N].def.file_path
+    string    **Definition**
+    File path.
+    **Constraints**
+    N/A
+  symbols.[N].def.blob
+    string    **Definition**
+    Blob file ID.
+    **Constraints**
+    N/A
+  symbols.[N].def.line_image
+    string    **Definition**
+    Brief content in the index row.
+    **Constraints**
+    N/A
+  symbols.[N].def.line_number
+    integer    **Definition**
+    Row No.
+    **Constraints**
+    N/A
+  symbols.[N].def.range
+    string    **Definition**
+    Range information.
+    **Constraints**
+    N/A
+  symbols.[N].def.syntax_type
+    string    **Definition**
+    Syntax type.
+    **Constraints**
+    N/A
+  symbols.[N].def.revision
+    string    **Definition**
+    Version number (commit ID).
+    **Constraints**
+    N/A
+  symbols.[N].def.extend
+    string    **Definition**
+    Other information.
+    **Constraints**
+    N/A
+```
 
 ## Output Examples
 

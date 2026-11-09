@@ -53,12 +53,12 @@ hcloud RMS ShowAggregateComplianceDetailsByPolicyAssignment --skeleton
 ```json
 {
   "body": {
-    "account_id": "value",
-    "aggregator_id": "value",
-    "compliance_state": "value",
-    "policy_assignment_name": "value",
-    "resource_id": "value",
-    "resource_name": "value"
+    "account_id": "string",
+    "aggregator_id": "string",
+    "compliance_state": "NonCompliant",
+    "policy_assignment_name": "string",
+    "resource_id": "string",
+    "resource_name": "string"
   },
   "path": {
     "domain_id": "value"
@@ -82,6 +82,38 @@ hcloud RMS ShowAggregateComplianceDetailsByPolicyAssignment --cli-profile=profil
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  policy_states.[N].domain_id
+    string    用户ID
+  policy_states.[N].region_id
+    string    资源区域ID
+  policy_states.[N].resource_id
+    string    资源ID
+  policy_states.[N].resource_name
+    string    资源名称
+  policy_states.[N].resource_provider
+    string    云服务名称
+  policy_states.[N].resource_type
+    string    资源类型
+  policy_states.[N].trigger_type
+    string    触发器类型，可选值：resource, period
+  policy_states.[N].compliance_state
+    string    合规状态
+  policy_states.[N].policy_assignment_id
+    string    规则ID
+  policy_states.[N].policy_assignment_name
+    string    规则名称
+  policy_states.[N].policy_definition_id
+    string    策略ID
+  policy_states.[N].evaluation_time
+    string    合规状态评估时间
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

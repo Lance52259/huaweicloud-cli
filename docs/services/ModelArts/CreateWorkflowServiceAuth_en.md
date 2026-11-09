@@ -45,11 +45,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "consume": {
-      "period": "value",
-      "value": 1
+      "period": "string",
+      "value": 0
     },
-    "content_id": "value",
-    "main_service_id": "value"
+    "content_id": "string",
+    "main_service_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -67,6 +67,32 @@ hcloud APIG ListAppQuotas/v2 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  quotas.[N].app_quota_id
+    string    Credential quota ID.
+  quotas.[N].bound_app_num
+    integer    Number of applications bound to the quota policy.
+  quotas.[N].call_limits
+    integer    Maximum number of times a credential quota can be called.
+  quotas.[N].create_time
+    string    Creation time.
+  quotas.[N].name
+    string    Quota name. Enter 3 to 255 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  quotas.[N].remark
+    string    Parameter description.
+  quotas.[N].reset_time
+    string    Time when the quota is reset for the first time. If this parameter is not specified, the time is calculated based on the first calling time by default.
+  quotas.[N].time_interval
+    integer    Time limit of a quota.
+  quotas.[N].time_unit
+    string    Time unit. The options are SECOND, MINUTE, HOUR, and DAY.
+```
 
 ## Output Examples
 

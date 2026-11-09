@@ -34,6 +34,26 @@ hcloud IAM ShowGroupSummary/v5 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  groups.[N].group_id
+    string    用户组ID。
+  groups.[N].group_name
+    string    用户组名，长度为1到128个字符，可包含中文、英文、数字、空格、"_"、"-"、"{"和"}"的字符串。
+  groups.[N].created_at
+    string    用户组创建时间。
+  groups.[N].urn
+    string    统一资源名称。
+  groups.[N].description
+    string    用户组描述信息，长度为0到255字符，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+  groups.[N].user_count
+    integer    用户数量。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

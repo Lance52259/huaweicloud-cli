@@ -69,9 +69,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "permissions": [
       {
-        "count": 1,
-        "devuc_role_id": "value",
-        "id": 1,
+        "count": 0,
+        "devuc_role_id": "string",
+        "id": 0,
         "is_copy": true,
         "is_delete": true,
         "is_execute": true,
@@ -79,12 +79,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "is_manager": true,
         "is_modify": true,
         "is_view": true,
-        "role_id": 1,
-        "role_name": "value"
+        "role_id": 0,
+        "role_name": "string"
       }
     ],
-    "project_id": "value",
-    "project_switch": true
+    "project_id": "66936fb8ea74472dbe7b05a46a50e62c",
+    "project_switch": false
   }
 }
 ```

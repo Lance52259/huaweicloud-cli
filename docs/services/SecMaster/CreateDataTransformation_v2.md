@@ -318,53 +318,53 @@ hcloud SecMaster CreateDataTransformation/v2 --skeleton
 ```json
 {
   "body": {
-    "belong": "value",
+    "belong": "SYSTEM",
     "cu_quota_amount": 1,
-    "data_transformation_name": "value",
-    "description": "value",
-    "directory": "value",
-    "environment": "value",
+    "data_transformation_name": "Data Transformation",
+    "description": "Data transformation description",
+    "directory": "主机告警规则目录分组",
+    "environment": "PROD",
     "input_table_id": [
       {}
     ],
     "input_table_names": [
       {}
     ],
-    "job_mode": "value",
+    "job_mode": "BATCH",
     "job_mode_setting": {
-      "batch_frequency_interval": 1,
-      "batch_frequency_unit": "value",
-      "batch_overtime_interval": 1,
-      "batch_overtime_strategy_interval": 1,
-      "batch_overtime_strategy_unit": "value",
-      "batch_overtime_unit": "value",
-      "dss_id": 1,
-      "field_not_null_policy": "value",
-      "search_delay_interval": 1,
-      "search_delay_unit": "value",
-      "search_frequency_interval": 1,
-      "search_frequency_unit": "value",
-      "search_overtime_interval": 1,
-      "search_overtime_unit": "value",
-      "search_period_interval": 1,
-      "search_period_unit": "value",
-      "search_table_id": "value",
-      "search_table_name": "value",
-      "streaming_checkpoint_ttl_interval": 1,
-      "streaming_checkpoint_ttl_unit": "value",
-      "streaming_startup_mode": "value",
-      "streaming_state_ttl_interval": 1,
-      "streaming_state_ttl_unit": "value"
+      "batch_frequency_interval": 0,
+      "batch_frequency_unit": "MINUTE",
+      "batch_overtime_interval": 0,
+      "batch_overtime_strategy_interval": 0,
+      "batch_overtime_strategy_unit": "MINUTE",
+      "batch_overtime_unit": "MINUTE",
+      "dss_id": 0,
+      "field_not_null_policy": "LOOSE",
+      "search_delay_interval": 0,
+      "search_delay_unit": "MINUTE",
+      "search_frequency_interval": 0,
+      "search_frequency_unit": "MINUTE",
+      "search_overtime_interval": 0,
+      "search_overtime_unit": "MINUTE",
+      "search_period_interval": 0,
+      "search_period_unit": "MINUTE",
+      "search_table_id": "00000000-0000-0000-0000-000000000000",
+      "search_table_name": "tableName",
+      "streaming_checkpoint_ttl_interval": 0,
+      "streaming_checkpoint_ttl_unit": "MINUTE",
+      "streaming_startup_mode": "UPGRADE",
+      "streaming_state_ttl_interval": 0,
+      "streaming_state_ttl_unit": "MINUTE"
     },
-    "output_table_id": "value",
+    "output_table_id": "00000000-0000-0000-0000-000000000000",
     "output_table_ids": [
       {}
     ],
     "output_table_names": [
       {}
     ],
-    "script": "value",
-    "status": "value"
+    "script": "select status, count(*) as count from table group by status",
+    "status": "ENABLED"
   },
   "path": {
     "project_id": "value",

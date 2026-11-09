@@ -51,7 +51,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "data": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

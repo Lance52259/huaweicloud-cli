@@ -202,8 +202,8 @@ hcloud ModelArts CreateInspectionJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "diagnosis_object": "value",
+    "description": "description of job",
+    "diagnosis_object": "TENANT_POOL",
     "exclude_node_ids": [
       {}
     ],
@@ -213,32 +213,32 @@ hcloud ModelArts CreateInspectionJob --skeleton
     "item_configs": [
       {
         "external_param": {
-          "group_size": 1,
+          "group_size": 2,
           "is_divide": true,
-          "stress_count": 1,
-          "stress_time": 1
+          "stress_count": 10,
+          "stress_time": 3600
         },
-        "interval_time": 1,
-        "item_type": "value",
+        "interval_time": 1000,
+        "item_type": "DEEP_AI_CORE",
         "times": 1
       }
     ],
-    "modelarts_offering_type": "value",
-    "name": "value",
+    "modelarts_offering_type": "STANDARD",
+    "name": "InspectionJob-1",
     "node_ids": [
       {}
     ],
     "nodes": [
       {}
     ],
-    "pool_name": "value",
+    "pool_name": "pool-1",
     "server_ids": [
       {}
     ],
     "types": [
       {}
     ],
-    "workspace_id": "value"
+    "workspace_id": "0"
   },
   "path": {
     "project_id": "value"

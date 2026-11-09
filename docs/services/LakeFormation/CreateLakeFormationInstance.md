@@ -56,22 +56,22 @@ hcloud LakeFormation CreateLakeFormationInstance --skeleton
 ```json
 {
   "body": {
-    "charge_mode": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "shared": true,
+    "charge_mode": "postPaid",
+    "description": "string",
+    "enterprise_project_id": "01049549-82cd-4b2b-9733-ddb94350c125",
+    "name": "LakeFormation_instance",
+    "shared": false,
     "specs": [
       {
-        "product_id": "value",
-        "spec_code": "value",
+        "product_id": "XXXX",
+        "spec_code": "hws.resource.type.lakeformation.qps",
         "stride_num": 1
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

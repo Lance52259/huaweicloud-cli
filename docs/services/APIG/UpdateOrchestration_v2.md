@@ -82,27 +82,27 @@ hcloud APIG UpdateOrchestration/v2 --skeleton
 ```json
 {
   "body": {
-    "is_preprocessing": true,
+    "is_preprocessing": false,
     "orchestration_map": [
       {
-        "intercept_length": 1,
+        "intercept_length": 2,
         "map_param_list": [
           {}
         ],
         "map_param_range": {
-          "range_end": "value",
-          "range_start": "value"
+          "range_end": "1000",
+          "range_start": "1"
         },
-        "mapped_param_value": "value"
+        "mapped_param_value": "1"
       }
     ],
     "orchestration_mapped_param": {
-      "mapped_param_location": "value",
-      "mapped_param_name": "value",
-      "mapped_param_type": "value"
+      "mapped_param_location": "header",
+      "mapped_param_name": "mapped-param",
+      "mapped_param_type": "string"
     },
-    "orchestration_name": "value",
-    "orchestration_strategy": "value"
+    "orchestration_name": "orchestration_demo",
+    "orchestration_strategy": "range"
   },
   "path": {
     "instance_id": "value",

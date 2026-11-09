@@ -60,24 +60,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "count": 1,
+    "count": 2,
     "idle_mode": true,
     "tactics_config": {
       "cron_configs": [
         {
-          "count": 1,
-          "cron": "value",
-          "expired_time": 1,
-          "name": "value",
-          "start_time": 1
+          "count": 0,
+          "cron": "string",
+          "expired_time": 1706149526,
+          "name": "string",
+          "start_time": 1706149526
         }
       ],
       "metric_configs": [
         {
-          "min": 1,
-          "name": "value",
-          "threshold": 1,
-          "type": "value"
+          "min": 0,
+          "name": "string",
+          "threshold": 90,
+          "type": "Concurrency"
         }
       ]
     }

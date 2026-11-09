@@ -54,14 +54,14 @@ hcloud SA UpdateIndicator/v2 --skeleton
   "body": {
     "data_object": {
       "indicator_type": {
-        "category": "value",
-        "id": "value",
-        "indicator_type": "value",
-        "layoutId": "value"
+        "category": "ipv4",
+        "id": "ab814b2dfab9fe8c0676587301a636d3",
+        "indicator_type": "indicator_type",
+        "layoutId": "0a80be98-1179-3d53-b33f-4c2929f35034"
       },
-      "value": "value"
+      "value": "ip"
     },
-    "trigger_flag": true
+    "trigger_flag": false
   },
   "path": {
     "indicator_id": "value",

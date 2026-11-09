@@ -55,9 +55,9 @@ hcloud LakeFormation AssociatePrincipals --skeleton
 ```json
 {
   "body": {
-    "principal_name": "value",
-    "principal_source": "value",
-    "principal_type": "value"
+    "principal_name": "user1",
+    "principal_source": "IAM",
+    "principal_type": "USER"
   },
   "path": {
     "instance_id": "value",

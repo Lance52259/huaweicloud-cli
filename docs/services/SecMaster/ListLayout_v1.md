@@ -73,20 +73,20 @@ hcloud SecMaster ListLayout/v1 --skeleton
 ```json
 {
   "body": {
-    "binding_code": "value",
-    "from_date": "value",
+    "binding_code": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "from_date": "2025-06-30T20:01:25Z+0800",
     "is_built_in": true,
     "is_default": true,
     "is_template": true,
-    "layout_type": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "search_txt": "value",
-    "sort_dir": "value",
-    "sort_key": "value",
-    "to_date": "value",
-    "used_by": "value"
+    "layout_type": "DETAIL",
+    "limit": 0,
+    "name": "name",
+    "offset": 10,
+    "search_txt": "layout",
+    "sort_dir": "ASC",
+    "sort_key": "create_time",
+    "to_date": "2025-06-30T20:01:25Z+0800",
+    "used_by": "DATACLASS"
   },
   "path": {
     "project_id": "value",

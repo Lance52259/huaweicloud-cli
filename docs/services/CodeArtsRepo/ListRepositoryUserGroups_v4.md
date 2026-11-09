@@ -72,6 +72,35 @@ hcloud CodeArtsRepo ListRepositoryUserGroups/v4 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].user_group_name
+    string    **参数解释：**
+    成员组名称
+    **约束限制：**
+    不涉及。
+  [N].user_group_id
+    string    **参数解释：**
+    成员组id。
+    **约束限制：**
+    不涉及。
+  [N].project_id
+    string    **参数解释：**
+    项目id。
+    **约束限制：**
+    不涉及。
+  [N].user_count
+    string    **参数解释：**
+    成员组用户数量。
+    **约束限制：**
+    不涉及。
+  [N].description
+    string    **参数解释：**
+    成员组描述。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

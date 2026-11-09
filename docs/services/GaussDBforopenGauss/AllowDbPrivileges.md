@@ -69,12 +69,12 @@ hcloud GaussDBforopenGauss AllowDbPrivileges --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
+    "db_name": "string",
     "users": [
       {
-        "name": "value",
+        "name": "string",
         "readonly": true,
-        "schema_name": "value"
+        "schema_name": "string"
       }
     ]
   },

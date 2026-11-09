@@ -92,26 +92,26 @@ hcloud DevStar RunCodehubTemplateJob --skeleton
 ```json
 {
   "body": {
-    "application_name": "value",
-    "code_url": "value",
+    "application_name": "string",
+    "code_url": "string",
     "privately": true,
     "properties": {
       "{*}": "value"
     },
-    "region_id": "value",
+    "region_id": "string",
     "repo_info": {
-      "description": "value",
-      "gitignore": "value",
-      "license_id": 1,
-      "member_permission": 1,
-      "name": "value",
-      "project_id": "value",
-      "readme_permission": 1,
-      "region_id": "value",
-      "visibility_level": 1
+      "description": "string",
+      "gitignore": "string",
+      "license_id": 0,
+      "member_permission": 0,
+      "name": "string",
+      "project_id": "string",
+      "readme_permission": 0,
+      "region_id": "string",
+      "visibility_level": 0
     },
-    "repo_type": 1,
-    "short_id": "value"
+    "repo_type": 0,
+    "short_id": "string"
   }
 }
 ```

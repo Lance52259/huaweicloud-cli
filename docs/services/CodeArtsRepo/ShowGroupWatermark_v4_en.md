@@ -32,6 +32,20 @@ hcloud CodeArtsRepo ShowGroupWatermark/v4 --cli-profile=profileName --group_id=1
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  watermark
+    boolean    **Definition**
+    Watermark status.
+    - - true: enabled.
+    - false: disabled.
+  can_update
+    boolean    **Definition**
+    Whether the current user has the permission to update the watermark setting.
+    - true: Yes.
+    - false: No.
+```
 
 ## Output Examples
 

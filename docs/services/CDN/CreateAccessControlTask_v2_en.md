@@ -52,7 +52,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "access_control_urls": {
-      "ban_duration": 1,
+      "ban_duration": "1",
       "urls": [
         {}
       ]
@@ -76,6 +76,12 @@ hcloud CDN CreateAccessControlTask/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  task_id
+    string    Task ID.
+```
 
 ## Output Examples
 
@@ -84,16 +90,6 @@ hcloud CDN CreateAccessControlTask/v2 --cli-profile=profileName --cli-jsonInput=
 ```json
 {
   "task_id": "71xxxxxxxxxxxxxxxxxxxxxxxxxxxxff"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

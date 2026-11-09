@@ -33,6 +33,22 @@ hcloud MRS ShowMrsFlavors/v2 --cli-profile=profileName --project_id=value --vers
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  available_flavors.[N].az_code
+    string    AZ code
+  available_flavors.[N].az_name
+    string    AZ name
+  available_flavors.[N].core.[N].flavor_name
+    string    Name of the specifications
+  available_flavors.[N].master.[N].flavor_name
+    string    Name of the specifications
+  available_flavors.[N].task.[N].flavor_name
+    string    Name of the specifications
+  version_name
+    string    Version name
+```
 
 ## Output Examples
 

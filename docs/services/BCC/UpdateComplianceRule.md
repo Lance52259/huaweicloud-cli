@@ -63,7 +63,7 @@ hcloud BCC UpdateComplianceRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "这是一个针对特定应用的备份规则",
     "is_cross_account_backup_forced": true,
     "local_backup_enabled": true,
     "local_backup_frequency": {
@@ -72,13 +72,13 @@ hcloud BCC UpdateComplianceRule --skeleton
       ],
       "interval": 1,
       "times_per_day": 1,
-      "type": "value"
+      "type": "weekly"
     },
-    "local_backup_retention": 1,
+    "local_backup_retention": 0,
     "local_worm_enabled": true,
     "remote_backup_enabled": true,
-    "remote_backup_retention": 1,
-    "remote_worm_enabled": true
+    "remote_backup_retention": 0,
+    "remote_worm_enabled": false
   },
   "path": {
     "compliance_id": "value",

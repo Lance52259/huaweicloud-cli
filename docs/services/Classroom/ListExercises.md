@@ -58,10 +58,10 @@ hcloud Classroom ListExercises --skeleton
       "knowledge_point_ids": [
         {}
       ],
-      "name": "value"
+      "name": "string"
     },
-    "page_size": 1,
-    "start_index": 1
+    "page_size": 0,
+    "start_index": 0
   },
   "path": {
     "package_id": "value"

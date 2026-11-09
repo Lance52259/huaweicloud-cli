@@ -91,14 +91,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "string",
     "property_list": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "engine": "value",

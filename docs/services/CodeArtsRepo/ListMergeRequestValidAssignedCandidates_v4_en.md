@@ -97,6 +97,13 @@ hcloud CodeArtsRepo ListMergeRequestValidAssignedCandidates/v4 --cli-profile=pro
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    **Definition**
+    MR review user details.
+```
 
 ## Output Examples
 

@@ -78,26 +78,26 @@ hcloud IMS ImportImageQuickInSafeMode --skeleton
 ```json
 {
   "body": {
-    "architecture": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "hw_firmware_type": "value",
+    "architecture": "x86",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "hw_firmware_type": "bios",
     "image_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "image_url": "value",
-    "license_type": "value",
-    "min_disk": 1,
-    "name": "value",
-    "os_type": "value",
-    "os_version": "value",
+    "image_url": "string",
+    "license_type": "string",
+    "min_disk": 0,
+    "name": "string",
+    "os_type": "Linux",
+    "os_version": "string",
     "tags": [
       {}
     ],
-    "type": "value"
+    "type": "ECS"
   }
 }
 ```

@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "result": "value"
+    "content": "xxxxx",
+    "result": "PASS"
   },
   "path": {
     "project_id": "value",

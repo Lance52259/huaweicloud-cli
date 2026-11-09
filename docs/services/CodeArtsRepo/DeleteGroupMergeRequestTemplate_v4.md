@@ -35,6 +35,13 @@ hcloud CodeArtsRepo DeleteGroupMergeRequestTemplate/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    合并请求模板主键id
+```
 
 ## 输出示例
 

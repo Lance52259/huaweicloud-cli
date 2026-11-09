@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "message": "value",
-    "sha": "value"
+    "content": "string",
+    "message": "string",
+    "sha": "string"
   },
   "path": {
     "namespace": "value",
@@ -80,6 +80,12 @@ hcloud ServiceStage UpdateFile/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  path
+    string    File path.
+```
 
 ## Output Examples
 

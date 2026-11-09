@@ -61,18 +61,18 @@ hcloud CAE CreateVolume --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Volume",
     "spec": {
-      "resource_sub_type": "value",
-      "resource_type": "value",
+      "resource_sub_type": "object_bucket",
+      "resource_type": "sfs",
       "resources": [
         {}
       ],
       "resources_credentials": [
         {
-          "access": "value",
-          "secret": "value"
+          "access": "string",
+          "secret": "string"
         }
       ]
     }

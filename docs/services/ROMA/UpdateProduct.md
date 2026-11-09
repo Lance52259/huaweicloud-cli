@@ -54,13 +54,13 @@ hcloud ROMA UpdateProduct --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "device_type": "value",
-    "manufacturer_id": "value",
-    "manufacturer_name": "value",
-    "model": "value",
-    "name": "value",
-    "version": "value"
+    "description": "string",
+    "device_type": "string",
+    "manufacturer_id": "string",
+    "manufacturer_name": "string",
+    "model": "string",
+    "name": "string",
+    "version": "string"
   },
   "path": {
     "instance_id": "value",

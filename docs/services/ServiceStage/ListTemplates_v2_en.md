@@ -32,18 +32,16 @@ hcloud ServiceStage ListTemplates/v2 --cli-profile=profileName --project_id=valu
 Successful response (HTTP 200) fields:
 
 ```text
-  templates
-    array    Template list.
-  templates.runtime
-    string    -
-  templates.source_repo_url
-    string    Source code repository URL.
-  templates.source_type
-    string    Template type.
-  templates.template_desc
+  templates.[N].template_name
+    string    Template name.
+  templates.[N].template_desc
     string    Template description.
-  templates.template_name
-    string    -
+  templates.[N].source_type
+    string    Template type.
+  templates.[N].source_repo_url
+    string    Source code repository URL.
+  templates.[N].runtime
+    string    Runtime type.
 ```
 
 ## Output Examples

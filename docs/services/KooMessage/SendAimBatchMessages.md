@@ -86,11 +86,11 @@ hcloud KooMessage SendAimBatchMessages --skeleton
 ```json
 {
   "body": {
-    "channel_num": "value",
-    "extend": "value",
-    "signature": "value",
-    "task_name": "value",
-    "template_id": "value",
+    "channel_num": 8823041831682,
+    "extend": "string",
+    "signature": "华为云",
+    "task_name": "618大促",
+    "template_id": "15172421",
     "template_params": [
       {}
     ],

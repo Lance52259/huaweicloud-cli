@@ -37,6 +37,44 @@ hcloud CodeArtsRepo ListLatestPipelineJobs/v4 --cli-profile=profileName --pipeli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    Pipeline ID
+  status
+    string    Pipeline status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  stages.[N].id
+    integer    Stage ID
+  stages.[N].name
+    string    Stage name
+  stages.[N].sort_id
+    integer    Stage sequence ID
+  stages.[N].status
+    string    Stage status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  stages.[N].jobs.[N].id
+    integer    Task ID
+  stages.[N].jobs.[N].sha
+    string    Commit ID
+  stages.[N].jobs.[N].ref
+    string    Branch
+  stages.[N].jobs.[N].status
+    string    Stage status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  stages.[N].jobs.[N].name
+    string    Job name
+  stages.[N].jobs.[N].target_url
+    string    Task link
+  stages.[N].jobs.[N].created_at
+    string    Creation time
+  stages.[N].jobs.[N].updated_at
+    string    Update time.
+  stages.[N].jobs.[N].started_at
+    string    Start time
+  stages.[N].jobs.[N].finished_at
+    string    End time
+  stages.[N].jobs.[N].third_build_id
+    string    ID of a task in the build system
+```
 
 ## Output Examples
 

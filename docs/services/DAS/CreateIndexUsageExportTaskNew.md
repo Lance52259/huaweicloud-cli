@@ -60,21 +60,21 @@ hcloud DAS CreateIndexUsageExportTaskNew --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "collect_time": 1,
+    "bucket_name": "obs-xxx",
+    "collect_time": 1764145334687,
     "conditions": [
       {
-        "field": "value",
-        "max_value": 1,
-        "min_value": 1
+        "field": "string",
+        "max_value": 0,
+        "min_value": 0
       }
     ],
     "cur_page": 1,
-    "export_type": "value",
-    "object_name": "value",
-    "per_page": 1,
+    "export_type": "missingindexscript",
+    "object_name": "obs-xxx",
+    "per_page": 10,
     "sort_asc": true,
-    "sort_field": "value"
+    "sort_field": ""
   },
   "path": {
     "instance_id": "value",

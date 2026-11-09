@@ -60,8 +60,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-64 characters, combination of Chinese characters, letters, numbers, underscores and hyphens.
     **Default Value**: N/A.
-  --status.[N]
-    optional    array<string>    query    **Parameter Description**: Status filter, supports multiple status queries, default queries all.
+  --status
+    optional    array    query    **Parameter Description**: Status filter, supports multiple status queries, default queries all.
     **Constraints**: N/A.
     **Value Range**: Optional values:
       - QUEUED：Queued.
@@ -104,7 +104,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "limit": 1,
     "marker": "value",
     "name": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -123,6 +123,28 @@ hcloud AIDataLake ListRayJobs --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  next_marker
+    string    **Parameter Description**: Marker value for the next page query. If empty, indicates the current page is the last page.
+    **Constraints**: N/A.
+    **Value Range**: N/A.
+    **Default Value**: N/A.
+  previous_marker
+    string    **Parameter Description**: Returns the previous page query address, empty means it is the first page.
+    **Constraints**: N/A.
+    **Value Range**: N/A.
+    **Default Value**: N/A.
+  current_count
+    integer    **Parameter Description**: Total records for this query.
+    **Constraints**: N/A.
+    **Value Range**: N/A.
+    **Default Value**: N/A.
+  jobs.[N]
+    array<string>    **Parameter Description**: Job detail information.
+    **Constraints**: N/A.
+```
 
 ## Output Examples
 

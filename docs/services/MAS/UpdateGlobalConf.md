@@ -80,22 +80,22 @@ hcloud MAS UpdateGlobalConf --skeleton
 ```json
 {
   "body": {
-    "created_date": "value",
-    "id": "value",
-    "instance_id": "value",
+    "created_date": "string",
+    "id": "string",
+    "instance_id": "string",
     "spec": {
-      "cidr": "value",
+      "cidr": "string",
       "eips": [
         {}
       ],
-      "etcd_cluster": "value",
+      "etcd_cluster": "string",
       "etcd_is_https": true,
-      "etcd_ops_user": "value",
-      "etcd_ops_user_password": "value",
-      "etcd_password": "value",
-      "etcd_root_password": "value",
-      "etcd_username": "value",
-      "ief_config_path": "value",
+      "etcd_ops_user": "string",
+      "etcd_ops_user_password": "string",
+      "etcd_password": "string",
+      "etcd_root_password": "string",
+      "etcd_username": "string",
+      "ief_config_path": "string",
       "ief_nodes": [
         {}
       ],
@@ -106,10 +106,10 @@ hcloud MAS UpdateGlobalConf --skeleton
         {}
       ],
       "is_client_crt_auth": true,
-      "siteId": "value"
+      "siteId": "string"
     },
-    "type": "value",
-    "updated_date": "value"
+    "type": "string",
+    "updated_date": "string"
   },
   "path": {
     "id": "value",

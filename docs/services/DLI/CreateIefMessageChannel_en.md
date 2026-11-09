@@ -31,6 +31,14 @@ hcloud DLI CreateIefMessageChannel --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Return information.
+```
 
 ## Output Examples
 

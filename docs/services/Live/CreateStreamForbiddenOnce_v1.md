@@ -46,9 +46,9 @@ hcloud Live CreateStreamForbiddenOnce/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "stream_name": "value"
+    "app_name": "live",
+    "domain": "publish.example.huawei.com",
+    "stream_name": "test_001"
   },
   "path": {
     "project_id": "value"

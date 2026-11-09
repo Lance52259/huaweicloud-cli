@@ -37,10 +37,6 @@ hcloud EC ShowEcnWithIeg --cli-profile=profileName --domain_id=value --ecn_id=va
 成功响应（HTTP 200）字段：
 
 ```text
-  created_at
-    string    创建时间
-  health_status
-    string    健康状态
   id
     string    企业连接网络绑定智能企业网关ID
   ieg_id
@@ -49,6 +45,10 @@ hcloud EC ShowEcnWithIeg --cli-profile=profileName --domain_id=value --ecn_id=va
     string    区域ID
   status
     string    状态
+  health_status
+    string    健康状态
+  created_at
+    string    创建时间
 ```
 
 ## 输出示例

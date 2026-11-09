@@ -44,12 +44,12 @@ hcloud CPH AttachShareFilesystem --skeleton
 ```json
 {
   "body": {
-    "id": "value",
-    "path": "value",
+    "id": "string",
+    "path": "string",
     "server_ids": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value"

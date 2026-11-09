@@ -56,12 +56,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "Baseline whitelist remarks",
     "host_id_list": [
       {}
     ],
-    "id": "value",
-    "rule_type": "value"
+    "id": "0",
+    "rule_type": "all_host"
   },
   "path": {
     "project_id": "value"

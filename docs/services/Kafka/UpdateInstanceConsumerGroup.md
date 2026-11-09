@@ -60,8 +60,8 @@ hcloud Kafka UpdateInstanceConsumerGroup --skeleton
 ```json
 {
   "body": {
-    "group_desc": "value",
-    "group_name": "value"
+    "group_desc": "string",
+    "group_name": "string"
   },
   "path": {
     "engine": "value",

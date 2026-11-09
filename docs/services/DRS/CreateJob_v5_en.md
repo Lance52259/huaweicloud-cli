@@ -346,141 +346,141 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "job": {
       "base_info": {
-        "charging_mode": "value",
-        "description": "value",
-        "engine_type": "value",
-        "enterprise_project_id": "value",
-        "expired_days": "value",
+        "charging_mode": "period",
+        "description": "string",
+        "engine_type": "oracle-to-gaussdbv5",
+        "enterprise_project_id": "string",
+        "expired_days": "14",
         "is_open_fast_clean": true,
-        "job_direction": "value",
-        "job_type": "value",
-        "multi_write": true,
-        "name": "value",
-        "net_type": "value",
-        "start_time": "value",
+        "job_direction": "up",
+        "job_type": "migration",
+        "multi_write": "",
+        "name": "DRS-0001",
+        "net_type": "",
+        "start_time": "string",
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "task_type": "value"
+        "task_type": "FULL_TRANS"
       },
       "node_info": {
         "base_info": {
-          "arch": "value",
-          "availability_zone": "value",
-          "instance_type": "value",
-          "role": "value",
-          "status": "value"
+          "arch": "x86",
+          "availability_zone": "string",
+          "instance_type": "single",
+          "role": "string",
+          "status": "string"
         },
         "spec": {
-          "node_type": "value"
+          "node_type": "micro"
         },
         "vpc": {
-          "custom_node_ip": "value",
-          "security_group_id": "value",
-          "subnet_id": "value",
-          "vpc_id": "value"
+          "custom_node_ip": "string",
+          "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+          "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+          "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
         }
       },
       "period_order": {
-        "is_auto_renew": 1,
-        "period_num": 1,
-        "period_type": 1
+        "is_auto_renew": 0,
+        "period_num": 0,
+        "period_type": 2
       },
       "public_ip_list": [
         {
-          "id": "value",
-          "public_ip": "value",
-          "type": "value"
+          "id": "string",
+          "public_ip": "string",
+          "type": "master"
         }
       ],
       "source_endpoint": [
         {
           "cloud": {
-            "az_code": "value",
-            "project_id": "value",
-            "region": "value"
+            "az_code": "cn-north-4a: CN North-Beijing4, AZ1",
+            "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+            "region": "cn-north-4: CN North-Beijing4, cn-east-3: CN East-Shanghai1, cn-south-1: CN South-Guangzhou"
           },
           "config": {
             "is_target_readonly": true,
-            "node_num": 1
+            "node_num": 0
           },
           "customized_dns": {
-            "dns_ip": "value",
+            "dns_ip": "string",
             "is_set_dns": true,
-            "set_dns_action": "value"
+            "set_dns_action": "add"
           },
-          "db_type": "value",
+          "db_type": "oracle",
           "endpoint": {
-            "db_name": "value",
-            "db_password": "value",
-            "db_port": "value",
-            "db_user": "value",
-            "endpoint_name": "value",
-            "id": "value",
-            "instance_id": "value",
-            "instance_name": "value",
-            "ip": "value"
+            "db_name": "string",
+            "db_password": "******",
+            "db_port": "3306",
+            "db_user": "root",
+            "endpoint_name": "oracle",
+            "id": "string",
+            "instance_id": "string",
+            "instance_name": "string",
+            "ip": "MySQL: ip; MongoDB: ip:port,ip:port,ip:port; DDS: ip:port,ip:port; Cluster Redis: ip:port,ip:port"
           },
-          "endpoint_role": "value",
-          "endpoint_type": "value",
+          "endpoint_role": "so",
+          "endpoint_type": "offline",
           "ssl": {
-            "ssl_cert_check_sum": "value",
-            "ssl_cert_key": "value",
-            "ssl_cert_name": "value",
-            "ssl_cert_password": "value",
+            "ssl_cert_check_sum": "string",
+            "ssl_cert_key": "string",
+            "ssl_cert_name": "string",
+            "ssl_cert_password": "string",
             "ssl_link": true
           },
           "vpc": {
-            "security_group_id": "value",
-            "subnet_id": "value",
-            "vpc_id": "value"
+            "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+            "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+            "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
           }
         }
       ],
       "target_endpoint": [
         {
           "cloud": {
-            "az_code": "value",
-            "project_id": "value",
-            "region": "value"
+            "az_code": "cn-north-4a: CN North-Beijing4, AZ1",
+            "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+            "region": "cn-north-4: CN North-Beijing4, cn-east-3: CN East-Shanghai1, cn-south-1: CN South-Guangzhou"
           },
           "config": {
             "is_target_readonly": true,
-            "node_num": 1
+            "node_num": 0
           },
           "customized_dns": {
-            "dns_ip": "value",
+            "dns_ip": "string",
             "is_set_dns": true,
-            "set_dns_action": "value"
+            "set_dns_action": "add"
           },
-          "db_type": "value",
+          "db_type": "oracle",
           "endpoint": {
-            "db_name": "value",
-            "db_password": "value",
-            "db_port": "value",
-            "db_user": "value",
-            "endpoint_name": "value",
-            "id": "value",
-            "instance_id": "value",
-            "instance_name": "value",
-            "ip": "value"
+            "db_name": "string",
+            "db_password": "******",
+            "db_port": "3306",
+            "db_user": "root",
+            "endpoint_name": "oracle",
+            "id": "string",
+            "instance_id": "string",
+            "instance_name": "string",
+            "ip": "MySQL: ip; MongoDB: ip:port,ip:port,ip:port; DDS: ip:port,ip:port; Cluster Redis: ip:port,ip:port"
           },
-          "endpoint_role": "value",
-          "endpoint_type": "value",
+          "endpoint_role": "so",
+          "endpoint_type": "offline",
           "ssl": {
-            "ssl_cert_check_sum": "value",
-            "ssl_cert_key": "value",
-            "ssl_cert_name": "value",
-            "ssl_cert_password": "value",
+            "ssl_cert_check_sum": "string",
+            "ssl_cert_key": "string",
+            "ssl_cert_name": "string",
+            "ssl_cert_password": "string",
             "ssl_link": true
           },
           "vpc": {
-            "security_group_id": "value",
-            "subnet_id": "value",
-            "vpc_id": "value"
+            "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+            "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+            "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
           }
         }
       ]

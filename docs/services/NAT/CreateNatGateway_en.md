@@ -84,25 +84,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "nat_gateway": {
-      "description": "value",
-      "enterprise_project_id": "value",
-      "internal_network_id": "value",
-      "name": "value",
-      "ngport_ip_address": "value",
+      "description": "nat-gateway-description",
+      "enterprise_project_id": "0",
+      "internal_network_id": "string",
+      "name": "nat01",
+      "ngport_ip_address": "string",
       "prepaid_options": {
         "is_auto_pay": true,
         "is_auto_renew": true,
-        "period_num": 1,
-        "period_type": "value"
+        "period_num": 0,
+        "period_type": "month"
       },
-      "router_id": "value",
+      "router_id": "string",
       "session_conf": {
-        "icmp_session_expire_time": 1,
-        "tcp_session_expire_time": 1,
-        "tcp_time_wait_time": 1,
-        "udp_session_expire_time": 1
+        "icmp_session_expire_time": 0,
+        "tcp_session_expire_time": 0,
+        "tcp_time_wait_time": 0,
+        "udp_session_expire_time": 0
       },
-      "spec": "value",
+      "spec": "1",
       "tags": [
         {}
       ]

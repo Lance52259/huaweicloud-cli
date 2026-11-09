@@ -61,22 +61,22 @@ hcloud BSS ListQuotaCoupons --skeleton
 ```json
 {
   "body": {
-    "create_time_begin": "value",
-    "create_time_end": "value",
-    "effective_time_begin": "value",
-    "effective_time_end": "value",
-    "expire_time_begin": "value",
-    "expire_time_end": "value",
-    "indirect_partner_id": "value",
-    "limit": 1,
-    "offset": 1,
+    "create_time_begin": "2017-12-17T10:32:02Z",
+    "create_time_end": "2017-12-17T10:32:02Z",
+    "effective_time_begin": "2019-05-06T08:05:01Z",
+    "effective_time_end": "2019-05-06T08:05:01Z",
+    "expire_time_begin": "2019-05-06T08:05:01Z",
+    "expire_time_end": "2019-05-06T08:05:01Z",
+    "indirect_partner_id": "si3fjg8ugfxxxxxxxx",
+    "limit": "10",
+    "offset": "0",
     "quota_ids": [
       {}
     ],
     "quota_status_list": [
       {}
     ],
-    "quota_type": 1
+    "quota_type": "0"
   }
 }
 ```

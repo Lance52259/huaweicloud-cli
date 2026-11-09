@@ -44,9 +44,9 @@ hcloud SWR CreateRepoTag --skeleton
 ```json
 {
   "body": {
-    "destination_tag": "value",
-    "override": true,
-    "source_tag": "value"
+    "destination_tag": "v2.0",
+    "override": false,
+    "source_tag": "v1.0"
   },
   "path": {
     "namespace": "value",

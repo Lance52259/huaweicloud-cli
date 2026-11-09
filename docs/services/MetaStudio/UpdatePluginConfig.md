@@ -46,7 +46,7 @@ hcloud MetaStudio UpdatePluginConfig --skeleton
 ```json
 {
   "body": {
-    "api_key": "value"
+    "api_key": "xxxxxxxxxx"
   },
   "path": {
     "plugin_config_id": "value",

@@ -79,16 +79,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "client_ips": [
       {}
     ],
-    "max_concurrency": 1,
+    "max_concurrency": 0,
     "namespaces": [
       {}
     ],
-    "node_type": "value",
+    "node_type": "string",
     "operation_types": [
       {}
     ],
-    "plan_summary": "value",
-    "secs_running": 1
+    "plan_summary": "string",
+    "secs_running": 0
   },
   "path": {
     "instance_id": "value",

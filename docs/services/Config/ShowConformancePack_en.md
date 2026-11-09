@@ -32,6 +32,40 @@ hcloud Config ShowConformancePack --cli-profile=profileName --conformance_pack_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Specifies the ID of an assignment package.
+  name
+    string    Specifies the assignment package name.
+  stack_id
+    string    Specifies the unique ID of a resource stack.
+  stack_name
+    string    Specifies the name of a resource stack.
+  deployment_id
+    string    Specifies the deployment ID.
+  created_at
+    string    Specifies the time when an assignment package was created.
+  updated_at
+    string    Specifies the time when an assignment package was updated.
+  template_key
+    string    The name of a predefined conformance package
+  template_uri
+    string    The OBS address of a conformance package
+  agency_name
+    string    Specifies the agency name.
+  status
+    string    Specifies the deployment status of an assignment package.
+  error_message
+    string    Specifies the error message when you failed to deploy or delete an assignment package.
+  vars_structure.[N].var_key
+    string    Specifies the name of a parameter.
+  vars_structure.[N].var_value
+    object    Specifies the value of a parameter.
+  created_by
+    string    Creator
+```
 
 ## Output Examples
 

@@ -108,12 +108,12 @@ hcloud DDS ResizeInstance --skeleton
     "is_auto_pay": true,
     "is_force_resize": true,
     "resize": {
-      "target_id": "value",
+      "target_id": "string",
       "target_ids": [
         {}
       ],
-      "target_spec_code": "value",
-      "target_type": "value"
+      "target_spec_code": "string",
+      "target_type": "mongos"
     }
   },
   "path": {

@@ -142,87 +142,87 @@ hcloud BCS CreateNewBlockchain --skeleton
 ```json
 {
   "body": {
-    "bandwidth_size": 1,
+    "bandwidth_size": 0,
     "block_info": {
-      "batch_timeout": 1,
-      "max_message_count": 1,
-      "preferred_maxbytes": 1
+      "batch_timeout": 0,
+      "max_message_count": 0,
+      "preferred_maxbytes": 0
     },
-    "blockchain_type": "value",
+    "blockchain_type": "string",
     "cce_cluster_info": {
-      "cluster_id": "value",
-      "cluster_name": "value",
-      "cluster_platform_type": "value"
+      "cluster_id": "string",
+      "cluster_name": "string",
+      "cluster_platform_type": "string"
     },
     "cce_create_info": {
-      "az": "value",
-      "cce_flavor": "value",
-      "cluster_platform_type": "value",
-      "init_node_pwd": "value",
-      "node_flavor": "value",
-      "node_num": 1
+      "az": "string",
+      "cce_flavor": "string",
+      "cluster_platform_type": "string",
+      "init_node_pwd": "string",
+      "node_flavor": "string",
+      "node_num": 0
     },
     "channels": [
       {
-        "description": "value",
-        "name": "value",
+        "description": "string",
+        "name": "string",
         "org_names": [
           {}
         ]
       }
     ],
-    "cluster_type": "value",
-    "consensus": "value",
+    "cluster_type": "string",
+    "consensus": "string",
     "couchdb_info": {
-      "password": "value",
-      "user_name": "value"
+      "password": "string",
+      "user_name": "string"
     },
     "create_new_cluster": true,
-    "database_type": "value",
-    "enterprise_project_id": "value",
-    "evs_disk_type": "value",
-    "fabric_version": "value",
-    "ief_deploy_mode": 1,
+    "database_type": "string",
+    "enterprise_project_id": "string",
+    "evs_disk_type": "string",
+    "fabric_version": "string",
+    "ief_deploy_mode": 0,
     "ief_nodes_info": [
       {
-        "id": "value",
-        "public_ip_address": "value",
-        "status": "value"
+        "id": "string",
+        "public_ip_address": "string",
+        "status": "string"
       }
     ],
     "invitor_infos": {
-      "blockchain_id": "value",
-      "project_id": "value",
-      "tenant_id": "value"
+      "blockchain_id": "string",
+      "project_id": "string",
+      "tenant_id": "string"
     },
     "is_invitee": true,
     "kafka_create_info": {
-      "az": "value",
-      "spec": "value",
-      "storage": 1
+      "az": "string",
+      "spec": "string",
+      "storage": 0
     },
-    "name": "value",
-    "orderer_node_number": 1,
-    "org_disk_size": 1,
+    "name": "string",
+    "orderer_node_number": 0,
+    "org_disk_size": 0,
     "peer_orgs": [
       {
-        "name": "value",
-        "node_count": 1
+        "name": "string",
+        "node_count": 0
       }
     ],
-    "resource_password": "value",
+    "resource_password": "string",
     "restful_api_support": true,
-    "sign_algorithm": "value",
+    "sign_algorithm": "string",
     "tc3_need": true,
     "turbo_info": {
-      "available_zone": "value",
-      "resource_spec_code": "value",
-      "share_type": "value",
-      "type": "value"
+      "available_zone": "string",
+      "resource_spec_code": "string",
+      "share_type": "string",
+      "type": "string"
     },
     "use_eip": true,
-    "version_type": 1,
-    "volume_type": "value"
+    "version_type": 0,
+    "volume_type": "string"
   },
   "path": {
     "project_id": "value"

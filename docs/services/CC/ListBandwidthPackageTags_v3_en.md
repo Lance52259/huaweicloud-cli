@@ -30,6 +30,16 @@ hcloud CC ListBandwidthPackageTags/v3 --cli-profile=profileName --domain_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  tags.[N].values.[N]
+    array<string>    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+```
 
 ## Output Examples
 

@@ -26,7 +26,7 @@
     [云类型。取值为public。](tag:g42,hk-g42,sbc,dt,fcs_vm,ctc,ocb,tm,tlf,cmcc,hcso_dt)
   --limit
     optional    integer    query    每页显示条目数
-  --objcet_type
+  --object_type
     optional    string    query    资源类型
   --offset
     optional    integer    query    偏移值
@@ -61,7 +61,7 @@ hcloud CBR ListExternalVault --skeleton
     "cloud_type": "value",
     "external_project_id": "value",
     "limit": 1,
-    "objcet_type": "value",
+    "object_type": "value",
     "offset": 1,
     "protect_type": "value",
     "region_id": "value",

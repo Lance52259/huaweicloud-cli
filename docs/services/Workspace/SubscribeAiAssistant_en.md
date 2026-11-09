@@ -48,31 +48,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "add": {
       "project": {
-        "project_id": "value"
+        "project_id": "proj-001"
       },
       "usergroups": [
         {
-          "group_id": "value"
+          "group_id": "group-001"
         }
       ],
       "users": [
         {
-          "user_id": "value"
+          "user_id": "1c873056-9f4d-11ec-b909-0242ac120002"
         }
       ]
     },
     "delete": {
       "project": {
-        "project_id": "value"
+        "project_id": "proj-001"
       },
       "usergroups": [
         {
-          "group_id": "value"
+          "group_id": "group-001"
         }
       ],
       "users": [
         {
-          "user_id": "value"
+          "user_id": "1c873056-9f4d-11ec-b909-0242ac120002"
         }
       ]
     }

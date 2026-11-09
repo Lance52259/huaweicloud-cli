@@ -78,7 +78,7 @@ hcloud WAF UpdatePremiumInstanceProgress --skeleton
 ```json
 {
   "body": {
-    "status": 1,
+    "status": 0,
     "step": 1
   },
   "path": {

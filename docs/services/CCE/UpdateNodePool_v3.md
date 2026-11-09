@@ -789,17 +789,17 @@ hcloud CCE UpdateNodePool/v3 --skeleton
 {
   "body": {
     "metadata": {
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "autoscaling": {
         "enable": true,
-        "maxNodeCount": 1,
-        "minNodeCount": 1,
-        "priority": 1,
-        "scaleDownCooldownTime": 1,
-        "scaleDownUnneededTime": 1,
-        "scaleDownUtilizationThreshold": 1
+        "maxNodeCount": 0,
+        "minNodeCount": 0,
+        "priority": 0,
+        "scaleDownCooldownTime": 0,
+        "scaleDownUnneededTime": 0,
+        "scaleDownUtilizationThreshold": 0
       },
       "customSecurityGroups": [
         {}
@@ -807,63 +807,63 @@ hcloud CCE UpdateNodePool/v3 --skeleton
       "extensionScaleGroups": [
         {
           "metadata": {
-            "name": "value",
-            "uid": "value"
+            "name": "string",
+            "uid": "string"
           },
           "spec": {
             "autoscaling": {
               "enable": true,
-              "extensionPriority": 1,
-              "maxNodeCount": 1,
-              "minNodeCount": 1
+              "extensionPriority": 0,
+              "maxNodeCount": 0,
+              "minNodeCount": 0
             },
-            "az": "value",
+            "az": "string",
             "capacityReservationSpecification": {
-              "id": "value",
-              "preference": "value"
+              "id": "string",
+              "preference": "string"
             },
-            "flavor": "value"
+            "flavor": "string"
           }
         }
       ],
       "ignoreInitialNodeCount": true,
-      "initialNodeCount": 1,
-      "labelPolicyOnExistingNodes": "value",
+      "initialNodeCount": 0,
+      "labelPolicyOnExistingNodes": "string",
       "nodeManagementUpdate": {
-        "serverGroupReference": "value"
+        "serverGroupReference": "string"
       },
       "nodeTemplate": {
-        "az": "value",
+        "az": "string",
         "dataVolumesUpdate": [
           {
-            "cluster_id": "value",
-            "cluster_type": "value",
+            "cluster_id": "string",
+            "cluster_type": "string",
             "extendParam": {
               "{*}": "value"
             },
             "hw:passthrough": true,
-            "iops": 1,
+            "iops": 0,
             "metadata": {
-              "__system__cmkid": "value",
-              "__system__encrypted": "value"
+              "__system__cmkid": "string",
+              "__system__encrypted": "string"
             },
-            "size": 1,
-            "throughput": 1,
-            "volumetype": "value"
+            "size": 0,
+            "throughput": 0,
+            "volumetype": "string"
           }
         ],
-        "ecsGroupId": "value",
+        "ecsGroupId": "string",
         "extendParam": {
-          "agency_name": "value",
+          "agency_name": "string",
           "alpha": {
-            "cce/NodeImageID": "value",
-            "cce/postInstall": "value",
-            "cce/preInstall": "value"
+            "cce/NodeImageID": "string",
+            "cce/postInstall": "string",
+            "cce/preInstall": "string"
           },
-          "securityReinforcementType": "value",
-          "spotPrice": "value"
+          "securityReinforcementType": "null",
+          "spotPrice": "0.25"
         },
-        "flavor": "value",
+        "flavor": "string",
         "initializedConditions": [
           {}
         ],
@@ -873,74 +873,74 @@ hcloud CCE UpdateNodePool/v3 --skeleton
         "login": {
           "removeSSHKey": true,
           "removeUserPassword": true,
-          "sshKey": "value",
+          "sshKey": "string",
           "userPassword": {
-            "password": "value",
-            "username": "value"
+            "password": "string",
+            "username": "string"
           }
         },
         "nodeNameTemplate": {
-          "nodeNamePrefix": "value",
-          "nodeNameSuffix": "value"
+          "nodeNamePrefix": "prefix",
+          "nodeNameSuffix": "suffix"
         },
         "nodeNicSpecUpdate": {
           "primaryNic": {
-            "subnetId": "value",
+            "subnetId": "ca964acf-8468-4735-8229-97940ef6c881",
             "subnetList": [
               {}
             ]
           }
         },
-        "os": "value",
+        "os": "string",
         "publicIP": {
           "bandwidth": {
-            "chargemode": "value",
-            "sharetype": "value",
-            "size": 1
+            "chargemode": "string",
+            "sharetype": "string",
+            "size": 0
           },
-          "iptype": "value"
+          "iptype": "string"
         },
         "rootVolumeUpdate": {
-          "cluster_id": "value",
-          "cluster_type": "value",
+          "cluster_id": "string",
+          "cluster_type": "string",
           "extendParam": {
             "{*}": "value"
           },
           "hw:passthrough": true,
-          "iops": 1,
+          "iops": 0,
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "string",
+            "__system__encrypted": "string"
           },
-          "size": 1,
-          "throughput": 1,
-          "volumetype": "value"
+          "size": 0,
+          "throughput": 0,
+          "volumetype": "string"
         },
         "runtime": {
-          "name": "value",
-          "runtimeClass": "value"
+          "name": "docker",
+          "runtimeClass": "runc"
         },
-        "securityReinforcementType": "value",
-        "serverEnterpriseProjectID": "value",
+        "securityReinforcementType": "null",
+        "serverEnterpriseProjectID": "string",
         "storage": {
           "storageGroups": [
             {
               "cceManaged": true,
-              "name": "value",
+              "name": "string",
               "selectorNames": [
                 {}
               ],
               "virtualSpaces": [
                 {
                   "lvmConfig": {
-                    "lvType": "value",
-                    "path": "value"
+                    "lvType": "string",
+                    "path": "string"
                   },
-                  "name": "value",
+                  "name": "string",
                   "runtimeConfig": {
-                    "lvType": "value"
+                    "lvType": "string"
                   },
-                  "size": "value"
+                  "size": "string"
                 }
               ]
             }
@@ -948,40 +948,40 @@ hcloud CCE UpdateNodePool/v3 --skeleton
           "storageSelectors": [
             {
               "matchLabels": {
-                "count": "value",
-                "iops": "value",
-                "metadataCmkid": "value",
-                "metadataEncrypted": "value",
-                "size": "value",
-                "throughput": "value",
-                "volumeType": "value"
+                "count": "string",
+                "iops": "string",
+                "metadataCmkid": "string",
+                "metadataEncrypted": "string",
+                "size": "string",
+                "throughput": "string",
+                "volumeType": "string"
               },
-              "name": "value",
-              "storageType": "value"
+              "name": "string",
+              "storageType": "string"
             }
           ]
         },
         "taints": [
           {
-            "effect": "value",
-            "key": "value",
-            "value": "value"
+            "effect": "NoSchedule",
+            "key": "string",
+            "value": "string"
           }
         ],
         "userTags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
         "waitPostInstallFinish": true
       },
       "repairPolicy": {
         "enable": true,
-        "policy": "value"
+        "policy": "string"
       },
-      "taintPolicyOnExistingNodes": "value",
-      "userTagsPolicyOnExistingNodes": "value"
+      "taintPolicyOnExistingNodes": "string",
+      "userTagsPolicyOnExistingNodes": "string"
     }
   },
   "path": {

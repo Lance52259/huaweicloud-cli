@@ -119,15 +119,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "configuration": {
-      "failure_mode": "value",
-      "target_stacks": "value"
+      "failure_mode": "WARN",
+      "target_stacks": "NONE"
     },
-    "hook_description": "value",
-    "hook_name": "value",
-    "hook_version": "value",
-    "hook_version_description": "value",
-    "policy_body": "value",
-    "policy_uri": "value"
+    "hook_description": "string",
+    "hook_name": "string",
+    "hook_version": "string",
+    "hook_version_description": "string",
+    "policy_body": "string",
+    "policy_uri": "string"
   }
 }
 ```

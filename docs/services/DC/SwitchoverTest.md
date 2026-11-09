@@ -35,6 +35,32 @@ hcloud DC SwitchoverTest --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    操作请求ID
+  switchover_test_record.id
+    string    倒换测试记录的唯一标识
+  switchover_test_record.tenant_id
+    string    租户ID
+  switchover_test_record.resource_id
+    string    倒换测试的资源对象ID
+  switchover_test_record.resource_type
+    string    倒换测试的资源对象类型
+  switchover_test_record.operation
+    string    shutdown, undo_shutdown表示倒换测试操作类型
+  switchover_test_record.start_time
+    string    倒换测试操作的开始时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  switchover_test_record.end_time
+    string    倒换测试操作的结束时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  switchover_test_record.operate_status
+    string    倒换测试状态记录
+    STARTING: 初始状态
+    INPROGRESS: 配置下发中
+    COMPLETE: 配置下发完成
+    ERROR: 配置下发失败
+```
 
 ## 输出示例
 

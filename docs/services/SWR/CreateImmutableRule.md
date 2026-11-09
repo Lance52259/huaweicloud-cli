@@ -72,28 +72,28 @@ hcloud SWR CreateImmutableRule --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "disabled": true,
-    "priority": 1,
+    "priority": 0,
     "scope_selectors": {
       "{*}": [
         {
-          "decoration": "value",
-          "extras": "value",
-          "kind": "value",
-          "pattern": "value"
+          "decoration": "string",
+          "extras": "string",
+          "kind": "string",
+          "pattern": "string"
         }
       ]
     },
     "tag_selectors": [
       {
-        "decoration": "value",
-        "extras": "value",
-        "kind": "value",
-        "pattern": "value"
+        "decoration": "string",
+        "extras": "string",
+        "kind": "string",
+        "pattern": "string"
       }
     ],
-    "template": "value"
+    "template": "string"
   },
   "path": {
     "instance_id": "value",

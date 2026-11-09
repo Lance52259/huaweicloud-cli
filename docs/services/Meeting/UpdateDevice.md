@@ -66,14 +66,14 @@ hcloud Meeting UpdateDevice --skeleton
 ```json
 {
   "body": {
-    "country": "value",
-    "deptCode": "value",
-    "description": "value",
-    "email": "value",
-    "name": "value",
-    "phone": "value",
-    "prjCodeMode": 1,
-    "status": 1
+    "country": "chinaPR",
+    "deptCode": "1",
+    "description": "description",
+    "email": "email@huawei.com",
+    "name": "杭州XX大楼XXX会议室",
+    "phone": "+86123456789",
+    "prjCodeMode": 0,
+    "status": 0
   },
   "path": {
     "sn": "value"

@@ -48,9 +48,9 @@ hcloud ROMA UpdateDevice --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "device_name": "value",
-    "status": 1,
+    "description": "string",
+    "device_name": "string",
+    "status": 0,
     "tags": [
       {}
     ]

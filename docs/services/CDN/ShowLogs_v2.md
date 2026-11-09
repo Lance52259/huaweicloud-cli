@@ -119,6 +119,24 @@ hcloud CDN ShowLogs/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    总数。
+  logs.[N].domain_name
+    string    域名名称。
+  logs.[N].start_time
+    integer    查询起始时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  logs.[N].end_time
+    integer    查询结束时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  logs.[N].name
+    string    日志文件名字。
+  logs.[N].size
+    integer    文件大小(Byte)。
+  logs.[N].link
+    string    下载链接。
+```
 
 ## 输出示例
 

@@ -43,6 +43,16 @@ hcloud CodeArtsRepo ListBranchRelatedWorkItems/v4 --cli-profile=profileName --re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].related_id
+    string    **Definition:**
+    Work item ID.
+  [N].related_url
+    string    **Definition:**
+    Work item address.
+```
 
 ## Output Examples
 

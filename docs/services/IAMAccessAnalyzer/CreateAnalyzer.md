@@ -28,7 +28,7 @@
   --configuration.unused_access.unused_access_age
     optional    integer    body    生成分析结果的预设天数。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].account_ids.[N]
-    optional    array<string>    body    账号ID列表。
+    optional    array<string>    body    账号的唯一标识符（ID）。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].key
     optional    string    body    标签键。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].value
@@ -58,7 +58,7 @@ hcloud IAMAccessAnalyzer CreateAnalyzer --skeleton
   "body": {
     "configuration": {
       "unused_access": {
-        "unused_access_age": 1,
+        "unused_access_age": 0,
         "unused_analysis_rule": {
           "exclusions": [
             {
@@ -67,8 +67,8 @@ hcloud IAMAccessAnalyzer CreateAnalyzer --skeleton
               ],
               "resource_tags": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ]
             }
@@ -76,14 +76,14 @@ hcloud IAMAccessAnalyzer CreateAnalyzer --skeleton
         }
       }
     },
-    "name": "value",
+    "name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "type": "value"
+    "type": "account"
   }
 }
 ```
@@ -100,6 +100,14 @@ hcloud IAMAccessAnalyzer CreateAnalyzer --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    string    分析器的唯一标识符。
+  urn
+    string    分析器的唯一资源标识符。
+```
 
 ## 输出示例
 

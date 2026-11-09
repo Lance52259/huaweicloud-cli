@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ep_id_list": [
       {}
     ],
-    "id": "value",
-    "user_id": "value"
+    "id": "string",
+    "user_id": "string"
   }
 }
 ```

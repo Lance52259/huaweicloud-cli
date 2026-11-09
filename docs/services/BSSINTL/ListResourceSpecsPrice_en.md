@@ -54,19 +54,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cloud_service_type": "value",
+    "cloud_service_type": "hws.service.type.ec2",
     "filters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "RESOURCE_SPEC",
+        "value": "ac3.2xlarge.4.linux"
       }
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 50,
+    "marker": "***",
     "need_attributes": true,
     "need_price": true,
-    "region_code": "value",
-    "resource_type": "value"
+    "region_code": "ap-southeast-1",
+    "resource_type": "hws.resource.type.vm"
   }
 }
 ```
@@ -130,6 +130,44 @@ Successful response (HTTP 200) fields:
     array<integer>    Number of sales periods.
   resource_spec_infos.[N].price_lists.[N].billing_usage_factor
     string    Billing factor.
+  resource_spec_infos.[N].price_lists.[N].policy_mode
+    string    Pricing strategy type. SIMPLE: simple pricing,DIVISION: tiered pricing,CONDITION: conditional pricing
+  resource_spec_infos.[N].price_lists.[N].division_pattern.pattern_type
+    integer    Tier type. 1: simple grade pattern, 2: accumulative grade pattern
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_type
+    integer    Grade type. 1: STEP: pricing based on the sum of fees calculated for each grade, 2: TIER: pricing based on the fee calculated for the grade the usage falls in
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].begin_value
+    number    Initial value of a tier.
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].end_value
+    number    End value of the tier.
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].begin_unit
+    integer    Initial value unit.
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].end_unit
+    integer    End value unit.
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].official_price
+    string    List price of the tier.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].condition_type
+    string    Condition type. SERVICE_HOUR_TIME: time segment, PERIOD_NUM: number of periods, PERIOD_TYPE: period type, which can be year, month, day, or hour, PURCHASE_SCENE: subscription scenario, including subscription, renewal, and specification change, NUMBER_OF_PEOPLE: linear size
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].condition_statement
+    string    Condition expression.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].policy_mode
+    string    Pricing strategy type. SIMPLE: simple pricing, DIVISION: tiered pricing
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].official_price
+    string    List price of the tier. If the value of policy_mode is SIMPLE, the list price is used. If the value of policy_mode is DIVISION, the price in division_pattern is used.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.pattern_type
+    integer    Tier type. 1: simple grade pattern, 2: accumulative grade pattern
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_type
+    integer    Grade type. 1: STEP: pricing based on the sum of fees calculated for each grade, 2: TIER: pricing based on the fee calculated for the grade the usage falls in
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].begin_value
+    number    Initial value of a tier.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].end_value
+    number    End value of the tier.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].begin_unit
+    integer    Initial value unit.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].end_unit
+    integer    End value unit.
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].official_price
+    string    List price of the tier.
 ```
 
 ## Output Examples
@@ -163,7 +201,21 @@ Successful response (HTTP 200) fields:
         {
           "billing_usage_factor": "TRAFFIC***GB",
           "charging_mode": "PERIOD",
+          "condition_nodes": [],
           "currency": "USD",
+          "division_pattern": {
+            "division_list": [
+              {
+                "begin_unit": 4,
+                "begin_value": 0,
+                "end_unit": 4,
+                "end_value": -1,
+                "official_price": "1.72"
+              }
+            ],
+            "division_type": 1,
+            "pattern_type": 2
+          },
           "offering_id": "OFF***003",
           "official_price": "300.00",
           "period_nums": [
@@ -171,7 +223,8 @@ Successful response (HTTP 200) fields:
             2,
             3
           ],
-          "period_type": 3
+          "period_type": 3,
+          "policy_mode": "DIVISION"
         }
       ],
       "resource_spec": "ac3.2xlarge.2.linux",

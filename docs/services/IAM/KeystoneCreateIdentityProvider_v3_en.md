@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "identity_provider": {
-      "description": "value",
+      "description": "Stores ACME identities.",
       "enabled": true,
-      "sso_type": "value"
+      "sso_type": "iam_user_sso"
     }
   },
   "path": {

@@ -76,6 +76,36 @@ hcloud AIDataLake ListFlinkJobAutoscalingHistories --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  autoscaling_histories.[N].tuning_id
+    string    **参数解释**：调优记录唯一ID。
+    **取值范围**：UUID格式，长度为36个字符。
+  autoscaling_histories.[N].job_id
+    string    **参数解释**：Flink作业ID。
+    **取值范围**：UUIDv7格式，长度为36个字符。
+  autoscaling_histories.[N].action_type
+    string    **参数解释**：调优动作类型。
+    **取值范围**：
+      - SCALE_OUT：扩容（并行度增加）。
+      - SCALE_IN：缩容（并行度减少）。
+  autoscaling_histories.[N].tuning_message
+    string    **参数解释**：调优消息，国际化字符串，人类可读，不建议程序化解析。
+    **取值范围**：不涉及。
+  autoscaling_histories.[N].old_resource_setting.parallelism.{*}
+    integer    **参数解释**：变更前各算子的并行度，key为算子ID，value为并行度。
+    **取值范围**：不涉及。
+  autoscaling_histories.[N].new_resource_setting.parallelism.{*}
+    integer    **参数解释**：变更后各算子的并行度，key为算子ID，value为并行度。
+    **取值范围**：不涉及。
+  autoscaling_histories.[N].trigger_time
+    string    **参数解释**：调优触发时间，格式为ISO 8601标准的UTC日期时间字符串。
+    **取值范围**：不涉及。
+  count
+    integer    **参数解释**：调优历史记录总数。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
@@ -105,6 +135,51 @@ hcloud AIDataLake ListFlinkJobAutoscalingHistories --cli-profile=profileName --c
     }
   ],
   "count": 15
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01011001",
+  "error_msg": "Invalid parameter",
+  "solution_msg": "Please check the input parameters according to the documentation."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.01051001",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 does not exist",
+  "solution_msg": "Please check if Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is entered correctly or has been deleted."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

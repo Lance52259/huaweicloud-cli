@@ -46,12 +46,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "idp_certificate": "value",
+    "idp_certificate": "string",
     "idp_saml_config": {
-      "entity_id": "value",
-      "login_url": "value"
+      "entity_id": "string",
+      "login_url": "string"
     },
-    "idp_saml_metadata": "value"
+    "idp_saml_metadata": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -71,6 +71,24 @@ hcloud IdentityCenterStore CreateExternalIdPConfigurationForDirectory --cli-prof
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  hws_sp_saml_config
+    string    Service provider configuration.
+  hws_sp_saml_config.acs_url
+    string    Response address of a service provider's assertion.
+  hws_sp_saml_config.issuer
+    string    Service provider issuer.
+  hws_sp_saml_config.metadata
+    string    Service provider metadata.
+  idp_certificate_id
+    string    Globally unique ID of an identity provider certificate.
+  idp_certificate_ids.[N]
+    array<string>    List of globally unique IDs of identity provider certificates.
+  idp_id
+    string    Globally unique ID of an external identity provider.
+```
 
 ## Output Examples
 

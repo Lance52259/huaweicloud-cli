@@ -67,6 +67,32 @@ hcloud DLI ListPartitions --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求结果，true为成功，false为失败
+  message
+    string    信息
+  partitions.partition_infos.[N].create_time
+    integer    创建时间
+  partitions.partition_infos.[N].last_access_time
+    integer    最后改动时间
+  partitions.partition_infos.[N].last_ddl_time
+    integer    最后一个ddl语句执行时间，时间戳单位：秒
+  partitions.partition_infos.[N].locations.[N]
+    array<string>    路径，外表显示，内表不显示
+  partitions.partition_infos.[N].num_files
+    integer    分区文件数
+  partitions.partition_infos.[N].num_rows
+    integer    该分区数据总行数
+  partitions.partition_infos.[N].partition_name
+    string    分区名
+  partitions.partition_infos.[N].total_size
+    integer    该分区总的数据大小（单位：字节）
+  partitions.total_count
+    integer    总个数
+```
 
 ## 输出示例
 

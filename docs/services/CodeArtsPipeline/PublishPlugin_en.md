@@ -63,9 +63,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "plugin_name": "value",
-    "publisher_unique_id": "value",
-    "version": "value"
+    "plugin_name": "string",
+    "publisher_unique_id": "string",
+    "version": "string"
   },
   "path": {
     "domain_id": "value"

@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file_and_position": "value",
-    "gtid_set": "value"
+    "file_and_position": "mysql-bin.000277:805",
+    "gtid_set": "string"
   },
   "path": {
     "job_id": "value",

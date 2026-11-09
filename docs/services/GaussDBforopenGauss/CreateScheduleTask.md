@@ -60,10 +60,10 @@ hcloud GaussDBforopenGauss CreateScheduleTask --skeleton
     "instance_ids": [
       {}
     ],
-    "start_time": "value",
-    "target_version": "value",
-    "upgrade_action": "value",
-    "upgrade_type": "value"
+    "start_time": 1731738579000,
+    "target_version": "8.103",
+    "upgrade_action": "upgradeAutoCommit",
+    "upgrade_type": "hotfix"
   },
   "path": {
     "project_id": "value"

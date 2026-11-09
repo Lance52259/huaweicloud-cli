@@ -48,7 +48,7 @@ hcloud SWR ShowSubResourceInstancesCount --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

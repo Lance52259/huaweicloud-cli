@@ -34,6 +34,54 @@ hcloud CC ShowCloudConnectionDcAttachment/v3 --cli-profile=profileName --cloud_c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  dc_attachment.id
+    string    Instance ID.
+  dc_attachment.name
+    string    Instance name.
+  dc_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  dc_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  dc_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  dc_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  dc_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  dc_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  dc_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  dc_attachment.dc_gateway_id
+    string    ID of a DC gateway.
+  dc_attachment.dc_gateway_type
+    string    DC gateway type. **gdgw**: global DC gateway
+  dc_attachment.dc_gateway_project_id
+    string    Project ID of a DC gateway.
+  dc_attachment.dc_gateway_region_id
+    string    Region ID.
+  dc_attachment.dc_gateway_site_code
+    string    Site code.
+  dc_attachment.dc_gateway_peer_link_id
+    string    Attachment ID of a DC gateway.
+  dc_attachment.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  dc_attachment.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  dc_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

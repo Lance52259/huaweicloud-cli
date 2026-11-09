@@ -71,27 +71,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "TimerRule",
     "spec": {
       "apps": [
         {
-          "app_id": "value",
-          "app_name": "value"
+          "app_id": "string",
+          "app_name": "string"
         }
       ],
       "components": [
         {
-          "component_id": "value",
-          "component_name": "value"
+          "component_id": "string",
+          "component_name": "string"
         }
       ],
-      "cron": "value",
-      "effective_policy": "value",
-      "effective_range": "value",
-      "name": "value",
-      "status": "value",
-      "type": "value"
+      "cron": "string",
+      "effective_policy": "string",
+      "effective_range": "string",
+      "name": "string",
+      "status": "string",
+      "type": "string"
     }
   },
   "path": {

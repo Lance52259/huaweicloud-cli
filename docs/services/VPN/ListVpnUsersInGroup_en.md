@@ -70,24 +70,20 @@ hcloud VPN ListVpnUsersInGroup --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  users.[N].id
+    string    Specifies a user ID.
+  users.[N].name
+    string    Specifies a username.
+  users.[N].description
+    string    Specifies the user description.
   total_count
     integer    Indicates the total number of resources.
-  users
-    array    Specifies the user list information.
-  users.description
-    string    Specifies the user description.
-  users.id
-    string    Specifies a user ID.
-  users.name
-    string    Specifies a username.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

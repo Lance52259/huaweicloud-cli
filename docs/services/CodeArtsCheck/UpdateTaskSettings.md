@@ -20,15 +20,30 @@
   --task_id
     required    string    path    任务ID
   --task_advanced_settings.[N].key
-    required    string    body    高级选项对应的名称
+    optional    string    body    **参数解释：**
+    高级配置对应的名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - customImage：自定义镜像。
+    - includePaths：检查目录。
+    **默认取值：**
+    不涉及。
   --task_advanced_settings.[N].value
-    required    string    body    高级选项对应的取值
+    optional    string    body    **参数解释：**
+    高级配置对应的取值。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    长度为[1~1000]个字符。
+    **默认取值：**
+    不涉及。
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CodeArtsCheck UpdateTaskSettings --cli-profile=profileName --project_id=value --task_id=value --task_advanced_settings.[N].key=value --task_advanced_settings.[N].value=value
+hcloud CodeArtsCheck UpdateTaskSettings --cli-profile=profileName --project_id=value --task_id=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

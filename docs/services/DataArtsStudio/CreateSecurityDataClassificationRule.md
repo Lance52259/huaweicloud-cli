@@ -58,16 +58,16 @@ hcloud DataArtsStudio CreateSecurityDataClassificationRule --skeleton
 ```json
 {
   "body": {
-    "builtin_rule_id": "value",
-    "category_id": "value",
-    "column_expression": "value",
-    "commit_expression": "value",
-    "content_expression": "value",
-    "description": "value",
-    "method": "value",
-    "name": "value",
-    "rule_type": "value",
-    "secrecy_level_id": "value"
+    "builtin_rule_id": "string",
+    "category_id": "string",
+    "column_expression": "string",
+    "commit_expression": "string",
+    "content_expression": "string",
+    "description": "string",
+    "method": "REGULAR",
+    "name": "string",
+    "rule_type": "CUSTOM",
+    "secrecy_level_id": "string"
   },
   "path": {
     "project_id": "value"

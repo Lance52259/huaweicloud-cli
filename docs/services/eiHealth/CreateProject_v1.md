@@ -58,12 +58,12 @@ hcloud eiHealth CreateProject/v1 --skeleton
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "description": "value",
+    "bucket_name": "bucket-demo123",
+    "description": "this is a demo project",
     "is_core": true,
     "is_new_bucket": true,
-    "name": "value",
-    "storage_tenant": "value",
+    "name": "demo-project",
+    "storage_tenant": "RESOURCE",
     "tags": [
       {}
     ]

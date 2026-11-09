@@ -47,11 +47,11 @@ hcloud EIP DetachBatchPublicIp/v3 --skeleton
     "publicips": [
       {
         "bandwidth": {
-          "charge_mode": "value",
-          "name": "value",
-          "size": 1
+          "charge_mode": "bandwidth",
+          "name": "bandwidth-test",
+          "size": "5"
         },
-        "publicip_id": "value"
+        "publicip_id": "bandwidth-test"
       }
     ]
   },

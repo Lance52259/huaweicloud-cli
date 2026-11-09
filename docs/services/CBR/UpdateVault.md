@@ -67,21 +67,21 @@ hcloud CBR UpdateVault --skeleton
       "auto_bind": true,
       "auto_expand": true,
       "billing": {
-        "consistent_level": "value",
-        "size": 1
+        "consistent_level": "app_consistent",
+        "size": 0
       },
       "bind_rules": {
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ]
       },
       "locked": true,
-      "name": "value",
+      "name": "string",
       "smn_notify": true,
-      "threshold": 1
+      "threshold": 0
     }
   },
   "path": {

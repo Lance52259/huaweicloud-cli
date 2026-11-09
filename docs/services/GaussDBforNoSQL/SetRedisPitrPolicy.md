@@ -63,8 +63,8 @@ hcloud GaussDBforNoSQL SetRedisPitrPolicy --skeleton
 {
   "body": {
     "enabled": true,
-    "interval": 1,
-    "keep_days": 1
+    "interval": 0,
+    "keep_days": 0
   },
   "path": {
     "instance_id": "value",

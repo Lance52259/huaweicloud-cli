@@ -82,6 +82,12 @@ hcloud CodeArtsRepo DownloadBlobsRaw/v4 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

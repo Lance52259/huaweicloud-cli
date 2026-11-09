@@ -51,15 +51,15 @@ hcloud CPH BatchExportCloudPhoneData --skeleton
   "body": {
     "storage_infos": [
       {
-        "bucket_name": "value",
+        "bucket_name": "string",
         "exclude_files": [
           {}
         ],
         "include_files": [
           {}
         ],
-        "object_path": "value",
-        "phone_id": "value"
+        "object_path": "string",
+        "phone_id": "string"
       }
     ]
   },

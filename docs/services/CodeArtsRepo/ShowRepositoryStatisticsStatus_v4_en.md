@@ -34,6 +34,60 @@ hcloud CodeArtsRepo ShowRepositoryStatisticsStatus/v4 --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  can_statistics
+    boolean    **Definition**
+    Can be statistically calculated or not.
+    **Range**
+    - true: yes.
+    - false: no.
+  reason
+    integer    **Definition**
+    Can be statistically calculated or not.
+    **Range**
+    - 0: user triggers and repository triggers are not used up.
+    - 1: repository triggers are used up.
+    - 2: user triggers are used up.
+    - 3: user triggers and repository triggers are used up.
+  event.id
+    integer    **Definition**
+    Statistics ID.
+    **Default Value**
+    N/A
+  event.user_id
+    integer    **Definition**
+    User ID.
+    **Default Value**
+    N/A
+  event.project_id
+    integer    **Definition**
+    Repository ID.
+    **Default Value**
+    N/A
+  event.branch
+    string    **Definition**
+    Branch name.
+    **Range**
+    1 to 200 bytes.
+    **Default Value**
+    N/A
+  event.status
+    string    **Definition**
+    Statistics status.
+    **Default Value**
+    **0**
+  event.stat_date
+    string    **Definition**
+    Statistics time.
+  event.created_at
+    string    **Definition**
+    Statistics creation time.
+  event.updated_at
+    string    **Definition**
+    Statistics update time.
+```
 
 ## Output Examples
 

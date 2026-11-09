@@ -34,6 +34,18 @@ hcloud CodeArtsRepo ShowRepositoryPermissionInheritEnabled/v4 --cli-profile=prof
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  inherit_parent_permission
+    boolean    **参数解释：**
+    权限继承设置。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，使用上层权限配置，如果上层是代码组使用代码组权限配置，如果上层是项目使用项目权限配置。
+    - false，使用仓库权限配置。
+```
 
 ## 输出示例
 

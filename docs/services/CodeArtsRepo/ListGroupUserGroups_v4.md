@@ -72,6 +72,56 @@ hcloud CodeArtsRepo ListGroupUserGroups/v4 --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    用户组记录id。
+  [N].user_group_id
+    string    **参数解释：**
+    用户组id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_id
+    string    **参数解释：**
+    用户组所在项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].tenant_id
+    string    **参数解释：**
+    用户组所在租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].group_type
+    string    **参数解释：**
+    用户组类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].member_count
+    integer    **参数解释：**
+    用户组成员数量。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].description
+    string    **参数解释：**
+    描述信息。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

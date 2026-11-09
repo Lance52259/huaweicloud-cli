@@ -22,8 +22,8 @@
     optional    integer    query    页面中最大结果数量。
   --marker
     optional    string    query    分页标记。
-  --states.[N]
-    optional    array<string>    query    要包含在响应中的一个或多个状态的列表。如果此参数不存在，则所有请求都包含在响应中。
+  --states
+    optional    array    query    要包含在响应中的一个或多个状态的列表。如果此参数不存在，则所有请求都包含在响应中。
 ```
 
 ## 请求示例
@@ -45,7 +45,7 @@ hcloud Organizations ListCreateAccountStatuses --skeleton
   "query": {
     "limit": 1,
     "marker": "value",
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -64,6 +64,32 @@ hcloud Organizations ListCreateAccountStatuses --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  create_account_statuses.[N].account_id
+    string    如果账号创建成功，则为新账号的唯一标识符（ID）。
+  create_account_statuses.[N].account_name
+    string    账号名称
+  create_account_statuses.[N].completed_at
+    string    创建账号和完成请求的日期和时间。
+  create_account_statuses.[N].created_at
+    string    请求创建账号的日期和时间。
+  create_account_statuses.[N].id
+    string    请求的唯一标识符（ID）。您可以从创建账号的初始CreateAccount请求的响应中获得此值。
+  create_account_statuses.[N].state
+    string    创建账号的异步请求的状态，in_progress：处理中，succeeded：成功，failed：失败。
+  create_account_statuses.[N].failure_reason
+    string    如果请求失败，则说明失败原因。
+  create_account_statuses.[N].failure_detail_msg.error_msg
+    string    透传错误码
+  create_account_statuses.[N].failure_detail_msg.encoded_authorization_message
+    string    透传鉴权失败信息
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null。
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

@@ -56,18 +56,18 @@ hcloud VPC ListSubnetsByTags/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": 1,
+    "action": "filter",
+    "limit": 0,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": 1,
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

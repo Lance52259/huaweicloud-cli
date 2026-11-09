@@ -67,19 +67,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "Baseline whitelist remarks",
     "host_id_list": [
       {}
     ],
-    "os_type": "value",
+    "os_type": "Linux",
     "rule_list": [
       {
-        "check_type": "value",
-        "index_version": "value",
-        "standard": "value"
+        "check_type": "HCE1.1",
+        "index_version": "4.1",
+        "standard": "cn_standard"
       }
     ],
-    "rule_type": "value"
+    "rule_type": "all_host"
   },
   "path": {
     "project_id": "value"

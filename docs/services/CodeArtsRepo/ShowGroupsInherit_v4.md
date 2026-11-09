@@ -35,6 +35,28 @@ hcloud CodeArtsRepo ShowGroupsInherit/v4 --cli-profile=profileName --group_id=1 
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  group_id
+    string    **参数解释：**
+    代码组id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  source_setting
+    string    **参数解释：**
+    资源类型设置。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  project_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  upward_inherit_editable
+    boolean    **参数解释：**
+    向上继承是否可编辑。
+```
 
 ## 输出示例
 

@@ -120,13 +120,13 @@ hcloud GaussDB ClearOnlineDdlTaskTempTable --skeleton
       {
         "ddl_info": [
           {
-            "table": "value"
+            "table": "test_tb;"
           }
         ],
-        "schema": "value"
+        "schema": "testdb"
       }
     ],
-    "task_id": "value"
+    "task_id": "52371a73-a6ec-43e4-89d6-540f492f7e7b"
   },
   "path": {
     "instance_id": "value",

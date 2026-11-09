@@ -56,14 +56,14 @@ hcloud SIS GenerateSpeech --skeleton
 {
   "body": {
     "config": {
-      "audio_format": "value",
-      "pitch": 1,
-      "sample_rate": "value",
-      "speed": 1,
-      "voice_name": "value",
-      "volume": 1
+      "audio_format": "string",
+      "pitch": 0,
+      "sample_rate": "string",
+      "speed": 0,
+      "voice_name": "string",
+      "volume": 0
     },
-    "text": "value"
+    "text": "string"
   },
   "path": {
     "project_id": "value"

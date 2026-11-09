@@ -44,16 +44,16 @@ hcloud CodeArtsBuild ExecuteJob --skeleton
 ```json
 {
   "body": {
-    "job_id": "value",
+    "job_id": "f5af662119404ad187437cd272b5099b",
     "parameter": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "codeBranch",
+        "value": "master"
       }
     ],
     "scm": {
-      "build_commit_id": "value",
-      "build_tag": "value"
+      "build_commit_id": "f5af662119404ad187437cd272b5099b",
+      "build_tag": "build_tag_test"
     }
   }
 }

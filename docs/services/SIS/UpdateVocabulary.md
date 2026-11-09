@@ -54,9 +54,9 @@ hcloud SIS UpdateVocabulary --skeleton
     "contents": [
       {}
     ],
-    "description": "value",
-    "language": "value",
-    "name": "value"
+    "description": "string",
+    "language": "chinese_mandarin",
+    "name": "string"
   },
   "path": {
     "project_id": "value",

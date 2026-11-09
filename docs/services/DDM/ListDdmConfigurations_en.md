@@ -33,6 +33,38 @@ hcloud DDM ListDdmConfigurations --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configurations.[N].created
+    string    Creation time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  configurations.[N].datastore_name
+    string    Database type.
+  configurations.[N].description
+    string    Parameter template description.
+  configurations.[N].id
+    string    Parameter template ID.
+  configurations.[N].name
+    string    Parameter template name.
+  configurations.[N].updated
+    string    Update time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  configurations.[N].user_defined
+    boolean    Whether the parameter template is a custom template. The value can be:
+    
+    false: The parameter template is a default template.
+    
+    true: The parameter template is a custom template.
+  limit
+    integer    Number of records displayed on each page.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Number of engine versions.
+```
 
 ## Output Examples
 

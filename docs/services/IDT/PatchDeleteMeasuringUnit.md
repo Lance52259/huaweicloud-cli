@@ -44,12 +44,12 @@ hcloud IDT PatchDeleteMeasuringUnit --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}
       ],
-      "modifier": "value"
+      "modifier": "string"
     }
   },
   "path": {

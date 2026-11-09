@@ -50,13 +50,13 @@ hcloud IdentityCenterOIDC CreateToken --skeleton
 ```json
 {
   "body": {
-    "client_id": "value",
-    "client_secret": "value",
-    "code": "value",
-    "device_code": "value",
-    "grant_type": "value",
-    "redirect_uri": "value",
-    "refresh_token": "value",
+    "client_id": "string",
+    "client_secret": "string",
+    "code": "string",
+    "device_code": "string",
+    "grant_type": "authorization_code",
+    "redirect_uri": "string",
+    "refresh_token": "string",
     "scopes": [
       {}
     ]
@@ -76,6 +76,22 @@ hcloud IdentityCenterOIDC CreateToken --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  token_info
+    string    包含令牌信息的对象
+  token_info.access_token
+    string    用于访问分配给用户的IAM身份中心资源的不透明令牌
+  token_info.expires_in
+    integer    访问令牌的过期时间（以秒为单位）
+  token_info.id_token
+    string    用于表明用户身份的不透明令牌
+  token_info.refresh_token
+    string    刷新令牌，此令牌可在访问令牌过期后获取新的访问令牌
+  token_info.token_type
+    string    用于通知客户端返回的令牌是访问令牌，目前为BearerToken
+```
 
 ## 输出示例
 

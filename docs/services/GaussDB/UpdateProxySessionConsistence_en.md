@@ -51,8 +51,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "consistence_mode": "value",
-    "session_consistence": "value"
+    "consistence_mode": "string",
+    "session_consistence": "string"
   },
   "path": {
     "instance_id": "value",

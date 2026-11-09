@@ -71,17 +71,17 @@ hcloud GaussDB SetSqlFilterRule --skeleton
   "body": {
     "sql_filter_rules": [
       {
-        "node_id": "value",
+        "node_id": "c01a5645eb2c4fb6a9373542f5366e50no07",
         "rules": [
           {
             "patterns": [
               {
-                "expire_at": 1,
-                "max_concurrency": 1,
-                "pattern": "value"
+                "expire_at": 0,
+                "max_concurrency": 0,
+                "pattern": "string"
               }
             ],
-            "sql_type": "value"
+            "sql_type": "SELECT"
           }
         ]
       }

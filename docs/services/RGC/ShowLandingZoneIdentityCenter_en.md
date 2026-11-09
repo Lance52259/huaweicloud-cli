@@ -27,6 +27,26 @@ hcloud RGC ShowLandingZoneIdentityCenter --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identity_store_id
+    string    ID of the IAM Identity Center directory.
+  user_portal_url
+    string    Login URL of the IAM Identity Center.
+  permission_sets.[N].permission_set_id
+    string    ID of a permission set.
+  permission_sets.[N].permission_set_name
+    string    Name of a permission set.
+  permission_sets.[N].description
+    string    Description of a permission set.
+  groups.[N].group_id
+    string    ID of a user group in IAM Identity Center.
+  groups.[N].group_name
+    string    Name of a user group.
+  groups.[N].description
+    string    Information about a user group in IAM Identity Center.
+```
 
 ## Output Examples
 

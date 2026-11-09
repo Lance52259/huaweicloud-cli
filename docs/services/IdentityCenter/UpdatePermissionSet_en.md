@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "relay_state": "value",
-    "session_duration": "value"
+    "description": "string",
+    "relay_state": "string",
+    "session_duration": "string"
   },
   "path": {
     "instance_id": "value",

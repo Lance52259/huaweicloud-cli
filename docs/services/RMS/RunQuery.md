@@ -35,12 +35,10 @@ hcloud RMS RunQuery --cli-profile=profileName --domain_id=value --expression=val
 成功响应（HTTP 200）字段：
 
 ```text
-  query_info
-    string    -
-  query_info.select_fields
-    array    ResourceQL 查询字段
-  results
-    array    ResourceQL 查询结果.
+  query_info.select_fields.[N]
+    array<string>    字段名
+  results.[N]
+    array<object>    ResourceQL 查询结果.
 ```
 
 ## 输出示例

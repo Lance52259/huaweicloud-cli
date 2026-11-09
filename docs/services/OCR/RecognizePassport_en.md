@@ -70,9 +70,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "country_code": "value",
-    "image": "value",
-    "url": "value"
+    "country_code": "string",
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

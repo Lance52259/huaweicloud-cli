@@ -50,10 +50,10 @@ hcloud Workspace DeleteDesktopPoolVolumes --skeleton
     "desktop_ids": [
       {}
     ],
-    "handle_type": "value",
+    "handle_type": "ONLY_FOR_EXPAND",
     "volumes": [
       {
-        "id": "value"
+        "id": "string"
       }
     ]
   },

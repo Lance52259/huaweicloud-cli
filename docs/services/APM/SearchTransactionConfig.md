@@ -44,10 +44,10 @@ hcloud APM SearchTransactionConfig --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "env_id": 1,
-    "page_no": 1,
-    "page_size": 1
+    "business_id": 0,
+    "env_id": 0,
+    "page_no": 0,
+    "page_size": 0
   }
 }
 ```

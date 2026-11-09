@@ -49,12 +49,12 @@ hcloud KVS BatchGetKv --skeleton
         "get_kv_opers": [
           {
             "get_kv": {
-              "oper_id": 1,
-              "primary_key": "value"
+              "oper_id": 0,
+              "primary_key": "string"
             }
           }
         ],
-        "table_name": "value"
+        "table_name": "string"
       }
     ]
   },

@@ -38,36 +38,32 @@ hcloud VPN ListVpnAccessPolicies --cli-profile=profileName --project_id=value --
 Successful response (HTTP 200) fields:
 
 ```text
-  access_policies
-    array    Indicates VPN access policy information.
-  access_policies.created_at
-    string    Specifies the creation time.
-  access_policies.description
-    string    Specifies access policy description.
-  access_policies.dest_ip_cidrs
-    array    Specifies the destination CIDR block list.
-  access_policies.id
+  access_policies.[N].id
     string    Specifies the ID of an access policy.
-  access_policies.name
+  access_policies.[N].name
     string    Specifies the name of an access policy.
-  access_policies.type
+  access_policies.[N].type
     string    Access policy type
-  access_policies.updated_at
-    string    Specifies the update time.
-  access_policies.user_group_id
+  access_policies.[N].user_group_id
     string    Specifies the ID of the associated user group.
-  access_policies.user_group_name
+  access_policies.[N].user_group_name
     string    Specifies the name of the associated user group.
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  access_policies.[N].description
+    string    Specifies access policy description.
+  access_policies.[N].dest_ip_cidrs.[N]
+    array<string>    Specifies the destination CIDR block list.
+  access_policies.[N].created_at
+    string    Specifies the creation time.
+  access_policies.[N].updated_at
+    string    Specifies the update time.
   total_count
     integer    Indicates the total number of resources.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

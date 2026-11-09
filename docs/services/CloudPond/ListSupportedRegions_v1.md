@@ -24,12 +24,12 @@
     optional    integer    query    每页的数量
   --marker
     optional    string    query    分页标识
-  --sort_dir.[N]
-    optional    array<string>    query    排序方向，取值范围：
+  --sort_dir
+    optional    array    query    排序方向，取值范围：
     - desc：降序
     - acs：升序
-  --sort_key.[N]
-    optional    array<string>    query    排序字段
+  --sort_key
+    optional    array    query    排序字段
 ```
 
 ## 请求示例
@@ -54,10 +54,10 @@ hcloud CloudPond ListSupportedRegions/v1 --skeleton
   "query": {
     "limit": 1,
     "marker": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -76,6 +76,18 @@ hcloud CloudPond ListSupportedRegions/v1 --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  regions.[N].region_id
+    string    区域ID
+  regions.[N].display_name
+    string    区域名称
+  page_info.next_marker
+    string    下一页标识。
+  page_info.current_count
+    integer    当前页数量。
+```
 
 ## 输出示例
 

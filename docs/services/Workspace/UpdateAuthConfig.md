@@ -46,7 +46,7 @@ hcloud Workspace UpdateAuthConfig --skeleton
   "body": {
     "login_captcha": {
       "enabled": true,
-      "trigger_threshold": 1
+      "trigger_threshold": 0
     },
     "sms_login_enabled": true
   },

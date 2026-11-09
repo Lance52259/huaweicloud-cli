@@ -68,6 +68,22 @@ hcloud APIG BatchDisassociateThrottlingPolicyV2/v2 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.[N].api_id
+    string    ID of an API from which unbinding fails.
+  failure.[N].api_name
+    string    Name of the API from which unbinding fails.
+  failure.[N].bind_id
+    string    ID of a request throttling policy binding record that fails to be canceled.
+  failure.[N].error_code
+    string    Error code.
+  failure.[N].error_msg
+    string    Error message.
+  success_count
+    integer    Number of request throttling policies that have been successfully unbound.
+```
 
 ## Output Examples
 

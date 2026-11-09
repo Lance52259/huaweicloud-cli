@@ -76,104 +76,92 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value **true** indicates that the request is successfully executed.
   message
     string    System prompt. If execution succeeds, the message may be left blank.
-  templates
-    array    Template information
-  templates.body
-    string    Template content.
-  templates.body.args
-    array    Parameters passed to the main class.
-  templates.body.auto_recovery
+  templates.[N].body.args.[N]
+    array<string>    Parameters passed to the main class.
+  templates.[N].body.auto_recovery
     boolean    Whether to enable the retry function. If enabled, Spark jobs will be automatically retried after an exception occurs. The default value is false.
-  templates.body.catalog_name
+  templates.[N].body.catalog_name
     string    to access metadata, set this parameter to dli.
-  templates.body.className
+  templates.[N].body.className
     string    Java/Spark main class of the batch processing job.
-  templates.body.cluster_name
+  templates.[N].body.cluster_name
     string    Queue name. Set this parameter to the name of the created DLI queue.
-  templates.body.conf
+  templates.[N].body.conf.{*}
     object    Configuration item for configuring batch processing tasks.
-  templates.body.conf.{*}
-    object    -
-  templates.body.driverCores
+  templates.[N].body.driverCores
     integer    Number of CPU cores of the Spark application driver. This configuration item replaces the default parameter in sc_type.
-  templates.body.driverMemory
+  templates.[N].body.driverMemory
     string    Driver memory of the Spark application, for example, 2 GB and 2048 MB. This configuration item replaces the default parameter in sc_type. The unit must be provided. Otherwise, the startup fails.
-  templates.body.executorCores
+  templates.[N].body.executorCores
     integer    Number of CPU cores of each Executor in the Spark application. This configuration item replaces the default parameter in sc_type.
-  templates.body.executorMemory
+  templates.[N].body.executorMemory
     string    Executor memory of the Spark application, for example, 2 GB and 2048 MB. This configuration item replaces the default parameter in sc_type. The unit must be provided. Otherwise, the startup fails.
-  templates.body.feature
+  templates.[N].body.feature
     string    Job feature. Set this parameter to basic for jobs runs o VM queues. Set this parameter to basic, ai, or custom for jobs run on container queues. If you set it to custom, you need to set the image parameter.
-  templates.body.file
+  templates.[N].body.file
     string    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
-  templates.body.files
-    array    Name of the package that is of the file type and has been uploaded to the DLI resource management system.
-  templates.body.groups
-    array    JSON object list, including the user group resource. For details about the format, see the request example. Resource names are not verified. You need to ensure that resource packages with the same names exist in this group.
-  templates.body.groups.name
+  templates.[N].body.files.[N]
+    array<string>    Name of the package that is of the file type and has been uploaded to the DLI resource management system.
+  templates.[N].body.groups.[N].name
     string    Parameter explanation: User group name Example: group.testdws
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  templates.body.groups.resources
-    array    User group resource.
-  templates.body.groups.resources.name
+  templates.[N].body.groups.[N].resources.[N].name
     string    Parameter explanation: Resource Name Example: group.tesoddws/gsdbc3.jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  templates.body.groups.resources.type
+  templates.[N].body.groups.[N].resources.[N].type
     string    Parameter explanation: Resource type Example: jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  templates.body.image
+  templates.[N].body.image
     string    Custom image. The format is Organization name/Image name:Image version. This parameter is valid only when feature is set to custom. You can use this parameter with the feature parameter to specify a user-defined Spark image for job running. For details about how to use custom images, see the Data Lake Insight User Guide.
-  templates.body.jars
-    array    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
-  templates.body.max_retry_times
+  templates.[N].body.jars.[N]
+    array<string>    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
+  templates.[N].body.max_retry_times
     integer    Maximum number of retries. The maximum value is 100, and the default value is 20.
-  templates.body.modules
-    array    Name of the dependent system resource module. You can view the module name by querying all of the resource package APIs.  DLI provides dependent modules for executing datasource jobs. The modules corresponding to different services are as follows:  CloudTable/MRS HBase: sys.datasource.hbase  CloudTable/MRS OpenTSDB: sys.datasource.opentsdb  RDS MySQL: sys.datasource.rds  RDS PostGre: not required  DWS: not required  CSS: sys.datasource.css
-  templates.body.name
+  templates.[N].body.modules.[N]
+    array<string>    Name of the dependent system resource module. You can view the module name by querying all of the resource package APIs.  DLI provides dependent modules for executing datasource jobs. The modules corresponding to different services are as follows:  CloudTable/MRS HBase: sys.datasource.hbase  CloudTable/MRS OpenTSDB: sys.datasource.opentsdb  RDS MySQL: sys.datasource.rds  RDS PostGre: not required  DWS: not required  CSS: sys.datasource.css
+  templates.[N].body.name
     string    Batch processing task name. The value contains a maximum of 128 characters.
-  templates.body.numExecutors
+  templates.[N].body.numExecutors
     integer    Number of Executors in a Spark application. This configuration item replaces the default parameter in sc_type.
-  templates.body.obs_bucket
+  templates.[N].body.obs_bucket
     string    OBS bucket for storing the Spark jobs. Set this parameter when you need to save jobs.
-  templates.body.pyFiles
-    array    Name of the package that is of the PyFile type and has been uploaded to the DLI resource management system.
-  templates.body.queue
+  templates.[N].body.pyFiles.[N]
+    array<string>    Name of the package that is of the PyFile type and has been uploaded to the DLI resource management system.
+  templates.[N].body.queue
     string    Queue name. Set this parameter to the name of the created DLI queue.
-  templates.body.resources
-    array    JSON object list, including the name and type of the JSON package that has been uploaded to the queue.
-  templates.body.resources.name
+  templates.[N].body.resources.[N].name
     string    Parameter explanation: Resource Name Example: group.tesoddws/gsdbc3.jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  templates.body.resources.type
+  templates.[N].body.resources.[N].type
     string    Parameter explanation: Resource type Example: jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  templates.body.sc_type
+  templates.[N].body.sc_type
     string    Compute resource type. Currently, resource types A, B, and C are available. If this parameter is not specified, the minimum configuration (type A) is used. Resource types A: Physical resources: 8-core vCPUs and 32 GB memory; driverCores: 2; executorCores: 1; driverMemory: 7 GB; executorMemory: 4 GB; numExecutor: 6 B: 16-core vCPUs and 64 GB memory; driverCores: 2; executorCores: 2; driverMemory: 7 GB, executorMemory: 8 GB; numExecutor: 7 C: 32-core vCPUs and 128 GB memory; driverCores: 4; executorCores: 2; driverMemory: 15 GB; executorMemory: 8 GB; numExecutor: 14
-  templates.body.spark_version
+  templates.[N].body.spark_version
     string    Version of the Spark component used by a job. Set this parameter when feature is set to basic or ai. If this parameter is not set, the default Spark component version 2.3.2 is used.
-  templates.description
+  templates.[N].description
     string    Template description.
-  templates.group
+  templates.[N].group
     string    Group name.
-  templates.id
+  templates.[N].id
     string    Template ID.
-  templates.language
+  templates.[N].language
     string    Language.
-  templates.name
+  templates.[N].name
     string    Template name.
-  templates.owner
+  templates.[N].owner
     string    Template owner
-  templates.type
+  templates.[N].type
     string    Template type.
 ```
 

@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "source_database": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value"
+    "source_database": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string"
   },
   "path": {
     "instance_id": "value",

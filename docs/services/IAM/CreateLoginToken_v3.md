@@ -53,10 +53,10 @@ hcloud IAM CreateLoginToken/v3 --skeleton
   "body": {
     "auth": {
       "securitytoken": {
-        "access": "value",
-        "duration_seconds": 1,
-        "id": "value",
-        "secret": "value"
+        "access": "LUJHNN4WB569PGAPBDFT",
+        "duration_seconds": 600,
+        "id": "gQpjbi1ub3J0a..",
+        "secret": "7qtrm2cku0XubixiVkBOcvMfpnu7H2mLNCUsuFR8"
       }
     }
   }

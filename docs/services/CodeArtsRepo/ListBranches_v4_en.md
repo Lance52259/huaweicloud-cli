@@ -107,6 +107,22 @@ hcloud CodeArtsRepo ListBranches/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    Branch name
+  [N].default
+    boolean    Default branch or not
+  [N].can_delete
+    boolean    Whether user's branch is the default branch
+  [N].can_read
+    boolean    Default branch or not
+  [N].can_download
+    boolean    Default branch or not
+  [N].can_push
+    boolean    Default branch or not
+```
 
 ## Output Examples
 

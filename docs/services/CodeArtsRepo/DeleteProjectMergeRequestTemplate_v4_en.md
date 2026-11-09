@@ -32,6 +32,13 @@ hcloud CodeArtsRepo DeleteProjectMergeRequestTemplate/v4 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    Primary key ID of an MR template.
+```
 
 ## Output Examples
 

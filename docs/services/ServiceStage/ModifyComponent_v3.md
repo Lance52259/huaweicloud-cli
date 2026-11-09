@@ -276,8 +276,8 @@ hcloud ServiceStage ModifyComponent/v3 --skeleton
       ],
       "component": [
         {
-          "displayName": "value",
-          "name": "value"
+          "displayName": "string",
+          "name": "string"
         }
       ],
       "node": [
@@ -290,8 +290,8 @@ hcloud ServiceStage ModifyComponent/v3 --skeleton
       ],
       "component": [
         {
-          "displayName": "value",
-          "name": "value"
+          "displayName": "string",
+          "name": "string"
         }
       ],
       "node": [
@@ -300,11 +300,11 @@ hcloud ServiceStage ModifyComponent/v3 --skeleton
     },
     "build": {
       "parameters": {
-        "artifact_namespace": "value",
-        "build_cmd": "value",
-        "cluster_id": "value",
-        "dockerfile_path": "value",
-        "environment_id": "value",
+        "artifact_namespace": "string",
+        "build_cmd": "string",
+        "cluster_id": "string",
+        "dockerfile_path": "string",
+        "environment_id": "string",
         "node_label_selector": {
           "{*}": "value"
         }
@@ -319,174 +319,174 @@ hcloud ServiceStage ModifyComponent/v3 --skeleton
       ]
     },
     "custom_metric": {
-      "dimensions": "value",
-      "path": "value",
-      "port": 1
+      "dimensions": "string",
+      "path": "string",
+      "port": 0
     },
     "deploy_strategy": {
       "gray_release": {
         "deployment_mode": 1,
-        "first_batch_replica": 1,
-        "first_batch_weight": 1,
-        "remaining_batch": 1,
-        "replica_surge_mode": "value",
-        "rule_match_mode": "value",
+        "first_batch_replica": 0,
+        "first_batch_weight": 0,
+        "remaining_batch": 0,
+        "replica_surge_mode": "MIRROR",
+        "rule_match_mode": "all",
         "rules": [
           {
-            "condition": "value",
-            "key": "value",
-            "type": "value",
-            "value": "value"
+            "condition": "equal",
+            "key": "string",
+            "type": "header",
+            "value": "string"
           }
         ],
-        "type": "value"
+        "type": "WEIGHT"
       },
       "rolling_release": {
-        "batches": 1
+        "batches": 0
       },
-      "type": "value"
+      "type": "OneBatchRelease"
     },
-    "description": "value",
+    "description": "string",
     "envs": [
       {
-        "name": "value",
-        "value": "value",
+        "name": "string",
+        "value": "string",
         "value_from": {
-          "key": "value",
-          "name": "value",
+          "key": "string",
+          "name": "string",
           "optional": true,
-          "reference_type": "value"
+          "reference_type": "configMapKey"
         }
       }
     ],
     "external_accesses": [
       {
-        "address": "value",
-        "forward_port": 1,
-        "protocol": "value"
+        "address": "string",
+        "forward_port": 0,
+        "protocol": "http"
       }
     ],
-    "jvm_opts": "value",
+    "jvm_opts": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "limit_cpu": 1,
-    "limit_memory": 1,
+    "limit_cpu": 0,
+    "limit_memory": 0,
     "liveness_probe": {
       "command": [
         {}
       ],
-      "delay": 1,
-      "host": "value",
-      "path": "value",
-      "port": 1,
-      "scheme": "value",
-      "timeout": 1,
-      "type": "value"
+      "delay": 0,
+      "host": "string",
+      "path": "string",
+      "port": 0,
+      "scheme": "HTTP",
+      "timeout": 0,
+      "type": "http"
     },
     "logs": [
       {
-        "host_extend_path": "value",
-        "host_path": "value",
-        "log_path": "value",
-        "rotate": "value"
+        "host_extend_path": "None",
+        "host_path": "string",
+        "log_path": "string",
+        "rotate": "string"
       }
     ],
     "mesher": {
-      "port": 1
+      "port": 0
     },
-    "name": "value",
+    "name": "string",
     "post_start": {
       "command": [
         {}
       ],
-      "host": "value",
-      "path": "value",
-      "port": 1,
-      "scheme": "value",
-      "type": "value"
+      "host": "string",
+      "path": "string",
+      "port": 0,
+      "scheme": "HTTP",
+      "type": "http"
     },
     "pre_stop": {
       "command": [
         {}
       ],
-      "host": "value",
-      "path": "value",
-      "port": 1,
-      "scheme": "value",
-      "type": "value"
+      "host": "string",
+      "path": "string",
+      "port": 0,
+      "scheme": "HTTP",
+      "type": "http"
     },
     "readiness_probe": {
       "command": [
         {}
       ],
-      "delay": 1,
-      "host": "value",
-      "path": "value",
-      "port": 1,
-      "scheme": "value",
-      "timeout": 1,
-      "type": "value"
+      "delay": 0,
+      "host": "string",
+      "path": "string",
+      "port": 0,
+      "scheme": "HTTP",
+      "timeout": 0,
+      "type": "http"
     },
     "refer_resources": [
       {
-        "id": "value",
+        "id": "string",
         "parameters": {
-          "namespace": "value"
+          "namespace": "string"
         },
-        "type": "value"
+        "type": "vpc"
       }
     ],
-    "replica": 1,
-    "request_cpu": 1,
-    "request_memory": 1,
+    "replica": 0,
+    "request_cpu": 0,
+    "request_memory": 0,
     "runtime_stack": {
-      "deploy_mode": "value",
-      "name": "value",
-      "type": "value",
-      "version": "value"
+      "deploy_mode": "container",
+      "name": "string",
+      "type": "string",
+      "version": "string"
     },
     "source": {
-      "auth": "value",
-      "kind": "value",
-      "repo_auth": "value",
-      "repo_namespace": "value",
-      "repo_ref": "value",
-      "repo_type": "value",
-      "repo_url": "value",
-      "storage": "value",
-      "url": "value",
-      "version": "value",
-      "web_url": "value"
+      "auth": "string",
+      "kind": "code",
+      "repo_auth": "string",
+      "repo_namespace": "string",
+      "repo_ref": "string",
+      "repo_type": "string",
+      "repo_url": "string",
+      "storage": "obs",
+      "url": "string",
+      "version": "string",
+      "web_url": "string"
     },
     "storages": [
       {
         "mounts": [
           {
-            "path": "value",
+            "path": "string",
             "read_only": true,
-            "sub_path": "value"
+            "sub_path": "string"
           }
         ],
-        "name": "value",
+        "name": "string",
         "parameters": {
-          "default_mode": 1,
-          "medium": "value",
-          "name": "value",
-          "path": "value"
+          "default_mode": 0,
+          "medium": "string",
+          "name": "string",
+          "path": "string"
         },
-        "type": "value"
+        "type": "HostPath"
       }
     ],
-    "swimlane_id": "value",
-    "timezone": "value",
+    "swimlane_id": "string",
+    "timezone": "string",
     "tomcat_opts": {
-      "server_xml": "value"
+      "server_xml": "string"
     },
-    "version": "value"
+    "version": "string"
   },
   "path": {
     "application_id": "value",
@@ -522,6 +522,36 @@ hcloud ServiceStage ModifyComponent/v3 --cli-profile=profileName --cli-jsonInput
 ```json
 {
   "job_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

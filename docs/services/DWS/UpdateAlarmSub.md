@@ -117,22 +117,22 @@ hcloud DWS UpdateAlarmSub --skeleton
   "body": {
     "alarm_details": [
       {
-        "alarm_id": "value",
-        "alarm_level": "value",
-        "alarm_name": "value",
-        "id": "value",
-        "name_space": "value"
+        "alarm_id": "string",
+        "alarm_level": "string",
+        "alarm_name": "string",
+        "id": "string",
+        "name_space": "string"
       }
     ],
-    "alarm_level": "value",
-    "cluster_id": "value",
-    "enable": 1,
-    "language": "value",
-    "name": "value",
-    "notification_target": "value",
-    "notification_target_name": "value",
-    "notification_target_type": "value",
-    "time_zone": "value"
+    "alarm_level": "string",
+    "cluster_id": "string",
+    "enable": 0,
+    "language": "string",
+    "name": "string",
+    "notification_target": "string",
+    "notification_target_name": "string",
+    "notification_target_type": "string",
+    "time_zone": "string"
   },
   "path": {
     "alarm_sub_id": "value",

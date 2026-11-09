@@ -67,6 +67,16 @@ hcloud APIG ListAttachedDomainsV2/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  bound_domains.[N]
+    array<string>    Domain name details, associated certificates, and group information.
+```
 
 ## Output Examples
 

@@ -74,14 +74,14 @@ hcloud RabbitMQ CreateUser --skeleton
 ```json
 {
   "body": {
-    "access_key": "value",
-    "secret_key": "value",
+    "access_key": "string",
+    "secret_key": "string",
     "vhosts": [
       {
-        "conf": "value",
-        "read": "value",
-        "vhost": "value",
-        "write": "value"
+        "conf": "string",
+        "read": "string",
+        "vhost": "string",
+        "write": "string"
       }
     ]
   },

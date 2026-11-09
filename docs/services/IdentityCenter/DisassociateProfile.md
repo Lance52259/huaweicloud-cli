@@ -45,9 +45,9 @@ hcloud IdentityCenter DisassociateProfile --skeleton
 ```json
 {
   "body": {
-    "accessor_type": "value",
-    "id": "value",
-    "identity_store_id": "value"
+    "accessor_type": "GROUP",
+    "id": "string",
+    "identity_store_id": "string"
   },
   "path": {
     "instance_id": "value"

@@ -66,12 +66,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_auto_pay": 1,
+    "is_auto_pay": 0,
     "type": {
-      "flavor_ref": "value",
-      "node_size": 1,
-      "volume_size": 1,
-      "volume_type": "value"
+      "flavor_ref": "string",
+      "node_size": 0,
+      "volume_size": 0,
+      "volume_type": "string"
     }
   },
   "path": {

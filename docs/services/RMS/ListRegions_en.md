@@ -32,6 +32,14 @@ hcloud RMS ListRegions --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].region_id
+    string    Specifies the region ID.
+  value.[N].display_name
+    string    Specifies the display name of the region.
+```
 
 ## Output Examples
 

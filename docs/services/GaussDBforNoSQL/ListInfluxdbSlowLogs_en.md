@@ -63,17 +63,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database": "value",
-    "end_time": "value",
-    "keywords": "value",
-    "limit": 1,
-    "line_num": "value",
-    "max_cost_time": 1,
-    "min_cost_time": 1,
-    "node_id": "value",
-    "operate_type": "value",
-    "retention_policy": "value",
-    "start_time": "value"
+    "database": "string",
+    "end_time": "string",
+    "keywords": "string",
+    "limit": 0,
+    "line_num": "string",
+    "max_cost_time": 0,
+    "min_cost_time": 0,
+    "node_id": "string",
+    "operate_type": "string",
+    "retention_policy": "string",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",
@@ -94,6 +94,29 @@ hcloud GaussDBforNoSQL ListInfluxdbSlowLogs --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_logs.[N].cost_time
+    integer    Execution time. Unit: ms
+  slow_logs.[N].database
+    string    Database name.
+  slow_logs.[N].line_num
+    string    Sequence number of a log event.
+  slow_logs.[N].log_time
+    string    UTC time when a log is generated.
+    The format is yyyy-mm-ddThh:mm:ssZ. T is the separator between calendar and hourly notation of time. Z indicates the time zone offset.
+  slow_logs.[N].node_id
+    string    Node ID.
+  slow_logs.[N].node_name
+    string    Node name.
+  slow_logs.[N].operate_type
+    string    SQL statement type. Enumerated values: SELECT, DELETE, SHOW, DROP, CREATE, ALTER
+  slow_logs.[N].retention_policy
+    string    Retention policy.
+  slow_logs.[N].whole_message
+    string    Statement.
+```
 
 ## Output Examples
 
@@ -112,14 +135,6 @@ hcloud GaussDBforNoSQL ListInfluxdbSlowLogs --cli-profile=profileName --cli-json
       "whole_message": "GqKc6_S"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

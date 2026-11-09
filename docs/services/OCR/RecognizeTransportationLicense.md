@@ -76,10 +76,10 @@ hcloud OCR RecognizeTransportationLicense --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_adjusted_image": true,
     "return_image_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

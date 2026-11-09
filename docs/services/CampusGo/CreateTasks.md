@@ -102,66 +102,81 @@ hcloud CampusGo CreateTasks --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "edge_pool_id": "value",
+    "description": "flowcount task test",
+    "edge_pool_id": "6be5aaxxxxxxxxxxxxxxxxxxxxde56ac",
     "input": {
       "data": [
         {
-          "bucket": "value",
-          "certificate_check": true,
-          "device_id": "value",
-          "headers": "value",
-          "id": "value",
-          "index": 1,
-          "path": "value",
-          "rtsp_path_in_response": "value",
-          "stream_name": "value",
+          "bucket": "obs-iva",
+          "certificate_check": false,
+          "device_id": "46459876132169871364#abb6541c6d546c65ffee16ebaf5ce9ca",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "id": "dd8xxxxx-xxxx-xxxx-xxxx-xxxxxx2f5bcb",
+          "index": 0,
+          "path": "/input/test.mp4",
+          "rtsp_path_in_response": "data/url",
+          "stream_name": "stream-test",
           "stream_type": 1,
-          "url": "value"
+          "url": "https://livestream.com/live/stream-test"
         }
       ],
-      "type": "value",
+      "type": "obs",
       "vcn": {
-        "ip": "value",
-        "password": "value",
-        "port": 1,
-        "username": "value"
+        "ip": "10.10.10.10",
+        "password": "password@test",
+        "port": 60,
+        "username": "user_test"
       }
     },
-    "name": "value",
+    "name": "flowcount-task",
     "output": {
       "dis": {
         "data_category": [
           {}
         ],
-        "stream_name": "value"
+        "stream_name": "dis-test"
       },
       "localpath": {
         "data_category": [
           {}
         ],
-        "mount_source_path": "value"
+        "mount_source_path": "/usr/local/"
       },
       "obs": {
-        "bucket": "value",
+        "bucket": "obs-iva",
         "data_category": [
           {}
         ],
-        "path": "value"
+        "path": "output/"
       },
       "webhook": {
         "data_category": [
           {}
         ],
-        "headers": "value",
-        "url": "value"
+        "headers": {
+          "appId": "10000000",
+          "appKey": "24bnaxxxxxxxxxxxxxxxj9sdf"
+        },
+        "url": "https://api.huawei.com/v1/tasks"
       }
     },
-    "resource_order_id": "value",
+    "resource_order_id": "da64bexxxxxxxxxxxxxxxxxxxxeca64f",
     "service_config": {
-      "common": "value"
+      "common": {
+        "attribute_detection_sw": 1,
+        "heatmap_detection_interval": 60,
+        "heatmap_detection_sw": 0,
+        "heatmap_point_interval": 4,
+        "line_count_interval": 2,
+        "line_detection_sw": 1,
+        "region_count_interval": 2,
+        "region_detection_sw": 1,
+        "target_roi": null
+      }
     },
-    "service_version": "value"
+    "service_version": "1.0"
   },
   "path": {
     "project_id": "value",

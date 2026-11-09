@@ -435,26 +435,26 @@ hcloud MetaStudio StartSmartLive --skeleton
 {
   "body": {
     "co_streamer_config": {
-      "streamer_action": "value",
+      "streamer_action": "SILENCE",
       "voice_config": {
-        "pitch": 1,
-        "speed": 1,
-        "voice_asset_id": "value",
-        "volume": 1
+        "pitch": 0,
+        "speed": 0,
+        "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+        "volume": 0
       }
     },
-    "interaction_callback_url": "value",
+    "interaction_callback_url": "string",
     "job_run_config": {
-      "allow_resource_type": "value",
+      "allow_resource_type": "PERIOD",
       "single_job_in_room": true
     },
     "live_event_callback_config": {
-      "auth_type": "value",
+      "auth_type": "NONE",
       "callback_event_type": [
         {}
       ],
-      "key": "value",
-      "live_event_type_callback_url": "value"
+      "key": "string",
+      "live_event_type_callback_url": "string"
     },
     "output_urls": [
       {}
@@ -463,14 +463,14 @@ hcloud MetaStudio StartSmartLive --skeleton
       "auto_play_script": true,
       "is_rewrite_delay": true,
       "live_exit_config": {
-        "auto_stop_mode": "value",
-        "max_exception_waiting_duration": 1,
-        "max_live_duration": 1
+        "auto_stop_mode": "FORCE_EXIT",
+        "max_exception_waiting_duration": 0,
+        "max_live_duration": 0
       },
       "need_independent_capture_client": true,
-      "play_mode": "value",
-      "random_play_mode": "value",
-      "repeat_count": 1
+      "play_mode": "TEXT",
+      "random_play_mode": "NONE",
+      "repeat_count": 0
     },
     "rtc_callback_config": {
       "rtc_callback_event_type": [
@@ -481,33 +481,33 @@ hcloud MetaStudio StartSmartLive --skeleton
       {}
     ],
     "video_config": {
-      "bitrate": 1,
-      "clip_mode": "value",
-      "codec": "value",
-      "dx": 1,
-      "dy": 1,
-      "frame_rate": "value",
-      "height": 1,
+      "bitrate": 0,
+      "clip_mode": "RESIZE",
+      "codec": "H264",
+      "dx": 256,
+      "dy": 0,
+      "frame_rate": "24",
+      "height": 0,
       "is_enable_super_resolution": true,
       "is_end_at_first_frame": true,
       "is_subtitle_enable": true,
       "is_vocabulary_config_enable": true,
-      "output_external_url": "value",
+      "output_external_url": "https://{endpoint}/a5d295cdb345c11bd9f36bc22ced3a7a/test.mp3?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
       "subtitle_config": {
-        "dx": 1,
-        "dy": 1,
-        "font_color": "value",
-        "font_name": "value",
-        "font_size": 1,
-        "h": 1,
-        "opacity": 1,
-        "stroke_color": "value",
-        "stroke_thickness": 1,
-        "w": 1
+        "dx": 256,
+        "dy": 0,
+        "font_color": "string",
+        "font_name": "string",
+        "font_size": 0,
+        "h": 0,
+        "opacity": 0.5,
+        "stroke_color": "string",
+        "stroke_thickness": 0,
+        "w": 0
       },
-      "width": 1
+      "width": 0
     },
-    "view_mode": "value"
+    "view_mode": "LANDSCAPE"
   },
   "path": {
     "project_id": "value",

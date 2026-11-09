@@ -55,9 +55,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app": "value",
-    "delay": 1,
-    "play_domain": "value"
+    "app": "live",
+    "delay": 2000,
+    "play_domain": "play.example.com"
   },
   "path": {
     "project_id": "value"

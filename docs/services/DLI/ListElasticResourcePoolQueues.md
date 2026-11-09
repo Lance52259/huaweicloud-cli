@@ -67,6 +67,40 @@ hcloud DLI ListElasticResourcePoolQueues --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    该资源池下关联的队列数量
+  is_success
+    boolean    是否成功
+  message
+    string    请求消息
+  queues.[N].create_time
+    integer    创建时间
+  queues.[N].engine
+    string    引擎类型
+  queues.[N].enterprise_project_id
+    string    企业项目ID
+  queues.[N].owner
+    string    所有者
+  queues.[N].queue_name
+    string    队列名称
+  queues.[N].queue_scaling_policies.[N].impact_start_time
+    string    开始时间
+  queues.[N].queue_scaling_policies.[N].impact_stop_time
+    string    结束时间
+  queues.[N].queue_scaling_policies.[N].inherit_elastic_resource_pool_max_cu
+    boolean    是否继承资源池最大CU
+  queues.[N].queue_scaling_policies.[N].max_cu
+    integer    最大cu数量
+  queues.[N].queue_scaling_policies.[N].min_cu
+    integer    最小cu数量
+  queues.[N].queue_scaling_policies.[N].priority
+    integer    策略优先级1-100，100优先级最高
+  queues.[N].queue_type
+    string    队列类型
+```
 
 ## 输出示例
 

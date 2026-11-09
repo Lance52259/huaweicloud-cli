@@ -34,6 +34,12 @@ hcloud CSG UpdateGateWay --cli-profile=profileName --project_id=value --gateway_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  requestId
+    string    requestId
+```
 
 ## 输出示例
 

@@ -44,9 +44,9 @@ hcloud ServiceStage ChangeEnvironment/v2 --skeleton
 ```json
 {
   "body": {
-    "alias": "value",
-    "description": "value",
-    "name": "value"
+    "alias": "string",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "environment_id": "value",
@@ -70,46 +70,50 @@ hcloud ServiceStage ChangeEnvironment/v2 --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  alias
-    string    环境别名。
-  base_resources
-    array    基础资源。
-  base_resources.id
-    string    资源ID
-  base_resources.name
-    string    资源名称
-  base_resources.type
-    string    -
-  charge_mode
-    string    收费模式。
-  create_time
-    integer    创建时间。
-  creator
-    string    创建人。
-  deploy_mode
-    string    环境类型
-  description
-    string    环境描述。
-  enterprise_project_id
-    string    企业项目ID。
   id
     string    环境ID。
   name
     string    环境名称。
-  optional_resources
-    array    可选资源。
-  optional_resources.id
-    string    资源ID
-  optional_resources.name
-    string    资源名称
-  optional_resources.type
-    string    -
+  alias
+    string    环境别名。
+  description
+    string    环境描述。
   project_id
     string    项目ID。
-  update_time
-    integer    修改时间。
+  enterprise_project_id
+    string    企业项目ID。
+  charge_mode
+    string    收费模式。
+  deploy_mode
+    string    环境类型
   vpc_id
     string    虚拟私有云ID。
+  base_resources.[N].id
+    string    资源ID
+  base_resources.[N].name
+    string    资源名称
+  base_resources.[N].type
+    string    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  optional_resources.[N].id
+    string    资源ID
+  optional_resources.[N].name
+    string    资源名称
+  optional_resources.[N].type
+    string    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  creator
+    string    创建人。
+  create_time
+    integer    创建时间。
+  update_time
+    integer    修改时间。
 ```
 
 ## 输出示例
@@ -140,6 +144,36 @@ hcloud ServiceStage ChangeEnvironment/v2 --cli-profile=profileName --cli-jsonInp
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "update_time": 1571107531621,
   "vpc_id": "b9b8f9ad-1a2e-403d-83f1-cb71a3c06df8"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

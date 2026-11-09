@@ -39,27 +39,28 @@ Successful response (HTTP 202) fields:
 ```text
   request_id
     string    Request ID.
-  central_network_policy
-    string    -
   central_network_policy.id
-    string    -
+    string    Instance ID.
   central_network_policy.name
-    string    -
+    string    Instance name.
   central_network_policy.description
     string    Resource description. Angle brackets (<>) are not allowed.
   central_network_policy.version
-    string    -
+    integer    Version identifier.
   central_network_policy.created_at
     string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
   central_network_policy.updated_at
     string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
   central_network_policy.domain_id
-    string    -
+    string    ID of the account that the instance belongs to.
   central_network_policy.topology
-    string    -
-  central_network_policy_change_set
-    string    -
-  central_network_policy_change_set.operation_id
+    string    Site network topology.
+    
+    - **p2p**: point-to-point topology
+    - **mesh**: mesh topology
+    - **star**: star topology
+    - **hybrid**: hybrid topology
+  central_network_policy_change_set.[N].operation_id
     string    Operation type.
     
     - **AddSiteNetworkSite**: Add a site.
@@ -74,22 +75,10 @@ Successful response (HTTP 202) fields:
 
 ```json
 {
-  "central_network_policy": {
-    "created_at": "string",
-    "description": "description",
-    "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-    "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "name": "name",
-    "topology": "mesh",
-    "updated_at": "string",
-    "version": 1
-  },
+  "central_network_policy": {},
   "central_network_policy_change_set": [
-    {
-      "operation_id": "AddSiteNetworkSite"
-    }
-  ],
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+    "string"
+  ]
 }
 ```
 

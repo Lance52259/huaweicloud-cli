@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "metadata": {
-      "auto_scan": "value",
-      "prevent_vul": "value",
-      "public": "value",
-      "severity": "value"
+      "auto_scan": "true",
+      "prevent_vul": "true",
+      "public": "true",
+      "severity": "none"
     },
-    "namespace_name": "value"
+    "namespace_name": "string"
   },
   "path": {
     "instance_id": "value",

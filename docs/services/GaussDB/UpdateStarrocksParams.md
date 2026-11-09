@@ -48,7 +48,7 @@ hcloud GaussDB UpdateStarrocksParams --skeleton
 ```json
 {
   "body": {
-    "node_type": "value",
+    "node_type": "string",
     "parameter_values": {
       "{*}": "value"
     }

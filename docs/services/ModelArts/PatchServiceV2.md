@@ -46,9 +46,9 @@ hcloud ModelArts PatchServiceV2 --skeleton
 ```json
 {
   "body": {
-    "op": "value",
-    "path": "value",
-    "value": "value"
+    "op": "string",
+    "path": "string",
+    "value": "string"
   },
   "path": {
     "project_id": "value",

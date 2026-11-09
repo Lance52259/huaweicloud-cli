@@ -121,32 +121,32 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "crl_configuration": {
-      "crl_name": "value",
+      "crl_name": "string",
       "enabled": true,
-      "obs_bucket_name": "value",
-      "valid_days": 1
+      "obs_bucket_name": "string",
+      "valid_days": 0
     },
     "distinguished_name": {
-      "common_name": "value",
-      "country": "value",
-      "locality": "value",
-      "organization": "value",
-      "organizational_unit": "value",
-      "state": "value"
+      "common_name": "string",
+      "country": "string",
+      "locality": "string",
+      "organization": "string",
+      "organizational_unit": "string",
+      "state": "string"
     },
-    "enterprise_project_id": "value",
-    "issuer_id": "value",
-    "key_algorithm": "value",
+    "enterprise_project_id": "string",
+    "issuer_id": "string",
+    "key_algorithm": "string",
     "key_usages": [
       {}
     ],
-    "path_length": 1,
-    "signature_algorithm": "value",
-    "type": "value",
+    "path_length": 0,
+    "signature_algorithm": "string",
+    "type": "string",
     "validity": {
-      "start_from": 1,
-      "type": "value",
-      "value": 1
+      "start_from": 0,
+      "type": "string",
+      "value": 0
     }
   },
   "path": {

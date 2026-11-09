@@ -46,8 +46,8 @@ hcloud IoTDA AddBridge --skeleton
 ```json
 {
   "body": {
-    "bridge_id": "value",
-    "bridge_name": "value"
+    "bridge_id": "d4922d8a-6c8e-4396-852c-164aefa6638f",
+    "bridge_name": "dianabridge"
   },
   "path": {
     "project_id": "value"

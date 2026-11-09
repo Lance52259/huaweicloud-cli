@@ -112,52 +112,52 @@ hcloud IDT UpdateLinkxSyncTask --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "createTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "creator": "value",
-      "description": "value",
+      "creator": "string",
+      "description": "string",
       "finishedTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "id": 1,
-      "kiaguid": "value",
+      "id": 0,
+      "kiaguid": "string",
       "lastUpdateTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "message": "value",
-      "modifier": "value",
-      "name": "value",
+      "message": "string",
+      "modifier": "string",
+      "name": "string",
       "needSetNullAttrs": [
         {}
       ],
-      "rdmExtensionType": "value",
-      "securityLevel": "value",
-      "status": "value",
-      "type": "value"
+      "rdmExtensionType": "string",
+      "securityLevel": "string",
+      "status": "string",
+      "type": "string"
     }
   },
   "path": {

@@ -57,10 +57,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "codec_mode": "value",
-    "description": "value",
-    "func_urn": "value",
-    "keepalive_timeout": 1
+    "codec_mode": "string",
+    "description": "tcp protocol",
+    "func_urn": "urn:fss:cn-north-5:d92d9c5eb8e347b5bb31ecfe5bc0c4e1:function:default:mqtt_auth:latest",
+    "keepalive_timeout": 600
   },
   "path": {
     "project_id": "value",

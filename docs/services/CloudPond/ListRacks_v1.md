@@ -24,12 +24,12 @@
     optional    integer    query    每页的数量
   --marker
     optional    string    query    分页标识
-  --sort_dir.[N]
-    optional    array<string>    query    排序方向，取值范围：
+  --sort_dir
+    optional    array    query    排序方向，取值范围：
     - desc：降序
     - acs：升序
-  --sort_key.[N]
-    optional    array<string>    query    排序字段
+  --sort_key
+    optional    array    query    排序字段
 ```
 
 ## 请求示例
@@ -55,10 +55,10 @@ hcloud CloudPond ListRacks/v1 --skeleton
     "edge_site_id": "value",
     "limit": 1,
     "marker": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -77,6 +77,112 @@ hcloud CloudPond ListRacks/v1 --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  racks.[N].id
+    string    机柜ID
+  racks.[N].name
+    string    机柜名称
+  racks.[N].edge_site_id
+    string    边缘小站ID
+  racks.[N].rack_category_id
+    string    机柜目录ID
+  racks.[N].rack_type
+    string    机柜类型
+  racks.[N].status
+    string    机柜状态。
+    - CREATING：创建中
+    - AVAILABLE：可用
+    - EXPANDING：扩容中
+    - PENDING_PAYMENT: 待支付
+  racks.[N].storage_assigned_size
+    integer    已分配存储容量
+  racks.[N].description
+    string    机柜描述
+  racks.[N].rack_sn_no
+    string    机柜SN号
+  racks.[N].rack_location_no
+    string    机柜位置号
+  racks.[N].created_at
+    string    创建时间
+  racks.[N].updated_at
+    string    更新时间
+  racks.[N].effected_at
+    string    生效时间
+  racks.[N].market_options.charge_mode
+    string    计费模式。
+    - prepaid：包周期
+  racks.[N].market_options.prepaid_options.order_id
+    string    订单ID
+  racks.[N].market_options.prepaid_options.product_id
+    string    产品ID
+  racks.[N].market_options.prepaid_options.pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+  racks.[N].market_options.strategies.[N].status
+    string    运维状态说明：
+    - FREEZE - 已冻结
+  racks.[N].market_options.strategies.[N].scene
+    string    资源运营状态场景：
+    ARREAR：欠费场景；
+    POLICE：公安场景。
+    ILLEGAL：违规场景。
+    VERIFY：客户未实名认证冻结场景。
+  racks.[N].market_options.strategies.[N].effect
+    string    资源运营功能：
+    DELETABLE：可删除
+    UNDELETABLE：不可删除
+  racks.[N].compute_unit.[N].flavor_type
+    string    算力规格类型，如C6
+  racks.[N].compute_unit.[N].count
+    integer    计算单元设备数
+  racks.[N].storage_unit.storage_type
+    string    存储类型。
+    - SAS：高IO
+    - SSD：超高IO
+    - SAS_SD：高IO(软件定义型专用)
+    - SSD_SD：超高IO(软件定义型专用)
+    - SAS_ARM：高IO（鲲鹏）
+    - SSD_ARM：超高IO（鲲鹏）
+    [- VS_SMALL_CAP：视图存储-小容量型](tag:cmcc)
+    [- VS_MEDIUM_CAP：视图存储-中容量型](tag:cmcc)
+    [- VS_LARGE_CAP：视图存储-大容量型](tag:cmcc)
+    [- VS_SMALL_CAP：边缘对象存储-小容量型](tag:hws)
+    [- VS_MEDIUM_CAP：边缘对象存储-中容量型](tag:hws)
+    [- VS_LARGE_CAP：边缘对象存储-大容量型](tag:hws)
+    [- CBR_STANDARD_SMALL_CAP:云备份(基础版)-小容量型](tag:hws)
+    [- CBR_STANDARD_MEDIUM_CAP:云备份(基础版)-中容量型](tag:hws)
+    [- CBR_STANDARD_LARGE_CAP:云备份(基础版)-大容量型](tag:hws)
+    [- CBR_PROFESSIONAL_SMALL_CAP:云备份(专业版)-小容量型](tag:hws)
+    [- CBR_PROFESSIONAL_MEDIUM_CAP:云备份(专业版)-中容量型](tag:hws)
+    [- CBR_PROFESSIONAL_LARGE_CAP:云备份(专业版)-大容量型](tag:hws)
+  racks.[N].storage_unit.capacity
+    integer    存储池大小，单位：TB。
+  racks.[N].storage_unit.gears.[N]
+    array<integer>    存储池销售档位
+  racks.[N].storage_unit.flavor_type
+    string    规格类型。例如：highio-4T
+  racks.[N].storage_unit.count
+    integer    存储节点台数。
+  racks.[N].rack_info.power
+    integer    机柜功率，单位：w
+  racks.[N].rack_info.size
+    string    机柜尺寸，如100\*200\*200，单位：cm
+  racks.[N].rack_info.has_lock
+    boolean    是否有机柜锁。
+  racks.[N].product_info.cloud_service_type
+    string    云服务类型
+  racks.[N].product_info.resource_type
+    string    资源类型
+  racks.[N].product_info.resource_spec_code
+    string    资源编码
+  page_info.next_marker
+    string    下一页标识。
+  page_info.current_count
+    integer    当前页数量。
+```
 
 ## 输出示例
 

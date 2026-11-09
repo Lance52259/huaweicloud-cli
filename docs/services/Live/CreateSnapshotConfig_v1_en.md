@@ -117,25 +117,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "auth_key": "value",
-    "call_back_area": "value",
-    "call_back_enable": "value",
-    "call_back_ssl_ca": "value",
+    "app_name": "string",
+    "auth_key": "string",
+    "call_back_area": "mainland_china",
+    "call_back_enable": "on",
+    "call_back_ssl_ca": "-----BEGIN CERTIFICATE-----\\r\\nMIID....\\r\\n-----END CERTIFICATE-----",
     "call_back_ssl_verify": true,
-    "call_back_url": "value",
-    "domain": "value",
-    "image_access_domain": "value",
-    "image_access_protocol": "value",
-    "image_object_format": "value",
-    "object_write_mode": 1,
+    "call_back_url": "http://xxx.com/notify",
+    "domain": "string",
+    "image_access_domain": "string",
+    "image_access_protocol": "http",
+    "image_object_format": "{{.obs_object}}snapshot/{{.domain}}/{{.app}}/{{.stream}}.jpg",
+    "object_write_mode": 0,
     "obs_location": {
-      "bucket": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "location": "string",
+      "object": "string"
     },
-    "snapshot_mode": "value",
-    "time_interval": 1
+    "snapshot_mode": "keyframe",
+    "time_interval": 0
   },
   "path": {
     "project_id": "value"

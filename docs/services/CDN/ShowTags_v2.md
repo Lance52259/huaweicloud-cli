@@ -31,6 +31,14 @@ hcloud CDN ShowTags/v2 --cli-profile=profileName --resource_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    标签键。长度1-128个字符, 可用 UTF-8 格式表示的字母(包含中文)、数字和空格，以及以下字符： _ . : = + - @
+  tags.[N].value
+    string    标签值。长度0-255个字符,  可用 UTF-8 格式表示的字母(包含中文)、数字和空格，以及以下字符： _ . : / = + - @
+```
 
 ## 输出示例
 

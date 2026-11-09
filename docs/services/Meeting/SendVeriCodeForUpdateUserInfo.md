@@ -43,9 +43,9 @@ hcloud Meeting SendVeriCodeForUpdateUserInfo --skeleton
 ```json
 {
   "body": {
-    "contact": "value",
-    "country": "value",
-    "verificationCode": "value"
+    "contact": "+86123456789",
+    "country": "chinaPR",
+    "verificationCode": "string"
   }
 }
 ```

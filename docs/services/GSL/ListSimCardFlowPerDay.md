@@ -42,11 +42,11 @@ hcloud GSL ListSimCardFlowPerDay --skeleton
 ```json
 {
   "body": {
-    "date": "value",
+    "date": 20240809,
     "iccids": [
       {}
     ],
-    "month": "value",
+    "month": 202408,
     "sim_card_ids": [
       {}
     ]

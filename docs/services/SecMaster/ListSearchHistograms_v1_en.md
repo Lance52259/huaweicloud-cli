@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dataspace_id": "value",
-    "from": 1,
-    "pipe_id": "value",
-    "query": "value",
-    "to": 1
+    "dataspace_id": "string",
+    "from": 0,
+    "pipe_id": "string",
+    "query": "string",
+    "to": 0
   },
   "path": {
     "project_id": "value",

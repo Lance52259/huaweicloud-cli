@@ -37,6 +37,14 @@ hcloud GaussDBforNoSQL ListRestoreDatabases --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  database_names.[N]
+    array<string>    List of database names.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -48,14 +56,6 @@ hcloud GaussDBforNoSQL ListRestoreDatabases --cli-profile=profileName --project_
     "db01"
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

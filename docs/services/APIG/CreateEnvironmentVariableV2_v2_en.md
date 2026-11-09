@@ -30,8 +30,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
-  --EnvVariableCreate
-    required    object    body    -
   --variable_value
     required    string    body    The variable value can contain 1 to 255 characters. Only letters, digits, and special characters (_-/.:) are allowed.
   --env_id
@@ -61,11 +59,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "EnvVariableCreate": "value",
-    "env_id": "value",
-    "group_id": "value",
-    "variable_name": "value",
-    "variable_value": "value"
+    "env_id": "7a1ad0c350844ee69479b47df9a881cb",
+    "group_id": "73c58022f20d495aa18885d718647f09",
+    "variable_name": "address",
+    "variable_value": "192.168.1.5"
   },
   "path": {
     "instance_id": "value",
@@ -86,6 +83,22 @@ hcloud APIG CreateEnvironmentVariableV2/v2 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  variable_value
+    string    The variable value can contain 1 to 255 characters. Only letters, digits, and special characters (_-/.:) are allowed.
+  env_id
+    string    Environment ID.
+  group_id
+    string    API group ID.
+  variable_name
+    string    Variable name, which can contain 3 to 32 characters, starting with a letter. Only letters, digits, hyphens (-), and underscores (_) are allowed. The variable name is equivalent to **#Name#** in an API definition. Characters between the number signs are case-sensitive. The variable name will be replaced with the variable value after API publication.
+    
+    > Chinese characters must be in UTF-8 or Unicode format.
+  id
+    string    Environment variable ID.
+```
 
 ## Output Examples
 

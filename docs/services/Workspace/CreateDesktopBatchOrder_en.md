@@ -172,71 +172,71 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_id": "value",
-      "handle_type": "value",
-      "promotion_plan_id": "value",
-      "sub_resource_sku": "value"
+      "desktop_pool_id": "string",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "promotion_plan_id": "string",
+      "sub_resource_sku": "string"
     },
     "add_volume_param": {
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_disk_id": "value",
-      "desktop_pool_id": "value",
-      "handle_type": "value",
-      "iops": 1,
-      "kms_id": "value",
-      "promotion_plan_id": "value",
-      "throughput": 1,
-      "volume_size": 1,
-      "volume_type": "value"
+      "desktop_pool_disk_id": "string",
+      "desktop_pool_id": "string",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "iops": 0,
+      "kms_id": "string",
+      "promotion_plan_id": "string",
+      "throughput": 0,
+      "volume_size": 0,
+      "volume_type": "string"
     },
-    "agency_urn": "value",
+    "agency_urn": "string",
     "change_image_param": {
-      "delay_time": 1,
+      "delay_time": 0,
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_id": "value",
-      "encrypt_type": "value",
-      "handle_type": "value",
-      "image_id": "value",
-      "image_spec_code": "value",
-      "image_type": "value",
-      "kms_id": "value",
-      "message": "value",
-      "promotion_plan_id": "value"
+      "desktop_pool_id": "string",
+      "encrypt_type": "KEEP",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "image_id": "string",
+      "image_spec_code": "string",
+      "image_type": "string",
+      "kms_id": "string",
+      "message": "string",
+      "promotion_plan_id": "string"
     },
     "delete_sub_resources_param": {
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_id": "value",
-      "handle_type": "value",
-      "promotion_plan_id": "value",
-      "sub_resource_type": "value"
+      "desktop_pool_id": "string",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "promotion_plan_id": "string",
+      "sub_resource_type": "string"
     },
     "extend_volume_param": {
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_disk_id": "value",
-      "desktop_pool_id": "value",
-      "handle_type": "value",
-      "new_size": 1,
-      "promotion_plan_id": "value"
+      "desktop_pool_disk_id": "string",
+      "desktop_pool_id": "string",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "new_size": 0,
+      "promotion_plan_id": "string"
     },
     "resize_param": {
       "desktop_ids": [
         {}
       ],
-      "desktop_pool_id": "value",
-      "handle_type": "value",
-      "mode": "value",
-      "product_id": "value",
-      "promotion_plan_id": "value"
+      "desktop_pool_id": "string",
+      "handle_type": "ONLY_FOR_EXPAND",
+      "mode": "string",
+      "product_id": "string",
+      "promotion_plan_id": "string"
     },
-    "type": "value"
+    "type": "ADD_VOLUME"
   },
   "path": {
     "project_id": "value"

@@ -46,9 +46,9 @@ hcloud BSS ListConsumeSubCustomers --skeleton
 ```json
 {
   "body": {
-    "bill_cycle": "value",
-    "limit": 1,
-    "offset": 1
+    "bill_cycle": "2022-03",
+    "limit": "10",
+    "offset": "0"
   }
 }
 ```

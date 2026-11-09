@@ -56,10 +56,10 @@ hcloud ImageSearch RunCreateInstance/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "level": 1,
-    "model": "value",
-    "name": "value",
+    "description": "string",
+    "level": 0,
+    "model": "string",
+    "name": "string",
     "tags": [
       {}
     ]

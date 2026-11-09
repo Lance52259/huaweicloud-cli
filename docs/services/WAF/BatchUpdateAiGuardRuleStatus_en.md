@@ -54,7 +54,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "rule_ids": [
       {}
     ],
-    "status": "value",
+    "status": "enable",
     "template_ids": [
       {}
     ]

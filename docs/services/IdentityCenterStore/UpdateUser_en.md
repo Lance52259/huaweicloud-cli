@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "operations": [
       {
-        "attribute_path": "value",
-        "attribute_value": "value"
+        "attribute_path": "string",
+        "attribute_value": "string"
       }
     ]
   },

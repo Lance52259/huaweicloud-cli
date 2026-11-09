@@ -46,10 +46,10 @@ hcloud SWR CreateInstanceInternalEndpoint --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "project_id": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "description": "string",
+    "project_id": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "instance_id": "value",

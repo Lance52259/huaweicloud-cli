@@ -67,6 +67,22 @@ hcloud CDN ListAccessControlTask/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    查询结果总数。
+  access_control_tasks.[N].id
+    string    任务id。
+  access_control_tasks.[N].urls.[N]
+    array<string>    url列表。
+  access_control_tasks.[N].status
+    string    任务状态，状态类型：processing：处理中；succeed：完成；failed：失败。
+  access_control_tasks.[N].action
+    string    任务类型，unban：解禁任务；ban：封禁任务。
+  access_control_tasks.[N].create_time
+    integer    创建时间戳（毫秒）。
+```
 
 ## 输出示例
 

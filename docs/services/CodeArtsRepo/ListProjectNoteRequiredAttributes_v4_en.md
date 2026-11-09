@@ -29,6 +29,21 @@ hcloud CodeArtsRepo ListProjectNoteRequiredAttributes/v4 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  note_required_attributes.[N].name
+    string    **Definition**
+    Mandatory field name.
+    Description: Body
+    Severity: Severity
+    Assignee: AssigneeId
+    Comment type: ReviewCategories
+    Comment module: ReviewModules
+  note_required_attributes.[N].is_required
+    boolean    **Definition**
+    Mandatory or not.
+```
 
 ## Output Examples
 

@@ -48,6 +48,54 @@ hcloud CodeArtsRepo ListFileUpperTreeEntries/v4 --cli-profile=profileName --repo
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    **参数解释：**
+    提交ID。
+    **取值范围：**
+    不涉及。
+  [N].name
+    string    **参数解释：**
+    文件名称。
+    **取值范围：**
+    不涉及。
+  [N].type
+    string    **参数解释：**
+    文件结构。
+    **取值范围：**
+    - commit, 子模块。
+    - tree, 目录。
+    - blob, 文件
+  [N].path
+    string    **参数解释：**
+    文件路径。
+    **取值范围：**
+    不涉及
+  [N].level
+    integer    **参数解释：**
+    当前所在目录层级。
+    **取值范围：**
+    不涉及
+  [N].isShownDropDown
+    boolean    **参数解释：**
+    是否下拉。
+    **取值范围：**
+    - false, 不下拉。
+    - true, 下拉
+  [N].folder
+    boolean    **参数解释：**
+    是否折叠。
+    **取值范围：**
+    - false, 不折叠。
+    - true, 折叠。
+  [N].submodule_link
+    string    **参数解释：**
+    子模块连接。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

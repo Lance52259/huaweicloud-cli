@@ -73,30 +73,75 @@ hcloud CodeArtsCheck CheckRulesetParameters --cli-profile=profileName --cli-json
 成功响应（HTTP 200）字段：
 
 ```text
-  data.[N].check_id
-    integer    检查工具ID
-  data.[N].name
-    string    编译参数名称
-  data.[N].checker_configs.[N].name
-    string    检查参数名称
-  data.[N].checker_configs.[N].cfg_key
-    string    检查参数对应的key值
-  data.[N].checker_configs.[N].default_value
-    string    检查参数默认值
-  data.[N].checker_configs.[N].option_value
-    string    检查参数可选项
-  data.[N].checker_configs.[N].is_required
-    integer    0：非必填，1：必填
-  data.[N].checker_configs.[N].description
-    string    检查参数说明
-  data.[N].checker_configs.[N].type
-    integer    参数类型，0：文本，2：有可选项
-  data.[N].checker_configs.[N].status
-    string    参数状态，on：启用，off：未启用
-  data.[N].checker_configs.[N].value
-    string    检查参数值
+  data
+    array    **参数解释：**
+    历史记录数据。
+  data.check_id
+    integer    **参数解释：**
+    检查工具ID。
+    **取值范围:**
+    ≥0
+  data.checker_configs
+    array    **参数解释：**
+    检查参数配置信息。
+  data.checker_configs.cfg_key
+    string    **参数解释：**
+    检查参数对应的Key值。
+    **取值范围:**
+    不涉及。
+  data.checker_configs.default_value
+    string    **参数解释：**
+    检查参数默认值。
+    **取值范围:**
+    不涉及。
+  data.checker_configs.description
+    string    **参数解释：**
+    检查参数说明。
+    **取值范围:**
+    不涉及。
+  data.checker_configs.is_required
+    integer    **参数解释：**
+    是否必填参数。
+    **取值范围:**
+    - 0：非必填。
+    - 1：必填。
+  data.checker_configs.name
+    string    **参数解释：**
+    检查参数名称。
+    **取值范围:**
+    不涉及。
+  data.checker_configs.option_value
+    string    **参数解释：**
+    检查参数可选项。
+    **取值范围:**
+    不涉及。
+  data.checker_configs.status
+    string    **参数解释：**
+    参数状态。
+    **取值范围:**
+    - on：启用。
+    - off：未启用。
+  data.checker_configs.type
+    integer    **参数解释：**
+    参数类型。
+    **取值范围:**
+    - 0：文本。
+    - 2：有可选项。
+  data.checker_configs.value
+    string    **参数解释：**
+    检查参数值。
+    **取值范围:**
+    不涉及。
+  data.name
+    string    **参数解释：**
+    编译参数名称。
+    **取值范围:**
+    不涉及。
   total
-    integer    总数
+    integer    **参数解释：**
+    总数。
+    **取值范围:**
+    ≥0
 ```
 
 ## 输出示例
@@ -104,7 +149,28 @@ hcloud CodeArtsCheck CheckRulesetParameters --cli-profile=profileName --cli-json
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "data": [
+    {
+      "check_id": 11,
+      "checker_configs": [
+        {
+          "cfg_key": "javaCompileTool",
+          "default_value": "maven",
+          "description": "java编译工具",
+          "is_required": 0,
+          "name": "java编译工具",
+          "option_value": "maven,gradle",
+          "status": "off",
+          "type": 2,
+          "value": "maven"
+        }
+      ],
+      "name": "Java"
+    }
+  ],
+  "total": 2
+}
 ```
 ### 错误响应示例（HTTP 400）
 

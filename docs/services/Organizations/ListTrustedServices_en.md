@@ -32,6 +32,18 @@ hcloud Organizations ListTrustedServices --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  trusted_services.[N].service_principal
+    string    Name of a trusted service.
+  trusted_services.[N].enabled_at
+    string    Date when the trusted service was integrated with Organizations
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

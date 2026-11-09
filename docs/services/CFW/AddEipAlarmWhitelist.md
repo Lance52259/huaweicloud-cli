@@ -101,15 +101,15 @@ hcloud CFW AddEipAlarmWhitelist --skeleton
   "body": {
     "eip_infos": [
       {
-        "eip_id": "value",
-        "fw_instance_id": "value",
-        "object_id": "value",
-        "public_ip": "value",
-        "public_ipv6": "value",
-        "type": 1
+        "eip_id": "string",
+        "fw_instance_id": "string",
+        "object_id": "string",
+        "public_ip": "string",
+        "public_ipv6": "string",
+        "type": 0
       }
     ],
-    "fw_instance_id": "value"
+    "fw_instance_id": "string"
   },
   "path": {
     "project_id": "value"

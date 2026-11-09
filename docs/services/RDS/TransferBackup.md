@@ -53,7 +53,7 @@ hcloud RDS TransferBackup --skeleton
     ],
     "destination": "value",
     "instance_id": "value",
-    "prefix": "value"
+    "prefix": "test\\"
   },
   "path": {
     "instance_id": "value",

@@ -74,11 +74,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "quotas": [
       {
-        "enterprise_project_id": "value",
+        "enterprise_project_id": "string",
         "quota": {
-          "instance": 1,
-          "ram": 1,
-          "vcpus": 1
+          "instance": 0,
+          "ram": 0,
+          "vcpus": 0
         }
       }
     ]
@@ -104,22 +104,6 @@ hcloud GaussDBforNoSQL ModifyEpsQuotas --cli-profile=profileName --cli-jsonInput
 
 ## Output Examples
 
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

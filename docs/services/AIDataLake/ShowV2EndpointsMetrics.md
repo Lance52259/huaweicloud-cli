@@ -93,9 +93,86 @@ hcloud AIDataLake ShowV2EndpointsMetrics --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  data.[N].collection_time
+    integer    **参数解释**：数据时间（秒）。
+    **取值范围**：不涉及。
+  data.[N].values.[N].metric_name
+    string    **参数解释**：指标名称。
+    **取值范围**：监控指标与端点引擎类型相关，具体支持的指标如下：
+      - aura_job类型端点支持的指标参见：[[端点监控指标](https://support.huaweicloud.com/usermanual-aidatalake/aidatalake_01_0075.html)](tag:HEC)[[端点监控指标](https://support.huaweicloud.com/intl/zh-cn/usermanual-aidatalake/aidatalake_01_0075.html)](tag:hws_hk)。
+      - spark（SPARK_JOB / SPARK_SQL）类型端点支持的指标参见：[[端点监控指标](https://support.huaweicloud.com/usermanual-aidatalake/aidatalake_01_0067.html)](tag:HEC)[[端点监控指标](https://support.huaweicloud.com/intl/zh-cn/usermanual-aidatalake/aidatalake_01_0067.html)](tag:hws_hk)。
+  data.[N].values.[N].metric_value
+    number    **参数解释**：指标值。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "data": [
+    {
+      "collection_time": 1781589000,
+      "values": [
+        {
+          "metric_name": "CPU_RATE",
+          "metric_value": 0.5
+        }
+      ]
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

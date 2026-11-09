@@ -45,6 +45,28 @@ hcloud CodeArtsRepo ShowRepositoryInheritSettingSource/v4 --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  source_type
+    string    **Definition:**
+    Source type.
+    **Value range:**
+    - **project**: Project.
+    - **group**: Repository group.
+    - **repository**: Repository.
+  source_id
+    string    **Definition:**
+    Source ID.
+    **Value range:**
+    1–2147483647
+  upward_inherit_editable
+    boolean    **Definition:**
+    Whether the inheritance settings can be modified.
+    **Value range:**
+    - **true**: Yes.
+    - **false**: No.
+```
 
 ## Output Examples
 

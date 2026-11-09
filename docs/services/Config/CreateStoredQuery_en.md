@@ -45,10 +45,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "expression": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "expression": "string",
+    "name": "string",
+    "type": "account"
   },
   "path": {
     "domain_id": "value"
@@ -71,18 +71,18 @@ hcloud Config CreateStoredQuery --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  created
-    string    Specifies the ResourceQL creation time.
-  description
-    string    Specifies the ResourceQL description.
-  expression
-    string    Specifies the ResourceQL expression.
   id
     string    ResourceQL ID
   name
     string    Specifies the ResourceQL name.
+  description
+    string    Specifies the ResourceQL description.
   type
     string    Indicates a customized query type. The options are account and aggregator.
+  expression
+    string    Specifies the ResourceQL expression.
+  created
+    string    Specifies the ResourceQL creation time.
   updated
     string    Specifies the time when ResourceQL is updated.
 ```

@@ -62,7 +62,7 @@ hcloud SA CreateAlertRuleSimulation/v2 --skeleton
   "body": {
     "event_grouping": true,
     "from": 1,
-    "pipe_id": "value",
+    "pipe_id": "ead2769b-afb0-45dd-b9fa-a2953e6ac82f",
     "query": "value",
     "query_type": "value",
     "to": 1,

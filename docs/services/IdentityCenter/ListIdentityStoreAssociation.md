@@ -32,6 +32,20 @@ hcloud IdentityCenter ListIdentityStoreAssociation --cli-profile=profileName --i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identity_store_associations.[N].identity_store_id
+    string    关联到IAM身份中心实例的身份源的全局唯一标识符（ID）。
+  identity_store_associations.[N].identity_store_type
+    string    身份源类型
+  identity_store_associations.[N].authentication_type
+    string    登录认证类型
+  identity_store_associations.[N].provisioning_type.[N]
+    array<string>    预配类型
+  identity_store_associations.[N].status
+    string    身份源是否启用状态
+```
 
 ## 输出示例
 

@@ -214,33 +214,33 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database_repl_scope": "value",
+    "database_repl_scope": "string",
     "db_configs": [
       {
-        "param_name": "value",
-        "value": "value"
+        "param_name": "string",
+        "value": "string"
       }
     ],
-    "is_instance_level_sync": "value",
-    "is_support_reg_exp": "value",
-    "source_database_name": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
+    "is_instance_level_sync": "string",
+    "is_support_reg_exp": "string",
+    "source_database_name": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
     "table_repl_config": {
-      "repl_scope": "value",
-      "repl_type": "value",
+      "repl_scope": "all",
+      "repl_type": "include_tables",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "value",
-        "table_name": "value"
+        "table_config": "string",
+        "table_name": "string"
       }
     ],
-    "target_database_name": "value",
-    "task_name": "value"
+    "target_database_name": "string",
+    "task_name": "string"
   },
   "path": {
     "instance_id": "value",

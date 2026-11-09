@@ -64,28 +64,28 @@ hcloud IEF CreateBatchJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "job_content": {
-      "target_type": "value",
+      "target_type": "string",
       "targets": [
         {
           "extension_info": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ],
-          "target_id": "value"
+          "target_id": "string"
         }
       ],
-      "task_data": "value"
+      "task_data": "string"
     },
-    "job_name": "value",
-    "job_type": "value",
+    "job_name": "string",
+    "job_type": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

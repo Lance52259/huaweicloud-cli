@@ -41,6 +41,36 @@ hcloud CodeArtsRepo ListManageableGroups/v4 --cli-profile=profileName --project_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].full_name
+    string    **参数解释：**
+    代码组全名。
+  [N].id
+    integer    **参数解释：**
+    代码组id。
+  [N].name
+    string    **参数解释：**
+    代码组名。
+    **取值范围：**
+    字符串长度不少于0，不超过256。
+  [N].full_path
+    string    **参数解释：**
+    全路径。
+    **取值范围：**
+    字符串长度不少于0，不超过1000。
+  [N].path
+    string    **参数解释：**
+    路径。
+    **取值范围：**
+    字符串长度不少于0，不超过1000。
+  [N].visibility
+    string    **参数解释：**
+    可见性。
+    **取值范围：**
+    private public。
+```
 
 ## 输出示例
 

@@ -40,43 +40,81 @@ hcloud AIDataLake ShowV2Storage --cli-profile=profileName --storage_id=value --w
 成功响应（HTTP 200）字段：
 
 ```text
-  capacity
-    string    **参数解释**：存储资源容量配置。
-  capacity.avail_capacity
-    number    **参数解释**：资源存储可用容量大小。
-  capacity.size
-    number    **参数解释**：资源存储容量大小。
-  capacity.spec_code
-    string    **参数解释**：资源规格。
-  capacity.type
-    string    **参数解释**：资源类型。
+  id
+    string    **参数解释**：存储资源ID。
+    **取值范围**：长度为1~64。
+  share_id
+    string    **参数解释**：sfs turbo的文件系统ID。
+    **取值范围**：长度为1~64。
+  name
+    string    **参数解释**：存储资源名称。
+    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
+  description
+    string    **参数解释**：资源描述信息。
+    **取值范围**：长度为1~500。
+  status
+    string    **参数解释**：存储资源状态。
+  status
+    string    **参数解释**：Storage状态。
     **取值范围**：
-      - File：文件存储。
-      - Cache：缓存存储。
+      - CREATING：创建中。
+      - RUNNING：运行中。
+      - CREATE_FAILED：创建失败。
+      - DELETING：删除中。
+      - DELETED：已删除。
+      - UPDATING：更新中。
+      - UPDATE_FAILED：更新失败。
+      - DELETE_FAILED：删除失败。
+      - FROZEN：冻结。
+      - EXPANDING：扩容中。
+      - EXPANDING_FAILED：扩容失败。
   charge_mode
     string    **参数解释**：计费模式。
     **取值范围**：
       - postPaid：按需计费。
       - prePaid：包周期计费。
+  charge_mode
+    string    **参数解释**：计费模式。
+    **取值范围**：
+      - postPaid：按需计费。
+      - prePaid：包周期计费。
+  capacity
+    string    **参数解释**：存储资源容量配置。
+  capacity.type
+    string    **参数解释**：资源类型。
+    **取值范围**：
+      - File：文件存储。
+      - Cache：缓存存储。
+  capacity.size
+    number    **参数解释**：资源存储容量大小。
+  capacity.spec_code
+    string    **参数解释**：资源规格。
+  capacity.avail_capacity
+    number    **参数解释**：资源存储可用容量大小。
   create_time
     string    -
+  create_time
+    string    **参数解释**：资源创建时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
+  update_time
+    string    -
+  update_time
+    string    **参数解释**：资源更新时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
   creator
     string    **参数解释**：资源所有者信息。
-  creator.domain_id
-    string    **参数解释**：租户ID。
-    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
   creator.domain_name
     string    **参数解释**：租户名称。
     **取值范围**：支持中文字符、英文字母、数字及特殊字符，长度为1~64个字符。
-  creator.user_id
-    string    **参数解释**：用户ID。
+  creator.domain_id
+    string    **参数解释**：租户ID。
     **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
   creator.user_name
     string    **参数解释**：用户名称。
     **取值范围**：支持英文字母、数字、下划线的组合，长度为1~64个字符。
-  description
-    string    **参数解释**：资源描述信息。
-    **取值范围**：长度为1~500。
+  creator.user_id
+    string    **参数解释**：用户ID。
+    **取值范围**：支持英文字母、数字及中划线，长度为1~64个字符。
   error
     string    **参数解释**：失败时返回的文本消息内容，包含错误码、错误描述。
   error.error_code
@@ -85,19 +123,6 @@ hcloud AIDataLake ShowV2Storage --cli-profile=profileName --storage_id=value --w
   error.error_msg
     string    **参数解释**：失败状态时的错误信息。
     **取值范围**：支持中文字符、英文字母、数字及特殊字符，长度为0~1024个字符。
-  id
-    string    **参数解释**：存储资源ID。
-    **取值范围**：长度为1~64。
-  name
-    string    **参数解释**：存储资源名称。
-    **取值范围**：支持小写字母、数字、中划线，必须字母开头、字母或数字结尾，长度为1~63个字符。
-  share_id
-    string    **参数解释**：sfs turbo的文件系统ID。
-    **取值范围**：长度为1~64。
-  status
-    string    **参数解释**：存储资源状态。
-  update_time
-    string    -
 ```
 
 ## 输出示例
@@ -112,8 +137,8 @@ hcloud AIDataLake ShowV2Storage --cli-profile=profileName --storage_id=value --w
     "spec_code": "aidatalake.storage.sfsturbo.40MBps",
     "type": "File"
   },
-  "charge_mode": "postPaid",
-  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "charge_mode": {},
+  "create_time": {},
   "creator": {
     "domain_id": "string",
     "domain_name": "string",
@@ -128,8 +153,53 @@ hcloud AIDataLake ShowV2Storage --cli-profile=profileName --storage_id=value --w
   "id": "string",
   "name": "string",
   "share_id": "string",
-  "status": "RUNNING",
-  "update_time": "2025-01-10T03:37:12.000+00:00"
+  "status": {},
+  "update_time": {}
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

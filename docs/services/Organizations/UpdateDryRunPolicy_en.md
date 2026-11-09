@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "name": "value"
+    "content": "string",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "policy_id": "value"
@@ -67,6 +67,24 @@ hcloud Organizations UpdateDryRunPolicy --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy.content
+    string    Text content of the policy.
+  policy.policy_summary.is_builtin
+    boolean    A boolean value indicating whether the specified policy is a system policy. If the value is true, the policy is a system policy. You can attach the policy to roots, OUs, or accounts, but you cannot edit it.
+  policy.policy_summary.description
+    string    Description of the policy.
+  policy.policy_summary.id
+    string    Unique ID of the policy.
+  policy.policy_summary.urn
+    string    Uniform resource name of the policy.
+  policy.policy_summary.name
+    string    Name of the policy.
+  policy.policy_summary.type
+    string    Policy type. It can be service_control_policy or tag_policy.
+```
 
 ## Output Examples
 

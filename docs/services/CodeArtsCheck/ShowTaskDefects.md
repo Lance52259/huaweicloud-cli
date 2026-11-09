@@ -67,62 +67,6 @@ hcloud CodeArtsCheck ShowTaskDefects --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  defects.[N].defect_id
-    string    缺陷的id
-  defects.[N].defect_checker_name
-    string    缺陷对应检查项的名称
-  defects.[N].defect_status
-    string    缺陷的状态0为解决 1已解决 2已忽略
-  defects.[N].rule_system_tags
-    string    规则标签,多个标签用逗号隔开
-  defects.[N].rule_name
-    string    规则名
-  defects.[N].line_number
-    string    缺陷所在文件行号
-  defects.[N].defect_content
-    string    缺陷描述
-  defects.[N].defect_level
-    string    缺陷等级，0致命，1严重，2一般，3提示
-  defects.[N].file_path
-    string    缺陷文件路径
-  defects.[N].created_at
-    string    创建时间
-  defects.[N].issue_key
-    string    问题唯一标识
-  defects.[N].fragment.[N].line_num
-    string    行号
-  defects.[N].fragment.[N].line_content
-    string    该行代码内容
-  defects.[N].fragment.[N].start_offset
-    integer    缺陷开始列号
-  defects.[N].fragment.[N].end_offset
-    integer    缺陷结束列号
-  defects.[N].events.[N].description
-    string    描述
-  defects.[N].events.[N].fix_suggestions.[N]
-    array<string>    fix suggestions
-  defects.[N].events.[N].line
-    integer    缺陷所在行
-  defects.[N].events.[N].end_line
-    integer    缺陷结束行
-  defects.[N].events.[N].code_context_start_line
-    integer    缺陷开始行
-  defects.[N].events.[N].main
-    boolean    代码片段
-  defects.[N].events.[N].path
-    string    file path
-  defects.[N].events.[N].tag
-    string    标签
-  defects.[N].events.[N].main_buggy_code
-    string    main buggy code
-  defects.[N].events.[N].code_context
-    string    code context
-  total
-    integer    总数
-```
 
 ## 输出示例
 

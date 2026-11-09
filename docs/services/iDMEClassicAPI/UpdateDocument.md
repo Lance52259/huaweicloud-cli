@@ -157,12 +157,12 @@ hcloud iDMEClassicAPI UpdateDocument --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "document_id": "value",
-      "instance_id": "value",
-      "modifier": "value",
-      "title": "value"
+      "document_id": "string",
+      "instance_id": "string",
+      "modifier": "string",
+      "title": "string"
     }
   },
   "path": {

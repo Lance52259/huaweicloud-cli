@@ -44,7 +44,7 @@ hcloud IoTEdge CreateInstallCmd/v2 --skeleton
 ```json
 {
   "body": {
-    "host_tag": "value"
+    "host_tag": "DEFAULT"
   },
   "path": {
     "edge_node_id": "value",

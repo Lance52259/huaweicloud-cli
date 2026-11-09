@@ -19,6 +19,15 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --protectable_type
     required    string    path    对象类型
+  --enterprise_project_id
+    optional    string    query    **参数解释：**
+    企业项目ID，获取企业项目ID请参考[查询企业项目列表](https://support.huaweicloud.com/api-em/zh-cn_topic_0121230880.html)(tag:hws)[查询企业项目列表](https://support.huaweicloud.com/intl/zh-cn/api-em/zh-cn_topic_0121230880.html)(tag:hws_hk)[《企业管理API参考》“查询企业项目列表”章节](tag:ctc,dt,tm,sbc,hws_eu,fcs_vm,hcso_dt,srg)
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --id
     optional    string    query    根据资源id过滤
   --limit
@@ -56,6 +65,7 @@ hcloud CBR ListProtectable --skeleton
     "protectable_type": "value"
   },
   "query": {
+    "enterprise_project_id": "value",
     "id": "value",
     "limit": 1,
     "marker": "value",

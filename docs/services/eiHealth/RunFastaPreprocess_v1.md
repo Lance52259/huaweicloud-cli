@@ -50,12 +50,12 @@ hcloud eiHealth RunFastaPreprocess/v1 --skeleton
 ```json
 {
   "body": {
-    "count_limit": 1,
+    "count_limit": 100,
     "file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "FASTA",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.fasta"
     },
     "preview_count": 1
   },

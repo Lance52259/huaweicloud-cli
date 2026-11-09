@@ -56,10 +56,10 @@ hcloud Meeting UpdateResource --skeleton
 ```json
 {
   "body": {
-    "expireDate": 1,
-    "id": "value",
+    "expireDate": 2549030400000,
+    "id": "733ff391f2a14360af3b93bd1325f9f9",
     "isDisabled": true,
-    "type": "value"
+    "type": "VMR"
   },
   "path": {
     "corp_id": "value"

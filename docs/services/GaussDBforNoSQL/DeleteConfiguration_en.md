@@ -34,14 +34,6 @@ hcloud GaussDBforNoSQL DeleteConfiguration --cli-profile=profileName --project_i
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

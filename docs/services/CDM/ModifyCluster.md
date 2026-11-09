@@ -54,13 +54,13 @@ hcloud CDM ModifyCluster --skeleton
 ```json
 {
   "body": {
-    "autoOff": true,
-    "autoRemind": true,
-    "email": "value",
-    "phoneNum": "value",
-    "scheduleBootOff": true,
-    "scheduleBootTime": "value",
-    "scheduleOffTime": "value"
+    "autoOff": false,
+    "autoRemind": false,
+    "email": "xxx@xxx.com",
+    "phoneNum": "xxx",
+    "scheduleBootOff": false,
+    "scheduleBootTime": "00:00:00",
+    "scheduleOffTime": "10:00:00"
   },
   "path": {
     "cluster_id": "value",

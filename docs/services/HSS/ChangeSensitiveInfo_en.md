@@ -80,8 +80,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "operate_type": "value",
-    "sensitive_info_id": "value"
+    "operate_type": "ignore",
+    "sensitive_info_id": "string"
   },
   "path": {
     "project_id": "value"

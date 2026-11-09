@@ -30,6 +30,18 @@ hcloud CodeArtsRepo CreateTenantKmsGrant/v4 --cli-profile=profileName --tenant_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tenant_id
+    string    **参数解释：**
+    租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  assumed
+    boolean    **参数解释：**
+    是否有委托和授权。
+```
 
 ## 输出示例
 

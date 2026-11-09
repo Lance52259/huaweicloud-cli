@@ -59,7 +59,7 @@ hcloud HSS ModifyLoginCommonIp --skeleton
     "host_id_list": [
       {}
     ],
-    "ip_addr": "value"
+    "ip_addr": "192.168.10.0/255.255.255.0"
   },
   "path": {
     "project_id": "value"

@@ -155,31 +155,31 @@ hcloud DWS CreateDisasterRecovery --skeleton
 {
   "body": {
     "disaster_recovery": {
-      "cluster_role": "value",
-      "discovery_recovery_id": "value",
-      "dr_sync_period": "value",
-      "dr_type": "value",
-      "name": "value",
-      "primary_cluster_id": "value",
+      "cluster_role": "string",
+      "discovery_recovery_id": "string",
+      "dr_sync_period": "30m",
+      "dr_type": "az",
+      "name": "test_disaster",
+      "primary_cluster_id": "3ef5daaa-d017-4354-80b3-8a69caf2e094",
       "primary_cluster_info": {
-        "cidr": "value",
-        "cluster_id": "value",
-        "cluster_name": "value",
-        "db_admin_pwd": "value",
-        "disaster_recovery_id": "value",
-        "endpoint": "value",
-        "gateway_ip": "value",
-        "internal_ips": "value",
-        "kernel_version": "value",
-        "private_ips": "value"
+        "cidr": "string",
+        "cluster_id": "string",
+        "cluster_name": "string",
+        "db_admin_pwd": "string",
+        "disaster_recovery_id": "string",
+        "endpoint": "string",
+        "gateway_ip": "string",
+        "internal_ips": "string",
+        "kernel_version": "string",
+        "private_ips": "string"
       },
-      "primary_cluster_project_id": "value",
-      "primary_cluster_region": "value",
-      "primary_obs_bucket": "value",
-      "standby_cluster_id": "value",
-      "standby_cluster_project_id": "value",
-      "standby_cluster_region": "value",
-      "standby_obs_bucket": "value"
+      "primary_cluster_project_id": "string",
+      "primary_cluster_region": "string",
+      "primary_obs_bucket": "",
+      "standby_cluster_id": "a07cb2f7-b17e-4d95-923b-a33d0c884d37",
+      "standby_cluster_project_id": "string",
+      "standby_cluster_region": "string",
+      "standby_obs_bucket": ""
     }
   },
   "path": {

@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group": "value",
+    "group": "common",
     "params": [
       {
-        "key": "value",
-        "target_value": "value"
+        "key": "string",
+        "target_value": "string"
       }
     ]
   },

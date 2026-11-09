@@ -97,35 +97,35 @@ hcloud AS UpdateScalingV2Policy --skeleton
 ```json
 {
   "body": {
-    "alarm_id": "value",
-    "cool_down_time": 1,
-    "description": "value",
+    "alarm_id": "string",
+    "cool_down_time": 900,
+    "description": "string",
     "interval_alarm_actions": [
       {
-        "limits": 1,
-        "lower_bound": 1,
-        "operation": "value",
-        "percentage": 1,
-        "size": 1,
-        "upper_bound": 1
+        "limits": 0,
+        "lower_bound": 0,
+        "operation": "string",
+        "percentage": 0,
+        "size": 0,
+        "upper_bound": 0
       }
     ],
     "scaling_policy_action": {
-      "limits": 1,
-      "operation": "value",
-      "percentage": 1,
+      "limits": 10,
+      "operation": "ADD",
+      "percentage": 0,
       "size": 1
     },
-    "scaling_policy_name": "value",
-    "scaling_policy_type": "value",
-    "scaling_resource_id": "value",
-    "scaling_resource_type": "value",
+    "scaling_policy_name": "hth_aspolicy_1\"",
+    "scaling_policy_type": "ALARM",
+    "scaling_resource_id": "8ade64b5-d685-40b8-8582-4ce306ea37a6",
+    "scaling_resource_type": "BANDWIDTH",
     "scheduled_policy": {
-      "end_time": "value",
-      "launch_time": "value",
-      "recurrence_type": "value",
-      "recurrence_value": "value",
-      "start_time": "value"
+      "end_time": "string",
+      "launch_time": "string",
+      "recurrence_type": "Daily",
+      "recurrence_value": "string",
+      "start_time": "string"
     }
   },
   "path": {

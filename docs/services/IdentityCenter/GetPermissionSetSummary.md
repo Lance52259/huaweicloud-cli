@@ -32,6 +32,18 @@ hcloud IdentityCenter GetPermissionSetSummary --cli-profile=profileName --instan
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  permission_sets
+    integer    已创建的权限集数量
+  permission_sets_quota
+    integer    权限集配额
+  permission_policy_count_quota
+    integer    允许权限集可绑定的策略配额
+  permission_policy_quota
+    integer    允许权限集可绑定的身份策略配额
+```
 
 ## 输出示例
 

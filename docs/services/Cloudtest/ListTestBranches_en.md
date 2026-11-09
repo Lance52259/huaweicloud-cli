@@ -1,0 +1,226 @@
+# ListTestBranches
+
+List branches
+
+- Service: Cloudtest (Cloudtest)
+- API Version: v1
+- Request: `GET /v4/branches`
+
+## Options
+
+### Global Parameters
+
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### Operation Parameters
+
+```text
+  --project_uuid
+    required    string    query    Project ID (in cloud dragon scenario, pass microservice ID)
+  --sort_field
+    optional    string    query    Sort field
+  --sort_type
+    optional    string    query    Sort type
+```
+
+## Examples
+
+```bash
+hcloud Cloudtest ListTestBranches --cli-profile=profileName --project_uuid=value
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    success|error;
+  result.total
+    integer    If the number of start records is greater than the actual total number of records, the value is 0. This parameter is available only for pagination requests.
+  result.value.[N].uri
+    string    Resource URI
+  result.value.[N].type
+    string    Resource Type
+  result.value.[N].author
+    string    Creator
+  result.value.[N].name
+    string    Name
+  result.value.[N].rank
+    integer    Level
+  result.value.[N].version
+    string    Version to be tested
+  result.value.[N].owner
+    string    Owner
+  result.value.[N].creator
+    string    Creator ID
+  result.value.[N].iterations
+    string    associative iteration
+  result.value.[N].description
+    string    Description
+  result.value.[N].region
+    string    Region
+  result.value.[N].last_modifier
+    string    Last Modification user
+  result.value.[N].last_modified
+    string    Last Modification Time
+  result.value.[N].last_modified_timestamp
+    integer    Last Modification Timestamp
+  result.value.[N].last_change_time
+    string    Last Change Time
+  result.value.[N].version_uri
+    string    Version URI
+  result.value.[N].origin_uri
+    string    Source resource URI
+  result.value.[N].parent_uri
+    string    Parent resource URI
+  result.value.[N].parent_path
+    string    Parent resource path
+  result.value.[N].creation_version_uri
+    string    Creation version URI
+  result.value.[N].creation_date
+    string    Creation time
+  result.value.[N].creation_date_timestamp
+    integer    Creation timestamp
+  result.value.[N].author_name
+    string    author
+  result.value.[N].comment
+    string    Remark
+  result.value.[N].number
+    string    Number
+  result.value.[N].is_master
+    integer    Indicates whether the branch is a master branch.
+  result.value.[N].is_iterator
+    integer    Indicates whether it is an iteration.
+  result.value.[N].plan_start_date
+    string    Start Time
+  result.value.[N].plan_end_date
+    string    End Time
+  result.value.[N].service_id
+    string    Microservice ID
+  result.value.[N].service_name
+    string    Microservice Name
+  result.value.[N].pbi_id
+    string    PBI ID
+  result.value.[N].pbi_name
+    string    PBI Information(JSON)
+  result.value.[N].plan_id
+    string    test plan ID
+  result.value.[N].metric_pbi_ids
+    string    metric PBI ID
+  result.value.[N].metric_pbi_id_names
+    string    metric PBI names list
+  result.value.[N].last_syn_date
+    string    Last Synchronization Time
+  result.value.[N].is_closed
+    string    Indicates whether the version is disabled.
+  result.value.[N].asyn_git
+    string    Indicates whether to synchronize the Git library.
+  result.value.[N].schema_no
+    integer    Schema ID
+  result.value.[N].finish_date
+    string    Actual iteration completion time
+  result.value.[N].owner_name
+    string    Owner Name
+  result.value.[N].creator_name
+    string    Creator Name
+  result.value.[N].current_stage
+    string    Current stage
+  result.value.[N].service_types
+    string    Service Type
+  result.value.[N].risk_rating
+    integer    Risk Level
+  result.value.[N].risk_des
+    string    risk Description
+  result.value.[N].project_uuid
+    string    Project UUID
+  result.value.[N].domain_id
+    string    domain ID
+  result.value.[N].pi_id
+    string    PI ID
+  result.reason
+    string    Content of a service failure message. This parameter is available only for internal interfaces.
+  result.page_size
+    integer    -
+  result.page_no
+    integer    -
+  result.has_more
+    boolean    -
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "result": {
+    "has_more": true,
+    "page_no": 0,
+    "page_size": 0,
+    "reason": "string",
+    "total": 0,
+    "value": [
+      {
+        "asyn_git": "0",
+        "author": "efdb403066474ab08836b9eeaaa23bca",
+        "author_name": "tester",
+        "comment": "Remarks",
+        "creation_date": "string",
+        "creation_date_timestamp": 1660617231016,
+        "creation_version_uri": "001s16gt68e",
+        "creator": "efdb403066474ab08836b9eeaaa23bca",
+        "creator_name": "Bob",
+        "current_stage": "create",
+        "description": "Description",
+        "domain_id": "077825a74480d4cc0f4ac01fd3fad800",
+        "finish_date": "string",
+        "is_closed": "0",
+        "is_iterator": 0,
+        "is_master": 0,
+        "iterations": "[\"12574997\"]",
+        "last_change_time": "string",
+        "last_modified": "string",
+        "last_modified_timestamp": 1660617231016,
+        "last_modifier": "efdb403066474ab08836b9eeaaa23bca",
+        "last_syn_date": "string",
+        "metric_pbi_id_names": "[{\"pbiName\":{\"pbiName\":\"HUTAF TMSS V600R013C00\",\"pbiPath\":[{\"catagary\":\"402-00024751\",\"id\":\"23381614\"}]},\"pbiId\":\"23381614\"}]",
+        "metric_pbi_ids": "7075714;",
+        "name": "Name",
+        "number": 123,
+        "origin_uri": "001rv5i9u14",
+        "owner": "efdb403066474ab08836b9eeaaa23bca",
+        "owner_name": "xxx",
+        "parent_path": "/b6c4288728234a2e804b6df9465d7b5b/001s16gt68e",
+        "parent_uri": "001s16gt68e",
+        "pbi_id": "23381614",
+        "pbi_name": "{\"pbiName\":\"HUTAF TMSS V600R013C00\",\"pbiPath\":[]}",
+        "pi_id": "1",
+        "plan_end_date": "string",
+        "plan_id": "16086987a0274cf98acd255c3029d589",
+        "plan_start_date": "string",
+        "project_uuid": "1f22e3511dd348e38131b4066afbd0b4",
+        "rank": 1,
+        "region": "cn-north-7",
+        "risk_des": "There are risks.",
+        "risk_rating": 0,
+        "schema_no": 12,
+        "service_id": "73ad9ecbf32f44928b51a5d2c96720b8",
+        "service_name": "CloudTMSSTest",
+        "service_types": "[\"0\",\"1\",\"6\"]",
+        "type": "TestVersion",
+        "uri": "001s16gt6q5",
+        "version": "1.0.0",
+        "version_uri": "001s16gt68e"
+      }
+    ]
+  },
+  "status": "string"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

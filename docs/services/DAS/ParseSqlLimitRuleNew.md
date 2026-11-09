@@ -46,10 +46,10 @@ hcloud DAS ParseSqlLimitRuleNew --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "keep_operators": true,
-    "original_sql": "value",
-    "type": "value",
+    "engine_type": "mysql",
+    "keep_operators": false,
+    "original_sql": "SELECT * FROM users WHERE id = 1",
+    "type": "SELECT",
     "use_template": true
   },
   "path": {

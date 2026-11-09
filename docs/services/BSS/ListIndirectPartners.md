@@ -49,12 +49,12 @@ hcloud BSS ListIndirectPartners --skeleton
 ```json
 {
   "body": {
-    "account_name": "value",
-    "associated_on_begin": "value",
-    "associated_on_end": "value",
-    "indirect_partner_id": "value",
-    "limit": 1,
-    "offset": 1
+    "account_name": "account_name",
+    "associated_on_begin": "2017-12-17T10:32:02Z",
+    "associated_on_end": "2017-12-17T10:32:02Z",
+    "indirect_partner_id": "c9e731c4663646988ef4cdb3122837b6",
+    "limit": "10",
+    "offset": "0"
   }
 }
 ```

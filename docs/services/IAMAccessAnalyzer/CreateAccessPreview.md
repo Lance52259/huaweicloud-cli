@@ -48,17 +48,17 @@ hcloud IAMAccessAnalyzer CreateAccessPreview --skeleton
   "body": {
     "configurations": {
       "iam_agency": {
-        "trust_policy": "value"
+        "trust_policy": "string"
       },
       "kms_cmk": {
-        "grants": "value"
+        "grants": "string"
       },
       "obs_bucket": {
-        "bucket_acl": "value",
-        "bucket_policy": "value"
+        "bucket_acl": "string",
+        "bucket_policy": "string"
       }
     },
-    "resource_urn": "value"
+    "resource_urn": "string"
   },
   "path": {
     "analyzer_id": "value"
@@ -78,6 +78,12 @@ hcloud IAMAccessAnalyzer CreateAccessPreview --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  access_preview_id
+    string    访问预览的唯一标识符。
+```
 
 ## 输出示例
 

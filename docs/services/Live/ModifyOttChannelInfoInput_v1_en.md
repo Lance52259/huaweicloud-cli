@@ -172,68 +172,68 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
     "encoder_settings_expand": {
       "audio_descriptions": [
         {
-          "audio_selector_name": "value",
-          "language_code": "value",
-          "language_code_control": "value",
-          "name": "value",
-          "stream_name": "value"
+          "audio_selector_name": "test",
+          "language_code": "cn",
+          "language_code_control": "FOLLOW_INPUT",
+          "name": "test",
+          "stream_name": "Arabic"
         }
       ],
       "video_descriptions": {
-        "gop_duration_seconds": 1
+        "gop_duration_seconds": 0
       }
     },
-    "id": "value",
+    "id": "channelId",
     "input": {
       "ad_triggers": [
         {}
       ],
       "audio_selectors": [
         {
-          "name": "value",
+          "name": "string",
           "selector_settings": {
             "audio_hls_selection": {
-              "group_id": "value",
-              "name": "value"
+              "group_id": "string",
+              "name": "string"
             },
             "audio_language_selection": {
-              "language_code": "value",
-              "language_selection_policy": "value"
+              "language_code": "string",
+              "language_selection_policy": "LOOSE"
             },
             "audio_pid_selection": {
-              "pid": 1
+              "pid": 0
             }
           }
         }
       ],
       "failover_conditions": {
-        "input_loss_threshold_msec": 1,
-        "input_preference": "value"
+        "input_loss_threshold_msec": 0,
+        "input_preference": "EQUAL"
       },
-      "input_protocol": "value",
+      "input_protocol": "FLV_PULL",
       "ip_port_mode": true,
-      "ip_whitelist": "value",
-      "max_bandwidth_limit": 1,
-      "scte35_source": "value",
+      "ip_whitelist": "string",
+      "max_bandwidth_limit": 0,
+      "scte35_source": "SEGMENTS,MANIFEST",
       "secondary_sources": [
         {
           "backup_urls": [
             {}
           ],
-          "bitrate": 1,
+          "bitrate": 0,
           "bitrate_for3u8": true,
-          "height": 1,
-          "latency": 1,
-          "passphrase": "value",
-          "pbkeylen": 1,
-          "stream_id": "value",
-          "url": "value",
-          "width": 1
+          "height": 0,
+          "latency": 0,
+          "passphrase": "string",
+          "pbkeylen": 0,
+          "stream_id": "string",
+          "url": "string",
+          "width": 0
         }
       ],
       "sources": [
@@ -241,16 +241,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "backup_urls": [
             {}
           ],
-          "bitrate": 1,
+          "bitrate": 0,
           "bitrate_for3u8": true,
           "enable_snapshot": true,
-          "height": 1,
-          "latency": 1,
-          "passphrase": "value",
-          "pbkeylen": 1,
-          "stream_id": "value",
-          "url": "value",
-          "width": 1
+          "height": 0,
+          "latency": 0,
+          "passphrase": "string",
+          "pbkeylen": 0,
+          "stream_id": "string",
+          "url": "string",
+          "width": 0
         }
       ]
     }

@@ -67,6 +67,20 @@ hcloud IdentityCenter ListManagedPoliciesInPermissionSet --cli-profile=profileNa
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  attached_managed_policies.[N].policy_id
+    string    IAM系统身份策略唯一标识
+  attached_managed_policies.[N].policy_name
+    string    IAM系统身份策略名称
+  page_info
+    string    包含分页信息的对象
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

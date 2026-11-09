@@ -86,25 +86,25 @@ hcloud OSM CreateCases --skeleton
     "accessory_ids": [
       {}
     ],
-    "area_code": "value",
-    "business_type_id": "value",
+    "area_code": "string",
+    "business_type_id": "string",
     "extends_map": {
       "{*}": "value"
     },
     "extension_map": {
       "{*}": "value"
     },
-    "incident_sub_type_id": "value",
-    "product_category_id": "value",
-    "project_id": "value",
-    "region_id": "value",
-    "remind_mail": "value",
-    "remind_mobile": "value",
-    "remind_time": "value",
-    "severity_id": "value",
-    "simple_description": "value",
-    "source_id": "value",
-    "verify_code": "value"
+    "incident_sub_type_id": "string",
+    "product_category_id": "string",
+    "project_id": "string",
+    "region_id": "string",
+    "remind_mail": "string",
+    "remind_mobile": "string",
+    "remind_time": "string",
+    "severity_id": "string",
+    "simple_description": "string",
+    "source_id": "string",
+    "verify_code": "string"
   }
 }
 ```

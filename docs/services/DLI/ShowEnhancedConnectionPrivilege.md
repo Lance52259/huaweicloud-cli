@@ -31,6 +31,22 @@ hcloud DLI ShowEnhancedConnectionPrivilege --cli-profile=profileName --project_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  connection_id
+    string    增强型跨源连接ID，用于标识跨源连接的UUID。
+  is_success
+    boolean    行请求是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+  privileges.[N].applicant_project_id
+    string    授权的项目ID。
+  privileges.[N].object
+    string    授权时object的信息。
+  privileges.[N].privileges.[N]
+    array<string>    授权操作信息。
+```
 
 ## 输出示例
 

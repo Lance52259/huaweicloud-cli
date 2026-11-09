@@ -54,7 +54,7 @@ hcloud CFW BatchDeleteAddressSets --skeleton
 ```json
 {
   "body": {
-    "object_id": "value",
+    "object_id": "string",
     "set_ids": [
       {}
     ]

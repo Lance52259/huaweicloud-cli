@@ -55,7 +55,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "log_group_name": "value",
+    "log_group_name": "lts-group-01nh",
     "log_group_name_alias": "value",
     "tags": [
       {
@@ -63,7 +63,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "value": "value"
       }
     ],
-    "ttl_in_days": 1
+    "ttl_in_days": 7
   },
   "path": {
     "project_id": "value"

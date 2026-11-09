@@ -34,6 +34,34 @@ hcloud CC ShowCloudConnectionSegment/v3 --cli-profile=profileName --cloud_connec
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  segment.id
+    string    实例ID。
+  segment.domain_id
+    string    实例所属账号ID。
+  segment.cloud_connection_id
+    string    云连接实例ID。
+  segment.name
+    string    实例名称。
+  segment.description
+    string    实例描述。不支持 <>。
+  segment.state
+    string    云连接平面状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  segment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  segment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+```
 
 ## 输出示例
 

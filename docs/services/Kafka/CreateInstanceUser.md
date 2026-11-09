@@ -57,9 +57,9 @@ hcloud Kafka CreateInstanceUser --skeleton
 ```json
 {
   "body": {
-    "user_desc": "value",
-    "user_name": "value",
-    "user_passwd": "value"
+    "user_desc": "string",
+    "user_name": "string",
+    "user_passwd": "string"
   },
   "path": {
     "instance_id": "value",

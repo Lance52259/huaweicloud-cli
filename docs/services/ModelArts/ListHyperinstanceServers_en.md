@@ -22,12 +22,65 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: ^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$.
     **Range**: N/A
     **Default Value**: N/A
+  --limit
+    optional    integer    query    **Definition**：Number of records on each page.
+    **Constraints**：N/A
+    **Range**：[10,20,50]
+    **Default**：10
+  --offset
+    optional    integer    query    **Definition**：Start offset of the records on each page.
+    **Constraints**：N/A
+    **Range**：N/A
+    **Default**：0
+  --sort_dir
+    optional    string    query    **Definition**：Sorting mode.
+    **Constraints**：N/A
+    **Range**：
+    - ASC：ascending order.
+    - DESC：descending order.
+    **Default**：DESC
+  --sort_key
+    optional    string    query    **Definition**：Sorting field. Separate multiple fields with commas (,).
+    **Constraints**：N/A
+    **Range**：The value can contain a maximum of 128 characters. Letters, digits, hyphens (-), underscores (_), and commas (,) are allowed.
+    **Default**：N/A
 ```
 
 ## Examples
 
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud ModelArts ListHyperinstanceServers --skeleton` to generate the JSON skeleton of the request parameters:
+
 ```bash
-hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --project_id=value --id=value
+hcloud ModelArts ListHyperinstanceServers --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "path": {
+    "id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "sort_dir": "value",
+    "sort_key": "value"
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
@@ -67,21 +120,6 @@ Successful response (HTTP 200) fields:
   data.[N].cloud_server.hps_ecs_id
     string    **Definition**: Server resource ID of the supernode's child node.
     **Range**: ^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
-  data.[N].endpoints_response.[N].dev_service
-    string    **Definition**: Supported services.
-    **Range**:
-    - **NOTEBOOK**: You can access notebook instances using HTTPS.
-    - **SSH**: You can remotely access notebook instances through SSH.
-  data.[N].endpoints_response.[N].extensions.{*}
-    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application.
-    **Constraints**: N/A
-    **Range**: N/A
-    **Default Value**: N/A
-  data.[N].endpoints_response.[N].ssh_keys.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
-    **Constraints**: N/A
-    **Range**: 0 to 1,024 key pairs
-    **Default Value**: N/A
   data.[N].flavor
     string    **Definition**: Instance flavor name.
     **Range**: ^.{1,128}$
@@ -126,8 +164,6 @@ Successful response (HTTP 200) fields:
     **Range**:
     - **NOTEBOOK**: You can access notebook instances using HTTPS.
     - **SSH**: You can remotely access notebook instances through SSH.
-  data.[N].endpoints.[N].key_pair_names.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
   data.[N].endpoints.[N].service
     string    **Definition**: Method for accessing the notebook instance.
     **Range**:
@@ -136,6 +172,10 @@ Successful response (HTTP 200) fields:
   data.[N].endpoints.[N].uri
     string    **Definition**: Private IP address of the instance.
     **Range**: N/A
+  data.[N].endpoints.[N].key_pair_names.[N]
+    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
+  data.[N].endpoints.[N].extensions.{*}
+    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application. **key** indicates the name of the extended configuration, and **value** indicates the value of the extended configuration.
   data.[N].volumes.[N].size
     integer    **Definition**: EVS disk size, which is the storage space allocated to the system disk.
     **Constraints**: N/A

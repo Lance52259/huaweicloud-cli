@@ -43,9 +43,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "params": "value",
-    "task_id": "value"
+    "action": "confirm",
+    "params": {
+      "virtual_confirm_comment": "12123123",
+      "virtual_confirm_result": true
+    },
+    "task_id": "from task api"
   },
   "path": {
     "incident_id": "value"

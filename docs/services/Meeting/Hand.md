@@ -43,7 +43,7 @@ hcloud Meeting Hand --skeleton
 ```json
 {
   "body": {
-    "handsState": 1
+    "handsState": 0
   },
   "query": {
     "conferenceID": "value",

@@ -66,9 +66,9 @@ hcloud EdgeSec ShowHttpStatistics --cli-profile=profileName --cli-jsonInput=requ
 成功响应（HTTP 200）字段：
 
 ```text
-  attack_category
+  [N].attack_category
     string    攻击类别
-  stat_num
+  [N].stat_num
     integer    统计数量
 ```
 

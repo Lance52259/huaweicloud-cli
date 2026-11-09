@@ -111,33 +111,38 @@ hcloud DRIS UpdateV2xEdge --skeleton
     "camera_ids": [
       {}
     ],
-    "description": "value",
-    "edge_advance_config": "value",
+    "description": "string",
+    "edge_advance_config": {
+      "key": "value",
+      "key1": {
+        "inner_key1": "inner_value1"
+      }
+    },
     "edge_general_config": {
       "avp_enabled": true,
-      "gat1400_password": "value",
-      "gat1400_username": "value",
-      "log_level": "value",
-      "password": "value",
-      "ramp_detection_length": 1,
-      "road_detection_length": 1,
+      "gat1400_password": "a!123456",
+      "gat1400_username": "dris_user",
+      "log_level": "off",
+      "password": "123456789",
+      "ramp_detection_length": 0,
+      "road_detection_length": 0,
       "rsi_positioning_enabled": true,
       "rsm_enabled": true,
       "time_compensate": true,
-      "user_name": "value"
+      "user_name": "dris_user"
     },
-    "esn": "value",
-    "ip": "value",
+    "esn": "esn123",
+    "ip": "127.0.0.1",
     "local_rsus": [
       {}
     ],
     "location": {
-      "lat": 1,
-      "lon": 1
+      "lat": 0,
+      "lon": 0
     },
-    "name": "value",
-    "port": 1,
-    "position_description": "value",
+    "name": "NAMEMC007",
+    "port": 0,
+    "position_description": "K08",
     "radar_ids": [
       {}
     ]

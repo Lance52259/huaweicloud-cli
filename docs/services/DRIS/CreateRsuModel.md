@@ -54,9 +54,9 @@ hcloud DRIS CreateRsuModel --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "manufacturer_name": "value",
-    "name": "value"
+    "description": "excellent",
+    "manufacturer_name": "ABC",
+    "name": "RSU001"
   },
   "path": {
     "project_id": "value"

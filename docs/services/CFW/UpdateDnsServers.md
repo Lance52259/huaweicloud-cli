@@ -95,11 +95,11 @@ hcloud CFW UpdateDnsServers --skeleton
     "dns_server": [
       {
         "is_applied": 1,
-        "is_customized": 1,
-        "server_ip": "value"
+        "is_customized": 0,
+        "server_ip": "8.8.8.8"
       }
     ],
-    "health_check_domain_name": "value"
+    "health_check_domain_name": "string"
   },
   "path": {
     "project_id": "value"

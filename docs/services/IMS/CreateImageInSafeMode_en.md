@@ -120,41 +120,41 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "architecture": "value",
-    "cmk_id": "value",
+    "architecture": "x86",
+    "cmk_id": "string",
     "data_images": [
       {
-        "description": "value",
-        "name": "value",
+        "description": "string",
+        "name": "string",
         "tags": [
           {}
         ],
-        "volume_id": "value"
+        "volume_id": "string"
       }
     ],
-    "description": "value",
-    "enterprise_project_id": "value",
-    "hw_firmware_type": "value",
+    "description": "Create a system disk image from an ECS",
+    "enterprise_project_id": "string",
+    "hw_firmware_type": "bios",
     "image_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "value": "value"
       }
     ],
-    "image_url": "value",
-    "instance_id": "value",
+    "image_url": "string",
+    "instance_id": "877a2cda-ba63-4e1e-b95f-e67e48b6129a",
     "is_config": true,
     "is_quick_import": true,
-    "max_ram": 1,
-    "min_disk": 1,
-    "min_ram": 1,
-    "name": "value",
-    "os_version": "value",
+    "max_ram": 0,
+    "min_disk": 0,
+    "min_ram": 0,
+    "name": "ims_test",
+    "os_version": "string",
     "tags": [
       {}
     ],
-    "type": "value",
-    "volume_id": "value"
+    "type": "ECS",
+    "volume_id": "string"
   }
 }
 ```

@@ -34,6 +34,52 @@ hcloud CodeArtsRepo ShowRepoStatisticsSummary/v4 --cli-profile=profileName --rep
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  repo_name
+    string    **参数解释：**
+    仓库名称。
+    **取值范围：**
+    最小1个字节，最大200字节
+    **默认取值：**
+    不涉及。
+  commit_count
+    integer    **参数解释：**
+    默认分支的提交数量。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  repo_size
+    string    **参数解释：**
+    仓库占用磁盘空间大小。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+  last_commit_time
+    string    **参数解释：**
+    仓库最新的提交日期，格式yyyy-MM-dd'T'HH:mm:ssXXX,例：2025-10-30T08:27:43.000Z
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  code_lines
+    integer    **参数解释：**
+    默认分支的代码行数。
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0。
+  branch_count
+    integer    **参数解释：**
+    仓库分支数量
+    **取值范围：**
+    最小0
+    **默认取值：**
+    0
+```
 
 ## 输出示例
 

@@ -70,12 +70,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "biz_type": "value",
+    "biz_type": "test_type",
     "categories": [
       {}
     ],
-    "event_type": "value",
-    "image": "value",
+    "event_type": "comment",
+    "image": "/9j/4QO3RXhpZgAATU0AKgAAAAgADQEDAAMAAAABAAYAAAEBAAQAAAABAAAKawEPAAIAAAAFAAAAqgESAAMAAAABAAAAAAEyAAIAAAAUAAAArwEbAAUAAAABAAAAwwEaAAUAAAABAAAAywEAAAQAAAABAAAH0AEQAAIAAAAIAAAA0wExAAIAAAAcAAAA2wITAAMAAAABAAIAAIdpAAQAAAABAAAA9wEoAAMAAAABAAIAAAAAAABPUFBPADIwMTk6MDg6MjAgMTE6NDM6NTUAAAAASAAAAAEAAABIAAAAAU9QUE8gQTkATWVkaWFUZWsgQ2FtZXJhIEFwcGxpY2F0aW9uAAAbkAAAAgAAAAUAAAJBkgQACgAA",
     "image_text_config": {
       "black_glossary_names": [
         {}
@@ -84,8 +84,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "language": "value",
-    "url": "value"
+    "language": "zh",
+    "url": "http://xxxxxx.com/qweqeqeqzzxfdwef.jpg"
   },
   "path": {
     "project_id": "value"

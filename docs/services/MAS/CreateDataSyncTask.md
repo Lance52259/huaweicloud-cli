@@ -74,32 +74,32 @@ hcloud MAS CreateDataSyncTask --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "id": "value",
-    "name": "value",
-    "namespace_id": "value",
-    "source": "value",
+    "description": "string",
+    "id": "string",
+    "name": "string",
+    "namespace_id": "string",
+    "source": "string",
     "spec": {
       "drs_config": {
         "alarm_notify": {
-          "delay_time": 1,
+          "delay_time": 0,
           "is_set_task_exception_notify": true,
-          "rpo_delay": 1,
-          "rto_delay": 1,
-          "topic_urn": "value"
+          "rpo_delay": 0,
+          "rto_delay": 0,
+          "topic_urn": "string"
         },
-        "expired_days": "value",
+        "expired_days": "string",
         "speed_limit": {
-          "begin_period": "value",
-          "end_period": "value",
+          "begin_period": "string",
+          "end_period": "string",
           "is_speed_limit": true,
-          "speed_limit": 1
+          "speed_limit": 0
         }
       }
     },
-    "sync_architecture": 1,
-    "sync_tool": 1,
-    "target": "value"
+    "sync_architecture": 0,
+    "sync_tool": 0,
+    "target": "string"
   },
   "path": {
     "namespace_id": "value",

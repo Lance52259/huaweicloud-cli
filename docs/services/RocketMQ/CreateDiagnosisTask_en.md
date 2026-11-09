@@ -72,7 +72,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_name": "value",
+    "group_name": "string",
     "node_id_list": [
       {}
     ]

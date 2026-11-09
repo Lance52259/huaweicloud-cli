@@ -25,6 +25,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    enterpriseProjectName
     >The value can contain only letters, digits, underscores (_), and hyphens (-), and cannot be default.
      The description contains a maximum of 512 characters.
+  --hot_cold_separation
+    optional    boolean    body    -
+  --hot_storage_days
+    optional    integer    body    -
   --log_stream_name_alias
     optional    string    body    logStreamNameAlias
   --tags.[N].key
@@ -55,6 +59,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enterprise_project_name": "value",
+    "hot_cold_separation": true,
+    "hot_storage_days": 1,
     "log_stream_name": "value",
     "log_stream_name_alias": "value",
     "tags": [

@@ -75,16 +75,16 @@ hcloud CloudIDE ListExtensions --skeleton
         "criteria": [
           {
             "filter_type": 1,
-            "value": "value"
+            "value": "string"
           }
         ],
-        "page_number": 1,
-        "page_size": 1,
+        "page_number": 0,
+        "page_size": 0,
         "sort_by": 1,
         "sort_order": 1
       }
     ],
-    "flags": 1
+    "flags": 0
   }
 }
 ```

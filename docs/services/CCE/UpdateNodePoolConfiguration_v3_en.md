@@ -120,24 +120,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "packages": [
         {
           "configurations": [
             {
-              "name": "value",
-              "value": "value"
+              "name": "string",
+              "value": {}
             }
           ],
-          "name": "value"
+          "name": "string"
         }
       ]
     }

@@ -41,6 +41,12 @@ hcloud GaussDBforNoSQL UpdateInstanceLb --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    task ID。
+```
 
 ## Output Examples
 
@@ -49,22 +55,6 @@ hcloud GaussDBforNoSQL UpdateInstanceLb --cli-profile=profileName --project_id=v
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

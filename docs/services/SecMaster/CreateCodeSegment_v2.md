@@ -44,9 +44,9 @@ hcloud SecMaster CreateCodeSegment/v2 --skeleton
 ```json
 {
   "body": {
-    "code": "value",
-    "code_segment_name": "value",
-    "description": "value"
+    "code": "select status, count(*) as count from table group by status",
+    "code_segment_name": "demo code",
+    "description": "code description"
   },
   "path": {
     "project_id": "value",

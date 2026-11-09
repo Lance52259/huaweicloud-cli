@@ -64,6 +64,26 @@ hcloud Organizations ListPolicies --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  policies.[N].is_builtin
+    boolean    一个布尔值，指示指定的策略是否为系统策略。如果为true，即为系统策略，则可以将策略附加到根、组织单元或账号，但不能编辑它。
+  policies.[N].description
+    string    策略说明。
+  policies.[N].id
+    string    策略的唯一标识符（ID）。
+  policies.[N].urn
+    string    策略的统一资源名称。
+  policies.[N].name
+    string    策略的名称。
+  policies.[N].type
+    string    策略的类型,service_control_policy：服务控制策略；tag_policy：标签策略。
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null。
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

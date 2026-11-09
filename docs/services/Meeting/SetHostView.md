@@ -55,10 +55,10 @@ hcloud Meeting SetHostView --skeleton
 ```json
 {
   "body": {
-    "participantID": "value",
-    "status": 1,
-    "switchTime": 1,
-    "viewType": 1
+    "participantID": "af50e9e63b4111ea9668df997d1c89da",
+    "status": 0,
+    "switchTime": 10,
+    "viewType": 2
   },
   "query": {
     "conferenceID": "value"

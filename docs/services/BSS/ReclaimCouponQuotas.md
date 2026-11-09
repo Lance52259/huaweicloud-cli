@@ -44,7 +44,7 @@ hcloud BSS ReclaimCouponQuotas --skeleton
     "quota_ids": [
       {}
     ],
-    "remark": "value"
+    "remark": ""
   }
 }
 ```

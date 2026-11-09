@@ -55,17 +55,17 @@ hcloud IoTEdge UpdateNa/v2 --skeleton
 {
   "body": {
     "access_roma_info": {
-      "app_key": "value",
-      "app_secret": "value"
+      "app_key": "ebf59208-4c6b-4b06-9b69-494e9df475a3",
+      "app_secret": "fa3c8cd144b29771b5873ae6a7efa25b393c86665d2e9ffa34d1309c5cd704ea"
     },
-    "access_type": "value",
+    "access_type": "ROMA",
     "auth_aksk_info": {
-      "secret": "value"
+      "secret": "123456"
     },
-    "auth_type": "value",
-    "description": "value",
-    "endpoint": "value",
-    "name": "value"
+    "auth_type": "AKSK",
+    "description": "这是一个北向NA",
+    "endpoint": "https://068b72f3b75444dda67cc6e2286a4c20.apic.cn-south-1.huaweicloudapis.com",
+    "name": "北向系统1"
   },
   "path": {
     "na_id": "value",

@@ -34,6 +34,42 @@ hcloud CodeArtsRepo ShowGroup/v4 --cli-profile=profileName --project_id=value --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  creator_id
+    integer    创建者id
+  project_id
+    string    项目id
+  created_at
+    string    创建时间
+  description
+    string    描述
+  full_name
+    string    代码组全名
+  ancestor_ids.[N]
+    array<integer>    代码组层级路径id
+  ancestor_names.[N]
+    array<string>    代码组层级路径名称
+  id
+    integer    代码组id
+  members_count
+    integer    代码组成员计数
+  name
+    string    代码组名
+  repository_count
+    integer    仓库计数
+  star_count
+    integer    关注计数
+  starred
+    boolean    是否关注
+  subgroup_count
+    integer    子组计数
+  visibility
+    string    可见性, private public
+  sum.open_merge_requests_count
+    integer    打开状态MR计数
+```
 
 ## 输出示例
 

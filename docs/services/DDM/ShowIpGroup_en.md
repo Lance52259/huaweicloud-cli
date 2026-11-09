@@ -61,6 +61,50 @@ hcloud DDM ShowIpGroup --cli-profile=profileName --project_id=value --group_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enable_ipgroup
+    boolean    **Parameter Explanation**：
+    
+    Whether to enable the elastic load balancing IP group.
+    
+    **Parameter Range**：
+    
+    Can only consist of English letters and numbers.
+  group_id
+    string    **Parameter Explanation**：
+    
+    Group ID. This parameter serves as the unique identifier for the parameter group.
+    
+    **Parameter Range**：
+    
+    Can only consist of English letters and numbers.
+  instance_id
+    string    **Parameter Explanation**：
+    
+    Instance ID, this parameter serves as the unique identifier for the instance.
+    
+    **Parameter Range**：
+    
+    It can only consist of English letters and numbers, with the suffix "in09" and a total length of 36 characters.
+  ipgroup
+    object    **Parameter Explanation**：
+    
+    IP group information.
+    
+    **Parameter Range**：
+    
+    Can only consist of English letters and numbers.
+  type
+    string    **Parameter Explanation**：
+    
+    Elastic Load Balancing IP Group Type.
+    
+    **Parameter Range**：
+    
+    Can only consist of English letters and numbers.
+```
 
 ## Output Examples
 

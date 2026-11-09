@@ -147,23 +147,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": 1742442512000,
     "filters": [
       {
-        "field": "value",
-        "operator": "value",
+        "field": "protocol",
+        "operator": "equals",
         "values": [
           {}
         ]
       }
     ],
-    "limit": 1,
-    "log_id": "value",
-    "log_type": "value",
-    "next_date": 1,
-    "offset": 1,
-    "start_time": 1,
-    "type": "value"
+    "limit": 10,
+    "log_id": "string",
+    "log_type": "internet",
+    "next_date": 0,
+    "offset": 0,
+    "start_time": 1742442512000,
+    "type": "attack"
   },
   "path": {
     "fw_instance_id": "value",

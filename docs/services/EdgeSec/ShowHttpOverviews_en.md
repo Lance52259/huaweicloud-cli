@@ -69,60 +69,40 @@ hcloud EdgeSec ShowHttpOverviews --cli-profile=profileName --cli-jsonInput=reque
 Successful response (HTTP 200) fields:
 
 ```text
-  attack_type
-    string    -
-  attack_type.items
-    array    AttackTypeItem details
-  attack_type.items.key
-    string    Attack type.
-  attack_type.items.num
-    integer    Quantity
-  attack_type.total
-    integer    Total number of AttackTypeItem
-  domain
-    string    -
-  domain.items
-    array    DomainItem details
-  domain.items.key
-    string    Domain name.
-  domain.items.num
-    integer    Quantity
-  domain.items.web_tag
-    string    Website name.
   domain.total
     integer    Total number of DomainItem
-  geo
-    string    -
-  geo.items
-    array    GeoItem details
-  geo.items.key
-    string    Attack source location.
-  geo.items.num
+  domain.items.[N].key
+    string    Domain name.
+  domain.items.[N].num
     integer    Quantity
-  geo.total
-    integer    Total number of GeoItem
-  ip
-    string    -
-  ip.items
-    array    IpItem details
-  ip.items.key
-    string    IP address
-  ip.items.num
+  domain.items.[N].web_tag
+    string    Website name.
+  attack_type.total
+    integer    Total number of AttackTypeItem
+  attack_type.items.[N].key
+    string    Attack type.
+  attack_type.items.[N].num
     integer    Quantity
   ip.total
     integer    Total number of IpItem
-  url
-    string    -
-  url.items
-    array    UrlItem details
-  url.items.host
-    string    Domain name.
-  url.items.key
-    string    URL path
-  url.items.num
+  ip.items.[N].key
+    string    IP address
+  ip.items.[N].num
     integer    Quantity
   url.total
     integer    Total number of UrlItem
+  url.items.[N].key
+    string    URL path
+  url.items.[N].num
+    integer    Quantity
+  url.items.[N].host
+    string    Domain name.
+  geo.total
+    integer    Total number of GeoItem
+  geo.items.[N].key
+    string    Attack source location.
+  geo.items.[N].num
+    integer    Quantity
 ```
 
 ## Output Examples

@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "db_object_infos": [
       {
-        "db_name": "value",
-        "schema_name": "value",
-        "table_name": "value"
+        "db_name": "string",
+        "schema_name": "string",
+        "table_name": "string"
       }
     ],
     "is_force_refresh": true

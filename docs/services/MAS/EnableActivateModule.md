@@ -43,7 +43,7 @@ hcloud MAS EnableActivateModule --skeleton
     "module": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value"

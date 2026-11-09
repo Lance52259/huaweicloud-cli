@@ -79,18 +79,18 @@ hcloud RDS CreateRdSforMySqlProxy --skeleton
 ```json
 {
   "body": {
-    "flavor_ref": "value",
-    "node_num": 1,
+    "flavor_ref": "rds.proxy.xlarge.2",
+    "node_num": 2,
     "nodes_read_weight": [
       {
-        "instance_id": "value",
+        "instance_id": "ba0fd7c13cca4655820e0f858d5d467bin01",
         "weight": 1
       }
     ],
     "proxy_mode": "value",
-    "proxy_name": "value",
-    "route_mode": 1,
-    "subnet_id": "value"
+    "proxy_name": "proxy-test",
+    "route_mode": 0,
+    "subnet_id": "6991d82d-9166-4aff-a1fa-d2a8748b7084"
   },
   "path": {
     "instance_id": "value",

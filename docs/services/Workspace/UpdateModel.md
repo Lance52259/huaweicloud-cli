@@ -66,19 +66,19 @@ hcloud Workspace UpdateModel --skeleton
       "supports_developer_role": true,
       "supports_usage_streaming": true
     },
-    "context_window": 1,
+    "context_window": 131072,
     "cost": {
-      "cache_read": 1,
-      "cache_write": 1,
-      "input": 1,
-      "output": 1
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 0,
+      "output": 0
     },
-    "description": "value",
+    "description": "更新后的描述",
     "input": [
       {}
     ],
-    "max_tokens": 1,
-    "name": "value",
+    "max_tokens": 8192,
+    "name": "GPT-4o（已更新）",
     "reasoning": true
   },
   "path": {

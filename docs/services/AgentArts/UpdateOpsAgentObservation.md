@@ -1,6 +1,6 @@
 # UpdateOpsAgentObservation
 
-更新agent可观测信息
+更新智能体信息
 
 - 云服务：AgentArts（AgentArts）
 - 接口版本：v1
@@ -70,23 +70,23 @@ hcloud AgentArts UpdateOpsAgentObservation --skeleton
 ```json
 {
   "body": {
-    "aom_access_code": "value",
-    "aom_prom_id": "value",
-    "apm_app_id": "value",
-    "apm_app_token": "value",
-    "create_by": "value",
-    "create_time": 1,
-    "lts_group_id": "value",
-    "lts_label_name": "value",
-    "lts_stream_id": "value",
-    "resource_id": "value",
-    "resource_name": "value",
-    "resource_type": "value",
-    "source": "value",
-    "status": "value",
-    "update_by": "value",
-    "updated_time": 1,
-    "version": "value"
+    "aom_access_code": "encrypted_access_code",
+    "aom_prom_id": "aom123456",
+    "apm_app_id": "apm123456",
+    "apm_app_token": "encrypted_token",
+    "create_by": "string",
+    "create_time": 0,
+    "lts_group_id": "lts_group_123",
+    "lts_label_name": "jiuwen-123456",
+    "lts_stream_id": "lts_stream_123",
+    "resource_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "resource_name": "天气智能体",
+    "resource_type": "agent",
+    "source": "studio",
+    "status": "published",
+    "update_by": "string",
+    "updated_time": 0,
+    "version": "string"
   },
   "path": {
     "agent_id": "value"

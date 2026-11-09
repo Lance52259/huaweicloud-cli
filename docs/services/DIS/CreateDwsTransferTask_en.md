@@ -134,33 +134,33 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_type": "value",
+    "destination_type": "OBS",
     "dws_destination_descriptor": {
-      "agency_name": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "dws_cluster_id": "value",
-      "dws_cluster_name": "value",
-      "dws_database_name": "value",
-      "dws_delimiter": "value",
-      "dws_schema": "value",
-      "dws_table_columns": "value",
-      "dws_table_name": "value",
-      "file_prefix": "value",
-      "kms_user_key_id": "value",
-      "kms_user_key_name": "value",
-      "obs_bucket_path": "value",
+      "agency_name": "string",
+      "consumer_strategy": "LATEST",
+      "deliver_time_interval": 0,
+      "dws_cluster_id": "string",
+      "dws_cluster_name": "string",
+      "dws_database_name": "string",
+      "dws_delimiter": "string",
+      "dws_schema": "string",
+      "dws_table_columns": "c1,c2,c3",
+      "dws_table_name": "string",
+      "file_prefix": "string",
+      "kms_user_key_id": "string",
+      "kms_user_key_name": "string",
+      "obs_bucket_path": "string",
       "options": {
-        "compatible_illegal_chars": "value",
-        "error_table_name": "value",
-        "fill_missing_fields": "value",
-        "ignore_extra_data": "value",
-        "reject_limit": "value"
+        "compatible_illegal_chars": "true/on",
+        "error_table_name": "string",
+        "fill_missing_fields": "true/on",
+        "ignore_extra_data": "true/on",
+        "reject_limit": "string"
       },
-      "retry_duration": "value",
-      "task_name": "value",
-      "user_name": "value",
-      "user_password": "value"
+      "retry_duration": "string",
+      "task_name": "string",
+      "user_name": "string",
+      "user_password": "string"
     }
   },
   "path": {

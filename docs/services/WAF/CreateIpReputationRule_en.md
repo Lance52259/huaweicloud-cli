@@ -112,14 +112,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "name",
     "tags": [
       {}
     ],
-    "type": "value"
+    "type": "idc"
   },
   "path": {
     "policy_id": "value",

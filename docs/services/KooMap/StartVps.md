@@ -99,46 +99,46 @@ hcloud KooMap StartVps --skeleton
   "body": {
     "payload": {
       "camera": {
-        "cx": 1,
-        "cy": 1,
-        "fx": 1,
-        "fy": 1
+        "cx": 320,
+        "cy": 240,
+        "fx": 488.98218,
+        "fy": 488.98218
       },
       "gps": [
         {
-          "accuracy": 1,
-          "latitude": 1,
-          "longitude": 1
+          "accuracy": 330,
+          "latitude": 31.24792009533886,
+          "longitude": 121.60036508716063
         }
       ],
       "imu": [
         {
-          "accuracy": 1,
+          "accuracy": 0,
           "azimuth": 1,
-          "pitch": 1,
-          "qw": 1,
-          "qx": 1,
-          "qy": 1,
-          "qz": 1,
-          "roll": 1
+          "pitch": 3,
+          "qw": 0.6881211679439231,
+          "qx": 0.725345792681343,
+          "qy": 0.006287566677248894,
+          "qz": -0.01797792458112125,
+          "roll": 92
         }
       ],
       "slam": [
         {
-          "qw": 1,
-          "qx": 1,
-          "qy": 1,
-          "qz": 1,
-          "x": 1,
-          "y": 1,
-          "z": 1
+          "qw": -0.6814298249999999,
+          "qx": 0.08979502499999997,
+          "qy": -0.06832012500000001,
+          "qz": 0.7231338949999999,
+          "x": 0,
+          "y": 0,
+          "z": 0
         }
       ],
       "user": {
-        "image": "value",
-        "requestType": 1,
-        "vpsMode": "value",
-        "vpsType": "value"
+        "image": "",
+        "requestType": 2,
+        "vpsMode": "",
+        "vpsType": ""
       }
     }
   }

@@ -29,12 +29,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --marker
     optional    string    query    ID of the last enterprise router on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with limit.
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
-  --sort_key.[N]
-    optional    array<string>    query    Sort by ID, name, or state. By default, ID is used.
-  --state.[N]
-    optional    array<string>    query    Status
+  --sort_dir
+    optional    array    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
+  --sort_key
+    optional    array    query    Sort by ID, name, or state. By default, ID is used.
+  --state
+    optional    array    query    Status
 ```
 
 ## Examples
@@ -60,15 +60,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "is_default_association_table": true,
     "is_default_propagation_table": true,
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -87,6 +87,36 @@ hcloud ER ListRouteTables --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  route_tables.[N].id
+    string    Route table ID
+  route_tables.[N].name
+    string    Route table name
+  route_tables.[N].description
+    string    Supplementary information
+  route_tables.[N].is_default_association
+    boolean    Whether the route table is the default association route table.
+  route_tables.[N].is_default_propagation
+    boolean    Whether the route table is the default propagation route table.
+  route_tables.[N].state
+    string    Route table status. The value can be pending, available, deleting, deleted, or failed.
+  route_tables.[N].tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  route_tables.[N].tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  route_tables.[N].created_at
+    string    Creation time
+  route_tables.[N].updated_at
+    string    Update time
+  request_id
+    string    Request ID
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+```
 
 ## Output Examples
 

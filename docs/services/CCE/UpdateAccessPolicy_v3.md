@@ -127,18 +127,18 @@ hcloud CCE UpdateAccessPolicy/v3 --skeleton
         {}
       ]
     },
-    "apiVersion": "value",
+    "apiVersion": "string",
     "clusters": [
       {}
     ],
-    "kind": "value",
-    "name": "value",
-    "policyType": "value",
+    "kind": "string",
+    "name": "string",
+    "policyType": "string",
     "principal": {
       "ids": [
         {}
       ],
-      "type": "value"
+      "type": "user"
     }
   },
   "path": {

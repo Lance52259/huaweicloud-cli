@@ -44,11 +44,11 @@ hcloud APM CreateBusiness --skeleton
 ```json
 {
   "body": {
-    "cmdb_datasource_type": "value",
-    "descp": "value",
-    "display_name": "value",
-    "eps_id": "value",
-    "name": "value"
+    "cmdb_datasource_type": "OTEL",
+    "descp": "string",
+    "display_name": "string",
+    "eps_id": "string",
+    "name": "string"
   }
 }
 ```

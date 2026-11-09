@@ -73,20 +73,47 @@ hcloud CodeArtsCheck CheckRecord --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 200）字段：
 
 ```text
-  data.[N].check_time
-    string    检查任务执行开始时间
-  data.[N].check_end_time
-    string    检查任务执行结束时间
-  data.[N].issue_counts.critical
-    integer    致命问题
-  data.[N].issue_counts.serious
-    integer    严重问题
-  data.[N].issue_counts.normal
-    integer    常规问题
-  data.[N].issue_counts.prompt
-    integer    提示问题
+  data
+    array    **参数解释：**
+    每次扫描的各个问题级别的问题数量。
+  data.check_end_time
+    string    **参数解释：**
+    检查任务执行结束时间，使用UTC时间，格式为yyyy-MM-ddTHH:mm:ssZ。例如：2020-09-25T12:05:00Z。
+    **取值范围：**
+    不涉及。
+  data.check_time
+    string    **参数解释：**
+    检查任务执行开始时间，使用UTC时间，格式为yyyy-MM-ddTHH:mm:ssZ。例如：2020-09-25T12:05:00Z。
+    **取值范围：**
+    不涉及。
+  data.issue_counts
+    string    **参数解释：**
+    各个问题级别的问题数量。
+  data.issue_counts.critical
+    integer    **参数解释：**
+    致命问题数量。不包括已忽略和已修复问题。
+    **取值范围：**
+    不涉及。
+  data.issue_counts.normal
+    integer    **参数解释：**
+    一般问题数量。不包括已忽略和已修复问题。
+    **取值范围：**
+    不涉及。
+  data.issue_counts.prompt
+    integer    **参数解释：**
+    提示问题数量。不包括已忽略和已修复问题。
+    **取值范围：**
+    不涉及。
+  data.issue_counts.serious
+    integer    **参数解释：**
+    严重问题数量。不包括已忽略和已修复问题。
+    **取值范围：**
+    不涉及。
   total
-    integer    总数
+    integer    **参数解释：**
+    扫描次数总数。
+    **取值范围：**
+    不涉及。
 ```
 
 ## 输出示例
@@ -94,7 +121,21 @@ hcloud CodeArtsCheck CheckRecord --cli-profile=profileName --cli-jsonInput=reque
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "data": [
+    {
+      "check_end_time": "2020-02-10T11:38:46Z",
+      "check_time": "2020-02-10T11:31:46Z",
+      "issue_counts": {
+        "critical": 0,
+        "normal": 2,
+        "prompt": 3,
+        "serious": 1
+      }
+    }
+  ],
+  "total": 2
+}
 ```
 ### 错误响应示例（HTTP 400）
 

@@ -33,6 +33,34 @@ hcloud DDM ShowNode --cli-profile=profileName --project_id=value --instance_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  datavolume_id
+    string    Data disk ID.
+  floating_ip
+    string    Floating IP address of the node.
+  group_id
+    string    group ID
+  name
+    string    node name.
+  node_id
+    string    node ID.
+  private_ip
+    string    Private IP address of the node.
+  res_subnet_ip
+    string    IP address provided by the resource subnet.
+  server_id
+    string    VM ID
+  status
+    string    node status.
+  subnet_id
+    string    VM ID
+  subnet_name
+    string    Subnet name.
+  systemvolume_id
+    string    System disk ID.
+```
 
 ## Output Examples
 

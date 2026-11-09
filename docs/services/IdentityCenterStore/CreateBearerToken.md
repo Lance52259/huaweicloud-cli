@@ -33,6 +33,18 @@ hcloud IdentityCenterStore CreateBearerToken --cli-profile=profileName --identit
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  creation_time
+    number    创建时间
+  expiration_time
+    number    过期时间
+  token
+    string    访问令牌
+  token_id
+    string    访问令牌的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

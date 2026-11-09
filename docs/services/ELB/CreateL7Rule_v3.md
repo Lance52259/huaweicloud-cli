@@ -151,18 +151,18 @@ hcloud ELB CreateL7Rule/v3 --skeleton
   "body": {
     "rule": {
       "admin_state_up": true,
-      "compare_type": "value",
+      "compare_type": "string",
       "conditions": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "invert": true,
-      "key": "value",
-      "project_id": "value",
-      "type": "value",
-      "value": "value"
+      "key": "string",
+      "project_id": "string",
+      "type": "string",
+      "value": "string"
     }
   },
   "path": {

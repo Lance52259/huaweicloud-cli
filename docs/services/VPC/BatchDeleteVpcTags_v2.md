@@ -48,11 +48,11 @@ hcloud VPC BatchDeleteVpcTags/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "delete",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

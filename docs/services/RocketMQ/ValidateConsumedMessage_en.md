@@ -90,12 +90,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "client_id": "value",
-    "group": "value",
+    "client_id": "string",
+    "group": "string",
     "msg_id_list": [
       {}
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "engine": "value",

@@ -144,50 +144,50 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cluster": {
-      "adminPwd": "value",
+      "adminPwd": "string",
       "authorityEnable": true,
       "backupStrategy": {
-        "agency": "value",
-        "basePath": "value",
-        "bucket": "value",
-        "frequency": "value",
-        "keepday": 1,
-        "maxRestoreBytesPerSeconds": "value",
-        "maxSnapshotBytesPerSeconds": "value",
-        "period": "value",
-        "prefix": "value"
+        "agency": "string",
+        "basePath": "string",
+        "bucket": "string",
+        "frequency": "DAY",
+        "keepday": 7,
+        "maxRestoreBytesPerSeconds": 40,
+        "maxSnapshotBytesPerSeconds": 40,
+        "period": "16:00 GMT+08:00",
+        "prefix": "snapshot"
       },
       "datastore": {
-        "type": "value",
-        "version": "value"
+        "type": "Elasticsearch.",
+        "version": "string"
       },
-      "enterprise_project_id": "value",
+      "enterprise_project_id": "3e1c74a0-86a0-40e9-bdc9-c6b9e46cf81b",
       "httpsEnable": true,
       "instance": {
-        "availability_zone": "value",
-        "flavorRef": "value",
+        "availability_zone": "string",
+        "flavorRef": "ess.spec-4u16g",
         "nics": {
-          "netId": "value",
-          "securityGroupId": "value",
-          "vpcId": "value"
+          "netId": "af1c65ae-c494-4e24-acd8-81d6b355c9f1",
+          "securityGroupId": "7e3fed21-1a44-4101-ab29-34e57124f614",
+          "vpcId": "fccd753c-91c3-40e2-852f-5ddf76d1a1b2"
         },
         "volume": {
-          "size": 1,
-          "volume_type": "value"
+          "size": 100,
+          "volume_type": "COMMON"
         }
       },
-      "instanceNum": 1,
-      "name": "value",
+      "instanceNum": 4,
+      "name": "ES-Test",
       "payInfo": {
         "isAutoPay": 1,
-        "isAutoRenew": 1,
-        "payModel": 1,
-        "period": 1
+        "isAutoRenew": 0,
+        "payModel": 0,
+        "period": 0
       },
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

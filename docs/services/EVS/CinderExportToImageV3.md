@@ -64,11 +64,11 @@ hcloud EVS CinderExportToImageV3 --skeleton
 {
   "body": {
     "os-volume_upload_image": {
-      "__os_type": "value",
-      "container_format": "value",
-      "disk_format": "value",
+      "__os_type": "windows",
+      "container_format": "ami",
+      "disk_format": "vhd",
       "force": true,
-      "image_name": "value"
+      "image_name": "string"
     }
   },
   "path": {

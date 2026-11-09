@@ -52,15 +52,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "check_id": 1,
-    "language": "value",
-    "ruleset_id": "value",
-    "status": "value",
+    "check_id": 11,
+    "language": "csharp",
+    "ruleset_id": "b113b9bee57545738bee86ec69f337a6",
+    "status": "on",
     "task_check_settings": [
       {
-        "cfg_key": "value",
-        "cfg_value": "value",
-        "status": "value"
+        "cfg_key": "csharpCompileTool",
+        "cfg_value": "msbuild",
+        "status": true
       }
     ]
   },

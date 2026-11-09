@@ -52,8 +52,8 @@ hcloud MetaStudio ConfirmSmarLiveRoom --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "script_version": "value"
+    "action": "confirm",
+    "script_version": "string"
   },
   "path": {
     "project_id": "value",

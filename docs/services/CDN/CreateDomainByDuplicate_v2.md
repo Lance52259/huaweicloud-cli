@@ -59,16 +59,6 @@ hcloud CDN CreateDomainByDuplicate/v2 --cli-profile=profileName --domain_name=va
 
 ## 输出示例
 
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## 常见错误码
 

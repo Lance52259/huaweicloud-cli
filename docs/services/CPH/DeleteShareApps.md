@@ -40,7 +40,7 @@ hcloud CPH DeleteShareApps --skeleton
 ```json
 {
   "body": {
-    "package_name": "value",
+    "package_name": "com.miniteck.miniworld",
     "server_ids": [
       {}
     ]

@@ -42,7 +42,7 @@ hcloud IDT AttachTagToExaAttrtag --skeleton
 ```json
 {
   "body": {
-    "exaAttrId": 1,
+    "exaAttrId": 0,
     "tagIds": [
       {}
     ]

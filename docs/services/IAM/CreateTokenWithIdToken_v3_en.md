@@ -49,16 +49,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "auth": {
       "id_token": {
-        "id": "value"
+        "id": "string"
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         },
         "project": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         }
       }
     }

@@ -71,17 +71,58 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "status": "value",
+    "description": "myTemplate",
+    "status": "ACTIVE",
     "template_body": {
-      "parameters": "value",
+      "parameters": "{\"iotda::mqtt::client_id\":{\"type\":\"String\"},\"iotda::mqtt::username\":{\"type\":\"String\"},\"iotda::device::secret\":{\"type\":\"String\"}}",
       "resources": {
-        "device_id": "value",
-        "password": "value",
+        "device_id": {
+          "Fn::SplitSelect": [
+            "$iotda::mqtt::username",
+            "\u0026",
+            0
+          ]
+        },
+        "password": {
+          "Fn::HmacSHA256": [
+            {
+              "Fn::Sub": [
+                "clientId${clientId}deviceName${deviceName}productKey${productKey}timestamp${timestamp}",
+                {
+                  "clientId": {
+                    "Ref": "iotda::mqtt::client_id"
+                  },
+                  "deviceName": {
+                    "Fn::Split": [
+                      "$iotda::mqtt::username",
+                      "\u0026",
+                      0
+                    ]
+                  },
+                  "productKey": {
+                    "Fn::Split": [
+                      "$iotda::mqtt::username",
+                      "\u0026",
+                      1
+                    ]
+                  },
+                  "timestamp": {
+                    "Fn::Split": [
+                      "$iotda::mqtt::client_id",
+                      "timestamp=",
+                      1
+                    ]
+                  }
+                }
+              ]
+            },
+            "${iotda::device::secret}"
+          ]
+        },
         "timestamp": {
-          "pattern": "value",
-          "type": "value",
-          "value": "value"
+          "pattern": "yyyyMMddHH",
+          "type": "UNIX",
+          "value": {}
         }
       }
     }

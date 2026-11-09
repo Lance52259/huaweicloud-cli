@@ -82,29 +82,29 @@ hcloud DLI CreateTable --skeleton
   "body": {
     "columns": [
       {
-        "column_name": "value",
-        "description": "value",
+        "column_name": "column1",
+        "description": "test",
         "is_partition_column": true,
-        "type": "value"
+        "type": "string"
       }
     ],
-    "data_location": "value",
-    "data_path": "value",
-    "data_type": "value",
-    "date_format": "value",
-    "delimiter": "value",
-    "description": "value",
-    "escape_char": "value",
-    "quote_char": "value",
-    "select_statement": "value",
-    "table_name": "value",
+    "data_location": "OBS",
+    "data_path": "s3a://obs/path1",
+    "data_type": "csv",
+    "date_format": "yyyy/MM/dd",
+    "delimiter": ",",
+    "description": "test",
+    "escape_char": "\\\\",
+    "quote_char": "\\\"",
+    "select_statement": "select * from tb1.db1",
+    "table_name": "tb1",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
-    "timestamp_format": "value",
+    "timestamp_format": "yyyy/MM/dd hh:mm:ss",
     "with_column_header": true
   },
   "path": {

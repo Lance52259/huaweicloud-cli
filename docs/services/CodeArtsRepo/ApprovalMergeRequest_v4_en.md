@@ -56,8 +56,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": "value",
-    "approver_comment": "value"
+    "action_type": "string",
+    "approver_comment": "string"
   },
   "path": {
     "merge_request_iid": 1,
@@ -78,6 +78,12 @@ hcloud CodeArtsRepo ApprovalMergeRequest/v4 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    Get a merge request approver info
+```
 
 ## Output Examples
 

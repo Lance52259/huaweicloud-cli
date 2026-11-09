@@ -283,54 +283,54 @@ hcloud CES UpdateResourceGroup/v2 --skeleton
     "comb_relation": {
       "conditions": [
         {
-          "enterprise_project_id": "value",
+          "enterprise_project_id": "string",
           "instance_name": {
-            "operator": "value",
-            "resource_name": "value",
+            "operator": "include",
+            "resource_name": "string",
             "resource_name_is_ignore_case": true
           },
           "tag": {
-            "key": "value",
-            "operator": "value",
-            "value": "value"
+            "key": "string",
+            "operator": "include",
+            "value": "string"
           }
         }
       ],
-      "logical_operator": "value"
+      "logical_operator": "ALL"
     },
     "enterprise_project_id_and_tags": [
       {
-        "enterprise_project_id": "value",
+        "enterprise_project_id": "string",
         "tag": {
-          "key": "value",
-          "operator": "value",
-          "value": "value"
+          "key": "string",
+          "operator": "include",
+          "value": "string"
         }
       }
     ],
     "extend_relation_ids": [
       {}
     ],
-    "group_name": "value",
+    "group_name": "test",
     "instances": [
       {
         "instance_names": [
           {
-            "operator": "value",
-            "resource_name": "value",
+            "operator": "include",
+            "resource_name": "string",
             "resource_name_is_ignore_case": true
           }
         ],
-        "logical_operator": "value",
-        "product_name": "value"
+        "logical_operator": "ALL",
+        "product_name": "string"
       }
     ],
-    "product_names": "value",
+    "product_names": "string",
     "tags": [
       {
-        "key": "value",
-        "operator": "value",
-        "value": "value"
+        "key": "string",
+        "operator": "include",
+        "value": "string"
       }
     ]
   },

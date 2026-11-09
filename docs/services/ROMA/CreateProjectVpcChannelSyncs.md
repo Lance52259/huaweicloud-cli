@@ -42,11 +42,11 @@ hcloud ROMA CreateProjectVpcChannelSyncs --skeleton
 ```json
 {
   "body": {
-    "force_sync": true,
+    "force_sync": false,
     "instance_ids": [
       {}
     ],
-    "vpc_channel_id": "value"
+    "vpc_channel_id": "string"
   },
   "path": {
     "project_id": "value"

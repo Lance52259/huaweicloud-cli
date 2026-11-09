@@ -54,8 +54,8 @@ hcloud DRIS UpdateRsuModel --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "manufacturer_name": "value"
+    "description": "excellent",
+    "manufacturer_name": "ABC"
   },
   "path": {
     "project_id": "value",

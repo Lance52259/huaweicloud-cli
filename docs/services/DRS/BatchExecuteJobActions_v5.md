@@ -736,18 +736,18 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
   "body": {
     "jobs": [
       {
-        "action_name": "value",
+        "action_name": "network",
         "action_params": {
           "compare_task_param": {
-            "compare_task_id": "value",
+            "compare_task_id": "string",
             "data_process_info": [
               {
                 "add_columns": [
                   {
-                    "column_name": "value",
-                    "column_type": "value",
-                    "column_value": "value",
-                    "data_type": "value"
+                    "column_name": "string",
+                    "column_type": "string",
+                    "column_value": "string",
+                    "data_type": "string"
                   }
                 ],
                 "db_object": {
@@ -755,12 +755,12 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
                     "{*}": {
                       "all": true,
                       "is_synchronized": true,
-                      "name": "value",
+                      "name": "string",
                       "schemas": {
                         "{*}": {
                           "all": true,
-                          "name": "value",
-                          "sync_type": "value",
+                          "name": "string",
+                          "sync_type": "string",
                           "tables": {
                             "{*}": {
                               "all": true,
@@ -768,34 +768,34 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
                                 "{*}": {
                                   "additional": true,
                                   "filtered": true,
-                                  "index_for_data_filtering": "value",
-                                  "name": "value",
-                                  "operation_type": "value",
-                                  "primary_key_for_column_filtering": "value",
-                                  "primary_key_for_data_filtering": "value",
-                                  "sync_type": "value",
-                                  "type": "value",
-                                  "value": "value"
+                                  "index_for_data_filtering": "string",
+                                  "name": "string",
+                                  "operation_type": "string",
+                                  "primary_key_for_column_filtering": "string",
+                                  "primary_key_for_data_filtering": "string",
+                                  "sync_type": "string",
+                                  "type": "string",
+                                  "value": "string"
                                 }
                               },
                               "config_conditions": [
                                 {}
                               ],
-                              "db_alias_name": "value",
+                              "db_alias_name": "string",
                               "filter_conditions": [
                                 {}
                               ],
                               "filtered": true,
                               "is_synchronized": true,
-                              "name": "value",
-                              "schema_alias_name": "value",
-                              "sync_type": "value",
-                              "type": "value"
+                              "name": "string",
+                              "schema_alias_name": "string",
+                              "sync_type": "string",
+                              "type": "table"
                             }
                           }
                         }
                       },
-                      "sync_type": "value",
+                      "sync_type": "config",
                       "tables": {
                         "{*}": {
                           "all": true,
@@ -803,87 +803,87 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
                             "{*}": {
                               "additional": true,
                               "filtered": true,
-                              "index_for_data_filtering": "value",
-                              "name": "value",
-                              "operation_type": "value",
-                              "primary_key_for_column_filtering": "value",
-                              "primary_key_for_data_filtering": "value",
-                              "sync_type": "value",
-                              "type": "value",
-                              "value": "value"
+                              "index_for_data_filtering": "string",
+                              "name": "string",
+                              "operation_type": "string",
+                              "primary_key_for_column_filtering": "string",
+                              "primary_key_for_data_filtering": "string",
+                              "sync_type": "string",
+                              "type": "string",
+                              "value": "string"
                             }
                           },
                           "config_conditions": [
                             {}
                           ],
-                          "db_alias_name": "value",
+                          "db_alias_name": "string",
                           "filter_conditions": [
                             {}
                           ],
                           "filtered": true,
                           "is_synchronized": true,
-                          "name": "value",
-                          "schema_alias_name": "value",
-                          "sync_type": "value",
-                          "type": "value"
+                          "name": "string",
+                          "schema_alias_name": "string",
+                          "sync_type": "string",
+                          "type": "table"
                         }
                       },
-                      "total_table_num": 1
+                      "total_table_num": 0
                     }
                   },
-                  "object_scope": "value",
+                  "object_scope": "all",
                   "target_root_db": {
-                    "db_encoding": "value",
-                    "db_name": "value"
+                    "db_encoding": "utf8",
+                    "db_name": "ttt"
                   }
                 },
                 "db_object_column_info": {
                   "column_infos": [
                     {
-                      "column_mapped_name": "value",
-                      "column_name": "value",
-                      "column_type": "value",
+                      "column_mapped_name": "string",
+                      "column_name": "string",
+                      "column_type": "string",
                       "is_filtered": true,
                       "is_partition_key": true,
-                      "primary_key_or_unique_index": "value"
+                      "primary_key_or_unique_index": "string"
                     }
                   ],
-                  "db_name": "value",
-                  "schema_name": "value",
-                  "table_name": "value",
-                  "total_count": 1
+                  "db_name": "string",
+                  "schema_name": "string",
+                  "table_name": "string",
+                  "total_count": 0
                 },
                 "db_or_table_rename_rule": {
-                  "prefix_name": "value",
-                  "suffix_name": "value",
-                  "type": "value"
+                  "prefix_name": "string",
+                  "suffix_name": "string",
+                  "type": "prefixAndSuffix"
                 },
                 "ddl_operation": {
                   "{*}": "value"
                 },
-                "dml_operation": "value",
+                "dml_operation": "string",
                 "filter_conditions": [
                   {
-                    "filtering_type": "value",
-                    "value": "value"
+                    "filtering_type": "contentConditionalFilter",
+                    "value": "string"
                   }
                 ],
                 "is_batch_process": true,
                 "is_synchronized": true,
-                "process_rule_level": "value",
-                "source": "value"
+                "process_rule_level": "table",
+                "source": "job"
               }
             ],
             "db_object": {
               "{*}": {
                 "all": true,
                 "is_synchronized": true,
-                "name": "value",
+                "name": "string",
                 "schemas": {
                   "{*}": {
                     "all": true,
-                    "name": "value",
-                    "sync_type": "value",
+                    "name": "string",
+                    "sync_type": "string",
                     "tables": {
                       "{*}": {
                         "all": true,
@@ -891,34 +891,34 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
                           "{*}": {
                             "additional": true,
                             "filtered": true,
-                            "index_for_data_filtering": "value",
-                            "name": "value",
-                            "operation_type": "value",
-                            "primary_key_for_column_filtering": "value",
-                            "primary_key_for_data_filtering": "value",
-                            "sync_type": "value",
-                            "type": "value",
-                            "value": "value"
+                            "index_for_data_filtering": "string",
+                            "name": "string",
+                            "operation_type": "string",
+                            "primary_key_for_column_filtering": "string",
+                            "primary_key_for_data_filtering": "string",
+                            "sync_type": "string",
+                            "type": "string",
+                            "value": "string"
                           }
                         },
                         "config_conditions": [
                           {}
                         ],
-                        "db_alias_name": "value",
+                        "db_alias_name": "string",
                         "filter_conditions": [
                           {}
                         ],
                         "filtered": true,
                         "is_synchronized": true,
-                        "name": "value",
-                        "schema_alias_name": "value",
-                        "sync_type": "value",
-                        "type": "value"
+                        "name": "string",
+                        "schema_alias_name": "string",
+                        "sync_type": "string",
+                        "type": "table"
                       }
                     }
                   }
                 },
-                "sync_type": "value",
+                "sync_type": "config",
                 "tables": {
                   "{*}": {
                     "all": true,
@@ -926,81 +926,81 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
                       "{*}": {
                         "additional": true,
                         "filtered": true,
-                        "index_for_data_filtering": "value",
-                        "name": "value",
-                        "operation_type": "value",
-                        "primary_key_for_column_filtering": "value",
-                        "primary_key_for_data_filtering": "value",
-                        "sync_type": "value",
-                        "type": "value",
-                        "value": "value"
+                        "index_for_data_filtering": "string",
+                        "name": "string",
+                        "operation_type": "string",
+                        "primary_key_for_column_filtering": "string",
+                        "primary_key_for_data_filtering": "string",
+                        "sync_type": "string",
+                        "type": "string",
+                        "value": "string"
                       }
                     },
                     "config_conditions": [
                       {}
                     ],
-                    "db_alias_name": "value",
+                    "db_alias_name": "string",
                     "filter_conditions": [
                       {}
                     ],
                     "filtered": true,
                     "is_synchronized": true,
-                    "name": "value",
-                    "schema_alias_name": "value",
-                    "sync_type": "value",
-                    "type": "value"
+                    "name": "string",
+                    "schema_alias_name": "string",
+                    "sync_type": "string",
+                    "type": "table"
                   }
                 },
-                "total_table_num": 1
+                "total_table_num": 0
               }
             },
             "option": {
               "{*}": "value"
             },
-            "start_time": "value",
-            "type": "value"
+            "start_time": "string",
+            "type": "object"
           },
           "endpoints": [
             {
               "cloud": {
-                "az_code": "value",
-                "project_id": "value",
-                "region": "value"
+                "az_code": "cn-north-4a：华北-北京四-可用区1",
+                "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+                "region": "cn-north-4：华北-北京四，cn-east-3：华东-上海一，cn-south-1：华南-广州"
               },
               "config": {
                 "is_target_readonly": true,
-                "node_num": 1
+                "node_num": 0
               },
               "customized_dns": {
-                "dns_ip": "value",
+                "dns_ip": "string",
                 "is_set_dns": true,
-                "set_dns_action": "value"
+                "set_dns_action": "add"
               },
-              "db_type": "value",
+              "db_type": "oracle",
               "endpoint": {
-                "db_name": "value",
-                "db_password": "value",
-                "db_port": "value",
-                "db_user": "value",
-                "endpoint_name": "value",
-                "id": "value",
-                "instance_id": "value",
-                "instance_name": "value",
-                "ip": "value"
+                "db_name": "string",
+                "db_password": "******",
+                "db_port": "3306",
+                "db_user": "root",
+                "endpoint_name": "oracle",
+                "id": "string",
+                "instance_id": "string",
+                "instance_name": "string",
+                "ip": "MySQL:ip;MongoDB:ip:port,ip:port,ip:port;DDS:ip:port,ip:port;Redis集群：ip:port,ip:port;"
               },
-              "endpoint_role": "value",
-              "endpoint_type": "value",
+              "endpoint_role": "so",
+              "endpoint_type": "offline",
               "ssl": {
-                "ssl_cert_check_sum": "value",
-                "ssl_cert_key": "value",
-                "ssl_cert_name": "value",
-                "ssl_cert_password": "value",
+                "ssl_cert_check_sum": "string",
+                "ssl_cert_key": "string",
+                "ssl_cert_name": "string",
+                "ssl_cert_password": "string",
                 "ssl_link": true
               },
               "vpc": {
-                "security_group_id": "value",
-                "subnet_id": "value",
-                "vpc_id": "value"
+                "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+                "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+                "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
               }
             }
           ],
@@ -1008,41 +1008,41 @@ hcloud DRS BatchExecuteJobActions/v5 --skeleton
           "is_auto_create_compare": true,
           "is_only_init_task": true,
           "is_sync_re_edit": true,
-          "pause_mode": "value",
-          "precheck_mode": "value",
+          "pause_mode": "string",
+          "precheck_mode": "string",
           "public_ip_config": {
-            "id": "value",
-            "public_ip": "value",
-            "type": "value"
+            "id": "string",
+            "public_ip": "string",
+            "type": "master"
           },
           "repair_info": {
             "objects": [
               {
-                "database": "value",
-                "schema": "value",
-                "table": "value"
+                "database": "string",
+                "schema": "string",
+                "table": "string"
               }
             ],
-            "query_id": "value"
+            "query_id": "string"
           },
           "replay_config": {
-            "ak": "value",
-            "cloud_type": "value",
-            "db_instance_id": "value",
-            "db_source": "value",
-            "region": "value",
-            "sk": "value",
-            "traffic_source": "value"
+            "ak": "string",
+            "cloud_type": "AWSCloud",
+            "db_instance_id": "string",
+            "db_source": "aws_aurora_mysql",
+            "region": "string",
+            "sk": "string",
+            "traffic_source": "string"
           },
           "skip_precheck_info": {
-            "skip_reason": "value",
+            "skip_reason": "string",
             "skipped_precheck_list": [
               {}
             ]
           },
-          "start_time": "value"
+          "start_time": "string"
         },
-        "job_id": "value"
+        "job_id": "string"
       }
     ]
   },

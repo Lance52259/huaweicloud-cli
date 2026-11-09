@@ -44,10 +44,10 @@ hcloud Live UpdateStreamForbidden/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "resume_time": "value",
-    "stream_name": "value"
+    "app_name": "live",
+    "domain": "play.example.huawei.com",
+    "resume_time": "2018-05-19T21:10:15Z",
+    "stream_name": "test_001"
   },
   "path": {
     "project_id": "value"

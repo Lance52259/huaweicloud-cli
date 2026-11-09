@@ -55,7 +55,7 @@ hcloud HSS BatchDeleteAgentDaemonset --skeleton
     "cluster_ids": [
       {}
     ],
-    "invoked_service": "value"
+    "invoked_service": "hss"
   },
   "path": {
     "project_id": "value"

@@ -87,12 +87,12 @@ hcloud DDS CreateConfiguration --skeleton
 {
   "body": {
     "datastore": {
-      "node_type": "value",
-      "version": "value"
+      "node_type": "string",
+      "version": "string"
     },
-    "description": "value",
-    "entity_id": "value",
-    "name": "value",
+    "description": "string",
+    "entity_id": "string",
+    "name": "string",
     "parameter_values": {
       "{*}": "value"
     }

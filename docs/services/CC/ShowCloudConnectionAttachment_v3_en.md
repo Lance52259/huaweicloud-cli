@@ -34,6 +34,53 @@ hcloud CC ShowCloudConnectionAttachment/v3 --cli-profile=profileName --cloud_con
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  attachment.id
+    string    Instance ID.
+  attachment.name
+    string    Instance name.
+  attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  attachment.cloud_connection_id
+    string    Cloud connection ID.
+  attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  attachment.attachment_instance_id
+    string    Peer instance ID of the cloud connection attachment.
+  attachment.attachment_instance_type
+    string    Type of resources that can be added to a cloud connection as attachments.
+    - **vpc**: VPC
+    - **vpn**: VPN
+    - **dc_gateway**: DC gateway
+  attachment.attachment_instance_sub_resource_id
+    string    Sub-resource ID of the peer instance of the cloud connection attachment.
+  attachment.attachment_instance_project_id
+    string    Project ID used by the peer instance of the cloud connection attachment.
+  attachment.attachment_instance_region_id
+    string    ID of the region where the peer instance of the cloud connection attachment is created.
+  attachment.attachment_instance_site_code
+    string    Site code of the peer instance of the cloud connection attachment.
+  attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

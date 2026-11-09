@@ -20,8 +20,6 @@
     required    string    path    云连接的ID。
   --domain_id
     required    string    path    账号ID。
-  --association
-    required    object    body    -
   --association.attachment_id
     required    string    body    云连接的attachmentId。
   --association.segment_id
@@ -46,13 +44,13 @@ hcloud CC DisableCloudConnectionAssociation/v3 --skeleton
 {
   "body": {
     "association": {
-      "attachment_id": "value",
-      "segment_id": "value"
+      "attachment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "segment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -69,6 +67,34 @@ hcloud CC DisableCloudConnectionAssociation/v3 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  association.id
+    string    实例ID。
+  association.domain_id
+    string    实例所属账号ID。
+  association.cloud_connection_id
+    string    云连接实例ID。
+  association.attachment_id
+    string    云连接的attachmentId。
+  association.segment_id
+    string    云连接的平面Id。
+  association.state
+    string    云连接关联状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  association.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  association.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+```
 
 ## 输出示例
 

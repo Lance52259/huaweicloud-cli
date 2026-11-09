@@ -44,7 +44,7 @@ hcloud Octopus UpdateSimSmMapsFiles --skeleton
 ```json
 {
   "body": {
-    "filename": "value",
+    "filename": "string",
     "ready": true
   },
   "path": {
@@ -70,25 +70,17 @@ hcloud Octopus UpdateSimSmMapsFiles --cli-profile=profileName --cli-jsonInput=re
 成功响应（HTTP 200）字段：
 
 ```text
-  bucket
-    string    桶
+  url
+    string    地址
+  sha256
+    string    文件sha256值
   created_at
     number    创建时间
-  expire
-    integer    默认失效时间为600秒.
-  filename
-    string    文件名
-  get_url
-    string    GET地址
-  path
-    string    路径
-  post
-    object    POST地址
-  post.fields
-    string    -
+  updated_at
+    number    更新时间
+  post.url
+    string    POST地址
   post.fields.key
-    string    -
-  post.fields.policy
     string    -
   post.fields.x-amz-algorithm
     string    -
@@ -96,20 +88,24 @@ hcloud Octopus UpdateSimSmMapsFiles --cli-profile=profileName --cli-jsonInput=re
     string    -
   post.fields.x-amz-date
     string    -
+  post.fields.policy
+    string    -
   post.fields.x-amz-signature
     string    -
-  post.url
-    string    POST地址
   put_url
     string    PUT地址
+  get_url
+    string    GET地址
+  expire
+    integer    默认失效时间为600秒.
+  path
+    string    路径
+  bucket
+    string    桶
+  filename
+    string    文件名
   ready
     boolean    状态
-  sha256
-    string    文件sha256值
-  updated_at
-    number    更新时间
-  url
-    string    地址
 ```
 
 ## 输出示例

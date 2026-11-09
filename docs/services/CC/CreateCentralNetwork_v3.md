@@ -18,8 +18,6 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --central_network
-    required    object    body    -
   --central_network.name
     required    string    body    实例名称。
   --central_network.auto_associate_route_enabled
@@ -33,49 +31,9 @@
   --central_network.policy_document.default_plane
     optional    string    body    中心网络默认平面的名称。
   --central_network.policy_document.er_instances.[N]
-    optional    object    body    中心网络ER实例列表。
-  --central_network.policy_document.er_instances.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network.policy_document.er_instances.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network.policy_document.er_instances.[N].region_id
-    optional    string    body    RegionID。
+    optional    array<string>    body    中心网络实例详情。
   --central_network.policy_document.planes.[N]
-    optional    object    body    中心网络平面列表。
-  --central_network.policy_document.planes.[N].associate_er_tables.[N]
-    optional    object    body    关联的中心网络ER实例列表。
-  --central_network.policy_document.planes.[N].associate_er_tables.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network.policy_document.planes.[N].associate_er_tables.[N].enterprise_router_table_id
-    optional    string    body    企业路由器的路由表ID。
-  --central_network.policy_document.planes.[N].associate_er_tables.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network.policy_document.planes.[N].associate_er_tables.[N].region_id
-    optional    string    body    RegionID。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N]
-    optional    object    body    自定义中心网络的ER实例的连接。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].connection.[N]
-    optional    object    body    -
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_table_id
-    optional    string    body    企业路由器的路由表ID。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].connection.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].connection.[N].region_id
-    optional    string    body    RegionID。
-  --central_network.policy_document.planes.[N].custom_er_connections.[N].index
-    optional    integer    body    多连接index编码。
-  --central_network.policy_document.planes.[N].exclude_er_connections.[N].[N]
-    optional    object    body    当自动连接所有ER实例时，排除中心网络的ER实例的连接。
-  --central_network.policy_document.planes.[N].exclude_er_connections.[N].[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network.policy_document.planes.[N].exclude_er_connections.[N].[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network.policy_document.planes.[N].exclude_er_connections.[N].[N].region_id
-    optional    string    body    RegionID。
-  --central_network.policy_document.planes.[N].is_full_mesh
-    optional    boolean    body    是否全连接。
+    optional    array<string>    body    中心网络平面文档。
   --central_network.tags.[N].key
     optional    string    body    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
   --central_network.tags.[N].value
@@ -102,62 +60,28 @@ hcloud CC CreateCentralNetwork/v3 --skeleton
     "central_network": {
       "auto_associate_route_enabled": true,
       "auto_propagate_route_enabled": true,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "description",
+      "enterprise_project_id": "0c478f9e-73a4-4c45-b9bc-b2c3bfc0d4c0",
+      "name": "name",
       "policy_document": {
-        "default_plane": "value",
+        "default_plane": "default-plane",
         "er_instances": [
-          {
-            "enterprise_router_id": "value",
-            "project_id": "value",
-            "region_id": "value"
-          }
+          {}
         ],
         "planes": [
-          {
-            "associate_er_tables": [
-              {
-                "enterprise_router_id": "value",
-                "enterprise_router_table_id": "value",
-                "project_id": "value",
-                "region_id": "value"
-              }
-            ],
-            "custom_er_connections": [
-              {
-                "connection": [
-                  {
-                    "enterprise_router_id": "value",
-                    "enterprise_router_table_id": "value",
-                    "project_id": "value",
-                    "region_id": "value"
-                  }
-                ],
-                "index": 1
-              }
-            ],
-            "exclude_er_connections": [
-              {
-                "enterprise_router_id": "value",
-                "project_id": "value",
-                "region_id": "value"
-              }
-            ],
-            "is_full_mesh": true
-          }
+          {}
         ]
       },
       "tags": [
         {
-          "key": "value",
+          "key": "key",
           "value": "value"
         }
       ]
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -174,6 +98,51 @@ hcloud CC CreateCentralNetwork/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network.id
+    string    实例ID。
+  central_network.name
+    string    实例名称。
+  central_network.description
+    string    实例描述。不支持 <>。
+  central_network.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network.domain_id
+    string    实例所属账号ID。
+  central_network.state
+    string    中心网络状态。
+    - AVAILABLE (可用)
+    - UPDATING (处理中)
+    - FAILED (失败)
+    - CREATING (创建中)
+    - DELETING (删除中)
+    - DELETED (已删除)
+    - RESTORING (恢复中)
+  central_network.enterprise_project_id
+    string    实例所属企业项目ID。
+  central_network.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  central_network.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  central_network.default_plane_id
+    string    中心网络默认平面的ID。
+  central_network.auto_associate_route_enabled
+    boolean    使能自动创建关联路由
+  central_network.auto_propagate_route_enabled
+    boolean    使能自动创建传播路由
+  central_network.planes.[N]
+    array<string>    中心网络平面详情信息。
+  central_network.er_instances.[N]
+    array<string>    中心网ER实例列表。
+  central_network.connections.[N]
+    array<string>    中心网ER连接列表。
+```
 
 ## 输出示例
 

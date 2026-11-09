@@ -66,12 +66,12 @@ hcloud GaussDB ListLtsErrorLogDetails --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "level": "value",
-    "limit": 1,
-    "line_num": "value",
-    "node_id": "value",
-    "start_time": "value"
+    "end_time": "string",
+    "level": "string",
+    "limit": 0,
+    "line_num": "string",
+    "node_id": "string",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

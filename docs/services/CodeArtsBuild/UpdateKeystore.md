@@ -44,10 +44,10 @@ hcloud CodeArtsBuild UpdateKeystore --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "id": "value",
-    "keystore_name": "value",
-    "share": 1
+    "description": "描述文件作用",
+    "id": "d755f4db59b94d22b8af12fa57e457ef",
+    "keystore_name": "file.keystore",
+    "share": 0
   },
   "path": {
     "id": "value"

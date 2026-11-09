@@ -97,6 +97,13 @@ hcloud CodeArtsRepo ListMergeRequestValidAssignedCandidates/v4 --cli-profile=pro
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    **参数解释：**
+    合并请求检视用户详细信息
+```
 
 ## 输出示例
 

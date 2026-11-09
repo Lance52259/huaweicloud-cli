@@ -40,20 +40,22 @@ hcloud CC CreateAgreement/v3 --cli-profile=profileName --domain_id=value
 ```text
   request_id
     string    请求ID。
-  agreement
-    string    -
-  agreement.agreement_id
-    string    合约id
-  agreement.agreement_status
-    string    -
-  agreement.agreement_type
-    string    -
   agreement.domain_id
     string    domain id
-  agreement.signed_time
-    string    签约时间
+  agreement.agreement_id
+    string    合约id
+  agreement.agreement_type
+    string    合约类型:
+    - DC_OUT_TRAFFIC_FEE_CONFIRM: 出云流量费确认函
+  agreement.agreement_status
+    string    合约状态:
+    - SIGNED: 已签约
+    - UNSIGNED: 未签约
+    - NOT_READY: 未上线
   agreement.url
     string    合约url
+  agreement.signed_time
+    string    签约时间
 ```
 
 ## 输出示例
@@ -69,8 +71,7 @@ hcloud CC CreateAgreement/v3 --cli-profile=profileName --domain_id=value
     "domain_id": "string",
     "signed_time": "string",
     "url": "string"
-  },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+  }
 }
 ```
 

@@ -63,23 +63,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "certificate_type": 1,
-    "change_type": 1,
-    "corp_name": "value",
-    "customer_id": "value",
+    "certificate_type": "",
+    "change_type": "",
+    "corp_name": "",
+    "customer_id": "",
     "enterprise_person": {
-      "certifier_role": "value",
-      "legel_id_number": "value",
-      "legel_name": "value"
+      "certifier_role": "legalPerson",
+      "legel_id_number": "3713xx1986xxxxxxxx",
+      "legel_name": "wangmoumou"
     },
-    "identify_type": 1,
-    "reg_address": "value",
-    "reg_country": "value",
+    "identify_type": "",
+    "reg_address": "",
+    "reg_country": "",
     "verified_file_url": [
       {}
     ],
-    "verified_number": "value",
-    "xaccount_type": "value"
+    "verified_number": "",
+    "xaccount_type": ""
   }
 }
 ```

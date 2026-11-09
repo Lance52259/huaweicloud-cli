@@ -86,6 +86,81 @@ hcloud CodeArtsRepo ShowDiffCommit/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  diffs.[N].old_path
+    string    Old file
+  diffs.[N].new_path
+    string    New file
+  diffs.[N].a_mode
+    string    Old file type.
+  diffs.[N].b_mode
+    string    New file type
+  diffs.[N].file_path
+    string    File path
+  diffs.[N].new_file
+    boolean    New or not
+  diffs.[N].file_type
+    string    File type
+  diffs.[N].renamed_file
+    boolean    Rename or not
+  diffs.[N].deleted_file
+    boolean    Whether to delete a file
+  diffs.[N].diff
+    string    Comparison result
+  diffs.[N].binary
+    boolean    Binary or not
+  diffs.[N].too_large
+    boolean    Whether the file is too large
+  diffs.[N].collapsed
+    boolean    Collapsed or not
+  diffs.[N].added_lines
+    integer    Number of added lines
+  diffs.[N].removed_lines
+    integer    Number of deleted lines
+  diff_refs.base_sha
+    string    **Definition**
+    Base commit hash of the target branch.
+    **Range**
+    N/A.
+  diff_refs.head_sha
+    string    **Definition**
+    Latest commit hash of the source branch.
+    **Range**
+    N/A.
+  diff_refs.start_sha
+    string    **Definition**
+    Commit hash at the start of an MR, which is usually the same as base_sha.
+    **Range**
+    N/A.
+  added_lines
+    integer    **Definition**
+    Number of added lines.
+    **Range**
+    N/A.
+  removed_lines
+    integer    **Definition**
+    Number of deleted lines.
+    **Range**
+    N/A.
+  change_file_count
+    integer    **Definition**
+    Number of changed files.
+    **Range**
+    N/A.
+  change_line_count
+    integer    **Definition**
+    Number of changed lines.
+    **Range**
+    N/A.
+  too_large
+    boolean    **Definition**
+    Large file or not.
+    **Range**
+    - true: large file.
+    - false: not a large file
+```
 
 ## Output Examples
 

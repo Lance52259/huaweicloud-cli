@@ -103,24 +103,24 @@ hcloud VOD CreateAssetProcessTask --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "auto_encrypt": 1,
+    "asset_id": "string",
+    "auto_encrypt": 0,
     "subtitle_id": [
       {}
     ],
-    "template_group_name": "value",
+    "template_group_name": "string",
     "thumbnail": {
-      "aspect_ratio": 1,
-      "cover_position": 1,
+      "aspect_ratio": 0,
+      "cover_position": 0,
       "dots": [
         {}
       ],
-      "format": 1,
-      "max_length": 1,
-      "quantity": 1,
-      "quantity_time": 1,
-      "time": 1,
-      "type": "value"
+      "format": 0,
+      "max_length": 0,
+      "quantity": 0,
+      "quantity_time": 0,
+      "time": 0,
+      "type": "time"
     }
   },
   "path": {

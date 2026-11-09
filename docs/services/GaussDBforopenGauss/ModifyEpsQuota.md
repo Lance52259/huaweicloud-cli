@@ -59,11 +59,11 @@ hcloud GaussDBforopenGauss ModifyEpsQuota --skeleton
   "body": {
     "eps_quotas": [
       {
-        "enterprise_projects_id": "value",
-        "instance_quota": 1,
-        "ram_quota": 1,
-        "vcpus_quota": 1,
-        "volume_quota": 1
+        "enterprise_projects_id": "",
+        "instance_quota": 1000,
+        "ram_quota": 200000,
+        "vcpus_quota": 150000,
+        "volume_quota": 200000
       }
     ]
   },

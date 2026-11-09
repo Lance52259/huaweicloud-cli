@@ -21,6 +21,8 @@
     required    string    path    用户组ID
   --vpn_server_id
     required    string    path    VPN服务端 ID
+  --user_group
+    required    string    body    VPN用户组
   --user_group.description
     optional    string    body    用户组描述
   --user_group.name
@@ -45,8 +47,8 @@ hcloud VPN UpdateVpnUserGroup --skeleton
 {
   "body": {
     "user_group": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {
@@ -72,24 +74,24 @@ hcloud VPN UpdateVpnUserGroup --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  request_id
-    string    请求ID
   user_group
     string    VPN用户组
-  user_group.created_at
-    string    创建时间
-  user_group.description
-    string    用户组描述
   user_group.id
     string    用户组ID
   user_group.name
     string    用户组名称
+  user_group.description
+    string    用户组描述
   user_group.type
     string    用户组类型
-  user_group.updated_at
-    string    更新时间
   user_group.user_number
     integer    用户数量
+  user_group.created_at
+    string    创建时间
+  user_group.updated_at
+    string    更新时间
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

@@ -73,7 +73,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "disaster_type": "value",
+    "disaster_type": "stream",
     "is_support_restore": true
   },
   "path": {

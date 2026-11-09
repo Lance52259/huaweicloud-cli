@@ -60,8 +60,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "shadow": [
       {
-        "desired": "value",
-        "service_id": "value",
+        "desired": {
+          "temperature": "60"
+        },
+        "service_id": "WaterMeter",
         "version": 1
       }
     ]

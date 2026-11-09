@@ -35,6 +35,44 @@ hcloud APIG ShowDetailsOfMemberGroup/v2 --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  dict_code
+    string    Dictionary code of the backend server group.
+    
+    The value can contain letters, digits, hyphens (-), underscores (_), and periods (.).
+    
+    Currently, this parameter is not supported.
+  member_group_name
+    string    Name of the VPC channel's backend server group. It can contain 3 to 64 characters, starting with a letter. Only letters, digits, underscores (_), hyphens (-), and periods (.) are allowed.
+  member_group_remark
+    string    Description of the backend server group.
+  member_group_weight
+    integer    Weight of the backend server group.
+    
+    If the server group contains servers and a weight has been set for it, the weight is automatically used to assign weights to servers in this group.
+  microservice_labels.[N].label_name
+    string    Tag name.
+    
+    Start and end with a letter or digit. Use only letters, digits, hyphens (-), underscores (_), and periods (.). (Max. 63 characters.)
+  microservice_labels.[N].label_value
+    string    Tag value.
+    
+    Start and end with a letter or digit. Use only letters, digits, hyphens (-), underscores (_), and periods (.). (Max. 63 characters.)
+  microservice_port
+    integer    Port of the backend server group. This parameter is supported only when the VPC channel type is microservice. If the port number is 0, all addresses in the backend server group use the original load balancing port to inherit logic.
+  microservice_version
+    string    Version of the backend server group. This parameter is supported only when the VPC channel type is microservice.
+  reference_vpc_channel_id
+    string    ID of the reference load balance channel. This parameter is supported only when the VPC channel type is reference (vpc_channel_type=reference).
+  create_time
+    string    Time when the backend server group is created.
+  member_group_id
+    string    ID of the backend server group of the VPC channel.
+  update_time
+    string    Time when the backend server group is updated.
+```
 
 ## Output Examples
 

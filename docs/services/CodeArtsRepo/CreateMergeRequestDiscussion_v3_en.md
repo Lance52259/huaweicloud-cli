@@ -66,22 +66,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "assignee_id": "value",
-    "body": "value",
+    "assignee_id": "string",
+    "body": "string",
     "position": {
-      "base_sha": "value",
-      "head_sha": "value",
-      "new_line": 1,
-      "new_path": "value",
-      "old_line": 1,
-      "old_path": "value",
-      "position_type": "value",
-      "start_sha": "value"
+      "base_sha": "string",
+      "head_sha": "string",
+      "new_line": 0,
+      "new_path": "string",
+      "old_line": 0,
+      "old_path": "string",
+      "position_type": "string",
+      "start_sha": "string"
     },
-    "proposer_id": "value",
-    "review_categories": "value",
-    "review_modules": "value",
-    "severity": "value"
+    "proposer_id": "string",
+    "review_categories": "string",
+    "review_modules": "string",
+    "severity": "string"
   },
   "path": {
     "merge_request_iid": 1,

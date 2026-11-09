@@ -96,11 +96,11 @@ hcloud eiHealth CreateFepJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "graph": {
-      "center_id": "value",
+      "center_id": "GLY:A:514",
       "pairs": [
         {
           "ligand_ids": [
@@ -112,29 +112,29 @@ hcloud eiHealth CreateFepJob/v1 --skeleton
     "ligands": [
       {
         "file": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         },
-        "index": 1,
-        "name": "value",
-        "smiles": "value"
+        "index": 0,
+        "name": "UNK1",
+        "smiles": "CC"
       }
     ],
     "params": {
-      "equilibrium_time": 1,
-      "num_equilibrium_steps": 1,
-      "num_lambda": 1,
-      "num_pre_equilibrium_steps": 1,
-      "pre_equilibrium_time": 1,
-      "timestep_size": 1
+      "equilibrium_time": 0,
+      "num_equilibrium_steps": 50000,
+      "num_lambda": 20,
+      "num_pre_equilibrium_steps": 50000,
+      "pre_equilibrium_time": 0,
+      "timestep_size": 0.002
     },
     "receptor": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     }
   },
   "path": {

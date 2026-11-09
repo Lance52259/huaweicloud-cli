@@ -51,16 +51,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain_name": "value",
-    "enterprise_project_id": "value",
+    "domain_name": "example.com",
+    "enterprise_project_id": 0,
     "port_http": [
       {}
     ],
     "port_https": [
       {}
     ],
-    "real_server": "value",
-    "real_server_type": 1,
+    "real_server": "1.1.1.1",
+    "real_server_type": 0,
     "vips": [
       {}
     ]

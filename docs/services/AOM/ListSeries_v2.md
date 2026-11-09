@@ -53,12 +53,12 @@ hcloud AOM ListSeries/v2 --skeleton
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metric_name": "value",
-        "namespace": "value"
+        "metric_name": "string",
+        "namespace": "string"
       }
     ]
   },

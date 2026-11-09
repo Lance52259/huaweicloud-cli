@@ -46,8 +46,8 @@ hcloud MetaStudio CreateKnowledgeQuestion --skeleton
 ```json
 {
   "body": {
-    "intent_id": "value",
-    "question": "value"
+    "intent_id": "dce6e2196d02471b83ec48e31dea550c",
+    "question": "你叫什么名字"
   },
   "path": {
     "project_id": "value"

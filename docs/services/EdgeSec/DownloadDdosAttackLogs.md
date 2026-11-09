@@ -66,6 +66,12 @@ hcloud EdgeSec DownloadDdosAttackLogs --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

@@ -56,18 +56,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "column_list": [
       {
-        "character_set_name": "value",
-        "column_name": "value",
-        "data_type": "value",
+        "character_set_name": "string",
+        "column_name": "string",
+        "data_type": "string",
         "primary_key": true
       }
     ],
-    "db_name": "value",
+    "db_name": "string",
     "error_id": [
       {}
     ],
-    "table_name": "value",
-    "task_id": 1
+    "table_name": "string",
+    "task_id": 12345
   },
   "path": {
     "connection_id": "value",

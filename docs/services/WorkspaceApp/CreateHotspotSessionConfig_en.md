@@ -47,11 +47,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "hotspot_exit_session_num": 1,
-    "hotspot_session_migration_enable": true,
+    "hotspot_session_migration_enable": false,
     "non_migrate_users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "xxx-xxx",
+        "user_name": "user001"
       }
     ]
   },

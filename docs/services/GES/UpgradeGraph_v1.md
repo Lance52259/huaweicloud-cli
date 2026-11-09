@@ -46,8 +46,8 @@ hcloud GES UpgradeGraph/v1 --skeleton
 ```json
 {
   "body": {
-    "forceUpgrade": true,
-    "upgradeVersion": "value"
+    "forceUpgrade": false,
+    "upgradeVersion": "1.1.8"
   },
   "path": {
     "graph_id": "value",

@@ -45,8 +45,8 @@ hcloud Config BatchDeleteRemediationExceptions --skeleton
   "body": {
     "exceptions": [
       {
-        "message": "value",
-        "resource_id": "value"
+        "message": "string",
+        "resource_id": "string"
       }
     ]
   },

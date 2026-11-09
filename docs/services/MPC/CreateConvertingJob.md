@@ -68,22 +68,22 @@ hcloud MPC CreateConvertingJob --skeleton
   "body": {
     "inputs": [
       {
-        "file_duration": 1,
-        "file_format": "value",
+        "file_duration": 3600,
+        "file_format": "MP4",
         "file_input": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "file_size": 1
+        "file_size": 10485760
       }
     ],
-    "notify_url": "value",
+    "notify_url": "string",
     "user_datas": [
       {}
     ],
-    "user_job_id": "value"
+    "user_job_id": "string"
   },
   "path": {
     "project_id": "value"

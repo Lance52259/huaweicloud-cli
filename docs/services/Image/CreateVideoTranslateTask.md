@@ -77,7 +77,7 @@ hcloud Image CreateVideoTranslateTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "rewrite": "value",
+          "rewrite": true,
           "rewrite_config": {
             "background": {
               "background_font_color": [
@@ -87,7 +87,7 @@ hcloud Image CreateVideoTranslateTask --skeleton
                 {}
               ]
             },
-            "font_type": "value",
+            "font_type": "SourceHanSansCN-Heavy",
             "rewrite_row_interval": 1,
             "stroke": {
               "font_color": [
@@ -96,10 +96,10 @@ hcloud Image CreateVideoTranslateTask --skeleton
               "stroke_color": [
                 {}
               ],
-              "stroke_ratio": 1
+              "stroke_ratio": 0.125
             }
           },
-          "target_language": "value"
+          "target_language": "en"
         }
       }
     },

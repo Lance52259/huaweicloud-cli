@@ -34,6 +34,20 @@ hcloud CDN ShowIpInfo/v2 --cli-profile=profileName --ips=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  cdn_ips.[N].ip
+    string    Specifies the IP address to be queried.
+  cdn_ips.[N].belongs
+    boolean    Specifies whether the IP address is that of a HUAWEI CLOUD CDN node.
+  cdn_ips.[N].region
+    string    Specifies the region of the IP address.
+  cdn_ips.[N].isp
+    string    Specifies the carrier.
+  cdn_ips.[N].platform
+    string    Specifies the platform.
+```
 
 ## Output Examples
 

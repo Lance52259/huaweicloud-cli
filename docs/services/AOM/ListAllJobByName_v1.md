@@ -48,12 +48,12 @@ hcloud AOM ListAllJobByName/v1 --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "name": "value",
-    "order_by_column": "value",
-    "page_num": 1,
-    "page_size": 1,
-    "sort_order": "value"
+    "enterprise_project_id": "string",
+    "name": "string",
+    "order_by_column": "string",
+    "page_num": 0,
+    "page_size": 0,
+    "sort_order": "string"
   },
   "path": {
     "project_id": "value"

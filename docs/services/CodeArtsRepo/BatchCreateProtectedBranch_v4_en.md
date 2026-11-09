@@ -32,74 +32,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default value:**
     N/A.
   --actions.[N]
-    optional    object    body    **Definition:**
+    optional    array<object>    body    **Definition:**
     Event setting list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    N/A.
-    **Default value:**
-    N/A.
-  --actions.[N].action
-    optional    string    body    **Definition:**
-    Event name.
-    **Constraints:**
-    Mandatory.
-    **Value range:**
-    - **push**: Push.
-    - **merge**: Merge.
-    **Default value:**
-    N/A.
-  --actions.[N].addition_switchers.[N].enable
-    optional    boolean    body    **Definition**:
-    Enabled or not
-    **Constraints**:
-    N/A
-    **Value range**:
-    - true: enabled
-    - false: disabled
-    **Default value**:
-    N/A
-  --actions.[N].addition_switchers.[N].name
-    optional    string    body    **Definition**:
-    Switch name
-    **Constraints**:
-    N/A
-    **Value range**:
-    - allowed_force_push: force push is allowed (disabled by default).
-    **Default value**:
-    N/A
-  --actions.[N].enable
-    optional    boolean    body    **Definition:**
-    Whether to enable.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    - **true**: Yes.
-    - **false**: No.
-    **Default value:**
-    N/A.
-  --actions.[N].related_role_ids.[N]
-    optional    array<string>    body    **Definition:**
-    Associated role ID list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    N/A.
-    **Default value:**
-    N/A.
-  --actions.[N].user_ids.[N]
-    optional    array<integer>    body    **Definition:**
-    User ID list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    Integer
-    **Default value:**
-    N/A.
-  --actions.[N].user_team_ids.[N]
-    optional    array<integer>    body    **Definition:**
-    Member group ID list.
     **Constraints:**
     N/A.
     **Value range:**
@@ -126,25 +60,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "actions": [
-      {
-        "action": "value",
-        "addition_switchers": [
-          {
-            "enable": true,
-            "name": "value"
-          }
-        ],
-        "enable": true,
-        "related_role_ids": [
-          {}
-        ],
-        "user_ids": [
-          {}
-        ],
-        "user_team_ids": [
-          {}
-        ]
-      }
+      {}
     ],
     "names": [
       {}
@@ -168,6 +84,66 @@ hcloud CodeArtsRepo BatchCreateProtectedBranch/v4 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    ID of the protected branch.
+    **Value range:**
+    1–2147483647
+  [N].name
+    string    **Definition:**
+    Branch name or wildcard.
+    **Value range:**
+    N/A.
+  [N].actions.[N].action
+    string    **Definition:**
+    Event name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].enable
+    boolean    **Definition:**
+    Whether to enable.
+    **Value range:**
+    - **true**: Yes.
+    - **false**: No.
+  [N].actions.[N].users.[N]
+    array<object>    **Definition:**
+    Whitelisted user list.
+    **Value range:**
+    N/A.
+  [N].actions.[N].user_teams.[N].id
+    integer    **Definition:**
+    User group ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **Definition:**
+    User group name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].id
+    integer    **Definition:**
+    Role ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].roles.[N].name
+    string    **Definition:**
+    Role name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].related_role_id
+    string    **Definition:**
+    Associated role ID.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].chinese_name
+    string    **Definition:**
+    Role name in Chinese.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

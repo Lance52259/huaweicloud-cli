@@ -54,10 +54,10 @@ hcloud APIG CreateEnvironmentVariable/v1 --skeleton
 ```json
 {
   "body": {
-    "env_id": "value",
-    "group_id": "value",
-    "variable_name": "value",
-    "variable_value": "value"
+    "env_id": "cca3616a-f368-4b32-9064-b2a631cb3eeb",
+    "group_id": "73c58022-f20d-495a-a188-85d718647f09",
+    "variable_name": "address",
+    "variable_value": "192.168.1.5"
   }
 }
 ```

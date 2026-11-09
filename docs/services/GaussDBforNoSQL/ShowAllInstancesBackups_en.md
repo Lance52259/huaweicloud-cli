@@ -79,6 +79,36 @@ hcloud GaussDBforNoSQL ShowAllInstancesBackups --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  backups.[N].begin_time
+    string    Backup start time, formatted as "yyyy-mm-dd hh:mm:ss." This time is in UTC.
+  backups.[N].datastore.type
+    string    Indicates the database type.
+  backups.[N].datastore.version
+    string    Database version.
+  backups.[N].description
+    string    Backup description information.
+  backups.[N].end_time
+    string    Backup end time, in the format "yyyy-mm-dd hh:mm:ss." This time is in UTC.
+  backups.[N].id
+    string    Backup ID.
+  backups.[N].instance_id
+    string    Instance ID.
+  backups.[N].instance_name
+    string    Instance name.
+  backups.[N].name
+    string    Backup name.
+  backups.[N].size
+    number    Backup size, unit: KB.
+  backups.[N].status
+    string    Backup status.
+  backups.[N].type
+    string    Backup type.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

@@ -54,7 +54,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "delete_associate_alarm": true,
+    "delete_associate_alarm": false,
     "template_ids": [
       {}
     ]

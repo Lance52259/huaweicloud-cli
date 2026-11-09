@@ -232,63 +232,63 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_user": "value",
+    "access_user": "",
     "az_codes": [
       {}
     ],
     "bss_param": {
-      "charging_mode": "value",
-      "is_auto_pay": "value",
-      "is_auto_renew": "value",
+      "charging_mode": "prePaid",
+      "is_auto_pay": true,
+      "is_auto_renew": false,
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "month"
     },
-    "capacity": 1,
-    "description": "value",
-    "enable_publicip": true,
-    "enable_ssl": true,
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
+    "capacity": 2,
+    "description": "Test",
+    "enable_publicip": false,
+    "enable_ssl": false,
+    "engine": "Redis",
+    "engine_version": 3,
+    "enterprise_project_id": "dcs-APITest",
+    "enterprise_project_name": "dcs-APITest",
     "instance_backup_policy": {
-      "backup_type": "value",
+      "backup_type": "auto",
       "periodical_backup_plan": {
         "backup_at": [
           {}
         ],
-        "begin_at": "value",
-        "period_type": "value",
-        "timezone_offset": "value"
+        "begin_at": "16:00-17:00",
+        "period_type": "weekly",
+        "timezone_offset": "+0800"
       },
       "save_days": 1
     },
     "instance_num": 1,
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "name": "value",
-    "no_password_access": true,
-    "password": "value",
-    "port": 1,
-    "private_ip": "value",
-    "publicip_id": "value",
-    "rename_commands": "value",
-    "security_group_id": "value",
-    "spec_code": "value",
+    "maintain_begin": "02:00:00",
+    "maintain_end": "06:00:00",
+    "name": "dcs-APITest",
+    "no_password_access": false,
+    "password": "********",
+    "port": 6379,
+    "private_ip": "192.168.0.133",
+    "publicip_id": "",
+    "rename_commands": {},
+    "security_group_id": "4b95a790-5cfc-463d-8de5-42199e55371c",
+    "spec_code": "redis.single.au1.large.1",
     "spec_param": {
-      "cache_mode": "value",
-      "replica_count": 1,
-      "sharding_count": 1
+      "cache_mode": "string",
+      "replica_count": 0,
+      "sharding_count": 0
     },
-    "subnet_id": "value",
+    "subnet_id": "a3bd29e4-d5bc-414c-a79a-1f35ee4ead88",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ],
-    "template_id": "value",
-    "vpc_id": "value"
+    "template_id": "b3ecc9c7-1133-4c47-a06a-21366e227d61",
+    "vpc_id": "0402ea19-5457-4032-9d1b-eb48b98f6c66"
   },
   "path": {
     "project_id": "value"

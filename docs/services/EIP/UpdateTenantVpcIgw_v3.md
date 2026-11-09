@@ -46,7 +46,7 @@ hcloud EIP UpdateTenantVpcIgw/v3 --skeleton
   "body": {
     "vpc_igw": {
       "enable_ipv6": true,
-      "name": "value"
+      "name": "ds"
     }
   },
   "path": {

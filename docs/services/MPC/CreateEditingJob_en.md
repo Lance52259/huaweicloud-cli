@@ -816,22 +816,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "clips": [
       {
         "input": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "timeline_end": "value",
-        "timeline_start": "value"
+        "timeline_end": "string",
+        "timeline_start": "string"
       }
     ],
     "concat": {
       "inputs": [
         {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         }
       ]
     },
@@ -840,51 +840,51 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "av_parameters": [
           {
             "audio": {
-              "bitrate": 1,
-              "channels": 1,
-              "codec": 1,
-              "output_policy": "value",
-              "sample_rate": 1
+              "bitrate": 0,
+              "channels": 0,
+              "codec": 0,
+              "output_policy": "transcode",
+              "sample_rate": 0
             },
             "common": {
               "PVC": true,
-              "PVC_strength": "value",
-              "PVC_version": "value",
+              "PVC_strength": "string",
+              "PVC_version": "string",
               "QDS": true,
-              "dash_interval": 1,
-              "hls_interval": 1,
-              "pack_type": 1
+              "dash_interval": 0,
+              "hls_interval": 0,
+              "pack_type": 0
             },
             "output": {
-              "bucket": "value",
-              "file_name": "value",
-              "location": "value",
-              "object": "value"
+              "bucket": "string",
+              "file_name": "string",
+              "location": "string",
+              "object": "string"
             },
-            "output_filename": "value",
+            "output_filename": "string",
             "video": {
               "GOP_structure": true,
-              "aspect_ratio": 1,
-              "bframes_count": 1,
-              "bitrate": 1,
-              "black_cut": 1,
-              "buf_size": 1,
-              "codec": 1,
-              "crf": "value",
-              "frame_rate": 1,
-              "frame_rate_float": 1,
-              "height": 1,
-              "level": 1,
-              "max_bitrate": 1,
-              "max_iframes_interval": 1,
-              "output_policy": "value",
-              "preset": 1,
-              "profile": 1,
-              "ref_frames_count": 1,
-              "sr_factor": "value",
-              "stream_name": "value",
+              "aspect_ratio": 0,
+              "bframes_count": 0,
+              "bitrate": 0,
+              "black_cut": 0,
+              "buf_size": 0,
+              "codec": 0,
+              "crf": {},
+              "frame_rate": 0,
+              "frame_rate_float": 0,
+              "height": 0,
+              "level": 0,
+              "max_bitrate": 0,
+              "max_iframes_interval": 0,
+              "output_policy": "transcode",
+              "preset": 0,
+              "profile": 0,
+              "ref_frames_count": 0,
+              "sr_factor": "string",
+              "stream_name": "string",
               "sync_timestamp": true,
-              "width": 1
+              "width": 0
             }
           }
         ],
@@ -893,17 +893,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "inputs": [
           {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           }
         ],
         "output": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
         "trans_template_ids": [
           {}
@@ -914,59 +914,59 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "av_parameter": {
           "audio": {
-            "bitrate": 1,
-            "channels": 1,
-            "codec": 1,
-            "output_policy": "value",
-            "sample_rate": 1
+            "bitrate": 0,
+            "channels": 0,
+            "codec": 0,
+            "output_policy": "transcode",
+            "sample_rate": 0
           },
           "common": {
             "PVC": true,
-            "PVC_strength": "value",
-            "PVC_version": "value",
+            "PVC_strength": "string",
+            "PVC_version": "string",
             "QDS": true,
-            "dash_interval": 1,
-            "hls_interval": 1,
-            "pack_type": 1
+            "dash_interval": 0,
+            "hls_interval": 0,
+            "pack_type": 0
           },
           "output": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
-          "output_filename": "value",
+          "output_filename": "string",
           "video": {
             "GOP_structure": true,
-            "aspect_ratio": 1,
-            "bframes_count": 1,
-            "bitrate": 1,
-            "black_cut": 1,
-            "buf_size": 1,
-            "codec": 1,
-            "crf": "value",
-            "frame_rate": 1,
-            "frame_rate_float": 1,
-            "height": 1,
-            "level": 1,
-            "max_bitrate": 1,
-            "max_iframes_interval": 1,
-            "output_policy": "value",
-            "preset": 1,
-            "profile": 1,
-            "ref_frames_count": 1,
-            "sr_factor": "value",
-            "stream_name": "value",
+            "aspect_ratio": 0,
+            "bframes_count": 0,
+            "bitrate": 0,
+            "black_cut": 0,
+            "buf_size": 0,
+            "codec": 0,
+            "crf": {},
+            "frame_rate": 0,
+            "frame_rate_float": 0,
+            "height": 0,
+            "level": 0,
+            "max_bitrate": 0,
+            "max_iframes_interval": 0,
+            "output_policy": "transcode",
+            "preset": 0,
+            "profile": 0,
+            "ref_frames_count": 0,
+            "sr_factor": "string",
+            "stream_name": "string",
             "sync_timestamp": true,
-            "width": 1
+            "width": 0
           }
         },
         "heads": [
           {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           }
         ],
         "image_watermarks": [
@@ -974,31 +974,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "mosaics": [
           {
-            "dx": "value",
-            "dy": "value",
-            "height": "value",
-            "timeline_duration": "value",
-            "timeline_start": "value",
-            "width": "value"
+            "dx": "string",
+            "dy": "string",
+            "height": "string",
+            "timeline_duration": "string",
+            "timeline_start": "string",
+            "width": "string"
           }
         ],
         "output": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
         "tails": [
           {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           }
         ],
-        "timeline_end": "value",
-        "timeline_start": "value",
-        "trans_template_id": 1
+        "timeline_end": "string",
+        "timeline_start": "string",
+        "trans_template_id": 0
       }
     ],
     "edit_type": [
@@ -1008,63 +1008,63 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "mix": {
       "inputs": [
         {
-          "audio_policy": "value",
+          "audio_policy": "DISCARD",
           "input": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
-          "pane_id": "value"
+          "pane_id": "string"
         }
       ],
       "layout": {
         "panes": [
           {
-            "height": "value",
-            "pane_id": "value",
-            "width": "value",
-            "x": "value",
-            "y": "value"
+            "height": "string",
+            "pane_id": "string",
+            "width": "string",
+            "x": "string",
+            "y": "string"
           }
         ]
       }
     },
     "output_setting": {
       "audio": {
-        "bitrate": 1,
-        "channels": "value",
-        "codec": "value",
-        "sample": 1
+        "bitrate": 0,
+        "channels": "string",
+        "codec": "string",
+        "sample": 0
       },
-      "format": "value",
+      "format": "MP4",
       "hls": {
-        "interval": 1
+        "interval": 0
       },
       "output": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "video": {
-        "bitrate": 1,
-        "codec": "value",
-        "frame_rate": 1,
-        "height": 1,
-        "reference": "value",
-        "width": 1
+        "bitrate": 0,
+        "codec": "H264",
+        "frame_rate": 0,
+        "height": 0,
+        "reference": "MAX",
+        "width": 0
       }
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

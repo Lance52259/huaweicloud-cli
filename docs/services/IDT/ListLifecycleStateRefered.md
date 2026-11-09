@@ -60,11 +60,11 @@ hcloud IDT ListLifecycleStateRefered --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "condition": "value",
-      "id": 1,
-      "sortCondition": "value"
+      "condition": "string",
+      "id": 0,
+      "sortCondition": "string"
     }
   },
   "path": {

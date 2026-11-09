@@ -48,13 +48,13 @@ hcloud AgentArts ShowCoreRuntimeNumsByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]

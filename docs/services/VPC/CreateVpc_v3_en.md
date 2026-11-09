@@ -65,14 +65,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dry_run": true,
     "vpc": {
-      "cidr": "value",
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "cidr": "string",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

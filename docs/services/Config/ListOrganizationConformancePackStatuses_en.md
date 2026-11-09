@@ -68,6 +68,26 @@ hcloud Config ListOrganizationConformancePackStatuses --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  statuses.[N].org_conformance_pack_id
+    string    Organization conformance package ID
+  statuses.[N].org_conformance_pack_name
+    string    Organization conformance package name
+  statuses.[N].state
+    string    Deployment status of an organization conformance package
+  statuses.[N].error_message
+    string    An error message for deploying or deleting an organization conformance package
+  statuses.[N].created_at
+    string    The creation time of an organization conformance package
+  statuses.[N].updated_at
+    string    The update time of an organization conformance package
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

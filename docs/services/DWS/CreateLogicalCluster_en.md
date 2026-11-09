@@ -113,17 +113,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {
           "ring_hosts": [
             {
-              "back_ip": "value",
-              "cpu_cores": 1,
-              "disk_size": 1,
-              "host_name": "value",
-              "memory": 1
+              "back_ip": "string",
+              "cpu_cores": 0,
+              "disk_size": 0,
+              "host_name": "string",
+              "memory": 0
             }
           ],
           "un_shrinkable_cluster_ring": true
         }
       ],
-      "logical_cluster_name": "value"
+      "logical_cluster_name": "string"
     }
   },
   "path": {

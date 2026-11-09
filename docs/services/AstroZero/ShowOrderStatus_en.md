@@ -40,8 +40,6 @@ Successful response (HTTP 200) fields:
     string    Response Code
   resMsg
     string    Response Message
-  result
-    object    -
   result.order
     boolean    Indicates whether to subscribe to the product within the activity period. The options are as follows: false: no; true: yes
   result.type

@@ -32,6 +32,32 @@ hcloud CC ShowInterRegionBandwidth/v3 --cli-profile=profileName --domain_id=valu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  inter_region_bandwidth.id
+    string    实例ID。
+  inter_region_bandwidth.name
+    string    实例名称。
+  inter_region_bandwidth.description
+    string    实例描述。不支持 <>。
+  inter_region_bandwidth.domain_id
+    string    实例所属账号ID。
+  inter_region_bandwidth.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  inter_region_bandwidth.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  inter_region_bandwidth.cloud_connection_id
+    string    云连接实例ID。
+  inter_region_bandwidth.bandwidth_package_id
+    string    带宽包实例ID。
+  inter_region_bandwidth.inter_regions.[N]
+    array<string>    域间实例信息。
+  inter_region_bandwidth.bandwidth
+    integer    带宽值，单位Mbps。
+```
 
 ## 输出示例
 

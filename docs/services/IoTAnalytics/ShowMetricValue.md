@@ -89,66 +89,66 @@ hcloud IoTAnalytics ShowMetricValue --skeleton
 {
   "body": {
     "aggregate": {
-      "interval": "value",
-      "limit": 1,
+      "interval": "string",
+      "limit": 0,
       "metrics": [
         {
-          "expression": "value",
+          "expression": "string",
           "inputs": [
             {
-              "name": "value",
-              "property_name": "value"
+              "name": "string",
+              "property_name": "string"
             }
           ],
-          "metric_name": "value"
+          "metric_name": "string"
         }
       ],
-      "offset": "value",
+      "offset": "string",
       "property_filter": [
         {
-          "operator": "value",
-          "property_name": "value",
-          "value": "value"
+          "operator": "string",
+          "property_name": "string",
+          "value": {}
         }
       ],
       "tags": {
         "{*}": "value"
       },
       "time_span": {
-        "from": "value",
-        "to": "value"
+        "from": "string",
+        "to": "string"
       }
     },
     "transform": {
-      "limit": 1,
+      "limit": 0,
       "metrics": [
         {
-          "expression": "value",
+          "expression": "string",
           "inputs": [
             {
-              "name": "value",
-              "property_name": "value"
+              "name": "string",
+              "property_name": "string"
             }
           ],
-          "metric_name": "value"
+          "metric_name": "string"
         }
       ],
       "property_filter": [
         {
-          "operator": "value",
-          "property_name": "value",
-          "value": "value"
+          "operator": "string",
+          "property_name": "string",
+          "value": {}
         }
       ],
       "tags": {
         "{*}": "value"
       },
       "time_span": {
-        "from": "value",
-        "to": "value"
+        "from": "string",
+        "to": "string"
       }
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "asset_id": "value",

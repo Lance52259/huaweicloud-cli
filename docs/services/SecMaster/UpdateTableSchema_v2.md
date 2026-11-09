@@ -263,76 +263,76 @@ hcloud SecMaster UpdateTableSchema/v2 --skeleton
 {
   "body": {
     "column_tree_root": {
-      "column_sequence_number": 1,
-      "depth": 1,
-      "name": "value",
-      "own_name": "value",
-      "parent_name": "value",
-      "previous_name": "value",
+      "column_sequence_number": 0,
+      "depth": 0,
+      "name": "string",
+      "own_name": "own_name",
+      "parent_name": "parent_name",
+      "previous_name": "parent_name",
       "source": {
         "array": true,
-        "column_data_type": "value",
-        "column_data_type_setting": "value",
+        "column_data_type": "ROW",
+        "column_data_type_setting": "string",
         "column_display_setting": {
-          "display_description": "value",
-          "display_name": "value",
-          "group_name": "value",
-          "group_sequence_number": 1,
-          "intra_group_sequence_number": 1,
+          "display_description": "string",
+          "display_name": "string",
+          "group_name": "string",
+          "group_sequence_number": 0,
+          "intra_group_sequence_number": 0,
           "mapping_required": true,
-          "value_qualified": "value",
-          "value_type": "value"
+          "value_qualified": "string",
+          "value_type": "string"
         },
-        "column_name": "value",
-        "column_sequence_number": 1,
-        "column_type": "value",
-        "column_type_setting": "value",
+        "column_name": "name",
+        "column_sequence_number": 0,
+        "column_type": "METADATA",
+        "column_type_setting": "string",
         "nullable": true
       }
     },
     "columns": [
       {
         "array": true,
-        "column_data_type": "value",
-        "column_data_type_setting": "value",
+        "column_data_type": "ROW",
+        "column_data_type_setting": "string",
         "column_display_setting": {
-          "display_description": "value",
-          "display_name": "value",
-          "group_name": "value",
-          "group_sequence_number": 1,
-          "intra_group_sequence_number": 1,
+          "display_description": "string",
+          "display_name": "string",
+          "group_name": "string",
+          "group_sequence_number": 0,
+          "intra_group_sequence_number": 0,
           "mapping_required": true,
-          "value_qualified": "value",
-          "value_type": "value"
+          "value_qualified": "string",
+          "value_type": "string"
         },
-        "column_name": "value",
-        "column_sequence_number": 1,
-        "column_type": "value",
-        "column_type_setting": "value",
+        "column_name": "name",
+        "column_sequence_number": 0,
+        "column_type": "METADATA",
+        "column_type_setting": "string",
         "nullable": true
       }
     ],
     "display_setting": [
       {
-        "column_alias": "value",
-        "column_alias_en": "value",
-        "column_name": "value",
+        "column_alias": "string",
+        "column_alias_en": "string",
+        "column_name": "string",
         "display_by_default": true
       }
     ],
     "partition": [
       {}
     ],
-    "partition_key": "value",
+    "partition_key": "string",
     "primary_key": [
       {}
     ],
     "primary_key_list": [
       {}
     ],
-    "time_filter": "value",
-    "watermark_column": "value",
-    "watermark_interval": 1
+    "time_filter": "event_time",
+    "watermark_column": "event_time",
+    "watermark_interval": 0
   },
   "path": {
     "project_id": "value",

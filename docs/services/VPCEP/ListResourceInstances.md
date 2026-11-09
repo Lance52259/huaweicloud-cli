@@ -102,17 +102,17 @@ hcloud VPCEP ListResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -120,16 +120,16 @@ hcloud VPCEP ListResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -137,7 +137,7 @@ hcloud VPCEP ListResourceInstances --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -145,7 +145,7 @@ hcloud VPCEP ListResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

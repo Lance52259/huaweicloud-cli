@@ -97,22 +97,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "confConfigInfo": {
       "allowGuestStartConf": true,
-      "audienceCallInRestriction": 1,
-      "callInRestriction": 1,
+      "audienceCallInRestriction": 0,
+      "callInRestriction": 0,
       "enableWaitingRoom": true,
       "showAudienceCountInfo": {
-        "baseAudienceCount": 1,
-        "multiple": 1,
-        "showAudienceMode": 1
+        "baseAudienceCount": 0,
+        "multiple": 0,
+        "showAudienceMode": 0
       }
     },
-    "cycleSubConfID": "value",
-    "description": "value",
-    "isAutoRecord": 1,
-    "length": 1,
-    "mediaTypes": "value",
-    "recordAuthType": 1,
-    "startTime": "value"
+    "cycleSubConfID": "string",
+    "description": "string",
+    "isAutoRecord": 0,
+    "length": 0,
+    "mediaTypes": "string",
+    "recordAuthType": 0,
+    "startTime": "string"
   },
   "query": {
     "conferenceID": "value",

@@ -54,12 +54,12 @@ hcloud IAM UpdateDomainLoginPolicy/v3 --skeleton
 {
   "body": {
     "login_policy": {
-      "account_validity_period": 1,
-      "custom_info_for_login": "value",
-      "lockout_duration": 1,
-      "login_failed_times": 1,
-      "period_with_login_failures": 1,
-      "session_timeout": 1,
+      "account_validity_period": 0,
+      "custom_info_for_login": "string",
+      "lockout_duration": 0,
+      "login_failed_times": 0,
+      "period_with_login_failures": 15,
+      "session_timeout": 0,
       "show_recent_login_info": true
     }
   },

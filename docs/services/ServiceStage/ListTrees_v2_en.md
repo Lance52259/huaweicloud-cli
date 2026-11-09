@@ -66,6 +66,12 @@ hcloud ServiceStage ListTrees/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  paths.[N]
+    array<string>    File path.
+```
 
 ## Output Examples
 

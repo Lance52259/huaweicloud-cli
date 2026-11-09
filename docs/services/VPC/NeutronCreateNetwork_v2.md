@@ -54,9 +54,9 @@ hcloud VPC NeutronCreateNetwork/v2 --skeleton
   "body": {
     "network": {
       "admin_state_up": true,
-      "name": "value",
+      "name": "string",
       "port_security_enabled": true,
-      "provider:network_type": "value",
+      "provider:network_type": "string",
       "shared": true
     }
   }

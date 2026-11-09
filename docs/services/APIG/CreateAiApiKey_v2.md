@@ -45,8 +45,8 @@ hcloud APIG CreateAiApiKey/v2 --skeleton
 ```json
 {
   "body": {
-    "ai_api_key": "value",
-    "alias": "value"
+    "ai_api_key": 1234567890,
+    "alias": "key_009"
   },
   "path": {
     "app_id": "value",

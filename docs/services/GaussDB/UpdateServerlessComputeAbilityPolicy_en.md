@@ -168,10 +168,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "max_readonly_node_count": 1,
-    "max_vcpus": "value",
-    "min_readonly_node_count": 1,
-    "min_vcpus": "value",
+    "max_readonly_node_count": 0,
+    "max_vcpus": "string",
+    "min_readonly_node_count": 0,
+    "min_vcpus": "string",
     "need_update_nodes_compute_ability": true,
     "scale_out_switch": true
   },

@@ -57,12 +57,12 @@ hcloud DCOS ShowPageAssetListResult --skeleton
     "asset_type": [
       {}
     ],
-    "end_first_inbound_time": "value",
-    "limit": 1,
-    "model": "value",
-    "name": "value",
-    "offset": 1,
-    "start_first_inbound_time": "value"
+    "end_first_inbound_time": "string",
+    "limit": 10,
+    "model": "string",
+    "name": "string",
+    "offset": 10,
+    "start_first_inbound_time": "string"
   }
 }
 ```

@@ -87,6 +87,13 @@ hcloud CodeArtsRepo ListRepositoryEvents/v4 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    **参数解释：**
+    推送动态。
+```
 
 ## 输出示例
 

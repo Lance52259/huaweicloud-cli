@@ -62,16 +62,16 @@ hcloud ModelArts UpdateWorkspace --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "description": "value",
+    "auth_type": "internal",
+    "description": "It's a test project",
     "grants": [
       {
-        "user_id": "value",
-        "user_name": "value",
-        "user_type": "value"
+        "user_id": "string",
+        "user_name": "string",
+        "user_type": "string"
       }
     ],
-    "name": "value"
+    "name": "test-workspace"
   },
   "path": {
     "project_id": "value",

@@ -43,16 +43,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "job_id": "6ad4eb1f-73bd-4876-aa31-aa9a1e41c4bc"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
-}
+"string"
 ```
 
 ## Common Error Codes

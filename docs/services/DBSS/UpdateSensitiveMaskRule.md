@@ -60,9 +60,9 @@ hcloud DBSS UpdateSensitiveMaskRule --skeleton
 ```json
 {
   "body": {
-    "mask_regex": "value",
-    "mask_value": "value",
-    "rule_name": "value"
+    "mask_regex": "string",
+    "mask_value": "string",
+    "rule_name": "string"
   },
   "path": {
     "id": "value",

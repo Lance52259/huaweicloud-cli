@@ -31,6 +31,38 @@ hcloud IAMAccessAnalyzer ListNotificationSettings --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  notification_settings.[N].id
+    string    消息通知配置的唯一标识符。
+  notification_settings.[N].urn
+    string    消息通知配置的唯一资源标识符。
+  notification_settings.[N].analyzer_id
+    string    分析器的唯一标识符。
+  notification_settings.[N].analyzer_name
+    string    分析器的名称。
+  notification_settings.[N].analyzer_type
+    string    分析器的类型。
+    - account: 账号级外部访问分析器
+    - organization：组织级外部访问分析器
+    - account_unused_access：账号级未使用访问分析器
+    - organization_unused_access：组织级未使用访问分析器
+    - account_privilege_escalation：账号级提权访问分析器
+    - account_iam_best_practice：账号级IAM最佳实践分析器
+  notification_settings.[N].mc_switch
+    boolean    是否开启消息中心通知开关。
+  notification_settings.[N].smn_topic_urns.[N]
+    array<string>    消息通知配置的SMN主题URN列表。
+  notification_settings.[N].created_at
+    string    创建消息通知配置的时间。
+  notification_settings.[N].updated_at
+    string    上次更新消息通知配置的时间。
+  page_info.current_count
+    integer    当前页中的项数。
+  page_info.next_marker
+    string    如果存在更多可用的输出，那么该值表示可用输出比当前响应中包含的更多。在后续调用此操作时，您可以在标记请求参数中使用此值，以获取输出的下一部分。您应该重复这个过程，直到next_marker返回为null。
+```
 
 ## 输出示例
 

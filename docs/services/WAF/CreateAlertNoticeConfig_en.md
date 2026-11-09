@@ -194,23 +194,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enabled": true,
     "is_all_enterprise_project": true,
-    "local": "value",
-    "name": "value",
-    "nearly_expired_time": 1,
-    "notice_class": "value",
+    "local": "string",
+    "name": "string",
+    "nearly_expired_time": 0,
+    "notice_class": "string",
     "prefer_html": true,
     "rule_type": [
       {}
     ],
-    "sendfreq": 1,
+    "sendfreq": 0,
     "threat": [
       {}
     ],
-    "times": 1,
-    "topic_urn": "value"
+    "times": 0,
+    "topic_urn": "string"
   },
   "path": {
     "project_id": "value"

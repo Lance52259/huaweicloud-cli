@@ -37,71 +37,53 @@ hcloud RMS CollectPolicyAssignmentsStatesSummary --cli-profile=profileName --dom
 ```text
   compliance_state
     string    规则合规状态
-  policy_assignment
-    string    -
-  policy_assignment.created
-    string    规则创建时间
-  policy_assignment.created_by
-    string    规则的创建者
-  policy_assignment.custom_policy
-    string    -
-  policy_assignment.custom_policy.auth_type
-    string    自定义合规规则调用function方式
-  policy_assignment.custom_policy.auth_value
-    object    method参数值，method为agency时，为{"agency_name":rms_fg_agency}, rms_fg_agency为授权RMS调用FunctionGraph接口的委托名称
-  policy_assignment.custom_policy.auth_value.{*}
-    object    规则参数值。
-  policy_assignment.custom_policy.function_urn
-    string    自定义函数的urn
-  policy_assignment.description
-    string    规则描述
+  policy_assignment.policy_assignment_type
+    string    规则类型，包括预定义合规规则(builtin)和用户自定义合规规则(custom)
   policy_assignment.id
     string    规则ID
   policy_assignment.name
     string    规则名字
-  policy_assignment.parameters
-    object    规则参数
-  policy_assignment.parameters.{*}
-    string    -
-  policy_assignment.parameters.{*}.value
-    object    规则参数值
-  policy_assignment.period
-    string    触发周期值，可选值：One_Hour, Three_Hours, Six_Hours, Twelve_Hours, TwentyFour_Hours
-  policy_assignment.policy_assignment_type
-    string    规则类型，包括预定义合规规则(builtin)和用户自定义合规规则(custom)
-  policy_assignment.policy_definition_id
-    string    规则的策略ID
-  policy_assignment.policy_filter
-    string    -
+  policy_assignment.description
+    string    规则描述
   policy_assignment.policy_filter.region_id
     string    区域ID
-  policy_assignment.policy_filter.resource_id
-    string    资源ID
   policy_assignment.policy_filter.resource_provider
     string    云服务名称
   policy_assignment.policy_filter.resource_type
     string    资源类型
+  policy_assignment.policy_filter.resource_id
+    string    资源ID
   policy_assignment.policy_filter.tag_key
     string    标签键
   policy_assignment.policy_filter.tag_value
     string    标签值
+  policy_assignment.period
+    string    触发周期值，可选值：One_Hour, Three_Hours, Six_Hours, Twelve_Hours, TwentyFour_Hours
   policy_assignment.state
     string    规则状态
+  policy_assignment.created
+    string    规则创建时间
   policy_assignment.updated
     string    规则更新时间
-  results
-    string    -
-  results.assignment_details
-    string    -
-  results.assignment_details.compliant_count
-    integer    合规数量
-  results.assignment_details.non_compliant_count
-    integer    不合规数量
-  results.resource_details
-    string    -
+  policy_assignment.policy_definition_id
+    string    规则的策略ID
+  policy_assignment.custom_policy.function_urn
+    string    自定义函数的urn
+  policy_assignment.custom_policy.auth_type
+    string    自定义合规规则调用function方式
+  policy_assignment.custom_policy.auth_value.{*}
+    object    method参数值，method为agency时，为{"agency_name":rms_fg_agency}, rms_fg_agency为授权RMS调用FunctionGraph接口的委托名称
+  policy_assignment.parameters.{*}.value
+    object    规则参数值
+  policy_assignment.created_by
+    string    规则的创建者
   results.resource_details.compliant_count
     integer    合规数量
   results.resource_details.non_compliant_count
+    integer    不合规数量
+  results.assignment_details.compliant_count
+    integer    合规数量
+  results.assignment_details.non_compliant_count
     integer    不合规数量
 ```
 

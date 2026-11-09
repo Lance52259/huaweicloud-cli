@@ -58,16 +58,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "data_connection_id": "value",
-    "data_source_type": "value",
-    "directory_id": "value",
-    "end_time": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "start_time": "value",
-    "user_name": "value"
+    "bucket_name": "string",
+    "data_connection_id": "string",
+    "data_source_type": "string",
+    "directory_id": "string",
+    "end_time": "string",
+    "limit": 0,
+    "name": "string",
+    "offset": 0,
+    "start_time": "string",
+    "user_name": "string"
   },
   "path": {
     "project_id": "value"

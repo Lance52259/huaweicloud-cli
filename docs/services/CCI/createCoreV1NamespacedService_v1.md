@@ -154,94 +154,94 @@ hcloud CCI createCoreV1NamespacedService/v1 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "clusterName": "value",
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "clusterName": "string",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
-      "clusterIP": "value",
+      "clusterIP": "string",
       "externalIPs": [
         {}
       ],
-      "externalName": "value",
-      "externalTrafficPolicy": "value",
-      "healthCheckNodePort": 1,
-      "ipFamily": "value",
-      "loadBalancerIP": "value",
+      "externalName": "string",
+      "externalTrafficPolicy": "string",
+      "healthCheckNodePort": 0,
+      "ipFamily": "string",
+      "loadBalancerIP": "string",
       "loadBalancerSourceRanges": [
         {}
       ],
       "ports": [
         {
-          "appProtocol": "value",
-          "name": "value",
-          "nodePort": 1,
-          "port": 1,
-          "protocol": "value",
-          "targetPort": "value"
+          "appProtocol": "string",
+          "name": "string",
+          "nodePort": 0,
+          "port": 0,
+          "protocol": "string",
+          "targetPort": "string"
         }
       ],
       "publishNotReadyAddresses": true,
       "selector": {
         "{*}": "value"
       },
-      "sessionAffinity": "value",
+      "sessionAffinity": "string",
       "sessionAffinityConfig": {
         "clientIP": {
-          "timeoutSeconds": 1
+          "timeoutSeconds": 0
         }
       },
       "topologyKeys": [
         {}
       ],
-      "type": "value"
+      "type": "string"
     },
     "status": {
       "loadBalancer": {
         "ingress": [
           {
-            "hostname": "value",
-            "ip": "value"
+            "hostname": "string",
+            "ip": "string"
           }
         ]
       }

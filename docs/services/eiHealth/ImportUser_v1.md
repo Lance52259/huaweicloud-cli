@@ -50,14 +50,14 @@ hcloud eiHealth ImportUser/v1 --skeleton
 ```json
 {
   "body": {
-    "iam_user_id": "value",
-    "role": "value",
+    "iam_user_id": "56e0f1b0-ac10-46a5-8fa7-b26831d7d488",
+    "role": "ADMIN",
     "settings": {
-      "cpu_quota": 1,
-      "job_quota": 1,
+      "cpu_quota": 50,
+      "job_quota": 10,
       "job_timeout": 1,
-      "mem_quota": 1,
-      "projects_per_user": 1
+      "mem_quota": 128,
+      "projects_per_user": 2
     }
   },
   "path": {

@@ -42,13 +42,11 @@ Successful response (HTTP 200) fields:
     string    Data mask strategy name
   project_id
     string    Project ID, which is used for resource isolation.
-  rules
-    array    Column Masking Rules
-  rules.column_name
+  rules.[N].column_name
     string    Name of a column.
-  rules.create_time
+  rules.[N].create_time
     integer    Creation timestamp.
-  rules.rule_id
+  rules.[N].rule_id
     string    Data mask strategy ID
   strategy_id
     string    Data mask strategy ID

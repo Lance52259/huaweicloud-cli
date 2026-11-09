@@ -128,17 +128,17 @@ hcloud Kafka CreateInstanceTopic --skeleton
 ```json
 {
   "body": {
-    "id": "value",
-    "partition": 1,
-    "replication": 1,
-    "retention_time": 1,
+    "id": "string",
+    "partition": 0,
+    "replication": 0,
+    "retention_time": 0,
     "sync_message_flush": true,
     "sync_replication": true,
-    "topic_desc": "value",
+    "topic_desc": "string",
     "topic_other_configs": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ]
   },

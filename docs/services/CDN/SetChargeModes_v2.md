@@ -66,21 +66,21 @@ hcloud CDN SetChargeModes/v2 --cli-profile=profileName --charge_mode=value --pro
     **取值范围：**
     - flux：流量
     - bw：带宽
-  create_time
-    integer    **参数解释：**
-    创建时间
-    **取值范围：**
-    不涉及
-  effective_time
-    integer    **参数解释：**
-    该模式生效时间
-    **取值范围：**
-    不涉及
   product_type
     string    **参数解释：**
     加速类型
     **取值范围：**
     base：基础加速
+  effective_time
+    integer    **参数解释：**
+    该模式生效时间
+    **取值范围：**
+    不涉及
+  create_time
+    integer    **参数解释：**
+    创建时间
+    **取值范围：**
+    不涉及
   service_area
     string    **参数解释：**
     该模式的区域
@@ -108,16 +108,6 @@ hcloud CDN SetChargeModes/v2 --cli-profile=profileName --charge_mode=value --pro
   "product_type": "base",
   "service_area": "mainland_china",
   "status": "upcoming"
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

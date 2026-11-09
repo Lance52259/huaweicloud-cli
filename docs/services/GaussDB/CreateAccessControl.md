@@ -53,11 +53,11 @@ hcloud GaussDB CreateAccessControl --skeleton
   "body": {
     "ip_list": [
       {
-        "description": "value",
-        "ip": "value"
+        "description": "string",
+        "ip": "string"
       }
     ],
-    "type": "value"
+    "type": "black"
   },
   "path": {
     "instance_id": "value",

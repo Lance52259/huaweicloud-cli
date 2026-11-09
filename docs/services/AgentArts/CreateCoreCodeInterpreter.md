@@ -207,41 +207,41 @@ hcloud AgentArts CreateCoreCodeInterpreter --skeleton
 ```json
 {
   "body": {
-    "agent_gateway_id": "value",
-    "api_key_name": "value",
-    "auth_type": "value",
-    "description": "value",
-    "execution_agency_name": "value",
-    "name": "value",
+    "agent_gateway_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "api_key_name": "string",
+    "auth_type": "API_KEY",
+    "description": "used for test",
+    "execution_agency_name": "my_agency",
+    "name": "test-code-interpreter",
     "network_config": {
-      "network_mode": "value",
+      "network_mode": "VPC",
       "vpc_config": {
         "security_group_ids": [
           {}
         ],
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "2e79ba05-8e10-41f6-9650-00fea3ca24cc",
+        "vpc_id": "1a2ac6ec-c5ae-40f9-9677-bd73f37c0de5"
       }
     },
     "observability": {
       "logs": {
         "enabled": true,
-        "group_id": "value",
-        "stream_id": "value"
+        "group_id": "xx-xx",
+        "stream_id": "end_user_lts_stream"
       },
       "metrics": {
         "enabled": true,
-        "instance_id": "value"
+        "instance_id": "xx-xx"
       },
       "tracing": {
         "enabled": true,
-        "service_group": "value"
+        "service_group": "app-user"
       }
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "environment",
+        "value": "production"
       }
     ]
   }

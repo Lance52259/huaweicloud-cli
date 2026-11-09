@@ -47,12 +47,12 @@ hcloud BSS SendVerificationMessageCode --skeleton
 ```json
 {
   "body": {
-    "customer_id": "value",
-    "lang": "value",
-    "mobile_phone": "value",
+    "customer_id": "a0d736359ada40aab6502d1a828c1809",
+    "lang": "zh-cn",
+    "mobile_phone": "13XXXXXXXXX",
     "receiver_type": 1,
-    "scene": 1,
-    "timeout": 1
+    "scene": 18,
+    "timeout": 5
   }
 }
 ```

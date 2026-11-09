@@ -122,69 +122,69 @@ hcloud IoTEdge CreateEdgeNode/v2 --skeleton
 ```json
 {
   "body": {
-    "ai_card_type": "value",
+    "ai_card_type": "string",
     "apps": [
       {
-        "app_version": "value",
-        "edge_app_id": "value"
+        "app_version": "string",
+        "edge_app_id": "string"
       }
     ],
-    "arch": "value",
-    "automatic_upgrade": "value",
+    "arch": "string",
+    "automatic_upgrade": "string",
     "base_path": {
-      "config_base_path": "value",
-      "db_base_path": "value",
-      "log_base_path": "value"
+      "config_base_path": "string",
+      "db_base_path": "string",
+      "log_base_path": "string"
     },
     "device_auth_info": {
-      "auth_type": "value",
-      "fingerprint": "value",
+      "auth_type": "CERTIFICATES",
+      "fingerprint": "8D903AC66E0ECA7843B6EEFB50F770537C051EC3C976FD3ED3AFBECC1CC92A29",
       "local_path": {
-        "cert_path": "value",
-        "key_path": "value"
+        "cert_path": "/opt/device-cert/cert.pem",
+        "key_path": "/opt/device-cert/key.pem"
       }
     },
-    "device_data_format": "value",
+    "device_data_format": "string",
     "device_data_record": {
-      "age": 1,
-      "disk_quota": 1,
-      "state": "value"
+      "age": 0,
+      "disk_quota": 0,
+      "state": "off"
     },
-    "edge_node_id": "value",
-    "hardware_model": "value",
-    "instance_id": "value",
-    "iotda_south_access": "value",
+    "edge_node_id": "string",
+    "hardware_model": "string",
+    "instance_id": "string",
+    "iotda_south_access": "100.94.18.123:8883",
     "log_configs": [
       {
-        "component": "value",
-        "level": "value",
-        "rotate_num": 1,
-        "rotate_period": "value",
-        "size": 1,
-        "type": "value"
+        "component": "string",
+        "level": "string",
+        "rotate_num": 0,
+        "rotate_period": "string",
+        "size": 0,
+        "type": "string"
       }
     ],
-    "metric_report": "value",
-    "name": "value",
-    "network_access_point": "value",
-    "npu_library_path": "value",
+    "metric_report": "string",
+    "name": "test-node",
+    "network_access_point": "string",
+    "npu_library_path": "/usr/local/Ascend/driver/lib64/",
     "offline_cache_configs": {
-      "capacity": 1,
-      "channel_cache_state": "value",
-      "period": 1,
-      "publish_order": "value"
+      "capacity": 0,
+      "channel_cache_state": "string",
+      "period": 0,
+      "publish_order": "string"
     },
-    "os_type": "value",
-    "reliability_level": "value",
+    "os_type": "string",
+    "reliability_level": "LOW",
     "resource_ids": [
       {}
     ],
-    "security_level": "value",
-    "space_id": "value",
-    "storage_period": 1,
-    "time_out": 1,
-    "type": "value",
-    "verify_code": "value"
+    "security_level": "HIGH",
+    "space_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "storage_period": 0,
+    "time_out": 0,
+    "type": "string",
+    "verify_code": "string"
   },
   "path": {
     "project_id": "value"

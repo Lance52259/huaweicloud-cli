@@ -20,7 +20,7 @@
   --configuration.unused_access.unused_access_age
     optional    integer    body    生成分析结果的预设天数。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].account_ids.[N]
-    optional    array<string>    body    账号ID列表。
+    optional    array<string>    body    账号的唯一标识符（ID）。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].key
     optional    string    body    标签键。
   --configuration.unused_access.unused_analysis_rule.exclusions.[N].resource_tags.[N].value
@@ -46,7 +46,7 @@ hcloud IAMAccessAnalyzer UpdateAnalyzer --skeleton
   "body": {
     "configuration": {
       "unused_access": {
-        "unused_access_age": 1,
+        "unused_access_age": 0,
         "unused_analysis_rule": {
           "exclusions": [
             {
@@ -55,8 +55,8 @@ hcloud IAMAccessAnalyzer UpdateAnalyzer --skeleton
               ],
               "resource_tags": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ]
             }

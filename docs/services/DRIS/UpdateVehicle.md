@@ -120,15 +120,15 @@ hcloud DRIS UpdateVehicle --skeleton
 ```json
 {
   "body": {
-    "access_type": "value",
-    "brand": "value",
-    "color": "value",
-    "description": "value",
-    "fuel_type": "value",
-    "imei": "value",
-    "model": "value",
-    "plate_color": "value",
-    "style": "value"
+    "access_type": "string",
+    "brand": "string",
+    "color": "string",
+    "description": "string",
+    "fuel_type": "string",
+    "imei": "string",
+    "model": "string",
+    "plate_color": "string",
+    "style": "string"
   },
   "path": {
     "project_id": "value",

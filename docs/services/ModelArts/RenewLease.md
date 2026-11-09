@@ -59,8 +59,8 @@ hcloud ModelArts RenewLease --skeleton
 ```json
 {
   "body": {
-    "duration": 1,
-    "type": "value"
+    "duration": 3600000,
+    "type": "timing"
   },
   "path": {
     "id": "value",

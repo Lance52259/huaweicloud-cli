@@ -78,6 +78,66 @@ hcloud CodeArtsRepo ListRepositoryFilePushPermissions/v4 --cli-profile=profileNa
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    仓库文件推送权限ID。
+    **取值范围：**
+    1-2147483647
+  [N].path
+    string    **参数解释：**
+    目录路径或通配符。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].action
+    string    **参数解释：**
+    事件名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].enable
+    boolean    **参数解释：**
+    是否启用。
+    **取值范围：**
+    - true，开启规则限制。
+    - false，未开启规则限制。
+  [N].actions.[N].users.[N]
+    array<object>    **参数解释：**
+    白名单用户列表。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].user_teams.[N].id
+    integer    **参数解释：**
+    用户组ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].id
+    integer    **参数解释：**
+    角色ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].roles.[N].name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].related_role_id
+    string    **参数解释：** 
+    关联角色ID。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].chinese_name
+    string    **参数解释：**
+    角色中文名。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

@@ -34,6 +34,20 @@ hcloud RAM ListResourceTypes --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_types.[N].region_id
+    string    Name of the region to which the resources belong
+  resource_types.[N].resource_type
+    string    Name of the resource type
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

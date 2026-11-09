@@ -49,17 +49,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "project_id": "value",
+    "project_id": "string",
     "resources": [
       {
-        "resource_id": "value",
-        "resource_type": "value"
+        "resource_id": "string",
+        "resource_type": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }

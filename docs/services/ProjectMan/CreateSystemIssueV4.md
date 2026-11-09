@@ -111,39 +111,39 @@ hcloud ProjectMan CreateSystemIssueV4 --skeleton
 ```json
 {
   "body": {
-    "actual_work_hours": 1,
-    "assigned_id": 1,
-    "begin_time": "value",
+    "actual_work_hours": 8,
+    "assigned_id": 4091,
+    "begin_time": "2020-09-12",
     "creator": {
-      "user_id": "value"
+      "user_id": "a360371833bf4c558f796fd707b44daf"
     },
     "custom_fields": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "custom_field16",
+        "value": "1,2"
       }
     ],
-    "description": "value",
-    "developer_id": 1,
-    "domain_id": 1,
-    "done_ratio": 1,
-    "end_time": "value",
-    "expected_work_hours": 1,
-    "iteration_id": 1,
-    "module_id": 1,
-    "name": "value",
+    "description": "将中文对应英文",
+    "developer_id": 4091,
+    "domain_id": 14,
+    "done_ratio": 0,
+    "end_time": "2020-09-19",
+    "expected_work_hours": 8,
+    "iteration_id": 32145,
+    "module_id": 123,
+    "name": "国际化整改",
     "new_custom_fields": [
       {
-        "custom_field": "value",
-        "field_name": "value",
-        "value": "value"
+        "custom_field": "custom_field16",
+        "field_name": "field_name",
+        "value": "多选框1,多选框2"
       }
     ],
-    "parent_issue_id": 1,
+    "parent_issue_id": 4568,
     "priority_id": 1,
-    "severity_id": 1,
+    "severity_id": 12,
     "status_id": 1,
-    "tracker_id": 1
+    "tracker_id": 7
   },
   "path": {
     "project_id": "value"

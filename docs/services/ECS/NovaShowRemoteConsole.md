@@ -45,8 +45,8 @@ hcloud ECS NovaShowRemoteConsole --skeleton
 {
   "body": {
     "remote_console": {
-      "protocol": "value",
-      "type": "value"
+      "protocol": "vnc",
+      "type": "novnc"
     }
   },
   "path": {

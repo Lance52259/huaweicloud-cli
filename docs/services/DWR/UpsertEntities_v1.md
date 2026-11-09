@@ -61,13 +61,13 @@ hcloud DWR UpsertEntities/v1 --skeleton
 ```json
 {
   "body": {
-    "collection_name": "value",
+    "collection_name": "string",
     "data": [
       {
         "{*}": "value"
       }
     ],
-    "store_name": "value"
+    "store_name": "string"
   }
 }
 ```

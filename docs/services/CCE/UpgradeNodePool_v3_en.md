@@ -178,45 +178,45 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "name": "value",
-      "resourceVersion": 1,
-      "uid": "value",
-      "updateTimestamp": "value"
+      "creationTimestamp": "string",
+      "name": "string",
+      "resourceVersion": 0,
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
       "force": true,
-      "maxUnavailable": 1,
+      "maxUnavailable": 0,
       "nodeIDs": [
         {}
       ],
-      "nodePoolID": "value",
+      "nodePoolID": "string",
       "nodeTemplate": {
         "lifeCycle": {
-          "postInstall": "value",
-          "preInstall": "value",
+          "postInstall": "string",
+          "preInstall": "string",
           "waitPostInstallFinish": true
         },
         "login": {
           "removeSSHKey": true,
           "removeUserPassword": true,
-          "sshKey": "value",
+          "sshKey": "string",
           "userPassword": {
-            "password": "value",
-            "username": "value"
+            "password": "string",
+            "username": "string"
           }
         },
         "volumeConfig": {
-          "volumeResetPolicy": "value"
+          "volumeResetPolicy": "reset_managed_volumes"
         }
       },
-      "retryTimes": 1,
+      "retryTimes": 0,
       "skippedNodes": [
         {}
       ]

@@ -97,18 +97,18 @@ hcloud LakeFormation CreateDataset --skeleton
       "content_types": [
         {}
       ],
-      "format": "value"
+      "format": "ROW"
     },
-    "dataset_name": "value",
-    "description": "value",
-    "location": "value",
-    "owner": "value",
-    "owner_source": "value",
-    "owner_type": "value",
+    "dataset_name": "testfileset",
+    "description": "string",
+    "location": "obs://location/uri/",
+    "owner": "testowner",
+    "owner_source": "IAM",
+    "owner_type": "USER",
     "properties": {
       "{*}": "value"
     },
-    "storage_type": "value"
+    "storage_type": "EXTERNAL"
   },
   "path": {
     "catalog_name": "value",

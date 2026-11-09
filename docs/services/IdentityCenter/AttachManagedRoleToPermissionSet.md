@@ -45,8 +45,8 @@ hcloud IdentityCenter AttachManagedRoleToPermissionSet --skeleton
 ```json
 {
   "body": {
-    "managed_role_id": "value",
-    "managed_role_name": "value"
+    "managed_role_id": "string",
+    "managed_role_name": "string"
   },
   "path": {
     "instance_id": "value",

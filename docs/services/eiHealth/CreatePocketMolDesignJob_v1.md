@@ -113,23 +113,23 @@ hcloud eiHealth CreatePocketMolDesignJob/v1 --skeleton
 ```json
 {
   "body": {
-    "base_model_id": "value",
+    "base_model_id": "PanguDrug3D",
     "basic_info": {
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "ligands": [
       {
-        "data": "value",
+        "data": "raw_data",
         "edited": {
-          "data": "value",
-          "format": "value",
-          "source": "value"
+          "data": "raw_data",
+          "format": "CIF",
+          "source": "RAW"
         },
-        "format": "value",
+        "format": "PDB",
         "label_sites": {
           "coordinate": [
             {}
@@ -141,9 +141,9 @@ hcloud eiHealth CreatePocketMolDesignJob/v1 --skeleton
             {}
           ]
         },
-        "name": "value",
-        "source": "value",
-        "url": "value"
+        "name": "LIG::0",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       }
     ],
     "model_ids": [
@@ -152,24 +152,24 @@ hcloud eiHealth CreatePocketMolDesignJob/v1 --skeleton
     "molecular_weight": [
       {}
     ],
-    "num_trials": 1,
-    "optimization_mode": "value",
+    "num_trials": 0,
+    "optimization_mode": "generation",
     "receptor": {
       "add_hydrogen": true,
       "bounding_box": {
         "center": [
           {}
         ],
-        "padding": 1,
+        "padding": 0,
         "size": [
           {}
         ]
       },
       "file": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
       "remove_ion": true,
       "remove_ligand": true,

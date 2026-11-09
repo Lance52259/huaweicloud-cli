@@ -53,7 +53,7 @@ hcloud RDS SetTransferPolicy --skeleton
       {
         "backup_type": "value",
         "destination": "value",
-        "period": "value",
+        "period": "\"* * 1,2,3,4,5,6,7\"",
         "prefix": "value"
       }
     ]

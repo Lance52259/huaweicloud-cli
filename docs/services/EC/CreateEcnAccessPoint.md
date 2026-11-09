@@ -43,8 +43,8 @@ hcloud EC CreateEcnAccessPoint --skeleton
 ```json
 {
   "body": {
-    "bandwidth_size": 1,
-    "region_id": "value"
+    "bandwidth_size": 10,
+    "region_id": "cn-north-4"
   },
   "path": {
     "domain_id": "value",
@@ -68,18 +68,18 @@ hcloud EC CreateEcnAccessPoint --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 201）字段：
 
 ```text
-  attach_vpc_count
-    integer    关联VPC数量
-  bandwidth_size
-    integer    带宽
-  bind_ieg_count
-    integer    绑定智能企业网关数量
-  created_at
-    string    创建时间
   id
     string    企业连接网络接入点ID
   region_id
     string    区域ID
+  bandwidth_size
+    integer    带宽
+  bind_ieg_count
+    integer    绑定智能企业网关数量
+  attach_vpc_count
+    integer    关联VPC数量
+  created_at
+    string    创建时间
   updated_at
     string    更新时间
 ```

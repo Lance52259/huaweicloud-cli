@@ -34,36 +34,36 @@ hcloud Octopus GetSystemJobDetail --cli-profile=profileName --project_id=value -
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    元数据
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     string    内部作业详情
-  payload.item.create_at
-    integer    创建时间，UTC标准时间毫秒时间戳
-  payload.item.data_id
-    string    数据id
-  payload.item.end_at
-    integer    结束时间，UTC标准时间毫秒时间戳
   payload.item.id
     integer    作业id
-  payload.item.project_id
-    string    项目id
-  payload.item.start_at
-    integer    开始时间，UTC标准时间毫秒时间戳
-  payload.item.status
-    string    作业状态
   payload.item.type
     string    内部作业类型
+  payload.item.data_id
+    string    数据id
+  payload.item.status
+    string    作业状态
+  payload.item.create_at
+    integer    创建时间，UTC标准时间毫秒时间戳
   payload.item.update_at
     integer    更新时间，UTC标准时间毫秒时间戳
+  payload.item.start_at
+    integer    开始时间，UTC标准时间毫秒时间戳
+  payload.item.end_at
+    integer    结束时间，UTC标准时间毫秒时间戳
+  payload.item.project_id
+    string    项目id
   payload.item.user_id
     string    用户id
   payload.item.workspace_id
     string    工作空间id
+  meta_info
+    string    元数据
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

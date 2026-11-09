@@ -50,15 +50,15 @@ hcloud HiLens AddDeploymentNodes/v3 --skeleton
 ```json
 {
   "body": {
-    "deployment_id": "value",
+    "deployment_id": "string",
     "node_ids": [
       {}
     ],
-    "node_num": 1,
+    "node_num": 0,
     "node_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

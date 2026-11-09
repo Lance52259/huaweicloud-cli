@@ -86,18 +86,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "index": "value",
+    "category": "params",
+    "description": "string",
+    "index": "test",
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "4a34899ab17a4811a6da57742f69135a",
         "rule_ids": [
           {}
         ]
       }
     ],
-    "url": "value"
+    "url": "/admin"
   },
   "path": {
     "project_id": "value"

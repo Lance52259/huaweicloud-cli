@@ -33,6 +33,18 @@ hcloud ServiceStage ShowProjectDetail/v2 --cli-profile=profileName --project_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  namespace_id
+    string    命名空间ID。
+  namespace
+    string    命名空间。
+  project_id
+    string    仓库项目ID。
+  project
+    string    仓库项目。
+```
 
 ## 输出示例
 

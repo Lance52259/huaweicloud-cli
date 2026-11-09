@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "hook_events": [
       {}
     ],
-    "hook_url": "value",
-    "service": "value",
-    "token": "value"
+    "hook_url": "string",
+    "service": "string",
+    "token": "string"
   },
   "path": {
     "group_name": "value",

@@ -45,7 +45,7 @@ hcloud SWR UpdateInternalEndpointConnections --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "receive",
     "endpoints": [
       {}
     ]

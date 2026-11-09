@@ -72,7 +72,7 @@ hcloud CFW BatchDeleteDomainSet --skeleton
 ```json
 {
   "body": {
-    "object_id": "value",
+    "object_id": "string",
     "set_ids": [
       {}
     ]

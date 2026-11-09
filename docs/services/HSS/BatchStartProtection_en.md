@@ -66,14 +66,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backup_protection_status": "value",
+    "backup_protection_status": "string",
     "host_id_list": [
       {}
     ],
-    "operating_system": "value",
-    "protection_policy_id": "value",
-    "ransom_protection_status": "value",
-    "vault_id": "value"
+    "operating_system": "string",
+    "protection_policy_id": "string",
+    "ransom_protection_status": "string",
+    "vault_id": "string"
   },
   "path": {
     "project_id": "value"

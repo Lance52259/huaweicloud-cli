@@ -56,12 +56,12 @@ hcloud HSS ChangeBaselineWhiteList --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "这是一个基线白名单备注",
     "host_id_list": [
       {}
     ],
-    "id": "value",
-    "rule_type": "value"
+    "id": "0",
+    "rule_type": "all_host"
   },
   "path": {
     "project_id": "value"

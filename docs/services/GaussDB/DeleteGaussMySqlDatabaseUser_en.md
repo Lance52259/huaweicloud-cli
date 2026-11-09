@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "users": [
       {
-        "host": "value",
-        "name": "value"
+        "host": "string",
+        "name": "string"
       }
     ]
   },

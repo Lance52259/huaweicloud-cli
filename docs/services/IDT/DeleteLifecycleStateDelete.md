@@ -42,7 +42,7 @@ hcloud IDT DeleteLifecycleStateDelete --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}

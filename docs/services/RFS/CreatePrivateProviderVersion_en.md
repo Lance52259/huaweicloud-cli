@@ -60,10 +60,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "function_graph_urn": "value",
-    "provider_id": "value",
-    "provider_version": "value",
-    "version_description": "value"
+    "function_graph_urn": "string",
+    "provider_id": "string",
+    "provider_version": "string",
+    "version_description": "string"
   },
   "path": {
     "provider_name": "value"

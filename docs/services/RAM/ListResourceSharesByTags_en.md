@@ -53,13 +53,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -86,6 +86,22 @@ hcloud RAM ListResourceSharesByTags --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Resource ID.
+  resources.[N].resource_name
+    string    Resource name.
+  resources.[N].tags.[N].key
+    string    Identifier or name of the tag key.
+  resources.[N].tags.[N].value
+    string    Tag value. You can set the tag value to an empty string but not to null.
+  resources.[N].resource_detail
+    object    Resource details.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

@@ -105,32 +105,32 @@ hcloud DRIS SendImmediateEvent --skeleton
 {
   "body": {
     "immediate_event": {
-      "event_class": "value",
-      "event_confidence": 1,
-      "event_description": "value",
+      "event_class": "traffic sign",
+      "event_confidence": 100,
+      "event_description": "0123456789",
       "event_position": {
-        "ele": 1,
-        "lat": 1,
-        "lon": 1
+        "ele": 1000,
+        "lat": 40.1234567,
+        "lon": 116.1234567
       },
-      "event_priority": 1,
-      "event_radius": 1,
-      "event_source": "value",
-      "event_source_id": "value",
-      "event_type": 1,
+      "event_priority": 3,
+      "event_radius": 1000,
+      "event_source": "internet",
+      "event_source_id": "0123456789",
+      "event_type": 39,
       "reference_paths": [
         {
           "active_path": [
             {
-              "ele": 1,
-              "lat": 1,
-              "lon": 1
+              "ele": 1000,
+              "lat": 40.1234567,
+              "lon": 116.1234567
             }
           ],
-          "path_radius": 1
+          "path_radius": 1000
         }
       ],
-      "time_stamp": "value"
+      "time_stamp": "2015-12-12T12:12:12.356Z"
     },
     "send_config": {
       "channel": {

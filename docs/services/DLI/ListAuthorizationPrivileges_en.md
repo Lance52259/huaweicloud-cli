@@ -31,6 +31,28 @@ hcloud DLI ListAuthorizationPrivileges --cli-profile=profileName --project_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    Object type
+  is_success
+    boolean    Success flag.
+  message
+    string    Response information.
+  object_name
+    string    Object name.
+  object_type
+    string    Object type
+  privileges.[N].is_admin
+    boolean    Whether the user is an administrator.
+  privileges.[N].object
+    string    Authorization object, which corresponds to object in the permission assignment API.
+  privileges.[N].privileges.[N]
+    array<string>    Permission of the user on the database.
+  privileges.[N].user_name
+    string    Name of the user who has permission on the current database.
+```
 
 ## Output Examples
 

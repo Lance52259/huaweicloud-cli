@@ -46,10 +46,10 @@ hcloud SWR CreateRepoDomains --skeleton
 ```json
 {
   "body": {
-    "access_domain": "value",
-    "deadline": "value",
-    "description": "value",
-    "permit": "value"
+    "access_domain": "huawei",
+    "deadline": "2018-10-01T16:00:00.000Z",
+    "description": "description",
+    "permit": "read"
   },
   "path": {
     "namespace": "value",

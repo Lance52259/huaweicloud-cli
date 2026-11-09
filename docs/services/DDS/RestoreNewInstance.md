@@ -147,50 +147,50 @@ hcloud DDS RestoreNewInstance --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "az1",
     "backup_strategy": {
-      "keep_days": "value",
-      "start_time": "value"
+      "keep_days": "string",
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "value",
-      "is_auto_pay": true,
+      "charge_mode": "prePaid",
+      "is_auto_pay": false,
       "is_auto_renew": true,
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "month"
     },
     "configurations": [
       {
-        "configuration_id": "value",
-        "type": "value"
+        "configuration_id": "string",
+        "type": "mongos"
       }
     ],
-    "disk_encryption_id": "value",
-    "dss_pool_id": "value",
-    "enterprise_project_id": "value",
+    "disk_encryption_id": "string",
+    "dss_pool_id": "f5f84ed7-6f19-4bd4-99d7-b450ad6cc4df",
+    "enterprise_project_id": "string",
     "flavor": [
       {
-        "num": "value",
-        "size": "value",
-        "spec_code": "value",
-        "type": "value"
+        "num": "string",
+        "size": "string",
+        "spec_code": "string",
+        "type": "mongos"
       }
     ],
-    "name": "value",
-    "password": "value",
+    "name": "string",
+    "password": "string",
     "restore_point": {
-      "backup_id": "value",
-      "instance_id": "value",
-      "restore_time": "value",
-      "type": "value"
+      "backup_id": "string",
+      "instance_id": "string",
+      "restore_time": "string",
+      "type": "string"
     },
-    "security_group_id": "value",
+    "security_group_id": "string",
     "server_group_policies": [
       {}
     ],
-    "ssl_option": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "ssl_option": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

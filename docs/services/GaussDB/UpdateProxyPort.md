@@ -46,7 +46,7 @@ hcloud GaussDB UpdateProxyPort --skeleton
 ```json
 {
   "body": {
-    "port": 1
+    "port": 0
   },
   "path": {
     "instance_id": "value",

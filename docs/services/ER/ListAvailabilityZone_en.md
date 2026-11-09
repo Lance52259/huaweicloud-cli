@@ -31,6 +31,16 @@ hcloud ER ListAvailabilityZone --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  availability_zones.[N].code
+    string    available zone code
+  availability_zones.[N].state
+    string    Whether the availability zone is available,available|unavailable
+  request_id
+    string    request id
+```
 
 ## Output Examples
 

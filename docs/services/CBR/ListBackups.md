@@ -25,6 +25,16 @@
     optional    string    query    备份产生时间范围的结束时间，格式为%YYYY-%mm-%ddT%HH:%MM:%SSZ，例如2018-02-01T12:00:00Z
   --enterprise_project_id
     optional    string    query    企业项目id或all_granted_eps，all_granted_eps表示查询用户有权限的所有企业项目id
+  --existed_quantity_based_retention_backups
+    optional    boolean    query    **参数解释：**
+    是否查询按数量保留或永久保留自动备份
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：返回按数量保留或永久保留自动备份 
+    - false：返回按时间保留自动备份
+    **默认取值：**
+    不涉及
   --image_type
     optional    string    query    备份类型
   --incremental
@@ -90,6 +100,7 @@ hcloud CBR ListBackups --skeleton
     "dec": true,
     "end_time": "value",
     "enterprise_project_id": "value",
+    "existed_quantity_based_retention_backups": true,
     "image_type": "value",
     "incremental": true,
     "limit": 1,

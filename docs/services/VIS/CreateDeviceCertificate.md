@@ -54,10 +54,10 @@ hcloud VIS CreateDeviceCertificate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "password": "value",
-    "type": "value",
-    "username": "value"
+    "description": "",
+    "password": "123us****",
+    "type": "NORMAL",
+    "username": "0000"
   },
   "path": {
     "project_id": "value"

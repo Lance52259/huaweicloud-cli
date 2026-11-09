@@ -66,19 +66,19 @@ hcloud LakeFormation CreateDatabase --skeleton
 ```json
 {
   "body": {
-    "connection_name": "value",
+    "connection_name": "hive_connection",
     "data_statistic_enable": true,
-    "database_name": "value",
-    "database_type": "value",
-    "description": "value",
-    "external_database_id": "value",
+    "database_name": "db1",
+    "database_type": "MANAGED_DATABASE",
+    "description": "string",
+    "external_database_id": "string",
     "function_location_list": [
       {}
     ],
-    "location": "value",
-    "owner": "value",
-    "owner_auth_source_type": "value",
-    "owner_type": "value",
+    "location": "string",
+    "owner": "zhangsan",
+    "owner_auth_source_type": "IAM",
+    "owner_type": "USER",
     "parameters": {
       "{*}": "value"
     },

@@ -96,6 +96,37 @@ hcloud CodeArtsRepo ListRepositoryWorkItems/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    **参数解释：**
+    工作项ID。
+  [N].subject
+    string    **参数解释：**
+    工作项标题。
+  [N].sequence
+    string    **参数解释：**
+    工作项编号， scrum类型项目该值为空。
+  [N].tracker.id
+    string    **参数解释：**
+    属性ID。
+  [N].tracker.name
+    string    **参数解释：**
+    属性名称。
+  [N].status.id
+    string    **参数解释：**
+    属性ID。
+  [N].status.name
+    string    **参数解释：**
+    属性名称。
+  [N].priority.id
+    string    **参数解释：**
+    属性ID。
+  [N].priority.name
+    string    **参数解释：**
+    属性名称。
+```
 
 ## 输出示例
 

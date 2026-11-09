@@ -80,25 +80,25 @@ hcloud KooMessage CreateResolveTask --skeleton
 ```json
 {
   "body": {
-    "aim_code_type": "value",
-    "domain": "value",
-    "expiration_time": 1,
-    "generation_type": "value",
+    "aim_code_type": "group",
+    "domain": "km2n.cn",
+    "expiration_time": 7,
+    "generation_type": "string",
     "params": [
       {
-        "cust_flag": "value",
-        "custom_short_code": "value",
-        "custom_url": "value",
+        "cust_flag": "130****0001",
+        "custom_short_code": "abc12",
+        "custom_url": "https://www.xxxx.com",
         "dync_params": {
           "{*}": "value"
         }
       }
     ],
-    "resolving_times": 1,
+    "resolving_times": 10000,
     "sms_signs": [
       {}
     ],
-    "tpl_id": "value"
+    "tpl_id": "600000000"
   }
 }
 ```

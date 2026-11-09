@@ -36,10 +36,10 @@ hcloud VPN UpgradeVpnGateway --cli-profile=profileName --project_id=value --vgw_
 成功响应（HTTP 202）字段：
 
 ```text
-  job_id
-    string    任务ID
   request_id
     string    请求ID
+  job_id
+    string    任务ID
 ```
 
 ## 输出示例

@@ -50,7 +50,7 @@ hcloud CloudDC ChangeServerPowerState --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "power on",
     "server_id_set": [
       {}
     ]

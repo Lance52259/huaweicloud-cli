@@ -125,12 +125,12 @@ hcloud iDMEClassicAPI BatchDeleteLatestVersion --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "masterIds": [
         {}
       ],
-      "modifier": "value"
+      "modifier": "string"
     }
   },
   "path": {

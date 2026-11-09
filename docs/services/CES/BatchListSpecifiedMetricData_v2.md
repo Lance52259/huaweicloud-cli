@@ -99,13 +99,13 @@ hcloud CES BatchListSpecifiedMetricData/v2 --skeleton
 ```json
 {
   "body": {
-    "from": 1,
-    "limit": 1,
-    "metric_dimension": "value",
-    "metric_name": "value",
-    "namespace": "value",
-    "offset": 1,
-    "to": 1
+    "from": 1732071600000,
+    "limit": 0,
+    "metric_dimension": "instance_id,disk",
+    "metric_name": "cpu_usage",
+    "namespace": "AGT.ECS",
+    "offset": 0,
+    "to": 1732071900000
   },
   "path": {
     "project_id": "value"

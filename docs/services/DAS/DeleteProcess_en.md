@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database": "value",
-    "db_user_id": "value",
+    "database": "string",
+    "db_user_id": "string",
     "process_ids": [
       {}
     ],
-    "user": "value"
+    "user": "string"
   },
   "path": {
     "instance_id": "value",

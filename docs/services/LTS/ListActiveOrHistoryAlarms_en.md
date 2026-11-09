@@ -65,7 +65,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "alarm_level_ids": [
       {}
     ],
-    "end_time": 1,
+    "end_time": 1628327321403,
     "search": "value",
     "sort": {
       "order": "value",
@@ -73,7 +73,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "start_time": 1,
+    "start_time": 1628327321403,
     "step": 1,
     "time_range": "value",
     "whether_custom_field": true

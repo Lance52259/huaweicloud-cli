@@ -71,29 +71,29 @@ hcloud GaussDB CheckTableConfig --skeleton
   "body": {
     "db_configs": [
       {
-        "param_name": "value",
-        "value": "value"
+        "param_name": "string",
+        "value": "string"
       }
     ],
-    "is_create_task": "value",
-    "source_database_name": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
+    "is_create_task": "string",
+    "source_database_name": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
     "table_repl_config": {
-      "repl_scope": "value",
-      "repl_type": "value",
+      "repl_scope": "all",
+      "repl_type": "include_tables",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "value",
-        "table_name": "value"
+        "table_config": "string",
+        "table_name": "string"
       }
     ],
-    "target_database_name": "value",
-    "task_name": "value"
+    "target_database_name": "string",
+    "task_name": "string"
   },
   "path": {
     "instance_id": "value",

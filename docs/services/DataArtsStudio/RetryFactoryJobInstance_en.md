@@ -68,24 +68,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "begin_time": 1,
-    "concurrent": 1,
-    "end_time": 1,
+    "begin_time": 0,
+    "concurrent": 0,
+    "end_time": 0,
     "ignore_obs_monitor": true,
     "jobs": [
       {
-        "job_name": "value",
-        "workspace_id": "value"
+        "job_name": "string",
+        "workspace_id": "string"
       }
     ],
-    "node_name": "value",
-    "retry_location": "value",
-    "retry_task_version": "value",
+    "node_name": "string",
+    "retry_location": "errorNode",
+    "retry_task_version": "original_version",
     "task_retrys": [
       {
-        "job_id": 1,
-        "plan_time": 1,
-        "submit_time": 1
+        "job_id": 917567,
+        "plan_time": 1732601580000,
+        "submit_time": 1732239754684
       }
     ]
   },

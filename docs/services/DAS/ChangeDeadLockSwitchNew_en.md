@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "instance_id": "value",
-    "retention_hours": 1,
+    "engine_type": "mysql",
+    "instance_id": "12345",
+    "retention_hours": 168,
     "switch_on": true
   },
   "path": {

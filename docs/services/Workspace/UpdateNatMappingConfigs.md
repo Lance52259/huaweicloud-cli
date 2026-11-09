@@ -66,23 +66,23 @@ hcloud Workspace UpdateNatMappingConfigs --skeleton
     "nat_on": true,
     "nat_vag_maps": [
       {
-        "access_filter_type": 1,
+        "access_filter_type": 0,
         "assist_auth_enabled": true,
-        "enterprise_project_id": "value",
-        "nat_ip": "value",
-        "nat_map_type": "value",
-        "nat_map_value": "value",
-        "nat_port": "value",
+        "enterprise_project_id": "string",
+        "nat_ip": "string",
+        "nat_map_type": "PORT",
+        "nat_map_value": "string",
+        "nat_port": "string",
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "vag_ip": "value"
+        "vag_ip": "string"
       }
     ],
-    "site_id": "value"
+    "site_id": "string"
   },
   "path": {
     "project_id": "value"

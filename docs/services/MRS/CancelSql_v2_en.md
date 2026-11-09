@@ -33,6 +33,21 @@ hcloud MRS CancelSql/v2 --cli-profile=profileName --project_id=value --cluster_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  message
+    string    Error information.
+  status
+    string    SQL cancelation result.
+    
+    Note:
+    By default, **SUCCEED** is returned. **SUCCEED** is also returned when the task is completed. Only when the running SQL statement fails to be canceled, **FAILED** is returned.
+    
+    Enums:
+    - SUCCEED: The cancelation is successful.
+    - FAILED: The cancelation fails.
+```
 
 ## Output Examples
 

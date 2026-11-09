@@ -53,15 +53,15 @@ hcloud Workspace ExportCertCsrFile --skeleton
 {
   "body": {
     "distinguished_name": {
-      "common_name": "value",
-      "country": "value",
-      "locality": "value",
-      "organization": "value",
-      "organizational_unit": "value",
-      "state": "value"
+      "common_name": "api_test",
+      "country": "CN",
+      "locality": "DongGuan",
+      "organization": "Huawei",
+      "organizational_unit": "Workspace",
+      "state": "GuangDong"
     },
-    "key_algorithm": "value",
-    "transaction_id": "value"
+    "key_algorithm": "RSA-3072",
+    "transaction_id": "string"
   },
   "path": {
     "project_id": "value"

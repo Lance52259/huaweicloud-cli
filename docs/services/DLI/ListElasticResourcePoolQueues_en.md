@@ -67,6 +67,40 @@ hcloud DLI ListElasticResourcePoolQueues --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    Number of queues bound to the elastic resource pool.
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Request messages.
+  queues.[N].create_time
+    integer    Created
+  queues.[N].engine
+    string    Engine type.
+  queues.[N].enterprise_project_id
+    string    Enterprise project ID.
+  queues.[N].owner
+    string    Owner.
+  queues.[N].queue_name
+    string    Queue name.
+  queues.[N].queue_scaling_policies.[N].impact_start_time
+    string    Start time
+  queues.[N].queue_scaling_policies.[N].impact_stop_time
+    string    End time
+  queues.[N].queue_scaling_policies.[N].inherit_elastic_resource_pool_max_cu
+    boolean    Whether inherit the max cu of elastic resource pool
+  queues.[N].queue_scaling_policies.[N].max_cu
+    integer    Maximum CUs.
+  queues.[N].queue_scaling_policies.[N].min_cu
+    integer    Minimum CUs.
+  queues.[N].queue_scaling_policies.[N].priority
+    integer    Priority.
+  queues.[N].queue_type
+    string    Queue usage.
+```
 
 ## Output Examples
 

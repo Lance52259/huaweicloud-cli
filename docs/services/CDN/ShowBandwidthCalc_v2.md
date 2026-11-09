@@ -105,11 +105,11 @@ hcloud CDN ShowBandwidthCalc/v2 --skeleton
 ```json
 {
   "query": {
-    "calc_type": "value",
-    "domain_name": "value",
+    "calc_type": "bw_95",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "service_area": "value",
+    "enterprise_project_id": "all",
+    "service_area": "mainland_china",
     "start_time": 1
   }
 }
@@ -130,10 +130,8 @@ hcloud CDN ShowBandwidthCalc/v2 --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  bandwidth_calc
-    object    95峰值，日峰值月平均线信息
   bandwidth_calc.{*}
-    object    -
+    object    95峰值，日峰值月平均线信息
 ```
 
 ## 输出示例
@@ -144,16 +142,6 @@ hcloud CDN ShowBandwidthCalc/v2 --cli-profile=profileName --cli-jsonInput=reques
 {
   "bandwidth_calc": {
     "{*}": {}
-  }
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
   }
 }
 ```

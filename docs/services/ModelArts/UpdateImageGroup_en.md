@@ -56,11 +56,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "read_me": "value",
+    "read_me": "1111122233test",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "test11111",
+        "value": "wswsws"
       }
     ]
   },

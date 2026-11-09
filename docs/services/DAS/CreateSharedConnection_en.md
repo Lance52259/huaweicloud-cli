@@ -44,12 +44,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "expired_time": "value",
-    "shared_conn_id": "value",
+    "expired_time": 1641081599000,
+    "shared_conn_id": "shared-123",
     "users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

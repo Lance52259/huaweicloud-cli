@@ -31,6 +31,22 @@ hcloud DLI ShowEnhancedConnectionPrivilege --cli-profile=profileName --project_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  connection_id
+    string    Enhanced datasource connection ID, which is used to identify the UUID of a datasource connection.
+  is_success
+    boolean    Whether the request is successfully executed. Value true indicates that the request is executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  privileges.[N].applicant_project_id
+    string    ID of the authorized project.
+  privileges.[N].object
+    string    Object information for authorization.
+  privileges.[N].privileges.[N]
+    array<string>    Authorization operation information.
+```
 
 ## Output Examples
 

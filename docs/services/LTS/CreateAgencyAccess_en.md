@@ -45,6 +45,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    body    ID of the entrusted log stream.
   --preview_agency_list.[N].log_beAgencystream_name
     required    string    body    Delegated Log Stream Name
+  --preview_agency_list.[N].agency_accessConfig_id
+    optional    string    body    Cross-account log ingestion config ID
 ```
 
 ## Examples
@@ -66,6 +68,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "preview_agency_list": [
       {
+        "agency_accessConfig_id": "value",
         "agency_access_type": "value",
         "agency_domain_name": "value",
         "agency_log_access": "value",

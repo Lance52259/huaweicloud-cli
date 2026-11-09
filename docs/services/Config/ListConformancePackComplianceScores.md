@@ -65,6 +65,20 @@ hcloud Config ListConformancePackComplianceScores --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].id
+    string    合规规则包ID。
+  value.[N].name
+    string    合规规则包名称。
+  value.[N].score
+    string    合规规则包分数。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

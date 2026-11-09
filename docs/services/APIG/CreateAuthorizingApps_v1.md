@@ -46,7 +46,7 @@ hcloud APIG CreateAuthorizingApps/v1 --skeleton
     "app_ids": [
       {}
     ],
-    "env_id": "value"
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID"
   }
 }
 ```

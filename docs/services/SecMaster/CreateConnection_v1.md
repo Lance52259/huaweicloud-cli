@@ -51,11 +51,11 @@ hcloud SecMaster CreateConnection/v1 --skeleton
 ```json
 {
   "body": {
-    "component_id": "value",
-    "component_version_id": "value",
-    "config": "value",
-    "description": "value",
-    "name": "value"
+    "component_id": "ad93ecc6-1723-4c2c-9976-9eb0182c2d18",
+    "component_version_id": "33fd1b37-1f39-4230-86c6-2d119e9f4fac",
+    "config": "{\"password\":\"******\",\"kafkaAddr\":\"aaa\",\"keyStorePassword\":\"******\",\"userName\":\"bbb\"}",
+    "description": "demo_description",
+    "name": "demo_create"
   },
   "path": {
     "project_id": "value",

@@ -44,8 +44,8 @@ hcloud DAS ChangeSqlLimitSwitchStatus --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "switch_status": "value"
+    "datastore_type": "MySQL",
+    "switch_status": "ON"
   },
   "path": {
     "instance_id": "value",

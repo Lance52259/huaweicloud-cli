@@ -30,6 +30,26 @@ hcloud RMS ShowTrackerConfig --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  channel.smn.region_id
+    string    区域id
+  channel.smn.project_id
+    string    项目id
+  channel.smn.topic_urn
+    string    SMN主题urn
+  channel.obs.bucket_name
+    string    OBS桶名称
+  channel.obs.region_id
+    string    区域id
+  selector.all_supported
+    boolean    是否选择所有支持的资源
+  selector.resource_types.[N]
+    array<string>    资源类型
+  agency_name
+    string    IAM委托名称
+```
 
 ## 输出示例
 

@@ -207,33 +207,33 @@ hcloud HSS UpdateWebTamperHostPolicy --skeleton
 ```json
 {
   "body": {
-    "enable_privileged_process": true,
-    "enable_rasp_protect": true,
-    "enable_timing_off": true,
+    "enable_privileged_process": false,
+    "enable_rasp_protect": false,
+    "enable_timing_off": false,
     "privileged_process_info": {
-      "privileged_child_status": true,
+      "privileged_child_status": false,
       "privileged_process_path_list": [
         {}
       ]
     },
     "protect_dir_info": {
-      "exclude_file_type": "value",
+      "exclude_file_type": "log;pid;text",
       "protect_dir_list": [
         {
-          "exclude_child_dir": "value",
-          "exclude_file_path": "value",
-          "local_backup_dir": "value",
-          "protect_dir": "value"
+          "exclude_child_dir": "test",
+          "exclude_file_path": "test.log",
+          "local_backup_dir": "/root/test2",
+          "protect_dir": "/root/test"
         }
       ],
-      "protect_mode": "value"
+      "protect_mode": "recovery"
     },
-    "rasp_path": "value",
+    "rasp_path": "/usr/local/tomcat/bin",
     "timing_off_config_info": {
       "timing_range_list": [
         {
-          "description": "value",
-          "time_range": "value"
+          "description": "close",
+          "time_range": "15:00-15:30"
         }
       ],
       "week_off_list": [

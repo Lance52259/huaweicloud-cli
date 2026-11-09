@@ -40,7 +40,7 @@ hcloud CDN BatchDeleteTags/v1 --skeleton
 ```json
 {
   "body": {
-    "resource_id": "value",
+    "resource_id": "string",
     "tags": [
       {}
     ]

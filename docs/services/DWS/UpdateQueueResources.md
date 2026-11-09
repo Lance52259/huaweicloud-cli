@@ -123,16 +123,16 @@ hcloud DWS UpdateQueueResources --skeleton
 {
   "body": {
     "workload_queue": {
-      "logical_cluster_name": "value",
+      "logical_cluster_name": "string",
       "resource_item_list": [
         {
-          "resource_description": "value",
-          "resource_name": "value",
-          "resource_value": 1,
-          "value_unit": "value"
+          "resource_description": "string",
+          "resource_name": "string",
+          "resource_value": 0,
+          "value_unit": "string"
         }
       ],
-      "workload_queue_name": "value"
+      "workload_queue_name": "queue1"
     }
   },
   "path": {

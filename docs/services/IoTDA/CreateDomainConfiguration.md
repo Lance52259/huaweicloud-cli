@@ -52,14 +52,14 @@ hcloud IoTDA CreateDomainConfiguration --skeleton
 ```json
 {
   "body": {
-    "access_protocol": "value",
-    "domain_name": "value",
+    "access_protocol": "Device-MQTTS",
+    "domain_name": "iotda-device.cn-north-4.myhuaweicloud.com",
     "server_certificate_config": {
-      "ocsp_server_ca_id": "value",
+      "ocsp_server_ca_id": "5c90fa7d3c4e4405e8525079",
       "ocsp_ssl_enable": true,
       "ocsp_stapling_enable": true
     },
-    "server_certificate_id": "value"
+    "server_certificate_id": "5c90fa7d3c4e4405e8525079"
   },
   "path": {
     "project_id": "value"

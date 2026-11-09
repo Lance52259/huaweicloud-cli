@@ -47,13 +47,13 @@ hcloud SMN BatchUpdateSubscriptionsFilterPolices --skeleton
       {
         "filter_polices": [
           {
-            "name": "value",
+            "name": "string",
             "string_equals": [
               {}
             ]
           }
         ],
-        "subscription_urn": "value"
+        "subscription_urn": "string"
       }
     ]
   },

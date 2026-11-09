@@ -56,7 +56,7 @@ hcloud HSS ModifyLoginCommonLocation --skeleton
 ```json
 {
   "body": {
-    "area_code": 1,
+    "area_code": 0,
     "host_id_list": [
       {}
     ]

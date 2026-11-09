@@ -101,26 +101,26 @@ hcloud MPC CreateAnimatedGraphicsTask --skeleton
 {
   "body": {
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output_param": {
-      "end": 1,
-      "format": "value",
-      "frame_rate": 1,
-      "height": 1,
-      "start": 1,
-      "width": 1
+      "end": 0,
+      "format": "gif",
+      "frame_rate": 0,
+      "height": 0,
+      "start": 0,
+      "width": 0
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

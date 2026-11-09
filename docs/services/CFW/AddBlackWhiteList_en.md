@@ -56,14 +56,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "address": "value",
-    "address_type": 1,
-    "description": "value",
-    "direction": 1,
-    "list_type": 1,
-    "object_id": "value",
-    "port": "value",
-    "protocol": 1
+    "address": "string",
+    "address_type": 0,
+    "description": "string",
+    "direction": 0,
+    "list_type": 0,
+    "object_id": "string",
+    "port": "string",
+    "protocol": 0
   },
   "path": {
     "project_id": "value"

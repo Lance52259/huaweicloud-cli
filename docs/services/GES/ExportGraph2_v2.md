@@ -52,15 +52,15 @@ hcloud GES ExportGraph2/v2 --skeleton
 ```json
 {
   "body": {
-    "edge_set_name": "value",
-    "graph_export_path": "value",
+    "edge_set_name": "string",
+    "graph_export_path": "string",
     "paginate": {
       "enable": true,
-      "num_thread": 1,
-      "row_count_per_file": 1
+      "num_thread": 0,
+      "row_count_per_file": 0
     },
-    "schema_name": "value",
-    "vertex_set_name": "value"
+    "schema_name": "string",
+    "vertex_set_name": "string"
   },
   "path": {
     "graph_id": "value",

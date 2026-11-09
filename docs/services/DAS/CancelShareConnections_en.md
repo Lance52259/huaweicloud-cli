@@ -45,11 +45,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "shared_conn_id": "value",
+    "shared_conn_id": "string",
     "users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

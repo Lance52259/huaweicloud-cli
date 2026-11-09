@@ -156,13 +156,13 @@ hcloud iDMEClassicAPI BatchUpdateVersion --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "id": "value",
-        "iteration": 1,
-        "modifier": "value",
-        "version": "value"
+        "id": 602164708610416640,
+        "iteration": 2,
+        "modifier": "string",
+        "version": "B"
       }
     ]
   },

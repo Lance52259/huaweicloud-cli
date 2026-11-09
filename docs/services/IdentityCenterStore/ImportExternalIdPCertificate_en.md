@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "certificate_use": "value",
-    "x509_certificate_in_pem": "value"
+    "certificate_use": "SIGNING",
+    "x509_certificate_in_pem": "string"
   },
   "path": {
     "identity_store_id": "value",
@@ -66,6 +66,12 @@ hcloud IdentityCenterStore ImportExternalIdPCertificate --cli-profile=profileNam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  certificate_id
+    string    Globally unique ID of a certificate.
+```
 
 ## Output Examples
 

@@ -42,9 +42,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "message": "value",
-    "ref": "value",
-    "tag_name": "value"
+    "message": "string",
+    "ref": "string",
+    "tag_name": "string"
   },
   "path": {
     "repository_id": 1

@@ -38,6 +38,35 @@ hcloud AIDataLake ShowFlinkJobState --cli-profile=profileName --job_id=value --w
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    **参数解释**：Flink作业ID。
+    **取值范围**：UUIDv7格式，固定36位，由英文小写字母、数字及中划线组成。
+  state
+    string    **参数解释**：作业当前状态。
+    **取值范围**：
+      - CREATED：已创建。
+      - STARTING：启动中。
+      - RUNNING：运行中。
+      - CANCELLING：停止中。
+      - FAILED：已失败。
+      - CANCELLED：已停止。
+      - FINISHED：已完成。
+  state
+    string    **参数解释**：作业状态的枚举字段。
+    **约束限制**：不涉及。
+    **取值范围**：
+      - CREATED：已创建。
+      - STARTING：启动中。
+      - RUNNING：运行中。
+      - CANCELLING：停止中。
+      - FAILED：已失败。
+      - CANCELLED：已停止。
+      - FINISHED：已完成。
+    **默认取值**：不涉及。
+```
 
 ## 输出示例
 
@@ -47,6 +76,51 @@ hcloud AIDataLake ShowFlinkJobState --cli-profile=profileName --job_id=value --w
 {
   "job_id": "019f609a-e90c-xxxx-xxxx-a4ec9018e7f2",
   "state": "RUNNING"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01011001",
+  "error_msg": "Invalid parameter",
+  "solution_msg": "Please check the input parameters according to the documentation."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.01051001",
+  "error_msg": "Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 does not exist",
+  "solution_msg": "Please check if Flink job 019f609a-e90c-xxxx-xxxx-a4ec9018e7f2 is entered correctly or has been deleted."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

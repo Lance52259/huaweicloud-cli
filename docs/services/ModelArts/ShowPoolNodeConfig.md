@@ -46,27 +46,80 @@ hcloud ModelArts ShowPoolNodeConfig --cli-profile=profileName --project_id=value
   metadata.name
     string    **参数解释**： 固定为node-config。
     **取值范围**： 不涉及。
-  spec.configs
-    object    **参数解释**： 节点自定义配置；当前支持节点绑核、是否启用缓存清理、是否启用透明大页。
-    "configs": {
-    			"cpu_manager": {
-    				"mode": "static/none" //static为启用绑核, none为不启用绑核
-    			},
-    			"drop_cache": {
-    				"mode": "enable/disable" // enable启用缓存清理
-    			},
-    			"transparent_hugepage": {
-    				"mode": "always/madvise/never" // always为启用透明大页，never为关闭透明大页，madvice交给系统选择。
-    			}
-    }
+  spec.configs.image_warm_up.[N].id
+    string    **参数解释**：镜像预热任务ID。
+    **约束限制**：系统自动生成。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  spec.configs.image_warm_up.[N].name
+    string    **参数解释**：镜像预热任务名称。
+    **约束限制**：由4~32位小写字母、数字或"-"组成。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  spec.configs.image_warm_up.[N].creationTimestamp
+    string    **参数解释**：镜像预热任务的创建时间。
+    **约束限制**：系统自动填充。
+    **取值范围**：RFC3339格式时间。
+    **默认取值**：不涉及。
+  spec.configs.image_warm_up.[N].type
+    string    **参数解释**：镜像类型。
+    **约束限制**：不涉及。
+    **取值范围**：SWR。
+    **默认取值**：不涉及。
+  spec.configs.image_warm_up.[N].image
+    string    **参数解释**：需要预热的镜像地址。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  spec.configs.cpu_manager.mode
+    string    **参数解释**：CPU管理策略模式。
+    **约束限制**：不涉及。
+    **取值范围**：static、none。
+    **默认取值**：不涉及。
+  spec.configs.drop_cache.mode
+    string    **参数解释**：缓存清理开关。
+    **约束限制**：不涉及。
+    **取值范围**：enable、disable。
+    **默认取值**：不涉及。
+  spec.configs.transparent_hugepage.mode
+    string    **参数解释**：透明大页模式。
+    **约束限制**：不涉及。
+    **取值范围**：always、madvise、never。
+    **默认取值**：不涉及。
   status.phase
-    string    **参数解释**： 插件实例的状态。
+    string    **参数解释**： 节点配置的执行状态。
+    **约束限制**：不涉及。
     **取值范围**： 可选值如下：
     - Pending：安装中，表示插件正在安装中。
     - Running：运行中，表示插件全部实例状态都在运行中，插件正常使用。
     - Updating：升级中，表示插件正在更新中。
     - Abnormal：不可用，表示插件状态异常，插件不可使用。可单击状态查看失败原因。
     - Deleting：删除中，表示插件正在删除中。
+    **默认取值**：不涉及。
+  status.configsStatus.image_warm_up.state
+    string    **参数解释**：镜像预热任务的整体状态。
+    **约束限制**：不涉及。
+    **取值范围**：可选值如下：
+    - Success：全部成功，所有镜像在所有节点上均预热成功。
+    - Failed：全部失败，所有镜像在所有节点上均预热失败。
+    - Pulling：预热中，镜像正在被拉取。
+    - PartialCompletion：部分完成，部分镜像成功、部分失败或部分节点成功。
+    - Unknown：未知状态，解析节点上报数据异常。
+    **默认取值**：不涉及。
+  status.configsStatus.image_warm_up.message
+    string    **参数解释**：镜像预热任务的详细结果信息（JSON格式字符串），包含以下字段：
+    - successfulImages：预热成功的镜像列表
+    - failedImages：预热失败的镜像列表
+    - partialSuccess：部分节点成功的镜像列表
+    - pendingImages：尚未完成预热的镜像列表
+    - additionalInfos：失败原因等附加信息（如镜像不存在、拉取超时、拉取失败、镜像仓库中manifest不存在）
+    - successfulImagesConfig：成功镜像的配置详情（id、name、creationTimestamp、type、image）
+    - failedImagesConfig：失败镜像的配置详情
+    - partialSuccessConfig：部分成功镜像的配置详情
+    - pendingImagesConfig：待预热镜像的配置详情
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
 ```
 
 ## 输出示例

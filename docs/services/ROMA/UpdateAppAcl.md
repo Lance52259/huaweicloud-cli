@@ -46,7 +46,7 @@ hcloud ROMA UpdateAppAcl --skeleton
 ```json
 {
   "body": {
-    "app_acl_type": "value",
+    "app_acl_type": "PERMIT",
     "app_acl_values": [
       {}
     ]

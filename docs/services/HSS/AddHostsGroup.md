@@ -65,7 +65,7 @@ hcloud HSS AddHostsGroup --skeleton
 ```json
 {
   "body": {
-    "group_name": "value",
+    "group_name": "test",
     "host_id_list": [
       {}
     ]

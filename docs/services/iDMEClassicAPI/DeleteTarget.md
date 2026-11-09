@@ -159,12 +159,12 @@ hcloud iDMEClassicAPI DeleteTarget --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "latestOnly": true,
-      "modifier": "value",
-      "sourceId": "value",
-      "targetType": "value"
+      "modifier": "Tester XXX",
+      "sourceId": 614786412419489792,
+      "targetType": "Student"
     }
   },
   "path": {

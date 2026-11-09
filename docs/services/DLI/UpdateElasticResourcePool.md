@@ -44,9 +44,9 @@ hcloud DLI UpdateElasticResourcePool --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "max_cu": 1,
-    "min_cu": 1
+    "description": "string",
+    "max_cu": 0,
+    "min_cu": 0
   },
   "path": {
     "elastic_resource_pool_name": "value",
@@ -67,6 +67,14 @@ hcloud DLI UpdateElasticResourcePool --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    执行请求是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+```
 
 ## 输出示例
 

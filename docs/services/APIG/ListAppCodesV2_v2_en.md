@@ -67,6 +67,16 @@ hcloud APIG ListAppCodesV2/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  app_codes.[N]
+    array<string>    AppCode list.
+```
 
 ## Output Examples
 

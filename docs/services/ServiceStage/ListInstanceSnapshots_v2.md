@@ -83,15 +83,13 @@ hcloud ServiceStage ListInstanceSnapshots/v2 --cli-profile=profileName --cli-jso
 ```text
   count
     integer    快照总数。
-  snapshots
-    array    快照列表。
-  snapshots.create_time
+  snapshots.[N].create_time
     integer    创建时间。
-  snapshots.description
+  snapshots.[N].description
     string    描述。
-  snapshots.instance_id
+  snapshots.[N].instance_id
     string    应用组件实例ID。
-  snapshots.version
+  snapshots.[N].version
     string    版本号。
 ```
 

@@ -63,8 +63,8 @@ hcloud Image CreateImageTranslateTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "rewrite": "value",
-          "target_language": "value"
+          "rewrite": "true",
+          "target_language": "en"
         }
       }
     },

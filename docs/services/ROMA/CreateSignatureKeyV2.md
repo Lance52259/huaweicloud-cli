@@ -70,11 +70,11 @@ hcloud ROMA CreateSignatureKeyV2 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "sign_algorithm": "value",
-    "sign_key": "value",
-    "sign_secret": "value",
-    "sign_type": "value"
+    "name": "signature01",
+    "sign_algorithm": "aes-128-cfb",
+    "sign_key": "abcd_123456789123456",
+    "sign_secret": "sig**********ret",
+    "sign_type": "hmac"
   },
   "path": {
     "instance_id": "value",

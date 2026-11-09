@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app": "value",
-    "publish_domain": "value",
-    "stream": "value"
+    "app": "string",
+    "publish_domain": "string",
+    "stream": "string"
   },
   "path": {
     "project_id": "value"

@@ -33,6 +33,32 @@ hcloud IdentityCenterStore ListExternalIdPCertificates --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  idp_certificates.[N].certificate_id
+    string    证书全局唯一标识符（ID）
+  idp_certificates.[N].issuer_name
+    string    身份提供商签发者
+  idp_certificates.[N].not_after
+    number    证书有效期
+  idp_certificates.[N].not_before
+    number    证书有效期
+  idp_certificates.[N].public_key
+    string    证书公钥
+  idp_certificates.[N].serial_number
+    number    证书序列号
+  idp_certificates.[N].serial_number_string
+    string    证书序列号文本
+  idp_certificates.[N].signature_algorithm_name
+    string    签名算法
+  idp_certificates.[N].subject_name
+    string    Subject
+  idp_certificates.[N].version
+    number    版本
+  idp_certificates.[N].x509_Certificate_in_pem
+    string    x509格式证书
+```
 
 ## 输出示例
 

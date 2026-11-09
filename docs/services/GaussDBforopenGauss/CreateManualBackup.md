@@ -51,9 +51,9 @@ hcloud GaussDBforopenGauss CreateManualBackup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "instance_id": "value",
-    "name": "value"
+    "description": "",
+    "instance_id": "ef25188419f941309882d2986b2210b9in14",
+    "name": "backup-1"
   },
   "path": {
     "project_id": "value"

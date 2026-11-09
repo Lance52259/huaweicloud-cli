@@ -48,7 +48,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "server_group": {
-      "name": "value",
+      "name": "test",
       "policies": [
         {}
       ]

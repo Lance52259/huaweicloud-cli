@@ -151,15 +151,15 @@ hcloud MetaStudio LiveEventReport --skeleton
   "body": {
     "events": [
       {
-        "content": "value",
-        "timestamp": 1,
-        "type": 1
+        "content": "string",
+        "timestamp": 0,
+        "type": 0
       }
     ],
     "review_config": {
       "no_need_review": true
     },
-    "total": 1
+    "total": 0
   },
   "path": {
     "job_id": "value",

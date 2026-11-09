@@ -64,13 +64,13 @@ hcloud WAF UpdateInstanceRoute --skeleton
 ```json
 {
   "body": {
-    "cname": "value",
-    "name": "value",
+    "cname": "string",
+    "name": "string",
     "servers": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "port": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "port": 0
       }
     ]
   },

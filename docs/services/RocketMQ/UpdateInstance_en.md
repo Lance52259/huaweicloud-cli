@@ -114,13 +114,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enable_acl": true,
     "enable_publicip": true,
-    "enterprise_project_id": "value",
-    "name": "value",
-    "publicip_id": "value",
-    "security_group_id": "value"
+    "enterprise_project_id": "string",
+    "name": "string",
+    "publicip_id": "string",
+    "security_group_id": "string"
   },
   "path": {
     "instance_id": "value",

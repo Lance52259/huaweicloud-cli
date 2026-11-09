@@ -55,18 +55,18 @@ hcloud RAM SearchSharedResources --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "principal": "value",
+    "limit": 0,
+    "marker": "string",
+    "principal": "string",
     "resource_ids": [
       {}
     ],
-    "resource_owner": "value",
-    "resource_region": "value",
+    "resource_owner": "self",
+    "resource_region": "string",
     "resource_share_ids": [
       {}
     ],
-    "resource_type": "value",
+    "resource_type": "string",
     "resource_urns": [
       {}
     ]
@@ -86,6 +86,28 @@ hcloud RAM SearchSharedResources --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  shared_resources.[N].resource_urn
+    string    资源的统一资源名称。
+  shared_resources.[N].created_at
+    string    资源与资源共享实例关联的时间。
+  shared_resources.[N].updated_at
+    string    最后一次更新资源共享实例的时间。
+  shared_resources.[N].resource_type
+    string    资源的类型。
+  shared_resources.[N].resource_share_id
+    string    资源绑定的资源共享实例的ID。
+  shared_resources.[N].status
+    string    资源绑定的当前状态。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

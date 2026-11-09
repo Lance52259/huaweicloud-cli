@@ -72,6 +72,20 @@ hcloud CodeArtsRepo ListRepositoryProtectedRefsUserGroups/v4 --cli-profile=profi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    Member group ID
+    **Value range**:
+    N/A
+  [N].name
+    string    **Definition**:
+    Member group name
+    **Value range**:
+    N/A
+```
 
 ## Output Examples
 

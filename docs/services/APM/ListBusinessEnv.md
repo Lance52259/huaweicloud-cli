@@ -44,10 +44,10 @@ hcloud APM ListBusinessEnv --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "end_time": "value",
-    "region": "value",
-    "start_time": "value"
+    "business_id": 0,
+    "end_time": "string",
+    "region": "string",
+    "start_time": "string"
   }
 }
 ```

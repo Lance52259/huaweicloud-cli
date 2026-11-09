@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "description": "string",
+    "name": "endpoint",
+    "subnet_id": "84758cf5-9c62-43ae-a778-3dbd8370c0a4",
+    "vpc_id": "68bfbcc1-dff2-47e4-a9d4-332b9bc1b8de"
   },
   "path": {
     "project_id": "value"

@@ -100,36 +100,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "appRules": [
       {
-        "createTime": "value",
-        "desc": "value",
-        "enable": true,
-        "eventName": "value",
+        "createTime": "string",
+        "desc": "string",
+        "enable": "true",
+        "eventName": "aom_inventory_rules_event",
         "hostid": [
           {}
         ],
-        "id": "value",
-        "name": "value",
-        "projectid": "value",
+        "id": "302367e04c0b",
+        "name": "icagent",
+        "projectid": "be891bffc1cf",
         "spec": {
-          "aom_metric_relabel_configs": "value",
-          "appType": "value",
+          "aom_metric_relabel_configs": {},
+          "appType": "\"\"",
           "attrList": [
             {}
           ],
-          "dataSource": "value",
-          "detectLog": "value",
+          "dataSource": "string",
+          "detectLog": "true",
           "discoveryRule": [
             {
               "checkContent": [
                 {}
               ],
-              "checkMode": "value",
-              "checkType": "value"
+              "checkMode": "contain",
+              "checkType": "cmdLine"
             }
           ],
-          "editable": "value",
-          "isDefaultRule": "value",
-          "isDetect": "value",
+          "editable": "true",
+          "isDefaultRule": "true",
+          "isDetect": true,
           "logFileFix": [
             {}
           ],
@@ -138,7 +138,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "args": [
                 {}
               ],
-              "nameType": "value",
+              "nameType": "\"\"",
               "value": [
                 {}
               ]
@@ -150,7 +150,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                 "args": [
                   {}
                 ],
-                "nameType": "value",
+                "nameType": "cmdLineHash",
                 "value": [
                   {}
                 ]
@@ -161,14 +161,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                 "args": [
                   {}
                 ],
-                "nameType": "value",
+                "nameType": "cmdLineHash",
                 "value": [
                   {}
                 ]
               }
             ]
           },
-          "priority": 1
+          "priority": 9999
         }
       }
     ]

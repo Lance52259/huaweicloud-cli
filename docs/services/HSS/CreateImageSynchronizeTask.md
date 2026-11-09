@@ -63,11 +63,11 @@ hcloud HSS CreateImageSynchronizeTask --skeleton
   "body": {
     "registry_info": [
       {
-        "registry_id": "value",
-        "registry_type": "value"
+        "registry_id": "id",
+        "registry_type": "Harbor"
       }
     ],
-    "sync_all_registries": true
+    "sync_all_registries": false
   },
   "path": {
     "project_id": "value"

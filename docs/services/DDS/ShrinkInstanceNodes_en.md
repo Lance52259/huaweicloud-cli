@@ -49,7 +49,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "node_list": [
       {}
     ],
-    "num": 1
+    "num": 0
   },
   "path": {
     "instance_id": "value",

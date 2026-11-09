@@ -70,6 +70,20 @@ hcloud DataArtsFabricEp ListAppInstancesReplicas --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    符合条件的app instance副本总数
+  app_instance_replicas.[N].id
+    string    App Instance副本ID
+  app_instance_replicas.[N].app_instance_id
+    string    App Instance ID
+  app_instance_replicas.[N].migrate_status
+    string    迁移状态：created-新创建，migrating-正由其他引擎实例迁移至本引擎实例，migrated-已由其他引擎实例迁移至本引擎实例，，migratefail-迁移失败
+  app_instance_replicas.[N].engine_instance_id
+    string    所属business engine instance的ID
+```
 
 ## 输出示例
 
@@ -86,6 +100,60 @@ hcloud DataArtsFabricEp ListAppInstancesReplicas --cli-profile=profileName --cli
     }
   ],
   "total": 10000
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

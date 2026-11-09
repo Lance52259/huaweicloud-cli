@@ -43,10 +43,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
-    "limit": 1,
-    "offset": 1,
-    "start_time": "value"
+    "end_time": "string",
+    "limit": 0,
+    "offset": 0,
+    "start_time": "string"
   }
 }
 ```

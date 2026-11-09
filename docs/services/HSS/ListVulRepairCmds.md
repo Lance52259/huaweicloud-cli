@@ -162,25 +162,25 @@ hcloud HSS ListVulRepairCmds --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
+    "cluster_id": "ebxxxx33-1xx5-1xx0-axx6-0255xxxxxx09",
     "data_list": [
       {
         "host_id_list": [
           {}
         ],
-        "vul_id": "value"
+        "vul_id": "SUSE-SU-2022:2689-1"
       }
     ],
     "host_data_list": [
       {
-        "host_id": "value",
+        "host_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
         "vul_id_list": [
           {}
         ]
       }
     ],
-    "is_container": true,
-    "select_type": "value"
+    "is_container": false,
+    "select_type": "all_vul"
   },
   "path": {
     "project_id": "value"

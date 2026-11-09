@@ -20,8 +20,6 @@
     required    string    path    中心网络的ID。
   --domain_id
     required    string    path    账号ID。
-  --central_network
-    required    object    body    -
   --central_network.auto_associate_route_enabled
     optional    boolean    body    使能自动创建关联路由
   --central_network.auto_propagate_route_enabled
@@ -56,19 +54,19 @@ hcloud CC UpdateCentralNetwork/v3 --skeleton
     "central_network": {
       "auto_associate_route_enabled": true,
       "auto_propagate_route_enabled": true,
-      "description": "value",
-      "name": "value",
+      "description": "description",
+      "name": "name",
       "tags": [
         {
-          "key": "value",
+          "key": "key",
           "value": "value"
         }
       ]
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -85,6 +83,51 @@ hcloud CC UpdateCentralNetwork/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network.id
+    string    实例ID。
+  central_network.name
+    string    实例名称。
+  central_network.description
+    string    实例描述。不支持 <>。
+  central_network.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network.domain_id
+    string    实例所属账号ID。
+  central_network.state
+    string    中心网络状态。
+    - AVAILABLE (可用)
+    - UPDATING (处理中)
+    - FAILED (失败)
+    - CREATING (创建中)
+    - DELETING (删除中)
+    - DELETED (已删除)
+    - RESTORING (恢复中)
+  central_network.enterprise_project_id
+    string    实例所属企业项目ID。
+  central_network.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  central_network.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  central_network.default_plane_id
+    string    中心网络默认平面的ID。
+  central_network.auto_associate_route_enabled
+    boolean    使能自动创建关联路由
+  central_network.auto_propagate_route_enabled
+    boolean    使能自动创建传播路由
+  central_network.planes.[N]
+    array<string>    中心网络平面详情信息。
+  central_network.er_instances.[N]
+    array<string>    中心网ER实例列表。
+  central_network.connections.[N]
+    array<string>    中心网ER连接列表。
+```
 
 ## 输出示例
 

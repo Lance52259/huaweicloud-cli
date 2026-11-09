@@ -114,7 +114,7 @@ hcloud ELB ExportLoadbalancer/v3 --skeleton
   "body": {
     "template": {
       "export_address": true,
-      "export_member": true,
+      "export_member": false,
       "listener_ids": [
         {}
       ],

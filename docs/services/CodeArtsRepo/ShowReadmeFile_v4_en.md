@@ -34,6 +34,36 @@ hcloud CodeArtsRepo ShowReadmeFile/v4 --cli-profile=profileName --repository_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  blob_id
+    string    **Definition**:
+    Blog file ID
+    **Constraints**:
+    N/A
+  content
+    string    **Definition**
+    File content encoded using Base64.
+    **Constraints**
+    N/A.
+  encoding
+    string    **Definition**
+    File encoding mode.
+    **Constraints**
+    - Base64.
+  file_name
+    string    File name
+  file_path
+    string    File path
+  file_type
+    string    File type
+  size
+    integer    **Definition**
+    File size (in bytes).
+    **Constraints**
+    N/A.
+```
 
 ## Output Examples
 

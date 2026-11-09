@@ -54,20 +54,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "api_acl_policy": {
       "allow_address_netmasks": [
         {
-          "address_netmask": "value",
-          "description": "value"
+          "address_netmask": "192.168.0.1/24",
+          "description": "string"
         }
       ],
       "allow_ip_ranges": [
         {
-          "description": "value",
-          "ip_range": "value"
+          "description": "string",
+          "ip_range": "0.0.0.0-255.255.255.255"
         }
       ],
       "allow_vpc_endpoints": [
         {
-          "description": "value",
-          "vpc_endpoint_id": "value"
+          "description": "string",
+          "vpc_endpoint_id": "8di3jdu38d7jhfa7df68adyfiadfia6d"
         }
       ]
     }

@@ -68,10 +68,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "databases": [
       {}
     ],
-    "ddl": 1,
-    "dml": 1,
-    "password": "value",
-    "user_name": "value"
+    "ddl": 0,
+    "dml": 2,
+    "password": "Rds_1234",
+    "user_name": "user_test"
   },
   "path": {
     "instance_id": "value",

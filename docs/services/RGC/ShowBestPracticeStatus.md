@@ -27,6 +27,18 @@ hcloud RGC ShowBestPracticeStatus --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  operation_id
+    string    操作Id
+  status
+    string    状态：进行中，成功，失败
+  percentage_complete
+    integer    检测进度
+  error_messages.[N]
+    array<string>    错误消息
+```
 
 ## 输出示例
 

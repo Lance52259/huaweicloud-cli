@@ -54,7 +54,7 @@ hcloud DataArtsStudio ConfirmApprovals --skeleton
     "ids": [
       {}
     ],
-    "msg": "value"
+    "msg": "string"
   },
   "path": {
     "project_id": "value"

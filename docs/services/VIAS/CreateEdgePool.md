@@ -44,9 +44,9 @@ hcloud VIAS CreateEdgePool --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "ief_service_instance_id": "value",
-    "name": "value",
+    "description": "hello world!",
+    "ief_service_instance_id": "xxx",
+    "name": "string",
     "nodes": [
       {}
     ]

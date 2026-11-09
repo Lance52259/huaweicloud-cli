@@ -334,34 +334,34 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": 1,
-    "affected_os": 1,
-    "attack_type": 1,
+    "action_type": 0,
+    "affected_os": 0,
+    "attack_type": 0,
     "contents": [
       {
-        "content": "value",
-        "depth": 1,
+        "content": "string",
+        "depth": 0,
         "is_hex": true,
         "is_ignore": true,
         "is_uri": true,
-        "offset": 1,
-        "relative_position": 1
+        "offset": 0,
+        "relative_position": 0
       }
     ],
-    "direction": 1,
+    "direction": 0,
     "dst_port": {
-      "port_type": 1,
-      "ports": "value"
+      "port_type": 0,
+      "ports": "string"
     },
-    "fw_instance_id": "value",
-    "ips_name": "value",
-    "object_id": "value",
-    "protocol": 1,
-    "severity": 1,
-    "software": 1,
+    "fw_instance_id": "string",
+    "ips_name": "string",
+    "object_id": "string",
+    "protocol": 0,
+    "severity": 0,
+    "software": 0,
     "src_port": {
-      "port_type": 1,
-      "ports": "value"
+      "port_type": 0,
+      "ports": "string"
     }
   },
   "path": {

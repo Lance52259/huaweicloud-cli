@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "job_id": "value",
-    "name": "value",
-    "task_version": "value"
+    "job_id": "5d31bf53-1f58-4576-bb90-a0b56d4jb201",
+    "name": "DRS-8733-copy",
+    "task_version": 2
   },
   "path": {
     "project_id": "value"

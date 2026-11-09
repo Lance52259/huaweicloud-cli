@@ -79,10 +79,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "endpoint_uuid": "value",
+    "endpoint_uuid": "string",
     "mirroring_enabled": true,
-    "sync_branch_type": "value",
-    "url": "value"
+    "sync_branch_type": "all",
+    "url": "string"
   },
   "path": {
     "repository_id": 1
@@ -102,6 +102,36 @@ hcloud CodeArtsRepo UpdateRepositoryRemoteMirror/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  url
+    string    **Definition**:
+    Source repository address
+    **Constraints**:
+    N/A
+  mirroring_enabled
+    boolean    **Definition**:
+    Enable scheduled synchronization
+    **Value range**:
+    - true: scheduled synchronization is disabled.
+    - false: scheduled synchronization is enabled.
+    **Constraints**:
+    N/A
+  endpoint_uuid
+    string    **Definition**:
+    UUID of a branch point
+    **Constraints**:
+    N/A
+  sync_branch_type
+    string    **Definition**:
+    Branch synchronization
+    **Value range**:
+    - all: synchronize all branches.
+    - default: synchronize the default branch.
+    **Constraints**:
+    N/A
+```
 
 ## Output Examples
 

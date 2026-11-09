@@ -44,9 +44,9 @@ hcloud DDS ResetPassword --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
-    "user_name": "value",
-    "user_pwd": "value"
+    "db_name": "testDb",
+    "user_name": "testUser",
+    "user_pwd": "******"
   },
   "path": {
     "instance_id": "value",

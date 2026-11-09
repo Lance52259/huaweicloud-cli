@@ -51,13 +51,13 @@ hcloud APIExplorer CreateApiActionRecord --skeleton
 ```json
 {
   "body": {
-    "action_type": "value",
-    "api_name": "value",
-    "domain_id": "value",
-    "info_version": "value",
-    "product_short": "value",
-    "region_id": "value",
-    "user_id": "value"
+    "action_type": "view",
+    "api_name": "string",
+    "domain_id": "string",
+    "info_version": "string",
+    "product_short": "string",
+    "region_id": "string",
+    "user_id": "string"
   }
 }
 ```

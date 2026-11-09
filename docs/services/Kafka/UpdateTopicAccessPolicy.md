@@ -55,11 +55,11 @@ hcloud Kafka UpdateTopicAccessPolicy --skeleton
   "body": {
     "topics": [
       {
-        "name": "value",
+        "name": "string",
         "policies": [
           {
-            "access_policy": "value",
-            "user_name": "value"
+            "access_policy": "all",
+            "user_name": "string"
           }
         ]
       }

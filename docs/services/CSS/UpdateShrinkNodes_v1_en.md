@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "migrate_data": "value",
+    "agency_name": "string",
+    "migrate_data": "string",
     "shrink_nodes": [
       {}
     ]

@@ -57,9 +57,9 @@ hcloud Live UpdateIpAuthList/v1 --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "domain": "value",
-    "ip_auth_list": "value"
+    "auth_type": "WHITE",
+    "domain": "play.example.huawei.com",
+    "ip_auth_list": "192.168.0.0;192.168.0.8"
   },
   "path": {
     "project_id": "value"

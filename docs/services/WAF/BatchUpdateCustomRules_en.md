@@ -113,36 +113,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value",
-      "followed_action_id": "value"
+      "category": "block",
+      "followed_action_id": "string"
     },
     "action_mode": true,
     "conditions": [
       {
-        "category": "value",
+        "category": "string",
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "string",
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]
       }
     ],
-    "priority": 1,
-    "producer": 1,
-    "start": 1,
-    "status": 1,
-    "terminal": 1,
+    "priority": 0,
+    "producer": 0,
+    "start": 0,
+    "status": 0,
+    "terminal": 0,
     "time": true
   },
   "path": {

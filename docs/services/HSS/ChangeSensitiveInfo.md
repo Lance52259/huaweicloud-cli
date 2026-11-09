@@ -80,8 +80,8 @@ hcloud HSS ChangeSensitiveInfo --skeleton
 ```json
 {
   "body": {
-    "operate_type": "value",
-    "sensitive_info_id": "value"
+    "operate_type": "ignore",
+    "sensitive_info_id": "string"
   },
   "path": {
     "project_id": "value"

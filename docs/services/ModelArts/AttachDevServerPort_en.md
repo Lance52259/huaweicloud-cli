@@ -78,12 +78,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "efi_protocol": "value",
+    "efi_protocol": "string",
     "enable_efi": true,
-    "ip_address": "value",
-    "name": "value",
-    "network_id": "value",
-    "port_id": "value",
+    "ip_address": "string",
+    "name": "string",
+    "network_id": "string",
+    "port_id": "string",
     "security_groups": [
       {}
     ]

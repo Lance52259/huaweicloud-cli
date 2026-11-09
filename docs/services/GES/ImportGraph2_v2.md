@@ -79,20 +79,20 @@ hcloud GES ImportGraph2/v2 --skeleton
 ```json
 {
   "body": {
-    "delimiter": "value",
-    "edgeset_format": "value",
-    "edgeset_path": "value",
-    "log_dir": "value",
+    "delimiter": "string",
+    "edgeset_format": "string",
+    "edgeset_path": "string",
+    "log_dir": "string",
     "offline": true,
     "parallel_edge": {
-      "action": "value",
+      "action": "string",
       "ignore_label": true,
-      "sort_key_column": "value"
+      "sort_key_column": "string"
     },
-    "schema_path": "value",
-    "trim_quote": "value",
-    "vertexset_format": "value",
-    "vertexset_path": "value"
+    "schema_path": "string",
+    "trim_quote": "string",
+    "vertexset_format": "string",
+    "vertexset_path": "string"
   },
   "path": {
     "graph_id": "value",

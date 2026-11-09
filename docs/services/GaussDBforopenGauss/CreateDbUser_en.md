@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_login_only": true,
-    "name": "value",
-    "password": "value"
+    "is_login_only": false,
+    "name": "string",
+    "password": "string"
   },
   "path": {
     "instance_id": "value",

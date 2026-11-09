@@ -27,6 +27,22 @@ hcloud RGC ShowBestPracticeDetails --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].check_item
+    integer    Check item ID.
+  [N].check_item_name
+    string    Check item name.
+  [N].risk_description
+    string    Check item description.
+  [N].result
+    string    Check result.
+  [N].scene
+    string    Scenarios of eight domains.
+  [N].risk_level
+    string    Risk level.
+```
 
 ## Output Examples
 

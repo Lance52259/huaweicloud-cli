@@ -129,39 +129,39 @@ hcloud DRS CreateConnection/v5 --skeleton
 {
   "body": {
     "cloud": {
-      "az_code": "value",
-      "project_id": "value",
-      "region": "value"
+      "az_code": "cn-north-4a：华北-北京四-可用区1",
+      "project_id": "054ba152d480d55b2f5dc0069e7ddef0",
+      "region": "cn-north-4：华北-北京四，cn-east-3：华东-上海一，cn-south-1：华南-广州"
     },
     "config": {
-      "driver_name": "value"
+      "driver_name": "string"
     },
-    "db_type": "value",
-    "description": "value",
+    "db_type": "mysql",
+    "description": "string",
     "endpoint": {
-      "db_name": "value",
-      "db_password": "value",
-      "db_port": "value",
-      "db_user": "value",
-      "endpoint_name": "value",
-      "id": "value",
-      "instance_id": "value",
-      "instance_name": "value",
-      "ip": "value"
+      "db_name": "string",
+      "db_password": "******",
+      "db_port": "3306",
+      "db_user": "root",
+      "endpoint_name": "oracle",
+      "id": "string",
+      "instance_id": "string",
+      "instance_name": "string",
+      "ip": "MySQL:ip;MongoDB:ip:port,ip:port,ip:port;DDS:ip:port,ip:port;Redis集群：ip:port,ip:port;"
     },
-    "enterprise_project_id": "value",
-    "name": "value",
+    "enterprise_project_id": "string",
+    "name": "string",
     "ssl": {
-      "ssl_cert_check_sum": "value",
-      "ssl_cert_key": "value",
-      "ssl_cert_name": "value",
-      "ssl_cert_password": "value",
+      "ssl_cert_check_sum": "string",
+      "ssl_cert_key": "string",
+      "ssl_cert_name": "string",
+      "ssl_cert_password": "string",
       "ssl_link": true
     },
     "vpc": {
-      "security_group_id": "value",
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "security_group_id": "2a1f7fc8-3307-42a7-aa6f-42c8b9b8f8c5",
+      "subnet_id": "54886391-4bf0-443a-8145-e2bfacfdf5ca",
+      "vpc_id": "ab155e40-35f2-4463-b22b-c67a56e2fbb9"
     }
   },
   "path": {

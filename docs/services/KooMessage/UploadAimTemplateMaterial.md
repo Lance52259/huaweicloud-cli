@@ -79,14 +79,14 @@ hcloud KooMessage UploadAimTemplateMaterial --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "file_name": "value",
-    "file_stream": "value",
-    "file_type": "value",
-    "file_url": "value",
-    "image_rate": "value",
-    "material_id": "value",
-    "resource_type": "value"
+    "description": "string",
+    "file_name": "batman-icon-29.jpg",
+    "file_stream": "string",
+    "file_type": "string",
+    "file_url": "https://icon-library.com/images/batman-icon/batman-icon-29.jpg",
+    "image_rate": "string",
+    "material_id": "string",
+    "resource_type": "string"
   }
 }
 ```

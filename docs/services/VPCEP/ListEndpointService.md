@@ -150,7 +150,7 @@ hcloud VPCEP ListEndpointService --cli-profile=profileName --cli-jsonInput=reque
     integer    终端节点服务的端口。
     终端节点服务绑定了后端资源，作为提供服务的端口，范围1-65535。
   endpoint_services.[N].ports.[N].protocol
-    string    端口映射协议，支持TCP。
+    string    端口映射协议，支持TCP、UDP。
   endpoint_services.[N].ip
     string    接口型VLAN场景服务端IPv4地址或域名
   endpoint_services.[N].tags.[N].key

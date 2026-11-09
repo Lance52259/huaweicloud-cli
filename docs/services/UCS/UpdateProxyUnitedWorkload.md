@@ -278,97 +278,97 @@ hcloud UCS UpdateProxyUnitedWorkload --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "generateName": "value",
-      "generation": "value",
+      "creationTimestamp": "string",
+      "generateName": "string",
+      "generation": "string",
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "uid": "value",
-      "updateTimestamp": "value"
+      "resourceVersion": "string",
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "overridePolicy": {
-      "apiVersion": "value",
-      "kind": "value",
+      "apiVersion": "string",
+      "kind": "string",
       "spec": {
-        "overriders": "value",
+        "overriders": {},
         "resourceSelectors": [
           {
-            "apiVersion": "value",
-            "kind": "value",
-            "name": "value",
-            "namespace": "value"
+            "apiVersion": "string",
+            "kind": "string",
+            "name": "string",
+            "namespace": "string"
           }
         ]
       }
     },
     "propagationPolicy": {
-      "apiVersion": "value",
-      "kind": "value",
+      "apiVersion": "string",
+      "kind": "string",
       "metadata": {
         "annotations": {
           "{*}": "value"
         },
-        "creationTimestamp": "value",
-        "generateName": "value",
-        "generation": "value",
+        "creationTimestamp": "string",
+        "generateName": "string",
+        "generation": "string",
         "labels": {
           "{*}": "value"
         },
         "managedFields": [
           {
-            "apiVersion": "value",
-            "fieldsType": "value",
-            "fieldsV1": "value",
-            "manager": "value",
-            "operation": "value",
-            "time": "value"
+            "apiVersion": "string",
+            "fieldsType": "string",
+            "fieldsV1": {},
+            "manager": "string",
+            "operation": "string",
+            "time": "string"
           }
         ],
-        "name": "value",
-        "namespace": "value",
+        "name": "string",
+        "namespace": "string",
         "ownerReferences": [
           {
-            "apiVersion": "value",
+            "apiVersion": "string",
             "blockOwnerDeletion": true,
             "controller": true,
-            "kind": "value",
-            "name": "value",
-            "uid": "value"
+            "kind": "string",
+            "name": "string",
+            "uid": "string"
           }
         ],
-        "resourceVersion": "value",
-        "uid": "value",
-        "updateTimestamp": "value"
+        "resourceVersion": "string",
+        "uid": "string",
+        "updateTimestamp": "string"
       },
       "spec": {
         "placement": {
@@ -382,72 +382,72 @@ hcloud UCS UpdateProxyUnitedWorkload --skeleton
           },
           "clusterTolerations": [
             {
-              "effect": "value",
-              "key": "value",
-              "operator": "value",
-              "tolerationSeconds": 1,
-              "value": "value"
+              "effect": "string",
+              "key": "string",
+              "operator": "string",
+              "tolerationSeconds": 0,
+              "value": "string"
             }
           ],
-          "replicaScheduling": "value"
+          "replicaScheduling": {}
         },
-        "priority": 1,
+        "priority": 0,
         "propagateDeps": true,
         "resourceSelectors": [
           {
-            "apiVersion": "value",
-            "kind": "value",
-            "name": "value",
-            "namespace": "value"
+            "apiVersion": "string",
+            "kind": "string",
+            "name": "string",
+            "namespace": "string"
           }
         ],
-        "schedulerName": "value"
+        "schedulerName": "string"
       }
     },
     "resourceBinding": {
-      "apiVersion": "value",
-      "kind": "value",
+      "apiVersion": "string",
+      "kind": "string",
       "metadata": {
         "annotations": {
           "{*}": "value"
         },
-        "creationTimestamp": "value",
-        "generateName": "value",
-        "generation": "value",
+        "creationTimestamp": "string",
+        "generateName": "string",
+        "generation": "string",
         "labels": {
           "{*}": "value"
         },
         "managedFields": [
           {
-            "apiVersion": "value",
-            "fieldsType": "value",
-            "fieldsV1": "value",
-            "manager": "value",
-            "operation": "value",
-            "time": "value"
+            "apiVersion": "string",
+            "fieldsType": "string",
+            "fieldsV1": {},
+            "manager": "string",
+            "operation": "string",
+            "time": "string"
           }
         ],
-        "name": "value",
-        "namespace": "value",
+        "name": "string",
+        "namespace": "string",
         "ownerReferences": [
           {
-            "apiVersion": "value",
+            "apiVersion": "string",
             "blockOwnerDeletion": true,
             "controller": true,
-            "kind": "value",
-            "name": "value",
-            "uid": "value"
+            "kind": "string",
+            "name": "string",
+            "uid": "string"
           }
         ],
-        "resourceVersion": "value",
-        "uid": "value",
-        "updateTimestamp": "value"
+        "resourceVersion": "string",
+        "uid": "string",
+        "updateTimestamp": "string"
       },
       "spec": {
         "clusters": [
           {
-            "name": "value",
-            "replicas": "value"
+            "name": "string",
+            "replicas": "string"
           }
         ],
         "placement": {
@@ -461,35 +461,35 @@ hcloud UCS UpdateProxyUnitedWorkload --skeleton
           },
           "clusterTolerations": [
             {
-              "effect": "value",
-              "key": "value",
-              "operator": "value",
-              "tolerationSeconds": 1,
-              "value": "value"
+              "effect": "string",
+              "key": "string",
+              "operator": "string",
+              "tolerationSeconds": 0,
+              "value": "string"
             }
           ],
-          "replicaScheduling": "value"
+          "replicaScheduling": {}
         },
         "propagateDeps": true,
-        "replicaRequirements": "value",
-        "replicas": 1,
-        "resource": "value"
+        "replicaRequirements": {},
+        "replicas": 0,
+        "resource": {}
       },
       "status": {
         "conditions": [
           {
-            "lastTransitionTime": "value",
-            "message": "value",
-            "observedgeneration": 1,
-            "reason": "value",
-            "status": "value",
-            "type": "value"
+            "lastTransitionTime": "string",
+            "message": "string",
+            "observedgeneration": 0,
+            "reason": "string",
+            "status": "string",
+            "type": "string"
           }
         ],
-        "schedulerObservedGeneration": 1
+        "schedulerObservedGeneration": 0
       }
     },
-    "template": "value"
+    "template": {}
   },
   "path": {
     "clustergroupid": "value"

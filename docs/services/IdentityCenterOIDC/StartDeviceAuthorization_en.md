@@ -33,6 +33,22 @@ hcloud IdentityCenterOIDC StartDeviceAuthorization --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  device_code
+    string    Device code used by the device to poll session tokens
+  expires_in
+    integer    Expiration time of a device code (in seconds)
+  interval
+    integer    Number of seconds the client must wait for between two attempts when polling a session
+  user_code
+    string    One-time user verification code. This operation is required when authorizing a device in use.
+  verification_uri
+    string    URI of the validation page for authorizing a device using the one-time user verification code
+  verification_uri_complete
+    string    Alternate URL that the client can use to automatically start the browser. This procedure skips the manual steps of the user accessing the validation page and entering the code.
+```
 
 ## Output Examples
 

@@ -52,11 +52,11 @@ hcloud Workspace CreateDesktopNamePolicy --skeleton
 ```json
 {
   "body": {
-    "digit_number": 1,
-    "is_default_policy": true,
-    "name_prefix": "value",
-    "policy_name": "value",
-    "prefix_truncation_enabled": true,
+    "digit_number": 2,
+    "is_default_policy": false,
+    "name_prefix": "abc$DomainUser$12",
+    "policy_name": "MyPolicy",
+    "prefix_truncation_enabled": false,
     "single_domain_user_inc": 1,
     "start_number": 1
   },

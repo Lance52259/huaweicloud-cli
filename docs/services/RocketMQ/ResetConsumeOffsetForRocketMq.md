@@ -72,8 +72,8 @@ hcloud RocketMQ ResetConsumeOffsetForRocketMq --skeleton
 ```json
 {
   "body": {
-    "timestamp": 1,
-    "topic": "value"
+    "timestamp": 0,
+    "topic": "string"
   },
   "path": {
     "group": "value",

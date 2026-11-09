@@ -19,26 +19,26 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --global_dc_gateway_id
     required    string    path    全域接入网关ID
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    显示字段列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --name.[N]
-    optional    array<string>    query    根据名字过滤查询，可查询多个名字。
+  --name
+    optional    array    query    根据名字过滤查询，可查询多个名字。
   --offset
     optional    integer    query    分页偏移量
   --page_reverse
     optional    boolean    query    分页参数
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -64,26 +64,28 @@ hcloud DC ListPeerLinks --skeleton
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
     ],
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -103,62 +105,54 @@ hcloud DC ListPeerLinks --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  peer_links.[N].id
+    string    peer link ID。
+  peer_links.[N].tenant_id
+    string    租户项目ID
+  peer_links.[N].name
+    string    专线内部连接(peer link)名字
+  peer_links.[N].description
+    string    描述信息
+  peer_links.[N].reason
+    string    失败原因
+  peer_links.[N].global_dc_gateway_id
+    string    对应的专线全域接入网关ID
+  peer_links.[N].bandwidth_info.bandwidth_size
+    integer    带宽值
+  peer_links.[N].bandwidth_info.gcb_id
+    string    购买全域互连带宽包ID
+  peer_links.[N].peer_site.gateway_id
+    string    对端网关的ID
+  peer_links.[N].peer_site.link_id
+    string    对端网关连接的ID(如：对端为ER时为attachment ID,对端为GDGW时为对端的PeerLink Id
+  peer_links.[N].peer_site.region_id
+    string    对端网关所在的Region
+  peer_links.[N].peer_site.site_code
+    string    专线全域接入网关对应的站点位置
+  peer_links.[N].peer_site.project_id
+    string    对等体站点的项目ID
+  peer_links.[N].peer_site.type
+    string    对等体的类型
+    - ER 企业路由器
+    - GDGW 全域接入网关
+  peer_links.[N].status
+    string    关联连接状态， - PENDING_CREATE (创建中) - PENDING_UPDATE (更新中) - ACTIVE (可用状态) - ERROR (失败状态)
+  peer_links.[N].created_time
+    string    创建时间。
+  peer_links.[N].updated_time
+    string    更新时间。
+  peer_links.[N].create_owner
+    string    创建归属服务名
+    - cc 云连接
+    - dc 云专线
+  peer_links.[N].instance_id
+    string    实例ID
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  peer_links
-    array    专线关联连接列表。
-  peer_links.bandwidth_info
-    string    -
-  peer_links.bandwidth_info.bandwidth_size
-    integer    带宽值
-  peer_links.bandwidth_info.gcb_id
-    string    购买全域互连带宽包ID
-  peer_links.create_owner
-    string    创建归属服务名
-    - cc 云连接
-    - dc 云专线
-  peer_links.created_time
-    string    创建时间。
-  peer_links.description
-    string    描述信息
-  peer_links.global_dc_gateway_id
-    string    对应的专线全域接入网关ID
-  peer_links.id
-    string    peer link ID。
-  peer_links.instance_id
-    string    实例ID
-  peer_links.name
-    string    专线内部连接(peer link)名字
-  peer_links.peer_site
-    string    -
-  peer_links.peer_site.gateway_id
-    string    对端网关的ID
-  peer_links.peer_site.link_id
-    string    对端网关连接的ID(如：对端为ER时为attachment ID,对端为GDGW时为对端的PeerLink Id
-  peer_links.peer_site.project_id
-    string    对等体站点的项目ID
-  peer_links.peer_site.region_id
-    string    对端网关所在的Region
-  peer_links.peer_site.site_code
-    string    专线全域接入网关对应的站点位置
-  peer_links.peer_site.type
-    string    对等体的类型
-    - ER 企业路由器
-    - GDGW 全域接入网关
-  peer_links.reason
-    string    失败原因
-  peer_links.status
-    string    -
-  peer_links.tenant_id
-    string    租户项目ID
-  peer_links.updated_time
-    string    更新时间。
   request_id
     string    请求ID。
 ```
@@ -187,14 +181,7 @@ hcloud DC ListPeerLinks --cli-profile=profileName --cli-jsonInput=request.json
       "id": "deddb081-a65b-4d3f-881a-c6a60114e9ad",
       "instance_id": "0851a5e0-6623-42c2-bb02-b8956e313dd8",
       "name": "peer_to_BJ4",
-      "peer_site": {
-        "gateway_id": "string",
-        "link_id": "string",
-        "project_id": "cn-north4",
-        "region_id": "cn-north4",
-        "site_code": "area-subArea-city",
-        "type": "ER"
-      },
+      "peer_site": "string",
       "reason": "global-dc-gateway-to-bj-region",
       "status": "ACTIVE",
       "tenant_id": "cef6293371db41929ffd7459d5fd6e01",

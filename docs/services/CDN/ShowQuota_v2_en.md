@@ -28,6 +28,39 @@ hcloud CDN ShowQuota/v2 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.[N].quota_limit
+    integer    Specifies the quota.
+  quotas.[N].type
+    string    Quota type. Possible values:
+    - **file_refresh**: file-level purge quota
+    - **dir_refresh**: directory-level purge quota
+    - **preheat**: prefetch quota
+    - **domain**: domain name quota
+    - **ip_filter**: IP address blacklist and whitelist quota
+    - **browser_cache_rule**: browser cache rule quota
+    - **http_response_header**: HTTP response header quota
+    - **referer**: referer quota
+    - **flexible_origin**: advanced origin quota
+    - **flexible_origin_match_value**: content quota for advanced origins
+    - **cache_rule**: cache rule quota
+    - **custom_cache_key**: custom cache key quota
+    - **custom_cache_key_match_value**: content quota for custom cache keys
+    - **rule**: rule quota
+    - **edge_function**: function stage quota
+    - **origin_request_url_rewrite**: origin URL rewrite quota
+    - **origin_request_header**: origin request header quota
+    - **request_url_rewrite**: request URL rewrite quota
+    - **access_area_filter**: geo-blocking quota
+    - **request_limit_rules**: request rate limit quota
+    - user_agent: user agent quota
+  quotas.[N].used
+    integer    Specifies the used amount of the quota.
+  quotas.[N].user_domain_id
+    string    Specifies the domain ID of the domain name's owner.
+```
 
 ## Output Examples
 

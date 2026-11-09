@@ -53,12 +53,12 @@ hcloud IEC UpdateFirewall --skeleton
   "body": {
     "firewall": {
       "admin_state_up": true,
-      "description": "value",
-      "name": "value",
+      "description": "test",
+      "name": "test",
       "subnets": [
         {
-          "id": "value",
-          "vpc_id": "value"
+          "id": "string",
+          "vpc_id": "string"
         }
       ]
     }

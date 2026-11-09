@@ -37,6 +37,52 @@ hcloud CodeArtsRepo ShowMergeRequestVotesDetail/v4 --cli-profile=profileName --m
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  scores
+    integer    **参数解释：**
+    多人合计总分数。
+  merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  merge_request_creator
+    string    **参数解释：**
+    合并请求作者名。
+  votes.[N].id
+    integer    **参数解释：**
+    打分记录的id。
+  votes.[N].score
+    integer    **参数解释：**
+    分数。
+  votes.[N].author_name
+    string    **参数解释：**
+    作者名。
+  votes.[N].author_username
+    string    **参数解释：**
+    作者用户名。
+  votes.[N].created_at
+    string    **参数解释：**
+    创建时间。
+  votes.[N].updated_at
+    string    **参数解释：**
+    更新时间。
+  votes.[N].last_committed_id
+    string    **参数解释：**
+    最后一次提交记录的id。
+  votes.[N].author_id
+    integer    **参数解释：**
+    作者id。
+  votes.[N].avatar_url
+    string    **参数解释：**
+    作者头像url。
+  votes.[N].nick_name
+    string    **参数解释：**
+    作者昵称。
+  votes.[N].tenant_name
+    string    **参数解释：**
+    作者租户名称。
+```
 
 ## 输出示例
 

@@ -75,9 +75,9 @@ hcloud CDN BatchUpdateRuleStatus/v2 --skeleton
   "body": {
     "rules": [
       {
-        "priority": 1,
-        "rule_id": "value",
-        "status": "value"
+        "priority": 0,
+        "rule_id": "string",
+        "status": "string"
       }
     ]
   },

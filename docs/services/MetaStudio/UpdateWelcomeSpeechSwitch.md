@@ -58,8 +58,8 @@ hcloud MetaStudio UpdateWelcomeSpeechSwitch --skeleton
 {
   "body": {
     "enable_welcome_speech": true,
-    "language": "value",
-    "robot_id": "value"
+    "language": "zh_CN",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

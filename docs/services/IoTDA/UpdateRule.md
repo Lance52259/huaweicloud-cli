@@ -188,93 +188,95 @@ hcloud IoTDA UpdateRule --skeleton
     "actions": [
       {
         "device_alarm": {
-          "alarm_status": "value",
-          "description": "value",
-          "dimension": "value",
-          "name": "value",
-          "severity": "value"
+          "alarm_status": "fault",
+          "description": "****设备属性异常。",
+          "dimension": "device",
+          "name": "设备属性异常",
+          "severity": "warning"
         },
         "device_command": {
           "cmd": {
-            "buffer_timeout": 1,
-            "command_body": "value",
-            "command_name": "value",
-            "mode": "value",
-            "response_timeout": 1,
-            "service_id": "value"
+            "buffer_timeout": 0,
+            "command_body": {
+              "value": 0
+            },
+            "command_name": "SET_LIGHT_SWITCH",
+            "mode": "string",
+            "response_timeout": 1800,
+            "service_id": "Switch"
           },
-          "device_id": "value"
+          "device_id": "3a9e52d9-3ebf-4985-89e9-6d2396748a2f"
         },
         "smn_forwarding": {
-          "message_content": "value",
-          "message_template_name": "value",
-          "message_title": "value",
-          "project_id": "value",
-          "region_name": "value",
-          "theme_name": "value",
-          "topic_urn": "value"
+          "message_content": "message_content",
+          "message_template_name": "message_template_name",
+          "message_title": "message_title",
+          "project_id": "project_id",
+          "region_name": "region_name",
+          "theme_name": "theme_name",
+          "topic_urn": "topic_urn"
         },
-        "type": "value"
+        "type": "DEVICE_CMD"
       }
     ],
-    "app_id": "value",
+    "app_id": "string",
     "condition_group": {
       "conditions": [
         {
           "daily_timer_condition": {
-            "days_of_week": "value",
-            "time": "value"
+            "days_of_week": "2,3,4,5,6",
+            "time": "07:00"
           },
           "device_linkage_status_condition": {
-            "device_id": "value",
-            "duration": 1,
-            "product_id": "value",
+            "device_id": "07b69d78-c716-4be6-9545-869920738397",
+            "duration": 0,
+            "product_id": "074abacf-cdb1-4f52-8c88-5864e50d332c",
             "status_list": [
               {}
             ]
           },
           "device_property_condition": {
-            "device_id": "value",
+            "device_id": "07b69d78-c716-4be6-9545-869920738397",
             "filters": [
               {
                 "in_values": [
                   {}
                 ],
-                "operator": "value",
-                "path": "value",
+                "operator": "\u003c",
+                "path": "StreetLight/visibility",
                 "strategy": {
-                  "event_valid_time": 1,
-                  "trigger": "value"
+                  "event_valid_time": 300,
+                  "trigger": "reverse"
                 },
-                "value": "value"
+                "value": "30"
               }
             ],
-            "product_id": "value"
+            "product_id": "074abacf-cdb1-4f52-8c88-5864e50d332c"
           },
           "simple_timer_condition": {
             "repeat_count": 1,
             "repeat_interval": 1,
-            "start_time": "value"
+            "start_time": "20190122T141500Z"
           },
-          "type": "value"
+          "type": "DEVICE_DATA"
         }
       ],
-      "logic": "value",
+      "logic": "or",
       "time_range": {
-        "days_of_week": "value",
-        "end_time": "value",
-        "start_time": "value"
+        "days_of_week": "2,3,4,5,6",
+        "end_time": "23:00",
+        "start_time": "18:00"
       }
     },
-    "description": "value",
+    "description": "string",
     "device_side": {
       "device_ids": [
         {}
       ]
     },
-    "name": "value",
-    "rule_type": "value",
-    "status": "value"
+    "name": "openLight",
+    "rule_type": "DEVICE_LINKAGE",
+    "status": "string"
   },
   "path": {
     "project_id": "value",

@@ -175,30 +175,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cluster": {
-      "adminPwd": "value",
+      "adminPwd": "string",
       "authorityEnable": true,
-      "availability_zone": "value",
+      "availability_zone": "cn-north-4b",
       "backupStrategy": {
-        "agency": "value",
-        "basePath": "value",
-        "bucket": "value",
-        "frequency": "value",
-        "keepday": 1,
-        "maxRestoreBytesPerSeconds": "value",
-        "maxSnapshotBytesPerSeconds": "value",
-        "period": "value",
-        "prefix": "value"
+        "agency": "string",
+        "basePath": "string",
+        "bucket": "string",
+        "frequency": "DAY",
+        "keepday": 7,
+        "maxRestoreBytesPerSeconds": 40,
+        "maxSnapshotBytesPerSeconds": 40,
+        "period": "16:00 GMT+08:00",
+        "prefix": "snapshot"
       },
       "datastore": {
-        "type": "value",
-        "version": "value"
+        "type": "elasticsearch",
+        "version": "7.6.2"
       },
-      "desc": "value",
+      "desc": "string",
       "diskEncryption": {
-        "systemCmkid": "value",
-        "systemEncrypted": "value"
+        "systemCmkid": "string",
+        "systemEncrypted": "string"
       },
-      "enterprise_project_id": "value",
+      "enterprise_project_id": "3e1c74a0-86a0-40e9-bdc9-c6b9e46cf81b",
       "httpsEnable": true,
       "ipv6_enable": true,
       "loadBalance": {
@@ -209,19 +209,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {}
         ]
       },
-      "name": "value",
+      "name": "ES-Test",
       "nics": {
         "ips": [
           {}
         ],
-        "netId": "value",
-        "securityGroupId": "value",
-        "vpcId": "value"
+        "netId": "af1c65ae-c494-4e24-acd8-81d6b355c9f1",
+        "securityGroupId": "7e3fed21-1a44-4101-ab29-34e57124f614",
+        "vpcId": "fccd753c-91c3-40e2-852f-5ddf76d1a1b2"
       },
       "payInfo": {
         "isAutoPay": 1,
         "isAutoRenew": 1,
-        "payModel": 1,
+        "payModel": 2,
         "period": 1
       },
       "publicIPReq": {
@@ -230,35 +230,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "size": 1
           }
         },
-        "eipId": "value",
+        "eipId": "string",
         "elbWhiteListReq": {
           "enableWhiteList": true,
-          "whiteList": "value"
+          "whiteList": "10.0.0.47"
         },
-        "publicBindType": "value"
+        "publicBindType": "auto_assign"
       },
       "publicKibanaReq": {
         "eipSize": 1,
         "elbWhiteList": {
           "enableWhiteList": true,
-          "whiteList": "value"
+          "whiteList": "10.0.0.47"
         }
       },
       "roles": [
         {
-          "flavorRef": "value",
-          "instanceNum": 1,
-          "type": "value",
+          "flavorRef": "ess.spec-4u16g",
+          "instanceNum": 3,
+          "type": "ess",
           "volume": {
-            "size": 1,
-            "volume_type": "value"
+            "size": 100,
+            "volume_type": "COMMON"
           }
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

@@ -48,13 +48,13 @@ hcloud AOM CreateEnv/v3 --skeleton
 ```json
 {
   "body": {
-    "component_id": "value",
-    "description": "value",
-    "env_name": "value",
-    "env_type": "value",
-    "os_type": "value",
-    "region": "value",
-    "register_type": "value"
+    "component_id": "string",
+    "description": "string",
+    "env_name": "string",
+    "env_type": "string",
+    "os_type": "string",
+    "region": "string",
+    "register_type": "string"
   }
 }
 ```

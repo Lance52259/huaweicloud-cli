@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {
@@ -76,6 +76,12 @@ hcloud ER CreateResourceTag --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

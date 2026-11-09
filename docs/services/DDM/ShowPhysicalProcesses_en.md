@@ -69,6 +69,30 @@ hcloud DDM ShowPhysicalProcesses --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  physical_processes.[N].command
+    string    Connection status. Generally, the value can be **sleep**, **query**, or **connect**.
+  physical_processes.[N].db
+    string    Database
+  physical_processes.[N].host
+    string    Host
+  physical_processes.[N].id
+    integer    Session ID
+  physical_processes.[N].info
+    string    SQL statement executed by the thread
+  physical_processes.[N].state
+    string    Status
+  physical_processes.[N].time
+    integer    Session duration, in seconds
+  physical_processes.[N].trx_executed_time
+    integer    Transaction duration, in seconds
+  physical_processes.[N].user
+    string    User
+  total_count
+    integer    Total number
+```
 
 ## Output Examples
 

@@ -73,8 +73,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "db_name": "value",
-    "schema": "value"
+    "db_name": "string",
+    "schema": "string"
   },
   "path": {
     "instance_id": "value",

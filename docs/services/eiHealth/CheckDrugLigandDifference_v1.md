@@ -57,17 +57,17 @@ hcloud eiHealth CheckDrugLigandDifference/v1 --skeleton
 {
   "body": {
     "file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "method": "value",
+    "method": "RMSD",
     "ref_file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     }
   },
   "path": {

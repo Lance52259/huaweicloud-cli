@@ -62,19 +62,19 @@ hcloud ModelArts PublishFtArtifacts --skeleton
   "body": {
     "publish_artifacts": [
       {
-        "artifact_id": "value",
-        "asset_code": "value",
-        "asset_name": "value",
-        "asset_source_type": "value",
-        "asset_version": "value",
-        "description": "value",
-        "is_ckpt": true,
-        "publish_asset_type": "value",
-        "version_description": "value",
-        "visibility": "value"
+        "artifact_id": "string",
+        "asset_code": "asset_code",
+        "asset_name": "Pangu-NLP-N2-32K-SFT-20250401220401",
+        "asset_source_type": "preset",
+        "asset_version": "v1",
+        "description": "N1模型微调的最终产出模型",
+        "is_ckpt": false,
+        "publish_asset_type": "NEW_ASSET",
+        "version_description": "版本描述",
+        "visibility": "string"
       }
     ],
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

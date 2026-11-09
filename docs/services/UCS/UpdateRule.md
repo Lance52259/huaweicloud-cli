@@ -58,11 +58,11 @@ hcloud UCS UpdateRule --skeleton
           ]
         }
       ],
-      "description": "value",
+      "description": "string",
       "iamUserIDs": [
         {}
       ],
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {

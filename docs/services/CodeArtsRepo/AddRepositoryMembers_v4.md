@@ -68,11 +68,11 @@ hcloud CodeArtsRepo AddRepositoryMembers/v4 --skeleton
   "body": {
     "users": [
       {
-        "repository_role_Id": "value",
-        "tenant_id": "value",
-        "tenant_name": "value",
-        "user_iam_id": "value",
-        "user_name": "value"
+        "repository_role_Id": "string",
+        "tenant_id": "string",
+        "tenant_name": "string",
+        "user_iam_id": "string",
+        "user_name": "string"
       }
     ]
   },
@@ -94,6 +94,48 @@ hcloud CodeArtsRepo AddRepositoryMembers/v4 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].status
+    string    **参数解释：**
+    批量添加是否成功
+    **约束限制：**
+    - success，全部添加成功。
+    - error，未全部添加成功。
+  [N].result.[N].user_iam_id
+    string    **参数解释：**
+    用户iamId
+    **约束限制：**
+    不涉及。
+  [N].result.[N].user_name
+    string    **参数解释：**
+    用户名称。
+    **约束限制：**
+    不涉及。
+  [N].result.[N].tenant_name
+    string    **参数解释：**
+    租户名称。
+    **约束限制：**
+    - 不涉及。
+  [N].result.[N].user_nick_name
+    string    **参数解释：**
+    用户昵称。
+    **约束限制：**
+    - 不涉及。
+  [N].result.[N].status
+    string    **参数解释：**
+    角色id。
+    **约束限制：**
+    **约束限制：**
+    - success，添加成功。
+    - error，添加失败。
+  [N].result.[N].message
+    string    **参数解释：**
+    成员添加结果信息。
+    **约束限制：**
+    - 不涉及。
+```
 
 ## 输出示例
 

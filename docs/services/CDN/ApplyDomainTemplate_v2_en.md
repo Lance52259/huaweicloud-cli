@@ -46,6 +46,59 @@ hcloud CDN ApplyDomainTemplate/v2 --cli-profile=profileName --tml_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    **Definition**
+    Application record ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  status
+    string    **Definition**
+    Application status (of the entire task).
+    **Constraints**
+    N/A
+    **Range**
+    - success: The template is applied.
+    - fail: The template fails to be applied.
+    
+    **Default Value**
+    N/A
+  detail.[N].status
+    string    **Definition**
+    Application status (for a domain name).
+    **Constraints**
+    N/A
+    **Range**
+    - success: The template is applied.
+    - fail: The template fails to be applied.
+    
+    **Default Value**
+    N/A
+  detail.[N].domain_name
+    string    **Definition**
+    Domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  detail.[N].error_msg
+    string    **Definition**
+    Error message.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
 
 ## Output Examples
 
@@ -61,16 +114,6 @@ hcloud CDN ApplyDomainTemplate/v2 --cli-profile=profileName --tml_id=value
   ],
   "id": "example********************tmli",
   "status": "success"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

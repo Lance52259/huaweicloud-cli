@@ -57,13 +57,13 @@ hcloud IoTDA UpdateDevicePolicy --skeleton
 ```json
 {
   "body": {
-    "policy_name": "value",
+    "policy_name": "myPolicy",
     "statement": [
       {
         "actions": [
           {}
         ],
-        "effect": "value",
+        "effect": "ALLOW",
         "resources": [
           {}
         ]

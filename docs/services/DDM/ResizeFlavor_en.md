@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": "value",
-    "is_auto_pay": true,
-    "spec_code": "value"
+    "group_id": "3e5a9063d3b84729b0a3310fad3a0942gr09",
+    "is_auto_pay": false,
+    "spec_code": "ddm.c6s.4xlarge.2"
   },
   "path": {
     "instance_id": "value",
@@ -67,6 +67,14 @@ hcloud DDM ResizeFlavor --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    ID of the task of changing node class. This parameter is returned only when you change the node class of a pay-per-use instance.
+  order_id
+    string    Order ID. This parameter is returned only when you change the node class of a yearly/monthly instance.
+```
 
 ## Output Examples
 
@@ -75,14 +83,6 @@ hcloud DDM ResizeFlavor --cli-profile=profileName --cli-jsonInput=request.json
 ```json
 {
   "job_id": "2x414788a5112333a02390e2eb0ea227"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Invalid parameter"
 }
 ```
 

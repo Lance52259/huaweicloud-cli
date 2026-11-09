@@ -56,11 +56,11 @@ hcloud DRIS UpdateDataChannel --skeleton
 {
   "body": {
     "platform_para": {
-      "address": "value",
-      "passwd": "value",
-      "username": "value"
+      "address": "string",
+      "passwd": "string",
+      "username": "string"
     },
-    "platform_type": "value"
+    "platform_type": "DRIS"
   },
   "path": {
     "project_id": "value",

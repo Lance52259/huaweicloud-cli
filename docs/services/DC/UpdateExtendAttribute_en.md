@@ -68,15 +68,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "extend_attribute": {
-      "detect_multiplier": 1,
-      "ha_mode": "value",
-      "ha_type": "value",
-      "ipv6_local_disclaim": 1,
-      "ipv6_remote_disclaim": 1,
-      "local_disclaim": 1,
-      "min_rx_interval": 1,
-      "min_tx_interval": 1,
-      "remote_disclaim": 1
+      "detect_multiplier": 5,
+      "ha_mode": "auto_single",
+      "ha_type": "nqa",
+      "ipv6_local_disclaim": 500,
+      "ipv6_remote_disclaim": 500,
+      "local_disclaim": 500,
+      "min_rx_interval": 1000,
+      "min_tx_interval": 1000,
+      "remote_disclaim": 500
     }
   },
   "path": {
@@ -101,10 +101,12 @@ hcloud DC UpdateExtendAttribute --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  extend_attribute
-    string    -
-  extend_attribute.detect_multiplier
-    integer    Specifies the number of detection retries.
+  request_id
+    string    Specifies the request ID.
+  extend_attribute.ha_type
+    string    Specifies the availability detection type of the virtual interface. The value can be:
+    - **nqa**: network quality analysis
+    - **bfd**: bidirectional forwarding detection
   extend_attribute.ha_mode
     string    Specifies the availability detection mode of the virtual interface. The value can be:
     - **auto_single**: automatic single-hop BFD
@@ -112,16 +114,8 @@ Successful response (HTTP 200) fields:
     - **static_single**: static single-hop BFD
     - **static_multi**: static multi-hop BFD
     - **enhance_nqa**: enhanced NQA
-  extend_attribute.ha_type
-    string    Specifies the availability detection type of the virtual interface. The value can be:
-    - **nqa**: network quality analysis
-    - **bfd**: bidirectional forwarding detection
-  extend_attribute.ipv6_local_disclaim
-    integer    Specifies the local identifier of the static IPv6 BFD session.
-  extend_attribute.ipv6_remote_disclaim
-    integer    Specifies the remote identifier of the static IPv6 BFD session.
-  extend_attribute.local_disclaim
-    integer    Specifies the local identifier of the static BFD session.
+  extend_attribute.detect_multiplier
+    integer    Specifies the number of detection retries.
   extend_attribute.min_rx_interval
     integer    Specifies how often the system receives detection packets, in milliseconds.
     - If you set **ha_type** to **nqa**, the system rounds up your input time to the nearest full second. For instance, entering 1500 milliseconds sets the interval to 2 seconds.
@@ -132,8 +126,12 @@ Successful response (HTTP 200) fields:
     - If you set **ha_type** to **bfd**, the system uses the input time (in milliseconds) as the interval. The value ranges from 200 ms to 1000 ms.
   extend_attribute.remote_disclaim
     integer    Specifies the remote identifier of the static BFD session.
-  request_id
-    string    Specifies the request ID.
+  extend_attribute.local_disclaim
+    integer    Specifies the local identifier of the static BFD session.
+  extend_attribute.ipv6_remote_disclaim
+    integer    Specifies the remote identifier of the static IPv6 BFD session.
+  extend_attribute.ipv6_local_disclaim
+    integer    Specifies the local identifier of the static IPv6 BFD session.
 ```
 
 ## Output Examples

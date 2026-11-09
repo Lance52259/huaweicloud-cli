@@ -46,10 +46,10 @@ hcloud eiHealth ImportWorkflow/v1 --skeleton
 ```json
 {
   "body": {
-    "destination_workflow_name": "value",
-    "destination_workflow_version": "value",
-    "source_project_id": "value",
-    "source_workflow_id": "value"
+    "destination_workflow_name": "dest_workflow_name",
+    "destination_workflow_version": "1.0.0",
+    "source_project_id": "3ce0f1b0-ac10-46a5-8fa7-b16831d7d480",
+    "source_workflow_id": "2b4b1836-5967-11eb-8a0d-fa163e3ddba1"
   },
   "path": {
     "eihealth_project_id": "value",

@@ -34,13 +34,11 @@ hcloud VPN ShowQuotasInfo --cli-profile=profileName --project_id=value
 ```text
   quotas
     string    quotas对象
-  quotas.resources
-    array    资源对象
-  quotas.resources.quota
-    integer    配额上限
-  quotas.resources.type
+  quotas.resources.[N].type
     string    资源类型
-  quotas.resources.used
+  quotas.resources.[N].quota
+    integer    配额上限
+  quotas.resources.[N].used
     integer    已使用数
   request_id
     string    请求id

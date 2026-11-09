@@ -38,46 +38,44 @@ hcloud VPN ListVpnGatewayCertificates --cli-profile=profileName --project_id=val
 成功响应（HTTP 200）字段：
 
 ```text
+  vpn_gateway_certificates.[N].id
+    string    VPN网关证书ID
+  vpn_gateway_certificates.[N].name
+    string    VPN网关证书名称
+  vpn_gateway_certificates.[N].project_id
+    string    租户的项目ID
+  vpn_gateway_certificates.[N].vgw_id
+    string    VPN网关ID
+  vpn_gateway_certificates.[N].status
+    string    网关证书状态
+  vpn_gateway_certificates.[N].issuer
+    string    证书颁发者，国密证书时为签名证书颁发者
+  vpn_gateway_certificates.[N].signature_algorithm
+    string    证书签名算法，国密证书时为签名证书签名算法
+  vpn_gateway_certificates.[N].certificate_serial_number
+    string    证书序列号，国密证书时为签名证书序列号
+  vpn_gateway_certificates.[N].certificate_subject
+    string    证书主题，国密证书时为签名证书主题
+  vpn_gateway_certificates.[N].certificate_expire_time
+    string    证书过期时间，国密证书时为签名证书过期时间
+  vpn_gateway_certificates.[N].certificate_chain_serial_number
+    string    CA证书序列号
+  vpn_gateway_certificates.[N].certificate_chain_subject
+    string    CA证书主题
+  vpn_gateway_certificates.[N].certificate_chain_expire_time
+    string    CA证书过期时间
+  vpn_gateway_certificates.[N].enc_certificate_serial_number
+    string    国密证书的加密证书序列号，
+  vpn_gateway_certificates.[N].enc_certificate_subject
+    string    国密证书的加密证书主题
+  vpn_gateway_certificates.[N].enc_certificate_expire_time
+    string    国密证书的加密证书过期时间
+  vpn_gateway_certificates.[N].created_at
+    string    创建时间
+  vpn_gateway_certificates.[N].updated_at
+    string    更新时间
   request_id
     string    请求id
-  vpn_gateway_certificates
-    array    VPN网关证书信息
-  vpn_gateway_certificates.certificate_chain_expire_time
-    string    CA证书过期时间
-  vpn_gateway_certificates.certificate_chain_serial_number
-    string    CA证书序列号
-  vpn_gateway_certificates.certificate_chain_subject
-    string    CA证书主题
-  vpn_gateway_certificates.certificate_expire_time
-    string    证书过期时间，国密证书时为签名证书过期时间
-  vpn_gateway_certificates.certificate_serial_number
-    string    证书序列号，国密证书时为签名证书序列号
-  vpn_gateway_certificates.certificate_subject
-    string    证书主题，国密证书时为签名证书主题
-  vpn_gateway_certificates.created_at
-    string    创建时间
-  vpn_gateway_certificates.enc_certificate_expire_time
-    string    国密证书的加密证书过期时间
-  vpn_gateway_certificates.enc_certificate_serial_number
-    string    国密证书的加密证书序列号，
-  vpn_gateway_certificates.enc_certificate_subject
-    string    国密证书的加密证书主题
-  vpn_gateway_certificates.id
-    string    VPN网关证书ID
-  vpn_gateway_certificates.issuer
-    string    证书颁发者，国密证书时为签名证书颁发者
-  vpn_gateway_certificates.name
-    string    VPN网关证书名称
-  vpn_gateway_certificates.project_id
-    string    租户的项目ID
-  vpn_gateway_certificates.signature_algorithm
-    string    证书签名算法，国密证书时为签名证书签名算法
-  vpn_gateway_certificates.status
-    string    网关证书状态
-  vpn_gateway_certificates.updated_at
-    string    更新时间
-  vpn_gateway_certificates.vgw_id
-    string    VPN网关ID
 ```
 
 ## 输出示例

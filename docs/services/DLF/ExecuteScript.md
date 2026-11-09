@@ -42,7 +42,7 @@ hcloud DLF ExecuteScript --skeleton
 ```json
 {
   "body": {
-    "params": "value"
+    "params": {}
   },
   "path": {
     "project_id": "value",

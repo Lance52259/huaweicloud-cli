@@ -46,15 +46,15 @@ hcloud Workspace ResizeDesktop --skeleton
 ```json
 {
   "body": {
-    "auto_placement": "value",
-    "desktop_pool_id": "value",
+    "auto_placement": "string",
+    "desktop_pool_id": "string",
     "desktops": [
       {
-        "desktop_id": "value"
+        "desktop_id": "string"
       }
     ],
-    "mode": "value",
-    "product_id": "value"
+    "mode": "string",
+    "product_id": "string"
   },
   "path": {
     "project_id": "value"

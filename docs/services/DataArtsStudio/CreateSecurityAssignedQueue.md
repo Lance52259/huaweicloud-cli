@@ -48,13 +48,13 @@ hcloud DataArtsStudio CreateSecurityAssignedQueue --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "conn_id": "value",
-    "description": "value",
+    "cluster_id": "string",
+    "conn_id": "string",
+    "description": "string",
     "queue_name": [
       {}
     ],
-    "source_type": "value"
+    "source_type": "string"
   },
   "path": {
     "project_id": "value"

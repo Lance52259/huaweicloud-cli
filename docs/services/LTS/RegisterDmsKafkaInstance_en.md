@@ -45,11 +45,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "connect_info": {
-      "pwd": "value",
-      "user_name": "value"
+      "pwd": "2222",
+      "user_name": "111"
     },
-    "instance_id": "value",
-    "kafka_name": "value"
+    "instance_id": "3f4a92ff-7f65-489f-a36a-fadbaa332d06",
+    "kafka_name": "kafka-wjyTest"
   },
   "path": {
     "project_id": "value"

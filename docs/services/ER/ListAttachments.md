@@ -25,19 +25,19 @@
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --resource_id.[N]
-    optional    array<string>    query    连接对应的资源ID列表
-  --resource_type.[N]
-    optional    array<string>    query    - vpc：虚拟私有云
+  --resource_id
+    optional    array    query    连接对应的资源ID列表
+  --resource_type
+    optional    array    query    - vpc：虚拟私有云
     - vpn：vpn网关
     - vgw：云专线的虚拟网关
     - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序或降序排列，默认为asc,降序为desc
-  --sort_key.[N]
-    optional    array<string>    query    按关键字排序，默认按照id排序，可选值:id|name|state
-  --state.[N]
-    optional    array<string>    query    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request
+  --sort_dir
+    optional    array    query    返回结果按照升序或降序排列，默认为asc,降序为desc
+  --sort_key
+    optional    array    query    按关键字排序，默认按照id排序，可选值:id|name|state
+  --state
+    optional    array    query    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request
 ```
 
 ## 请求示例
@@ -61,21 +61,21 @@ hcloud ER ListAttachments --skeleton
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
-    "resource_type.[N]": [
+    "resource_type": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -94,6 +94,52 @@ hcloud ER ListAttachments --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  attachments.[N].id
+    string    连接ID
+  attachments.[N].name
+    string    连接名字
+  attachments.[N].description
+    string    描述信息
+  attachments.[N].state
+    string    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request|freezed
+  attachments.[N].created_at
+    string    创建时间
+  attachments.[N].updated_at
+    string    更新时间
+  attachments.[N].tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  attachments.[N].tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  attachments.[N].project_id
+    string    项目ID
+  attachments.[N].er_id
+    string    er id
+  attachments.[N].resource_id
+    string    内部连接关联的资源ID
+  attachments.[N].resource_type
+    string    内部连接关联的资源类型:
+    - vgw：云专线的虚拟网关
+    - vpn：vpn网关
+    - 
+    - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
+    - vpc：虚拟私有云
+    -
+  attachments.[N].resource_project_id
+    string    资源所属项目ID
+  attachments.[N].associated
+    boolean    表示此连接是否被关联
+  attachments.[N].route_table_id
+    string    关联路由表id
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

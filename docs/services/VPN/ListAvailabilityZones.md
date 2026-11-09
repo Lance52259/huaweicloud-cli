@@ -34,42 +34,42 @@ hcloud VPN ListAvailabilityZones --cli-profile=profileName --project_id=value
 ```text
   availability_zones
     string    可用区列表
-  availability_zones.Professional1-NonFixedIP
-    string    Professional1-NonFixedIP网关规格
-  availability_zones.Professional1-NonFixedIP.er
-    array    ER关联类型的可用区列表
-  availability_zones.Professional1-NonFixedIP.vpc
-    array    VPC关联类型的可用区列表
-  availability_zones.Professional2-NonFixedIP
-    string    Professional2-NonFixedIP网关规格
-  availability_zones.Professional2-NonFixedIP.er
-    array    ER关联类型的可用区列表
-  availability_zones.Professional2-NonFixedIP.vpc
-    array    VPC关联类型的可用区列表
   availability_zones.basic
     string    Basic网关规格
-  availability_zones.basic.er
-    array    ER关联类型的可用区列表
-  availability_zones.basic.vpc
-    array    VPC关联类型的可用区列表
-  availability_zones.gm
-    string    GM网关规格
-  availability_zones.gm.er
-    array    ER关联类型的可用区列表
-  availability_zones.gm.vpc
-    array    VPC关联类型的可用区列表
+  availability_zones.basic.vpc.[N]
+    array<string>    可用区
+  availability_zones.basic.er.[N]
+    array<string>    可用区
   availability_zones.professional1
     string    Professional1网关规格
-  availability_zones.professional1.er
-    array    ER关联类型的可用区列表
-  availability_zones.professional1.vpc
-    array    VPC关联类型的可用区列表
+  availability_zones.professional1.vpc.[N]
+    array<string>    可用区
+  availability_zones.professional1.er.[N]
+    array<string>    可用区
   availability_zones.professional2
     string    professional2网关规格
-  availability_zones.professional2.er
-    array    ER关联类型的可用区列表
-  availability_zones.professional2.vpc
-    array    VPC关联类型的可用区列表
+  availability_zones.professional2.vpc.[N]
+    array<string>    可用区
+  availability_zones.professional2.er.[N]
+    array<string>    可用区
+  availability_zones.Professional1-NonFixedIP
+    string    Professional1-NonFixedIP网关规格
+  availability_zones.Professional1-NonFixedIP.vpc.[N]
+    array<string>    可用区
+  availability_zones.Professional1-NonFixedIP.er.[N]
+    array<string>    可用区
+  availability_zones.Professional2-NonFixedIP
+    string    Professional2-NonFixedIP网关规格
+  availability_zones.Professional2-NonFixedIP.vpc.[N]
+    array<string>    可用区
+  availability_zones.Professional2-NonFixedIP.er.[N]
+    array<string>    可用区
+  availability_zones.gm
+    string    GM网关规格
+  availability_zones.gm.vpc.[N]
+    array<string>    可用区
+  availability_zones.gm.er.[N]
+    array<string>    可用区
   request_id
     string    请求id
 ```

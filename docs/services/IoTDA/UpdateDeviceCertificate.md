@@ -46,7 +46,7 @@ hcloud IoTDA UpdateDeviceCertificate --skeleton
 ```json
 {
   "body": {
-    "status": "value"
+    "status": "ACTIVE"
   },
   "path": {
     "certificate_id": "value",

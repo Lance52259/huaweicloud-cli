@@ -49,16 +49,16 @@ hcloud NAT CreateTransitSubnet --skeleton
 {
   "body": {
     "transit_subnet": {
-      "description": "value",
-      "name": "value",
+      "description": "transit-subnet-description",
+      "name": "transit-subnet_t1",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "virsubnet_id": "value",
-      "virsubnet_project_id": "value"
+      "virsubnet_id": "2759da7b-8015-404c-ae0a-a389007b0e2a",
+      "virsubnet_project_id": "aea5011c0bc2454d8645a560345da810"
     }
   },
   "path": {

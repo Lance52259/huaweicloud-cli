@@ -21,7 +21,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --tags.[N].key
     required    string    body    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
   --tags.[N].values.[N]
-    required    array<string>    body    List of values with the same key.
+    required    array<string>    body    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
 ```
 
 ## Examples
@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -51,7 +51,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ]
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -68,6 +68,20 @@ hcloud CC ListCloudConnectionsByTags/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  cloud_connections.[N]
+    array<string>    Cloud connection.
+```
 
 ## Output Examples
 

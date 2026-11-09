@@ -17,24 +17,24 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤资源实例
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤资源实例
+  --fields
+    optional    array    query    显示字段列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
-  --vpc_id.[N]
-    optional    array<string>    query    通过VPC-ID过滤虚拟网关实例
+  --vpc_id
+    optional    array    query    通过VPC-ID过滤虚拟网关实例
 ```
 
 ## 请求示例
@@ -57,22 +57,24 @@ hcloud DC ListVirtualGateways --skeleton
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "vpc_id.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "vpc_id": [
       "value1"
     ]
   }
@@ -94,56 +96,50 @@ hcloud DC ListVirtualGateways --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  request_id
+    string    操作请求ID
+  virtual_gateways.[N].id
+    string    虚拟网关的ID
+  virtual_gateways.[N].vpc_id
+    string    虚拟网关接入的VPC的ID
+  virtual_gateways.[N].enterprise_router_id
+    string    虚拟网关接入的ER的ID
+  virtual_gateways.[N].tenant_id
+    string    实例所属项目ID。
+  virtual_gateways.[N].name
+    string    虚拟网关的名字
+  virtual_gateways.[N].description
+    string    虚拟网关的描述
+  virtual_gateways.[N].type
+    string    虚拟网关类型：default
+  virtual_gateways.[N].local_ep_group.[N]
+    array<string>    虚拟网关到访问云上服务IPv4子网列表，通常是vpc的cidrs
+  virtual_gateways.[N].local_ep_group_ipv6.[N]
+    array<string>    预留字段用于虚拟网关到访问云上服务IPv6子网列表，通常是vpc的cidrs
+  virtual_gateways.[N].admin_state_up
+    boolean    管理状态：true或false
+  virtual_gateways.[N].status
+    string    操作状态，合法值是：ACTIVE，DOWN，BUILD，ERROR，PENDING_CREATE，PENDING_UPDATE，PENDING_DELETE
+  virtual_gateways.[N].bgp_asn
+    integer    虚拟网关本地的BGP自冶域号(asn)
+  virtual_gateways.[N].enterprise_project_id
+    string    实例所属企业项目ID
+  virtual_gateways.[N].device_id
+    string    归属的设备ID
+  virtual_gateways.[N].redundant_device_id
+    string    归属的冗余设备ID
+  virtual_gateways.[N].public_border_group
+    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。
+  virtual_gateways.[N].tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  virtual_gateways.[N].tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    操作请求ID
-  virtual_gateways
-    array    虚拟网关对象列表
-  virtual_gateways.admin_state_up
-    boolean    管理状态：true或false
-  virtual_gateways.bgp_asn
-    integer    虚拟网关本地的BGP自冶域号(asn)
-  virtual_gateways.description
-    string    虚拟网关的描述
-  virtual_gateways.device_id
-    string    归属的设备ID
-  virtual_gateways.enterprise_project_id
-    string    实例所属企业项目ID
-  virtual_gateways.enterprise_router_id
-    string    虚拟网关接入的ER的ID
-  virtual_gateways.id
-    string    虚拟网关的ID
-  virtual_gateways.local_ep_group
-    array    虚拟网关到访问云上服务IPv4子网列表，通常是vpc的cidrs
-  virtual_gateways.local_ep_group_ipv6
-    array    预留字段用于虚拟网关到访问云上服务IPv6子网列表，通常是vpc的cidrs
-  virtual_gateways.name
-    string    虚拟网关的名字
-  virtual_gateways.public_border_group
-    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。
-  virtual_gateways.redundant_device_id
-    string    归属的冗余设备ID
-  virtual_gateways.status
-    string    操作状态，合法值是：ACTIVE，DOWN，BUILD，ERROR，PENDING_CREATE，PENDING_UPDATE，PENDING_DELETE
-  virtual_gateways.tags
-    array    标签信息
-  virtual_gateways.tags.key
-    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
-  virtual_gateways.tags.value
-    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
-  virtual_gateways.tenant_id
-    string    实例所属项目ID。
-  virtual_gateways.type
-    string    虚拟网关类型：default
-  virtual_gateways.vpc_id
-    string    虚拟网关接入的VPC的ID
 ```
 
 ## 输出示例

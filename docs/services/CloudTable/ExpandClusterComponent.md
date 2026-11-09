@@ -44,8 +44,8 @@ hcloud CloudTable ExpandClusterComponent --skeleton
 ```json
 {
   "body": {
-    "component_name": "value",
-    "node_num": 1
+    "component_name": "string",
+    "node_num": 0
   },
   "path": {
     "cluster_id": "value",

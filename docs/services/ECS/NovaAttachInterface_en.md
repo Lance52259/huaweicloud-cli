@@ -47,11 +47,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "interfaceAttachment": {
       "fixed_ips": [
         {
-          "ip_address": "value"
+          "ip_address": "192.168.1.3"
         }
       ],
-      "net_id": "value",
-      "port_id": "value"
+      "net_id": "3cb9bc59-5699-4588-a4b1-b87f96708bc6",
+      "port_id": "ce531f90-199f-48c0-816c-13e38010b442"
     }
   },
   "path": {

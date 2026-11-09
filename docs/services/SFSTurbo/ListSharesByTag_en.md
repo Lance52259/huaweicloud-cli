@@ -62,18 +62,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": 10,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": "value",
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

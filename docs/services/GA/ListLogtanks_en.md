@@ -22,8 +22,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --marker
     optional    string    query    Specifies the ID of the resource from which pagination query starts, that is, the ID of the last resource on the previous page. If the parameter is not specified, only resources on the first page are queried.
     This parameter must be used together with **limit**.
-  --resource_ids.[N]
-    optional    array<string>    query    Specifies the resource IDs.
+  --resource_ids
+    optional    array    query    Specifies the resource IDs.
   --resource_type
     optional    string    query    The type of the resource interconnected with LTS.
     Range:
@@ -56,7 +56,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "id": "value",
     "limit": 1,
     "marker": "value",
-    "resource_ids.[N]": [
+    "resource_ids": [
       "value1"
     ],
     "resource_type": "value",
@@ -77,6 +77,42 @@ hcloud GA ListLogtanks --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  logtanks.[N].id
+    string    Specifies the log ID.
+  logtanks.[N].domain_id
+    string    Specifies the tenant ID.
+  logtanks.[N].project_id
+    string    Specifies the project ID.
+  logtanks.[N].resource_type
+    string    The type of the resource interconnected with LTS.
+    Range:
+    **LISTENER**: Listeners
+  logtanks.[N].resource_id
+    string    Specifies the ID of the resource for which LTS is enabled.
+  logtanks.[N].log_group_id
+    string    Specifies the log group ID.
+  logtanks.[N].log_stream_id
+    string    Specifies the log stream ID.
+  logtanks.[N].status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  logtanks.[N].created_at
+    string    Specifies the time when the log was created.
+  logtanks.[N].updated_at
+    string    Specifies the time when the log was updated.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

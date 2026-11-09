@@ -77,8 +77,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "check_items": [
       {}
     ],
-    "check_type": "value",
-    "period": "value"
+    "check_type": "string",
+    "period": "string"
   },
   "path": {
     "cluster_id": "value",

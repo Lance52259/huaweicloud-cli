@@ -67,7 +67,7 @@ hcloud SA CreateBatchOrderAlerts/v2 --skeleton
 {
   "body": {
     "event_content": {
-      "handle_status": "value"
+      "handle_status": "关闭"
     },
     "ids": [
       {}
@@ -76,24 +76,24 @@ hcloud SA CreateBatchOrderAlerts/v2 --skeleton
       "attachment_list": [
         {}
       ],
-      "description": "value",
+      "description": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
       "evidence_list": [
         {}
       ],
       "incident_type": {
-        "category": "value",
-        "id": "value",
-        "incident_type": "value",
-        "layoutId": "value"
+        "category": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "incident_type": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "layoutId": "909494e3-558e-46b6-a9eb-07a8e18ca62f"
       },
       "note_list": [
         {}
       ],
-      "title": "value",
-      "type_category": "value"
+      "title": "xxx",
+      "type_category": "xxx"
     },
-    "incident_id": "value",
-    "marked_evidence": true
+    "incident_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+    "marked_evidence": false
   },
   "path": {
     "project_id": "value",

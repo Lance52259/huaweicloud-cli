@@ -65,7 +65,7 @@ hcloud GaussDB ShrinkGaussMySqlProxy --skeleton
     "node_ids": [
       {}
     ],
-    "node_num": 1
+    "node_num": 0
   },
   "path": {
     "instance_id": "value",

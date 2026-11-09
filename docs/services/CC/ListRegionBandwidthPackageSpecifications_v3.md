@@ -46,12 +46,12 @@ hcloud CC ListRegionBandwidthPackageSpecifications/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
+    "limit": 10,
     "local_region_id": "value",
-    "marker": "value",
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "remote_region_id": "value"
   }
 }
@@ -69,6 +69,20 @@ hcloud CC ListRegionBandwidthPackageSpecifications/v3 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  region_specifications.[N]
+    array<string>    城域带宽包实例。
+```
 
 ## 输出示例
 

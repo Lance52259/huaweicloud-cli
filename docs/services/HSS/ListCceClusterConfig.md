@@ -66,8 +66,8 @@ hcloud HSS ListCceClusterConfig --skeleton
     ],
     "cluster_info_list": [
       {
-        "cluster_id": "value",
-        "cluster_name": "value"
+        "cluster_id": "cluster id",
+        "cluster_name": "my_cluster_name"
       }
     ]
   },

@@ -156,21 +156,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "chart_id": "value",
+    "action": "upgrade",
+    "chart_id": "af4b699e-018c-11ec-b8b0-0255ac100b05",
     "parameters": {
-      "dry_run": true,
-      "include_hooks": true,
-      "name_template": "value",
-      "no_hooks": true,
-      "recreate": true,
+      "dry_run": false,
+      "include_hooks": false,
+      "name_template": "string",
+      "no_hooks": false,
+      "recreate": false,
       "release_version": 1,
-      "replace": true,
-      "reset_values": true
+      "replace": false,
+      "reset_values": false
     },
     "values": {
-      "imagePullPolicy": "value",
-      "imageTag": "value"
+      "imagePullPolicy": "IfNotPresent",
+      "imageTag": "v2"
     }
   }
 }

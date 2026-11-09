@@ -73,13 +73,13 @@ hcloud CodeArtsRepo UpdateMergeRequestDiscussion/v4 --skeleton
 ```json
 {
   "body": {
-    "assignee_id": "value",
-    "body": "value",
-    "proposer_id": "value",
+    "assignee_id": "string",
+    "body": "string",
+    "proposer_id": "string",
     "resolved": true,
-    "review_categories": "value",
-    "review_modules": "value",
-    "severity": "value"
+    "review_categories": "string",
+    "review_modules": "string",
+    "severity": "suggestion"
   },
   "path": {
     "discussion_id": "value",
@@ -102,6 +102,287 @@ hcloud CodeArtsRepo UpdateMergeRequestDiscussion/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    评论id(主评论和回复不共用)。
+  type
+    string    **参数解释：**
+    评论类型。
+    **取值范围：**
+    - DiscussionNote: 需要解决的关联代码行的评论。
+    - DiffNote: 一般。
+  body
+    string    **参数解释：**
+    评论内容。
+  author.id
+    integer    **参数解释：**
+    用户id。
+  author.name
+    string    **参数解释：**
+    用户名称。
+  author.username
+    string    **参数解释：**
+    用户名。
+  author.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  author.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  author.avatar_url
+    string    用户头像url
+  author.avatar_path
+    string    用户头像路径
+  author.email
+    string    用户邮箱
+  author.name_cn
+    string    用户中文名称
+  author.web_url
+    string    用户个人首页
+  author.nick_name
+    string    用户昵称
+  author.tenant_name
+    string    租户名称
+  author.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  created_at
+    string    **参数解释：**
+    创建时间。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  system
+    boolean    **参数解释：**
+    是否为系统添加的。
+  noteable_id
+    integer    **参数解释：**
+    合并请求id或issue id。
+  noteable_type
+    string    **参数解释：**
+    意见类型。
+    **取值范围：**
+    - MergeRequest: 合并请求下提的检视意见。
+    - Commit: 代码页或提交记录下提的检视意见。
+  commit_id
+    string    **参数解释：**
+    提交记录id(源自合并请求下的评论commit_id为null，源自commit的评论才有值)。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    长度为40的sha1字符串。
+    **默认取值：**
+    不涉及。
+  resolvable
+    boolean    **参数解释：**
+    是否需要解决。
+  is_reply
+    boolean    **参数解释：**
+    是否为回复。
+  resolved_by.id
+    integer    **参数解释：**
+    用户id。
+  resolved_by.name
+    string    **参数解释：**
+    用户名称。
+  resolved_by.username
+    string    **参数解释：**
+    用户名。
+  resolved_by.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  resolved_by.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  resolved_by.avatar_url
+    string    用户头像url
+  resolved_by.avatar_path
+    string    用户头像路径
+  resolved_by.email
+    string    用户邮箱
+  resolved_by.name_cn
+    string    用户中文名称
+  resolved_by.web_url
+    string    用户个人首页
+  resolved_by.nick_name
+    string    用户昵称
+  resolved_by.tenant_name
+    string    租户名称
+  resolved_by.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  noteable_iid
+    integer    **参数解释：**
+    合并请求iid或issue iid。
+  discussion_id
+    string    **参数解释：**
+    检视意见id(主评论和回复共用)。
+  repository
+    string    **参数解释：**
+    仓库路径。
+  diff_file
+    string    **参数解释：**
+    关联代码行所在文件的文件名。
+  diff
+    string    **参数解释：**
+    关联代码行的代码片段。
+  archived
+    boolean    **参数解释：**
+    是否已归档。
+  review_categories
+    string    **参数解释：**
+    意见分类key。
+  review_categories_cn
+    string    **参数解释：**
+    意见分类中文名。
+  review_categories_en
+    string    **参数解释：**
+    合并请求版本信息。
+  review_modules
+    string    **参数解释：**
+    合并请求版本信息。
+  severity
+    string    **参数解释：**
+    严重程度key。
+  severity_cn
+    string    **参数解释：**
+    严重程度中文。
+    **约束限制：**
+    - 建议
+    - 一般
+    - 严重
+    - 致命
+  severity_en
+    string    **参数解释：**
+    严重程度英文。
+  file_path
+    string    **参数解释：**
+    文件路径(弃用)。
+  line
+    string    **参数解释：**
+    行号(弃用)。
+  assignee.id
+    integer    **参数解释：**
+    用户id。
+  assignee.name
+    string    **参数解释：**
+    用户名称。
+  assignee.username
+    string    **参数解释：**
+    用户名。
+  assignee.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  assignee.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  assignee.avatar_url
+    string    用户头像url
+  assignee.avatar_path
+    string    用户头像路径
+  assignee.email
+    string    用户邮箱
+  assignee.name_cn
+    string    用户中文名称
+  assignee.web_url
+    string    用户个人首页
+  assignee.nick_name
+    string    用户昵称
+  assignee.tenant_name
+    string    租户名称
+  assignee.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  proposer.id
+    integer    **参数解释：**
+    用户id。
+  proposer.name
+    string    **参数解释：**
+    用户名称。
+  proposer.username
+    string    **参数解释：**
+    用户名。
+  proposer.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  proposer.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  proposer.avatar_url
+    string    用户头像url
+  proposer.avatar_path
+    string    用户头像路径
+  proposer.email
+    string    用户邮箱
+  proposer.name_cn
+    string    用户中文名称
+  proposer.web_url
+    string    用户个人首页
+  proposer.nick_name
+    string    用户昵称
+  proposer.tenant_name
+    string    租户名称
+  proposer.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  position.base_sha
+    string    **参数解释：**
+    基础sha值。
+  position.start_sha
+    string    **参数解释：**
+    起始sha值。
+  position.head_sha
+    string    **参数解释：**
+    最新sha值。
+  position.old_path
+    string    **参数解释：**
+    文件旧路径。
+  position.new_path
+    string    **参数解释：**
+    文件新路径。
+  position.position_type
+    string    **参数解释：**
+    文件类型。
+  position.old_line
+    integer    **参数解释：**
+    旧文件行号。
+  position.new_line
+    integer    **参数解释：**
+    新文件行号。
+  resolved
+    boolean    **参数解释：**
+    是否已解决。
+  is_outdated
+    boolean    **参数解释：**
+    是否已过期。
+  from_robot
+    boolean    **参数解释：**
+    是否为AI工具提供的。
+  moderation_result
+    boolean    **参数解释：**
+    内容审核结果。
+  moderation_time
+    integer    **参数解释：**
+    内容审核时间。
+  moderation_status
+    integer    **参数解释：**
+    内容审核状态。
+```
 
 ## 输出示例
 

@@ -51,6 +51,16 @@ hcloud STS DecodeAuthorizationMessage --cli-profile=profileName --encoded_messag
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  decoded_message
+    string    **Definition**:
+    Plaintext of the authentication failure cause.
+    
+    **Range**:
+    N/A.
+```
 
 ## Output Examples
 

@@ -67,6 +67,22 @@ hcloud CDN ListAccessControlTask/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of queried records.
+  access_control_tasks.[N].id
+    string    Task ID.
+  access_control_tasks.[N].urls.[N]
+    array<string>    URL list.
+  access_control_tasks.[N].status
+    string    Task status. Possible values: **processing**, **succeed**, and **failed**.
+  access_control_tasks.[N].action
+    string    Task type. Possible values: **unban** and **ban**.
+  access_control_tasks.[N].create_time
+    integer    Creation timestamp, in milliseconds.
+```
 
 ## Output Examples
 
@@ -87,14 +103,6 @@ hcloud CDN ListAccessControlTask/v2 --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

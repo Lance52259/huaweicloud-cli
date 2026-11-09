@@ -124,11 +124,11 @@ hcloud iDMEClassicAPI BatchCheckoutUndoByAdmin --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "masterId": "value",
-        "modifier": "value"
+        "masterId": "548451844855177216",
+        "modifier": "test1"
       }
     ]
   },

@@ -90,22 +90,22 @@ hcloud WAF CreatePrepaidCloudWaf --skeleton
 {
   "body": {
     "bandwidth_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "domain_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "is_auto_pay": true,
     "is_auto_renew": true,
-    "project_id": "value",
-    "region_id": "value",
+    "project_id": "string",
+    "region_id": "string",
     "rule_expack_product_info": {
-      "resource_size": 1
+      "resource_size": 0
     },
     "waf_product_info": {
-      "period_num": 1,
-      "period_type": "value",
-      "resource_spec_code": "value"
+      "period_num": 0,
+      "period_type": "month",
+      "resource_spec_code": "string"
     }
   },
   "path": {

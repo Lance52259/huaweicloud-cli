@@ -46,7 +46,7 @@ hcloud MetaStudio UpdatePacifyWords --skeleton
 ```json
 {
   "body": {
-    "pacify_words": "value"
+    "pacify_words": "这个问题我想想，请稍等"
   },
   "path": {
     "pacify_words_id": "value",

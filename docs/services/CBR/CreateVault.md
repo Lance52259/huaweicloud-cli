@@ -142,36 +142,36 @@ hcloud CBR CreateVault --skeleton
     "vault": {
       "auto_bind": true,
       "auto_expand": true,
-      "availability_zone": "value",
-      "backup_name_prefix": "value",
-      "backup_policy_id": "value",
+      "availability_zone": "string",
+      "backup_name_prefix": "string",
+      "backup_policy_id": "string",
       "billing": {
-        "charging_mode": "value",
-        "cloud_type": "value",
-        "consistent_level": "value",
-        "console_url": "value",
+        "charging_mode": "post_paid",
+        "cloud_type": "public",
+        "consistent_level": "app_consistent",
+        "console_url": "string",
         "is_auto_pay": true,
         "is_auto_renew": true,
         "is_multi_az": true,
-        "object_type": "value",
-        "period_num": 1,
-        "period_type": "value",
-        "protect_type": "value",
-        "size": 1
+        "object_type": "server",
+        "period_num": 0,
+        "period_type": "year",
+        "protect_type": "backup",
+        "size": 0
       },
       "bind_rules": {
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ]
       },
       "demand_billing": true,
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "locked": true,
-      "name": "value",
+      "name": "string",
       "resources": [
         {
           "extra_info": {
@@ -180,25 +180,25 @@ hcloud CBR CreateVault --skeleton
             ],
             "include_volumes": [
               {
-                "id": "value",
-                "os_version": "value"
+                "id": "string",
+                "os_version": "string"
               }
             ]
           },
-          "id": "value",
-          "name": "value",
-          "type": "value"
+          "id": "string",
+          "name": "string",
+          "type": "string"
         }
       ],
       "smn_notify": true,
-      "sys_lock_source_service": "value",
+      "sys_lock_source_service": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "threshold": 1
+      "threshold": 0
     }
   },
   "path": {

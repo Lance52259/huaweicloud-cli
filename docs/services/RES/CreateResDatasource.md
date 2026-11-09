@@ -69,30 +69,30 @@ hcloud RES CreateResDatasource --skeleton
     "data_config": {
       "nearline": {
         "behavior_topic": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         },
         "item_topic": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         },
         "user_topic": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         }
       },
       "offline": {
-        "behavior_url": "value",
-        "item_url": "value",
-        "user_url": "value"
+        "behavior_url": "string",
+        "item_url": "string",
+        "user_url": "string"
       }
     },
-    "datasource_name": "value",
+    "datasource_name": "string",
     "specs_config": {
-      "nearline": "value",
-      "offline": "value",
-      "online_tps": 1,
-      "rank": "value"
+      "nearline": "string",
+      "offline": "string",
+      "online_tps": 0,
+      "rank": "string"
     }
   },
   "path": {

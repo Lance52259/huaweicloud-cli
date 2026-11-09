@@ -73,18 +73,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_category": "value",
-    "app_description": "value",
+    "app_category": "GAME",
+    "app_description": "*ab* Software Development Application of *abc* Company",
     "app_extended_info": {
       "extended_info": {
         "{*}": "value"
       }
     },
-    "app_icon": "value",
-    "app_name": "value",
-    "os_type": "value",
-    "version_id": "value",
-    "version_name": "value"
+    "app_icon": "a2FybWEK",
+    "app_name": "Notepad",
+    "os_type": "windows",
+    "version_id": "3.1.2",
+    "version_name": "Test version"
   },
   "path": {
     "id": "value",

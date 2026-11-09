@@ -57,18 +57,18 @@ hcloud DC CreateVifPeer --skeleton
 {
   "body": {
     "vif_peer": {
-      "address_family": "value",
-      "bgp_asn": 1,
-      "bgp_md5": "value",
-      "description": "value",
-      "local_gateway_ip": "value",
-      "name": "value",
+      "address_family": "string",
+      "bgp_asn": 65000,
+      "bgp_md5": "string",
+      "description": "string",
+      "local_gateway_ip": "string",
+      "name": "peer-ipv4",
       "remote_ep_group": [
         {}
       ],
-      "remote_gateway_ip": "value",
-      "route_mode": "value",
-      "vif_id": "value"
+      "remote_gateway_ip": "string",
+      "route_mode": "bgp",
+      "vif_id": "0d0fdf63-f2c4-491c-8866-d504796189be"
     }
   },
   "path": {
@@ -89,6 +89,52 @@ hcloud DC CreateVifPeer --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  vif_peer.id
+    string    资源ID
+  vif_peer.tenant_id
+    string    归属租户ID
+  vif_peer.name
+    string    VIF对等体名字
+  vif_peer.description
+    string    VIF对等体名字描述信息
+  vif_peer.address_family
+    string    接口的地址簇类型，ipv4，ipv6
+  vif_peer.local_gateway_ip
+    string    VIF对等体云侧接口地址
+  vif_peer.remote_gateway_ip
+    string    VIF对等体客户侧接口地址
+  vif_peer.route_mode
+    string    路由模式：static/bgp
+  vif_peer.bgp_asn
+    integer    BGP邻居的AS号
+  vif_peer.bgp_md5
+    string    BGP邻居的MD5密码
+  vif_peer.remote_ep_group.[N]
+    array<string>    远端子网列表，记录租户侧的cidrs
+  vif_peer.service_ep_group.[N]
+    array<string>    该字段用于公网专线接口,表示租户可以访问云上公网服务地址列表
+  vif_peer.device_id
+    string    归属的设备ID
+  vif_peer.bgp_route_limit
+    integer    BGP的路由配置规格
+  vif_peer.bgp_status
+    string    接口BGP协议状态,如果是静态路由接口则状态为 null
+  vif_peer.status
+    string    VIF对等体状态
+  vif_peer.vif_id
+    string    vif对等体对应的虚拟接口ID
+  vif_peer.receive_route_num
+    integer    路由模式为bgp：receive_route_num值为接收搭配BGP的路由数目；
+    路由模式为static：该字段无意义，值为-1；
+    注：若早期接入云的部分用户无法获取该字段信息，如需要请联系客服迁移专线端口。
+  vif_peer.enable_nqa
+    boolean    是否使能nqa功能：true或false
+  vif_peer.enable_bfd
+    boolean    是否使能bfd功能：true或false
+```
 
 ## 输出示例
 

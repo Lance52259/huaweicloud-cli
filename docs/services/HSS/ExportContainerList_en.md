@@ -188,22 +188,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cluster_container": true,
-    "cluster_name": "value",
-    "cluster_type": "value",
-    "container_name": "value",
-    "cpu_limit": "value",
+    "cluster_name": "default",
+    "cluster_type": "cce",
+    "container_name": "default",
+    "cpu_limit": "100m",
     "create_time": {
-      "end_time": 1,
-      "start_time": 1
+      "end_time": 1721287544000,
+      "start_time": 1721287534000
     },
     "export_headers": [
       {}
     ],
-    "image_name": "value",
-    "memory_limit": "value",
-    "pod_name": "value",
+    "image_name": "default",
+    "memory_limit": "300Mi",
+    "pod_name": "default",
     "risky": true,
-    "status": "value"
+    "status": "Running"
   },
   "path": {
     "project_id": "value"

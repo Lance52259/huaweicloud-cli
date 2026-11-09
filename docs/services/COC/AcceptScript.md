@@ -50,8 +50,8 @@ hcloud COC AcceptScript --skeleton
 ```json
 {
   "body": {
-    "comments": "value",
-    "status": "value"
+    "comments": "通过",
+    "status": "APPROVED"
   },
   "path": {
     "script_uuid": "value"

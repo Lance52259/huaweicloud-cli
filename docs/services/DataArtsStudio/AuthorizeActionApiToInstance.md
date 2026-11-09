@@ -58,11 +58,11 @@ hcloud DataArtsStudio AuthorizeActionApiToInstance --skeleton
 ```json
 {
   "body": {
-    "api_id": "value",
-    "app_id": "value",
-    "apply_type": "value",
-    "instance_id": "value",
-    "time": "value"
+    "api_id": "47046fe7830c1be77cb0dc23bd86afa5",
+    "app_id": "908489209a320df61607355c57c82882",
+    "apply_type": "APPLY_TYPE_AUTHORIZE",
+    "instance_id": "APIG",
+    "time": "2021-01-01T10:00:00.000Z"
   },
   "path": {
     "project_id": "value"

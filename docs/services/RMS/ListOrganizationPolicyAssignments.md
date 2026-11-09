@@ -65,6 +65,48 @@ hcloud RMS ListOrganizationPolicyAssignments --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  organization_policy_assignments.[N].owner_id
+    string    组织合规规则创建者。
+  organization_policy_assignments.[N].organization_id
+    string    组织ID。
+  organization_policy_assignments.[N].organization_policy_assignment_urn
+    string    组织合规规则资源唯一标识。
+  organization_policy_assignments.[N].organization_policy_assignment_id
+    string    组织合规规则ID。
+  organization_policy_assignments.[N].organization_policy_assignment_name
+    string    组织合规规则名称。
+  organization_policy_assignments.[N].description
+    string    描述信息。
+  organization_policy_assignments.[N].period
+    string    触发周期。
+  organization_policy_assignments.[N].policy_filter.region_id
+    string    区域ID
+  organization_policy_assignments.[N].policy_filter.resource_provider
+    string    云服务名称
+  organization_policy_assignments.[N].policy_filter.resource_type
+    string    资源类型
+  organization_policy_assignments.[N].policy_filter.resource_id
+    string    资源ID
+  organization_policy_assignments.[N].policy_filter.tag_key
+    string    标签键
+  organization_policy_assignments.[N].policy_filter.tag_value
+    string    标签值
+  organization_policy_assignments.[N].parameters.{*}.value
+    object    规则参数值
+  organization_policy_assignments.[N].policy_definition_id
+    string    策略ID。
+  organization_policy_assignments.[N].created_at
+    string    创建时间。
+  organization_policy_assignments.[N].updated_at
+    string    更新时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

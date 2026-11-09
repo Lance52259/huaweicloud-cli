@@ -65,6 +65,24 @@ hcloud Config ListAggregationAuthorizations --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregation_authorizations.[N].aggregation_authorization_urn
+    string    资源聚合器授权标识符。
+  aggregation_authorizations.[N].authorized_account_id
+    string    授权的资源聚合器的帐号ID。
+  aggregation_authorizations.[N].created_at
+    string    资源聚合器授权的创建时间。
+  aggregation_authorizations.[N].tags.[N].key
+    string    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
+  aggregation_authorizations.[N].tags.[N].value
+    string    值。每个值最大长度255个unicode字符。value符合3.2 VALUE字符集规范。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

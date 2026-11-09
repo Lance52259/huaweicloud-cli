@@ -57,11 +57,11 @@ hcloud CAE UpdateCertificate --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Certificate",
     "spec": {
-      "crt": "value",
-      "key": "value"
+      "crt": "string",
+      "key": "string"
     }
   },
   "path": {

@@ -115,15 +115,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "format": "value",
-    "includes_pattern": "value",
-    "project_id": "value",
-    "release": "value",
-    "repository_name": "value",
-    "share_right": "value",
-    "snapshot": "value",
-    "type": "value"
+    "description": "Repository description.",
+    "format": "maven2",
+    "includes_pattern": "**/*",
+    "project_id": "035a1e9da3074adfb57acd1da494d736",
+    "release": "example",
+    "repository_name": "example",
+    "share_right": "PROJECT",
+    "snapshot": "example",
+    "type": "hosted"
   }
 }
 ```

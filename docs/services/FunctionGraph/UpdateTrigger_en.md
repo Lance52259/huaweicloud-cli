@@ -55,12 +55,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "event_data": [
       {
         "is_serial": true,
-        "max_fetch_bytes": 1,
-        "polling_interval": 1,
-        "polling_unit": "value"
+        "max_fetch_bytes": 4096,
+        "polling_interval": 30,
+        "polling_unit": "ms"
       }
     ],
-    "trigger_status": "value"
+    "trigger_status": "ACTIVE"
   },
   "path": {
     "function_urn": "value",

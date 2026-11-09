@@ -45,9 +45,9 @@ hcloud APIG AssociateCertificate/v1 --skeleton
 ```json
 {
   "body": {
-    "cert_content": "value",
-    "name": "value",
-    "private_key": "value"
+    "cert_content": "example",
+    "name": "test_ssl",
+    "private_key": "example"
   },
   "path": {
     "domain_id": "value",

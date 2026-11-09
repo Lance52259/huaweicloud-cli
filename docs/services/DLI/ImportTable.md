@@ -37,7 +37,7 @@
     optional    string    body    用户自定义转义字符，默认为反斜杠。导入CSV类型数据时可指定。
   --overwrite
     optional    boolean    body    是否覆盖之前的数据
-  --partition_spec
+  --partition_spec.{*}
     optional    object    body    表示需要导入到哪个分区
   --queue_name
     optional    string    body    指定执行该任务的队列。若不指定队列，将采用default队列执行操作。
@@ -66,22 +66,24 @@ hcloud DLI ImportTable --skeleton
 ```json
 {
   "body": {
-    "bad_records_path": "value",
+    "bad_records_path": "string",
     "conf": [
       {}
     ],
-    "data_path": "value",
-    "data_type": "value",
-    "database_name": "value",
-    "date_format": "value",
-    "delimiter": "value",
-    "escape_char": "value",
+    "data_path": "s3a://home/data1/DLI/t1.csv",
+    "data_type": "csv",
+    "database_name": "db2",
+    "date_format": "dd-yyyy-MM",
+    "delimiter": ",",
+    "escape_char": ",",
     "overwrite": true,
-    "partition_spec": "value",
-    "queue_name": "value",
-    "quote_char": "value",
-    "table_name": "value",
-    "timestamp_format": "value",
+    "partition_spec": {
+      "{*}": "value"
+    },
+    "queue_name": "queue2",
+    "quote_char": ",",
+    "table_name": "t2",
+    "timestamp_format": "yyyy-MM-dd'T'HH:mm:ss.SSSZZ",
     "with_column_header": true
   },
   "path": {

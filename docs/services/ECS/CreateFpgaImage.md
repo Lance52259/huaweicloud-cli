@@ -105,10 +105,10 @@ hcloud ECS CreateFpgaImage --skeleton
 {
   "body": {
     "fpga_image": {
-      "dcp_location": "value",
-      "description": "value",
-      "log_directory": "value",
-      "name": "value"
+      "dcp_location": "obs-fpga:fpga-test-dcp.tar",
+      "description": "fpga description",
+      "log_directory": "vu9p/log",
+      "name": "fpga-image-test"
     }
   },
   "path": {

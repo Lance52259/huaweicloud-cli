@@ -44,11 +44,11 @@ hcloud CodeArtsArtifact BatchDeleteTrashes --skeleton
 ```json
 {
   "body": {
-    "format": "value",
-    "id": "value",
-    "include_pattern": "value",
-    "status": "value",
-    "uri": "value"
+    "format": "string",
+    "id": "string",
+    "include_pattern": "string",
+    "status": "string",
+    "uri": "string"
   }
 }
 ```

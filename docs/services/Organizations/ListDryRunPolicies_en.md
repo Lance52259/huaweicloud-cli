@@ -62,6 +62,26 @@ hcloud Organizations ListDryRunPolicies --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policies.[N].is_builtin
+    boolean    A boolean value indicating whether the specified policy is a system policy. If the value is true, the policy is a system policy. You can attach the policy to roots, OUs, or accounts, but you cannot edit it.
+  policies.[N].description
+    string    Description of the policy.
+  policies.[N].id
+    string    Unique ID of the policy.
+  policies.[N].urn
+    string    Uniform resource name of the policy.
+  policies.[N].name
+    string    Name of the policy.
+  policies.[N].type
+    string    Policy type. It can be service_control_policy or tag_policy.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

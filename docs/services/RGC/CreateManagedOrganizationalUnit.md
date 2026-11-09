@@ -31,6 +31,28 @@ hcloud RGC CreateManagedOrganizationalUnit --cli-profile=profileName --name=valu
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  manage_account_id
+    string    管理员账号ID。
+  organizational_unit_id
+    string    注册OU ID。
+  organizational_unit_name
+    string    注册OU名称。
+  organizational_unit_status
+    string    注册OU状态。
+  organizational_unit_type
+    string    组织单元类型。 * CORE - 基础组织单元 * CUSTOM - 组织单元 * ROOT - ROOT
+  parent_organizational_unit_id
+    string    父注册OU ID。
+  parent_organizational_unit_name
+    string    父注册OU名称。
+  created_at
+    string    注册OU的创建时间。
+  landing_zone_version
+    string    注册OU的Landing Zone版本。
+```
 
 ## 输出示例
 

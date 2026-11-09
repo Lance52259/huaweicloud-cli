@@ -144,6 +144,46 @@ hcloud GaussDBforNoSQL ListBackups --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  backups.[N].begin_time
+    string    Backup start time, in the string format of yyyy-mm-ddThh:mm:ssZ, where T indicates the beginning of a certain time, and Z represents the time zone offset.
+  backups.[N].database_tables.[N].database_name
+    string    Indicates the database name.
+  backups.[N].database_tables.[N].table_names.[N]
+    array<string>    List of table names.
+    - When table_names is empty, it indicates a database-level query.
+    - When table_names is not empty, it indicates a table-level query.
+  backups.[N].datastore.type
+    string    Indicates the database type.
+  backups.[N].datastore.version
+    string    Database version.
+  backups.[N].description
+    string    Backup description information.
+  backups.[N].end_time
+    string    Backup end time, in the string format of yyyy-mm-ddThh:mm:ssZ, where T indicates the start of a certain time, and Z indicates the time zone offset.
+  backups.[N].id
+    string    Backup ID.
+  backups.[N].instance_id
+    string    Specifies the ID of the instance to which the backup belongs.
+  backups.[N].instance_name
+    string    Name of the instance to which the backup belongs.
+  backups.[N].name
+    string    Backup name.
+  backups.[N].size
+    number    Backup size, unit: KB.
+  backups.[N].status
+    string    Backup status. The options are as follows:
+    - BUILDING：Backing up.
+    - COMPLETED：Backup completed.
+    - FAILED：Backup failed.
+  backups.[N].type
+    string    - The value is "Auto," indicating automatic full backup.
+    - The value is "Manual," indicating a manual full backup.
+  total_count
+    integer    Total number of backups.
+```
 
 ## Output Examples
 

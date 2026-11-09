@@ -17,24 +17,24 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤资源实例
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --hosting_id.[N]
-    optional    array<string>    query    根椐运营专线ID过滤托管专线列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤资源实例
+  --fields
+    optional    array    query    显示字段列表
+  --hosting_id
+    optional    array    query    根椐运营专线ID过滤托管专线列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --name.[N]
-    optional    array<string>    query    根据名字过滤查询，可查询多个名字。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --name
+    optional    array    query    根据名字过滤查询，可查询多个名字。
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -59,27 +59,29 @@ hcloud DC ListDirectConnects --skeleton
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "hosting_id.[N]": [
+    "hosting_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
+    ],
+    "sort_dir": [
       "value1"
     ],
-    "sort_dir.[N]": [
-      "value1"
-    ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -99,94 +101,40 @@ hcloud DC ListDirectConnects --cli-profile=profileName --cli-jsonInput=request.j
 成功响应（HTTP 200）字段：
 
 ```text
-  direct_connects
-    array    物理专线对象列表
-  direct_connects.admin_state_up
-    boolean    管理状态：true或false
-  direct_connects.apply_time
-    string    物理专线的申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connects.auto_renew
-    integer    用于标识包周期产品是否自动续订[（功能暂不支持）](tag:dt)
-  direct_connects.bandwidth
-    integer    物理专线接入带宽，单位Mbps。
-  direct_connects.building_line_product_id
-    string    该参数用于销售线路场景，标识机房内部线路资源产品ID[（功能暂不支持）](tag:dt)
-  direct_connects.change_mode
-    integer    标识续费变更的一种状态[（功能暂不支持）](tag:dt)
-  direct_connects.charge_mode
-    string    计费模式：prepayment/bandwidth/traffic
-  direct_connects.create_time
-    string    物理专线的创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connects.description
-    string    物理专线描述信息
-  direct_connects.device_id
-    string    物理专线连接的设备的标识ID
-  direct_connects.email
-    string    客户邮箱信息[（功能暂不支持）](tag:dt)
-  direct_connects.enterprise_project_id
-    string    实例所属企业项目ID
-  direct_connects.hosting_id
-    string    hosted物理专线对应的hosting物理专线的ID
-  direct_connects.id
+  request_id
+    string    操作请求ID
+  direct_connects.[N].id
     string    物理专线标识符ID
-  direct_connects.ies_id
-    string    归属的CloudPond站点的ID[（功能暂不支持）](tag:dt)
-  direct_connects.lag_id
-    string    物理专线归属的链路聚合组（lag）的ID
-  direct_connects.last_building_line_product_id
-    string    该参数用于销售线路场景，标识变更前机房内部线路资源产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
-  direct_connects.last_onestop_product_id
-    string    该参数用于销售线路场景，标识变更前的一站式专线产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
-  direct_connects.locales
-    string    -
-  direct_connects.locales.en_us
-    string    区域英文名称。
-  direct_connects.locales.zh_cn
-    string    区域中文名称。
-  direct_connects.location
-    string    专线的接入位置信息
-  direct_connects.modified_bandwidth
-    integer    线路带宽变更后的带宽值[（功能暂不支持）](tag:dt)
-  direct_connects.name
+  direct_connects.[N].tenant_id
+    string    实例所属项目ID。
+  direct_connects.[N].name
     string    物理专线名字
-  direct_connects.onestop_product_id
-    string    该参数用于销售线路场景，标识一站式专线产品ID[（功能暂不支持）](tag:dt)
-  direct_connects.onestopdc_status
-    string    一站式专线状态[（功能暂不支持）](tag:dt)
-  direct_connects.order_id
-    string    物理专线对应订单号，用于支持包周期计费，识别用户订单
-  direct_connects.peer_location
-    string    物理专线对端所在的物理位置，省/市/街道或IDC名字。
-  direct_connects.peer_port_type
-    string    连接对端的端口类型
-  direct_connects.peer_provider
-    string    专线连接对接的运营商
-  direct_connects.period_num
-    integer    物理专线对应的包周期时间
-  direct_connects.period_type
-    integer    物理专线对应订单号对应包周期的类型
-  direct_connects.port_type
+  direct_connects.[N].description
+    string    物理专线描述信息
+  direct_connects.[N].port_type
     string    物理专线接入接口的类型，支持1G 10G 40G 100G
-  direct_connects.product_id
-    string    物理专线订单对应产品标识，用于订制包周期套餐等计费策略
-  direct_connects.provider
+  direct_connects.[N].bandwidth
+    integer    物理专线接入带宽，单位Mbps。
+  direct_connects.[N].location
+    string    专线的接入位置信息
+  direct_connects.[N].peer_location
+    string    物理专线对端所在的物理位置，省/市/街道或IDC名字。
+  direct_connects.[N].device_id
+    string    物理专线连接的设备的标识ID
+  direct_connects.[N].type
+    string    物理专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
+  direct_connects.[N].hosting_id
+    string    hosted物理专线对应的hosting物理专线的ID
+  direct_connects.[N].charge_mode
+    string    计费模式：prepayment/bandwidth/traffic
+  direct_connects.[N].provider
     string    物理专线连接的线路运营商
     [如：中国电信 中国联通 中国移动 中国其他 境外其他专线归属的运营商](tag:hws,hws_hk)
-  direct_connects.provider_status
-    string    物理专线的运营商操作状态，合法值是：ACTIVE， DOWN
-  direct_connects.public_border_group
-    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。[（功能暂不支持）](tag:dt)
-  direct_connects.ratio_95peak
-    integer    95计费保底带宽率[（功能暂不支持）](tag:dt)
-  direct_connects.reason
-    string    如果专线资源的状态是Error的情况下，该参数会显示相关错误信息。[（功能暂不支持）](tag:dt)
-  direct_connects.signed_agreement_status
-    string    专线协议的签署状态
-  direct_connects.signed_agreement_time
-    string    专线协议的签署时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connects.spec_code
-    string    物理专线订单对应产品规格，用于订制包周期套餐等计费策略
-  direct_connects.status
+  direct_connects.[N].admin_state_up
+    boolean    管理状态：true或false
+  direct_connects.[N].vlan
+    integer    为托管hosted物理专线分配的vlan。
+  direct_connects.[N].status
     string    资源状态，合法值是：
     ACTIVE：专线已经开通完成且线路处于正常状态
     DOWN：专线对应的端口处于down的状态，可能存在线路故障等异常。
@@ -200,32 +148,78 @@ hcloud DC ListDirectConnects --cli-profile=profileName --cli-jsonInput=request.j
     PAID：已支付
     PENDING_SURVEY：待工勘
     LEASED_LINE_DELIVERY：运营商施工
-  direct_connects.support_feature
-    array    用户专线可支持的特性列表[（功能暂不支持）](tag:dt)
-  direct_connects.tags
-    array    标签信息
-  direct_connects.tags.key
-    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
-  direct_connects.tags.value
-    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
-  direct_connects.tenant_id
-    string    -
-  direct_connects.type
-    string    物理专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
-  direct_connects.vgw_type
+  direct_connects.[N].apply_time
+    string    物理专线的申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connects.[N].create_time
+    string    物理专线的创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connects.[N].provider_status
+    string    物理专线的运营商操作状态，合法值是：ACTIVE， DOWN
+  direct_connects.[N].peer_port_type
+    string    连接对端的端口类型
+  direct_connects.[N].peer_provider
+    string    专线连接对接的运营商
+  direct_connects.[N].order_id
+    string    物理专线对应订单号，用于支持包周期计费，识别用户订单
+  direct_connects.[N].product_id
+    string    物理专线订单对应产品标识，用于订制包周期套餐等计费策略
+  direct_connects.[N].spec_code
+    string    物理专线订单对应产品规格，用于订制包周期套餐等计费策略
+  direct_connects.[N].period_type
+    integer    物理专线对应订单号对应包周期的类型
+  direct_connects.[N].period_num
+    integer    物理专线对应的包周期时间
+  direct_connects.[N].vgw_type
     string    专线要求的网关类型
-  direct_connects.vlan
-    integer    为托管hosted物理专线分配的vlan。
-  page_info
-    string    -
+  direct_connects.[N].lag_id
+    string    物理专线归属的链路聚合组（lag）的ID
+  direct_connects.[N].signed_agreement_status
+    string    专线协议的签署状态
+  direct_connects.[N].signed_agreement_time
+    string    专线协议的签署时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connects.[N].enterprise_project_id
+    string    实例所属企业项目ID
+  direct_connects.[N].tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  direct_connects.[N].tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  direct_connects.[N].locales.en_us
+    string    区域英文名称。
+  direct_connects.[N].locales.zh_cn
+    string    区域中文名称。
+  direct_connects.[N].support_feature.[N]
+    array<string>    用户专线可支持的特性列表[（功能暂不支持）](tag:dt)
+  direct_connects.[N].ies_id
+    string    归属的CloudPond站点的ID[（功能暂不支持）](tag:dt)
+  direct_connects.[N].reason
+    string    如果专线资源的状态是Error的情况下，该参数会显示相关错误信息。[（功能暂不支持）](tag:dt)
+  direct_connects.[N].email
+    string    客户邮箱信息[（功能暂不支持）](tag:dt)
+  direct_connects.[N].onestop_product_id
+    string    该参数用于销售线路场景，标识一站式专线产品ID[（功能暂不支持）](tag:dt)
+  direct_connects.[N].building_line_product_id
+    string    该参数用于销售线路场景，标识机房内部线路资源产品ID[（功能暂不支持）](tag:dt)
+  direct_connects.[N].last_onestop_product_id
+    string    该参数用于销售线路场景，标识变更前的一站式专线产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
+  direct_connects.[N].last_building_line_product_id
+    string    该参数用于销售线路场景，标识变更前机房内部线路资源产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
+  direct_connects.[N].modified_bandwidth
+    integer    线路带宽变更后的带宽值[（功能暂不支持）](tag:dt)
+  direct_connects.[N].change_mode
+    integer    标识续费变更的一种状态[（功能暂不支持）](tag:dt)
+  direct_connects.[N].onestopdc_status
+    string    一站式专线状态[（功能暂不支持）](tag:dt)
+  direct_connects.[N].public_border_group
+    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。[（功能暂不支持）](tag:dt)
+  direct_connects.[N].auto_renew
+    integer    用于标识包周期产品是否自动续订[（功能暂不支持）](tag:dt)
+  direct_connects.[N].ratio_95peak
+    integer    95计费保底带宽率[（功能暂不支持）](tag:dt)
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    操作请求ID
 ```
 
 ## 输出示例

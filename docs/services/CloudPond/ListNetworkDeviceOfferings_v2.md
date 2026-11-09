@@ -22,12 +22,12 @@
     optional    integer    query    每页的数量
   --marker
     optional    string    query    分页标识
-  --pay_mode.[N]
-    optional    array<string>    query    付费模式
-  --period_num.[N]
-    optional    array<integer>    query    购买时长
-  --storage_type.[N]
-    optional    array<string>    query    存储类型
+  --pay_mode
+    optional    array    query    付费模式
+  --period_num
+    optional    array    query    购买时长
+  --storage_type
+    optional    array    query    存储类型
   --zone_code
     optional    string    query    地区编码
 ```
@@ -54,13 +54,13 @@ hcloud CloudPond ListNetworkDeviceOfferings/v2 --skeleton
   "query": {
     "limit": 1,
     "marker": "value",
-    "pay_mode.[N]": [
+    "pay_mode": [
       "value1"
     ],
-    "period_num.[N]": [
+    "period_num": [
       "value1"
     ],
-    "storage_type.[N]": [
+    "storage_type": [
       "value1"
     ],
     "zone_code": "value"
@@ -83,50 +83,49 @@ hcloud CloudPond ListNetworkDeviceOfferings/v2 --cli-profile=profileName --cli-j
 成功响应（HTTP 200）字段：
 
 ```text
-  offerings
-    array    商品列表
-  offerings.id
+  offerings.[N].id
     string    网络设备商品ID
-  offerings.product_info
-    string    -
-  offerings.product_info.cloud_service_type
-    string    云服务类型
-  offerings.product_info.resource_spec_code
-    string    资源编码
-  offerings.product_info.resource_type
-    string    资源类型
-  offerings.sale_cycles
-    array    -
-  offerings.sale_cycles.pay_mode
-    string    -
-  offerings.sale_cycles.period_num
-    integer    周期数量
-  offerings.sale_cycles.period_type
-    string    -
-  offerings.scene_code
-    string    销售场景编码
-  offerings.spec
-    string    -
-  offerings.spec.id
-    string    网络设备规格ID
-  offerings.spec.name
-    string    网络设备规格名称。
-  offerings.spec.performance_type
-    string    用途
-  offerings.spec.power
-    integer    设备功率。单位：w
-  offerings.spec.unit
-    integer    设备高度。U位数。
-  offerings.status
-    string    -
-  offerings.zone_code
+  offerings.[N].zone_code
     string    地区编码，表示允许在这个地区购买部署
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前页数量。
+  offerings.[N].scene_code
+    string    销售场景编码
+  offerings.[N].status
+    string    商品状态说明：
+      - TESTING - 测试
+      - ONSALE - 在售
+      - SUSPENDED - 已停售
+      - RETIREMENT - 产品退出
+  offerings.[N].spec.id
+    string    网络设备规格ID
+  offerings.[N].spec.name
+    string    网络设备规格名称。
+  offerings.[N].spec.power
+    integer    设备功率。单位：w
+  offerings.[N].spec.unit
+    integer    设备高度。U位数。
+  offerings.[N].spec.performance_type
+    string    用途
+  offerings.[N].product_info.cloud_service_type
+    string    云服务类型
+  offerings.[N].product_info.resource_type
+    string    资源类型
+  offerings.[N].product_info.resource_spec_code
+    string    资源编码
+  offerings.[N].sale_cycles.[N].pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  offerings.[N].sale_cycles.[N].period_type
+    string    包周期类型
+    - year：包年
+  offerings.[N].sale_cycles.[N].period_num
+    integer    周期数量
   page_info.next_marker
     string    下一页标识。
+  page_info.current_count
+    integer    当前页数量。
 ```
 
 ## 输出示例

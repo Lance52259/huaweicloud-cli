@@ -18,8 +18,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Specifies the domain ID.
-  --ep_id.[N]
-    optional    array<string>    query    Specifies the list of enterprise project IDs.
+  --ep_id
+    optional    array    query    Specifies the list of enterprise project IDs.
   --id
     optional    string    query    Specifies the resource ID.
   --limit
@@ -28,14 +28,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Specifies the pagination parameter. You can use the marker value returned in the previous request as the number of the first page of records to return in this request.
   --name
     optional    string    query    Specifies the resource name.
-  --project_id.[N]
-    optional    array<string>    query    Specifies the project ID.
-  --region_id.[N]
-    optional    array<string>    query    Specifies the region ID list.
+  --project_id
+    optional    array    query    Specifies the project ID.
+  --region_id
+    optional    array    query    Specifies the region ID list.
   --tag
     optional    object    query    Specifies the tag.
-  --type.[N]
-    optional    array<string>    query    Specifies the resource type (provider.type).
+  --type
+    optional    array    query    Specifies the resource type (provider.type).
 ```
 
 ## Examples
@@ -58,21 +58,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "id": "value",
     "limit": 1,
     "marker": "value",
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
     "tag": "value",
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -91,6 +91,44 @@ hcloud RMS ListAuthorizedResources --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].id
+    string    Specifies the resource ID.
+  resources.[N].name
+    string    Specifies the resource name.
+  resources.[N].provider
+    string    Specifies the provider name.
+  resources.[N].type
+    string    Specifies the resource type.
+  resources.[N].region_id
+    string    Specifies the region ID.
+  resources.[N].project_id
+    string    Specifies the project ID in OpenStack.
+  resources.[N].project_name
+    string    Specifies the project name in OpenStack.
+  resources.[N].ep_id
+    string    Specifies the enterprise project ID.
+  resources.[N].ep_name
+    string    Specifies the enterprise project name.
+  resources.[N].checksum
+    string    Specifies the resource checksum.
+  resources.[N].created
+    string    Specifies the time when the resource is created.
+  resources.[N].updated
+    string    Specifies the time when the resource is updated.
+  resources.[N].provisioning_state
+    string    Specifies the status of the operation that causes the resource change.
+  resources.[N].tags.{*}
+    string    Specifies the resource tag.
+  resources.[N].properties.{*}
+    object    Specifies the resource properties.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

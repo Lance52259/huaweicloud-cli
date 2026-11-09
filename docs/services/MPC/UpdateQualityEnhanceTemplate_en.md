@@ -81,41 +81,41 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "template": {
-      "template_description": "value",
-      "template_name": "value",
+      "template_description": "string",
+      "template_name": "string",
       "video": {
         "video_contrast": {
-          "brightness": "value",
-          "contrast": "value",
-          "execution_order": 1,
-          "name": "value"
+          "brightness": "string",
+          "contrast": "string",
+          "execution_order": 0,
+          "name": "string"
         },
         "video_deblock": {
-          "execution_order": 1,
-          "name": "value"
+          "execution_order": 0,
+          "name": "string"
         },
         "video_denoise": {
-          "execution_order": 1,
-          "name": "value"
+          "execution_order": 0,
+          "name": "string"
         },
         "video_saturation": {
-          "execution_order": 1,
-          "name": "value",
-          "saturation": "value"
+          "execution_order": 0,
+          "name": "string",
+          "saturation": "string"
         },
         "video_sharp": {
-          "amount": "value",
-          "execution_order": 1,
-          "name": "value"
+          "amount": "string",
+          "execution_order": 0,
+          "name": "string"
         },
         "video_superresolution": {
-          "execution_order": 1,
-          "name": "value",
-          "scale": "value"
+          "execution_order": 0,
+          "name": "string",
+          "scale": "string"
         }
       }
     },
-    "template_id": 1
+    "template_id": 0
   },
   "path": {
     "project_id": "value"

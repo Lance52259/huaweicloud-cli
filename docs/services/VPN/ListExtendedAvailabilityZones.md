@@ -32,20 +32,16 @@ hcloud VPN ListExtendedAvailabilityZones --cli-profile=profileName --project_id=
 成功响应（HTTP 200）字段：
 
 ```text
-  availability_zones
-    array    可用区列表
-  availability_zones.available_specs
-    array    该可用区下可选的VPN网关规格组合
-  availability_zones.available_specs.attachment_type
-    string    关联模式
-  availability_zones.available_specs.flavor
-    string    VPN网关规格
-  availability_zones.available_specs.ip_version
-    string    网关的IP协议版本
-  availability_zones.name
+  availability_zones.[N].name
     string    可用区名称
-  availability_zones.public_border_group
+  availability_zones.[N].public_border_group
     string    公共边界组
+  availability_zones.[N].available_specs.[N].flavor
+    string    VPN网关规格
+  availability_zones.[N].available_specs.[N].attachment_type
+    string    关联模式
+  availability_zones.[N].available_specs.[N].ip_version
+    string    网关的IP协议版本
   request_id
     string    请求id
 ```

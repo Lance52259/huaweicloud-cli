@@ -111,12 +111,12 @@ hcloud VPC CreateVirsubnetCidrReservation/v3 --skeleton
   "body": {
     "dry_run": true,
     "virsubnet_cidr_reservation": {
-      "cidr": "value",
-      "description": "value",
-      "ip_version": 1,
-      "mask": 1,
-      "name": "value",
-      "virsubnet_id": "value"
+      "cidr": "string",
+      "description": "string",
+      "ip_version": 0,
+      "mask": 0,
+      "name": "string",
+      "virsubnet_id": "string"
     }
   },
   "path": {

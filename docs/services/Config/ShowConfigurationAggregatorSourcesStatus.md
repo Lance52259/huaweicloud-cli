@@ -68,6 +68,28 @@ hcloud Config ShowConfigurationAggregatorSourcesStatus --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregated_source_statuses.[N].last_error_code
+    string    源帐号最近一次聚合失败时返回的错误码。
+  aggregated_source_statuses.[N].last_error_message
+    string    源帐号最近一次聚合失败时返回的错误消息。
+  aggregated_source_statuses.[N].last_update_status
+    string    最近一次更新的状态类型。
+  aggregated_source_statuses.[N].last_update_time
+    string    最近一次更新的时间。
+  aggregated_source_statuses.[N].source_id
+    string    源帐号ID或组织。
+  aggregated_source_statuses.[N].source_name
+    string    帐号名。
+  aggregated_source_statuses.[N].source_type
+    string    源帐号类型（ACCOUNT | ORGANIZATION）。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

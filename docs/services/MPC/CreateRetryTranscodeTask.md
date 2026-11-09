@@ -49,11 +49,11 @@ hcloud MPC CreateRetryTranscodeTask --skeleton
 ```json
 {
   "body": {
-    "create_time": "value",
-    "end_time": "value",
-    "task_id": "value",
-    "task_type": "value",
-    "tenant_id": "value",
+    "create_time": "string",
+    "end_time": "string",
+    "task_id": "string",
+    "task_type": "animate",
+    "tenant_id": "string",
     "use_new_backend": true
   },
   "path": {

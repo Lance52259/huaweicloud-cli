@@ -119,20 +119,20 @@ hcloud ELB CloneListener/v3 --skeleton
   "body": {
     "target_listener_params": [
       {
-        "loadbalancer_id": "value",
-        "name": "value",
+        "loadbalancer_id": "string",
+        "name": "listener_TCP_80-copy",
         "port_ranges": [
           {
-            "end_port": 1,
-            "start_port": 1
+            "end_port": 0,
+            "start_port": 0
           }
         ],
-        "protocol_port": 1,
-        "reuse_pool": true,
+        "protocol_port": 80,
+        "reuse_pool": false,
         "subnet_mapping_list": [
           {
-            "dst_subnet_cidr_id": "value",
-            "subnet_cidr_id": "value"
+            "dst_subnet_cidr_id": "00fb0ddb-30ba-4917-997d-50ab9e18225c",
+            "subnet_cidr_id": "c1a7fe37-6587-4b14-927e-a848d2ea8c28"
           }
         ]
       }

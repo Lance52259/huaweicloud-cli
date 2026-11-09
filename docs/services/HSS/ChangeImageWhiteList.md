@@ -146,19 +146,19 @@ hcloud HSS ChangeImageWhiteList --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "some description",
     "image_info": [
       {
-        "id": 1,
-        "image_id": "value",
-        "image_name": "value",
-        "image_type": "value"
+        "id": 0,
+        "image_id": "string",
+        "image_name": "image_name",
+        "image_type": "string"
       }
     ],
     "query_info": {
-      "image_type": "value"
+      "image_type": "string"
     },
-    "rule_type": "value"
+    "rule_type": "specific_images"
   },
   "path": {
     "id": "value",

@@ -103,50 +103,50 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "template": {
-      "availability_zone": "value",
-      "data_volume_type": "value",
+      "availability_zone": "string",
+      "data_volume_type": "string",
       "disk": [
         {
-          "device_use": "value",
-          "disktype": "value",
-          "id": 1,
-          "index": 1,
-          "name": "value",
-          "size": 1
+          "device_use": "string",
+          "disktype": "string",
+          "id": 0,
+          "index": 0,
+          "name": "string",
+          "size": 0
         }
       ],
-      "flavor": "value",
-      "image_id": "value",
+      "flavor": "string",
+      "image_id": "string",
       "is_template": true,
-      "name": "value",
+      "name": "string",
       "nics": [
         {
-          "cidr": "value",
-          "id": "value",
-          "ip": "value",
-          "name": "value"
+          "cidr": "string",
+          "id": "string",
+          "ip": "string",
+          "name": "string"
         }
       ],
-      "projectid": "value",
+      "projectid": "string",
       "publicip": {
-        "bandwidth_share_type": "value",
-        "bandwidth_size": 1,
-        "type": "value"
+        "bandwidth_share_type": "string",
+        "bandwidth_size": 0,
+        "type": "string"
       },
-      "region": "value",
+      "region": "string",
       "security_groups": [
         {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         }
       ],
-      "target_password": "value",
-      "target_server_name": "value",
-      "volumetype": "value",
+      "target_password": "string",
+      "target_server_name": "string",
+      "volumetype": "string",
       "vpc": {
-        "cidr": "value",
-        "id": "value",
-        "name": "value"
+        "cidr": "string",
+        "id": "string",
+        "name": "string"
       }
     }
   }

@@ -48,9 +48,9 @@ hcloud DSC ShowDatabaseWaterMark --skeleton
   "body": {
     "columns": [
       {
-        "name": "value",
+        "name": "string",
         "primary_key": true,
-        "type": "value"
+        "type": "INTEGER"
       }
     ],
     "data": [
@@ -58,7 +58,7 @@ hcloud DSC ShowDatabaseWaterMark --skeleton
         "{*}": "value"
       }
     ],
-    "watermark_key": "value"
+    "watermark_key": "string"
   },
   "path": {
     "project_id": "value"

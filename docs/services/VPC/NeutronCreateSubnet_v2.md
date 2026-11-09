@@ -75,27 +75,27 @@ hcloud VPC NeutronCreateSubnet/v2 --skeleton
     "subnet": {
       "allocation_pools": [
         {
-          "end": "value",
-          "start": "value"
+          "end": "string",
+          "start": "string"
         }
       ],
-      "cidr": "value",
+      "cidr": "string",
       "dns_nameservers": [
         {}
       ],
       "enable_dhcp": true,
-      "gateway_ip": "value",
+      "gateway_ip": "string",
       "host_routes": [
         {
-          "destination": "value",
-          "nexthop": "value"
+          "destination": "string",
+          "nexthop": "string"
         }
       ],
-      "ip_version": 1,
-      "ipv6_address_mode": "value",
-      "ipv6_ra_mode": "value",
-      "name": "value",
-      "network_id": "value"
+      "ip_version": 0,
+      "ipv6_address_mode": "string",
+      "ipv6_ra_mode": "string",
+      "name": "string",
+      "network_id": "string"
     }
   }
 }

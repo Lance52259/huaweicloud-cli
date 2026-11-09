@@ -42,10 +42,10 @@ hcloud AOM CreateComponent/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "model_id": "value",
-    "model_type": "value",
-    "name": "value"
+    "description": "string",
+    "model_id": "string",
+    "model_type": "string",
+    "name": "string"
   }
 }
 ```

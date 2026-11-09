@@ -49,11 +49,11 @@ hcloud DGC ExportJobList --skeleton
 {
   "body": {
     "exportDepend": true,
-    "exportStatus": "value",
+    "exportStatus": "SUBMIT",
     "jobList": [
       {}
     ],
-    "obsPath": "value"
+    "obsPath": "string"
   },
   "path": {
     "project_id": "value"

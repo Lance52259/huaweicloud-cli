@@ -37,7 +37,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    User-defined escape character. The default value is a backslash (\). This parameter can be specified when data of the CSV format is imported.
   --overwrite
     optional    boolean    body    Whether to overwrite previous data.
-  --partition_spec
+  --partition_spec.{*}
     optional    object    body    Partition to which data is to be imported.
   --queue_name
     optional    string    body    Name of the queue that is specified to execute a task. If no queue is specified, the default queue is used.
@@ -66,22 +66,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bad_records_path": "value",
+    "bad_records_path": "string",
     "conf": [
       {}
     ],
-    "data_path": "value",
-    "data_type": "value",
-    "database_name": "value",
-    "date_format": "value",
-    "delimiter": "value",
-    "escape_char": "value",
+    "data_path": "s3a://home/data1/DLI/t1.csv",
+    "data_type": "csv",
+    "database_name": "db2",
+    "date_format": "dd-yyyy-MM",
+    "delimiter": ",",
+    "escape_char": ",",
     "overwrite": true,
-    "partition_spec": "value",
-    "queue_name": "value",
-    "quote_char": "value",
-    "table_name": "value",
-    "timestamp_format": "value",
+    "partition_spec": {
+      "{*}": "value"
+    },
+    "queue_name": "queue2",
+    "quote_char": ",",
+    "table_name": "t2",
+    "timestamp_format": "yyyy-MM-dd'T'HH:mm:ss.SSSZZ",
     "with_column_header": true
   },
   "path": {

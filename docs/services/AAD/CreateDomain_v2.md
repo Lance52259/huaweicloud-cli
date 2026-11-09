@@ -55,22 +55,22 @@ hcloud AAD CreateDomain/v2 --skeleton
 ```json
 {
   "body": {
-    "cert_name": "value",
-    "domain_name": "value",
-    "enterprise_project_id": "value",
+    "cert_name": "string",
+    "domain_name": "example.com",
+    "enterprise_project_id": 0,
     "ips": [
       {}
     ],
-    "overseas_type": "value",
+    "overseas_type": 1,
     "port_http": [
       {}
     ],
     "port_https": [
       {}
     ],
-    "real_server": "value",
-    "real_server_type": 1,
-    "waf_switch": "value"
+    "real_server": "1.1.1.1",
+    "real_server_type": 0,
+    "waf_switch": "string"
   }
 }
 ```

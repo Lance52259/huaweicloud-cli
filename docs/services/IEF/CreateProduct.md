@@ -54,17 +54,17 @@ hcloud IEF CreateProduct --skeleton
       "attributes": {
         "{*}": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
-          "value": "value"
+          "value": "string"
         }
       },
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

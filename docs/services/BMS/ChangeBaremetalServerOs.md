@@ -59,15 +59,15 @@ hcloud BMS ChangeBaremetalServerOs --skeleton
 {
   "body": {
     "os-change": {
-      "adminpass": "value",
-      "imageid": "value",
-      "keyname": "value",
+      "adminpass": "string",
+      "imageid": "string",
+      "keyname": "string",
       "metadata": {
-        "__system__cmkid": "value",
-        "__system__encrypted": "value",
-        "user_data": "value"
+        "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+        "__system__encrypted": "0",
+        "user_data": "string"
       },
-      "userid": "value"
+      "userid": "string"
     }
   },
   "path": {

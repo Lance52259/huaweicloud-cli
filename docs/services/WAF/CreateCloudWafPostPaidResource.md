@@ -71,9 +71,9 @@ hcloud WAF CreateCloudWafPostPaidResource --skeleton
 ```json
 {
   "body": {
-    "console_area": "value",
-    "extend_params": "value",
-    "postpaid_name": "value"
+    "console_area": "hws",
+    "extend_params": {},
+    "postpaid_name": "CLOUD_WAF"
   },
   "path": {
     "project_id": "value"

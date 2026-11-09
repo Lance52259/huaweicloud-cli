@@ -166,13 +166,13 @@ hcloud RFS DeleteStackInstanceDeprecated --skeleton
 ```json
 {
   "body": {
-    "call_identity": "value",
+    "call_identity": "SELF",
     "deployment_targets": {
-      "domain_id_filter_type": "value",
+      "domain_id_filter_type": "UNION",
       "domain_ids": [
         {}
       ],
-      "domain_ids_uri": "value",
+      "domain_ids_uri": "string",
       "organizational_unit_ids": [
         {}
       ],
@@ -182,16 +182,16 @@ hcloud RFS DeleteStackInstanceDeprecated --skeleton
     },
     "operation_preferences": {
       "failure_tolerance_count": 1,
-      "failure_tolerance_mode": "value",
+      "failure_tolerance_mode": "STRICT_FAILURE_TOLERANCE",
       "failure_tolerance_percentage": 1,
       "max_concurrent_count": 1,
       "max_concurrent_percentage": 1,
-      "region_concurrency_type": "value",
+      "region_concurrency_type": "SEQUENTIAL",
       "region_order": [
         {}
       ]
     },
-    "stack_set_id": "value"
+    "stack_set_id": "string"
   },
   "path": {
     "stack_set_name": "value"

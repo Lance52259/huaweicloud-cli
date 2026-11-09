@@ -105,22 +105,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_type": "value",
+    "destination_type": "OBS",
     "obs_destination_descriptor": {
-      "access_key": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "destination_file_type": "value",
-      "obs_bucket_name": "value",
-      "obs_path": "value",
-      "partition_format": "value",
-      "record_delimiter": "value",
-      "secret_key": "value",
-      "topics": "value",
-      "topics_regex": "value"
+      "access_key": "string",
+      "consumer_strategy": "latest",
+      "deliver_time_interval": 0,
+      "destination_file_type": "TEXT",
+      "obs_bucket_name": "string",
+      "obs_path": "string",
+      "partition_format": "yyyy",
+      "record_delimiter": "string",
+      "secret_key": "string",
+      "topics": "string",
+      "topics_regex": "string"
     },
-    "source_type": "value",
-    "task_name": "value"
+    "source_type": "BLOB",
+    "task_name": "string"
   },
   "path": {
     "connector_id": "value",

@@ -47,10 +47,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "speed_limit": [
       {
-        "end": "value",
-        "over_speed_threshold": 1,
-        "speed": 1,
-        "start": "value"
+        "end": "string",
+        "over_speed_threshold": 50,
+        "speed": 1000,
+        "start": "string"
       }
     ]
   },

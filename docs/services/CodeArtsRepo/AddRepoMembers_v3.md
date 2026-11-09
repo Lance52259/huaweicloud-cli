@@ -48,11 +48,11 @@ hcloud CodeArtsRepo AddRepoMembers/v3 --skeleton
   "body": {
     "users": [
       {
-        "domain_id": "value",
-        "domain_name": "value",
-        "id": "value",
-        "name": "value",
-        "role": 1
+        "domain_id": "string",
+        "domain_name": "string",
+        "id": "string",
+        "name": "string",
+        "role": 0
       }
     ]
   },

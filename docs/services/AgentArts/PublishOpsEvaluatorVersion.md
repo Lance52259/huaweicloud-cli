@@ -116,17 +116,17 @@ hcloud AgentArts PublishOpsEvaluatorVersion --skeleton
 {
   "body": {
     "current_version": {
-      "description": "value",
-      "evaluator_content": "value",
-      "version": "value"
+      "description": "description",
+      "evaluator_content": {},
+      "version": "v1.0.0"
     },
-    "description": "value",
+    "description": "评估提交的内容是否正确、准确、真实，并完整覆盖核心要点。",
     "evaluator_type": 1,
-    "name": "value",
+    "name": "正确性评估",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

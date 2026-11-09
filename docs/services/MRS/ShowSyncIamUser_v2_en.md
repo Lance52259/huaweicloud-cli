@@ -31,6 +31,14 @@ hcloud MRS ShowSyncIamUser/v2 --cli-profile=profileName --project_id=value --clu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  group_names.[N]
+    array<string>    Synchronized user groups
+  user_names.[N]
+    array<string>    Synchronized users
+```
 
 ## Output Examples
 

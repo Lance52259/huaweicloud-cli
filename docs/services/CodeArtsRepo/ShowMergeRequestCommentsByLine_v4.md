@@ -106,6 +106,39 @@ hcloud CodeArtsRepo ShowMergeRequestCommentsByLine/v4 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].new.[N].discussions.[N]
+    array<object>    合并请求检视意见返回体
+  [N].new.[N].line
+    integer    **参数解释：**
+    所在的行号。
+  [N].new.[N].type
+    string    **参数解释：**
+    所在的行的类型。
+    **取值范围：**
+    old: 左侧删除行。
+    new: 右侧新增行。
+    unchanged-l: 左侧不变行。
+    unchanged-r: 右侧不变行。
+  [N].old.[N].discussions.[N]
+    array<object>    合并请求检视意见返回体
+  [N].old.[N].line
+    integer    **参数解释：**
+    所在的行号。
+  [N].old.[N].type
+    string    **参数解释：**
+    所在的行的类型。
+    **取值范围：**
+    old: 左侧删除行。
+    new: 右侧新增行。
+    unchanged-l: 左侧不变行。
+    unchanged-r: 右侧不变行。
+  [N].path
+    string    **参数解释：**
+    文件名。
+```
 
 ## 输出示例
 

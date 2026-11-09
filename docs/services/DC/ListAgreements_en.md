@@ -17,12 +17,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    domain_id
-  --agreement_id.[N]
-    optional    array<string>    query    Agreement id
-  --agreement_status.[N]
-    optional    array<string>    query    agreement status
-  --agreement_type.[N]
-    optional    array<string>    query    Agreement type
+  --agreement_id
+    optional    array    query    Agreement id
+  --agreement_status
+    optional    array    query    agreement status
+  --agreement_type
+    optional    array    query    Agreement type
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
@@ -33,10 +33,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Specifies the pagination offset.
   --page_reverse
     optional    boolean    query    Specifies the pagination parameter.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
-  --sort_key.[N]
-    optional    array<string>    query    sorted by Keys:
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_key
+    optional    array    query    sorted by Keys:
     - agreement_id: Agreement ID
     - agreement_type: Agreement type
     - agreement_status: Agreement status
@@ -62,23 +62,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "agreement_id.[N]": [
+    "agreement_id": [
       "value1"
     ],
-    "agreement_status.[N]": [
+    "agreement_status": [
       "value1"
     ],
-    "agreement_type.[N]": [
+    "agreement_type": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -100,20 +100,8 @@ hcloud DC ListAgreements --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  agreements
-    array    -
-  agreements.agreement_id
-    string    Specifies the agreement ID.
-  agreements.agreement_status
-    string    -
-  agreements.agreement_type
-    string    -
-  agreements.domain_id
-    string    domain id
-  agreements.signed_time
-    string    Specifies the time when the agreement is signed.
-  agreements.url
-    string    -
+  agreements.[N]
+    array<string>    -
 ```
 
 ## Output Examples

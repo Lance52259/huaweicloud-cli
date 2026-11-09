@@ -74,24 +74,24 @@ hcloud MetaStudio UpdateProduct --skeleton
   "body": {
     "asset_list": [
       {
-        "asset_id": "value",
-        "asset_type": "value",
-        "order": 1
+        "asset_id": "string",
+        "asset_type": "IMAGE",
+        "order": 0
       }
     ],
     "cover": {
-      "asset_id": "value"
+      "asset_id": "string"
     },
-    "description": "value",
-    "name": "value",
-    "state": "value",
+    "description": "string",
+    "name": "string",
+    "state": "ACTIVED",
     "tags": [
       {}
     ],
     "text_list": [
       {
-        "text": "value",
-        "title": "value"
+        "text": "string",
+        "title": "string"
       }
     ]
   },

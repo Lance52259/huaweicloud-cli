@@ -35,14 +35,17 @@ hcloud CloudPond ListSaleCycles/v2 --cli-profile=profileName --domain_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  sale_cycles
-    array    -
-  sale_cycles.pay_mode
-    string    -
-  sale_cycles.period_num
-    array    Sales cycle information.
-  sale_cycles.period_type
-    string    -
+  sale_cycles.[N].pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  sale_cycles.[N].period_type
+    string    Yearly/Monthly type.
+    - **year**
+  sale_cycles.[N].period_num.[N]
+    array<integer>    Sales cycle information.
 ```
 
 ## Output Examples

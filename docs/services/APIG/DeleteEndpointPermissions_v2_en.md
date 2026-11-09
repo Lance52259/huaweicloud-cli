@@ -65,6 +65,14 @@ hcloud APIG DeleteEndpointPermissions/v2 --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permissions.[N]
+    array<string>    Whitelist records. Each whitelist record is in the format of "iam:domain::Authorized_account_ID".
+    
+    The account ID contains 32 characters, including only letters (a–f) and digits. An asterisk (*) means that all users have access.
+```
 
 ## Output Examples
 

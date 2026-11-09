@@ -79,54 +79,48 @@ hcloud CodeArtsRepo ListMergeRequestConflictFiles/v4 --cli-profile=profileName -
 Successful response (HTTP 200) fields:
 
 ```text
-  blob_icon
-    string    blob_icon
-  blob_path
-    string    Blob path
-  conflict_type
-    string    Conflict type
-  content
-    string    Content
-  content_path
-    string    Content path
-  error_message
-    string    Error message
-  new_path
-    string    **Definition**
-    New file name.
-  old_path
+  [N].old_path
     string    **Definition**
     Old file name.
-  sections
-    array    Snippet
-  sections.conflict
+  [N].new_path
+    string    **Definition**
+    New file name.
+  [N].blob_icon
+    string    blob_icon
+  [N].blob_path
+    string    Blob path
+  [N].conflict_type
+    string    Conflict type
+  [N].content
+    string    Content
+  [N].content_path
+    string    Content path
+  [N].sections.[N].conflict
     boolean    Whether conflicts exist
-  sections.id
-    string    No.
-  sections.lines
-    array    Conflict line list
-  sections.lines.can_receive_suggestion
-    boolean    Acceptable suggestion
-  sections.lines.line_code
+  [N].sections.[N].lines.[N].line_code
     string    Line
-  sections.lines.meta_data
-    string    -
-  sections.lines.meta_data.new_pos
-    integer    New column position
-  sections.lines.meta_data.old_pos
-    integer    Old column position
-  sections.lines.new_line
-    integer    New line
-  sections.lines.old_line
+  [N].sections.[N].lines.[N].type
+    string    Type
+  [N].sections.[N].lines.[N].old_line
     integer    Old line
-  sections.lines.rich_text
-    string    Rich text
-  sections.lines.text
+  [N].sections.[N].lines.[N].new_line
+    integer    New line
+  [N].sections.[N].lines.[N].text
     string    Text
-  sections.lines.type
+  [N].sections.[N].lines.[N].meta_data.old_pos
+    integer    Old column position
+  [N].sections.[N].lines.[N].meta_data.new_pos
+    integer    New column position
+  [N].sections.[N].lines.[N].rich_text
+    string    Rich text
+  [N].sections.[N].lines.[N].can_receive_suggestion
+    boolean    Acceptable suggestion
+  [N].sections.[N].id
+    string    No.
+  [N].type
     string    Type
-  type
-    string    Type
+  [N].error_message
+    string    Error message
 ```
 
 ## Output Examples

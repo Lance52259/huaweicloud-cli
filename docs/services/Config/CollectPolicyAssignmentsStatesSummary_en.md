@@ -34,6 +34,86 @@ hcloud Config CollectPolicyAssignmentsStatesSummary --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  compliance_state
+    string    Specifies the resource compliance status.
+  policy_assignment.policy_assignment_type
+    string    Specifies the policy assignment type.
+  policy_assignment.id
+    string    Specifies the policy assignment ID.
+  policy_assignment.name
+    string    Specifies the policy assignment name.
+  policy_assignment.description
+    string    Specifies the policy assignment description.
+  policy_assignment.policy_filter.region_id
+    string    Specifies the region ID.
+  policy_assignment.policy_filter.resource_provider
+    string    Specifies the provider name.
+  policy_assignment.policy_filter.resource_type
+    string    Specifies the resource type.
+  policy_assignment.policy_filter.resource_id
+    string    Specifies the resource ID.
+  policy_assignment.policy_filter.tag_key
+    string    Specifies the tag key.
+  policy_assignment.policy_filter.tag_value
+    string    Specifies the tag value.
+  policy_assignment.policy_filter_v2.region_ids.[N]
+    array<string>    Specifies the region ID.
+  policy_assignment.policy_filter_v2.resource_types.[N]
+    array<string>    Specifies the resource type.For example: iam.users
+  policy_assignment.policy_filter_v2.resource_ids.[N]
+    array<string>    Specifies the resource ID.
+  policy_assignment.policy_filter_v2.tag_key_logic
+    string    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
+  policy_assignment.policy_filter_v2.tags.[N].key
+    string    Specifies the tag key.
+  policy_assignment.policy_filter_v2.tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  policy_assignment.policy_filter_v2.exclude_tag_key_logic
+    string    The logical relationship when parameter exclude_tags takes multiple values, for example: When the exclude_tags is "exclude_tags.1.key":"a", "exclude_tags.1.values":"a", "exclude_tags.2.key":"b", "exclude_tags.2.values":"b", if this parameter is set to AND, it means that the rule excludes resources that are bound with the tags a:a and b:b. If not specified, the default logic is OR.
+  policy_assignment.policy_filter_v2.exclude_tags.[N].key
+    string    Specifies the tag key.
+  policy_assignment.policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  policy_assignment.period
+    string    Specifies the policy assignment period. The options are "One_Hour", "Three_Hours", "Six_Hours", "Twelve_Hours", "TwentyFour_Hours"
+  policy_assignment.state
+    string    Specifies the policy assignment status.
+  policy_assignment.created
+    string    Specifies the time when the policy assignment is added.
+  policy_assignment.updated
+    string    Specifies the time when the policy assignment is updated.
+  policy_assignment.policy_definition_id
+    string    Specifies the ID of the policy used by the policy assignment.
+  policy_assignment.custom_policy.function_urn
+    string    Specifies the function urn.
+  policy_assignment.custom_policy.auth_type
+    string    Specifies the ayth type.
+  policy_assignment.custom_policy.auth_value.{*}
+    object    Specifies the ayth value.
+  policy_assignment.parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  policy_assignment.tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  policy_assignment.tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+  policy_assignment.created_by
+    string    Specifies the policy assignment creator.
+  policy_assignment.target_type
+    string    Execution method of remediation.
+  policy_assignment.target_id
+    string    The ID of a remediation object.
+  results.resource_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  results.resource_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+  results.assignment_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  results.assignment_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+```
 
 ## Output Examples
 

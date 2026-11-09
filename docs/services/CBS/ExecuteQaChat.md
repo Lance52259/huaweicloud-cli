@@ -84,7 +84,7 @@ hcloud CBS ExecuteQaChat --skeleton
         {}
       ],
       "return_all_answers": true,
-      "source": "value",
+      "source": "string",
       "tag_ids": {
         "should": [
           {}
@@ -94,9 +94,9 @@ hcloud CBS ExecuteQaChat --skeleton
     "query_types": [
       {}
     ],
-    "question": "value",
-    "session_id": "value",
-    "user_id": "value"
+    "question": "string",
+    "session_id": "string",
+    "user_id": "string"
   },
   "path": {
     "project_id": "value",

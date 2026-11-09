@@ -29,6 +29,40 @@ hcloud GA ShowIpGroup --cli-profile=profileName --ip_group_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  ip_group.id
+    string    Specifies the ID of the IP address group.
+  ip_group.name
+    string    Specifies the name of the IP address group.
+  ip_group.description
+    string    Describes the IP address group.
+  ip_group.status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  ip_group.ip_list.[N].cidr
+    string    Specifies the CIDR block in the IP address group.
+  ip_group.ip_list.[N].description
+    string    Describes the CIDR block in the IP address group.
+  ip_group.ip_list.[N].created_at
+    string    Specifies the time when the resource was created.
+  ip_group.associated_listeners.[N].listener_id
+    string    Specifies the listener ID.
+  ip_group.associated_listeners.[N].type
+    string    Specifies the access control policy type. The value can be one of the following:
+    - BLACK: blacklist
+    - WHITE: whitelist
+  ip_group.created_at
+    string    Specifies the time when the resource was created.
+  ip_group.updated_at
+    string    Specifies the time when the resource was updated.
+```
 
 ## Output Examples
 

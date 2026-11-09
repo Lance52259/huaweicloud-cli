@@ -164,6 +164,68 @@ hcloud CodeArtsRepo ListRepositoryTemplates/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].repository_id
+    integer    **Definition:**
+    Repository ID.
+  [N].name
+    string    **Definition:**
+    Template repository title.
+    **Value range:**
+    1 to 50 characters.
+  [N].system
+    boolean    **Definition**:
+    Whether the template is a system template.
+    **Value range**:
+    - true: system template
+    - false: personal template
+  [N].tags.[N]
+    array<string>    **Definition:**
+    Tag list.
+    **Value range:**
+    N/A.
+  [N].description
+    string    **Definition:**
+    Repository description.
+    **Value range:**
+    0 to 2,000 characters.
+  [N].language
+    string    **Definition:**
+    Programming language.
+    **Value range:**
+    0 to 32 characters.
+  [N].repository_name
+    string    **Definition:**
+    Template repository name.
+    **Value range:**
+    0 to 255 characters.
+  [N].brief_introduction
+    string    **Definition:**
+    Introduction to the template repository.
+    **Value range:**
+    0 to 32 characters.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+  [N].used_times
+    integer    **Definition:**
+    Number of times that the template repository is used.
+  [N].liked_times
+    integer    **Definition:**
+    Number of likes of the template repository.
+  [N].creator_name
+    string    **Definition:**
+    Author.
+    **Value range:**
+    0 to 128 characters.
+  [N].https_url
+    string    **Definition:**
+    Git address of the repository using HTTPS.
+    **Value range:**
+    Max. 512 characters.
+```
 
 ## Output Examples
 

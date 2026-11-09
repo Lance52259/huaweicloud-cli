@@ -53,10 +53,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "active": true,
-    "description": "value",
-    "rule_name": "value",
-    "select": "value",
-    "where": "value"
+    "description": "description",
+    "rule_name": "rulename",
+    "select": "*",
+    "where": "product_id='7ffc5c-d89c-44dd-8265-b165'"
   },
   "path": {
     "project_id": "value",

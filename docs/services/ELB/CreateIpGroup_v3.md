@@ -96,16 +96,16 @@ hcloud ELB CreateIpGroup/v3 --skeleton
 {
   "body": {
     "ipgroup": {
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "ip_list": [
         {
-          "description": "value",
-          "ip": "value"
+          "description": "string",
+          "ip": "string"
         }
       ],
-      "name": "value",
-      "project_id": "value"
+      "name": "string",
+      "project_id": "string"
     }
   },
   "path": {

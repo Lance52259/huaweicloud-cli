@@ -46,9 +46,9 @@ hcloud EDS ListOffers --skeleton
 ```json
 {
   "body": {
-    "offer_name": "value",
+    "offer_name": "xxx",
     "page": 1,
-    "size": 1
+    "size": 10
   },
   "path": {
     "connector_id": "value",

@@ -34,6 +34,60 @@ hcloud Config ListBuiltInPolicyDefinitions --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].id
+    string    Specifies the policy ID.
+  value.[N].name
+    string    Specifies the policy name.
+  value.[N].display_name
+    string    Specifies the policy display name.
+  value.[N].policy_type
+    string    Specifies the policy type.
+  value.[N].description
+    string    Specifies the policy description.
+  value.[N].policy_rule_type
+    string    Specifies the policy syntax type.
+  value.[N].policy_rule
+    object    Specify the policy rule.
+  value.[N].trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  value.[N].keywords.[N]
+    array<string>    Specifies the keyword.
+  value.[N].default_resource_types.[N].provider
+    string    Specifies the resource provider.
+  value.[N].default_resource_types.[N].type
+    string    Specifies the resource type.
+  value.[N].parameters.{*}.name
+    string    Specify the policy parameter name.
+  value.[N].parameters.{*}.description
+    string    Specify the policy parameter description.
+  value.[N].parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the policy parameter.
+  value.[N].parameters.{*}.default_value
+    string    Specifies the default value of the policy parameter.
+  value.[N].parameters.{*}.minimum
+    number    Specifies the minimum value of the policy parameter.
+  value.[N].parameters.{*}.maximum
+    number    Specifies the maximum value of the policy parameter.
+  value.[N].parameters.{*}.min_items
+    integer    Specifies the minimum number of the policy parameter.
+  value.[N].parameters.{*}.max_items
+    integer    Specifies the maximum number of the policy parameter.
+  value.[N].parameters.{*}.min_length
+    integer    Specifies the minimum string length for policy parameters or for each item.
+  value.[N].parameters.{*}.max_length
+    integer    Specifies the maximum string length for policy parameters or for each item.
+  value.[N].parameters.{*}.pattern
+    string    Specifies the pattern for policy parameters or for each item.
+  value.[N].parameters.{*}.type
+    string    Specifies the type of the policy parameter.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

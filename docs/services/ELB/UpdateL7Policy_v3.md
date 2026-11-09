@@ -642,41 +642,41 @@ hcloud ELB UpdateL7Policy/v3 --skeleton
   "body": {
     "l7policy": {
       "admin_state_up": true,
-      "description": "value",
+      "description": "string",
       "fixed_response_config": {
-        "content_type": "value",
+        "content_type": "text/plain",
         "insert_headers_config": {
           "configs": [
             {
-              "key": "value",
-              "value": "value",
-              "value_type": "value"
+              "key": "string",
+              "value": "string",
+              "value_type": "string"
             }
           ]
         },
-        "message_body": "value",
+        "message_body": "string",
         "remove_headers_config": {
           "configs": [
             {
-              "key": "value"
+              "key": "string"
             }
           ]
         },
-        "status_code": "value",
+        "status_code": "string",
         "traffic_limit_config": {
-          "burst": 1,
-          "per_source_ip_qps": 1,
-          "qps": 1
+          "burst": 0,
+          "per_source_ip_qps": 0,
+          "qps": 0
         }
       },
-      "name": "value",
-      "priority": 1,
-      "redirect_listener_id": "value",
-      "redirect_pool_id": "value",
+      "name": "string",
+      "priority": 0,
+      "redirect_listener_id": "string",
+      "redirect_pool_id": "string",
       "redirect_pools_config": [
         {
-          "pool_id": "value",
-          "weight": "value"
+          "pool_id": "string",
+          "weight": "string"
         }
       ],
       "redirect_pools_extend_config": {
@@ -694,34 +694,34 @@ hcloud ELB UpdateL7Policy/v3 --skeleton
           "expose_headers": [
             {}
           ],
-          "max_age": 1
+          "max_age": 0
         },
         "insert_headers_config": {
           "configs": [
             {
-              "key": "value",
-              "value": "value",
-              "value_type": "value"
+              "key": "string",
+              "value": "string",
+              "value_type": "string"
             }
           ]
         },
         "remove_headers_config": {
           "configs": [
             {
-              "key": "value"
+              "key": "string"
             }
           ]
         },
         "rewrite_url_config": {
-          "host": "value",
-          "path": "value",
-          "query": "value"
+          "host": "string",
+          "path": "string",
+          "query": "string"
         },
         "rewrite_url_enable": true,
         "traffic_limit_config": {
-          "burst": 1,
-          "per_source_ip_qps": 1,
-          "qps": 1
+          "burst": 0,
+          "per_source_ip_qps": 0,
+          "qps": 0
         },
         "traffic_mirror_config": {
           "mirror_request_body_enable": true,
@@ -733,47 +733,47 @@ hcloud ELB UpdateL7Policy/v3 --skeleton
       "redirect_pools_sticky_session_config": {
         "enable": true,
         "enabled": true,
-        "timeout": 1
+        "timeout": 0
       },
       "redirect_url_config": {
-        "host": "value",
+        "host": "string",
         "insert_headers_config": {
           "configs": [
             {
-              "key": "value",
-              "value": "value",
-              "value_type": "value"
+              "key": "string",
+              "value": "string",
+              "value_type": "string"
             }
           ]
         },
-        "path": "value",
-        "port": "value",
-        "protocol": "value",
-        "query": "value",
+        "path": "string",
+        "port": "string",
+        "protocol": "HTTP",
+        "query": "author=xxx",
         "remove_headers_config": {
           "configs": [
             {
-              "key": "value"
+              "key": "string"
             }
           ]
         },
-        "status_code": "value"
+        "status_code": "301"
       },
       "rules": [
         {
           "admin_state_up": true,
-          "compare_type": "value",
+          "compare_type": "string",
           "conditions": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ],
           "invert": true,
-          "key": "value",
-          "project_id": "value",
-          "type": "value",
-          "value": "value"
+          "key": "string",
+          "project_id": "string",
+          "type": "string",
+          "value": "string"
         }
       ]
     }

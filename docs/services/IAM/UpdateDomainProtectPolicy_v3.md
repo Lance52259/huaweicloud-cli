@@ -58,17 +58,17 @@ hcloud IAM UpdateDomainProtectPolicy/v3 --skeleton
 {
   "body": {
     "protect_policy": {
-      "admin_check": "value",
+      "admin_check": "off",
       "allow_user": {
         "manage_accesskey": true,
         "manage_email": true,
         "manage_mobile": true,
-        "manage_password": true
+        "manage_password": false
       },
-      "email": "value",
-      "mobile": "value",
+      "email": "string",
+      "mobile": "string",
       "operation_protection": true,
-      "scene": "value"
+      "scene": "string"
     }
   },
   "path": {

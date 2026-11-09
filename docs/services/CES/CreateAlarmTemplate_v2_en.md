@@ -290,39 +290,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_overwrite": true,
+    "is_overwrite": false,
     "policies": [
       {
-        "alarm_level": 1,
-        "comparison_operator": "value",
-        "count": 1,
-        "dimension_name": "value",
+        "alarm_level": 2,
+        "comparison_operator": "\u003e=",
+        "count": 5,
+        "dimension_name": "instance_id",
         "extra_info": {
-          "custom_proc_name": "value",
-          "metric_prefix": "value",
-          "metric_type": "value",
-          "origin_metric_name": "value"
+          "custom_proc_name": "string",
+          "metric_prefix": "string",
+          "metric_type": "string",
+          "origin_metric_name": "string"
         },
-        "filter": "value",
+        "filter": "sum",
         "hierarchical_value": {
-          "critical": 1,
-          "info": 1,
-          "major": 1,
-          "minor": 1
+          "critical": 12,
+          "info": 4,
+          "major": 10,
+          "minor": 8
         },
-        "metric_name": "value",
-        "namespace": "value",
-        "period": 1,
-        "selected_unit": "value",
-        "suppress_duration": 1,
-        "type": "value",
-        "unit": "value",
-        "value": 1
+        "metric_name": "cpu_util",
+        "namespace": "SYS.ECS",
+        "period": 300,
+        "selected_unit": "Byte/s",
+        "suppress_duration": 300,
+        "type": "string",
+        "unit": "bit/s",
+        "value": 2
       }
     ],
-    "template_description": "value",
-    "template_name": "value",
-    "template_type": 1
+    "template_description": "hello world",
+    "template_name": "my_template",
+    "template_type": 0
   },
   "path": {
     "project_id": "value"

@@ -30,6 +30,22 @@ hcloud RC ShowResourceGroup --cli-profile=profileName --group_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  group_id
+    string    uuid
+  domain_id
+    string    -
+  group_name
+    string    -
+  description
+    string    -
+  created
+    string    -
+  updated
+    string    -
+```
 
 ## 输出示例
 

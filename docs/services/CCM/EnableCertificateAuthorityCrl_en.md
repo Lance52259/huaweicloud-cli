@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "crl_name": "value",
-    "obs_bucket_name": "value",
-    "valid_days": 1
+    "crl_name": "string",
+    "obs_bucket_name": "pca-crl-1",
+    "valid_days": 7
   },
   "path": {
     "ca_id": "value"

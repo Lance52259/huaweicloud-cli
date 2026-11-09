@@ -102,45 +102,45 @@ hcloud Workspace ApplyWorkspace --skeleton
 ```json
 {
   "body": {
-    "access_mode": "value",
+    "access_mode": "INTERNET",
     "ad_domains": {
-      "active_dns_ip": "value",
-      "active_domain_ip": "value",
-      "active_domain_name": "value",
+      "active_dns_ip": "string",
+      "active_domain_ip": "string",
+      "active_domain_name": "string",
       "cba_enabled": true,
-      "certificate_id": "value",
-      "delete_computer_object": 1,
-      "domain_admin_account": "value",
-      "domain_name": "value",
-      "domain_password": "value",
-      "domain_type": "value",
-      "standby_dns_ip": "value",
-      "standby_domain_ip": "value",
-      "standby_domain_name": "value",
+      "certificate_id": "string",
+      "delete_computer_object": 0,
+      "domain_admin_account": "string",
+      "domain_name": "string",
+      "domain_password": "string",
+      "domain_type": "LITE_AS",
+      "standby_dns_ip": "string",
+      "standby_domain_ip": "string",
+      "standby_domain_name": "string",
       "tls_config": {
-        "cert_end_time": "value",
-        "cert_pem": "value",
-        "cert_start_time": "value"
+        "cert_end_time": "string",
+        "cert_pem": "string",
+        "cert_start_time": "string"
       },
       "use_ldaps": true
     },
     "apply_shared_vpc_dedicated_param": {
-      "address": "value",
+      "address": "string",
       "availability_zone": [
         {}
       ],
-      "port": 1
+      "port": 0
     },
-    "dedicated_subnets": "value",
-    "enterprise_id": "value",
+    "dedicated_subnets": "192.168.0.0/24;10.0.0.0/16",
+    "enterprise_id": "string",
     "is_send_email": true,
-    "manage_subnet_cidr": "value",
+    "manage_subnet_cidr": "string",
     "subnet_ids": [
       {
-        "subnet_id": "value"
+        "subnet_id": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

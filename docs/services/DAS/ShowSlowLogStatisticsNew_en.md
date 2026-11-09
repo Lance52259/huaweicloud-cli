@@ -50,14 +50,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": 1641081599000,
     "node_ids": [
       {}
     ],
     "sort_asc": true,
-    "sort_field": "value",
-    "start_time": 1,
-    "statistics_field": "value"
+    "sort_field": "start_time",
+    "start_time": 1640995200000,
+    "statistics_field": "user"
   },
   "path": {
     "instance_id": "value",

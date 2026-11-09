@@ -64,18 +64,18 @@ hcloud CSS UpdateSnapshotSetting/v1 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
-    "base_path": "value",
-    "bucket": "value",
-    "delete_auto": "value",
-    "enable": "value",
-    "frequency": "value",
-    "indices": "value",
-    "keepday": 1,
-    "max_restore_bytes_per_seconds": "value",
-    "max_snapshot_bytes_per_seconds": "value",
-    "period": "value",
-    "prefix": "value"
+    "agency": "usearch",
+    "base_path": "css_repository/Es-name",
+    "bucket": "test-bucket",
+    "delete_auto": "string",
+    "enable": "string",
+    "frequency": "string",
+    "indices": "string",
+    "keepday": 7,
+    "max_restore_bytes_per_seconds": 0,
+    "max_snapshot_bytes_per_seconds": 0,
+    "period": "string",
+    "prefix": "string"
   },
   "path": {
     "cluster_id": "value",

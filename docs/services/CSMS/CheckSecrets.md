@@ -40,8 +40,8 @@ hcloud CSMS CheckSecrets --skeleton
 ```json
 {
   "body": {
-    "data": "value",
-    "type": "value"
+    "data": "this is a demo data",
+    "type": "this is a demo type"
   },
   "path": {
     "project_id": "value"

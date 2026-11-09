@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "slave_priority_weight": 1
+    "slave_priority_weight": 100
   },
   "path": {
     "group_id": "value",

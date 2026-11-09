@@ -34,6 +34,30 @@ hcloud EC ShowEquipmentOspf --cli-profile=profileName --domain_id=value --equipm
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  ospf_enabled
+    boolean    是否启用OSPF
+  area_id
+    integer    区域标识
+  post_to_cloud
+    boolean    发布到企业连接网络
+  hello_timer
+    integer    发送Hello报文的时间间隔，单位是秒
+  router_id
+    string    点分十进制格式，OSPF协议使用全网唯一的Router ID
+  interfaces.[N]
+    array<string>    启用OSPF协议的接口列表
+  filter_enabled
+    boolean    是否启用前缀过滤
+  trust_list.[N]
+    array<string>    白名单列表
+  block_list.[N]
+    array<string>    黑名单列表
+  cloud_subnet_list.[N]
+    array<string>    上云子网列表
+```
 
 ## 输出示例
 

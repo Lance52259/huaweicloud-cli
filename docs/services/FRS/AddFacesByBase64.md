@@ -63,9 +63,9 @@ hcloud FRS AddFacesByBase64 --skeleton
 ```json
 {
   "body": {
-    "external_fields": "value",
-    "external_image_id": "value",
-    "image_base64": "value",
+    "external_fields": {},
+    "external_image_id": "string",
+    "image_base64": "string",
     "single": true
   },
   "path": {

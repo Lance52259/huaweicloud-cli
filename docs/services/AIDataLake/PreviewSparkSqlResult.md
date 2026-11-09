@@ -38,6 +38,24 @@ hcloud AIDataLake PreviewSparkSqlResult --cli-profile=profileName --statement_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result_format
+    string    **参数解释**：查询类SQL结果格式，用于指定结果的存储格式。
+    **取值范围**：csv，arrow。
+  result_path
+    string    **参数解释**：查询类SQL结果的OBS路径，用于存储SQL查询的结果数据。
+    **取值范围**：采用OBS路径格式，例如：obs://bucket/aidatalake/workspace_xxx/spark/endpoint_xxx/jobs/sql_result/{statement_id}/result.csv。
+  schema.[N].column_name
+    string    **参数解释**：列名，用于标识结果数据中的列名称。
+    **取值范围**：长度为1~128个字符，例如：col1。
+  schema.[N].column_type
+    string    **参数解释**：列类型，用于标识结果数据中的列数据类型。
+    **取值范围**：支持的数据类型，例如：STRING、INT等。
+  rows.[N].[N]
+    array<string>    -
+```
 
 ## 输出示例
 

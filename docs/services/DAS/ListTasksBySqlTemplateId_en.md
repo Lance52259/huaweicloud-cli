@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cur_page": 1,
-    "instance_id": "value",
-    "node_id": "value",
-    "page_size": 1,
-    "range_left": 1,
-    "range_right": 1,
-    "sql_template_id": "value"
+    "instance_id": "12345",
+    "node_id": "node-123",
+    "page_size": 20,
+    "range_left": 1640995200000,
+    "range_right": 1641081599000,
+    "sql_template_id": "12345"
   },
   "path": {
     "project_id": "value"

@@ -51,13 +51,13 @@ hcloud eiHealth RunFormatConverter/v1 --skeleton
 {
   "body": {
     "file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "in_format": "value",
-    "out_format": "value"
+    "in_format": "PDB",
+    "out_format": "SDF"
   },
   "path": {
     "eihealth_project_id": "value",

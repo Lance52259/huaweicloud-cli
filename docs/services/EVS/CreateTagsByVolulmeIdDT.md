@@ -49,8 +49,8 @@ hcloud EVS CreateTagsByVolulmeIdDT --skeleton
 {
   "body": {
     "tags": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

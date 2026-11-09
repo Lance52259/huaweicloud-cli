@@ -95,7 +95,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "log_transfer_id": "value",
     "log_transfer_info": {
-      "log_storage_format": "value",
+      "log_storage_format": "JSON",
       "log_transfer_detail": {
         "dis_id": "value",
         "dis_name": "value",
@@ -125,7 +125,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {}
         ]
       },
-      "log_transfer_status": "value"
+      "log_transfer_status": "ENABLE"
     }
   },
   "path": {

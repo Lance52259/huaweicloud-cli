@@ -58,9 +58,9 @@ hcloud GaussDBforNoSQL CreateDbUser --skeleton
         "databases": [
           {}
         ],
-        "name": "value",
-        "password": "value",
-        "privilege": "value"
+        "name": "string",
+        "password": "string",
+        "privilege": "string"
       }
     ]
   },

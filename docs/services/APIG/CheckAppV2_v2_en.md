@@ -33,6 +33,16 @@ hcloud APIG CheckAppV2/v2 --cli-profile=profileName --project_id=value --app_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    ID.
+  name
+    string    Name.
+  remark
+    string    Description.
+```
 
 ## Output Examples
 

@@ -71,19 +71,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "traffic_mirror_session": {
-      "description": "value",
-      "enabled": "value",
-      "name": "value",
-      "packet_length": "value",
-      "priority": 1,
-      "traffic_mirror_filter_id": "value",
+      "description": "string",
+      "enabled": "string",
+      "name": "string",
+      "packet_length": "string",
+      "priority": 0,
+      "traffic_mirror_filter_id": "string",
       "traffic_mirror_sources": [
         {}
       ],
-      "traffic_mirror_target_id": "value",
-      "traffic_mirror_target_type": "value",
-      "type": "value",
-      "virtual_network_id": "value"
+      "traffic_mirror_target_id": "string",
+      "traffic_mirror_target_type": "string",
+      "type": "string",
+      "virtual_network_id": "string"
     }
   },
   "path": {

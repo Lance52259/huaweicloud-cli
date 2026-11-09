@@ -17,27 +17,28 @@
 
 ```text
   --domain_id
-    required    string    path    -
-  --fields.[N]
-    optional    array<string>    query    -
-  --id.[N]
-    optional    array<string>    query    -
-  --ip_version.[N]
-    optional    array<integer>    query    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
+  --id
+    optional    array    query    根据资源ID过滤
+  --ip_version
+    optional    array    query    根据IP版本过滤
   --limit
     optional    integer    query    每页条数
   --marker
     optional    string    query    分页起始点
   --mask
-    optional    integer    query    -
+    optional    integer    query    根据掩码过滤
   --offset
     optional    integer    query    分页起始点
   --page_reverse
     optional    boolean    query    翻页方向
-  --sort_dir.[N]
-    optional    array<string>    query    排序的方向，倒序或者正序
-  --sort_key.[N]
-    optional    array<string>    query    按照sort_key指定的字段排序
+  --sort_dir
+    optional    array    query    排序的方向，倒序或者正序
+  --sort_key
+    optional    array    query    按照sort_key指定的字段排序
 ```
 
 ## 请求示例
@@ -60,13 +61,13 @@ hcloud GEIP ListSupportMasks --skeleton
     "domain_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "ip_version.[N]": [
+    "ip_version": [
       "value1"
     ],
     "limit": 1,
@@ -74,10 +75,10 @@ hcloud GEIP ListSupportMasks --skeleton
     "mask": 1,
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -96,6 +97,29 @@ hcloud GEIP ListSupportMasks --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  support_masks.[N].id
+    string    全域弹性公网IP段支持的掩码的ID
+  support_masks.[N].ip_version
+    integer    - 功能说明：全域弹性公网IP的版本
+    - 取值范围：4、6
+  support_masks.[N].mask
+    integer    掩码长度
+  support_masks.[N].created_at
+    string    创建时间
+  support_masks.[N].updated_at
+    string    更新时间
+  page_info.next_marker
+    string    翻页时，作为后一页的marker取值
+  page_info.previous_marker
+    string    翻页时，作为前一页的marker取值
+  page_info.current_count
+    integer    当前页的数据总数
+```
 
 ## 输出示例
 

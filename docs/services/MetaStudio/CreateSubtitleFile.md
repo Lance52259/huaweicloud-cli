@@ -66,11 +66,11 @@ hcloud MetaStudio CreateSubtitleFile --skeleton
 {
   "body": {
     "callback_config": {
-      "auth_type": "value",
-      "callback_url": "value",
-      "key": "value"
+      "auth_type": "NONE",
+      "callback_url": "string",
+      "key": "string"
     },
-    "script_id": "value",
+    "script_id": "string",
     "sequence_no": 1
   },
   "path": {

@@ -19,22 +19,22 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --gdgw_id
     required    string    path    全域接入网关ID
-  --address_family.[N]
-    optional    array<string>    query    地址簇
-  --destination.[N]
-    optional    array<string>    query    目的地址
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
+  --address_family
+    optional    array    query    地址簇
+  --destination
+    optional    array    query    目的地址
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    显示字段列表
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --nexthop.[N]
-    optional    array<string>    query    下一条ID
+  --nexthop
+    optional    array    query    下一条ID
 ```
 
 ## 请求示例
@@ -58,21 +58,21 @@ hcloud DC ListGdgwRouteTables --skeleton
     "project_id": "value"
   },
   "query": {
-    "address_family.[N]": [
+    "address_family": [
       "value1"
     ],
-    "destination.[N]": [
+    "destination": [
       "value1"
     ],
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "nexthop.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "nexthop": [
       "value1"
     ]
   }
@@ -94,48 +94,46 @@ hcloud DC ListGdgwRouteTables --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  gdgw_routetables
-    array    全域接入网关路由表
-  gdgw_routetables.address_family
-    string    -
-  gdgw_routetables.description
-    string    路由描述
-  gdgw_routetables.destination
-    string    路由子网
-  gdgw_routetables.gateway_id
-    string    网关id
-  gdgw_routetables.id
+  request_id
+    string    请求id
+  gdgw_routetables.[N].id
     string    路由id
-  gdgw_routetables.nexthop
+  gdgw_routetables.[N].tenant_id
+    string    租户id
+  gdgw_routetables.[N].gateway_id
+    string    网关id
+  gdgw_routetables.[N].destination
+    string    路由子网
+  gdgw_routetables.[N].nexthop
     string    下一跳id
-  gdgw_routetables.obtain_mode
+  gdgw_routetables.[N].obtain_mode
     string    路由类型:
     - customized: 默认路由
     - specific: 自定义路由
     - bgp: 动态路由
-  gdgw_routetables.status
+  gdgw_routetables.[N].status
     string    路由状态:
     - ACTIVE: 下发正常
     - ERROR: 下发失败
     - PENDING_CREATE: 待下发
-  gdgw_routetables.tenant_id
-    string    租户id
-  gdgw_routetables.type
+  gdgw_routetables.[N].address_family
+    string    地址族类型:
+    - ipv4: ipv4
+    - ipv6: ipv6
+  gdgw_routetables.[N].description
+    string    路由描述
+  gdgw_routetables.[N].type
     string    下一跳类型:
     - vif_peer: 虚拟接口对等体
     - gdgw: 全域接入网关
-  page_info
-    string    -
+  total_count
+    integer    总记录数。
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    请求id
-  total_count
-    integer    总记录数。
 ```
 
 ## 输出示例

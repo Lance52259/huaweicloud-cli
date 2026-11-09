@@ -70,29 +70,27 @@ hcloud DDM ListTasks --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  jobs
-    array    jobs
-  jobs.created_time
+  jobs.[N].created_time
     string    create time
-  jobs.database_name
+  jobs.[N].database_name
     string    database name
-  jobs.end_time
+  jobs.[N].end_time
     string    end time
-  jobs.fail_reason
+  jobs.[N].fail_reason
     string    fail reason
-  jobs.id
+  jobs.[N].id
     string    id
-  jobs.instance_id
+  jobs.[N].instance_id
     string    instance id
-  jobs.instance_name
+  jobs.[N].instance_name
     string    instance name。
-  jobs.name
+  jobs.[N].name
     string    name
-  jobs.operations
-    array    jobs
-  jobs.process
+  jobs.[N].operations.[N]
+    array<string>    jobs
+  jobs.[N].process
     string    process
-  jobs.status
+  jobs.[N].status
     string    status
   limit
     integer    Page Size.
@@ -107,28 +105,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "jobs": [
-    {
-      "created_time": "string",
-      "database_name": "string",
-      "end_time": "string",
-      "fail_reason": "string",
-      "id": "string",
-      "instance_id": "string",
-      "instance_name": "string",
-      "name": "string",
-      "operations": [
-        "string"
-      ],
-      "process": "string",
-      "status": "string"
-    }
-  ],
-  "limit": 0,
-  "offset": 0,
-  "total": 0
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -135,46 +135,46 @@ hcloud IEC UpdateFirewallRule --skeleton
       "egress_firewall_policy": {
         "firewall_rules": [
           {
-            "action": "value",
-            "description": "value",
-            "destination_ip_address": "value",
-            "destination_port": "value",
+            "action": "allow",
+            "description": "testt",
+            "destination_ip_address": "0.0.0.0/12",
+            "destination_port": "string",
             "enabled": true,
-            "id": "value",
-            "ip_version": 1,
-            "name": "value",
-            "operate_type": "value",
-            "protocol": "value",
-            "source_ip_address": "value",
-            "source_port": "value"
+            "id": "5cb41787-6804-11ea-a41a-00e04c9bd2a3",
+            "ip_version": 4,
+            "name": "testt",
+            "operate_type": "normal",
+            "protocol": "tcp",
+            "source_ip_address": "0.0.0.0/24",
+            "source_port": "string"
           }
         ],
-        "id": "value",
-        "insert_after": "value",
-        "insert_before": "value",
-        "name": "value"
+        "id": "string",
+        "insert_after": "string",
+        "insert_before": "string",
+        "name": "string"
       },
       "ingress_firewall_policy": {
         "firewall_rules": [
           {
-            "action": "value",
-            "description": "value",
-            "destination_ip_address": "value",
-            "destination_port": "value",
+            "action": "allow",
+            "description": "testt",
+            "destination_ip_address": "0.0.0.0/12",
+            "destination_port": "string",
             "enabled": true,
-            "id": "value",
-            "ip_version": 1,
-            "name": "value",
-            "operate_type": "value",
-            "protocol": "value",
-            "source_ip_address": "value",
-            "source_port": "value"
+            "id": "5cb41787-6804-11ea-a41a-00e04c9bd2a3",
+            "ip_version": 4,
+            "name": "testt",
+            "operate_type": "normal",
+            "protocol": "tcp",
+            "source_ip_address": "0.0.0.0/24",
+            "source_port": "string"
           }
         ],
-        "id": "value",
-        "insert_after": "value",
-        "insert_before": "value",
-        "name": "value"
+        "id": "string",
+        "insert_after": "string",
+        "insert_before": "string",
+        "name": "string"
       }
     }
   },

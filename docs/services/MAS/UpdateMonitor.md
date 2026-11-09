@@ -170,44 +170,44 @@ hcloud MAS UpdateMonitor --skeleton
 ```json
 {
   "body": {
-    "application_id": "value",
-    "created_date": "value",
-    "id": "value",
-    "instance_id": "value",
+    "application_id": "string",
+    "created_date": "string",
+    "id": "string",
+    "instance_id": "string",
     "monitor_status_info": {
-      "active": "value",
+      "active": "string",
       "dc_status": {
         "{*}": {
-          "dc_health": "value",
-          "dc_ready": "value",
-          "readable": "value",
+          "dc_health": "string",
+          "dc_ready": "string",
+          "readable": "string",
           "slaves": [
             {
-              "dc_health": "value",
-              "dc_ready": "value",
-              "host": "value"
+              "dc_health": "string",
+              "dc_ready": "string",
+              "host": "string"
             }
           ],
-          "writeable": "value"
+          "writeable": "string"
         }
       },
-      "monitor_close": "value"
+      "monitor_close": "string"
     },
-    "name": "value",
+    "name": "string",
     "open": true,
     "spec": {
-      "connection_timeout": 1,
+      "connection_timeout": 0,
       "db_names": [
         {}
       ],
       "drs": {
         "enable": true,
-        "endpoint": "value",
-        "job-id": "value",
-        "multi_active_zone_id": "value",
-        "project-id": "value"
+        "endpoint": "string",
+        "job-id": "string",
+        "multi_active_zone_id": "string",
+        "project-id": "string"
       },
-      "engine": "value",
+      "engine": "string",
       "health_check": {
         "fail": {
           "actions": [
@@ -215,72 +215,72 @@ hcloud MAS UpdateMonitor --skeleton
               "{*}": "value"
             }
           ],
-          "max-fail-times": 1
+          "max-fail-times": 0
         },
-        "interval": 1,
+        "interval": 0,
         "retry": {
           "actions": [
             {
               "{*}": "value"
             }
           ],
-          "backoff_algorithm": "value",
-          "max_delay": 1,
-          "min_delay": 1
+          "backoff_algorithm": "string",
+          "max_delay": 0,
+          "min_delay": 0
         }
       },
-      "monitordb": "value",
+      "monitordb": "string",
       "monitordbs": [
         {}
       ],
       "notify": {
         "enable": true,
-        "endpoint": "value",
-        "project-id": "value",
-        "topic-urn": "value"
+        "endpoint": "string",
+        "project-id": "string",
+        "topic-urn": "string"
       },
       "open_switch": true,
-      "password": "value",
-      "retry_interval": 1,
-      "route_algorithm": "value",
+      "password": "string",
+      "retry_interval": 0,
+      "route_algorithm": "string",
       "servers": {
         "{*}": {
-          "azs": "value",
-          "cloud": "value",
-          "hosts": "value",
+          "azs": "string",
+          "cloud": "string",
+          "hosts": "string",
           "nodes": [
             {
-              "host": "value",
-              "port": 1,
-              "role": "value",
-              "server": "value"
+              "host": "string",
+              "port": 0,
+              "role": "string",
+              "server": "string"
             }
           ],
           "parameters": {
-            "auth_arguments": "value",
-            "auth_type": "value",
+            "auth_arguments": {},
+            "auth_type": "string",
             "headers": {
               "{*}": "value"
             },
-            "method": "value",
-            "status-code": 1,
-            "url": "value"
+            "method": "string",
+            "status-code": 0,
+            "url": "string"
           },
-          "password": "value",
-          "protocol": "value",
-          "region": "value",
-          "type": "value",
-          "username": "value"
+          "password": "string",
+          "protocol": "string",
+          "region": "string",
+          "type": "string",
+          "username": "string"
         }
       },
-      "success_times": 1,
-      "timeout": 1,
-      "type": "value",
-      "user_name": "value",
-      "version": "value"
+      "success_times": 0,
+      "timeout": 0,
+      "type": "string",
+      "user_name": "string",
+      "version": "string"
     },
-    "type": "value",
-    "updated_date": "value"
+    "type": "string",
+    "updated_date": "string"
   },
   "path": {
     "instance_id": "value",

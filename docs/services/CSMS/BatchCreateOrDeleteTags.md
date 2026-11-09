@@ -54,12 +54,12 @@ hcloud CSMS BatchCreateOrDeleteTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "sequence": "value",
+    "action": "string",
+    "sequence": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

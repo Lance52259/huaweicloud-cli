@@ -57,20 +57,20 @@ hcloud BSS CreateSubEnterpriseAccount --skeleton
 ```json
 {
   "body": {
-    "display_name": "value",
-    "financial_custody": 1,
+    "display_name": "",
+    "financial_custody": 0,
     "new_sub_customer": {
-      "customer_name": "value",
-      "mobile_phone": "value",
-      "password": "value",
-      "use_pri_mobile_phone": "value",
-      "verification_code": "value"
+      "customer_name": "",
+      "mobile_phone": "17069622XXX",
+      "password": "password",
+      "use_pri_mobile_phone": "Y",
+      "verification_code": "123XXX"
     },
-    "party_id": "value",
+    "party_id": "163",
     "permission_ids": [
       {}
     ],
-    "sub_customer_association_type": 1
+    "sub_customer_association_type": "1"
   }
 }
 ```

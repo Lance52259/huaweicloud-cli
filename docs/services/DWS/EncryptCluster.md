@@ -78,9 +78,9 @@ hcloud DWS EncryptCluster --skeleton
 {
   "body": {
     "encrypt": {
-      "crypt_algorithm": "value",
-      "master_key_id": "value",
-      "master_key_name": "value"
+      "crypt_algorithm": "string",
+      "master_key_id": "string",
+      "master_key_name": "string"
     }
   },
   "path": {

@@ -41,7 +41,7 @@ hcloud ProjectMan ListSpecIssueStayTimes --skeleton
     "issue_ids": [
       {}
     ],
-    "project_id": "value"
+    "project_id": "41bd3eab86544863b8fc92ffcd35e3c8"
   }
 }
 ```

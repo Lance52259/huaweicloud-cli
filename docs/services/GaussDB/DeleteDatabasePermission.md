@@ -51,8 +51,8 @@ hcloud GaussDB DeleteDatabasePermission --skeleton
         "databases": [
           {}
         ],
-        "host": "value",
-        "name": "value"
+        "host": "string",
+        "name": "string"
       }
     ]
   },

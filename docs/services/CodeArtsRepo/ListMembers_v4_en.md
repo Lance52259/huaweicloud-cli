@@ -96,6 +96,44 @@ hcloud CodeArtsRepo ListMembers/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].user_id
+    integer    User ID
+  [N].user_iam_id
+    string    IAM user ID.
+  [N].user_name
+    string    Username
+  [N].user_nick_name
+    string    User alias
+  [N].tenant_name
+    string    Tenant name
+  [N].tenant_id
+    string    Tenant ID
+  [N].is_repo_creator
+    integer    Repository owner or not
+  [N].is_group_creator
+    integer    Parent repository group owner or not
+  [N].is_Project_admin
+    integer    Project administrator or not
+  [N].project_role_name
+    string    Project role name
+  [N].repository_role_name
+    string    Repository role name
+  [N].repository_role_Id
+    string    Repository role ID
+  [N].member_source
+    string    Name of the member group from which members come
+  [N].member_group_source
+    string    Name of the upper-level repository group from which members come
+  [N].member_source_id
+    string    Member source ID, which can be a repository group ID or member group ID
+  [N].service_license_status
+    integer    Member service-level permission status. 1: in use; 0: disabled
+  [N].action_enabled
+    boolean    Whether the member has the corresponding permission. true: yes; false: no
+```
 
 ## Output Examples
 

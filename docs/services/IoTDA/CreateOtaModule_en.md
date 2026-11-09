@@ -57,11 +57,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alias_name": "value",
-    "app_id": "value",
-    "description": "value",
-    "module_name": "value",
-    "product_id": "value"
+    "alias_name": "Micro Controller Unit",
+    "app_id": "61f7e74d036aca5be29e1ed4",
+    "description": "Microcontroller unit firmware module.",
+    "module_name": "MCU",
+    "product_id": "5ba24f5ebbe8f56f5a14f605"
   },
   "path": {
     "project_id": "value"

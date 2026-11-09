@@ -94,10 +94,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "node_distribution": [
       {
-        "availability_zone": "value",
-        "configuration_id": "value",
-        "flavor_ref": "value",
-        "num": 1
+        "availability_zone": "string",
+        "configuration_id": "1sdf34fdf2wesbb",
+        "flavor_ref": "string",
+        "num": 0
       }
     ]
   },

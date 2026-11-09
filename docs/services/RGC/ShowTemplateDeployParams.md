@@ -33,6 +33,28 @@ hcloud RGC ShowTemplateDeployParams --cli-profile=profileName --template_name=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  variables.[N].default
+    object    变量默认值。
+  variables.[N].name
+    string    变量名称。
+  variables.[N].description
+    string    变量描述。
+  variables.[N].nullable
+    boolean    变量是否可以为空。
+  variables.[N].sensitive
+    boolean    变量是否为敏感字段。
+  variables.[N].type
+    string    变量类型。
+  variables.[N].validations.[N].condition
+    string    校验表达式。
+  variables.[N].validations.[N].error_message
+    string    校验失败后的错误信息。
+  variables.[N].latest_param
+    string    最近一次的部署参数。
+```
 
 ## 输出示例
 

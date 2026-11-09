@@ -43,7 +43,7 @@ hcloud IdentityCenter PutCustomPolicyToPermissionSet --skeleton
 ```json
 {
   "body": {
-    "custom_policy": "value"
+    "custom_policy": "string"
   },
   "path": {
     "instance_id": "value",

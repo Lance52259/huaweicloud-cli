@@ -43,8 +43,8 @@ hcloud IdentityCenter CreateApplicationInstance --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "template_id": "value"
+    "name": "string",
+    "template_id": "string"
   },
   "path": {
     "instance_id": "value"
@@ -64,6 +64,170 @@ hcloud IdentityCenter CreateApplicationInstance --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  application_instance
+    string    应用程序实例
+  application_instance.active_certificate
+    string    已激活的证书
+  application_instance.active_certificate.algorithm
+    string    证书生成算法
+  application_instance.active_certificate.certificate
+    string    应用程序证书
+  application_instance.active_certificate.certificate_id
+    string    应用程序证书Id
+  application_instance.active_certificate.expiry_date
+    integer    证书过期时间
+  application_instance.active_certificate.status
+    string    证书状态
+  application_instance.active_certificate.key_size
+    string    密钥大小
+  application_instance.active_certificate.issue_date
+    integer    证书生成时间
+  application_instance.display
+    string    应用程序显示信息
+  application_instance.display.description
+    string    应用程序描述
+  application_instance.display.display_name
+    string    应用程序显示名称
+  application_instance.display.icon
+    string    应用程序图标
+  application_instance.identity_provider_config
+    string    身份提供商配置信息
+  application_instance.identity_provider_config.issuer_url
+    string    身份提供商issuer
+  application_instance.identity_provider_config.metadata_url
+    string    身份提供商元数据
+  application_instance.identity_provider_config.remote_login_url
+    string    身份提供商远程登录链接
+  application_instance.identity_provider_config.remote_logout_url
+    string    身份提供商远程登出链接
+  application_instance.application_instance_id
+    string    应用程序实例唯一标识ID
+  application_instance.name
+    string    应用程序UUID
+  application_instance.visible
+    boolean    应用程序在门户是否可见
+  application_instance.response_config
+    string    应用程序属性配置信息
+  application_instance.response_config.properties.{*}.source.[N]
+    array<string>    属性映射值
+  application_instance.response_config.subject
+    string    Subject属性映射配置
+  application_instance.response_config.subject.source.[N]
+    array<string>    属性映射值
+  application_instance.response_config.relay_state
+    string    中继状态
+  application_instance.response_config.ttl
+    string    会话过期时间
+  application_instance.response_schema_config
+    string    应用程序Schema属性映射配置信息
+  application_instance.response_schema_config.properties.{*}.attr_name_format
+    string    额外添加的属性的格式
+  application_instance.response_schema_config.properties.{*}.include
+    string    是否包含额外属性
+  application_instance.response_schema_config.subject
+    string    Subject属性映射Schema配置
+  application_instance.response_schema_config.subject.name_id_format
+    string    NameID的格式
+  application_instance.response_schema_config.subject.include
+    string    是否包含NameID
+  application_instance.response_schema_config.supported_name_id_formats.[N]
+    array<string>    应用程序支持的Subject NameID格式
+  application_instance.security_config
+    string    证书配置信息
+  application_instance.security_config.ttl
+    string    证书过期时间
+  application_instance.status
+    string    应用程序实例状态
+  application_instance.template
+    string    应用程序所依赖模板信息
+  application_instance.template.application
+    string    应用程序模板显示信息
+  application_instance.template.application.application_id
+    string    应用程序Id,以app-为前缀
+  application_instance.template.application.display
+    string    应用程序显示信息
+  application_instance.template.application.display.description
+    string    应用程序描述
+  application_instance.template.application.display.display_name
+    string    应用程序显示名称
+  application_instance.template.application.display.icon
+    string    应用程序图标
+  application_instance.template.application.application_type
+    string    应用程序类型
+  application_instance.template.response_config
+    string    应用程序属性配置信息
+  application_instance.template.response_config.properties.{*}.source.[N]
+    array<string>    属性映射值
+  application_instance.template.response_config.subject
+    string    Subject属性映射配置
+  application_instance.template.response_config.subject.source.[N]
+    array<string>    属性映射值
+  application_instance.template.response_config.relay_state
+    string    中继状态
+  application_instance.template.response_config.ttl
+    string    会话过期时间
+  application_instance.template.response_schema_config
+    string    应用程序属性映射配置信息
+  application_instance.template.response_schema_config.properties.{*}.attr_name_format
+    string    额外添加的属性的格式
+  application_instance.template.response_schema_config.properties.{*}.include
+    string    是否包含额外属性
+  application_instance.template.response_schema_config.subject
+    string    Subject属性映射Schema配置
+  application_instance.template.response_schema_config.subject.name_id_format
+    string    NameID的格式
+  application_instance.template.response_schema_config.subject.include
+    string    是否包含NameID
+  application_instance.template.response_schema_config.supported_name_id_formats.[N]
+    array<string>    应用程序支持的Subject NameID格式
+  application_instance.template.sso_protocol
+    string    支持的协议
+  application_instance.template.security_config
+    string    证书配置信息
+  application_instance.template.security_config.ttl
+    string    证书过期时间
+  application_instance.template.service_provider_config
+    string    服务提供商配置信息
+  application_instance.template.service_provider_config.audience
+    string    SAML受众
+  application_instance.template.service_provider_config.require_request_signature
+    boolean    是否需要签名
+  application_instance.template.service_provider_config.consumers.[N].binding
+    string    SAML传输协议
+  application_instance.template.service_provider_config.consumers.[N].default_value
+    boolean    是否是默认接收方
+  application_instance.template.service_provider_config.consumers.[N].location
+    string    SAML ACS Url
+  application_instance.template.service_provider_config.start_url
+    string    应用程序启动Url
+  application_instance.template.template_id
+    string    应用程序模板唯一标识ID
+  application_instance.template.template_version
+    string    应用程序模板版本
+  application_instance.service_provider_config
+    string    服务提供商配置信息
+  application_instance.service_provider_config.audience
+    string    SAML受众
+  application_instance.service_provider_config.require_request_signature
+    boolean    是否需要签名
+  application_instance.service_provider_config.consumers.[N].binding
+    string    SAML传输协议
+  application_instance.service_provider_config.consumers.[N].default_value
+    boolean    是否是默认接收方
+  application_instance.service_provider_config.consumers.[N].location
+    string    SAML ACS Url
+  application_instance.service_provider_config.start_url
+    string    应用程序启动Url
+  application_instance.client_id
+    string    OIDC Client ID
+  application_instance.end_user_visible
+    boolean    用户是否可见
+  application_instance.managed_account
+    string    组员所属账号ID
+```
 
 ## 输出示例
 

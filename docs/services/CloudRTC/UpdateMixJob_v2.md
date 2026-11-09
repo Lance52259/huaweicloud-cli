@@ -97,29 +97,29 @@ hcloud CloudRTC UpdateMixJob/v2 --skeleton
 {
   "body": {
     "mix_param": {
-      "background_image": "value",
-      "default_user_background_image": "value",
+      "background_image": "string",
+      "default_user_background_image": "string",
       "layout_panes": [
         {
-          "crop_mode": "value",
-          "filling_policy": "value",
-          "height": 1,
-          "id": 1,
-          "user_id": "value",
-          "video_type": "value",
-          "width": 1,
-          "x": 1,
-          "y": 1,
-          "zorder": 1
+          "crop_mode": "KEEP_RATIO_PADDING",
+          "filling_policy": "FIXED_USER",
+          "height": 0,
+          "id": 0,
+          "user_id": "string",
+          "video_type": "CAMERASTREAM",
+          "width": 0,
+          "x": 0,
+          "y": 0,
+          "zorder": 0
         }
       ],
-      "layout_template": "value",
-      "max_idle_time": 1,
-      "screen_background_image": "value",
+      "layout_template": "string",
+      "max_idle_time": 0,
+      "screen_background_image": "string",
       "user_background_images": [
         {
-          "image_uri": "value",
-          "user_id": "value"
+          "image_uri": "string",
+          "user_id": "string"
         }
       ]
     }

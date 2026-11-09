@@ -102,32 +102,32 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "backup_source_type": "value",
+    "app_name": "live",
+    "backup_source_type": "PullLivePushLive",
     "backup_source_urls": [
       {}
     ],
     "callback_events": [
       {}
     ],
-    "callback_url": "value",
-    "destination_url": "value",
-    "domain": "value",
-    "dst_area": "value",
-    "end_time": "value",
-    "push_args": "value",
-    "region": "value",
-    "source_type": "value",
+    "callback_url": "callback.example.com",
+    "destination_url": "rtmp://publish.example.com/live/test",
+    "domain": "publish.example.huawei.com",
+    "dst_area": "cn-north",
+    "end_time": "2018-05-19T21:00:00Z",
+    "push_args": "arg1=value1",
+    "region": "cn-north-4",
+    "source_type": "PullLivePushLive",
     "source_urls": [
       {}
     ],
-    "src_area": "value",
-    "start_time": "value",
-    "stream_name": "value",
-    "vod_loop_time": "value",
-    "vod_refresh_type": "value",
-    "vod_start_video_index": 1,
-    "vod_start_video_time": 1
+    "src_area": "cn-north",
+    "start_time": "2018-05-19T18:00:00Z",
+    "stream_name": "test",
+    "vod_loop_time": -1,
+    "vod_refresh_type": "immediate_new_source",
+    "vod_start_video_index": 0,
+    "vod_start_video_time": 0
   },
   "path": {
     "project_id": "value"

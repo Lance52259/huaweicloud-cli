@@ -60,17 +60,17 @@ hcloud LakeFormation CreateFunction --skeleton
 ```json
 {
   "body": {
-    "class_name": "value",
-    "create_time": "value",
-    "function_name": "value",
-    "function_type": "value",
-    "owner": "value",
-    "owner_auth_source_type": "value",
-    "owner_type": "value",
+    "class_name": "string",
+    "create_time": "string",
+    "function_name": "string",
+    "function_type": "JAVA",
+    "owner": "string",
+    "owner_auth_source_type": "IAM",
+    "owner_type": "USER",
     "resource_uris": [
       {
-        "type": "value",
-        "uri": "value"
+        "type": "JAR",
+        "uri": "string"
       }
     ]
   },

@@ -68,22 +68,22 @@ hcloud Meeting SetQosThreshold --skeleton
 {
   "body": {
     "clientCpuMax": {
-      "cpu": 1
+      "cpu": 50
     },
     "jitter": {
-      "receiving": 1,
-      "sending": 1
+      "receiving": 50,
+      "sending": 50
     },
     "latency": {
-      "receiving": 1,
-      "sending": 1
+      "receiving": 50,
+      "sending": 50
     },
     "packetLoss": {
-      "receiving": 1,
-      "sending": 1
+      "receiving": 50,
+      "sending": 50
     },
     "systemCpuMax": {
-      "cpu": 1
+      "cpu": 50
     }
   },
   "query": {

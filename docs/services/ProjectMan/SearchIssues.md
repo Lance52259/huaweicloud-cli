@@ -60,19 +60,19 @@ hcloud ProjectMan SearchIssues --skeleton
 ```json
 {
   "body": {
-    "author_id": "value",
-    "closed_on": "value",
-    "created_on": "value",
-    "developer_id": "value",
-    "due_date": "value",
-    "limit": 1,
-    "offset": 1,
-    "priority_id": "value",
-    "start_date": "value",
-    "status_id": "value",
-    "subject": "value",
-    "tracker_id": "value",
-    "updated_on": "value"
+    "author_id": "4079,4090",
+    "closed_on": "1680278400000,1682783999000",
+    "created_on": "1680278400000,1682783999000",
+    "developer_id": "4079,4090",
+    "due_date": "1680278400000,1682956799000",
+    "limit": 10,
+    "offset": 10,
+    "priority_id": "2,3",
+    "start_date": "1680278400000,1682006399000",
+    "status_id": "5",
+    "subject": "用户",
+    "tracker_id": "5,6,7,3,2",
+    "updated_on": "1680278400000,1682783999000"
   }
 }
 ```

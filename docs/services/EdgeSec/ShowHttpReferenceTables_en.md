@@ -66,24 +66,22 @@ hcloud EdgeSec ShowHttpReferenceTables --cli-profile=profileName --cli-jsonInput
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Reference table list
-  items.description
-    string    Reference table description
-  items.id
-    string    ID of the referenced table
-  items.name
-    string    Reference table name
-  items.producer
-    integer    Source
-  items.timestamp
-    integer    Reference table timestamp
-  items.type
-    string    Reference table type
-  items.values
-    array    Value of the reference table
   total
     integer    Number of referenced tables
+  items.[N].id
+    string    ID of the referenced table
+  items.[N].name
+    string    Reference table name
+  items.[N].type
+    string    Reference table type
+  items.[N].description
+    string    Reference table description
+  items.[N].timestamp
+    integer    Reference table timestamp
+  items.[N].values.[N]
+    array<string>    Value of the reference table
+  items.[N].producer
+    integer    Source
 ```
 
 ## Output Examples

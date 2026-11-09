@@ -148,13 +148,13 @@ hcloud GaussDBforopenGauss ListSlowSqls --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
-    "instance_id": "value",
+    "end_time": 1699241325310,
+    "instance_id": "4a0d8bce30f84a73adebb1dea294ab9cin14",
     "multi_queries": [
       {
-        "condition": "value",
+        "condition": "AND",
         "is_fuzzy": true,
-        "name": "value",
+        "name": "query",
         "values": [
           {}
         ]
@@ -163,8 +163,8 @@ hcloud GaussDBforopenGauss ListSlowSqls --skeleton
     "node_ids": [
       {}
     ],
-    "sql_id": "value",
-    "start_time": 1,
+    "sql_id": "",
+    "start_time": 1699195882188,
     "threshold": 1
   },
   "path": {

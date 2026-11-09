@@ -108,21 +108,21 @@ hcloud SecMaster UpdateComponentConfiguration/v1 --skeleton
   "body": {
     "configuration": [
       {
-        "config_status": "value",
+        "config_status": "UN_SAVED",
         "list": [
           {
-            "file_name": "value",
-            "file_type": "value",
-            "node_id": "value",
+            "file_name": "string",
+            "file_type": "JVM",
+            "node_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
             "param": {
               "{*}": "value"
             },
-            "type": "value"
+            "type": "HISTORY"
           }
         ],
-        "node_id": "value",
-        "node_name": "value",
-        "specification": "value"
+        "node_id": "00000000-0000-0000-0000-000000000000",
+        "node_name": "string",
+        "specification": "string"
       }
     ]
   },

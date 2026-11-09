@@ -47,8 +47,8 @@ hcloud CBR AssociateVaultPolicy --skeleton
     "add_policy_ids": [
       {}
     ],
-    "destination_vault_id": "value",
-    "policy_id": "value"
+    "destination_vault_id": "string",
+    "policy_id": "string"
   },
   "path": {
     "project_id": "value",

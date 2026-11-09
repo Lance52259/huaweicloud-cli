@@ -61,6 +61,15 @@ hcloud GaussDBforNoSQL SetDisasterRecoverySettings --cli-profile=profileName --p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  successed_instance_ids.[N]
+    array<string>    **Definition**
+    Instances for which the percentage of faulty nodes to be taken over is successfully set
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -72,22 +81,6 @@ hcloud GaussDBforNoSQL SetDisasterRecoverySettings --cli-profile=profileName --p
     "d74162b942604190b991d1c39772a66ain06",
     "e74162b942604190b991d1c39772a66ain06"
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

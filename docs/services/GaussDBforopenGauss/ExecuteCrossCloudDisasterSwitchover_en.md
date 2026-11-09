@@ -73,8 +73,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "disaster_type": "value",
-    "post_process_config": "value"
+    "disaster_type": "stream",
+    "post_process_config": "AUTO"
   },
   "path": {
     "instance_id": "value",

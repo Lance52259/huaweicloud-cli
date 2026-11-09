@@ -77,8 +77,8 @@ hcloud MetaStudio ExecuteSmartLiveCommand --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "params": "value",
+    "command": "INSERT_PLAY_SCRIPT",
+    "params": {},
     "review_config": {
       "no_need_review": true
     }

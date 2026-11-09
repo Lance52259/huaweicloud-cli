@@ -101,22 +101,22 @@ hcloud SMN PublishMessage --skeleton
 ```json
 {
   "body": {
-    "locale": "value",
-    "message": "value",
+    "locale": "zh-cn",
+    "message": "Message test message v2",
     "message_attributes": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "smn_protocol",
+        "type": "PROTOCOL",
+        "value": "[\"email\",\"sms\"]"
       }
     ],
-    "message_structure": "value",
-    "message_template_name": "value",
-    "subject": "value",
+    "message_structure": "{   \"default\": \"Message structure test message v2\",   \"sms\": \"Message structure test message v2\",   \"email\": \"Message structure test message v2\",   \"wechat\": \"{\\\"msgtype\\\":\\\"text\\\",\\\"text\\\":{\\\"content\\\":\\\"Message structure test message v2\\\"}}\",   \"dingding\": \"{\\\"msgtype\\\":\\\"markdown\\\",\\\"at\\\":{\\\"atMobiles\\\": [\\\"15XXXXXX\\\"],\\\"atUserIds\\\": [\\\"1234567XXX\\\"],\\\"isAtAll\\\": true},\\\"markdown\\\":{\\\"content\\\":\\\"Message structure test message v2 @15XXXXXX @1234567XXX\\\",\\\"title\\\":\\\"Message structure title\\\"}}\",   \"feishu\": \"{\\\"msgtype\\\":\\\"markdown\\\",\\\"color\\\":\\\"blue\\\",\\\"markdown\\\":{\\\"content\\\":\\\"Message structure test message v2\\\"}}\",   \"welinkRed\": \"{\\\"msgtype\\\":\\\"text\\\",\\\"text\\\":{\\\"content\\\":\\\"Message structure test message v2\\\"}}\",   \"http\": \"Message structure test message v2\",   \"https\": \"Message structure test message v2\",   \"dingTalkBot\": \"{\\\"msgtype\\\":\\\"markdown\\\",\\\"markdown\\\":{\\\"content\\\":\\\"Message structure test message v2 dingTalkBot markdown\\\",\\\"title\\\":\\\"Message structure title\\\"}}\",   \"functionstage\": \"Message structure test message v2\" }",
+    "message_template_name": "confirm_message",
+    "subject": "test message v2",
     "tags": {
       "{*}": "value"
     },
-    "time_to_live": "value"
+    "time_to_live": "3600"
   },
   "path": {
     "project_id": "value",

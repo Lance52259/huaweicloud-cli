@@ -68,20 +68,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "supports_developer_role": true,
           "supports_usage_streaming": true
         },
-        "context_window": 1,
+        "context_window": 128000,
         "cost": {
-          "cache_read": 1,
-          "cache_write": 1,
-          "input": 1,
-          "output": 1
+          "cache_read": 0,
+          "cache_write": 0,
+          "input": 0,
+          "output": 0
         },
-        "description": "value",
+        "description": "Multimodal Understanding Model",
         "input": [
           {}
         ],
-        "max_tokens": 1,
-        "name": "value",
-        "provider_model_id": "value",
+        "max_tokens": 8192,
+        "name": "Qwen3-VL-Plus",
+        "provider_model_id": "qwen3-vl-plus:free",
         "reasoning": true
       }
     ]

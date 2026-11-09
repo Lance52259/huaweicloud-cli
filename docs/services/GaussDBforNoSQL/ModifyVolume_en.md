@@ -84,10 +84,7 @@ Successful response (HTTP 202) fields:
 ### Successful response example (HTTP 202)
 
 ```json
-{
-  "job_id": "6ad4eb1f-73bd-4876-aa31-aa9a1e41c4bc",
-  "order_id": "CS20070721568OVO9"
-}
+"string"
 ```
 
 ## Common Error Codes

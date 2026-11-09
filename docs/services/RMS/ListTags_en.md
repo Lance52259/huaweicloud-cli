@@ -65,6 +65,18 @@ hcloud RMS ListTags --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].tag_key
+    string    Specifies the tag key.
+  value.[N].tag_value.[N]
+    array<string>    Specifies the tag value.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

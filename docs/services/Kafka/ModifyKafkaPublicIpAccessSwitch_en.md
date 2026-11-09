@@ -72,9 +72,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "eip_address": "value",
-    "public_boundwidth": 1,
-    "publicip_id": "value"
+    "eip_address": "string",
+    "public_boundwidth": 0,
+    "publicip_id": "string"
   },
   "path": {
     "instance_id": "value",

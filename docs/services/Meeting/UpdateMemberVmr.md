@@ -50,10 +50,10 @@ hcloud Meeting UpdateMemberVmr --skeleton
 {
   "body": {
     "allowGustFirst": true,
-    "chairPwd": "value",
+    "chairPwd": "666666",
     "gustFirstNotice": true,
-    "gustPwd": "value",
-    "vmrName": "value"
+    "gustPwd": "123456",
+    "vmrName": "云会议室5104"
   },
   "path": {
     "id": "value"

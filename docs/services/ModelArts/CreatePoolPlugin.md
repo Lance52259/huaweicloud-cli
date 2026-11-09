@@ -64,15 +64,15 @@ hcloud ModelArts CreatePoolPlugin --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v2",
+    "kind": "Plugin",
     "spec": {
       "template": {
         "inputs": {
           "{*}": "value"
         },
-        "name": "value",
-        "version": "value"
+        "name": "node-local-dns",
+        "version": "1.6.36"
       }
     }
   },

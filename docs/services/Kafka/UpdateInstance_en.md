@@ -64,13 +64,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "name": "value",
-    "retention_policy": "value",
-    "security_group_id": "value"
+    "description": "string",
+    "enterprise_project_id": "string",
+    "maintain_begin": "string",
+    "maintain_end": "string",
+    "name": "string",
+    "retention_policy": "produce_reject",
+    "security_group_id": "string"
   },
   "path": {
     "instance_id": "value",

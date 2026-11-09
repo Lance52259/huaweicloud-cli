@@ -43,13 +43,13 @@ hcloud Classroom ListPackages --skeleton
 {
   "body": {
     "filter": {
-      "name": "value",
+      "name": "string",
       "tag_names": [
         {}
       ]
     },
-    "page_size": 1,
-    "start_index": 1
+    "page_size": 0,
+    "start_index": 0
   }
 }
 ```

@@ -243,29 +243,29 @@ hcloud CES UpdateAlarmTemplate/v2 --skeleton
   "body": {
     "policies": [
       {
-        "alarm_level": 1,
-        "comparison_operator": "value",
-        "count": 1,
-        "dimension_name": "value",
-        "filter": "value",
+        "alarm_level": 2,
+        "comparison_operator": "\u003e=",
+        "count": 5,
+        "dimension_name": "instance_id",
+        "filter": "sum",
         "hierarchical_value": {
-          "critical": 1,
-          "info": 1,
-          "major": 1,
-          "minor": 1
+          "critical": 12,
+          "info": 4,
+          "major": 10,
+          "minor": 8
         },
-        "metric_name": "value",
-        "namespace": "value",
-        "period": 1,
-        "selected_unit": "value",
-        "suppress_duration": 1,
-        "unit": "value",
-        "value": 1
+        "metric_name": "cpu_util",
+        "namespace": "SYS.ECS",
+        "period": 300,
+        "selected_unit": "Byte/s",
+        "suppress_duration": 0,
+        "unit": "%",
+        "value": 0
       }
     ],
-    "template_description": "value",
-    "template_name": "value",
-    "template_type": 1
+    "template_description": "hello world",
+    "template_name": "my_template",
+    "template_type": 0
   },
   "path": {
     "project_id": "value",

@@ -89,24 +89,24 @@ hcloud MPC CreateRemuxTask --skeleton
 {
   "body": {
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "notify_url": "value",
+    "notify_url": "string",
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output_param": {
-      "format": "value",
+      "format": "string",
       "remove_meta": true,
-      "segment_duration": 1
+      "segment_duration": 0
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

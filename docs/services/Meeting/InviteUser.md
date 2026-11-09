@@ -57,13 +57,13 @@ hcloud Meeting InviteUser --skeleton
 ```json
 {
   "body": {
-    "contact": "value",
-    "country": "value",
-    "deptCode": "value",
-    "desc": "value",
-    "name": "value",
-    "sortLevel": 1,
-    "title": "value"
+    "contact": "string",
+    "country": "string",
+    "deptCode": "string",
+    "desc": "string",
+    "name": "string",
+    "sortLevel": 0,
+    "title": "string"
   }
 }
 ```

@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_ids": [
       {}
     ],
-    "log_type": "value"
+    "log_type": "slow_log"
   },
   "path": {
     "project_id": "value"
@@ -66,14 +66,6 @@ hcloud GaussDBforNoSQL DeleteLtsConfigs --cli-profile=profileName --cli-jsonInpu
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

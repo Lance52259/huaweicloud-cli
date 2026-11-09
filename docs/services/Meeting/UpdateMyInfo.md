@@ -46,11 +46,11 @@ hcloud Meeting UpdateMyInfo --skeleton
 ```json
 {
   "body": {
-    "desc": "value",
-    "englishName": "value",
-    "name": "value",
-    "signature": "value",
-    "title": "value"
+    "desc": "张三的备注信息",
+    "englishName": "Zhangsan",
+    "name": "张三",
+    "signature": "张三的签名信息",
+    "title": "Project Manager"
   }
 }
 ```

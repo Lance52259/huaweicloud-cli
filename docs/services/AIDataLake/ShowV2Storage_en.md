@@ -40,43 +40,81 @@ hcloud AIDataLake ShowV2Storage --cli-profile=profileName --storage_id=value --w
 Successful response (HTTP 200) fields:
 
 ```text
-  capacity
-    string    **Parameter Description**: Storage resource capacity configuration。
-  capacity.avail_capacity
-    number    **Parameter Description**: Resource storage available capacity size.
-  capacity.size
-    number    **Parameter Description**: Resource storage capacity size.
-  capacity.spec_code
-    string    **Parameter Description**: Resource specification.
-  capacity.type
-    string    **Parameter Description**: Resource type.
+  id
+    string    **Parameter Description**: Storage resource ID.
+    **Value Range**: Length is 1-64.
+  share_id
+    string    **Parameter Description**: sfs Turbo file system ID.
+    **Value Range**: Length is 1-64.
+  name
+    string    **Parameter Description**: Storage resource name.
+    **Value Range**: Following RFC 1035 specification, length is 1-63, lowercase letters, numbers, hyphens; starts with a letter; ends with a letter or number.
+  description
+    string    **Parameter Description**: Resource description information.
+    **Value Range**: Length is1~500。
+  status
+    string    **Parameter Description**: Storage resource status.
+  status
+    string    **Parameter Description**: Storagestatus。
     **Value Range**: 
-      - File: File storage.
-      - Cache: Cache storage.
+      - CREATING: Creating.
+      - RUNNING: Running.
+      - CREATE_FAILED: Creation failed.
+      - DELETING: Deleting.
+      - DELETED: Deleted.
+      - UPDATING: Updating.
+      - UPDATE_FAILED: Update failed.
+      - DELETE_FAILED: Deletion failed.
+      - FROZEN：Frozen.
+      - EXPANDING: Expanding.
+      - EXPANDING_FAILED: Expansion failed.
   charge_mode
     string    **Parameter Description**: Billing mode.
     **Value Range**: 
       - postPaid: Pay-per-use billing.
       - prePaid: Subscription billing.
+  charge_mode
+    string    **Parameter Description**: Billing mode.
+    **Value Range**: 
+      - postPaid: Pay-per-use billing.
+      - prePaid: Subscription billing.
+  capacity
+    string    **Parameter Description**: Storage resource capacity configuration。
+  capacity.type
+    string    **Parameter Description**: Resource type.
+    **Value Range**: 
+      - File: File storage.
+      - Cache: Cache storage.
+  capacity.size
+    number    **Parameter Description**: Resource storage capacity size.
+  capacity.spec_code
+    string    **Parameter Description**: Resource specification.
+  capacity.avail_capacity
+    number    **Parameter Description**: Resource storage available capacity size.
   create_time
     string    -
+  create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  update_time
+    string    -
+  update_time
+    string    **Parameter Description**: Resource update time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
   creator
     string    **Parameter Description**: Resource owner information.
-  creator.domain_id
-    string    **Parameter Description**: Tenant ID.
-    **Value Range**: Length is 1-64 characters.
   creator.domain_name
     string    **Parameter Description**: Tenant name.
     **Value Range**: Length is 1-64 characters.
-  creator.user_id
-    string    **Parameter Description**: User ID.
+  creator.domain_id
+    string    **Parameter Description**: Tenant ID.
     **Value Range**: Length is 1-64 characters.
   creator.user_name
     string    **Parameter Description**: User name.
     **Value Range**: Length is 1-64 characters.
-  description
-    string    **Parameter Description**: Resource description information.
-    **Value Range**: Length is1~500。
+  creator.user_id
+    string    **Parameter Description**: User ID.
+    **Value Range**: Length is 1-64 characters.
   error
     string    **Parameter Description**: Text message content returned on failure, including error code and error description.
   error.error_code
@@ -85,19 +123,6 @@ Successful response (HTTP 200) fields:
   error.error_msg
     string    **Parameter Description**: Error when status is failed message.
     **Value Range**: Length is 0-1024 characters.
-  id
-    string    **Parameter Description**: Storage resource ID.
-    **Value Range**: Length is 1-64.
-  name
-    string    **Parameter Description**: Storage resource name.
-    **Value Range**: Following RFC 1035 specification, length is 1-63, lowercase letters, numbers, hyphens; starts with a letter; ends with a letter or number.
-  share_id
-    string    **Parameter Description**: sfs Turbo file system ID.
-    **Value Range**: Length is 1-64.
-  status
-    string    **Parameter Description**: Storage resource status.
-  update_time
-    string    -
 ```
 
 ## Output Examples
@@ -112,8 +137,8 @@ Successful response (HTTP 200) fields:
     "spec_code": "aidatalake.storage.sfsturbo.40MBps",
     "type": "File"
   },
-  "charge_mode": "postPaid",
-  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "charge_mode": {},
+  "create_time": {},
   "creator": {
     "domain_id": "string",
     "domain_name": "string",
@@ -128,8 +153,53 @@ Successful response (HTTP 200) fields:
   "id": "string",
   "name": "string",
   "share_id": "string",
-  "status": "RUNNING",
-  "update_time": "2025-01-10T03:37:12.000+00:00"
+  "status": {},
+  "update_time": {}
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

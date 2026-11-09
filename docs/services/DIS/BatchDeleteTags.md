@@ -58,11 +58,11 @@ hcloud DIS BatchDeleteTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "delete",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },

@@ -30,6 +30,20 @@ hcloud RAM ListQuota --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.resources.[N].type
+    string    配额类型。resource_share账号创建资源共享的数量，resource_association资源共享关联的资源数量，principal_association资源共享关联的身份数量，permission_association资源共享关联的权限数量，tag_association资源共享关联的标签数量。
+  quotas.resources.[N].quota
+    integer    总配额数量。
+  quotas.resources.[N].min
+    integer    最小配额。
+  quotas.resources.[N].max
+    integer    最大配额。
+  quotas.resources.[N].used
+    integer    已使用的配额数量。
+```
 
 ## 输出示例
 

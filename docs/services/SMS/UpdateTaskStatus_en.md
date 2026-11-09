@@ -57,9 +57,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "is_need_consistency_check": true,
-    "operation": "value",
+    "operation": "start",
     "switch_hce": true,
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "task_id": "value"

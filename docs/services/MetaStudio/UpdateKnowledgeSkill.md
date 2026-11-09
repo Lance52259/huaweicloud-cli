@@ -48,8 +48,8 @@ hcloud MetaStudio UpdateKnowledgeSkill --skeleton
 ```json
 {
   "body": {
-    "identify": "value",
-    "name": "value"
+    "identify": "SKILL_BUSINESS_CONSULT",
+    "name": "业务咨询"
   },
   "path": {
     "project_id": "value",

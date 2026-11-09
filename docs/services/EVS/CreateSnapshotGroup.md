@@ -118,12 +118,12 @@ hcloud EVS CreateSnapshotGroup --skeleton
 {
   "body": {
     "snapshot_group": {
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "incremental": true,
       "instant_access": true,
-      "name": "value",
-      "server_id": "value",
+      "name": "string",
+      "server_id": "string",
       "tags": {
         "{*}": "value"
       },

@@ -50,10 +50,10 @@ hcloud SA CreatePlaybookAction/v2 --skeleton
 ```json
 {
   "body": {
-    "action_id": "value",
-    "action_type": "value",
-    "description": "value",
-    "name": "value",
+    "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "action_type": "aopworkflow",
+    "description": "This my XXXX",
+    "name": "MyXXX",
     "sort_order": "value"
   },
   "path": {

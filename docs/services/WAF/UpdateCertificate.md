@@ -56,9 +56,9 @@ hcloud WAF UpdateCertificate --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "key": "value",
-    "name": "value"
+    "content": "string",
+    "key": "string",
+    "name": "string"
   },
   "path": {
     "certificate_id": "value",

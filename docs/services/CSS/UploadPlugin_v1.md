@@ -42,8 +42,8 @@ hcloud CSS UploadPlugin/v1 --skeleton
 ```json
 {
   "body": {
-    "bucketName": "value",
-    "pluginObject": "value"
+    "bucketName": "string",
+    "pluginObject": "string"
   },
   "path": {
     "clusterId": "value",

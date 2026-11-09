@@ -66,20 +66,20 @@ hcloud OMS RetryTaskGroup --skeleton
 ```json
 {
   "body": {
-    "connection_string": "value",
-    "dst_ak": "value",
-    "dst_crypto_type": "value",
-    "dst_kms_key_id": "value",
-    "dst_sk": "value",
-    "json_auth_file": "value",
-    "migrate_failed_object": true,
-    "source_cdn_authentication_key": "value",
-    "source_cdn_crypto_type": "value",
-    "source_cdn_kms_key_id": "value",
-    "src_ak": "value",
-    "src_crypto_type": "value",
-    "src_kms_key_id": "value",
-    "src_sk": "value"
+    "connection_string": "string",
+    "dst_ak": "AMFKYZ2J...........",
+    "dst_crypto_type": "DEFAULT",
+    "dst_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "dst_sk": "lIJPzzPBgJHvEDZh67NvF.................",
+    "json_auth_file": "string",
+    "migrate_failed_object": "false",
+    "source_cdn_authentication_key": "AtqPaHv2cBxxxxxxx...",
+    "source_cdn_crypto_type": "DEFAULT",
+    "source_cdn_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_ak": "AMFKYZ2J...........",
+    "src_crypto_type": "DEFAULT",
+    "src_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_sk": "lIJPzzPBgJHvEDZh67NvF................."
   },
   "path": {
     "group_id": "value",

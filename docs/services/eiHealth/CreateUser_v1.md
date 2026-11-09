@@ -58,18 +58,18 @@ hcloud eiHealth CreateUser/v1 --skeleton
 ```json
 {
   "body": {
-    "areacode": "value",
-    "email": "value",
-    "name": "value",
-    "password": "value",
-    "phone": "value",
-    "role": "value",
+    "areacode": "0086",
+    "email": "example@huawei.com",
+    "name": "example_user_{@UniqueIndex}",
+    "password": "Password@123",
+    "phone": "12345678910",
+    "role": "ADMIN",
     "settings": {
-      "cpu_quota": 1,
-      "job_quota": 1,
+      "cpu_quota": 50,
+      "job_quota": 10,
       "job_timeout": 1,
-      "mem_quota": 1,
-      "projects_per_user": 1
+      "mem_quota": 128,
+      "projects_per_user": 2
     }
   },
   "path": {

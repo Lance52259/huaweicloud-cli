@@ -32,6 +32,64 @@ hcloud Config ShowOrganizationPolicyAssignment --cli-profile=profileName --organ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  owner_id
+    string    组织合规规则创建者。
+  organization_id
+    string    组织ID。
+  organization_policy_assignment_urn
+    string    组织合规规则资源唯一标识。
+  organization_policy_assignment_id
+    string    组织合规规则ID。
+  organization_policy_assignment_name
+    string    组织合规规则名称。
+  excluded_accounts.[N]
+    array<string>    排除配置规则的帐号。
+  description
+    string    描述信息。
+  period
+    string    触发周期。
+  policy_filter.region_id
+    string    区域ID
+  policy_filter.resource_provider
+    string    云服务名称
+  policy_filter.resource_type
+    string    资源类型
+  policy_filter.resource_id
+    string    资源ID
+  policy_filter.tag_key
+    string    标签键
+  policy_filter.tag_value
+    string    标签值
+  policy_filter_v2.region_ids.[N]
+    array<string>    区域ID
+  policy_filter_v2.resource_types.[N]
+    array<string>    云服务类型，例如iam.users
+  policy_filter_v2.resource_ids.[N]
+    array<string>    资源ID
+  policy_filter_v2.tag_key_logic
+    string    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  policy_filter_v2.tags.[N].key
+    string    标签key
+  policy_filter_v2.tags.[N].values.[N]
+    array<string>    标签值
+  policy_filter_v2.exclude_tag_key_logic
+    string    参数exclude_tags的取值逻辑，例如exclude_tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  policy_filter_v2.exclude_tags.[N].key
+    string    标签key
+  policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    标签值
+  parameters.{*}.value
+    object    规则参数值
+  policy_definition_id
+    string    策略ID。
+  created_at
+    string    创建时间。
+  updated_at
+    string    更新时间。
+```
 
 ## 输出示例
 

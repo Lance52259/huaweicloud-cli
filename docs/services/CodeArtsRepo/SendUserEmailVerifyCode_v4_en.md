@@ -37,6 +37,15 @@ hcloud CodeArtsRepo SendUserEmailVerifyCode/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  result
+    string    **Definition**
+    Result of sending an email verification code.
+    **Range**
+    1–1,000 characters.
+```
 
 ## Output Examples
 

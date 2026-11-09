@@ -72,25 +72,25 @@ hcloud Octopus UpdateSimExtensions --skeleton
 ```json
 {
   "body": {
-    "created_at": 1,
-    "description": "value",
+    "created_at": 0,
+    "description": "string",
     "file": {
-      "bucket": "value",
-      "created_at": 1,
-      "filename": "value",
-      "path": "value",
+      "bucket": "string",
+      "created_at": 0,
+      "filename": "string",
+      "path": "string",
       "ready": true,
-      "sha256": "value",
-      "updated_at": 1,
-      "url": "value"
+      "sha256": "string",
+      "updated_at": 0,
+      "url": "string"
     },
-    "filename": "value",
-    "id": 1,
-    "mount_path": "value",
-    "name": "value",
-    "status": 1,
-    "updated_at": 1,
-    "url": "value"
+    "filename": "string",
+    "id": 0,
+    "mount_path": "string",
+    "name": "string",
+    "status": 0,
+    "updated_at": 0,
+    "url": "string"
   },
   "path": {
     "id": 1,
@@ -114,42 +114,40 @@ hcloud Octopus UpdateSimExtensions --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
+  url
+    string    -
+  id
+    integer    -
   created_at
     number    -
+  updated_at
+    number    -
+  filename
+    string    文件名称
+  status
+    integer    状态
+  name
+    string    名称
   description
     string    描述
-  file
+  mount_path
+    string    挂载路径
+  file.url
     string    -
-  file.bucket
+  file.sha256
     string    -
   file.created_at
     number    -
-  file.filename
-    string    -
+  file.updated_at
+    number    -
   file.path
+    string    -
+  file.bucket
+    string    -
+  file.filename
     string    -
   file.ready
     boolean    -
-  file.sha256
-    string    -
-  file.updated_at
-    number    -
-  file.url
-    string    -
-  filename
-    string    文件名称
-  id
-    integer    -
-  mount_path
-    string    挂载路径
-  name
-    string    名称
-  status
-    integer    状态
-  updated_at
-    number    -
-  url
-    string    -
 ```
 
 ## 输出示例

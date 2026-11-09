@@ -62,9 +62,9 @@ hcloud WAF CreateAntiTamperRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "hostname": "value",
-    "url": "value"
+    "description": "string",
+    "hostname": "string",
+    "url": "string"
   },
   "path": {
     "policy_id": "value",

@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --id
     required    string    path    Instance ID.
-  --cloud_connection
-    required    object    body    -
   --cloud_connection.description
     optional    string    body    Resource description. Angle brackets (<>) are not allowed.
   --cloud_connection.name
@@ -46,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cloud_connection": {
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -69,6 +67,50 @@ hcloud CC UpdateCloudConnection/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  cloud_connection.id
+    string    Instance ID.
+  cloud_connection.name
+    string    Instance name.
+  cloud_connection.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  cloud_connection.domain_id
+    string    ID of the account that the instance belongs to.
+  cloud_connection.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  cloud_connection.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  cloud_connection.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  cloud_connection.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  cloud_connection.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  cloud_connection.status
+    string    Cloud connection status.
+    
+    **ACTIVE**: The cloud connection is available.
+  cloud_connection.sites.[N]
+    array<string>    Site list.
+  cloud_connection.site_peerings.[N]
+    array<string>    Peer links of a site.
+  cloud_connection.admin_state_up
+    boolean    Administrative status of the cloud connection.
+  cloud_connection.used_scene
+    string    Application scenarios of a cloud connection.
+    
+    **VPC**: Each cloud connection is used to connect VPCs.
+  cloud_connection.network_instance_number
+    integer    Number of the network instances loaded to the cloud connection.
+  cloud_connection.bandwidth_package_number
+    integer    Number of the bandwidth packages bound to the cloud connection.
+  cloud_connection.inter_region_bandwidth_number
+    integer    Number of the inter-region bandwidths configured for the cloud connection.
+```
 
 ## Output Examples
 

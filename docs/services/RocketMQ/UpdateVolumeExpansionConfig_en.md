@@ -85,9 +85,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "auto_volume_expand_enable": true,
-    "expand_increment": 1,
-    "expand_threshold": 1,
-    "max_volume_size": 1
+    "expand_increment": 10,
+    "expand_threshold": 80,
+    "max_volume_size": 700
   },
   "path": {
     "instance_id": "value",

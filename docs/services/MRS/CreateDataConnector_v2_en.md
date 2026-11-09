@@ -38,6 +38,12 @@ hcloud MRS CreateDataConnector/v2 --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  connector_id
+    string    Data connection ID returned by the system after a data connection is created.
+```
 
 ## Output Examples
 

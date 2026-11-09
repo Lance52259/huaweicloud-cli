@@ -84,8 +84,8 @@ hcloud AOS ApplyExecutionPlan --skeleton
 ```json
 {
   "body": {
-    "execution_plan_id": "value",
-    "stack_id": "value"
+    "execution_plan_id": "string",
+    "stack_id": "string"
   },
   "path": {
     "execution_plan_name": "value",

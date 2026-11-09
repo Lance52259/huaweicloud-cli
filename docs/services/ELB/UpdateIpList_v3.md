@@ -84,14 +84,14 @@ hcloud ELB UpdateIpList/v3 --skeleton
 {
   "body": {
     "ipgroup": {
-      "description": "value",
+      "description": "string",
       "ip_list": [
         {
-          "description": "value",
-          "ip": "value"
+          "description": "string",
+          "ip": "string"
         }
       ],
-      "name": "value"
+      "name": "test_ipg"
     }
   },
   "path": {

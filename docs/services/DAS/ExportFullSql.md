@@ -90,47 +90,47 @@ hcloud DAS ExportFullSql --skeleton
 ```json
 {
   "body": {
-    "affect_max": 1,
-    "affect_min": 1,
-    "bucket_name": "value",
+    "affect_max": 0,
+    "affect_min": 0,
+    "bucket_name": "string",
     "client_ip_list": [
       {}
     ],
-    "cost_max": 1,
-    "cost_min": 1,
+    "cost_max": 0,
+    "cost_min": 0,
     "db_list": [
       {}
     ],
-    "end_at": 1,
+    "end_at": 1764245632000,
     "export_column_list": [
       {}
     ],
     "fuzzy": true,
-    "instance_id": "value",
-    "keyword": "value",
-    "node_id": "value",
+    "instance_id": "string",
+    "keyword": "string",
+    "node_id": "string",
     "operation_list": [
       {}
     ],
-    "return_max": 1,
-    "return_min": 1,
-    "scan_max": 1,
-    "scan_min": 1,
+    "return_max": 0,
+    "return_min": 0,
+    "scan_max": 0,
+    "scan_min": 0,
     "session_id_list": [
       {}
     ],
-    "start_at": 1,
+    "start_at": 1764216832000,
     "status_list": [
       {}
     ],
-    "task_id": 1,
+    "task_id": 0,
     "task_ids": [
       {}
     ],
     "thread_id_list": [
       {}
     ],
-    "time_zone": "value",
+    "time_zone": "string",
     "trx_id_list": [
       {}
     ],

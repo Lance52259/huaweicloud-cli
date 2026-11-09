@@ -102,38 +102,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enable_dns": true,
     "enable_whitelist": true,
-    "endpoint_service_id": "value",
-    "ip_version": "value",
-    "ipv6_address": "value",
-    "policy_document": "value",
+    "endpoint_service_id": "string",
+    "ip_version": "ipv4",
+    "ipv6_address": "string",
+    "policy_document": {},
     "policy_statement": [
       {
         "Action": [
           {}
         ],
-        "Condition": "value",
-        "Effect": "value",
+        "Condition": {},
+        "Effect": "Allow",
         "Resource": [
           {}
         ],
-        "Sid": "value"
+        "Sid": "string"
       }
     ],
-    "port_ip": "value",
+    "port_ip": "string",
     "routetables": [
       {}
     ],
-    "subnet_id": "value",
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value",
+    "vpc_id": "string",
     "whitelist": [
       {}
     ]

@@ -62,22 +62,22 @@ hcloud CodeArtsBuild CreateTemplates --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "This is a description",
+    "name": "example_name",
     "parameters": [
       {
-        "name": "value",
+        "name": "hudson.model.StringParameterDefinition",
         "params": [
           {
             "limits": [
               {
-                "disable": "value",
-                "display_name": "value",
-                "name": "value"
+                "disable": "string",
+                "display_name": "string",
+                "name": "string"
               }
             ],
-            "name": "value",
-            "value": "value"
+            "name": "name",
+            "value": "codeBranch"
           }
         ]
       }
@@ -86,16 +86,16 @@ hcloud CodeArtsBuild CreateTemplates --skeleton
       "steps": [
         {
           "enable": true,
-          "module_id": "value",
-          "name": "value",
+          "module_id": "devcloud2018.codeci_action_20043.action",
+          "name": "Maven构建",
           "properties": {
             "{*}": "value"
           },
-          "version": "value"
+          "version": 20231001.6
         }
       ]
     },
-    "tool_type": "value"
+    "tool_type": "example_tool_type"
   }
 }
 ```

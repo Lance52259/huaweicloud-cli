@@ -58,10 +58,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "code": "value",
-    "oper_type": "value",
-    "query_begin_time": 1,
-    "query_end_time": 1
+    "code": "on",
+    "oper_type": "switch",
+    "query_begin_time": 1752974753000,
+    "query_end_time": 1753427733000
   },
   "path": {
     "busi_type": "value",

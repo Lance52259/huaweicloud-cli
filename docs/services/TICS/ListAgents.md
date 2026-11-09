@@ -67,6 +67,43 @@ hcloud TICS ListAgents --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].agent_id
+    string    可信节点id
+  lists.[N].agent_name
+    string    可信节点名称
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].creator_domain_id
+    string    创建者租户id
+  lists.[N].creator_user_name
+    string    创建者名称
+  lists.[N].deploy_status
+    string    部署状态
+    ABNORMAL.正常,RESTARTING.重启中,RESTART_FAILED.重启失败，ROLLBACKING.回滚中，STARTING.启动中，DEPLOYING.创建中,DEPLOY_FAILED.创建失败,DEPLOY_SUCCESS.创建成功,RUNNING.运行中,DELETING.删除中,DELETE_FAILED.删除失败,DELETE_SUCCESS.删除成功,UPGRADING.升级中,UPGRADE_FAILED.升级失败,ROLLBACK.回退中,ROLLBACK_FAILED.回退失败,SUCCESS.成功,FAILED.失败,TO_START.待开始,IN_PROGRESS.进行中
+  lists.[N].deploy_type
+    string    部署类型 CCE,IEF,EXTERNAL
+  lists.[N].deployment_event_information
+    string    部署事件状态
+  lists.[N].enable_delete
+    boolean    是否可删除
+  lists.[N].enable_upgrade
+    boolean    是否可升级
+  lists.[N].image_version
+    string    节点镜像版本
+  lists.[N].is_high_avail
+    boolean    节点是否高可用
+  lists.[N].league_id
+    string    联盟ID
+  lists.[N].league_name
+    string    联盟名称
+  lists.[N].league_version
+    string    联盟版本
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

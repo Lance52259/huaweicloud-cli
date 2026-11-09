@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "package_name": "value",
+    "package_name": "internal-doc-helper.tar.gz",
     "regions": [
       {}
     ],
-    "slug": "value",
-    "version": "value"
+    "slug": "internal-doc-helper",
+    "version": "1.0.0"
   }
 }
 ```

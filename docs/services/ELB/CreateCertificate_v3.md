@@ -175,20 +175,20 @@ hcloud ELB CreateCertificate/v3 --skeleton
   "body": {
     "certificate": {
       "admin_state_up": true,
-      "certificate": "value",
-      "description": "value",
-      "domain": "value",
-      "enc_certificate": "value",
-      "enc_private_key": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
-      "private_key": "value",
-      "project_id": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
-      "scm_certificate_id": "value",
-      "source": "value",
-      "type": "value"
+      "certificate": "string",
+      "description": "string",
+      "domain": "string",
+      "enc_certificate": "string",
+      "enc_private_key": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
+      "private_key": "string",
+      "project_id": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "scm_certificate_id": "string",
+      "source": "string",
+      "type": "server"
     }
   },
   "path": {

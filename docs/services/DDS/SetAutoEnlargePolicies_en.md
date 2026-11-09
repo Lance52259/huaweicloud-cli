@@ -51,13 +51,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policies": [
       {
-        "instance_id": "value",
-        "size": 1,
-        "step": 1,
-        "threshold": 1
+        "instance_id": "string",
+        "size": 0,
+        "step": 0,
+        "threshold": 0
       }
     ],
-    "switch_option": "value"
+    "switch_option": "off"
   },
   "path": {
     "project_id": "value"

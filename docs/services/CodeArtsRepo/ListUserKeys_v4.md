@@ -38,6 +38,31 @@ hcloud CodeArtsRepo ListUserKeys/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  keys.[N].id
+    integer    **参数解释：**
+    密钥id。
+  keys.[N].title
+    string    **参数解释：**
+    密钥名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  keys.[N].key
+    string    **参数解释：**
+    公钥。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  keys.[N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  total
+    integer    **参数解释：**
+    结果条数。
+```
 
 ## 输出示例
 

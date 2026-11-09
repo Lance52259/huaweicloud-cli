@@ -43,11 +43,11 @@ Successful response (HTTP 200) fields:
   volumeAttachments.[N].volumeId
     string    Specifies the EVS disk ID in UUID format.
   volumeAttachments.[N].size
-        Specifies the EVS disk size in GB.
+    integer    Specifies the EVS disk size in GB.
   volumeAttachments.[N].pciAddress
     string    Specifies the PCI address.
   volumeAttachments.[N].bootIndex
-        Specifies the EVS disk boot sequence.
+    integer    Specifies the EVS disk boot sequence.
     
     0 indicates the system disk.
     Non-0 indicates a data disk.

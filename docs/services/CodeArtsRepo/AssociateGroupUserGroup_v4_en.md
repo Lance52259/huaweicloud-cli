@@ -39,6 +39,20 @@ hcloud CodeArtsRepo AssociateGroupUserGroup/v4 --cli-profile=profileName --proje
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  success.[N].id
+    string    User ID
+  success.[N].iam_id
+    string    iam_id
+  success.[N].name
+    string    Member name
+  failure.[N].iam_id
+    string    iam_id
+  failure.[N].message.[N]
+    array<string>    Failure cause
+```
 
 ## Output Examples
 

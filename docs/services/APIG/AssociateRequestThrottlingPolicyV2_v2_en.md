@@ -51,7 +51,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "publish_ids": [
       {}
     ],
-    "strategy_id": "value"
+    "strategy_id": "0325b6712d504614986822102262695d"
   },
   "path": {
     "instance_id": "value",
@@ -72,6 +72,25 @@ hcloud APIG AssociateRequestThrottlingPolicyV2/v2 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  throttle_applys.[N].apply_time
+    string    Binding time.
+  throttle_applys.[N].id
+    string    Binding record ID.
+  throttle_applys.[N].publish_id
+    string    API publication record ID.
+  throttle_applys.[N].scope
+    integer    Scope of the policy.
+    - 1: the API
+    - 2: a user
+    - 3: an app
+    
+    Currently, only "1" is supported.
+  throttle_applys.[N].strategy_id
+    string    Request throttling policy ID.
+```
 
 ## Output Examples
 

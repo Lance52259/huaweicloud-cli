@@ -31,6 +31,12 @@ hcloud RGC ShowComplianceStatusForOrganizationalUnit --cli-profile=profileName -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  compliance_status
+    string    合规状态。
+```
 
 ## 输出示例
 

@@ -61,12 +61,12 @@ hcloud DDM CreateUsers --skeleton
         ],
         "databases": [
           {
-            "name": "value"
+            "name": "DDMdb1"
           }
         ],
-        "description": "value",
-        "name": "value",
-        "password": "value"
+        "description": "",
+        "name": "DDMuser1",
+        "password": "Axejs@98a"
       }
     ]
   },

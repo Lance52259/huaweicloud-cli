@@ -101,34 +101,34 @@ hcloud SecMaster CreateCustomizedCompliancePackage/v2 --skeleton
 ```json
 {
   "body": {
-    "areas": "value",
-    "check_items_num": 1,
-    "classify": "value",
-    "description": "value",
+    "areas": "test",
+    "check_items_num": 0,
+    "classify": "test",
+    "description": "测试遵从包",
     "has_auto_check_items": true,
-    "name": "value",
-    "owner": "value",
-    "region": "value",
+    "name": "testForApie",
+    "owner": "测试",
+    "region": "test",
     "spec_catalog_vo_list": [
       {
         "check_items": [
           {
-            "name": "value",
-            "uuid": "value"
+            "name": "测试检查项",
+            "uuid": "3f9d8c0e-2a1b-4d3c-9a7b-1f2e3d4c5b6a"
           }
         ],
         "is_leaf": true,
-        "level_number": 1,
-        "parent": "value",
-        "root": "value",
-        "serial_number": 1,
-        "uuid": "value"
+        "level_number": 0,
+        "parent": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+        "root": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+        "serial_number": 2,
+        "uuid": "909494e3-558e-46b6-a9eb-07a8e18ca621"
       }
     ],
-    "state": 1,
-    "type": 1,
-    "uuid": "value",
-    "version": "value"
+    "state": 0,
+    "type": 0,
+    "uuid": "102c8876-f111-4ee9-b499-80450711df6f",
+    "version": "1.0"
   },
   "path": {
     "project_id": "value",

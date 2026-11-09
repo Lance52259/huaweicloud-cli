@@ -139,11 +139,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "databases": [
       {
-        "name": "value"
+        "name": "logicdbname"
       }
     ],
-    "description": "value",
-    "password_lifetime": 1
+    "description": "user for project a",
+    "password_lifetime": "365"
   },
   "path": {
     "instance_id": "value",

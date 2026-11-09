@@ -48,7 +48,7 @@ hcloud IDT AddAttributeattribute --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "attrIds": [
         {}
@@ -56,8 +56,8 @@ hcloud IDT AddAttributeattribute --skeleton
       "attrNames": [
         {}
       ],
-      "holderId": "value",
-      "modelNameEn": "value"
+      "holderId": "string",
+      "modelNameEn": "string"
     }
   },
   "path": {

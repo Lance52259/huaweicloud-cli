@@ -72,12 +72,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "extension_name": "value",
-    "extension_status": "value",
+    "extension_name": "telescope",
+    "extension_status": "none",
     "instance_ids": [
       {}
     ],
-    "uniagent_status": "value"
+    "uniagent_status": "none"
   },
   "path": {
     "project_id": "value"

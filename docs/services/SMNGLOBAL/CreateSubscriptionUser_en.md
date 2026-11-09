@@ -88,55 +88,55 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "callnotify": {
-      "endpoint": "value",
+      "endpoint": "string",
       "verification_code_enabled": true
     },
     "ding_talk_bot": {
-      "app_key": "value",
-      "app_secret": "value",
-      "endpoint": "value",
-      "robot_code": "value"
+      "app_key": "string",
+      "app_secret": "string",
+      "endpoint": "string",
+      "robot_code": "string"
     },
     "dingding": {
-      "endpoint": "value",
-      "keyword": "value",
-      "sign_secret": "value"
+      "endpoint": "string",
+      "keyword": "keyword1",
+      "sign_secret": "wTsXNUPeSDrpYzJBHYevFSWlmCIDiYHkJMYPPWWYUHysCanTlykUxVjJnXXqPhQIXCnZuwVUHQnHgpgx"
     },
     "email": {
-      "endpoint": "value"
+      "endpoint": "string"
     },
     "feishu": {
-      "endpoint": "value",
-      "keyword": "value",
-      "sign_secret": "value"
+      "endpoint": "string",
+      "keyword": "keyword1",
+      "sign_secret": "wTsXNUPeSDrpYzJBHYevFSWlmCIDiYHkJMYPPWWYUHysCanTlykUxVjJnXXqPhQIXCnZuwVUHQnHgpgx"
     },
     "group": [
       {}
     ],
     "http": {
-      "endpoint": "value",
+      "endpoint": "string",
       "header": {
         "{*}": "value"
       }
     },
     "https": {
-      "endpoint": "value",
+      "endpoint": "string",
       "header": {
         "{*}": "value"
       }
     },
-    "name": "value",
+    "name": "SubscriptionUserName",
     "sms": {
-      "endpoint": "value",
+      "endpoint": "string",
       "verification_code_enabled": true
     },
     "wechat": {
-      "endpoint": "value"
+      "endpoint": "string"
     },
     "welink": {
-      "client_id": "value",
-      "client_secret": "value",
-      "endpoint": "value"
+      "client_id": 2.0220908111701517e+22,
+      "client_secret": "fa7f59b7-6e72-4734-a136-ecb582jug-123",
+      "endpoint": "string"
     }
   },
   "path": {

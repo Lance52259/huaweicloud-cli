@@ -59,8 +59,8 @@ hcloud GaussDB ExpandGaussMySqlProxy --skeleton
 ```json
 {
   "body": {
-    "node_num": 1,
-    "proxy_id": "value",
+    "node_num": 0,
+    "proxy_id": "string",
     "proxy_nodes_az_list": [
       {}
     ]

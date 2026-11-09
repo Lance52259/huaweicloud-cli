@@ -83,6 +83,30 @@ hcloud CDN ShowHistoryTasks/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    总共的任务个数。
+  tasks.[N].id
+    string    任务id。
+  tasks.[N].task_type
+    string    任务的类型， 其值可以为refresh：刷新任务，或preheating：预热任务。
+  tasks.[N].status
+    string    刷新结果。task_done表示刷新成功  ，task_inprocess表示刷新中。
+  tasks.[N].processing
+    integer    处理中的url个数。
+  tasks.[N].succeed
+    integer    成功处理的url个数。
+  tasks.[N].failed
+    integer    处理失败的url个数。
+  tasks.[N].total
+    integer    url总数。
+  tasks.[N].create_time
+    integer    任务的创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  tasks.[N].file_type
+    string    默认是文件file。file：文件,directory：目录。
+```
 
 ## 输出示例
 

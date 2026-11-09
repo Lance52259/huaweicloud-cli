@@ -335,143 +335,143 @@ hcloud VOD CreateEditTask --skeleton
 ```json
 {
   "body": {
-    "callback_url": "value",
+    "callback_url": "string",
     "editing_settings": {
-      "format": "value",
-      "height": 1,
-      "reference": "value",
-      "resolution_adaptation": "value",
-      "resolution_upsample": "value",
-      "video_codec": 1,
-      "width": 1
+      "format": "MP4",
+      "height": 0,
+      "reference": "NONE",
+      "resolution_adaptation": "OPEN",
+      "resolution_upsample": "ON",
+      "video_codec": 0,
+      "width": 0
     },
-    "file_name": "value",
+    "file_name": "string",
     "inputs": [
       {
         "input": {
-          "bucket": "value",
-          "object": "value",
-          "region": "value"
+          "bucket": "string",
+          "object": "string",
+          "region": "string"
         },
-        "timeline_end": "value",
-        "timeline_start": "value"
+        "timeline_end": "string",
+        "timeline_start": "string"
       }
     ],
     "media_process_task": {
-      "callback_url": "value",
+      "callback_url": "string",
       "image_sprite_task": [
         {
-          "column_count": 1,
-          "fill_type": "value",
-          "format": "value",
-          "height": 1,
+          "column_count": 0,
+          "fill_type": "stretch",
+          "format": "jpg",
+          "height": 0,
           "output": {
-            "bucket": "value",
-            "object": "value",
-            "region": "value"
+            "bucket": "string",
+            "object": "string",
+            "region": "string"
           },
-          "output_object_name": "value",
-          "resolution_adaptive": "value",
-          "row_count": 1,
-          "sample_interval": 1,
-          "sample_type": "value",
-          "webvtt_object_name": "value",
-          "width": 1
+          "output_object_name": "string",
+          "resolution_adaptive": "open",
+          "row_count": 0,
+          "sample_interval": 0,
+          "sample_type": "PERCENT",
+          "webvtt_object_name": "string",
+          "width": 0
         }
       ],
       "output": {
-        "bucket": "value",
-        "object": "value",
-        "region": "value"
+        "bucket": "string",
+        "object": "string",
+        "region": "string"
       },
-      "session_context": "value",
+      "session_context": "string",
       "thumbnail_task": [
         {
           "dots": [
             {}
           ],
-          "fill_type": "value",
-          "format": "value",
-          "height": 1,
+          "fill_type": "stretch",
+          "format": "jpg",
+          "height": 0,
           "output": {
-            "bucket": "value",
-            "object": "value",
-            "region": "value"
+            "bucket": "string",
+            "object": "string",
+            "region": "string"
           },
-          "output_filename": "value",
-          "percent": 1,
-          "type": "value",
-          "width": 1
+          "output_filename": "string",
+          "percent": 0,
+          "type": "PERCENT",
+          "width": 0
         }
       ],
       "transcode_task": [
         {
           "output": {
-            "bucket": "value",
-            "object": "value",
-            "region": "value"
+            "bucket": "string",
+            "object": "string",
+            "region": "string"
           },
-          "output_name": "value",
-          "trans_template_id": "value"
+          "output_name": "string",
+          "trans_template_id": "string"
         }
       ],
       "video_process": {
-        "hls_init_count": 1,
-        "hls_init_interval": 1
+        "hls_init_count": 0,
+        "hls_init_interval": 0
       },
       "watermarks": [
         {
           "image_watermark": {
-            "dx": "value",
-            "dy": "value",
-            "height": "value",
-            "random_time_max": 1,
-            "random_time_min": 1,
-            "referpos": "value",
-            "timeline_duration": "value",
-            "timeline_start": "value",
-            "width": "value"
+            "dx": "string",
+            "dy": "string",
+            "height": "string",
+            "random_time_max": 0,
+            "random_time_min": 0,
+            "referpos": "string",
+            "timeline_duration": "string",
+            "timeline_start": "string",
+            "width": "string"
           },
           "input": {
-            "bucket": "value",
-            "object": "value",
-            "region": "value"
+            "bucket": "string",
+            "object": "string",
+            "region": "string"
           },
-          "svg_context": "value",
+          "svg_context": "string",
           "svg_watermark": {
-            "dx": "value",
-            "dy": "value",
-            "height": "value",
-            "random_time_max": 1,
-            "random_time_min": 1,
-            "referpos": "value",
-            "timeline_duration": "value",
-            "timeline_start": "value",
-            "width": "value"
+            "dx": "string",
+            "dy": "string",
+            "height": "string",
+            "random_time_max": 0,
+            "random_time_min": 0,
+            "referpos": "string",
+            "timeline_duration": "string",
+            "timeline_start": "string",
+            "width": "string"
           },
-          "template_id": "value",
-          "text_context": "value",
+          "template_id": "string",
+          "text_context": "string",
           "text_watermark": {
-            "dx": "value",
-            "dy": "value",
-            "font_color": "value",
-            "font_name": "value",
-            "font_size": 1,
-            "random_time_max": 1,
-            "random_time_min": 1,
-            "referpos": "value",
-            "timeline_duration": "value",
-            "timeline_start": "value"
+            "dx": "string",
+            "dy": "string",
+            "font_color": "string",
+            "font_name": "string",
+            "font_size": 0,
+            "random_time_max": 0,
+            "random_time_min": 0,
+            "referpos": "string",
+            "timeline_duration": "string",
+            "timeline_start": "string"
           }
         }
       ]
     },
     "output": {
-      "bucket": "value",
-      "object": "value",
-      "region": "value"
+      "bucket": "string",
+      "object": "string",
+      "region": "string"
     },
-    "session_context": "value"
+    "session_context": "string"
   },
   "path": {
     "project_id": "value"

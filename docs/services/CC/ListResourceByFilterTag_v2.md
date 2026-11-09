@@ -55,18 +55,18 @@ hcloud CC ListResourceByFilterTag/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": 1,
+    "action": "filter",
+    "limit": 0,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": 1,
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -92,6 +92,24 @@ hcloud CC ListResourceByFilterTag/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID
+  resources.[N].resource_name
+    string    资源名称
+  resources.[N].resource_detail
+    string    资源详情
+  resources.[N].tags.[N].key
+    string    键
+  resources.[N].tags.[N].value
+    string    值
+  request_id
+    string    请求ID。
+  total_count
+    integer    符合过滤条件的资源总数量。
+```
 
 ## 输出示例
 

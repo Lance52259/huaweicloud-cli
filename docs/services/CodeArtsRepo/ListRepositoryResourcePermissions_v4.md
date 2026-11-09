@@ -82,6 +82,57 @@ hcloud CodeArtsRepo ListRepositoryResourcePermissions/v4 --cli-profile=profileNa
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].role_id
+    string    **参数解释：**
+    角色id
+    **取值范围：**
+    不涉及。
+  [N].role_name
+    string    **参数解释：**
+    角色名称
+    **取值范围：**
+    不涉及。
+  [N].role_name_cn
+    string    **参数解释：**
+    角色中文名称
+    **取值范围：**
+    不涉及。
+  [N].resource_permissions.{*}.permission_id
+    integer    **参数解释：**
+    权限id
+    **取值范围：**
+    不涉及。
+  [N].resource_permissions.{*}.action
+    string    **参数解释：**
+    权限点
+    **取值范围：**
+    不涉及。
+  [N].resource_permissions.{*}.display_name
+    string    **参数解释：**
+    权限点英文名
+    **取值范围：**
+    不涉及。
+  [N].resource_permissions.{*}.display_name_cn
+    string    **参数解释：**
+    权限点中文名
+    **取值范围：**
+    不涉及。
+  [N].resource_permissions.{*}.enabled
+    boolean    **参数解释：**
+    状态
+    **取值范围：**
+     ● true, 开启。
+     ● false, 关闭。
+  [N].resource_permissions.{*}.editable
+    boolean    **参数解释：**
+    权限点是否可编辑
+    **取值范围：**
+    - true, 可编辑。
+    - false, 不可编辑。
+```
 
 ## 输出示例
 

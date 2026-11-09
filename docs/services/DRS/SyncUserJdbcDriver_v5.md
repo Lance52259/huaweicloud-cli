@@ -46,8 +46,8 @@ hcloud DRS SyncUserJdbcDriver/v5 --skeleton
 ```json
 {
   "body": {
-    "driver_name": "value",
-    "driver_type": "value"
+    "driver_name": "string",
+    "driver_type": "db2"
   },
   "path": {
     "job_id": "value",

@@ -252,15 +252,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command": "value",
-    "db": "value",
-    "filter": "value",
-    "host": "value",
-    "slow_process_threshold": 1,
-    "sort_dir": "value",
-    "sort_key": "value",
-    "sql_key": "value",
-    "user": "value"
+    "command": "string",
+    "db": "string",
+    "filter": "string",
+    "host": "string",
+    "slow_process_threshold": 0,
+    "sort_dir": "string",
+    "sort_key": "string",
+    "sql_key": "string",
+    "user": "string"
   },
   "path": {
     "instance_id": "value",

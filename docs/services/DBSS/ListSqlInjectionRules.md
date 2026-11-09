@@ -56,8 +56,8 @@ hcloud DBSS ListSqlInjectionRules --skeleton
 {
   "body": {
     "page": 1,
-    "risk_levels": "value",
-    "size": 1
+    "risk_levels": "HIGH",
+    "size": 10
   },
   "path": {
     "instance_id": "value",

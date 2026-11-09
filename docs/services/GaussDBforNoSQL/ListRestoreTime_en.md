@@ -105,6 +105,25 @@ hcloud GaussDBforNoSQL ListRestoreTime --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  restorable_time_periods.[N].end_time
+    integer    **Definition**
+    Restoration end time in the UNIX format (UTC time in milliseconds)
+    **Range**
+    N/A
+  restorable_time_periods.[N].start_time
+    integer    **Definition**
+    Restoration start time in the UNIX format (UTC time in milliseconds)
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Time windows when a backup can be restored
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -119,14 +138,6 @@ hcloud GaussDBforNoSQL ListRestoreTime --cli-profile=profileName --cli-jsonInput
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

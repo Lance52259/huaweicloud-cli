@@ -30,6 +30,12 @@ hcloud RAM ShowOrganizationShare --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  enabled
+    boolean    如果为"true"，则表示启用与组织的共享。默认为"false"。
+```
 
 ## 输出示例
 

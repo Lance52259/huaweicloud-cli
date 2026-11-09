@@ -71,6 +71,38 @@ hcloud RMS ListPolicyStatesByDomainId --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].domain_id
+    string    用户ID
+  value.[N].region_id
+    string    资源区域ID
+  value.[N].resource_id
+    string    资源ID
+  value.[N].resource_name
+    string    资源名称
+  value.[N].resource_provider
+    string    云服务名称
+  value.[N].resource_type
+    string    资源类型
+  value.[N].trigger_type
+    string    触发器类型，可选值：resource, period
+  value.[N].compliance_state
+    string    合规状态
+  value.[N].policy_assignment_id
+    string    规则ID
+  value.[N].policy_assignment_name
+    string    规则名称
+  value.[N].policy_definition_id
+    string    策略ID
+  value.[N].evaluation_time
+    string    合规状态评估时间
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

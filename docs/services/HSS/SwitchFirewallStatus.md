@@ -65,7 +65,7 @@ hcloud HSS SwitchFirewallStatus --skeleton
 ```json
 {
   "body": {
-    "firewall_status": "value",
+    "firewall_status": "Opened",
     "host_id_list": [
       {}
     ]

@@ -59,16 +59,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "firewall_rule": {
-      "action": "value",
-      "description": "value",
-      "destination_ip_address": "value",
-      "destination_port": "value",
+      "action": "DENY",
+      "description": "descrption-01",
+      "destination_ip_address": "192.168.0.0/24",
+      "destination_port": "20:50",
       "enabled": true,
-      "ip_version": 1,
-      "name": "value",
-      "protocol": "value",
-      "source_ip_address": "value",
-      "source_port": "value"
+      "ip_version": 4,
+      "name": "name-01",
+      "protocol": "TCP",
+      "source_ip_address": "192.168.0.0/24",
+      "source_port": "20:50"
     }
   }
 }

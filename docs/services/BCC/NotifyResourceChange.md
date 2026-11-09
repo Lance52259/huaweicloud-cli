@@ -71,29 +71,29 @@ hcloud BCC NotifyResourceChange --skeleton
 ```json
 {
   "body": {
-    "capture_time": "value",
-    "checksum": "value",
-    "domain_id": "value",
-    "event_id": "value",
-    "event_type": "value",
+    "capture_time": "2025-05-19T06:21:37.812Z",
+    "checksum": "7f7b5f71d16d9b17c5c0233a3164a590e19356a9cfb1f861a1bf8bcdbfe0a8c1",
+    "domain_id": "3e11d1ca792a47f2b1367fe4xxxxxxxx",
+    "event_id": "969a5362af532440fd9be802a0dd06aa",
+    "event_type": "CREATE",
     "resource": {
-      "created": "value",
-      "ep_id": "value",
-      "name": "value",
-      "project_id": "value",
+      "created": "2025-05-19T06:17:26Z",
+      "ep_id": "string",
+      "name": "auto_rep_from_9eec19a3-8484-4ac2-ba9c-ba89e869552e",
+      "project_id": "1d9c62d1534b4f7394e4a0a363560826",
       "properties": {
         "{*}": "value"
       },
-      "provisioning_state": "value",
-      "region_id": "value",
+      "provisioning_state": "Succeeded",
+      "region_id": "cn-southwest-242",
       "tags": {
         "{*}": "value"
       },
-      "updated": "value"
+      "updated": "2025-05-19T06:21:34Z"
     },
-    "resource_id": "value",
-    "resource_type": "value",
-    "sync_type": "value"
+    "resource_id": "2f2a1910-32a6-45b6-9f34-61a7779f8558",
+    "resource_type": "cbr.backup",
+    "sync_type": "DELTA"
   },
   "path": {
     "domain_id": "value"

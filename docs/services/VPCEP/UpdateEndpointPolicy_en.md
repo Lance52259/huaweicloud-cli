@@ -51,18 +51,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "policy_document": "value",
+    "policy_document": {},
     "policy_statement": [
       {
         "Action": [
           {}
         ],
-        "Condition": "value",
-        "Effect": "value",
+        "Condition": {},
+        "Effect": "Allow",
         "Resource": [
           {}
         ],
-        "Sid": "value"
+        "Sid": "string"
       }
     ]
   },

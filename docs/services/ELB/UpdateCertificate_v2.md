@@ -89,14 +89,14 @@ hcloud ELB UpdateCertificate/v2 --skeleton
 {
   "body": {
     "admin_state_up": true,
-    "certificate": "value",
-    "description": "value",
-    "domain": "value",
-    "name": "value",
-    "private_key": "value",
-    "protection_reason": "value",
-    "protection_status": "value",
-    "source": "value"
+    "certificate": "string",
+    "description": "string",
+    "domain": "string",
+    "name": "string",
+    "private_key": "string",
+    "protection_reason": "string",
+    "protection_status": "nonProtection",
+    "source": "string"
   },
   "path": {
     "certificate_id": "value",

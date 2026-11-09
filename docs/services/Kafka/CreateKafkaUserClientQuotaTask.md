@@ -60,11 +60,11 @@ hcloud Kafka CreateKafkaUserClientQuotaTask --skeleton
 ```json
 {
   "body": {
-    "client": "value",
+    "client": "string",
     "client_default": true,
-    "consumer_byte_rate": 1,
-    "producer_byte_rate": 1,
-    "user": "value",
+    "consumer_byte_rate": 0,
+    "producer_byte_rate": 0,
+    "user": "string",
     "user_default": true
   },
   "path": {

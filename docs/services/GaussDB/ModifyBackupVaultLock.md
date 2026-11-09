@@ -119,10 +119,10 @@ hcloud GaussDB ModifyBackupVaultLock --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "enable",
     "backup_vaultlock_info": {
       "lock_policy": true,
-      "lock_retention_days": 1
+      "lock_retention_days": 0
     }
   },
   "path": {

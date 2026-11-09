@@ -47,7 +47,7 @@ hcloud EDS AddConnectorUser --skeleton
     "role_list": [
       {}
     ],
-    "user_name": "value"
+    "user_name": "string"
   },
   "path": {
     "connector_id": "value",

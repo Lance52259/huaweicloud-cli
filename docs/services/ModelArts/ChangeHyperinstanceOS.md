@@ -83,10 +83,10 @@ hcloud ModelArts ChangeHyperinstanceOS --skeleton
 ```json
 {
   "body": {
-    "admin_pass": "value",
-    "image_id": "value",
-    "key_pair_name": "value",
-    "user_data": "value"
+    "admin_pass": "string",
+    "image_id": "32c85a96-1627-4328-8825-58a68dd09a60",
+    "key_pair_name": "string",
+    "user_data": "string"
   },
   "path": {
     "id": "value",
@@ -178,21 +178,6 @@ hcloud ModelArts ChangeHyperinstanceOS --cli-profile=profileName --cli-jsonInput
   servers.[N].cloud_server.hps_ecs_id
     string    **参数解释**：超节点子节点对应服务器资源id。
     **取值范围**：^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$。
-  servers.[N].endpoints_response.[N].dev_service
-    string    **参数解释**：支持的服务。
-    **取值范围**：
-    - NOTEBOOK：可以通过https协议访问Notebook
-    - SSH：可以通过SSH协议远程连接Notebook
-  servers.[N].endpoints_response.[N].extensions.{*}
-    string    **参数解释**：通过应用专属URL直接打开应用进入远程开发模式。包含应用的各种扩展配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
-  servers.[N].endpoints_response.[N].ssh_keys.[N]
-    array<string>    **参数解释**：SSH密钥对名称列表。允许设置多个密钥对实现同时对SSH实例的访问。
-    **约束限制**：不涉及。
-    **取值范围**：0 - 1024个密钥对
-    **默认取值**：不涉及。
   servers.[N].flavor
     string    **参数解释**：实例规格名称。
     **取值范围**：^.{1,128}$。
@@ -248,6 +233,8 @@ hcloud ModelArts ChangeHyperinstanceOS --cli-profile=profileName --cli-jsonInput
   servers.[N].endpoints.[N].key_pair_names.[N]
     array<string>    **参数解释**：SSH密钥对名称列表，允许设置多个密钥对实现同时对SSH实例的访问。
     **取值范围**：不涉及。
+  servers.[N].endpoints.[N].extensions.{*}
+    string    **参数解释**：通过应用专属URL直接打开应用进入远程开发模式。包含应用的各种扩展配置。key表示扩展配置名称，value表示扩展配置值。
   servers.[N].volumes.[N].size
     integer    **参数解释**：EVS盘大小。表示分配给系统盘的存储空间大小。
     **约束限制**：不涉及。
@@ -354,11 +341,11 @@ hcloud ModelArts ChangeHyperinstanceOS --cli-profile=profileName --cli-jsonInput
         "image_id": "86496e41-87c4-4779-9007-4f8f5c2a208f"
       },
       "key_pair_name": "KeyPair-hps",
-      "name": "lite server-hps-1",
+      "name": "liteserver-hps-1",
       "order_id": "CS2411081650G9B6Z",
       "server_hps": {
         "id": "b4beacb6-4380-448c-a218-daa82cf03f5d",
-        "name": "lite server-hps"
+        "name": "liteserver-hps"
       },
       "status": "CHANGINGOS",
       "update_at": 1731209918651,

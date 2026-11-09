@@ -138,19 +138,19 @@ hcloud CFW CreateSchedule --skeleton
 {
   "body": {
     "absolute": {
-      "end_time": 1,
-      "start_time": 1
+      "end_time": 0,
+      "start_time": 0
     },
-    "description": "value",
-    "name": "value",
-    "object_id": "value",
+    "description": "string",
+    "name": "string",
+    "object_id": "string",
     "periodic": [
       {
-        "end_time": "value",
-        "end_week": 1,
-        "start_time": "value",
-        "start_week": 1,
-        "type": 1,
+        "end_time": "15:24:00",
+        "end_week": 0,
+        "start_time": "12:24:00",
+        "start_week": 0,
+        "type": 0,
         "week_mask": [
           {}
         ]

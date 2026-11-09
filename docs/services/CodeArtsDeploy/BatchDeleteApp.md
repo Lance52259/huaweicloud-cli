@@ -41,7 +41,7 @@ hcloud CodeArtsDeploy BatchDeleteApp --skeleton
     "application_ids": [
       {}
     ],
-    "project_id": "value"
+    "project_id": "88b579a84730447f9d0a6401d71df161"
   }
 }
 ```

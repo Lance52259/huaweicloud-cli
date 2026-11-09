@@ -19,9 +19,9 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --resource_id
-    required    string    path    -
+    required    string    path    全域公网带宽的ID
   --tag_key
-    required    string    path    -
+    required    string    path    待删除标签的key
 ```
 
 ## 请求示例

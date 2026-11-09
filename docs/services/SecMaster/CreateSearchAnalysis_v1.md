@@ -54,14 +54,14 @@ hcloud SecMaster CreateSearchAnalysis/v1 --skeleton
 ```json
 {
   "body": {
-    "dataspace_id": "value",
-    "from": 1,
-    "limit": 1,
-    "offset": 1,
-    "pipe_id": "value",
-    "query": "value",
-    "query_type": "value",
-    "to": 1
+    "dataspace_id": "string",
+    "from": 0,
+    "limit": 0,
+    "offset": 0,
+    "pipe_id": "string",
+    "query": "string",
+    "query_type": "SQL",
+    "to": 0
   },
   "path": {
     "project_id": "value",

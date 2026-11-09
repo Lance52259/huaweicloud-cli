@@ -50,11 +50,11 @@ hcloud DRS AssociateSmnTopic/v5 --skeleton
 ```json
 {
   "body": {
-    "increment_delay_threshold": 1,
+    "increment_delay_threshold": 0,
     "is_alarm_to_user": true,
-    "rpo_delay_threshold": 1,
-    "rto_delay_threshold": 1,
-    "topic_urn": "value"
+    "rpo_delay_threshold": 0,
+    "rto_delay_threshold": 0,
+    "topic_urn": "string"
   },
   "path": {
     "job_id": "value",

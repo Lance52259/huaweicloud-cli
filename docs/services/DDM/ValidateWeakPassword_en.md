@@ -31,6 +31,12 @@ hcloud DDM ValidateWeakPassword --cli-profile=profileName --project_id=value --p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_weak_password
+    boolean    Whether the password is a weak password. The value can be: true, indicating that the password is a weak password. Such a password is not recommended. false, indicating that the password is not a weak password. Such a password is recommended.
+```
 
 ## Output Examples
 
@@ -39,14 +45,6 @@ hcloud DDM ValidateWeakPassword --cli-profile=profileName --project_id=value --p
 ```json
 {
   "is_weak_password": true
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Invalid parameter"
 }
 ```
 

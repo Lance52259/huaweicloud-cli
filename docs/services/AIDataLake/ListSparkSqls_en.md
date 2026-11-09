@@ -73,11 +73,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Can only consist of English letters (case-insensitive), numbers, underscores and hyphens, with length is 1-64 characters.
     **Default Value**: N/A.
-  --statement_types.[N]
-    optional    array<string>    query    **Parameter Description**: Job type list, used to filter by job type.
+  --statement_types
+    optional    array    query    **Parameter Description**: Job type list, used to filter by job type.
     **Constraints**: The number of array elements cannot exceed 4.
-  --states.[N]
-    optional    array<string>    query    **Parameter Description**: SparkSql Job status list, used to filter jobs by status.
+  --states
+    optional    array    query    **Parameter Description**: SparkSql Job status list, used to filter jobs by status.
     **Constraints**: The number of array elements cannot exceed 10.
 ```
 
@@ -112,10 +112,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "page_reverse": true,
     "statement": "value",
     "statement_id": "value",
-    "statement_types.[N]": [
+    "statement_types": [
       "value1"
     ],
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -134,6 +134,143 @@ hcloud AIDataLake ListSparkSqls --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  page_info.next_marker
+    string    **Parameter Description**: Next page cursor, used to identify the starting position of the next page data. Empty means no more data.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 6c98db52-cac2-4ff1-9a91-b7793e95557d.
+  page_info.previous_marker
+    string    **Parameter Description**: Previous page cursor, used to identify the starting position of the previous page data. Empty means the current page is the first page.
+    **Value Range**: Uses UUID format, length is 36 characters.
+  page_info.current_count
+    integer    **Parameter Description**: Current page data count, used to identify the number of data returned on the current page.
+    **Value Range**: Integer greater than or equal to 0, maximum 100.
+  statements.[N].statement_id
+    string    **Parameter Description**: ID of the SparkSql job, used to uniquely identify a SparkSql job execution.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 80ceaaff-3cfc-4162-a56f-70031ea4fa91.
+  statements.[N].client_token
+    string    **Parameter Description**: SparkSql Job transaction ID, used to prevent duplicate submissions.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.
+  statements.[N].endpoint_name
+    string    **Parameter Description**: Endpoint name, used to specify the SparkSql execution environment.
+    **Value Range**: Can only consist of lowercase English letters, numbers and hyphens, must start with a lowercase English letter and end with a lowercase English letter or number, with length of 1-63 characters.
+  statements.[N].catalog_context.catalog_name
+    string    **Parameter Description**: Catalog name, used to specify the data catalog used by the job.
+    **Value Range**: Length does not exceed 128 characters.
+  statements.[N].catalog_context.database_name
+    string    **Parameter Description**: Default database name, used to specify the database used by the job.
+    **Value Range**: Length does not exceed 128 characters.
+  statements.[N].statement
+    string    **Parameter Description**: User SQL statement, used to execute data queries, data operations, and other tasks.
+    **Value Range**: Length does not exceed 500000 characters.
+  statements.[N].parameters.[N].key
+    string    **Parameter Description**: Placeholder key, used to identify parameter positions in SQL statements. e.g.: in SQL statements${key}。
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-128 characters.
+    **Default Value**: N/A.
+  statements.[N].parameters.[N].value
+    string    **Parameter Description**: Placeholder value, used to replace placeholders in SQL statements. Based on value_type, the value format differs.
+    - STRING: String, e.g.: “xxx”.
+    - DECIMAL: Fixed-point number, e.g.: “12.1”.
+    - INTEGER: Integer, e.g.: “13”.
+    - DATE: Date timestamp, e.g.: “1779188276372”.
+    - TIMESTAMP: Timestamp, e.g.: “1779188276372”.
+    **Value Range**: Length is 1-512 characters.
+    **Default Value**: N/A.
+  statements.[N].parameters.[N].value_type
+    string    **Parameter Description**: Placeholder type, used to identify the data type of the placeholder value.
+    **Constraints**: N/A.
+    **Value Range**: 
+      - STRING: String type.
+      - DECIMAL: Fixed-point number type.
+      - INTEGER: Integer type.
+      - DATE: Date type.
+      - TIMESTAMP: Timestamp type.
+    **Default Value**: STRING。
+  statements.[N].state
+    string    **Parameter Description**: SparkSql Job status, used to identify the execution status of the job.
+    **Value Range**: 
+    - QUEUED：Queued.
+    - RUNNING: Running.
+    - CANCELING: Cancelling.
+    - CANCELED: Cancelled.
+    - FAILED: Execution failed.
+    - QUEUED_TIMEOUT: Queue timeout.
+    - RUNNING_TIMEOUT: Execution timeout.
+    - SUCCEED: Execution succeeded.
+  statements.[N].statement_type
+    string    **Parameter Description**: SQL job type, used to identify the type of job.
+    **Value Range**: 
+    - DDL: Jobs that create, modify, or delete metadata, DESC/SHOW statements.
+    - DCL: Jobs for permission granting and revocation.
+    - DQL: Query statements SELECT.
+    - DML: Jobs that append, delete, or update new data in tables.
+  statements.[N].error.message
+    string    **Parameter Description**: SparkSql error description, used to explain the specific cause of the error.
+    **Value Range**: Length is 1-1024 characters, e.g.: table does not exist.
+  statements.[N].error.sql_state
+    string    **Parameter Description**: SparkSql error code, used to identify the error type.
+    **Value Range**: Uses standard SQL error code format, e.g.: 42P01.
+  statements.[N].error.error_class
+    string    **Parameter Description**: SparkSql error type, used to identify the error classification.
+    **Value Range**: Length is 1-128 characters, e.g.: SCHEMA_ALREADY_EXISTS。
+  statements.[N].error.line
+    integer    **Parameter Description**: Error line number, used to locate the error position in the SQL statement.
+    **Value Range**: Integer greater than 0, e.g.: 2.
+  statements.[N].error.start_position
+    integer    **Parameter Description**: Error start position, used to locate the starting character position of the error in the SQL statement.
+    **Value Range**: Integer greater than 0, e.g.: 2.
+  statements.[N].result.result_format
+    string    **Parameter Description**: Query SQL result format, used to specify the storage format of results.
+    **Value Range**: csv、arrow。
+  statements.[N].result.result_path
+    string    **Parameter Description**: OBS path for query SQL results, used to store SQL query result data.
+    **Value Range**: Uses OBS path format, e.g.: obs://bucket/aidatalake/workspace_xxx/spark/endpoint_xxx/jobs/sql_result/{statement_id}/result.csv。
+  statements.[N].result.result_records
+    integer    **Parameter Description**: Query result row count, indicating the number of data rows returned by the SQL query.
+  statements.[N].result.result_bytes
+    integer    **Parameter Description**: Query result byte count, indicating the data size returned by the SQL query.
+  statements.[N].result.execution_profile_path
+    string    **Parameter Description**: Job execution plan storage path, used to store job execution plan information.
+    **Value Range**: Uses OBS path format, e.g.: obs://bucket/aidatalake/workspace_xxx/spark/endpoint_xxx/jobs/sql_profile/{statement_id}/。
+  statements.[N].metric_statistics.bad_records
+    integer    **Parameter Description**: Dirty data row count, used to identify error data rows found during processing.
+    **Value Range**: Integer greater than or equal to 0.
+  statements.[N].metric_statistics.input_bytes
+    integer    **Parameter Description**: Read data bytes, used to identify the data volume read by the job.
+    **Value Range**: Integer greater than or equal to 0, in bytes.
+  statements.[N].metric_statistics.input_records
+    integer    **Parameter Description**: Read data row count, used to identify the data records read by the job.
+    **Value Range**: Integer greater than or equal to 0.
+  statements.[N].metric_statistics.output_bytes
+    integer    **Parameter Description**: Output data bytes, used to identify the data volume output by the job.
+    **Value Range**: Integer greater than or equal to 0, in bytes.
+  statements.[N].metric_statistics.output_records
+    integer    **Parameter Description**: Output data row count, used to identify the data records output by the job.
+    **Value Range**: Integer greater than or equal to 0.
+  statements.[N].metric_statistics.cpu_time
+    integer    **Parameter Description**: Compute CPU seconds, used to identify compute resources consumed by the job.
+    **Value Range**: Integer greater than or equal to 0, in seconds.
+  statements.[N].log_url
+    string    **Parameter Description**: Log OBS archive path, used to store job execution logs.
+    **Value Range**: Uses OBS path format, e.g.: obs://bucket/aidatalake/workspace_xxx/spark/endpoint_xxx/jobs/logs/2026_04_27/sql-engine-{statement_id}/spark.log。
+  statements.[N].create_time
+    integer    **Parameter Description**: Job creation time, using unix timestamp format.
+    **Value Range**: In milliseconds.
+  statements.[N].start_time
+    integer    **Parameter Description**: Job start time, using unix timestamp format.
+    **Value Range**: In milliseconds.
+  statements.[N].end_time
+    integer    **Parameter Description**: Job end time, using unix timestamp format.
+    **Value Range**: In milliseconds.
+  statements.[N].create_user.user_id
+    string    **Parameter Description**: User ID for job creation, used to identify the job creator.
+    **Value Range**: Length is 1-256 characters.
+  statements.[N].create_user.user_name
+    string    **Parameter Description**: User name for job creation, used to identify the job creator.
+    **Value Range**: Length is 1-256 characters.
+```
 
 ## Output Examples
 

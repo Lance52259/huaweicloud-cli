@@ -144,6 +144,262 @@ hcloud CodeArtsRepo ListRepositoryReviews/v4 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].assignee.id
+    integer    **参数解释：**
+    用户id。
+  [N].assignee.name
+    string    **参数解释：**
+    用户名称。
+  [N].assignee.username
+    string    **参数解释：**
+    用户名。
+  [N].assignee.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].assignee.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].assignee.avatar_url
+    string    用户头像url
+  [N].assignee.avatar_path
+    string    用户头像路径
+  [N].assignee.email
+    string    用户邮箱
+  [N].assignee.name_cn
+    string    用户中文名称
+  [N].assignee.web_url
+    string    用户个人首页
+  [N].assignee.nick_name
+    string    用户昵称
+  [N].assignee.tenant_name
+    string    租户名称
+  [N].assignee.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].author.id
+    integer    **参数解释：**
+    用户id。
+  [N].author.name
+    string    **参数解释：**
+    用户名称。
+  [N].author.username
+    string    **参数解释：**
+    用户名。
+  [N].author.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].author.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].author.avatar_url
+    string    用户头像url
+  [N].author.avatar_path
+    string    用户头像路径
+  [N].author.email
+    string    用户邮箱
+  [N].author.name_cn
+    string    用户中文名称
+  [N].author.web_url
+    string    用户个人首页
+  [N].author.nick_name
+    string    用户昵称
+  [N].author.tenant_name
+    string    租户名称
+  [N].author.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].note
+    string    **参数解释：**
+    评论内容。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+  [N].is_reply
+    boolean    **参数解释：**
+    是否为回复。
+  [N].resolved_by.id
+    integer    **参数解释：**
+    用户id。
+  [N].resolved_by.name
+    string    **参数解释：**
+    用户名称。
+  [N].resolved_by.username
+    string    **参数解释：**
+    用户名。
+  [N].resolved_by.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].resolved_by.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].resolved_by.avatar_url
+    string    用户头像url
+  [N].resolved_by.avatar_path
+    string    用户头像路径
+  [N].resolved_by.email
+    string    用户邮箱
+  [N].resolved_by.name_cn
+    string    用户中文名称
+  [N].resolved_by.web_url
+    string    用户个人首页
+  [N].resolved_by.nick_name
+    string    用户昵称
+  [N].resolved_by.tenant_name
+    string    租户名称
+  [N].resolved_by.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].discussion_id
+    string    **参数解释：**
+    检视意见id(主评论和回复共用)。
+  [N].repository_path
+    string    **参数解释：**
+    仓库路径。
+  [N].repository_id
+    integer    **参数解释：**
+    仓库id。
+  [N].review_categories
+    string    **参数解释：**
+    意见分类key。
+  [N].review_categories_cn
+    string    **参数解释：**
+    意见分类中文。
+  [N].review_categories_en
+    string    **参数解释：**
+    意见分类英文。
+  [N].review_modules
+    string    **参数解释：**
+    检视意见模块。
+  [N].severity
+    string    **参数解释：**
+    严重程度key。
+  [N].severity_cn
+    string    **参数解释：**
+    严重程度中文。
+    **约束限制：**
+    - 建议
+    - 一般
+    - 严重
+    - 致命
+  [N].severity_en
+    string    **参数解释：**
+    严重程度英文。
+  [N].proposer.id
+    integer    **参数解释：**
+    用户id。
+  [N].proposer.name
+    string    **参数解释：**
+    用户名称。
+  [N].proposer.username
+    string    **参数解释：**
+    用户名。
+  [N].proposer.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].proposer.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].proposer.avatar_url
+    string    用户头像url
+  [N].proposer.avatar_path
+    string    用户头像路径
+  [N].proposer.email
+    string    用户邮箱
+  [N].proposer.name_cn
+    string    用户中文名称
+  [N].proposer.web_url
+    string    用户个人首页
+  [N].proposer.nick_name
+    string    用户昵称
+  [N].proposer.tenant_name
+    string    租户名称
+  [N].proposer.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].reviewer.id
+    integer    **参数解释：**
+    用户id。
+  [N].reviewer.name
+    string    **参数解释：**
+    用户名称。
+  [N].reviewer.username
+    string    **参数解释：**
+    用户名。
+  [N].reviewer.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].reviewer.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].reviewer.avatar_url
+    string    用户头像url
+  [N].reviewer.avatar_path
+    string    用户头像路径
+  [N].reviewer.email
+    string    用户邮箱
+  [N].reviewer.name_cn
+    string    用户中文名称
+  [N].reviewer.web_url
+    string    用户个人首页
+  [N].reviewer.nick_name
+    string    用户昵称
+  [N].reviewer.tenant_name
+    string    租户名称
+  [N].reviewer.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].resolved
+    boolean    **参数解释：**
+    是否已解决。
+  [N].resolved_at
+    string    **参数解释：**
+    解决时间。
+  [N].link
+    string    **参数解释：**
+    合并请求或commit链接。
+  [N].moderation_result
+    boolean    **参数解释：**
+    内容审核结果。
+  [N].moderation_time
+    integer    **参数解释：**
+    内容审核时间。
+  [N].moderation_status
+    integer    **参数解释：**
+    内容审核状态。
+  [N].merge_request_id
+    integer    **参数解释：**
+    合并请求id(noteable_type=MergeRequest时返回)。
+  [N].merge_request_iid
+    integer    **参数解释：**
+    合并请求iid(noteable_type=MergeRequest时返回)。
+  [N].merge_request_title
+    string    **参数解释：**
+    合并请求标题(noteable_type=MergeRequest时返回)。
+  [N].merge_request_state
+    string    **参数解释：**
+    合并请求状态(noteable_type=MergeRequest时返回)。
+  [N].commit_id
+    string    **参数解释：**
+    commit id(noteable_type=Commit时返回)。
+```
 
 ## 输出示例
 

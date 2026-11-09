@@ -49,10 +49,10 @@ hcloud CPTS CreateTemp --skeleton
     "contents": [
       {}
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "testTemp",
     "project_id": 1,
-    "temp_type": 1
+    "temp_type": 0
   },
   "path": {
     "project_id": "value"

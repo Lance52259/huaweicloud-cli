@@ -72,22 +72,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "connection_string": "value",
-    "dst_ak": "value",
-    "dst_crypto_type": "value",
-    "dst_kms_key_id": "value",
-    "dst_security_token": "value",
-    "dst_sk": "value",
-    "json_auth_file": "value",
-    "migrate_failed_object": true,
-    "source_cdn_authentication_key": "value",
-    "source_cdn_crypto_type": "value",
-    "source_cdn_kms_key_id": "value",
-    "src_ak": "value",
-    "src_crypto_type": "value",
-    "src_kms_key_id": "value",
-    "src_security_token": "value",
-    "src_sk": "value"
+    "connection_string": "string",
+    "dst_ak": "dst_ak",
+    "dst_crypto_type": "DEFAULT",
+    "dst_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "dst_security_token": "dst_security_token",
+    "dst_sk": "dst_sk",
+    "json_auth_file": "string",
+    "migrate_failed_object": false,
+    "source_cdn_authentication_key": "source_cdn_authentication_key",
+    "source_cdn_crypto_type": "DEFAULT",
+    "source_cdn_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_ak": "src_ak",
+    "src_crypto_type": "DEFAULT",
+    "src_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_security_token": "src_security_token",
+    "src_sk": "src_sk"
   },
   "path": {
     "project_id": "value",

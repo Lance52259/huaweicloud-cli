@@ -56,19 +56,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cluster_id": 1,
-    "cluster_type": "value",
+    "cluster_id": 0,
+    "cluster_type": "shared-cluster-internet",
     "enterprise_project_id": "value",
     "network_info": {
-      "network_type": "value"
+      "network_type": "internet"
     },
     "project_id": 1,
-    "status": 1,
+    "status": 9,
     "task_id_list": [
       {}
     ],
     "type": 1,
-    "without_package": 1
+    "without_package": 0
   },
   "path": {
     "project_id": "value",

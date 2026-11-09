@@ -45,8 +45,8 @@ hcloud VPN ImportClientCa --skeleton
 {
   "body": {
     "client_ca_certificate": {
-      "content": "value",
-      "name": "value"
+      "content": "-----BEGIN CERTIFICATE-----\nXXXXXXXXXXXXXXXXXXXXXXXXXXX\n-----END CERTIFICATE-----",
+      "name": "client_ca_8sux3d"
     }
   },
   "path": {
@@ -71,8 +71,6 @@ hcloud VPN ImportClientCa --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  client_ca_certificate
-    object    客户端CA证书
   client_ca_certificate.id
     string    ID
   request_id

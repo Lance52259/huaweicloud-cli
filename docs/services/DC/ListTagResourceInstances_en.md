@@ -74,17 +74,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -92,16 +92,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -109,7 +109,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -117,7 +117,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -143,6 +143,28 @@ hcloud DC ListTagResourceInstances --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_detail
+    object    Specifies the resource details.
+  resources.[N].resource_id
+    string    Specifies the resource ID.
+  resources.[N].resource_name
+    string    Specifies the resource name. This parameter is an empty string by default if there is no resource name.
+  resources.[N].tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  resources.[N].tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  resources.[N].sys_tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  resources.[N].sys_tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  total_count
+    integer    Specifies the total number of records.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

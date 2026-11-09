@@ -62,17 +62,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "max_cost_time": 1,
-    "min_cost_time": 1,
-    "node_id": "value",
-    "operate_type": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "max_cost_time": 0,
+    "min_cost_time": 0,
+    "node_id": "string",
+    "operate_type": "string",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",
@@ -93,6 +93,25 @@ hcloud GaussDBforNoSQL ListRedisSlowLogs --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_logs.[N].cost_time
+    number    Execution time. Unit: ms
+  slow_logs.[N].line_num
+    string    Serial number of a log line
+  slow_logs.[N].log_time
+    string    Log generation time (UTC time).
+    The format is yyyy-mm-ddThh:mm:ssZ. Where T refers to the beginning of a time; Z indicates the time zone offset. For example, the Beijing time offset is +0800.
+  slow_logs.[N].node_id
+    string    ID of a node.
+  slow_logs.[N].node_name
+    string    Node name.
+  slow_logs.[N].operate_type
+    string    Statement type.
+  slow_logs.[N].whole_message
+    string    Execute the statement.
+```
 
 ## Output Examples
 
@@ -111,14 +130,6 @@ hcloud GaussDBforNoSQL ListRedisSlowLogs --cli-profile=profileName --cli-jsonInp
       "whole_message": "GqKc6_S"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

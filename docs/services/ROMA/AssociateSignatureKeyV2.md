@@ -51,7 +51,7 @@ hcloud ROMA AssociateSignatureKeyV2 --skeleton
     "publish_ids": [
       {}
     ],
-    "sign_id": "value"
+    "sign_id": "3a793b65a9034bdfae08924f149bfb4a"
   },
   "path": {
     "instance_id": "value",

@@ -21,7 +21,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --resource_type
     required    string    path    Resource type. The value can be **trust agency**, **user**, or **provider**.
   --[N]
-    required    array<string>    body    Tag keys to be deleted.
+    optional    array<string>    body    Tag keys to be deleted.
 ```
 
 ## Examples

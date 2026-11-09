@@ -216,123 +216,123 @@ hcloud IDT PatchUpdateByAdminXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
         "branch": {
           "createTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "creator": "value",
-          "id": 1,
+          "creator": "string",
+          "id": 0,
           "lastUpdateTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "modifier": "value",
+          "modifier": "string",
           "needSetNullAttrs": [
             {}
           ],
-          "rdmExtensionType": "value"
+          "rdmExtensionType": "string"
         },
         "checkOutTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "checkOutUserName": "value",
+        "checkOutUserName": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "description": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
-        "dmentityVersion": "value",
-        "dmentityVersionName": "value",
-        "esindexId": "value",
-        "graphId": "value",
-        "id": 1,
-        "kiaguid": "value",
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
+        "dmentityVersion": "string",
+        "dmentityVersionName": "string",
+        "esindexId": "string",
+        "graphId": "string",
+        "id": 0,
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "lifecycleState": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
         "master": {
           "createTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "creator": "value",
-          "id": 1,
+          "creator": "string",
+          "id": 0,
           "lastUpdateTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "modifier": "value",
+          "modifier": "string",
           "needSetNullAttrs": [
             {}
           ],
-          "rdmExtensionType": "value"
+          "rdmExtensionType": "string"
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
-        "needRefresh": true,
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
+        "needRefresh": false,
         "needSetNullAttrs": [
           {}
         ],
-        "owner": "value",
-        "rdmExtensionType": "value",
-        "securityLevel": "value",
-        "step": 1
+        "owner": "string",
+        "rdmExtensionType": "string",
+        "securityLevel": "string",
+        "step": 0
       }
     ]
   },

@@ -27,8 +27,6 @@
     文件路径。
     **取值范围：**
     字符串长度不少于1，不超过10000。
-  --UpdateFileBodyDto
-    required    object    body    -
   --branch
     required    string    body    分支名
   --commit_message
@@ -66,16 +64,15 @@ hcloud CodeArtsRepo UpdateFile/v4 --skeleton
 ```json
 {
   "body": {
-    "UpdateFileBodyDto": "value",
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
-    "content": "value",
-    "encoding": "value",
-    "file_path": "value",
-    "last_commit_id": "value",
-    "name": "value"
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
+    "content": "string",
+    "encoding": "string",
+    "file_path": "string",
+    "last_commit_id": "string",
+    "name": "string"
   },
   "path": {
     "repository_id": 1
@@ -98,6 +95,14 @@ hcloud CodeArtsRepo UpdateFile/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  file_path
+    string    文件路径
+  branch
+    string    分支名称
+```
 
 ## 输出示例
 

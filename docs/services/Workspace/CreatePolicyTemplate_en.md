@@ -45,10 +45,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "policy_group": {
-      "description": "value",
-      "policies": "value",
-      "policy_group_name": "value",
-      "policy_group_type": "value"
+      "description": "string",
+      "policies": "string",
+      "policy_group_name": "string",
+      "policy_group_type": "string"
     }
   },
   "path": {

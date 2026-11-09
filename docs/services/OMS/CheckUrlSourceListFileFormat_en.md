@@ -47,11 +47,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "ak": "value",
-    "list_file_key": "value",
-    "obs_bucket": "value",
-    "region": "value",
-    "sk": "value"
+    "ak": "9NV6VOXXX...",
+    "list_file_key": "object_list_file.txt",
+    "obs_bucket": "a",
+    "region": "cn-north-1",
+    "sk": "HTqVahv2cBXXXXXX..."
   },
   "path": {
     "project_id": "value"

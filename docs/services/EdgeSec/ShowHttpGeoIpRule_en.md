@@ -35,24 +35,24 @@ hcloud EdgeSec ShowHttpGeoIpRule --cli-profile=profileName --policy_id=value --r
 Successful response (HTTP 200) fields:
 
 ```text
-  description
-    string    Rule description
-  geo_ip
-    string    Geo-location
-  geo_tag_list
-    array    Geographical location list
   id
     string    Rule ID
   name
     string    Rule name
-  policy_name
-    string    Name of the policy to which the rule belongs
   policyid
     string    ID of the policy to which the rule belongs
-  status
-    integer    Rule enabling status
+  policy_name
+    string    Name of the policy to which the rule belongs
   timestamp
     integer    Time when a rule is created
+  description
+    string    Rule description
+  status
+    integer    Rule enabling status
+  geo_ip
+    string    Geo-location
+  geo_tag_list.[N]
+    array<string>    Geographical location list
   white
     integer    Block/Allow/Record only
 ```

@@ -76,16 +76,16 @@ hcloud ROMA CreateAuthorizingAppsV2 --skeleton
     "auth_blacklist": [
       {}
     ],
-    "auth_tunnel": "value",
+    "auth_tunnel": "GREEN",
     "auth_whitelist": [
       {}
     ],
-    "env_id": "value",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
     "visit_params": [
       {
-        "api_id": "value",
-        "app_id": "value",
-        "visit_param": "value"
+        "api_id": "string",
+        "app_id": "string",
+        "visit_param": "string"
       }
     ]
   },

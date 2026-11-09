@@ -103,6 +103,36 @@ hcloud CodeArtsRepo ListTags/v4 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    Label name
+  [N].message
+    string    Label description
+  [N].target
+    string    Target commit_id
+  [N].gpgKey.gpg_name
+    string    GPG name
+  [N].gpgKey.open_gpg_verified
+    boolean    Whether to enable GPG authentication
+  [N].gpgKey.verification_status
+    integer    GPG authentication status
+  [N].gpgKey.gpg_primary_key_id
+    string    GPG initialization ID
+  [N].gpgKey.gpg_nick_name
+    string    GPG alias
+  [N].gpgKey.gpg_tenant_name
+    string    GPG tenant alias
+  [N].gpgKey.gpg_user_name
+    string    GPG username
+  [N].can_delete
+    boolean    Can be deleted or not
+  [N].can_read
+    boolean    Can be checked or not
+  [N].can_download
+    boolean    Can be downloaded or not
+```
 
 ## Output Examples
 

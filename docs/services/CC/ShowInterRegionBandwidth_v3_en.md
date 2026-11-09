@@ -32,6 +32,32 @@ hcloud CC ShowInterRegionBandwidth/v3 --cli-profile=profileName --domain_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  inter_region_bandwidth.id
+    string    Instance ID.
+  inter_region_bandwidth.name
+    string    Instance name.
+  inter_region_bandwidth.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  inter_region_bandwidth.domain_id
+    string    ID of the account that the instance belongs to.
+  inter_region_bandwidth.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  inter_region_bandwidth.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  inter_region_bandwidth.cloud_connection_id
+    string    Cloud connection ID.
+  inter_region_bandwidth.bandwidth_package_id
+    string    Bandwidth package ID.
+  inter_region_bandwidth.inter_regions.[N]
+    array<string>    Inter-region bandwidth details.
+  inter_region_bandwidth.bandwidth
+    integer    Bandwidth capacity, in Mbit/s.
+```
 
 ## Output Examples
 

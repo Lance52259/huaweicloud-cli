@@ -57,7 +57,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cluster_id_list": [
       {}
     ],
-    "detect_type": "value"
+    "detect_type": "vul"
   },
   "path": {
     "project_id": "value"

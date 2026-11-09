@@ -42,8 +42,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "remoteNamespace": "value",
-    "remoteRegionId": "value"
+    "remoteNamespace": "string",
+    "remoteRegionId": "string"
   },
   "path": {
     "namespace": "value",

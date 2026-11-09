@@ -58,13 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alias_name": "value",
-    "category": "value",
-    "cover": "value",
-    "description": "value",
-    "display_name": "value",
-    "source": "value",
-    "status": "value",
+    "alias_name": "Doc Helper",
+    "category": "WEB_SEARCH",
+    "cover": "data:image/png;base64,iVBOR...",
+    "description": "Updated description",
+    "display_name": "Doc Helper (Updated)",
+    "source": "CUSTOM",
+    "status": "ACTIVE",
     "support_os_types": [
       {}
     ],

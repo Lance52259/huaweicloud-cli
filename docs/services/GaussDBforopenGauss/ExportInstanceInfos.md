@@ -114,8 +114,8 @@ hcloud GaussDBforopenGauss ExportInstanceInfos --skeleton
     "instance_list": [
       {}
     ],
-    "language": "value",
-    "time_zone": "value",
+    "language": "zh-cn",
+    "time_zone": "+08:00",
     "user_defined_columns": [
       {}
     ]

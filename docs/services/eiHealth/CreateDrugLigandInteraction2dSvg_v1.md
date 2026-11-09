@@ -59,18 +59,18 @@ hcloud eiHealth CreateDrugLigandInteraction2dSvg/v1 --skeleton
 {
   "body": {
     "ligand_file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "name": "value",
+    "name": "mol_6d4b",
     "receptor_file": {
       "add_hydrogen": true,
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     }
   },
   "path": {

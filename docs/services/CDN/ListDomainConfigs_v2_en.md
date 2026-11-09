@@ -62,6 +62,14 @@ hcloud CDN ListDomainConfigs/v2 --cli-profile=profileName --item=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  cname_status.[N].status
+    integer    CNAME resolution status of the domain name.
+  cname_status.[N].domain_name
+    string    Domain name.
+```
 
 ## Output Examples
 
@@ -75,16 +83,6 @@ hcloud CDN ListDomainConfigs/v2 --cli-profile=profileName --item=value
       "status": 0
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

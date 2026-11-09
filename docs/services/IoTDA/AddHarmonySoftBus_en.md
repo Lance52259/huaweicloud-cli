@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "bus_name": "value",
-    "group_id": "value"
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "bus_name": "GroupA",
+    "group_id": "04ed32dc1b0025b52fe3c01a27c2b0a8"
   },
   "path": {
     "project_id": "value"

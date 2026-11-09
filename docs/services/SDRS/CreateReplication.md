@@ -47,11 +47,11 @@ hcloud SDRS CreateReplication --skeleton
 {
   "body": {
     "replication": {
-      "cluster_id": "value",
-      "description": "value",
-      "name": "value",
-      "server_group_id": "value",
-      "volume_id": "value"
+      "cluster_id": "string",
+      "description": "string",
+      "name": "string",
+      "server_group_id": "string",
+      "volume_id": "string"
     }
   },
   "path": {

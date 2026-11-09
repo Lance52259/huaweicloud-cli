@@ -46,10 +46,10 @@ hcloud DLI UpdateSparkJobTemplate --skeleton
 ```json
 {
   "body": {
-    "body": "value",
-    "description": "value",
-    "group": "value",
-    "name": "value"
+    "body": "string",
+    "description": "string",
+    "group": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value",

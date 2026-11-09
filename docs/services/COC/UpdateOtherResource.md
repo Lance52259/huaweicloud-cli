@@ -162,21 +162,21 @@ hcloud COC UpdateOtherResource --skeleton
 ```json
 {
   "body": {
-    "agent_id": "value",
-    "description": "value",
-    "ecs_id": "value",
+    "agent_id": "string",
+    "description": "string",
+    "ecs_id": "string",
     "instance_id_list": [
       {}
     ],
-    "manufacturer": "value",
-    "name": "value",
-    "os_type": "value",
-    "pm_model": "value",
-    "port": 1,
-    "private_ip": "value",
-    "region_id": "value",
-    "serial_number": "value",
-    "version": "value"
+    "manufacturer": "string",
+    "name": "string",
+    "os_type": "windows",
+    "pm_model": "string",
+    "port": 0,
+    "private_ip": "string",
+    "region_id": "string",
+    "serial_number": "string",
+    "version": "string"
   },
   "path": {
     "id": "value"

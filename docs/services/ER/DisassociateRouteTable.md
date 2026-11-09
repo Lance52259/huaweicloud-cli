@@ -44,9 +44,9 @@ hcloud ER DisassociateRouteTable --skeleton
 ```json
 {
   "body": {
-    "attachment_id": "value",
+    "attachment_id": "string",
     "route_policy": {
-      "export_policy_id": "value"
+      "export_policy_id": "string"
     }
   },
   "path": {

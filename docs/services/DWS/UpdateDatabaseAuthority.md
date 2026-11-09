@@ -136,11 +136,11 @@ hcloud DWS UpdateDatabaseAuthority --skeleton
   "body": {
     "all_object": true,
     "cascade": true,
-    "database": "value",
+    "database": "string",
     "grant_list": [
       {
         "grant_with": true,
-        "permission": "value"
+        "permission": "string"
       }
     ],
     "is_grant": true,
@@ -149,16 +149,16 @@ hcloud DWS UpdateDatabaseAuthority --skeleton
     ],
     "revoke_list": [
       {
-        "permission": "value",
+        "permission": "string",
         "revoke_with": true
       }
     ],
     "role_list": [
       {}
     ],
-    "schema": "value",
-    "table": "value",
-    "type": "value"
+    "schema": "string",
+    "table": "string",
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

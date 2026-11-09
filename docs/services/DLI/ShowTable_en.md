@@ -38,15 +38,13 @@ Successful response (HTTP 200) fields:
 ```text
   column_count
     integer    Total number of table columns.
-  columns
-    array    Column information of a table, including the column name, type, and description.
-  columns.column_name
+  columns.[N].column_name
     string    Name of a column.
-  columns.description
+  columns.[N].description
     string    Description of a column.
-  columns.is_partition_column
+  columns.[N].is_partition_column
     boolean    Whether the column is a partition column. The value true indicates a partition column, and the value false indicates a non-partition column. The default value is false.
-  columns.type
+  columns.[N].type
     string    Data type of a column.
   create_table_sql
     string    Statement for creating a table.
@@ -58,8 +56,8 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
   message
     string    System prompt. If execution succeeds, the message may be left blank.
-  storage_properties
-    array    Storage attribute. The value is in the key/value format and contains the delimiter, escape, quote, header, dateformat and timestampformat parameters.
+  storage_properties.[N]
+    array<object>    Storage attribute. The value is in the key/value format and contains the delimiter, escape, quote, header, dateformat and timestampformat parameters.
   table_comment
     string    Table comment.
   table_type

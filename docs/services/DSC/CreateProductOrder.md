@@ -84,36 +84,36 @@ hcloud DSC CreateProductOrder --skeleton
 ```json
 {
   "body": {
-    "charging_mode": 1,
-    "cloud_service_type": "value",
-    "composite_product_id": "value",
-    "discount_id": "value",
-    "is_auto_renew": 1,
-    "period_num": 1,
-    "period_type": 1,
+    "charging_mode": 0,
+    "cloud_service_type": "string",
+    "composite_product_id": "string",
+    "discount_id": "string",
+    "is_auto_renew": 0,
+    "period_num": 0,
+    "period_type": 0,
     "product_infos": [
       {
         "all_resource_names": [
           {}
         ],
-        "cloud_service_type": "value",
-        "display_id": "value",
-        "product_id": "value",
-        "product_spec_desc": "value",
-        "resource_name": "value",
-        "resource_size": 1,
-        "resource_size_measure_id": 1,
-        "resource_spec_code": "value",
-        "resource_type": "value",
-        "usage_factor": "value",
-        "usage_measure_id": 1,
-        "usage_value": 1
+        "cloud_service_type": "string",
+        "display_id": "string",
+        "product_id": "string",
+        "product_spec_desc": "string",
+        "resource_name": "string",
+        "resource_size": 0,
+        "resource_size_measure_id": 0,
+        "resource_spec_code": "string",
+        "resource_type": "string",
+        "usage_factor": "string",
+        "usage_measure_id": 0,
+        "usage_value": 0
       }
     ],
-    "promotion_activity_id": "value",
-    "promotion_info": "value",
-    "region_id": "value",
-    "zone": "value"
+    "promotion_activity_id": "string",
+    "promotion_info": "string",
+    "region_id": "string",
+    "zone": "string"
   },
   "path": {
     "project_id": "value"

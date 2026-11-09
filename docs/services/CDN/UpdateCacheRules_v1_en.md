@@ -63,17 +63,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "cache_config": {
       "compress": {
-        "compress_switch": 1
+        "compress_switch": 0
       },
       "follow_origin": true,
       "ignore_url_parameter": true,
       "rules": [
         {
-          "content": "value",
-          "priority": 1,
-          "rule_type": 1,
-          "ttl": 1,
-          "ttl_type": 1
+          "content": "string",
+          "priority": 0,
+          "rule_type": 0,
+          "ttl": 0,
+          "ttl_type": 0
         }
       ]
     }

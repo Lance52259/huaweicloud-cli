@@ -111,28 +111,28 @@ hcloud EVS CinderCreateVolumeV3 --skeleton
 {
   "body": {
     "OS-SCH-HNT:scheduler_hints": {
-      "dedicated_storage_id": "value"
+      "dedicated_storage_id": "string"
     },
     "volume": {
-      "availability_zone": "value",
-      "backup_id": "value",
-      "consistencygroup_id": "value",
-      "count": 1,
-      "description": "value",
-      "imageRef": "value",
+      "availability_zone": "string",
+      "backup_id": "string",
+      "consistencygroup_id": "string",
+      "count": 0,
+      "description": "string",
+      "imageRef": "string",
       "metadata": {
-        "__system__cmkid": "value",
-        "__system__encrypted": "value",
-        "hw:passthrough": "value",
-        "orderID": "value"
+        "__system__cmkid": "string",
+        "__system__encrypted": "string",
+        "hw:passthrough": "string",
+        "orderID": "string"
       },
       "multiattach": true,
-      "name": "value",
-      "size": 1,
-      "snapshot_id": "value",
-      "source_replica": "value",
-      "source_volid": "value",
-      "volume_type": "value"
+      "name": "string",
+      "size": 0,
+      "snapshot_id": "string",
+      "source_replica": "string",
+      "source_volid": "string",
+      "volume_type": "ESSD"
     }
   },
   "path": {

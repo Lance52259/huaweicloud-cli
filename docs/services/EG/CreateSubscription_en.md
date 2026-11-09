@@ -122,16 +122,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "channel_id": "value",
-    "description": "value",
-    "name": "value",
+    "channel_id": "05649f9a-b324-4920-9c49-156d4cd2e546",
+    "description": "this is a test subscription",
+    "name": "test-subscription",
     "sources": [
       {
-        "detail": "value",
-        "filter": "value",
-        "id": "value",
-        "name": "value",
-        "provider_type": "value"
+        "detail": {
+          "name": "name"
+        },
+        "filter": {
+          "data": {
+            "count": [
+              {
+                "op": "NumberIn",
+                "values": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        "id": "3a0eeff2-78a4-4122-dfge-7ty5e37f64er",
+        "name": "HC.OBS",
+        "provider_type": "OFFICIAL"
       }
     ],
     "targets": [
@@ -140,55 +154,61 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "invocation_http_parameters": {
             "header_parameters": [
               {
-                "is_value_secret": true,
-                "key": "value",
-                "value": "value"
+                "is_value_secret": false,
+                "key": "test-key",
+                "value": "test-value"
               }
             ]
           },
-          "url": "value"
+          "url": "https://dms.cn-north-4.myhuaweicloud.com/testaaa"
         },
-        "connection_id": "value",
+        "connection_id": "456eekj3-778u-4tyu-dfrt-er55e37f667t",
         "dead_letter_queue": {
-          "connection_id": "value",
-          "instance_id": "value",
-          "topic": "value",
-          "type": "value"
+          "connection_id": "8516d278-268a-4a8b-8766-9bf9b3302f43",
+          "instance_id": "ff0e3f10-fcab-4c3a-84bb-cf5a8b6f7722",
+          "topic": "topic",
+          "type": "KAFKA"
         },
-        "detail": "value",
+        "detail": {
+          "agency_name": "EG_TARGET_AGENCY",
+          "invoke_type": "ASYNC",
+          "url": "http://10.213.96.90:8080/t/nodeapp/trigger-hello-nodejs",
+          "urn": "urn:fss:cn-north-7:bac852160cc743158936edaab6dda813:function:default:gxtestjava:latest",
+          "workflow_id": "86afc904-0019-46c8-baed-0225967c1b98"
+        },
         "eg_detail": {
-          "agency_name": "value",
+          "agency_name": "EG_TARGET_AGENCY",
           "cross_account": true,
           "cross_region": true,
-          "target_channel_id": "value",
-          "target_project_id": "value",
-          "target_region": "value"
+          "target_channel_id": "10a79a30-bd4a-4955-a3ec-d62dc799347b",
+          "target_project_id": "c5be311886934b7c8afb4f8970376130",
+          "target_region": "cn-north-test"
         },
-        "id": "value",
+        "id": "3a0eeff2-78a4-4122-dfge-7ty5e37f64er",
         "kafka_detail": {
           "keyTransform": {
-            "template": "value",
-            "type": "value",
-            "value": "value"
+            "template": "string",
+            "type": "NONE",
+            "value": "string"
           },
-          "topic": "value"
+          "topic": "8516d278-268a-4a8b-8766-9bf9b3302f43"
         },
-        "name": "value",
-        "provider_type": "value",
-        "retry_times": 1,
+        "name": "WEBHOOK",
+        "provider_type": "CUSTOM",
+        "retry_times": 16,
         "smn_detail": {
-          "agency_name": "value",
+          "agency_name": "EG_SMN_PUBLISHER_AGENCY",
           "subject_transform": {
-            "template": "value",
-            "type": "value",
-            "value": "value"
+            "template": "string",
+            "type": "VARIABLE",
+            "value": "string"
           },
-          "urn": "value"
+          "urn": "urn:smn:cn-north-7:bac852160cc743158936edaab6dda813:122"
         },
         "transform": {
-          "template": "value",
-          "type": "value",
-          "value": "value"
+          "template": "{\"contant_boolean\": ${contant_boolean},\"contant_string\": \"${contant_string!\\\"default\\\"}\",\"varaible_string\": \"${contant_boolean}\",\"varaible_json_object\": ${varaible_json_object!\"null\"}}",
+          "type": "VARIABLE",
+          "value": "{\"contant_boolean\": true,\"contant_string\": \"constant\",\"varaible_string\": \"$.data.string\",\"varaible_json_object\": \"$.data.object\"}"
         }
       }
     ]

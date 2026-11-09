@@ -104,18 +104,18 @@ hcloud DDS ListInstancesByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "count",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "instance_name",
+        "value": "string"
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

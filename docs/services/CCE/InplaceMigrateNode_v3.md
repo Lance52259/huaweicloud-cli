@@ -147,28 +147,28 @@ hcloud CCE InplaceMigrateNode/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
       "dataDiskCleanUpOption": {
         "enable": true,
-        "onFailure": "value"
+        "onFailure": "string"
       },
       "extendParam": {
         "alpha": {
-          "cce/postInstall": "value",
-          "cce/preInstall": "value"
+          "cce/postInstall": "string",
+          "cce/preInstall": "string"
         },
         "waitPostInstallFinish": true
       },
       "nodes": [
         {
-          "uid": "value"
+          "uid": "string"
         }
       ]
     },
     "status": {
-      "jobID": "value"
+      "jobID": "string"
     }
   },
   "path": {

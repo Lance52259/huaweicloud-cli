@@ -33,6 +33,48 @@ hcloud DDM ShowInstanceDatabase --cli-profile=profileName --project_id=value --d
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  created
+    string    Creation time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  data_nodes.[N].cpu
+    integer    Cpu of the backend DN.
+  data_nodes.[N].engine_name
+    string    Engine name of the backend DN.
+  data_nodes.[N].engine_version
+    string    Engine version of the backend DN.
+  data_nodes.[N].id
+    string    ID of the backend DN.
+  data_nodes.[N].mem
+    integer    Mem of the backend DN.
+  data_nodes.[N].name
+    string    Name of the backend DN.
+  data_nodes.[N].status
+    string    Status of the backend DN.
+  name
+    string    schema name
+  shard_mode
+    string    shard mode
+  shard_number
+    integer    shard number
+  shards.[N].data_node_id
+    string    ID of the RDS where the physical shard is located.
+  shards.[N].physical_db_name
+    string    physical shard name.
+  shards.[N].shard_index
+    integer    physical shard index.
+  shards.[N].status
+    string    physical shard status.
+  status
+    string    schema status.
+  updated
+    string    Update time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+```
 
 ## Output Examples
 

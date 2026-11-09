@@ -50,9 +50,9 @@ hcloud DRS CollectColumns/v5 --skeleton
   "body": {
     "db_object_infos": [
       {
-        "db_name": "value",
-        "schema_name": "value",
-        "table_name": "value"
+        "db_name": "string",
+        "schema_name": "string",
+        "table_name": "string"
       }
     ],
     "is_force_refresh": true

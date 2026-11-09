@@ -59,14 +59,14 @@ hcloud EC UpdateEquipmentWanConfig --skeleton
   "body": {
     "wan_interfaces": [
       {
-        "gateway_ip_address": "value",
-        "interface_name": "value",
-        "ip_address": "value",
-        "ip_type": "value",
+        "gateway_ip_address": "string",
+        "interface_name": "string",
+        "ip_address": "string",
+        "ip_type": "static",
         "nat_outbound": true,
-        "priority": "value",
-        "tunnel_bandwidth_size": 1,
-        "uplink_bandwidth_size": 1
+        "priority": "Active",
+        "tunnel_bandwidth_size": 0,
+        "uplink_bandwidth_size": 0
       }
     ]
   },
@@ -93,24 +93,22 @@ hcloud EC UpdateEquipmentWanConfig --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 200）字段：
 
 ```text
-  wan_interfaces
-    array    设备WAN口配置列表
-  wan_interfaces.gateway_ip_address
-    string    网关IP
-  wan_interfaces.interface_name
+  wan_interfaces.[N].interface_name
     string    接口名字
-  wan_interfaces.ip_address
-    string    IPv4地址
-  wan_interfaces.ip_type
+  wan_interfaces.[N].ip_type
     string    IP类型
-  wan_interfaces.nat_outbound
-    boolean    是否使能本地上网
-  wan_interfaces.priority
-    string    优先级
-  wan_interfaces.tunnel_bandwidth_size
-    integer    最大上云带宽
-  wan_interfaces.uplink_bandwidth_size
+  wan_interfaces.[N].ip_address
+    string    IPv4地址
+  wan_interfaces.[N].gateway_ip_address
+    string    网关IP
+  wan_interfaces.[N].uplink_bandwidth_size
     integer    最大上行带宽
+  wan_interfaces.[N].priority
+    string    优先级
+  wan_interfaces.[N].nat_outbound
+    boolean    是否使能本地上网
+  wan_interfaces.[N].tunnel_bandwidth_size
+    integer    最大上云带宽
 ```
 
 ## 输出示例

@@ -55,7 +55,7 @@ hcloud HSS SwitchClusterProtectionMode --skeleton
     "cluster_ids": [
       {}
     ],
-    "opr": 1
+    "opr": 0
   },
   "path": {
     "project_id": "value"

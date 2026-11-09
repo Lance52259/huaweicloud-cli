@@ -23,54 +23,8 @@
     **默认取值：**
     不涉及。
   --permissions.[N].actions.[N]
-    optional    object    body    **参数解释：**
+    optional    array<object>    body    **参数解释：**
     事件设置列表。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
-  --permissions.[N].actions.[N].action
-    optional    string    body    **参数解释：**
-    事件名称。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-      - push，推送。
-    **默认取值：**
-    不涉及。
-  --permissions.[N].actions.[N].enable
-    optional    boolean    body    **参数解释：**
-    是否启用。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    - true，开启规则限制
-    - false，关闭规则限制
-    **默认取值：**
-    不涉及。
-  --permissions.[N].actions.[N].related_role_ids.[N]
-    optional    array<string>    body    **参数解释：**
-    关联角色ID列表。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    不涉及。
-    **默认取值：**
-    不涉及。
-  --permissions.[N].actions.[N].user_ids.[N]
-    optional    array<integer>    body    **参数解释：**
-    用户ID列表。
-    **约束限制：**
-    不涉及。
-    **取值范围：**
-    Integer
-    **默认取值：**
-    不涉及。
-  --permissions.[N].actions.[N].user_team_ids.[N]
-    optional    array<integer>    body    **参数解释：**
-    成员组ID列表。
     **约束限制：**
     不涉及。
     **取值范围：**
@@ -117,22 +71,10 @@ hcloud CodeArtsRepo BatchUpdateRepositoryFilePushPermissions/v4 --skeleton
     "permissions": [
       {
         "actions": [
-          {
-            "action": "value",
-            "enable": true,
-            "related_role_ids": [
-              {}
-            ],
-            "user_ids": [
-              {}
-            ],
-            "user_team_ids": [
-              {}
-            ]
-          }
+          {}
         ],
-        "id": 1,
-        "path": "value"
+        "id": 0,
+        "path": "string"
       }
     ]
   },
@@ -154,6 +96,66 @@ hcloud CodeArtsRepo BatchUpdateRepositoryFilePushPermissions/v4 --cli-profile=pr
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    仓库文件推送权限ID。
+    **取值范围：**
+    1-2147483647
+  [N].path
+    string    **参数解释：**
+    目录路径或通配符。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].action
+    string    **参数解释：**
+    事件名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].enable
+    boolean    **参数解释：**
+    是否启用。
+    **取值范围：**
+    - true，开启规则限制。
+    - false，未开启规则限制。
+  [N].actions.[N].users.[N]
+    array<object>    **参数解释：**
+    白名单用户列表。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].user_teams.[N].id
+    integer    **参数解释：**
+    用户组ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].id
+    integer    **参数解释：**
+    角色ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].roles.[N].name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].related_role_id
+    string    **参数解释：** 
+    关联角色ID。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].chinese_name
+    string    **参数解释：**
+    角色中文名。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

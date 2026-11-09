@@ -59,16 +59,16 @@ hcloud Meeting AddDepartment --skeleton
 ```json
 {
   "body": {
-    "deptCode": "value",
-    "deptName": "value",
+    "deptCode": "deptcode123456",
+    "deptName": "综合管理部",
     "designatedOutDeptCodes": [
       {}
     ],
-    "inPermission": "value",
-    "note": "value",
-    "outPermission": "value",
-    "parentDeptCode": "value",
-    "sortLevel": 1
+    "inPermission": "UNLIMITED",
+    "note": "负责公司XX, XX等业务",
+    "outPermission": "UNLIMITED",
+    "parentDeptCode": "1",
+    "sortLevel": 10000
   }
 }
 ```

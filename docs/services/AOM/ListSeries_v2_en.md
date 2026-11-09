@@ -62,12 +62,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metric_name": "value",
-        "namespace": "value"
+        "metric_name": "string",
+        "namespace": "string"
       }
     ]
   },

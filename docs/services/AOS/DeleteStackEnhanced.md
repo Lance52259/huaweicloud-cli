@@ -70,7 +70,7 @@ hcloud AOS DeleteStackEnhanced --skeleton
 {
   "body": {
     "retain_all_resources": true,
-    "stack_id": "value"
+    "stack_id": "string"
   },
   "path": {
     "project_id": "value",

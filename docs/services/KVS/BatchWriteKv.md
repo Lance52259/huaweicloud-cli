@@ -214,8 +214,8 @@ hcloud KVS BatchWriteKv --skeleton
         "kv_opers": [
           {
             "delete_kv": {
-              "oper_id": 1,
-              "primary_key": "value"
+              "oper_id": 0,
+              "primary_key": "string"
             },
             "put_kv": {
               "condition_expression": {
@@ -225,60 +225,60 @@ hcloud KVS BatchWriteKv --skeleton
                       "multi_field_expression": {
                         "expressions": [
                           {
-                            "field": "value",
-                            "func": "value",
-                            "value": "value",
+                            "field": "string",
+                            "func": "string",
+                            "value": "string",
                             "value_array": [
                               {}
                             ]
                           }
                         ],
-                        "logic": "value"
+                        "logic": "string"
                       },
                       "single_field_expression": {
-                        "field": "value",
-                        "func": "value",
-                        "value": "value",
+                        "field": "string",
+                        "func": "string",
+                        "value": "string",
                         "value_array": [
                           {}
                         ]
                       }
                     }
                   ],
-                  "logic": "value"
+                  "logic": "string"
                 },
                 "multi_field_expression": {
                   "expressions": [
                     {
-                      "field": "value",
-                      "func": "value",
-                      "value": "value",
+                      "field": "string",
+                      "func": "string",
+                      "value": "string",
                       "value_array": [
                         {}
                       ]
                     }
                   ],
-                  "logic": "value"
+                  "logic": "string"
                 },
                 "single_field_expression": {
-                  "field": "value",
-                  "func": "value",
-                  "value": "value",
+                  "field": "string",
+                  "func": "string",
+                  "value": "string",
                   "value_array": [
                     {}
                   ]
                 },
                 "single_kv_expression": {
-                  "func": "value"
+                  "func": "string"
                 }
               },
               "kv_blob": {
-                "primary_key": "value",
-                "xattr": "value",
-                "xblob": "value"
+                "primary_key": "string",
+                "xattr": "string",
+                "xblob": "string"
               },
-              "kv_doc": "value",
-              "oper_id": 1
+              "kv_doc": "string",
+              "oper_id": 0
             },
             "update_kv": {
               "condition_expression": {
@@ -288,75 +288,75 @@ hcloud KVS BatchWriteKv --skeleton
                       "multi_field_expression": {
                         "expressions": [
                           {
-                            "field": "value",
-                            "func": "value",
-                            "value": "value",
+                            "field": "string",
+                            "func": "string",
+                            "value": "string",
                             "value_array": [
                               {}
                             ]
                           }
                         ],
-                        "logic": "value"
+                        "logic": "string"
                       },
                       "single_field_expression": {
-                        "field": "value",
-                        "func": "value",
-                        "value": "value",
+                        "field": "string",
+                        "func": "string",
+                        "value": "string",
                         "value_array": [
                           {}
                         ]
                       }
                     }
                   ],
-                  "logic": "value"
+                  "logic": "string"
                 },
                 "multi_field_expression": {
                   "expressions": [
                     {
-                      "field": "value",
-                      "func": "value",
-                      "value": "value",
+                      "field": "string",
+                      "func": "string",
+                      "value": "string",
                       "value_array": [
                         {}
                       ]
                     }
                   ],
-                  "logic": "value"
+                  "logic": "string"
                 },
                 "single_field_expression": {
-                  "field": "value",
-                  "func": "value",
-                  "value": "value",
+                  "field": "string",
+                  "func": "string",
+                  "value": "string",
                   "value_array": [
                     {}
                   ]
                 },
                 "single_kv_expression": {
-                  "func": "value"
+                  "func": "string"
                 }
               },
-              "oper_id": 1,
-              "primary_key": "value",
+              "oper_id": 0,
+              "primary_key": "string",
               "update_fields": {
-                "add": "value",
-                "delete": "value",
-                "insert": "value",
+                "add": "string",
+                "delete": "string",
+                "insert": "string",
                 "rmv": [
                   {}
                 ],
-                "set": "value",
+                "set": "string",
                 "update_blob": {
-                  "blob_data": "value",
-                  "len": 1,
-                  "offset": 1,
-                  "xattr": "value"
+                  "blob_data": "string",
+                  "len": 0,
+                  "offset": 0,
+                  "xattr": "string"
                 },
-                "upsert": "value"
+                "upsert": "string"
               }
             }
           }
         ],
-        "table_name": "value"
+        "table_name": "string"
       }
     ]
   },

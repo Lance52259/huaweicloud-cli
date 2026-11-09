@@ -62,11 +62,11 @@ hcloud MetaStudio CreatePacifyWords --skeleton
 ```json
 {
   "body": {
-    "intent": "value",
-    "language": "value",
-    "pacify_words": "value",
+    "intent": "SUGGESTION",
+    "language": "zh_CN",
+    "pacify_words": "这个问题我想想，请稍等",
     "pacify_words_type": 1,
-    "robot_id": "value"
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

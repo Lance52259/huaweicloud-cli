@@ -214,32 +214,32 @@ hcloud CCE UpgradeCluster/v3 --skeleton
 {
   "body": {
     "metadata": {
-      "apiVersion": "value",
-      "kind": "value"
+      "apiVersion": "string",
+      "kind": "string"
     },
     "spec": {
       "clusterUpgradeAction": {
         "addons": [
           {
-            "addonTemplateName": "value",
-            "operation": "value",
-            "values": "value",
-            "version": "value"
+            "addonTemplateName": "string",
+            "operation": "string",
+            "values": {},
+            "version": "string"
           }
         ],
-        "agencyName": "value",
+        "agencyName": "string",
         "isOnlyUpgrade": true,
         "nodeOrder": {
           "{*}": [
             {
               "nodeSelector": {
-                "key": "value",
-                "operator": "value",
+                "key": "string",
+                "operator": "string",
                 "value": [
                   {}
                 ]
               },
-              "priority": 1
+              "priority": 0
             }
           ]
         },
@@ -248,12 +248,12 @@ hcloud CCE UpgradeCluster/v3 --skeleton
         },
         "strategy": {
           "inPlaceRollingUpdate": {
-            "scope": "value",
-            "userDefinedStep": 1
+            "scope": "string",
+            "userDefinedStep": 0
           },
-          "type": "value"
+          "type": "string"
         },
-        "targetVersion": "value"
+        "targetVersion": "string"
       }
     }
   },

@@ -34,17 +34,15 @@ hcloud DLI ShowEnhancedConnection --cli-profile=profileName --project_id=value -
 Successful response (HTTP 200) fields:
 
 ```text
-  available_queue_info
-    array    Information about the VPC peering connection created for each queue.
-  available_queue_info.err_msg
+  available_queue_info.[N].err_msg
     string    Detailed error message when the status is FAILED.
-  available_queue_info.name
+  available_queue_info.[N].name
     string    Queue name.
-  available_queue_info.peer_id
+  available_queue_info.[N].peer_id
     string    ID of the VPC peering connection.
-  available_queue_info.status
+  available_queue_info.[N].status
     string    Connection status. CREATING: The datasource connection is being created. ACTIVE: The datasource connection is successfully created and properly connected to the destination address. FAILED: The datasource connection fails to be created.
-  available_queue_info.update_time
+  available_queue_info.[N].update_time
     integer    Update time.
   create_time
     integer    Time when a connection is created. The time is converted to a UTC timestamp.
@@ -52,23 +50,19 @@ Successful response (HTTP 200) fields:
     string    Subnet ID of the connected service.
   dest_vpc_id
     string    The VPC ID of the connected service.
-  elastic_resource_pools
-    array    Information about the VPC peering connection created for each elastic_resource_pool.
-  elastic_resource_pools.err_msg
+  elastic_resource_pools.[N].err_msg
     string    Detailed error message when the status is FAILED.
-  elastic_resource_pools.name
+  elastic_resource_pools.[N].name
     string    Queue name.
-  elastic_resource_pools.peer_id
+  elastic_resource_pools.[N].peer_id
     string    ID of the VPC peering connection.
-  elastic_resource_pools.status
+  elastic_resource_pools.[N].status
     string    Connection status. CREATING: The datasource connection is being created. ACTIVE: The datasource connection is successfully created and properly connected to the destination address. FAILED: The datasource connection fails to be created.
-  elastic_resource_pools.update_time
+  elastic_resource_pools.[N].update_time
     integer    Update time.
-  hosts
-    array    User-defined host information.
-  hosts.ip
+  hosts.[N].ip
     string    IPv4 address of the host.
-  hosts.name
+  hosts.[N].name
     string    User-defined host name. The value can consist of 128 characters, including digits, letters, underscores (_), hyphens (-), and periods (.). It must start with a letter.
   id
     string    Connection ID, which is the UUID of a datasource connection.

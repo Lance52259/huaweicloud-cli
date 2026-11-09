@@ -68,25 +68,25 @@ hcloud ROMA CreateDevice --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "description": "value",
-    "device_name": "value",
-    "node_id": "value",
-    "parent_device_id": 1,
-    "password": "value",
+    "app_id": "string",
+    "description": "string",
+    "device_name": "string",
+    "node_id": "string",
+    "parent_device_id": 0,
+    "password": "string",
     "product": {
-      "manufacturer_id": "value",
-      "model": "value",
-      "product_id": 1,
-      "product_name": "value",
-      "product_type": 1,
-      "protocol_type": 1
+      "manufacturer_id": "string",
+      "model": "string",
+      "product_id": 0,
+      "product_name": "string",
+      "product_type": 0,
+      "protocol_type": 0
     },
-    "status": 1,
+    "status": 0,
     "tags": [
       {}
     ],
-    "user_name": "value"
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

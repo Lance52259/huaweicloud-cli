@@ -33,6 +33,90 @@ hcloud TICS ShowInstanceReport --cli-profile=profileName --project_id=value --in
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  job_report_base_info
+    string    基本信息
+  job_report_base_info.exe_time
+    string    执行时间
+  job_report_base_info.executor
+    string    执行人
+  job_report_base_info.hfl_type
+    string    hfl作业类型枚举，TRAIN.训练,EVALUATE.评估
+  job_report_base_info.job_name
+    string    作业名称
+  job_report_base_info.job_type
+    string    作业类型，HFL.横向联邦，SQL.联邦分析，VFL_EVALUATE.联邦评估，VFL_FEATURE_SELECTION.特征选择，VFL_ID_TRUNCATION.Id截断，VFL_PREDICT.联邦预测，VFL_SAMPLE_ALIGNMENT.样本对齐，VFL_TRAIN.联邦训练
+  job_report_base_info.status
+    string    作业任务状态，NEW.新建,SUBMITING.提交中,ACCEPTED.已接收,DEPLOYING.部署中,RUNNING.运行中,SUCCEEDED.成功,FAILED.失败,TERMINATED.中止,TERMINATING.中止中,PENDING.等待中
+  job_report_env
+    string    执行环境
+  job_report_env.agg_name
+    string    聚合器名称
+  job_report_env.league_id
+    string    联盟id
+  job_report_env.league_name
+    string    联盟名称
+  job_report_env.project_id
+    string    项目id
+  job_report_env.region_id
+    string    区域
+  job_report_output
+    string    作业输出
+  job_report_output.ext
+    string    参数等额外信息
+  job_report_output.result_storage_agent_name
+    string    结果存储agent名称
+  job_report_output.result_storage_domain_alias
+    string    结果存储方别名
+  job_report_partners.[N].agent_name
+    string    数据集所在代理
+  job_report_partners.[N].data_output_cnt
+    integer    代理输出数据总量
+  job_report_partners.[N].dataset_name
+    string    数据集名
+  job_report_partners.[N].partner_domain_alias
+    string    租户别名
+  job_report_partners.[N].partner_domain_name
+    string    租户名
+  round_deploys.[N].deploys.[N].node_id
+    string    节点Id
+  round_deploys.[N].deploys.[N].node_name
+    string    节点名称
+  round_deploys.[N].deploys.[N].node_partner_alias
+    string    参与方别名
+  round_deploys.[N].deploys.[N].node_type
+    string    节点类型,AGENT.计算节点，AGG.聚合节点，AGG_MANAGER.聚合器管理节点,SERVER.控制节点
+  round_deploys.[N].deploys.[N].stages.[N].id
+    integer    执行阶段id
+  round_deploys.[N].deploys.[N].stages.[N].last_step_stage_id.[N]
+    array<integer>    上游的stageId
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].end_time
+    integer    结束时间
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].exec_duration_nano
+    integer    执行时长
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].id
+    string    执行过程id
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].last_step_task_ins_id.[N]
+    array<string>    上游子任务id
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].start_time
+    integer    开始时间
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].task_in_record_cnt
+    integer    输入个数
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].task_name
+    string    执行过程名称
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].task_out_record_cnt
+    integer    输出个数
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].task_show_info
+    object    processor对外展示信息，k,v
+  round_deploys.[N].deploys.[N].stages.[N].processors.[N].task_status
+    string    执行状态，作业任务状态，NEW.新建,SUBMITING.提交中,ACCEPTED.已接收,DEPLOYING.部署中,RUNNING.运行中,SUCCEEDED.成功,FAILED.失败,TERMINATED.中止,TERMINATING.中止中,PENDING.等待中
+  round_deploys.[N].deploys.[N].stages.[N].stage_name
+    string    执行阶段名称
+  round_deploys.[N].round_id
+    integer    轮数
+```
 
 ## 输出示例
 

@@ -31,6 +31,34 @@ hcloud RGC ListControlViolations --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  control_violations.[N].account_id
+    string    纳管账号ID。
+  control_violations.[N].account_name
+    string    纳管账号名称。
+  control_violations.[N].display_name
+    string    控制策略显示名称。
+  control_violations.[N].name
+    string    控制策略名称。
+  control_violations.[N].control_id
+    string    控制策略ID。
+  control_violations.[N].parent_organizational_unit_id
+    string    父注册OU ID。
+  control_violations.[N].parent_organizational_unit_name
+    string    父注册OU名称。
+  control_violations.[N].region
+    string    区域名称。
+  control_violations.[N].resource
+    string    控制策略不合规资源。
+  control_violations.[N].resource_name
+    string    控制策略不合规资源的名称。
+  control_violations.[N].resource_type
+    string    控制策略不合规资源类型。
+  control_violations.[N].service
+    string    云服务名称。
+```
 
 ## 输出示例
 

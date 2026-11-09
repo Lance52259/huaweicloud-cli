@@ -38,11 +38,9 @@ hcloud DDM MigrateResults --cli-profile=profileName --project_id=value --db_name
 Successful response (HTTP 200) fields:
 
 ```text
-  after_dn_info_list
-    array    after dn info list
-  after_dn_info_list.dn_instance_id
+  after_dn_info_list.[N].dn_instance_id
     string    rdsinstance id
-  after_dn_info_list.dn_instance_name
+  after_dn_info_list.[N].dn_instance_name
     string    rdsinstance name。
   after_shard_num
     integer    after shard num
@@ -56,11 +54,9 @@ Successful response (HTTP 200) fields:
     boolean    is exclusive
   node_id_for_migrate
     string    node id for migrate
-  original_dn_info_list
-    array    original dn info list
-  original_dn_info_list.dn_instance_id
+  original_dn_info_list.[N].dn_instance_id
     string    rdsinstance id
-  original_dn_info_list.dn_instance_name
+  original_dn_info_list.[N].dn_instance_name
     string    rdsinstance name。
   original_shard_num
     integer    original shard num
@@ -73,28 +69,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "after_dn_info_list": [
-    {
-      "dn_instance_id": "string",
-      "dn_instance_name": "string"
-    }
-  ],
-  "after_shard_num": 0,
-  "auto_switch_begin_time": "string",
-  "auto_switch_end_time": "string",
-  "instance_name": "string",
-  "is_exclusive": true,
-  "node_id_for_migrate": "string",
-  "original_dn_info_list": [
-    {
-      "dn_instance_id": "string",
-      "dn_instance_name": "string"
-    }
-  ],
-  "original_shard_num": 0,
-  "switch_route_is_manual": true
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

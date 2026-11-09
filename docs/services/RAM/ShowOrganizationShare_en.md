@@ -30,6 +30,12 @@ hcloud RAM ShowOrganizationShare --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enabled
+    boolean    Whether sharing with Organizations is enabled. If the value is true, sharing with Organizations is enabled. The default value is false.
+```
 
 ## Output Examples
 

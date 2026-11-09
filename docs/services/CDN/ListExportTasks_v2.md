@@ -75,7 +75,7 @@ hcloud CDN ListExportTasks/v2 --skeleton
 ```json
 {
   "query": {
-    "limit": 1,
+    "limit": 10,
     "offset": 1,
     "task_id": "value",
     "task_name": "value"
@@ -95,6 +95,50 @@ hcloud CDN ListExportTasks/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    **参数解释：**
+    导出任务总数
+    **取值范围：**
+    不涉及
+  data.[N].task_id
+    string    **参数解释：**
+    导出任务id
+    **取值范围：**
+    不涉及
+  data.[N].task_name
+    string    **参数解释：**
+    导出任务名称
+    **取值范围：**
+    不涉及
+  data.[N].status
+    string    **参数解释：**
+    任务状态
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - success: 成功
+    - fail: 失败
+    **默认取值：**
+    不涉及
+  data.[N].download_link
+    string    **参数解释：**
+    下载链接
+    **取值范围：**
+    不涉及
+  data.[N].create_time
+    integer    **参数解释：**
+    创建时间
+    **取值范围：**
+    不涉及
+  data.[N].update_time
+    integer    **参数解释：**
+    最近更新时间
+    **取值范围：**
+    不涉及
+```
 
 ## 输出示例
 
@@ -113,16 +157,6 @@ hcloud CDN ListExportTasks/v2 --cli-profile=profileName --cli-jsonInput=request.
     }
   ],
   "total": 1
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

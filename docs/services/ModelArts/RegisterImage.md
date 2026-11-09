@@ -123,25 +123,25 @@ hcloud ModelArts RegisterImage --skeleton
 ```json
 {
   "body": {
-    "arch": "value",
-    "description": "value",
-    "flavor_type": "value",
-    "origin": "value",
-    "read_me": "value",
+    "arch": "AARCH64",
+    "description": "string",
+    "flavor_type": "string",
+    "origin": "CUSTOMIZE",
+    "read_me": "string",
     "resource_category": [
       {}
     ],
-    "service_type": "value",
+    "service_type": "COMMON",
     "services": [
       {}
     ],
-    "swr_instance_id": "value",
-    "swr_path": "value",
+    "swr_instance_id": "string",
+    "swr_path": "string",
     "tags": [
       {}
     ],
-    "visibility": "value",
-    "workspace_id": "value"
+    "visibility": "PRIVATE",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

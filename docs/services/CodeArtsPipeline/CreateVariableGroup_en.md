@@ -109,16 +109,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "",
+    "name": 213,
     "variables": [
       {
-        "description": "value",
-        "is_secret": true,
-        "name": "value",
+        "description": 123,
+        "is_secret": false,
+        "name": 123,
         "sequence": 1,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": 123
       }
     ]
   },

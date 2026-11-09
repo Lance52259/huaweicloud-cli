@@ -87,12 +87,12 @@ hcloud Kafka ResizeEngineInstance --skeleton
 ```json
 {
   "body": {
-    "new_broker_num": 1,
-    "new_product_id": "value",
-    "new_storage_space": 1,
-    "oper_type": "value",
-    "publicip_id": "value",
-    "second_tenant_subnet_id": "value",
+    "new_broker_num": 0,
+    "new_product_id": "string",
+    "new_storage_space": 0,
+    "oper_type": "string",
+    "publicip_id": "string",
+    "second_tenant_subnet_id": "string",
     "tenant_ips": [
       {}
     ]

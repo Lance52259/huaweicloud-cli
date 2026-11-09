@@ -191,57 +191,57 @@ hcloud DLI CreateSparkJob --skeleton
     "args": [
       {}
     ],
-    "auto_recovery": true,
-    "catalog_name": "value",
-    "className": "value",
-    "cluster_name": "value",
+    "auto_recovery": false,
+    "catalog_name": "dli",
+    "className": "org.apache.spark.examples.SparkPi",
+    "cluster_name": "test",
     "conf": {
       "{*}": "value"
     },
-    "driverCores": 1,
-    "driverMemory": "value",
-    "execution_agency_urn": "value",
-    "executorCores": 1,
-    "executorMemory": "value",
-    "feature": "value",
-    "file": "value",
+    "driverCores": 8,
+    "driverMemory": "2G",
+    "execution_agency_urn": "agency",
+    "executorCores": 8,
+    "executorMemory": "2G",
+    "feature": "basic",
+    "file": "batchTest/spark-examples_2.11-2.1.0.luxor.jar",
     "files": [
       {}
     ],
     "groups": [
       {
-        "name": "value",
+        "name": "group.tesddws",
         "resources": [
           {
-            "name": "value",
-            "type": "value"
+            "name": "group.tesddws/gsjdbc3.jar",
+            "type": "jar"
           }
         ]
       }
     ],
-    "image": "value",
+    "image": "ceshi/spark_general-x86_64:3.3.1-2.3.7.1720240718867424736954752.tensorflow",
     "jars": [
       {}
     ],
-    "max_retry_times": 1,
+    "max_retry_times": 100,
     "modules": [
       {}
     ],
-    "name": "value",
-    "numExecutors": 1,
-    "obs_bucket": "value",
+    "name": "TestDemo4",
+    "numExecutors": 6,
+    "obs_bucket": "rain3",
     "pyFiles": [
       {}
     ],
-    "queue": "value",
+    "queue": "gen_native",
     "resources": [
       {
-        "name": "value",
-        "type": "value"
+        "name": "group.tesddws/gsjdbc3.jar",
+        "type": "jar"
       }
     ],
-    "sc_type": "value",
-    "spark_version": "value"
+    "sc_type": "A",
+    "spark_version": "2.3.2"
   },
   "path": {
     "project_id": "value"
@@ -299,8 +299,8 @@ hcloud DLI CreateSparkJob --cli-profile=profileName --cli-jsonInput=request.json
     约束限制:  无
     取值范围: spark
     默认取值: 无
-  log
-    array    参数解释:   显示当前Batch作业的最后10条记录
+  log.[N]
+    array<string>    参数解释:   显示当前Batch作业的最后10条记录
     约束限制:  无
     取值范围: 无
     默认取值: 无

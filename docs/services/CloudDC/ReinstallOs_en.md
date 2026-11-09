@@ -63,11 +63,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "image_id": "value",
+    "image_id": "01939592-e8fe-7d9b-9332-4589486377a4",
     "instance_id_set": [
       {}
     ],
-    "password": "value"
+    "password": "Qwe@123asda"
   },
   "path": {
     "project_id": "value"

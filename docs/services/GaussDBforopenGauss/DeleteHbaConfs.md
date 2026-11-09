@@ -122,11 +122,11 @@ hcloud GaussDBforopenGauss DeleteHbaConfs --skeleton
   "body": {
     "hba_confs": [
       {
-        "address": "value",
-        "database": "value",
-        "method": "value",
-        "type": "value",
-        "user": "value"
+        "address": "string",
+        "database": "string",
+        "method": "reject",
+        "type": "host",
+        "user": "string"
       }
     ]
   },

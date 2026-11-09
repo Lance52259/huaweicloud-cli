@@ -50,12 +50,12 @@ hcloud DAS CompareSlowLogTemplates --skeleton
 ```json
 {
   "body": {
-    "base_line_end_time": 1,
-    "base_line_start_time": 1,
-    "comparative_end_time": 1,
-    "comparative_start_time": 1,
+    "base_line_end_time": 1640995199000,
+    "base_line_start_time": 1640908800000,
+    "comparative_end_time": 1641081599000,
+    "comparative_start_time": 1640995200000,
     "cur_page": 1,
-    "per_page": 1
+    "per_page": 10
   },
   "path": {
     "instance_id": "value",

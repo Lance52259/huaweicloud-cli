@@ -31,6 +31,34 @@ hcloud DLI ListQueuePlans --cli-profile=profileName --project_id=value --queue_n
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求执行是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+  plans.[N].activate
+    boolean    当前的扩缩容计划是否激活。
+  plans.[N].id
+    integer    扩缩容计划的ID编号。
+  plans.[N].last_execute_time
+    integer    当前扩缩容计划最近一次执行的时间。
+  plans.[N].plan_name
+    string    扩缩容计划的名称。
+  plans.[N].repeat_day.[N]
+    array<string>    定时扩缩容计划的重复周期规律
+  plans.[N].start_hour
+    integer    队列扩缩容计划的起始时（24小时制）。
+  plans.[N].start_minute
+    integer    定时扩缩容计划的起始分。
+  plans.[N].target_cu
+    integer    队列扩缩容计划的目标CU值。
+  plans.[N].valid_date_begin
+    integer    有效期开始时间（13位时间戳）
+  plans.[N].valid_date_end
+    integer    有效期结束时间（13位时间戳）
+```
 
 ## 输出示例
 

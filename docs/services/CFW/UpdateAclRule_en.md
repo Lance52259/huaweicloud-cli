@@ -698,31 +698,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": 1,
-    "address_type": 1,
+    "action_type": 0,
+    "address_type": 0,
     "applications": [
       {}
     ],
-    "description": "value",
+    "description": "string",
     "destination": {
-      "address": "value",
+      "address": "string",
       "address_group": [
         {}
       ],
       "address_group_names": [
         {
-          "address_set_type": 1,
-          "name": "value",
-          "set_id": "value"
+          "address_set_type": 0,
+          "name": "string",
+          "set_id": "string"
         }
       ],
-      "address_set_id": "value",
-      "address_set_name": "value",
-      "address_set_type": 1,
-      "address_type": 1,
-      "domain_address_name": "value",
-      "domain_set_id": "value",
-      "domain_set_name": "value",
+      "address_set_id": "string",
+      "address_set_name": "string",
+      "address_set_type": 0,
+      "address_type": 0,
+      "domain_address_name": "string",
+      "domain_set_id": "string",
+      "domain_set_name": "string",
       "ip_address": [
         {}
       ],
@@ -731,37 +731,37 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "region_list": [
         {
-          "description_cn": "value",
-          "description_en": "value",
-          "region_id": "value",
-          "region_type": 1
+          "description_cn": "string",
+          "description_en": "string",
+          "region_id": "string",
+          "region_type": 0
         }
       ],
-      "region_list_json": "value",
-      "type": 1
+      "region_list_json": "string",
+      "type": 0
     },
-    "direction": 1,
-    "long_connect_enable": 1,
-    "long_connect_time": 1,
-    "long_connect_time_hour": 1,
-    "long_connect_time_minute": 1,
-    "long_connect_time_second": 1,
-    "name": "value",
+    "direction": 0,
+    "long_connect_enable": 0,
+    "long_connect_time": 0,
+    "long_connect_time_hour": 0,
+    "long_connect_time_minute": 0,
+    "long_connect_time_second": 0,
+    "name": "string",
     "service": {
       "custom_service": [
         {
-          "description": "value",
-          "dest_port": "value",
-          "name": "value",
-          "protocol": 1,
-          "source_port": "value"
+          "description": "string",
+          "dest_port": "string",
+          "name": "string",
+          "protocol": 0,
+          "source_port": "string"
         }
       ],
-      "dest_port": "value",
+      "dest_port": "string",
       "predefined_group": [
         {}
       ],
-      "protocol": 1,
+      "protocol": 0,
       "protocols": [
         {}
       ],
@@ -770,39 +770,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "service_group_names": [
         {
-          "name": "value",
+          "name": "string",
           "protocols": [
             {}
           ],
-          "service_set_type": 1,
-          "set_id": "value"
+          "service_set_type": 0,
+          "set_id": "string"
         }
       ],
-      "service_set_id": "value",
-      "service_set_name": "value",
-      "service_set_type": 1,
-      "source_port": "value",
-      "type": 1
+      "service_set_id": "string",
+      "service_set_name": "string",
+      "service_set_type": 0,
+      "source_port": "string",
+      "type": 0
     },
     "source": {
-      "address": "value",
+      "address": "string",
       "address_group": [
         {}
       ],
       "address_group_names": [
         {
-          "address_set_type": 1,
-          "name": "value",
-          "set_id": "value"
+          "address_set_type": 0,
+          "name": "string",
+          "set_id": "string"
         }
       ],
-      "address_set_id": "value",
-      "address_set_name": "value",
-      "address_set_type": 1,
-      "address_type": 1,
-      "domain_address_name": "value",
-      "domain_set_id": "value",
-      "domain_set_name": "value",
+      "address_set_id": "string",
+      "address_set_name": "string",
+      "address_set_type": 0,
+      "address_type": 0,
+      "domain_address_name": "string",
+      "domain_set_id": "string",
+      "domain_set_name": "string",
       "ip_address": [
         {}
       ],
@@ -811,22 +811,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "region_list": [
         {
-          "description_cn": "value",
-          "description_en": "value",
-          "region_id": "value",
-          "region_type": 1
+          "description_cn": "string",
+          "description_en": "string",
+          "region_id": "string",
+          "region_type": 0
         }
       ],
-      "region_list_json": "value",
-      "type": 1
+      "region_list_json": "string",
+      "type": 0
     },
-    "status": 1,
+    "status": 0,
     "tag": {
-      "tag_id": "value",
-      "tag_key": "value",
-      "tag_value": "value"
+      "tag_id": "string",
+      "tag_key": "string",
+      "tag_value": "string"
     },
-    "type": 1
+    "type": 0
   },
   "path": {
     "acl_rule_id": "value",

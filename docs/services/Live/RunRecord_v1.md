@@ -47,9 +47,9 @@ hcloud Live RunRecord/v1 --skeleton
 ```json
 {
   "body": {
-    "app": "value",
-    "publish_domain": "value",
-    "stream": "value"
+    "app": "string",
+    "publish_domain": "string",
+    "stream": "string"
   },
   "path": {
     "project_id": "value"

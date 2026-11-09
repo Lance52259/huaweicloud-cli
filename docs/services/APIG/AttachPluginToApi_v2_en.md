@@ -52,7 +52,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "env_id": "value",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
     "plugin_ids": [
       {}
     ]
@@ -77,6 +77,40 @@ hcloud APIG AttachPluginToApi/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  attached_plugins.[N].api_id
+    string    API ID.
+  attached_plugins.[N].api_name
+    string    API name.
+  attached_plugins.[N].attached_time
+    string    Binding time.
+  attached_plugins.[N].env_id
+    string    ID of the environment for binding to the API.
+  attached_plugins.[N].env_name
+    string    Name of the environment for binding to the API.
+  attached_plugins.[N].plugin_attach_id
+    string    Plug-in binding record ID.
+  attached_plugins.[N].plugin_id
+    string    Plug-in ID.
+  attached_plugins.[N].plugin_name
+    string    Plug-in name. Start with a letter, and include only letters, digits, hyphens (-), and underscores(_). (3 to 255 characters)
+  attached_plugins.[N].plugin_scope
+    string    Plug-in scope. global: Visible to all gateways.
+  attached_plugins.[N].plugin_type
+    string    Plug-in type.
+    - **cors**: Cross-origin resource sharing.
+    - **set_resp_headers**: HTTP response header management.
+    - **kafka_log**: Kafka log push.
+    - **breaker**: Circuit breaker.
+    - **rate_limit**: Request throttling.
+    - **third_auth**: Third-party authentication.
+    - **proxy_cache**: Response cache.
+    - **proxy_mirror**: Request mirroring.
+    - **oidc_auth**: OIDC authentication.
+    - **jwt_auth**: JWT authentication.
+```
 
 ## Output Examples
 

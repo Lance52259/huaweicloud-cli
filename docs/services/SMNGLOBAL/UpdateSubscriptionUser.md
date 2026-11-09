@@ -48,8 +48,8 @@ hcloud SMNGLOBAL UpdateSubscriptionUser --skeleton
     "group": [
       {}
     ],
-    "name": "value",
-    "verification_code": "value"
+    "name": "SubscriptionUserName",
+    "verification_code": "string"
   },
   "path": {
     "domain_id": "value",

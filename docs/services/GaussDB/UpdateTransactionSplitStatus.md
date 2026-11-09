@@ -47,7 +47,7 @@ hcloud GaussDB UpdateTransactionSplitStatus --skeleton
     "proxy_id_list": [
       {}
     ],
-    "transaction_split": "value"
+    "transaction_split": "ON"
   },
   "path": {
     "instance_id": "value",

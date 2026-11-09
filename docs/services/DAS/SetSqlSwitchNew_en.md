@@ -56,15 +56,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dead_lock_retention_hours": 1,
+    "dead_lock_retention_hours": 168,
     "dead_lock_switch_on": true,
-    "engine_type": "value",
-    "full_sql_retention_hours": 1,
+    "engine_type": "mysql",
+    "full_sql_retention_hours": 168,
     "full_sql_switch_on": true,
-    "instance_id": "value",
-    "lock_blocking_retention_hours": 1,
+    "instance_id": "12345",
+    "lock_blocking_retention_hours": 168,
     "lock_blocking_switch_on": true,
-    "slow_sql_retention_hours": 1,
+    "slow_sql_retention_hours": 168,
     "slow_sql_switch_on": true
   },
   "path": {

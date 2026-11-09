@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "code_description": "value",
-    "code_title": "value",
-    "creator_name": "value",
+    "code_description": "string",
+    "code_title": "string",
+    "creator_name": "string",
     "entertype": [
       {}
     ],
@@ -62,7 +62,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "plateform": [
       {}
     ],
-    "template_type": "value"
+    "template_type": "string"
   },
   "path": {
     "repository_uuid": "value"

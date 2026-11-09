@@ -46,10 +46,10 @@ hcloud VPN ExportVpnConnectionPeerConfiguration --skeleton
 ```json
 {
   "body": {
-    "model": "value",
-    "type": "value",
-    "vendor": "value",
-    "version": "value"
+    "model": "USG",
+    "type": "AR",
+    "vendor": "Huawei",
+    "version": "6655F"
   },
   "path": {
     "project_id": "value",
@@ -73,10 +73,10 @@ hcloud VPN ExportVpnConnectionPeerConfiguration --cli-profile=profileName --cli-
 成功响应（HTTP 200）字段：
 
 ```text
-  peer_config
-    string    对端配置
   request_id
     string    请求ID
+  peer_config
+    string    对端配置
 ```
 
 ## 输出示例

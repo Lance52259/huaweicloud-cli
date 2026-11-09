@@ -56,14 +56,14 @@ hcloud DLF UpdateScript --skeleton
 ```json
 {
   "body": {
-    "configuration": "value",
-    "connectionName": "value",
-    "content": "value",
-    "database": "value",
-    "directory": "value",
-    "name": "value",
-    "queueName": "value",
-    "type": "value"
+    "configuration": "string",
+    "connectionName": "string",
+    "content": "string",
+    "database": "string",
+    "directory": "string",
+    "name": "string",
+    "queueName": "string",
+    "type": "FlinkSQL"
   },
   "path": {
     "project_id": "value",

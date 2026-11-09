@@ -50,13 +50,13 @@ hcloud DLI CountResourcesByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -83,6 +83,20 @@ hcloud DLI CountResourcesByTags --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_detail
+    object    资源详情。
+  resources.[N].resource_id
+    string    资源id。
+  resources.[N].resource_name
+    string    资源名称。
+  resources.[N].tags
+    object    标签列表。
+  total_count
+    integer    总记录数。
+```
 
 ## 输出示例
 

@@ -22,6 +22,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Application instance ID. Its prefix is **app-ins-**.
   --instance_id
     required    string    path    Globally unique ID of an IAM Identity Center instance.
+  --response_schema_config
+    required    string    body    Configuration for application schema attribute mapping.
+  --response_schema_config.subject
+    required    string    body    Schema configuration for subject attribute mapping.
   --response_schema_config.subject.include
     required    string    body    Included or not.
   --response_schema_config.subject.name_id_format
@@ -54,13 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "response_schema_config": {
       "properties": {
         "{*}": {
-          "attr_name_format": "value",
-          "include": "value"
+          "attr_name_format": "string",
+          "include": "YES"
         }
       },
       "subject": {
-        "include": "value",
-        "name_id_format": "value"
+        "include": "REQUIRED",
+        "name_id_format": "string"
       },
       "supported_name_id_formats": [
         {}

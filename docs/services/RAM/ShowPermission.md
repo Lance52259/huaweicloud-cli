@@ -34,6 +34,34 @@ hcloud RAM ShowPermission --cli-profile=profileName --permission_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  permission.id
+    string    权限ID。
+  permission.name
+    string    权限名称。
+  permission.resource_type
+    string    资源类型。
+  permission.content
+    string    权限的影响和行为。
+  permission.is_resource_type_default
+    boolean    该权限是否是此资源类型的默认权限。
+  permission.created_at
+    string    权限的创建时间。
+  permission.updated_at
+    string    最后一次更新权限的时间。
+  permission.permission_urn
+    string    权限URN。
+  permission.permission_type
+    string    权限类型。
+  permission.default_version
+    boolean    此权限是否为默认版本。
+  permission.version
+    integer    权限版本。
+  permission.status
+    string    权限的状态
+```
 
 ## 输出示例
 

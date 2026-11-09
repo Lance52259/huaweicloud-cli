@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "newPwd": "value",
+    "newPwd": "Huawei123",
     "passWordType": 1,
-    "user": "value"
+    "user": "6pn5sq2cd02l828pk01wwy1i"
   }
 }
 ```

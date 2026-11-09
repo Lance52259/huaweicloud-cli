@@ -32,6 +32,22 @@ hcloud IdentityCenter DescribeInstanceAccessControlAttributeConfiguration --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_access_control_attribute_configuration
+    string    List of IAM Identity Center identity source attributes that have been added to the ABAC configuration.
+  instance_access_control_attribute_configuration.access_control_attributes.[N].key
+    string    Name of the attribute associated with the identity in your identity source.
+  instance_access_control_attribute_configuration.access_control_attributes.[N].value
+    string    Value used to map a specified attribute to the identity source.
+  instance_access_control_attribute_configuration.access_control_attributes.[N].value.source.[N]
+    array<string>    Value used to map a specified attribute to the identity source.
+  status
+    string    Status of ABAC attribute configuration.
+  status_reason
+    string    Details about the current state of a specified attribute.
+```
 
 ## Output Examples
 

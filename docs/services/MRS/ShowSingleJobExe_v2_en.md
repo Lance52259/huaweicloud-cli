@@ -33,6 +33,68 @@ hcloud MRS ShowSingleJobExe/v2 --cli-profile=profileName --project_id=value --cl
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_detail.app_id
+    string    Actual job ID.
+  job_detail.arguments
+    string    Running parameters.
+  job_detail.elapsed_time
+    integer    Running duration of a job. The unit is millisecond.
+  job_detail.finished_time
+    integer    Time when a job is completed. The unit is millisecond.
+  job_detail.job_id
+    string    Job ID.
+  job_detail.job_name
+    string    Job name. It contains 1 to 64 characters. Only letters, digits, hyphens (-), and underscores (_) are allowed.
+  job_detail.job_progress
+    number    Job execution progress.
+  job_detail.job_result
+    string    Final result of a job.
+    - FAILED: The job fails to be executed.
+    - KILLED: The job is manually terminated during execution.
+    - UNDEFINED: The job is being executed.
+    - SUCCEEDED: The job has been successfully executed.
+  job_detail.job_state
+    string    Execution status of a job.
+    
+    - FAILED: The job fails to be executed.
+    - KILLED: The job is terminated.
+    - NEW: The job is created.
+    - NEW_SAVING: The job has been created and is being saved.
+    - SUBMITTED: The job is submitted.
+    - ACCEPTED: The job is accepted.
+    - RUNNING: The job is running.
+    - FINISHED: The job is completed.
+  job_detail.job_type
+    string    Type of a job.
+    
+    - MapReduce
+    - SparkSubmit: Select SparkSubmit when querying SparkPython jobs.
+    - HiveScript
+    - HiveSql
+    - DistCp, importing and exporting data
+    - SparkScript
+    - SparkSql
+    - Flink
+  job_detail.launcher_id
+    string    Actual job ID.
+  job_detail.properties
+    string    Configuration parameter, which is used to configure **-d** parameters. The parameter contains a maximum of 2,048 characters. It cannot contain special characters ><|'`&!\\ but can be left blank.
+  job_detail.queue
+    string    Type of the resource queue used by a job.
+  job_detail.started_time
+    integer    Start time to run a job. The unit is millisecond.
+  job_detail.submitted_time
+    integer    Time when a job is submitted. The unit is millisecond.
+  job_detail.tracking_url
+    string    URL for accessing logs. Currently, only SparkSubmit jobs support this parameter.
+    
+    This parameter accesses the Yarn Web UI via the EIP bound to the cluster. If the EIP is unbound from the cluster on the VPC console, the MRS service data is not updated in a timely manner and the access fails. In this case, you can bind the EIP to the cluster again to rectify the fault.
+  job_detail.user
+    string    Name of the user who submits a job.
+```
 
 ## Output Examples
 

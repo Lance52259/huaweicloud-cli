@@ -189,25 +189,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dimension_name": "value",
-    "namespace": "value",
-    "template_description": "value",
+    "dimension_name": "string",
+    "namespace": "string",
+    "template_description": "string",
     "template_items": [
       {
-        "alarm_level": 1,
+        "alarm_level": 2,
         "condition": {
-          "comparison_operator": "value",
+          "comparison_operator": "\u003e=",
           "count": 1,
-          "filter": "value",
-          "period": 1,
-          "suppress_duration": 1,
-          "unit": "value",
-          "value": 1
+          "filter": "average",
+          "period": 300,
+          "suppress_duration": 86400,
+          "unit": "%",
+          "value": 0
         },
-        "metric_name": "value"
+        "metric_name": "string"
       }
     ],
-    "template_name": "value"
+    "template_name": "string"
   },
   "path": {
     "project_id": "value",

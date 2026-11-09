@@ -44,9 +44,9 @@ hcloud AS BatchDeleteScalingPolicies --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "delete_alarm": "value",
-    "force_delete": "value",
+    "action": "delete",
+    "delete_alarm": "string",
+    "force_delete": "no",
     "scaling_policy_id": [
       {}
     ]

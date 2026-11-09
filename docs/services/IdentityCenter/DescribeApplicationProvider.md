@@ -32,6 +32,24 @@ hcloud IdentityCenter DescribeApplicationProvider --cli-profile=profileName --ap
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  application_provider_urn
+    string    应用程序提供者URN
+  display_data
+    string    应用程序提供者显示信息
+  display_data.description
+    string    应用程序提供商描述
+  display_data.display_name
+    string    应用程序提供商显示名
+  display_data.icon_url
+    string    应用程序提供商图标
+  federation_protocol
+    string    支持的协议
+  application_provider_id
+    string    应用程序提供者唯一标识符（ID）
+```
 
 ## 输出示例
 

@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_connector": {
-      "connector_name": "value",
-      "source_info": "value",
-      "source_type": "value"
+      "connector_name": "string",
+      "source_info": "{\"db_name\":\"default\",\"user_name\":\"mrs\",\"password\":\"******\",\"rds_instance_id\":\"3aa55f1cb4c3491686936130f21e9f16in01\"}",
+      "source_type": "RDS_MYSQL"
     }
   },
   "path": {
@@ -72,6 +72,12 @@ hcloud MRS UpdateDataConnector/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    Operation result of the mapping update request. Value **succeeded** indicates that the operation is successful, and value **failed** indicates that the operation fails.
+```
 
 ## Output Examples
 

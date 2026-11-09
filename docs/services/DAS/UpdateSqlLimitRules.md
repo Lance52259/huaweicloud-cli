@@ -50,11 +50,11 @@ hcloud DAS UpdateSqlLimitRules --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "datastore_type": "value",
+    "database_name": "string",
+    "datastore_type": "PostgreSQL",
     "sql_limit_rule": {
-      "max_concurrency": 1,
-      "max_waiting": 1
+      "max_concurrency": 0,
+      "max_waiting": 0
     },
     "sql_limit_rule_ids": [
       {}

@@ -35,18 +35,18 @@ hcloud EdgeSec ShowHttpPunishmentRule --cli-profile=profileName --policy_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
-  block_time
-    integer    拦截时长
-  category
-    string    拦截类型，可选值为：long_ip_block（长时间IP拦截）、long_cookie_block（长时间Cookie拦截）、long_params_block（长时间Params拦截）、short_ip_block（短时间IP拦截）、short_cookie_block（短时间Cookie拦截）、short_params_block（短时间Params拦截）
-  description
-    string    规则描述
   id
     string    规则id
   policy_id
     string    规则所在策略id
   timestamp
     integer    创建规则时间戳
+  description
+    string    规则描述
+  category
+    string    拦截类型，可选值为：long_ip_block（长时间IP拦截）、long_cookie_block（长时间Cookie拦截）、long_params_block（长时间Params拦截）、short_ip_block（短时间IP拦截）、short_cookie_block（短时间Cookie拦截）、short_params_block（短时间Params拦截）
+  block_time
+    integer    拦截时长
 ```
 
 ## 输出示例

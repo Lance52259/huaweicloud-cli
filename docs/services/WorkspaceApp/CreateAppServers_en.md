@@ -100,39 +100,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "az3.manage.x86",
     "create_server_extend_param": {
-      "charging_mode": "value",
-      "is_auto_pay": true,
-      "is_auto_renew": true,
+      "charging_mode": "postPaid",
+      "is_auto_pay": false,
+      "is_auto_renew": false,
       "period_num": 1,
       "period_type": 1
     },
-    "flavor_id": "value",
+    "flavor_id": "c3.large.4",
     "nics": [
       {
-        "ip_address": "value",
-        "subnet_id": "value"
+        "ip_address": "string",
+        "subnet_id": "197c1aa4-2611-48bd-a3af-ac4ce2c17c4c"
       }
     ],
-    "os_type": "value",
-    "ou_name": "value",
-    "product_id": "value",
+    "os_type": "Windows",
+    "ou_name": "test",
+    "product_id": "workspace.appstream.general.2xlarge.2",
     "root_volume": {
-      "cluster_id": "value",
-      "size": 1,
-      "type": "value"
+      "cluster_id": "c950ee97-587c-4f24-8a74-3367e3da570f",
+      "size": 10,
+      "type": "SSD"
     },
     "scheduler_hints": {
-      "dedicated_host_id": "value",
-      "tenancy": "value"
+      "dedicated_host_id": "string",
+      "tenancy": "string"
     },
-    "server_group_id": "value",
-    "subnet_id": "value",
-    "subscription_num": 1,
-    "type": "value",
+    "server_group_id": "1",
+    "subnet_id": "197c1aa4-2611-48bd-a3af-ac4ce2c17c4c",
+    "subscription_num": 3,
+    "type": "createApps",
     "update_access_agent": true,
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

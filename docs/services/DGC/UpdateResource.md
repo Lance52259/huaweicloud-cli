@@ -85,29 +85,29 @@ hcloud DGC UpdateResource --skeleton
     ],
     "dependPackages": [
       {
-        "location": "value",
-        "type": "value"
+        "location": "string",
+        "type": "string"
       }
     ],
-    "desc": "value",
-    "directory": "value",
-    "id": "value",
+    "desc": "string",
+    "directory": "string",
+    "id": "string",
     "jobRelation": [
       {
         "deleted": true,
-        "relationId": "value",
-        "relationType": "value",
-        "scriptId": "value",
-        "scriptName": "value",
-        "taskId": 1,
-        "taskName": "value",
-        "userName": "value",
-        "version": 1
+        "relationId": "string",
+        "relationType": "string",
+        "scriptId": "string",
+        "scriptName": "string",
+        "taskId": 0,
+        "taskName": "string",
+        "userName": "string",
+        "version": 0
       }
     ],
-    "location": "value",
-    "name": "value",
-    "type": "value"
+    "location": "obs://myBucket/test.jar",
+    "name": "string",
+    "type": "archive"
   },
   "path": {
     "project_id": "value",

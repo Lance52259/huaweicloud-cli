@@ -72,24 +72,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backup_id": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "backup_id": "string",
+    "description": "string",
+    "enterprise_project_id": "string",
     "image_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "value": "value"
       }
     ],
-    "instance_id": "value",
-    "max_ram": 1,
-    "min_ram": 1,
-    "name": "value",
+    "instance_id": "string",
+    "max_ram": 0,
+    "min_ram": 0,
+    "name": "instance_whole_image",
     "tags": [
       {}
     ],
-    "vault_id": "value",
-    "whole_image_type": "value"
+    "vault_id": "string",
+    "whole_image_type": "string"
   }
 }
 ```

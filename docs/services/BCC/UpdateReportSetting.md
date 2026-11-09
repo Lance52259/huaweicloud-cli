@@ -63,12 +63,12 @@ hcloud BCC UpdateReportSetting --skeleton
     "region_ids": [
       {}
     ],
-    "report_name_prefix": "value",
+    "report_name_prefix": "my-report-",
     "resource_types": [
       {}
     ],
-    "setting_name": "value",
-    "time_range": 1
+    "setting_name": "my-setting-name",
+    "time_range": 7
   },
   "path": {
     "domain_id": "value",

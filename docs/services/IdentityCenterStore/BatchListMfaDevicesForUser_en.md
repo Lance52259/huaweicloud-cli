@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "user_list": [
       {
-        "identity_store_id": "value",
-        "user_id": "value"
+        "identity_store_id": "string",
+        "user_id": "string"
       }
     ]
   },
@@ -67,6 +67,26 @@ hcloud IdentityCenterStore BatchListMfaDevicesForUser --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].device_id
+    string    Unique ID of an MFA device.
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].device_name
+    string    MFA device name.
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].display_name
+    string    Display name of an MFA device.
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].mfa_type
+    string    MFA type.
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].registered_date
+    integer    Registration time
+  user_mfa_devices_entry_list.[N].user
+    string    User information.
+  user_mfa_devices_entry_list.[N].user.identity_store_id
+    string    Globally unique ID of an identity source.
+  user_mfa_devices_entry_list.[N].user.user_id
+    string    Unique user ID.
+```
 
 ## Output Examples
 

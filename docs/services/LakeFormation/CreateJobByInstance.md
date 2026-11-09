@@ -182,90 +182,90 @@ hcloud LakeFormation CreateJobByInstance --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "testjob",
+    "name": "testjob",
     "parameter": {
       "metadata_discovery_parameter": {
-        "conflict_strategy": "value",
-        "data_location": "value",
-        "default_owner": "value",
-        "escape": "value",
-        "execute_day": "value",
-        "execute_frequency": "value",
-        "execute_hour": "value",
-        "execute_minute": "value",
-        "execute_strategy": "value",
-        "file_discovery_type": "value",
-        "file_sample_rate": 1,
+        "conflict_strategy": "UPDATE",
+        "data_location": "obs://logStore/2023",
+        "default_owner": "testOwner",
+        "escape": "\\",
+        "execute_day": 1,
+        "execute_frequency": "MONTHLY",
+        "execute_hour": 1,
+        "execute_minute": 1,
+        "execute_strategy": "MANNUAL",
+        "file_discovery_type": "PARQUET",
+        "file_sample_rate": 100,
         "give_write": true,
         "header": true,
-        "instance_id": "value",
-        "log_location": "value",
+        "instance_id": "abcdefgh12345678abcdefgh12345678",
+        "log_location": "obs://logStore/2023",
         "principals": [
           {
-            "principal_name": "value",
-            "principal_source": "value",
-            "principal_type": "value"
+            "principal_name": "user1",
+            "principal_source": "IAM",
+            "principal_type": "USER"
           }
         ],
-        "quote": "value",
-        "rediscovery_policy": "value",
-        "separator": "value",
-        "table_depth": 1,
-        "target_catalog": "value",
-        "target_database": "value"
+        "quote": "DOUBLE_QUOTE",
+        "rediscovery_policy": "FULL_DISCOVERY",
+        "separator": ",",
+        "table_depth": 3,
+        "target_catalog": "targetCatalog1",
+        "target_database": "targetCatalog1"
       },
       "metadata_migration_parameter": {
-        "accepted_vpc_id": "value",
-        "conflict_strategy": "value",
+        "accepted_vpc_id": "13551d6b-755d-4757-b956-536f674975c0",
+        "conflict_strategy": "UPSERT",
         "datasource_parameter": {
-          "access_key": "value",
-          "endpoint": "value",
-          "jdbc_url": "value",
-          "password": "value",
-          "secret_key": "value",
-          "subnet_ip": "value",
-          "username": "value"
+          "access_key": "LTAIxxxxxxxxxxxxxxxxRxPG",
+          "endpoint": "xxxx.com",
+          "jdbc_url": "jdbc:protocol://host:port/db_name",
+          "password": "password",
+          "secret_key": "12345xxxxxxxxxxxxxxxxNabcdefgh",
+          "subnet_ip": "127.0.0.1",
+          "username": "root"
         },
-        "datasource_type": "value",
-        "default_owner": "value",
-        "ignore_obs_checked": true,
-        "instance_id": "value",
+        "datasource_type": "ALIYUN_DLF",
+        "default_owner": "string",
+        "ignore_obs_checked": false,
+        "instance_id": "string",
         "locations": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "test/test1",
+            "value": "test2/db"
           }
         ],
-        "log_location": "value",
-        "network_type": "value",
-        "source_catalog": "value",
+        "log_location": "obs://logStore/2023",
+        "network_type": "EIP",
+        "source_catalog": "sourceCatalog1",
         "sync_objects": [
           {}
         ],
-        "target_catalog": "value"
+        "target_catalog": "targetCatalog1"
       },
       "permission_migration_parameter": {
-        "catalog_id": "value",
-        "file_name": "value",
-        "instance_id": "value",
-        "location": "value",
-        "log_location": "value",
-        "policy_type": "value",
+        "catalog_id": "test_catalog",
+        "file_name": "string",
+        "instance_id": "string",
+        "location": "obs://location/uri/",
+        "log_location": "obs://logStore/2023",
+        "policy_type": "DLF",
         "ranger_permission_migration_principal_relas": {
-          "group_prefix": "value",
-          "group_suffix": "value",
-          "group_to": "value",
-          "role_prefix": "value",
-          "role_suffix": "value",
-          "role_to": "value",
-          "user_prefix": "value",
-          "user_suffix": "value",
-          "user_to": "value"
+          "group_prefix": "string",
+          "group_suffix": "string",
+          "group_to": "IAM_USER",
+          "role_prefix": "string",
+          "role_suffix": "string",
+          "role_to": "IAM_USER",
+          "user_prefix": "string",
+          "user_suffix": "string",
+          "user_to": "IAM_USER"
         }
       }
     },
-    "type": "value"
+    "type": "METADATA_MIGRATION"
   },
   "path": {
     "instance_id": "value",

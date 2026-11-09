@@ -75,14 +75,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "string",
     "headers": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "status": 1
+    "status": 0
   },
   "path": {
     "group_id": "value",
@@ -106,6 +106,20 @@ hcloud APIG UpdateGatewayResponseTypeV2/v2 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  {*}.body
+    string    Response body template.
+  {*}.headers.[N].key
+    string    Key of the custom group response header, which can contain 1 to 128 characters of letters, digits, and hyphens (-).
+  {*}.headers.[N].value
+    string    Value of the custom group response header, which is a string of 1 to 1,024 characters.
+  {*}.status
+    integer    HTTP status code of the response. The value ranges from 200 to 599, but cannot be 444.
+  {*}.default
+    boolean    Indicates whether the response is the default response.
+```
 
 ## Output Examples
 

@@ -47,9 +47,9 @@ hcloud AgentArts TagOpsTraceLabel --skeleton
     "label": {
       "{*}": "value"
     },
-    "session_id": "value",
-    "span_id": "value",
-    "trace_type": "value"
+    "session_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "span_id": "a4e5-08fdca69cc66",
+    "trace_type": "root"
   },
   "path": {
     "trace_id": "value"

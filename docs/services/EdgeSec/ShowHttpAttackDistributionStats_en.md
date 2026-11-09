@@ -73,22 +73,20 @@ hcloud EdgeSec ShowHttpAttackDistributionStats --cli-profile=profileName --cli-j
 Successful response (HTTP 200) fields:
 
 ```text
-  end_time
-    integer    End time
-  group_by
-    string    Statistics grouping dimension
-  start_time
-    integer    Start time
-  stat_num
-    integer    Statistical quantity
   stat_type
     string    Security statistics metric type
-  values
-    array    Statistics array
-  values.key
+  group_by
+    string    Statistics grouping dimension
+  stat_num
+    integer    Statistical quantity
+  values.[N].key
     string    Subcategory corresponding to the request parameter group_by. For example, in the API for querying the HTTP attack distribution statistics, if group_by is action, the key can be log, block, captcha, or js_challenge. In the API for querying top HTTP attack statistics, if group_by is url, the key can be the requested URL, for example, /abc.
-  values.value
+  values.[N].value
     integer    Number of attack requests
+  start_time
+    integer    Start time
+  end_time
+    integer    End time
 ```
 
 ## Output Examples

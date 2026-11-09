@@ -58,15 +58,15 @@ hcloud CSE ModifyPlugin --skeleton
 ```json
 {
   "body": {
-    "imagePullPolicy": "value",
-    "imagePullSecret": "value",
-    "phase": "value",
-    "pluginConfig": "value",
-    "pluginName": "value",
-    "priority": 1,
-    "sha256": "value",
-    "url": "value",
-    "verificationKey": "value"
+    "imagePullPolicy": "UNSPECIFIED_POLICY",
+    "imagePullSecret": "string",
+    "phase": "UNSPECIFIED_PHASE",
+    "pluginConfig": {},
+    "pluginName": "string",
+    "priority": 0,
+    "sha256": "string",
+    "url": "string",
+    "verificationKey": "string"
   },
   "path": {
     "gateway_id": "value",

@@ -85,6 +85,80 @@ hcloud CodeArtsRepo ShowUserRefPermission/v4 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  read.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  read.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  review.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  review.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  approval.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  approval.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  create_change.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  create_change.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  merge.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  merge.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  create_delete.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  create_delete.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+  push.has_permission
+    boolean    **参数解释：**
+    是否有权限。
+    **取值范围：**
+    true：有权限，false：没权限
+  push.is_protect
+    boolean    **参数解释：**
+    是否保护分支。
+    **取值范围：**
+    true：是保护分支，false：非保护分支
+```
 
 ## 输出示例
 

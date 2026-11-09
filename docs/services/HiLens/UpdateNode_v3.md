@@ -66,25 +66,25 @@ hcloud HiLens UpdateNode/v3 --skeleton
 {
   "body": {
     "node": {
-      "description": "value",
+      "description": "string",
       "enable_gpu": true,
       "enable_npu": true,
-      "event_validity_period": 1,
+      "event_validity_period": 0,
       "log_configs": [
         {
-          "component": "value",
-          "level": "value",
-          "rotate_num": 1,
-          "rotate_period": "value",
-          "size": 1,
-          "type": "value"
+          "component": "string",
+          "level": "string",
+          "rotate_num": 0,
+          "rotate_period": "string",
+          "size": 0,
+          "type": "string"
         }
       ],
-      "npu_type": "value",
+      "npu_type": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

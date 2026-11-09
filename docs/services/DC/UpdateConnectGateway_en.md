@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "connect_gateway": {
-      "address_family": "value",
-      "description": "value",
-      "name": "value"
+      "address_family": "dual",
+      "description": "cwg-name-example",
+      "name": "cwg-name"
     }
   },
   "path": {
@@ -72,43 +72,41 @@ hcloud DC UpdateConnectGateway --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 200) fields:
 
 ```text
-  connect_gateway
-    string    -
-  connect_gateway.access_site
-    string    Specifies the access site of the connect gateway.
+  request_id
+    string    Specifies the request ID.
+  connect_gateway.id
+    string    Specifies the unique ID of the connect gateway.
+  connect_gateway.tenant_id
+    string    Specifies the tenant ID.
+  connect_gateway.name
+    string    Specifies the gateway name.
+  connect_gateway.description
+    string    Provides supplementary information about the connect gateway.
   connect_gateway.address_family
     string    Specifies the address family.
     
     - **ipv4**: Only IPv4 is supported.
     - **dual**: IPv4 and IPv6 are supported.
-  connect_gateway.bgp_asn
-    integer    Specifies the BGP ASN.
-  connect_gateway.created_time
-    string    Specifies the time when the connect gateway was created.
-  connect_gateway.current_geip_count
-    integer    Specifies the number of global EIPs bound to the connect gateway.
-  connect_gateway.description
-    string    Provides supplementary information about the connect gateway.
-  connect_gateway.gateway_site
-    string    Specifies the gateway location.
-  connect_gateway.gcb_id
-    string    Specifies the global connection bandwidth ID.
-  connect_gateway.id
-    string    Specifies the unique ID of the connect gateway.
-  connect_gateway.name
-    string    Specifies the gateway name.
   connect_gateway.status
     string    Specifies the connect gateway status.
     
     - **DOWN**: The connect gateway is not in use or the associated device goes down.
     - **ACTIVE**: The connect gateway is normal.
     - **ERROR**: The connect gateway is abnormal.
-  connect_gateway.tenant_id
-    string    Specifies the tenant ID.
+  connect_gateway.access_site
+    string    Specifies the access site of the connect gateway.
+  connect_gateway.bgp_asn
+    integer    Specifies the BGP ASN.
+  connect_gateway.current_geip_count
+    integer    Specifies the number of global EIPs bound to the connect gateway.
+  connect_gateway.created_time
+    string    Specifies the time when the connect gateway was created.
   connect_gateway.updated_time
     string    Specifies the time when the connect gateway was updated.
-  request_id
-    string    Specifies the request ID.
+  connect_gateway.gcb_id
+    string    Specifies the global connection bandwidth ID.
+  connect_gateway.gateway_site
+    string    Specifies the gateway location.
 ```
 
 ## Output Examples

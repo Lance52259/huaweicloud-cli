@@ -135,6 +135,146 @@ hcloud CodeArtsRepo ShowRefCompare/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  commit.id
+    string    id
+  commit.message
+    string    消息
+  commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  commit.authored_date
+    string    创建该分支的时间
+  commit.author_name
+    string    创建者名称
+  commit.author_email
+    string    创建者邮箱
+  commit.committed_date
+    string    代码提交的日期和时间
+  commit.committer_name
+    string    提交者名称
+  commit.committer_email
+    string    提交者邮箱
+  commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  commit.verification_status
+    integer    验证状态
+  commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  commit.name
+    string    用户名
+  commit.gpg_nick_name
+    string    昵称
+  commit.gpg_tenant_name
+    string    租户名
+  commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  commit.short_id
+    string    短id
+  commit.created_at
+    string    创建时间
+  commit.title
+    string    标题
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    关联工作项ID
+  commit.relate_url.[N].related_url
+    string    关联工作URL
+  commit.nick_name
+    string    标题
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    用户名
+  commit.author_id
+    integer    作者id
+  commits.[N]
+    array<object>    commit相关信息
+  diffs.[N].old_path
+    string    旧文件
+  diffs.[N].new_path
+    string    新文件
+  diffs.[N].a_mode
+    string    旧文件类型
+  diffs.[N].b_mode
+    string    新文件类型
+  diffs.[N].file_path
+    string    文件路径
+  diffs.[N].new_file
+    boolean    是否新增
+  diffs.[N].file_type
+    string    文件类型
+  diffs.[N].renamed_file
+    boolean    是否重命名
+  diffs.[N].deleted_file
+    boolean    是否删除文件
+  diffs.[N].diff
+    string    比较结果
+  diffs.[N].binary
+    boolean    是否二进制
+  diffs.[N].too_large
+    boolean    是否过大
+  diffs.[N].collapsed
+    boolean    是否折叠
+  diffs.[N].line_count.[N]
+    array<integer>    行数
+  diffs.[N].added_lines
+    integer    增加行数
+  diffs.[N].removed_lines
+    integer    删除行数
+  diffs_files.[N].old_path
+    string    旧文件
+  diffs_files.[N].new_path
+    string    新文件
+  diffs_files.[N].a_mode
+    string    旧文件类型
+  diffs_files.[N].b_mode
+    string    新文件类型
+  diffs_files.[N].file_path
+    string    文件路径
+  diffs_files.[N].new_file
+    boolean    是否新增
+  diffs_files.[N].file_type
+    string    文件类型
+  diffs_files.[N].renamed_file
+    boolean    是否重命名
+  diffs_files.[N].deleted_file
+    boolean    是否删除文件
+  diffs_files.[N].diff
+    string    比较结果
+  diffs_files.[N].binary
+    boolean    是否二进制
+  diffs_files.[N].too_large
+    boolean    是否过大
+  diffs_files.[N].collapsed
+    boolean    是否折叠
+  diffs_files.[N].line_count.[N]
+    array<integer>    行数
+  diffs_files.[N].added_lines
+    integer    增加行数
+  diffs_files.[N].removed_lines
+    integer    删除行数
+  compare_timeout
+    boolean    是否超时
+  compare_same_ref
+    boolean    是否相同
+  conflict_files.[N].old_path
+    string    旧文件
+  conflict_files.[N].new_path
+    string    新文件
+  added_lines
+    integer    增加行数
+  removed_lines
+    integer    删除行数
+  commits_count
+    integer    提交数量
+  diffs_count
+    integer    文件变更数量
+```
 
 ## 输出示例
 

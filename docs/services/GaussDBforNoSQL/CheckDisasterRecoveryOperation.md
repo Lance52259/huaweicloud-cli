@@ -51,10 +51,10 @@ hcloud GaussDBforNoSQL CheckDisasterRecoveryOperation --skeleton
       "node_ips": [
         {}
       ],
-      "spec_code": "value",
-      "vpc_cidr": "value"
+      "spec_code": "string",
+      "vpc_cidr": "string"
     },
-    "operation": "value"
+    "operation": "string"
   },
   "path": {
     "instance_id": "value",

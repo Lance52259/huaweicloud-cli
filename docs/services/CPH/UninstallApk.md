@@ -49,8 +49,8 @@ hcloud CPH UninstallApk --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "",
     "phone_ids": [
       {}
     ],

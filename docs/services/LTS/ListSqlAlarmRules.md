@@ -39,6 +39,31 @@ hcloud LTS ListSqlAlarmRules --cli-profile=profileName --project_id=value
     >alarm_action_rule_name和notification_save_rule可以选填一个，如果都填，优先选择alarm_action_rule_name
   sql_alarm_rules.condition_expression
     string    条件表达式
+  sql_alarm_rules.condition_expressions
+    array    **参数解释：**
+    支持根据不同条件触发不同级别的告警。当使用该参数时，将优先使用该参数中的条件触发告警，无视condition_expression、sql_alarm_level参数。
+  sql_alarm_rules.condition_expressions.alarm_level
+    string    **参数解释：**
+    触发的告警级别。
+    **约束限制：**
+    不支持纯数字，不支持以数字开头的。
+    **取值范围：**
+    - Info：提示
+    - Minor：次要
+    - Major：重要
+    - Critical：紧急
+    **默认取值：**
+    不涉及。
+  sql_alarm_rules.condition_expressions.condition_expression
+    string    **参数解释：**
+    触发告警的条件表达式。
+    **约束限制：**
+    - 不支持纯数字。
+    - 不支持以数字开头的。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   sql_alarm_rules.create_time
     integer    创建时间（毫秒时间戳）
   sql_alarm_rules.domain_id
@@ -142,6 +167,11 @@ hcloud LTS ListSqlAlarmRules --cli-profile=profileName --project_id=value
     日志组名称。
     **取值范围：**
     不涉及。
+  sql_alarm_rules.sql_requests.log_group_name_alias
+    string    **参数解释：**
+    日志组别名。
+    **约束限制：**
+    不涉及。
   sql_alarm_rules.sql_requests.log_stream_id
     string    **参数解释：**
     日志流ID。
@@ -151,6 +181,11 @@ hcloud LTS ListSqlAlarmRules --cli-profile=profileName --project_id=value
     string    **参数解释：**
     日志流名称。
     **取值范围：**
+    不涉及。
+  sql_alarm_rules.sql_requests.log_stream_name_alias
+    string    **参数解释：**
+    日志流别名。
+    **约束限制：**
     不涉及。
   sql_alarm_rules.sql_requests.search_time_range
     integer    **参数解释：**
@@ -220,6 +255,12 @@ hcloud LTS ListSqlAlarmRules --cli-profile=profileName --project_id=value
     {
       "alarm_action_rule_name": "string",
       "condition_expression": "string",
+      "condition_expressions": [
+        {
+          "alarm_level": "string",
+          "condition_expression": "string"
+        }
+      ],
       "create_time": 1628327321403,
       "domain_id": "string",
       "frequency": {
@@ -248,8 +289,10 @@ hcloud LTS ListSqlAlarmRules --cli-profile=profileName --project_id=value
           "is_time_range_relative": true,
           "log_group_id": "string",
           "log_group_name": "string",
+          "log_group_name_alias": "string",
           "log_stream_id": "string",
           "log_stream_name": "string",
+          "log_stream_name_alias": "string",
           "search_time_range": 0,
           "search_time_range_unit": "string",
           "sql": "string",

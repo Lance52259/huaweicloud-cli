@@ -65,6 +65,20 @@ hcloud RMS ListAggregationAuthorizations --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregation_authorizations.[N].aggregation_authorization_urn
+    string    Specifies the authorization identifier of the resource aggregator account.
+  aggregation_authorizations.[N].authorized_account_id
+    string    Specifies the ID of the authorized resource aggregator account.
+  aggregation_authorizations.[N].created_at
+    string    Specifies the time when the resource aggregator account was authorized.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

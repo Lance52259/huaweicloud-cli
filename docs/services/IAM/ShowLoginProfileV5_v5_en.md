@@ -30,6 +30,18 @@ hcloud IAM ShowLoginProfileV5/v5 --cli-profile=profileName --user_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  login_profile.user_id
+    string    IAM user ID.
+  login_profile.password_reset_required
+    boolean    Indicates whether an IAM user needs to change their password upon the next login.
+  login_profile.password_expires_at
+    string    Time when the password of an IAM user expires.
+  login_profile.created_at
+    string    Time when the IAM user login information was created.
+```
 
 ## Output Examples
 

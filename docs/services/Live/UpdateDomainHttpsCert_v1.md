@@ -78,25 +78,25 @@ hcloud Live UpdateDomainHttpsCert/v1 --skeleton
 ```json
 {
   "body": {
-    "certificate": "value",
-    "certificate_format": "value",
-    "certificate_key": "value",
-    "force_redirect": true,
+    "certificate": "",
+    "certificate_format": "PEM",
+    "certificate_key": "",
+    "force_redirect": false,
     "gm_certificate": {
-      "cert_id": "value",
-      "cert_name": "value",
-      "enc_certificate": "value",
-      "enc_certificate_key": "value",
-      "sign_certificate": "value",
-      "sign_certificate_key": "value",
-      "source": "value"
+      "cert_id": "string",
+      "cert_name": "string",
+      "enc_certificate": "string",
+      "enc_certificate_key": "string",
+      "sign_certificate": "string",
+      "sign_certificate_key": "string",
+      "source": "string"
     },
     "tls_certificate": {
-      "cert_id": "value",
-      "cert_name": "value",
-      "certificate": "value",
-      "certificate_key": "value",
-      "source": "value"
+      "cert_id": "string",
+      "cert_name": "string",
+      "certificate": "string",
+      "certificate_key": "string",
+      "source": "string"
     }
   },
   "path": {

@@ -37,30 +37,28 @@ hcloud EdgeSec ShowHttpGeoIpRules --cli-profile=profileName --policy_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    防护规则列表
-  items.description
-    string    规则描述
-  items.geo_ip
-    string    地理位置
-  items.geo_tag_list
-    array    地理位置列表
-  items.id
-    string    规则id
-  items.name
-    string    规则名称
-  items.policy_name
-    string    规则所在策略名称
-  items.policyid
-    string    规则所在策略id
-  items.status
-    integer    规则开关状态
-  items.timestamp
-    integer    创建规则时间戳
-  items.white
-    integer    拦截/放行/仅记录
   total
     integer    策略下防护规则数量
+  items.[N].id
+    string    规则id
+  items.[N].name
+    string    规则名称
+  items.[N].policyid
+    string    规则所在策略id
+  items.[N].policy_name
+    string    规则所在策略名称
+  items.[N].timestamp
+    integer    创建规则时间戳
+  items.[N].description
+    string    规则描述
+  items.[N].status
+    integer    规则开关状态
+  items.[N].geo_ip
+    string    地理位置
+  items.[N].geo_tag_list.[N]
+    array<string>    地理位置列表
+  items.[N].white
+    integer    拦截/放行/仅记录
 ```
 
 ## 输出示例

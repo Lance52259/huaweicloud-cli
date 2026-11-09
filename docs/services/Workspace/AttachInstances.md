@@ -86,31 +86,31 @@ hcloud Workspace AttachInstances --skeleton
 ```json
 {
   "body": {
-    "desktop_name_policy_id": "value",
+    "desktop_name_policy_id": "string",
     "desktops": [
       {
         "attach_user_infos": [
           {
-            "domain": "value",
-            "type": "value",
-            "user_group": "value",
-            "user_id": "value",
-            "user_name": "value"
+            "domain": "string",
+            "type": "USER",
+            "user_group": "string",
+            "user_id": "string",
+            "user_name": "string"
           }
         ],
-        "computer_name": "value",
-        "desktop_id": "value",
+        "computer_name": "string",
+        "desktop_id": "string",
         "is_clear_data": true,
-        "user_email": "value",
-        "user_group": "value",
-        "user_id": "value",
-        "user_name": "value"
+        "user_email": "string",
+        "user_group": "string",
+        "user_id": "string",
+        "user_name": "string"
       }
     ],
-    "encrypt_type": "value",
-    "image_id": "value",
-    "image_type": "value",
-    "kms_id": "value"
+    "encrypt_type": "KEEP",
+    "image_id": "string",
+    "image_type": "string",
+    "kms_id": "string"
   },
   "path": {
     "project_id": "value"

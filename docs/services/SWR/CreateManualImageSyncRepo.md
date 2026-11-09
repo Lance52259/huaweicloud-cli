@@ -50,8 +50,8 @@ hcloud SWR CreateManualImageSyncRepo --skeleton
       {}
     ],
     "override": true,
-    "remoteNamespace": "value",
-    "remoteRegionId": "value"
+    "remoteNamespace": "string",
+    "remoteRegionId": "string"
   },
   "path": {
     "namespace": "value",

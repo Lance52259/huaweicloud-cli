@@ -34,6 +34,40 @@ hcloud CodeArtsRepo ShowNotificationSubscriptionsStatus/v4 --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  internal_message.config_source
+    string    **Definition**
+    Configuration source.
+  internal_message.enabled
+    boolean    **Definition**
+    Enable notifications.
+  email.config_source
+    string    **Definition**
+    Configuration source.
+  email.enabled
+    boolean    **Definition**
+    Enable notifications.
+  qyweixin.config_source
+    string    **Definition**
+    Configuration source.
+  qyweixin.enabled
+    boolean    **Definition**
+    Enable notifications.
+  feishu.config_source
+    string    **Definition**
+    Configuration source.
+  feishu.enabled
+    boolean    **Definition**
+    Enable notifications.
+  dingding.config_source
+    string    **Definition**
+    Configuration source.
+  dingding.enabled
+    boolean    **Definition**
+    Enable notifications.
+```
 
 ## Output Examples
 

@@ -126,9 +126,9 @@ hcloud RocketMQ UpdateConsumerGroup --skeleton
     ],
     "consume_orderly": true,
     "enabled": true,
-    "group_desc": "value",
-    "name": "value",
-    "retry_max_time": 1
+    "group_desc": "string",
+    "name": "string",
+    "retry_max_time": 0
   },
   "path": {
     "group": "value",

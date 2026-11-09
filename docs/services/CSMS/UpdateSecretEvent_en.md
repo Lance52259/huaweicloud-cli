@@ -54,11 +54,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "notification": {
-      "target_id": "value",
-      "target_name": "value",
-      "target_type": "value"
+      "target_id": "urn:smn:cn-north-7:dc3b7c85759141a991da17423c0f2068:test-poc",
+      "target_name": "test-poc",
+      "target_type": "SMN"
     },
-    "state": "value"
+    "state": "ENABLED"
   },
   "path": {
     "event_name": "value",

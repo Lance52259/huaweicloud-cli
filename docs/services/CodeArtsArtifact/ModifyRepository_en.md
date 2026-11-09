@@ -90,12 +90,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "includes_pattern": "value",
-    "project_id": "value",
-    "release": "value",
-    "repo_name": "value",
-    "snapshot": "value"
+    "description": "hello",
+    "includes_pattern": "11/**/*,com/**/*",
+    "project_id": "035a1e9da3074adfb57acd1da494d736",
+    "release": "yyy",
+    "repo_name": "yyy",
+    "snapshot": "yyy"
   },
   "path": {
     "tab_id": "value"

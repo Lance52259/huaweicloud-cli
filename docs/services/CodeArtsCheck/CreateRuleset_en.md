@@ -72,34 +72,34 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "custom_attributes": [
       {
-        "attribute": "value",
+        "attribute": "severity",
         "rules": [
           {
             "rule_config_list": [
               {
-                "default_value": "value",
-                "description": "value",
-                "id": 1,
-                "option_key": "value",
-                "option_name": "value",
-                "option_value": "value",
-                "rule_id": 1,
-                "template_id": "value"
+                "default_value": 20,
+                "description": "If the code complexity exceeds the threshold, the code is identified as an ultra-large cyclomatic complexity. The difference between the cyclomatic complexity statistics and the cyclomatic complexity statistics is that only the number of switches is counted, and the case and default values are not counted. This parameter is mandatory.",
+                "id": 251,
+                "option_key": "threshold",
+                "option_name": "threshold",
+                "option_value": 10,
+                "rule_id": 11707,
+                "template_id": "99f573075fe24e769ad96c676511c823"
               }
             ],
-            "rule_id": "value",
-            "value": "value"
+            "rule_id": 11712,
+            "value": 2
           }
         ]
       }
     ],
-    "is_default": "value",
-    "language": "value",
-    "project_id": "value",
-    "rule_ids": "value",
-    "template_id": "value",
-    "template_name": "value",
-    "uncheck_ids": "value"
+    "is_default": "0",
+    "language": "cpp",
+    "project_id": "24b97ef1e7a042fb912625b14c8e99f0",
+    "rule_ids": "8139,8138",
+    "template_id": "da303d80d2594faca60dbcc2e29c18aa",
+    "template_name": "User-defined test",
+    "uncheck_ids": "1101,1102"
   }
 }
 ```

@@ -50,10 +50,10 @@ hcloud MAS SwitchMonitor --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "dc": "value",
+    "action": "string",
+    "dc": "string",
     "readable": true,
-    "reason": "value",
+    "reason": "string",
     "writeable": true
   },
   "path": {

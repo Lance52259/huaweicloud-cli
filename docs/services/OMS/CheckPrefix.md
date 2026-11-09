@@ -69,16 +69,16 @@ hcloud OMS CheckPrefix --skeleton
 ```json
 {
   "body": {
-    "ak": "value",
-    "app_id": "value",
-    "bucket_name": "value",
-    "cloud_type": "value",
-    "connection_string": "value",
-    "data_center": "value",
-    "file_name": "value",
-    "json_auth_file": "value",
-    "security_token": "value",
-    "sk": "value"
+    "ak": "xxxxak",
+    "app_id": "apptest123",
+    "bucket_name": "xxx",
+    "cloud_type": "HuaweiCloud",
+    "connection_string": "string",
+    "data_center": "cn-north-x",
+    "file_name": "xxxx",
+    "json_auth_file": "string",
+    "security_token": "string",
+    "sk": "xxxxsk"
   },
   "path": {
     "project_id": "value"

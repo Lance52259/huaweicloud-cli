@@ -55,8 +55,8 @@ hcloud GaussDBforNoSQL ModifyDbUserPrivilege --skeleton
         "databases": [
           {}
         ],
-        "name": "value",
-        "privilege": "value"
+        "name": "string",
+        "privilege": "string"
       }
     ]
   },

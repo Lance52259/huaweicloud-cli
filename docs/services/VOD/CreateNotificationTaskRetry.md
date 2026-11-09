@@ -47,13 +47,13 @@ hcloud VOD CreateNotificationTaskRetry --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "notification_status": "value",
-    "start_time": "value",
+    "end_time": "string",
+    "notification_status": "FAILED",
+    "start_time": "string",
     "task_id": [
       {}
     ],
-    "task_type": "value"
+    "task_type": "UPLOAD_BY_URL"
   },
   "path": {
     "project_id": "value"

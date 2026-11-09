@@ -162,72 +162,72 @@ hcloud DataArtsStudio UpdateCodeTableValues --skeleton
       {
         "code_table_field_values": [
           {
-            "description": "value",
-            "fd_id": "value",
-            "fd_value": "value",
-            "id": "value",
-            "ordinal": 1
+            "description": "string",
+            "fd_id": "string",
+            "fd_value": "string",
+            "id": "string",
+            "ordinal": 0
           }
         ],
-        "code_table_id": "value",
-        "count_field_values": 1,
-        "data_type": "value",
-        "data_type_extend": "value",
-        "description": "value",
-        "domain_type": "value",
-        "id": "value",
+        "code_table_id": "string",
+        "count_field_values": 0,
+        "data_type": "string",
+        "data_type_extend": "string",
+        "description": "string",
+        "domain_type": "NUMBER",
+        "id": "string",
         "is_unique_key": true,
-        "name_ch": "value",
-        "name_en": "value",
-        "ordinal": 1
+        "name_ch": "string",
+        "name_en": "string",
+        "ordinal": 0
       }
     ],
     "to_modify": [
       {
         "code_table_field_values": [
           {
-            "description": "value",
-            "fd_id": "value",
-            "fd_value": "value",
-            "id": "value",
-            "ordinal": 1
+            "description": "string",
+            "fd_id": "string",
+            "fd_value": "string",
+            "id": "string",
+            "ordinal": 0
           }
         ],
-        "code_table_id": "value",
-        "count_field_values": 1,
-        "data_type": "value",
-        "data_type_extend": "value",
-        "description": "value",
-        "domain_type": "value",
-        "id": "value",
+        "code_table_id": "string",
+        "count_field_values": 0,
+        "data_type": "string",
+        "data_type_extend": "string",
+        "description": "string",
+        "domain_type": "NUMBER",
+        "id": "string",
         "is_unique_key": true,
-        "name_ch": "value",
-        "name_en": "value",
-        "ordinal": 1
+        "name_ch": "string",
+        "name_en": "string",
+        "ordinal": 0
       }
     ],
     "to_remove": [
       {
         "code_table_field_values": [
           {
-            "description": "value",
-            "fd_id": "value",
-            "fd_value": "value",
-            "id": "value",
-            "ordinal": 1
+            "description": "string",
+            "fd_id": "string",
+            "fd_value": "string",
+            "id": "string",
+            "ordinal": 0
           }
         ],
-        "code_table_id": "value",
-        "count_field_values": 1,
-        "data_type": "value",
-        "data_type_extend": "value",
-        "description": "value",
-        "domain_type": "value",
-        "id": "value",
+        "code_table_id": "string",
+        "count_field_values": 0,
+        "data_type": "string",
+        "data_type_extend": "string",
+        "description": "string",
+        "domain_type": "NUMBER",
+        "id": "string",
         "is_unique_key": true,
-        "name_ch": "value",
-        "name_en": "value",
-        "ordinal": 1
+        "name_ch": "string",
+        "name_en": "string",
+        "ordinal": 0
       }
     ]
   },

@@ -53,18 +53,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "association_status": "value",
-    "association_type": "value",
-    "limit": 1,
-    "marker": "value",
-    "principal": "value",
+    "association_status": "string",
+    "association_type": "principal",
+    "limit": 0,
+    "marker": "string",
+    "principal": "string",
     "resource_ids": [
       {}
     ],
     "resource_share_ids": [
       {}
     ],
-    "resource_urn": "value"
+    "resource_urn": "string"
   }
 }
 ```
@@ -81,6 +81,34 @@ hcloud RAM SearchResourceShareAssociations --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_share_associations.[N].associated_entity
+    string    Associated entity. It can be the resource URN, account ID, URN of the root OU,or URN of another OU.
+  resource_share_associations.[N].association_type
+    string    Entity type in the association.
+  resource_share_associations.[N].created_at
+    string    Time when the association was created.
+  resource_share_associations.[N].updated_at
+    string    Time when the association was last updated.
+  resource_share_associations.[N].external
+    boolean    Whether the principle is in the same organization as the resource owner.
+  resource_share_associations.[N].resource_share_id
+    string    ID of the resource share.
+  resource_share_associations.[N].resource_share_name
+    string    Name of the resource share.
+  resource_share_associations.[N].status
+    string    Status of the association.
+  resource_share_associations.[N].status_message
+    string    Description of the status to the association.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

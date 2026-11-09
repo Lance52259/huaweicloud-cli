@@ -56,17 +56,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "domain": {
-      "business_type": "value",
-      "domain_name": "value",
-      "enterprise_project_id": "value",
-      "service_area": "value",
+      "business_type": "web",
+      "domain_name": "string",
+      "enterprise_project_id": "string",
+      "service_area": "mainland_china",
       "sources": [
         {
           "active_standby": 1,
-          "domain_id": "value",
-          "enable_obs_web_hosting": 1,
-          "ip_or_domain": "value",
-          "origin_type": "value"
+          "domain_id": "ab1234a*********************g56",
+          "enable_obs_web_hosting": 0,
+          "ip_or_domain": "10.62.53.75",
+          "origin_type": "ipaddr"
         }
       ]
     }

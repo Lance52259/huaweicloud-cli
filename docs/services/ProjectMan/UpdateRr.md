@@ -46,8 +46,8 @@ hcloud ProjectMan UpdateRr --skeleton
   "body": {
     "fields": [
       {
-        "field_id": "value",
-        "name": "value",
+        "field_id": "1",
+        "name": "subject",
         "value": [
           {}
         ]

@@ -34,6 +34,30 @@ hcloud CodeArtsRepo ShowRepositoryInheritSetting/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    **Definition**
+    Source type.
+    **Range**
+    - **protected_branches**: Protected branch settings.
+    - **protected_tags**: Protected tag settings.
+    - **repository_settings**: Repository settings.
+    - **push_rules**: Commit rule settings.
+    - **merge_requests**: Merge request settings.
+    - **mr_branch_policies**: Branch policy settings.
+    - **reviews**: Review comment settings.
+    - **e2e_settings**: E2E settings.
+    - **watermark**: Watermark settings.
+  [N].inherit_mod
+    string    **Definition:**
+    Inheritance settings.
+    **Value range:**
+    - **inherit**: Inherit the upper-level configuration.
+    - **custom**: Use the current repository configuration.
+    - **force_inherit**: Inherit upper-level configuration forcibly.
+```
 
 ## Output Examples
 

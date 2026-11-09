@@ -57,8 +57,8 @@ hcloud DataArtsInsight SaveOrUpdateAuthProperties --skeleton
     "auth_switch_config": {
       "{*}": true
     },
-    "resource_id": "value",
-    "resource_type": "value"
+    "resource_id": "d0d7919c-4e87-462e-bb32-da82bf8be44e",
+    "resource_type": "dashboard"
   },
   "path": {
     "project_id": "value"

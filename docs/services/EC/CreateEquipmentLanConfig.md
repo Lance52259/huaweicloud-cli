@@ -60,14 +60,14 @@ hcloud EC CreateEquipmentLanConfig --skeleton
 {
   "body": {
     "dhcp": true,
-    "end_ip_address": "value",
-    "interface_name": "value",
-    "interface_type": "value",
-    "ip_address": "value",
-    "lease_time": 1,
+    "end_ip_address": "string",
+    "interface_name": "string",
+    "interface_type": "l3 main interface",
+    "ip_address": "string",
+    "lease_time": 0,
     "post_to_cloud": true,
-    "start_ip_address": "value",
-    "vlan_id": 1
+    "start_ip_address": "string",
+    "vlan_id": 0
   },
   "path": {
     "domain_id": "value",
@@ -92,24 +92,24 @@ hcloud EC CreateEquipmentLanConfig --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 201）字段：
 
 ```text
-  dhcp
-    boolean    DHCP开关
-  end_ip_address
-    string    DHCP地址池结束IP地址
   interface_name
     string    接口名字
   interface_type
     string    接口类型
+  vlan_id
+    integer    VlanID
   ip_address
     string    IPv4地址
+  dhcp
+    boolean    DHCP开关
+  start_ip_address
+    string    DHCP地址池起始IP地址
+  end_ip_address
+    string    DHCP地址池结束IP地址
   lease_time
     integer    地址租期(分钟)
   post_to_cloud
     boolean    发布到企业连接网络
-  start_ip_address
-    string    DHCP地址池起始IP地址
-  vlan_id
-    integer    VlanID
 ```
 
 ## 输出示例

@@ -45,8 +45,8 @@ hcloud ER UpdateAttachment --skeleton
 {
   "body": {
     "attachment": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {
@@ -69,6 +69,41 @@ hcloud ER UpdateAttachment --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  attachment.name
+    string    连接名字
+  attachment.id
+    string    连接ID
+  attachment.description
+    string    描述信息
+  attachment.state
+    string    连接状态:pending|available|modifying|deleting|deleted|failed|pending_acceptance|rejected|initiating_request|freezed
+  attachment.created_at
+    string    创建时间
+  attachment.updated_at
+    string    更新时间
+  attachment.tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  attachment.tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  attachment.project_id
+    string    项目ID
+  attachment.resource_id
+    string    内部连接关联的资源ID
+  attachment.resource_type
+    string    内部连接关联的资源类型:
+    - vgw：云专线的虚拟网关
+    - vpn：vpn网关
+    - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
+    - vpc：虚拟私有云
+    -
+  attachment.resource_project_id
+    string    资源所属项目ID
+  request_id
+    string    请求id
+```
 
 ## 输出示例
 

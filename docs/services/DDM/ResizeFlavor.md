@@ -44,9 +44,9 @@ hcloud DDM ResizeFlavor --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "is_auto_pay": true,
-    "spec_code": "value"
+    "group_id": "3e5a9063d3b84729b0a3310fad3a0942gr09",
+    "is_auto_pay": false,
+    "spec_code": "ddm.c6s.4xlarge.2"
   },
   "path": {
     "instance_id": "value",

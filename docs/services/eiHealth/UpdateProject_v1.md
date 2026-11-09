@@ -48,10 +48,10 @@ hcloud eiHealth UpdateProject/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "this is a demo project",
     "is_core": true,
-    "status": "value",
-    "storage_quota": 1,
+    "status": "ACTIVE",
+    "storage_quota": 1125899906842624,
     "tags": [
       {}
     ]

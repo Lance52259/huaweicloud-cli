@@ -37,6 +37,54 @@ hcloud CodeArtsRepo ShowActualHeadPipeline/v4 --cli-profile=profileName --merge_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  data.id
+    integer    Pipeline ID
+  data.web_url
+    string    Pipeline link
+  data.sha
+    string    commit id
+  data.ref
+    string    Branch
+  data.status
+    string    Pipeline status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  data.created_at
+    string    Pipeline creation time
+  data.updated_at
+    string    Pipeline update time
+  data.started_at
+    string    Pipeline start time
+  data.finished_at
+    string    Pipeline end time
+  data.repository_id
+    integer    Repository ID
+  data.is_invalid
+    boolean    Whether the pipeline is invalid
+  data.type
+    string    Pipeline type. MERGE REQUEST indicates that the pipeline is triggered by an MR
+  data.stages.[N].id
+    integer    Stage ID
+  data.stages.[N].repository_id
+    integer    Repository ID
+  data.stages.[N].pipeline_id
+    integer    Pipeline ID
+  data.stages.[N].name
+    string    Stage name
+  data.stages.[N].sort_id
+    integer    Phase sequence ID
+  data.stages.[N].status
+    string    Stage status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  data.is_latest
+    boolean    The latest pipeline or not.
+  data.trigger_user
+    string    Triggered user
+  data.all_job_finished
+    boolean    Whether all jobs are complete
+  is_valid
+    boolean    Whether the latest commit has a corresponding pipeline
+```
 
 ## Output Examples
 

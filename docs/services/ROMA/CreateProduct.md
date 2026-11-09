@@ -62,18 +62,18 @@ hcloud ROMA CreateProduct --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "data_format": 1,
-    "description": "value",
-    "device_type": "value",
-    "manufacturer_id": "value",
-    "manufacturer_name": "value",
-    "model": "value",
-    "name": "value",
-    "product_type": 1,
-    "protocol_type": 1,
-    "template_id": 1,
-    "version": "value"
+    "app_id": "string",
+    "data_format": 0,
+    "description": "string",
+    "device_type": "string",
+    "manufacturer_id": "string",
+    "manufacturer_name": "string",
+    "model": "string",
+    "name": "string",
+    "product_type": 0,
+    "protocol_type": 0,
+    "template_id": 0,
+    "version": "string"
   },
   "path": {
     "instance_id": "value",

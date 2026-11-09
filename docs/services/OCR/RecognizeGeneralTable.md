@@ -103,13 +103,13 @@ hcloud OCR RecognizeGeneralTable --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_char_location": true,
     "return_confidence": true,
     "return_excel": true,
     "return_rectification_matrix": true,
     "return_text_location": true,
-    "url": "value",
+    "url": "string",
     "with_borders": true
   },
   "path": {

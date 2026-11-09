@@ -32,6 +32,42 @@ hcloud Config ShowBuiltInConformancePackTemplate --cli-profile=profileName --tem
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Specifies the ID of a built-in assignment package template.
+  template_key
+    string    Specifies the name of a built-in assignment package template.
+  description
+    string    Specifies the description for a built-in assignment package template.
+  template_body
+    string    Specifies the content of a built-in assignment package template.
+  parameters.{*}.name
+    string    Specifies the name of a parameter for a built-in assignment package template.
+  parameters.{*}.description
+    string    Specifies the description of a parameter for a built-in assignment package template.
+  parameters.{*}.default_value
+    object    Specifies the default value of a parameter for a built-in assignment package.
+  parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the parameter.
+  parameters.{*}.minimum
+    number    Specifies the minimum value of the policy parameter.
+  parameters.{*}.maximum
+    number    Specifies the maximum value of the policy parameter.
+  parameters.{*}.min_items
+    integer    Specifies the minimum number of the policy parameter.
+  parameters.{*}.max_items
+    integer    Specifies the maximum number of the policy parameter.
+  parameters.{*}.min_length
+    integer    Specifies the minimum string length for policy parameters or for each item.
+  parameters.{*}.max_length
+    integer    Specifies the maximum string length for policy parameters or for each item.
+  parameters.{*}.pattern
+    string    Specifies the pattern for policy parameters or for each item.
+  parameters.{*}.type
+    string    Specifies the type of a parameter for a built-in assignment package template.
+```
 
 ## Output Examples
 

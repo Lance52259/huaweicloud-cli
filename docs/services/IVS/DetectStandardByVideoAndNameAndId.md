@@ -68,17 +68,17 @@ hcloud IVS DetectStandardByVideoAndNameAndId --skeleton
     "data": {
       "req_data": [
         {
-          "actions": "value",
+          "actions": "string",
           "detail": true,
-          "nod_threshold": 1,
-          "verification_id": "value",
-          "verification_name": "value",
-          "video": "value"
+          "nod_threshold": 0,
+          "verification_id": "string",
+          "verification_name": "string",
+          "video": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

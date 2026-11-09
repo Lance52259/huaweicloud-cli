@@ -43,7 +43,7 @@ hcloud EC UpdateEquipmentEsn --skeleton
 ```json
 {
   "body": {
-    "esn": "value"
+    "esn": "21500104832SMB507357"
   },
   "path": {
     "domain_id": "value",
@@ -65,6 +65,12 @@ hcloud EC UpdateEquipmentEsn --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  esn
+    string    esn
+```
 
 ## 输出示例
 

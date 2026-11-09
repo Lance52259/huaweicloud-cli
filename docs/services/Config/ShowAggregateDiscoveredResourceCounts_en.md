@@ -47,13 +47,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "region_id": "value",
-      "resource_type": "value"
+      "account_id": "string",
+      "region_id": "string",
+      "resource_type": "string"
     },
-    "group_by_key": "value"
+    "group_by_key": "string"
   },
   "path": {
     "domain_id": "value"
@@ -73,6 +73,18 @@ hcloud Config ShowAggregateDiscoveredResourceCounts --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  group_by_key
+    string    Specifies the key for grouping resource counts.
+  grouped_resource_counts.[N].group_name
+    string    Specifies the group name.
+  grouped_resource_counts.[N].resource_count
+    integer    Specifies the number of resources.
+  total_discovered_resources
+    integer    Specifies the total number of resources in a filtered resource aggregator account.
+```
 
 ## Output Examples
 

@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bridge_id": "value",
-    "classification_id": "value"
+    "bridge_id": "string",
+    "classification_id": "string"
   },
   "path": {
     "instance_id": "value",

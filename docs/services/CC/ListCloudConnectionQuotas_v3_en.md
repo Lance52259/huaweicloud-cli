@@ -53,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "cloud_connection_id": "value",
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "quota_type": "value",
     "region_id": "value"
   }
@@ -77,6 +77,14 @@ hcloud CC ListCloudConnectionQuotas/v3 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  quotas.[N]
+    array<string>    Quotas.
+```
 
 ## Output Examples
 

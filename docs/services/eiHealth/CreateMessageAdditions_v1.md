@@ -111,12 +111,12 @@ hcloud eiHealth CreateMessageAdditions/v1 --skeleton
 ```json
 {
   "body": {
-    "data_path": "value",
-    "job_id": "value",
-    "job_type": "value",
-    "tool_type": "value",
-    "type": "value",
-    "workspace_id": "value"
+    "data_path": "string",
+    "job_id": "string",
+    "job_type": "string",
+    "tool_type": "drug_job",
+    "type": "chat_call",
+    "workspace_id": "string"
   },
   "path": {
     "chat_id": "value",

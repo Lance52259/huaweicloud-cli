@@ -38,25 +38,23 @@ Successful response (HTTP 200) fields:
 ```text
   count
     integer    Total number of global variables.
-  global_vars
-    array    Global Variables
-  global_vars.create_time
+  global_vars.[N].create_time
     integer    Creation time. The time is converted to a UTC timestamp.
-  global_vars.id
+  global_vars.[N].id
     integer    Global variable ID.
-  global_vars.is_sensitive
+  global_vars.[N].is_sensitive
     boolean    Whether to set a variable as a sensitive variable.
-  global_vars.project_id
+  global_vars.[N].project_id
     string    Project ID
-  global_vars.update_time
+  global_vars.[N].update_time
     integer    Update time. The time is converted to a UTC timestamp.
-  global_vars.user_id
+  global_vars.[N].user_id
     string    User ID
-  global_vars.user_name
+  global_vars.[N].user_name
     string    Username.
-  global_vars.var_name
+  global_vars.[N].var_name
     string    Variable name.
-  global_vars.var_value
+  global_vars.[N].var_value
     string    Variable value.
   is_success
     boolean    Whether the request is successfully executed. Value true indicates that the request is executed.

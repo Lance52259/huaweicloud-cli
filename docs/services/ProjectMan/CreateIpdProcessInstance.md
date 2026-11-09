@@ -86,40 +86,40 @@ hcloud ProjectMan CreateIpdProcessInstance --skeleton
     "attachWikis": [
       {}
     ],
-    "category": "value",
+    "category": "BR",
     "cc": [
       {}
     ],
     "ccbs": [
       {
-        "user_id": "value"
+        "user_id": "09d25f5d3f80d2881fd7c008ecf1622b"
       }
     ],
     "cos": [
       {
-        "after_change": "value",
-        "before_change": "value",
-        "change_type": "value",
-        "issue_category": "value",
-        "issue_id": "value",
-        "number": "value"
+        "after_change": "{\"view\":{},\"execute\":{}}",
+        "before_change": "{\"view\":{}}",
+        "change_type": "Modify",
+        "issue_category": "IR",
+        "issue_id": "1152322333787987968",
+        "number": "IR20250716625228"
       }
     ],
-    "description": "value",
+    "description": "\u003cp\u003e\u003cstrong\u003e【基线评审背景】\u003c/strong\u003e\u003c/p\u003e\u003cp\u003e\u003cbr\u003e\u003c/p\u003e\u003cp\u003e\u003cstrong\u003e【基线评审价值】\u003c/strong\u003e\u003c/p\u003e\u003cp\u003e\u003cbr\u003e\u003c/p\u003e\u003cp\u003e\u003cstrong\u003e【基线评审详情】\u003c/strong\u003e\u003c/p\u003e\u003cbr\u003e",
     "local_attachment_names": [
       {}
     ],
     "need_approval": true,
     "opinions": [
       {
-        "curr_owner": "value",
-        "user_id": "value"
+        "curr_owner": "09d25f5d3f80d2881fd7c008ecf1622b",
+        "user_id": "09d25f5d3f80d2881fd7c008ecf1622b"
       }
     ],
-    "plan_end_date": "value",
-    "plan_start_date": "value",
-    "status": "value",
-    "title": "value"
+    "plan_end_date": "1724947200000",
+    "plan_start_date": "1724342400000",
+    "status": "ToBeReviewed，Committed",
+    "title": "BR"
   },
   "path": {
     "project_id": "value"

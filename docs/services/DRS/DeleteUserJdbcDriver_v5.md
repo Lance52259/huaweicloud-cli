@@ -47,7 +47,7 @@ hcloud DRS DeleteUserJdbcDriver/v5 --skeleton
     "driver_names": [
       {}
     ],
-    "driver_type": "value"
+    "driver_type": "db2"
   },
   "path": {
     "project_id": "value"

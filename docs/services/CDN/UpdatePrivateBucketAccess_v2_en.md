@@ -36,6 +36,12 @@ hcloud CDN UpdatePrivateBucketAccess/v2 --cli-profile=profileName --domain_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    boolean    Specifies whether private bucket retrieval is enabled. Possible values: **true** (enabled) and **false** (disabled).
+```
 
 ## Output Examples
 

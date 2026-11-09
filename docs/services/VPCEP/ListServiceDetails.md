@@ -93,7 +93,7 @@ hcloud VPCEP ListServiceDetails --cli-profile=profileName --project_id=value --v
     integer    终端节点服务的端口。
     终端节点服务绑定了后端资源，作为提供服务的端口，范围1-65535。
   ports.[N].protocol
-    string    端口映射协议，支持TCP。
+    string    端口映射协议，支持TCP、UDP。
   tcp_proxy
     string    用于控制将哪些信息（如客户端的源IP、源端口、marker_id等）携带到服务端。
     支持携带的客户端信息包括如下两种类型：

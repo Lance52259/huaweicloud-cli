@@ -77,11 +77,11 @@ hcloud OCR RecognizeMvsInvoice --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_confidence": true,
     "return_text_location": true,
-    "type": "value",
-    "url": "value"
+    "type": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

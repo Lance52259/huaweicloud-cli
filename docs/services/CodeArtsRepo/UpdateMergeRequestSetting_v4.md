@@ -135,21 +135,21 @@ hcloud CodeArtsRepo UpdateMergeRequestSetting/v4 --skeleton
     "disable_squash_merge": true,
     "enable_custom_evaluation": true,
     "evaluation_merge_gate": true,
-    "evaluation_role": 1,
+    "evaluation_role": 29,
     "evaluation_types": [
       {}
     ],
     "mark_auto_merged_mr_as_closed": true,
-    "merge_method": "value",
-    "merged_commit_author": "value",
+    "merge_method": "merge",
+    "merged_commit_author": "merged_by",
     "must_relate_issue": true,
     "need_all_issues_check_passed": true,
-    "need_relate_issue_branches": "value",
+    "need_relate_issue_branches": "string",
     "only_allow_merge_if_all_discussions_are_resolved": true,
-    "only_allow_merge_if_vote_bigger_than": 1,
+    "only_allow_merge_if_vote_bigger_than": 0,
     "only_allow_one_issue_check_passed": true,
     "only_assignee_can_merge": true,
-    "review_mode": "value",
+    "review_mode": "approval",
     "squash_merge_with_no_merge_commit": true
   },
   "path": {
@@ -170,6 +170,111 @@ hcloud CodeArtsRepo UpdateMergeRequestSetting/v4 --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    主键id
+  disable_merge_by_self
+    boolean    **参数解释：**
+    禁止合入自己创建的合并请求
+  disable_approve_by_self
+    boolean    **参数解释：**
+    禁止审核自己创建的合并请求
+  disable_review_by_self
+    boolean    **参数解释：**
+    禁止检视自己创建的合并请求
+  created_at
+    string    **参数解释：**
+    创建时间。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  can_force_merge
+    boolean    **参数解释：**
+    允许仓库管理员及项目经理强制合入
+  disable_squash_merge
+    boolean    **参数解释：**
+    禁止Squash合并（合入MR时禁止Squash合并）
+  must_relate_issue
+    boolean    **参数解释：**
+    必须与CodeArts Req关联
+  need_relate_issue_branches
+    string    **参数解释：**
+    必须与CodeArts Req关联-选择目标分支配置合并请求策略(分支以逗号分支的字符串)
+  need_all_issues_check_passed
+    boolean    **参数解释：**
+    必须与CodeArts Req关联-所有E2E单号校验必须通过
+  review_mode
+    string    **参数解释：**
+    合入模式
+  add_notes_after_merged
+    boolean    **参数解释：**
+    允许合并请求合并或关闭后继续做代码检视和评论
+  merged_commit_author
+    string    **参数解释：**
+    merged_by：使用MR合入者生成Merge Commit
+    created_by：使用MR创建者生成Merge Commit
+  evaluation_role
+    integer    **参数解释：**
+    是否将星级评价作为合入门禁-参与星级评价角色。
+    29：勾选开发者
+    30：勾选开发者，Committer
+    35：勾选Committer
+    40：都不勾选
+  evaluation_merge_gate
+    boolean    **参数解释：**
+    是否将星级评价作为合入门禁
+  mark_auto_merged_mr_as_closed
+    boolean    **参数解释：**
+    是否将自动合并的MR状态标记为关闭状态
+  delete_source_branch_when_merged
+    boolean    **参数解释：**
+    新建合并请求，默认开启合并后删除源分支
+  auto_squash_merge
+    boolean    **参数解释：**
+    新建合并请求，默认开启Squash合并
+  squash_merge_with_no_merge_commit
+    boolean    **参数解释：**
+    Squash合并不产生Merge节点
+  only_allow_one_issue_check_passed
+    boolean    **参数解释：**
+    只能关联一个单号
+  enable_custom_evaluation
+    boolean    **参数解释：**
+    启用MR自定义评价维度分类（MR评价设置）
+  evaluation_types.[N].id
+    integer    **参数解释：**
+    自定义评价主键id
+  evaluation_types.[N].name
+    string    **参数解释：**
+    自定义评价名称
+  can_reopen
+    boolean    **参数解释：**
+    不能重新打开一个已经关闭的合并请求
+  only_allow_merge_if_all_discussions_are_resolved
+    boolean    **参数解释：**
+    评审问题全部解决才能合入
+  merge_method
+    string    **参数解释：**
+    合并模式。
+    merge：通过 Merge Commit 合并
+    rebase_merge：通过 Merge Commit 合并(记录半线性历史)
+    ff：Fast-forward 合并
+  only_allow_merge_if_vote_bigger_than
+    integer    **参数解释：**
+    打分模式最低合入分数。
+  only_assignee_can_merge
+    boolean    **参数解释：**
+    仅合并人和合并合并请求。
+  repository_id
+    integer    **参数解释：**
+    仓库id。
+  has_evaluation_permission
+    boolean    **参数解释：**
+    调用者是否有星级评价权限。
+```
 
 ## 输出示例
 

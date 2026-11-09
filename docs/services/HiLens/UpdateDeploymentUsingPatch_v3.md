@@ -57,23 +57,23 @@ hcloud HiLens UpdateDeploymentUsingPatch/v3 --skeleton
     "patch": {
       "envs": [
         {
-          "field_path": "value",
-          "name": "value",
-          "value": "value",
+          "field_path": "string",
+          "name": "string",
+          "value": "string",
           "value_from": {
             "configmap": {
-              "key": "value",
-              "name": "value"
+              "key": "string",
+              "name": "string"
             },
             "secret": {
-              "key": "value",
-              "name": "value"
+              "key": "string",
+              "name": "string"
             }
           }
         }
       ]
     },
-    "version": "value"
+    "version": "string"
   },
   "path": {
     "deployment_id": "value",

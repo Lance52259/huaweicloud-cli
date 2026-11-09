@@ -55,10 +55,10 @@ hcloud CBH ResizeInstance/v2 --skeleton
 ```json
 {
   "body": {
-    "attach_disk_size": 1,
-    "is_auto_pay": 1,
-    "new_resource_spec_code": "value",
-    "server_id": "value"
+    "attach_disk_size": 0,
+    "is_auto_pay": 0,
+    "new_resource_spec_code": "string",
+    "server_id": "string"
   },
   "path": {
     "project_id": "value"

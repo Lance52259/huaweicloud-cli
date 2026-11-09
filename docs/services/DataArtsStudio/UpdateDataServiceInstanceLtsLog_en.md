@@ -53,10 +53,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "log_dump": true,
-    "log_group_id": "value",
-    "log_group_name": "value",
-    "log_stream_id": "value",
-    "log_stream_name": "value"
+    "log_group_id": "string",
+    "log_group_name": "string",
+    "log_stream_id": "string",
+    "log_stream_name": "string"
   },
   "path": {
     "instance_id": "value",

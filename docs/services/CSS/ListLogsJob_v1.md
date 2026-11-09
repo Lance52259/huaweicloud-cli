@@ -43,7 +43,7 @@ hcloud CSS ListLogsJob/v1 --cli-profile=profileName --project_id=value --cluster
   clusterLogRecord.[N].clusterId
     string    集群ID。
   clusterLogRecord.[N].createAt
-    string    创建时间。格式：Unix时间戳格式。
+    integer    创建时间。格式：Unix时间戳格式。
   clusterLogRecord.[N].logPath
     string    日志在OBS桶中的备份路径。
   clusterLogRecord.[N].status

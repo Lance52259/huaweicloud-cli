@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "actions": [
       {
-        "id": "value",
-        "strategy": "value",
-        "type": "value"
+        "id": "string",
+        "strategy": "string",
+        "type": "string"
       }
     ]
   },

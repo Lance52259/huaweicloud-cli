@@ -31,6 +31,28 @@ hcloud DLI ShowFlinkJobExecutionGraph --cli-profile=profileName --project_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  execute_graph.duration
+    integer    Running duration of a job.
+  execute_graph.end-time
+    integer    Time when a job is stopped.
+  execute_graph.isStoppable
+    boolean    Whether a job can be stopped.
+  execute_graph.jid
+    string    ID of a Flink job.
+  execute_graph.name
+    string    Name of a Flink job.
+  execute_graph.start-time
+    integer    Time when a job is started.
+  execute_graph.state
+    string    Execution status of a job.
+  is_success
+    string    Whether the request is successful.
+  message
+    string    Message.
+```
 
 ## Output Examples
 

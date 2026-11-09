@@ -46,10 +46,10 @@ hcloud BSS ReclaimEnterpriseMultiAccountCoupon --skeleton
 ```json
 {
   "body": {
-    "coupon_id": "value",
-    "customer_id": "value",
-    "sub_coupon_id": "value",
-    "trans_id": "value"
+    "coupon_id": "CP19092406014086E2",
+    "customer_id": "e8a*****b9c",
+    "sub_coupon_id": "CP19092406014086E1",
+    "trans_id": "333333"
   }
 }
 ```

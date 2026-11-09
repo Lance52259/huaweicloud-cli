@@ -79,7 +79,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "endpoints": {
       "ssh": {
         "key_pair_names": [
@@ -97,7 +97,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "events": [
           {}
         ],
-        "topic_urn": "value"
+        "topic_urn": "string"
       },
       "schedule_policy": {
         "preemptible": true,

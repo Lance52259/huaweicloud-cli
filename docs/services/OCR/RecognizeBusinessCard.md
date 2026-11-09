@@ -79,9 +79,9 @@ hcloud OCR RecognizeBusinessCard --skeleton
 {
   "body": {
     "detect_direction": true,
-    "image": "value",
+    "image": "string",
     "return_adjusted_image": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

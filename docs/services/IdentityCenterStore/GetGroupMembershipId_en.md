@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Globally unique ID of an identity source.
   --group_id
     required    string    body    Globally unique ID of an IAM Identity Center group in the identity source.
+  --member_id
+    required    string    body    Group member ID.
   --member_id.user_id
     required    string    body    Globally unique ID of an IAM Identity Center user in the identity source.
 ```
@@ -42,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "string",
     "member_id": {
-      "user_id": "value"
+      "user_id": "string"
     }
   },
   "path": {
@@ -65,6 +67,14 @@ hcloud IdentityCenterStore GetGroupMembershipId --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  membership_id
+    string    Globally unique ID of a group membership in the identity source.
+```
 
 ## Output Examples
 

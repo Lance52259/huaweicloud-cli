@@ -93,23 +93,23 @@ hcloud AOM ListSample/v2 --skeleton
 ```json
 {
   "body": {
-    "period": 1,
+    "period": 0,
     "samples": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metric_name": "value",
-        "namespace": "value"
+        "metric_name": "string",
+        "namespace": "string"
       }
     ],
     "statistics": [
       {}
     ],
-    "time_range": "value"
+    "time_range": "string"
   },
   "path": {
     "project_id": "value"

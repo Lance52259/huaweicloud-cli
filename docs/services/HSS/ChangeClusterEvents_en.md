@@ -58,8 +58,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "data_list": [
       {}
     ],
-    "opr": "value",
-    "total_num": 1
+    "opr": "string",
+    "total_num": 0
   },
   "path": {
     "project_id": "value"

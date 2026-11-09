@@ -47,8 +47,8 @@ hcloud CloudRTC UpdateAutoRecord/v2 --skeleton
 ```json
 {
   "body": {
-    "mode": "value",
-    "record_rule_id": "value"
+    "mode": "AUTO_RECORD_OFF",
+    "record_rule_id": "string"
   },
   "path": {
     "app_id": "value"

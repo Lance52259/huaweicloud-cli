@@ -48,8 +48,8 @@ hcloud ELB UpdateMember/v2 --skeleton
   "body": {
     "member": {
       "admin_state_up": true,
-      "name": "value",
-      "weight": 1
+      "name": "string",
+      "weight": 0
     }
   },
   "path": {

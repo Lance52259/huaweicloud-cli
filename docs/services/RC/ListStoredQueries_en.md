@@ -37,26 +37,22 @@ hcloud RC ListStoredQueries --cli-profile=profileName
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  value.[N].id
+    string    ResourceQL ID
+  value.[N].name
+    string    ResourceQL name
+  value.[N].description
+    string    ResourceQL description
+  value.[N].expression
+    string    ResourceQL expression
+  value.[N].created
+    string    ResourceQL creation time
+  value.[N].updated
+    string    ResourceQL update time
   page_info.current_count
     integer    Number of resources on the current page
   page_info.next_marker
     string    Marker for the next page
-  value
-    array    Stored query list
-  value.created
-    string    ResourceQL creation time
-  value.description
-    string    ResourceQL description
-  value.expression
-    string    ResourceQL expression
-  value.id
-    string    ResourceQL ID
-  value.name
-    string    ResourceQL name
-  value.updated
-    string    ResourceQL update time
 ```
 
 ## Output Examples

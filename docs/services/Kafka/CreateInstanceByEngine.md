@@ -497,35 +497,35 @@ hcloud Kafka CreateInstanceByEngine --skeleton
 ```json
 {
   "body": {
-    "access_user": "value",
-    "arch_type": "value",
+    "access_user": "string",
+    "arch_type": "string",
     "available_zones": [
       {}
     ],
-    "broker_num": 1,
+    "broker_num": 0,
     "bss_param": {
-      "charging_mode": "value",
+      "charging_mode": "prePaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "order_id": "value",
-      "period_num": 1,
-      "period_type": "value"
+      "order_id": "string",
+      "period_num": 0,
+      "period_type": "month"
     },
     "connector_enable": true,
-    "description": "value",
+    "description": "string",
     "disk_encrypted_enable": true,
-    "disk_encrypted_key": "value",
+    "disk_encrypted_key": "string",
     "enable_auto_topic": true,
     "enable_publicip": true,
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
+    "engine": "kafka",
+    "engine_version": "string",
+    "enterprise_project_id": "string",
     "ipv6_enable": true,
-    "kafka_security_protocol": "value",
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "name": "value",
-    "password": "value",
+    "kafka_security_protocol": "string",
+    "maintain_begin": "string",
+    "maintain_end": "string",
+    "name": "string",
+    "password": "string",
     "port_protocol": {
       "private_plain_enable": true,
       "private_sasl_plaintext_enable": true,
@@ -534,28 +534,28 @@ hcloud Kafka CreateInstanceByEngine --skeleton
       "public_sasl_plaintext_enable": true,
       "public_sasl_ssl_enable": true
     },
-    "product_id": "value",
-    "publicip_id": "value",
-    "retention_policy": "value",
+    "product_id": "string",
+    "publicip_id": "string",
+    "retention_policy": "time_base",
     "sasl_enabled_mechanisms": [
       {}
     ],
-    "security_group_id": "value",
+    "security_group_id": "string",
     "ssl_enable": true,
-    "storage_space": 1,
-    "storage_spec_code": "value",
-    "subnet_id": "value",
+    "storage_space": 0,
+    "storage_spec_code": "dms.physical.storage.high.v2",
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tenant_ips": [
       {}
     ],
     "vpc_client_plain": true,
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "engine": "value",

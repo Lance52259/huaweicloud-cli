@@ -56,12 +56,12 @@ hcloud DIS CommitCheckpoint --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "checkpoint_type": "value",
-    "metadata": "value",
-    "partition_id": "value",
-    "sequence_number": "value",
-    "stream_name": "value"
+    "app_name": "new-app",
+    "checkpoint_type": "LAST_READ",
+    "metadata": "string",
+    "partition_id": "shardId-0000000000",
+    "sequence_number": 10,
+    "stream_name": "new-stream"
   },
   "path": {
     "project_id": "value"

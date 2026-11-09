@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain": "value",
-    "verify_type": "value"
+    "domain": "string",
+    "verify_type": "DNS"
   },
   "path": {
     "project_id": "value"

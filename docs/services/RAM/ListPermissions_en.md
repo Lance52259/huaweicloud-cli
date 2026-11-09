@@ -65,6 +65,38 @@ hcloud RAM ListPermissions --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permissions.[N].id
+    string    Permission ID.
+  permissions.[N].name
+    string    Permission name.
+  permissions.[N].resource_type
+    string    Resource type to which the permission applies.
+  permissions.[N].is_resource_type_default
+    boolean    Whether the permission is the default permission for the resource type.
+  permissions.[N].created_at
+    string    Time when the permission was created.
+  permissions.[N].updated_at
+    string    Time when the permission was last updated.
+  permissions.[N].permission_urn
+    string    URN for the permission.
+  permissions.[N].permission_type
+    string    Permission type, either RAM managed or custom permission.
+  permissions.[N].default_version
+    boolean    Whether the current version is the default version.
+  permissions.[N].version
+    integer    Version of the permission.
+  permissions.[N].status
+    string    Status of the permission.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

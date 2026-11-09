@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "group": {
-      "description": "value",
-      "domain_id": "value",
-      "name": "value"
+      "description": "IAMDescription",
+      "domain_id": "d78cbac186b744899480f25bd022f468",
+      "name": "IAMGroup"
     }
   },
   "path": {

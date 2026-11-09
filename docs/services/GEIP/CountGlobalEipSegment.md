@@ -20,50 +20,52 @@
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
     required    string    path    domain_id
-  --access_site.[N]
-    optional    array<string>    query    -
-  --associate_instance.instance_id.[N]
-    optional    array<string>    query    -
-  --associate_instance.instance_site.[N]
-    optional    array<string>    query    -
-  --associate_instance.instance_type.[N]
-    optional    array<string>    query    -
-  --associate_instance.project_id.[N]
-    optional    array<string>    query    -
-  --associate_instance.public_border_group.[N]
-    optional    array<string>    query    -
-  --associate_instance.region.[N]
-    optional    array<string>    query    -
-  --cidr.[N]
-    optional    array<string>    query    -
-  --cidr_v6.[N]
-    optional    array<string>    query    -
-  --enterprise_project_id.[N]
-    optional    array<string>    query    -
-  --fields.[N]
-    optional    array<string>    query    -
-  --freezen.[N]
-    optional    array<boolean>    query    -
-  --geip_pool_name.[N]
-    optional    array<string>    query    -
-  --id.[N]
-    optional    array<string>    query    -
-  --internet_bandwidth_id.[N]
-    optional    array<string>    query    -
-  --internet_bandwidth_is_null.[N]
-    optional    array<boolean>    query    -
-  --ip_version.[N]
-    optional    array<integer>    query    -
-  --isp.[N]
-    optional    array<string>    query    -
-  --name.[N]
-    optional    array<string>    query    -
+  --access_site
+    optional    array    query    根据接入点过滤
+  --associate_instance.instance_id
+    optional    array    query    根据绑定实例的ID过滤
+  --associate_instance.instance_site
+    optional    array    query    根据绑定实例所在的站点过滤
+  --associate_instance.instance_type
+    optional    array    query    根据绑定实例的类型过滤
+  --associate_instance.project_id
+    optional    array    query    根据绑定实例所属的项目ID过滤
+  --associate_instance.public_border_group
+    optional    array    query    - 功能说明：根据绑定实例所属的边缘信息过滤
+    - 取值范围：center、边缘站点名称
+  --associate_instance.region
+    optional    array    query    根据绑定实例所属的局点过滤
+  --cidr
+    optional    array    query    根据分配的CIDR过滤
+  --cidr_v6
+    optional    array    query    根据分配的IPv6 CIDR过滤
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
+  --freezen
+    optional    array    query    根据是否冻结过滤
+  --geip_pool_name
+    optional    array    query    根据全域弹性公网IP池名称过滤
+  --id
+    optional    array    query    根据资源ID过滤
+  --internet_bandwidth_id
+    optional    array    query    根据全域公网带宽的ID过滤
+  --internet_bandwidth_is_null
+    optional    array    query    根据是否绑定全域公网带宽过滤
+  --ip_version
+    optional    array    query    根据IP版本过滤
+  --isp
+    optional    array    query    根据运营商线路过滤
+  --name
+    optional    array    query    根据名称过滤
   --name_like
-    optional    string    query    -
-  --status.[N]
-    optional    array<string>    query    -
-  --tags.[N]
-    optional    array<string>    query    -
+    optional    string    query    根据名称模糊匹配
+  --status
+    optional    array    query    根据资源状态过滤
+  --tags
+    optional    array    query    根据标签过滤
 ```
 
 ## 请求示例
@@ -86,68 +88,68 @@ hcloud GEIP CountGlobalEipSegment --skeleton
     "domain_id": "value"
   },
   "query": {
-    "access_site.[N]": [
+    "access_site": [
       "value1"
     ],
-    "associate_instance.instance_id.[N]": [
+    "associate_instance.instance_id": [
       "value1"
     ],
-    "associate_instance.instance_site.[N]": [
+    "associate_instance.instance_site": [
       "value1"
     ],
-    "associate_instance.instance_type.[N]": [
+    "associate_instance.instance_type": [
       "value1"
     ],
-    "associate_instance.project_id.[N]": [
+    "associate_instance.project_id": [
       "value1"
     ],
-    "associate_instance.public_border_group.[N]": [
+    "associate_instance.public_border_group": [
       "value1"
     ],
-    "associate_instance.region.[N]": [
+    "associate_instance.region": [
       "value1"
     ],
-    "cidr.[N]": [
+    "cidr": [
       "value1"
     ],
-    "cidr_v6.[N]": [
+    "cidr_v6": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "freezen.[N]": [
+    "freezen": [
       "value1"
     ],
-    "geip_pool_name.[N]": [
+    "geip_pool_name": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "internet_bandwidth_id.[N]": [
+    "internet_bandwidth_id": [
       "value1"
     ],
-    "internet_bandwidth_is_null.[N]": [
+    "internet_bandwidth_is_null": [
       "value1"
     ],
-    "ip_version.[N]": [
+    "ip_version": [
       "value1"
     ],
-    "isp.[N]": [
+    "isp": [
       "value1"
     ],
-    "name.[N]": [
+    "name": [
       "value1"
     ],
     "name_like": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ]
   }
@@ -166,6 +168,16 @@ hcloud GEIP CountGlobalEipSegment --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  global_eip_segment
+    object    响应对象
+  global_eip_segment.count
+    integer    全域弹性公网IP段个数
+```
 
 ## 输出示例
 

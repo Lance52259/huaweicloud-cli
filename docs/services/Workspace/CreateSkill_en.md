@@ -71,27 +71,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alias_name": "value",
-    "category": "value",
-    "cover": "value",
-    "description": "value",
-    "display_name": "value",
+    "alias_name": "Doc Helper",
+    "category": "WEB_SEARCH",
+    "cover": "data:image/png;base64,iVBOR...",
+    "description": "Enterprise internal document processing skill",
+    "display_name": "Doc Helper",
     "packages": [
       {
-        "package_hash": "value",
-        "package_name": "value",
-        "package_size": 1,
+        "package_hash": "sha256-abc123...",
+        "package_name": "internal-doc-helper-1.0.0.zip",
+        "package_size": 52428800,
         "regions": [
           {
-            "region": "value",
-            "upload_status": "value"
+            "region": "cn-north-7",
+            "upload_status": "UPLOADED"
           }
         ],
-        "version": "value"
+        "version": "1.0.0"
       }
     ],
-    "slug": "value",
-    "source": "value",
+    "slug": "internal-doc-helper",
+    "source": "CUSTOM",
     "support_os_types": [
       {}
     ],

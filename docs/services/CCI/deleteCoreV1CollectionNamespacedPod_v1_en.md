@@ -80,18 +80,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "dryRun": [
       {}
     ],
-    "gracePeriodSeconds": 1,
-    "kind": "value",
+    "gracePeriodSeconds": 0,
+    "kind": "string",
     "orphanDependents": true,
     "preconditions": {
-      "resourceVersion": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "uid": "string"
     },
-    "propagationPolicy": "value"
+    "propagationPolicy": "string"
   },
   "query": {
     "continue": "value",

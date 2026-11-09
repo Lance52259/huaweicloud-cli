@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "format": "value",
-    "id": "value",
-    "include_pattern": "value",
-    "status": "value",
-    "uri": "value"
+    "format": "string",
+    "id": "string",
+    "include_pattern": "string",
+    "status": "string",
+    "uri": "string"
   }
 }
 ```

@@ -33,6 +33,20 @@ hcloud DLI ImportFlinkJobs --cli-profile=profileName --project_id=value --zip_fi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value **true** indicates that the request is successfully executed.
+  job_mapping.[N].new_job_id
+    integer    Job ID after the import is complete. If **is_cover** is set to false and a job with the same name already exists, value **-1** is returned.
+  job_mapping.[N].old_job_id
+    integer    Job ID in the imported file.
+  job_mapping.[N].remark
+    string    Remarks about the imported job.
+  message
+    string    Message.
+```
 
 ## Output Examples
 

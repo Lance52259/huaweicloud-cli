@@ -79,10 +79,10 @@ hcloud CodeArtsRepo UpdateRepositoryRemoteMirror/v4 --skeleton
 ```json
 {
   "body": {
-    "endpoint_uuid": "value",
+    "endpoint_uuid": "string",
     "mirroring_enabled": true,
-    "sync_branch_type": "value",
-    "url": "value"
+    "sync_branch_type": "all",
+    "url": "string"
   },
   "path": {
     "repository_id": 1
@@ -102,6 +102,36 @@ hcloud CodeArtsRepo UpdateRepositoryRemoteMirror/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  url
+    string    **参数解释：**
+     源仓地址。
+    **约束限制：**
+    不涉及。
+  mirroring_enabled
+    boolean    **参数解释：**
+     开启定时同步
+    **取值范围：**
+    - true，不开启定时同步。
+    - false，开启定时同步。
+    **约束限制：**
+    不涉及。
+  endpoint_uuid
+    string    **参数解释：**
+     拓展点UUID。
+    **约束限制：**
+    不涉及。
+  sync_branch_type
+    string    **参数解释：**
+     分支同步。
+    **取值范围：**
+    - all，同步全部分支。
+    - default，同步默认分支。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

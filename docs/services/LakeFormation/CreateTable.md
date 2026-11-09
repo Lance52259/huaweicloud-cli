@@ -209,52 +209,52 @@ hcloud LakeFormation CreateTable --skeleton
 ```json
 {
   "body": {
-    "comments": "value",
+    "comments": "string",
     "create_open_table_format_input": {
       "create_iceberg_table_input": {
         "partition_spec": {
           "fields": [
             {
-              "field_id": 1,
-              "name": "value",
-              "source_id": 1,
-              "transform": "value"
+              "field_id": 0,
+              "name": "string",
+              "source_id": 0,
+              "transform": "string"
             }
           ],
-          "spec_id": 1
+          "spec_id": 0
         },
         "schema": {
           "fields": [
             {
-              "doc": "value",
-              "id": 1,
-              "name": "value",
+              "doc": "string",
+              "id": 0,
+              "name": "string",
               "required": true,
-              "type": "value",
-              "type_json": "value",
-              "write_default": "value"
+              "type": "string",
+              "type_json": "string",
+              "write_default": "string"
             }
           ],
           "identifier_field_ids": [
             {}
           ],
-          "last_column_id": 1,
+          "last_column_id": 0,
           "primary_keys": [
             {}
           ],
-          "schema_id": 1,
-          "type": "value"
+          "schema_id": 0,
+          "type": "string"
         },
         "write_order": {
           "fields": [
             {
-              "direction": "value",
-              "null_order": "value",
-              "source_id": 1,
-              "transform": "value"
+              "direction": "ASC",
+              "null_order": "NULLS_FIRST",
+              "source_id": 0,
+              "transform": "string"
             }
           ],
-          "order_id": 1
+          "order_id": 0
         }
       },
       "create_lance_table_input": {
@@ -264,17 +264,17 @@ hcloud LakeFormation CreateTable --skeleton
               "metadata": {
                 "{*}": "value"
               },
-              "name": "value",
+              "name": "string",
               "nullable": true,
               "type": {
-                "bit_width": 1,
+                "bit_width": 0,
                 "is_signed": true,
-                "list_size": 1,
-                "name": "value",
-                "precision": 1,
-                "scale": 1,
-                "timezone": "value",
-                "unit": "value"
+                "list_size": 0,
+                "name": "string",
+                "precision": 0,
+                "scale": 0,
+                "timezone": "string",
+                "unit": "string"
               }
             }
           ],
@@ -287,14 +287,14 @@ hcloud LakeFormation CreateTable --skeleton
         "schema": {
           "fields": [
             {
-              "description": "value",
-              "name": "value",
+              "description": "string",
+              "name": "string",
               "nullable": true,
               "type": {
-                "length": 1,
-                "name": "value",
-                "precision": 1,
-                "scale": 1
+                "length": 0,
+                "name": "string",
+                "precision": 0,
+                "scale": 0
               }
             }
           ],
@@ -310,49 +310,49 @@ hcloud LakeFormation CreateTable --skeleton
         }
       }
     },
-    "create_time": "value",
+    "create_time": "string",
     "data_statistic_enable": true,
     "ignore_obs_checked": true,
-    "last_access_time": "value",
-    "last_analyzed_time": "value",
-    "owner": "value",
-    "owner_type": "value",
+    "last_access_time": "string",
+    "last_analyzed_time": "string",
+    "owner": "zhangsan",
+    "owner_type": "USER",
     "parameters": {
       "{*}": "value"
     },
     "partition_keys": [
       {
-        "column_name": "value",
-        "column_type": "value",
-        "comment": "value"
+        "column_name": "c1",
+        "column_type": "string",
+        "comment": "string"
       }
     ],
-    "retention": 1,
+    "retention": 0,
     "storage_descriptor": {
       "bucket_columns": [
         {}
       ],
       "columns": [
         {
-          "column_name": "value",
-          "column_type": "value",
-          "comment": "value"
+          "column_name": "c1",
+          "column_type": "string",
+          "comment": "string"
         }
       ],
       "compressed": true,
-      "input_format": "value",
-      "location": "value",
-      "number_of_buckets": 1,
-      "output_format": "value",
+      "input_format": "string",
+      "location": "string",
+      "number_of_buckets": 0,
+      "output_format": "string",
       "parameters": {
         "{*}": "value"
       },
       "serde_info": {
-        "name": "value",
+        "name": "string",
         "parameters": {
           "{*}": "value"
         },
-        "serialization_library": "value"
+        "serialization_library": "string"
       },
       "skewed_info": {
         "skewed_column_names": [
@@ -367,17 +367,17 @@ hcloud LakeFormation CreateTable --skeleton
       },
       "sort_columns": [
         {
-          "column": "value",
-          "sort_order": 1
+          "column": "string",
+          "sort_order": 0
         }
       ],
       "stored_as_sub_directories": true
     },
-    "table_format": "value",
-    "table_name": "value",
-    "table_type": "value",
-    "view_expanded_text": "value",
-    "view_original_text": "value"
+    "table_format": "HIVE",
+    "table_name": "t1",
+    "table_type": "MANAGED_TABLE",
+    "view_expanded_text": "string",
+    "view_original_text": "string"
   },
   "path": {
     "catalog_name": "value",

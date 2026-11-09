@@ -60,31 +60,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "amount_type": "value",
-    "cost_type": "value",
+    "amount_type": "",
+    "cost_type": "",
     "filters": [
       {
         "filter_factor": {
-          "key": "value",
+          "key": "",
           "value": [
             {}
           ]
         },
-        "operator": 1
+        "operator": ""
       }
     ],
     "groupby": [
       {
-        "key": "value",
-        "type": "value"
+        "key": "",
+        "type": ""
       }
     ],
-    "limit": 1,
-    "offset": 1,
+    "limit": "",
+    "offset": "",
     "time_condition": {
-      "begin_time": "value",
-      "end_time": "value",
-      "time_measure_id": 1
+      "begin_time": "",
+      "end_time": "",
+      "time_measure_id": ""
     }
   }
 }

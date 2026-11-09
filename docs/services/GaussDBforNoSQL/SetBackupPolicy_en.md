@@ -55,9 +55,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "backup_policy": {
-      "keep_days": 1,
-      "period": "value",
-      "start_time": "value"
+      "keep_days": 0,
+      "period": "1,2,3,4",
+      "start_time": "08:15-09:15"
     }
   },
   "path": {
@@ -82,14 +82,6 @@ hcloud GaussDBforNoSQL SetBackupPolicy --cli-profile=profileName --cli-jsonInput
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

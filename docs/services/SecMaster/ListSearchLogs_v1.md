@@ -54,14 +54,14 @@ hcloud SecMaster ListSearchLogs/v1 --skeleton
 ```json
 {
   "body": {
-    "dataspace_id": "value",
-    "from": 1,
-    "limit": 1,
-    "offset": 1,
-    "pipe_id": "value",
-    "query": "value",
-    "sort": "value",
-    "to": 1
+    "dataspace_id": "string",
+    "from": 0,
+    "limit": 0,
+    "offset": 0,
+    "pipe_id": "string",
+    "query": "string",
+    "sort": "desc",
+    "to": 0
   },
   "path": {
     "project_id": "value",

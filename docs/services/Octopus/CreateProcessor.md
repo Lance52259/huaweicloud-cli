@@ -17,6 +17,8 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --config
+    required    string    body    算子配置
   --config.command
     required    string    body    启动命令
   --image_repo_id
@@ -53,15 +55,15 @@ hcloud Octopus CreateProcessor --skeleton
 {
   "body": {
     "config": {
-      "command": "value"
+      "command": "string"
     },
-    "description": "value",
-    "image_repo_id": 1,
-    "image_version": 1,
-    "name": "value",
-    "output_type": "value",
-    "visibility": "value",
-    "workspace_id": "value"
+    "description": "string",
+    "image_repo_id": 0,
+    "image_version": 0,
+    "name": "string",
+    "output_type": "DATA_MARK(数据标记)",
+    "visibility": "PRIVATE(私有)",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -84,14 +86,14 @@ hcloud Octopus CreateProcessor --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 201）字段：
 
 ```text
-  meta_info
-    string    元数据
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     integer    资源id
+  meta_info
+    string    元数据
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

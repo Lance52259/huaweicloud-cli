@@ -60,19 +60,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category_id": "value",
-    "combine_expression": "value",
-    "description": "value",
+    "category_id": "string",
+    "combine_expression": "string",
+    "description": "string",
     "enable": true,
-    "name": "value",
-    "secrecy_level_id": "value",
+    "name": "string",
+    "secrecy_level_id": "string",
     "single_expressions": [
       {
-        "algorithm_type": "value",
-        "builtin_rule_id": "value",
-        "expression": "value",
-        "match_type": "value",
-        "rule_code": "value"
+        "algorithm_type": "REGEX",
+        "builtin_rule_id": "string",
+        "expression": "string",
+        "match_type": "CONTENT",
+        "rule_code": "string"
       }
     ]
   },

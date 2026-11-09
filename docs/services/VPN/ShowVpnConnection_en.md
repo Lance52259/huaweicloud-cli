@@ -34,134 +34,128 @@ hcloud VPN ShowVpnConnection --cli-profile=profileName --project_id=value --vpn_
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
   vpn_connection
     string    Specifies the vpn connection.
-  vpn_connection.bgp_peer
-    string    Specifies the bgp peer.
-  vpn_connection.bgp_peer.num_message_received
-    integer    Num Message Received
-  vpn_connection.bgp_peer.num_message_sent
-    integer    Num Message Sent
-  vpn_connection.bgp_peer.num_received_routes
-    integer    Num Received Routes
-  vpn_connection.bgp_peer.peer_asn
-    integer    Peer ASN
-  vpn_connection.bgp_peer.peer_ip_address
-    string    Peer IP address
-  vpn_connection.bgp_peer.state
-    string    State
-  vpn_connection.bgp_peer.state_duration
-    string    State Duration
-  vpn_connection.cgw_id
-    string    Specifies a customer gateway ID.
-  vpn_connection.connection_monitor_id
-    string    Specifies a connection monitor ID.
-  vpn_connection.created_at
-    string    Specifies the creation time.
-  vpn_connection.enable_hub
-    boolean    Specifies whether to enable hub.
-  vpn_connection.enable_nqa
-    boolean    Specifies whether to enable NQA.
-  vpn_connection.enterprise_project_id
-    string    Specifies an enterprise project ID.
-  vpn_connection.ha_role
-    string    Specifies the HA role of a VPN connection.
   vpn_connection.id
     string    Specifies a VPN connection ID.
-  vpn_connection.ikepolicy
-    string    Specifies the ike policy.
-  vpn_connection.ikepolicy.authentication_algorithm
-    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
-  vpn_connection.ikepolicy.authentication_method
-    string    Specifies the authentication method used during IKE negotiation.
-  vpn_connection.ikepolicy.dh_group
-    string    Specifies a DH group.
-  vpn_connection.ikepolicy.dpd
-    string    Specifies the dpd.
-  vpn_connection.ikepolicy.dpd.interval
-    integer    Specifies the DPD idle timeout period.
-  vpn_connection.ikepolicy.dpd.msg
-    string    Specifies the DPD packet format.
-  vpn_connection.ikepolicy.dpd.timeout
-    integer    Specifies the interval for retransmitting DPD packets.
-  vpn_connection.ikepolicy.encryption_algorithm
-    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
-  vpn_connection.ikepolicy.ike_version
-    string    Specifies the IKE version.
-  vpn_connection.ikepolicy.lifetime_seconds
-    integer    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
-  vpn_connection.ikepolicy.local_id
-    string    Specifies the local ID.
-  vpn_connection.ikepolicy.local_id_type
-    string    Specifies the local ID type.
-  vpn_connection.ikepolicy.peer_id
-    string    Specifies the customer ID.
-  vpn_connection.ikepolicy.peer_id_type
-    string    Specifies the customer ID type.
-  vpn_connection.ikepolicy.phase1_negotiation_mode
-    string    Specifies the negotiation mode. This field is available when the IKE version is v1.
-  vpn_connection.ipsecpolicy
-    string    Specifies the ipsec policy.
-  vpn_connection.ipsecpolicy.authentication_algorithm
-    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
-  vpn_connection.ipsecpolicy.encapsulation_mode
-    string    Specifies the encapsulation mode. Currently
-  vpn_connection.ipsecpolicy.encryption_algorithm
-    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security
-  vpn_connection.ipsecpolicy.lifetime_seconds
-    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
-  vpn_connection.ipsecpolicy.pfs
-    string    Specifies the DH group used by PFS.
-  vpn_connection.ipsecpolicy.transform_protocol
-    string    Specifies the transport mode.
   vpn_connection.name
     string    Specifies a VPN connection name.
-  vpn_connection.peer_subnets
-    array    Specifies a customer CIDR block.
-  vpn_connection.peer_subnets_v6
-    array    Specifies the customer ipv6 subnet.
-  vpn_connection.policy_rules
-    array    Specifies policy rules in policy-based mode.
-  vpn_connection.policy_rules.destination
-    array    Specifies a destination CIDR block.
-  vpn_connection.policy_rules.rule_index
-    integer    Specifies a rule ID.
-  vpn_connection.policy_rules.source
-    string    Specifies a source CIDR block.
-  vpn_connection.policy_rules_v6
-    array    Specifies ipv6 policy rules in policy-based mode.
-  vpn_connection.policy_rules_v6.destination
-    array    Specifies a destination CIDR block.
-  vpn_connection.policy_rules_v6.rule_index
-    integer    Specifies a rule ID.
-  vpn_connection.policy_rules_v6.source
-    string    Specifies a source CIDR block.
   vpn_connection.status
     string    Specifies the VPN connection status.
+  vpn_connection.vgw_id
+    string    Specifies a VPN gateway ID.
+  vpn_connection.vgw_ip
+    string    VGW IP
   vpn_connection.style
     string    Specifies the connection type.
     The value range is [POLICY, STATIC, BGP].
     POLICY: policy-based mode
     STATIC: static routing mode
     BGP: BGP routing mode
-  vpn_connection.tags
-    array    Specifies a tag.
-  vpn_connection.tags.key
-    string    Specifies a tag key.
-  vpn_connection.tags.value
-    string    Specifies a tag value.
+  vpn_connection.cgw_id
+    string    Specifies a customer gateway ID.
+  vpn_connection.peer_subnets.[N]
+    array<string>    Specifies a customer CIDR block.
   vpn_connection.tunnel_local_address
     string    Specifies the local tunnel interface address.
   vpn_connection.tunnel_peer_address
     string    Specifies the peer tunnel interface address.
+  vpn_connection.enable_nqa
+    boolean    Specifies whether to enable NQA.
+  vpn_connection.enable_hub
+    boolean    Specifies whether to enable hub.
+  vpn_connection.policy_rules.[N].rule_index
+    integer    Specifies a rule ID.
+  vpn_connection.policy_rules.[N].source
+    string    Specifies a source CIDR block.
+  vpn_connection.policy_rules.[N].destination.[N]
+    array<string>    Specifies a destination CIDR block.
+  vpn_connection.ikepolicy
+    string    Specifies the ike policy.
+  vpn_connection.ikepolicy.ike_version
+    string    Specifies the IKE version.
+  vpn_connection.ikepolicy.phase1_negotiation_mode
+    string    Specifies the negotiation mode. This field is available when the IKE version is v1.
+  vpn_connection.ikepolicy.authentication_algorithm
+    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  vpn_connection.ikepolicy.encryption_algorithm
+    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security.
+  vpn_connection.ikepolicy.dh_group
+    string    Specifies a DH group.
+  vpn_connection.ikepolicy.authentication_method
+    string    Specifies the authentication method used during IKE negotiation.
+  vpn_connection.ikepolicy.lifetime_seconds
+    integer    Specifies the SA lifetime. IKE SAs are automatically updated when their lifetime expires.
+  vpn_connection.ikepolicy.local_id_type
+    string    Specifies the local ID type.
+  vpn_connection.ikepolicy.local_id
+    string    Specifies the local ID.
+  vpn_connection.ikepolicy.peer_id_type
+    string    Specifies the customer ID type.
+  vpn_connection.ikepolicy.peer_id
+    string    Specifies the customer ID.
+  vpn_connection.ikepolicy.dpd
+    string    Specifies the dpd.
+  vpn_connection.ikepolicy.dpd.interval
+    integer    Specifies the DPD idle timeout period.
+  vpn_connection.ikepolicy.dpd.timeout
+    integer    Specifies the interval for retransmitting DPD packets.
+  vpn_connection.ikepolicy.dpd.msg
+    string    Specifies the DPD packet format.
+  vpn_connection.ipsecpolicy
+    string    Specifies the ipsec policy.
+  vpn_connection.ipsecpolicy.authentication_algorithm
+    string    Specifies the authentication algorithm. Exercise caution when using SHA1 and MD5 algorithms as they have low security.
+  vpn_connection.ipsecpolicy.encryption_algorithm
+    string    Specifies the encryption algorithm. Exercise caution when using the 3DES algorithm as it has low security
+  vpn_connection.ipsecpolicy.pfs
+    string    Specifies the DH group used by PFS.
+  vpn_connection.ipsecpolicy.transform_protocol
+    string    Specifies the transport mode.
+  vpn_connection.ipsecpolicy.lifetime_seconds
+    integer    Specifies the lifetime of a tunnel established over an IPsec connection.
+  vpn_connection.ipsecpolicy.encapsulation_mode
+    string    Specifies the encapsulation mode. Currently
+  vpn_connection.created_at
+    string    Specifies the creation time.
   vpn_connection.updated_at
     string    Specifies the update time.
-  vpn_connection.vgw_id
-    string    Specifies a VPN gateway ID.
-  vpn_connection.vgw_ip
-    string    VGW IP
+  vpn_connection.enterprise_project_id
+    string    Specifies an enterprise project ID.
+  vpn_connection.connection_monitor_id
+    string    Specifies a connection monitor ID.
+  vpn_connection.ha_role
+    string    Specifies the HA role of a VPN connection.
+  vpn_connection.tags.[N].key
+    string    Specifies a tag key.
+  vpn_connection.tags.[N].value
+    string    Specifies a tag value.
+  vpn_connection.peer_subnets_v6.[N]
+    array<string>    Specifies the customer ipv6 subnet.
+  vpn_connection.policy_rules_v6.[N].rule_index
+    integer    Specifies a rule ID.
+  vpn_connection.policy_rules_v6.[N].source
+    string    Specifies a source CIDR block.
+  vpn_connection.policy_rules_v6.[N].destination.[N]
+    array<string>    Specifies a destination CIDR block.
+  vpn_connection.bgp_peer
+    string    Specifies the bgp peer.
+  vpn_connection.bgp_peer.peer_ip_address
+    string    Peer IP address
+  vpn_connection.bgp_peer.peer_asn
+    integer    Peer ASN
+  vpn_connection.bgp_peer.state
+    string    State
+  vpn_connection.bgp_peer.state_duration
+    string    State Duration
+  vpn_connection.bgp_peer.num_received_routes
+    integer    Num Received Routes
+  vpn_connection.bgp_peer.num_message_received
+    integer    Num Message Received
+  vpn_connection.bgp_peer.num_message_sent
+    integer    Num Message Sent
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

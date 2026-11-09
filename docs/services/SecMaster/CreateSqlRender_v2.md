@@ -60,25 +60,25 @@ hcloud SecMaster CreateSqlRender/v2 --skeleton
 ```json
 {
   "body": {
-    "from": 1,
+    "from": 0,
     "inter_active_params": [
       {
-        "key": "value",
-        "operator": "value",
-        "value": "value"
+        "key": "string",
+        "operator": "string",
+        "value": "string"
       }
     ],
-    "query": "value",
+    "query": "string",
     "script_params": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "session_id": "value",
-    "time_zone": "value",
-    "to": 1,
-    "transform_query": "value"
+    "session_id": "string",
+    "time_zone": "string",
+    "to": 0,
+    "transform_query": "string"
   },
   "path": {
     "project_id": "value",

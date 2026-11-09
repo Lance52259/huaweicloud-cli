@@ -35,12 +35,10 @@ Successful response (HTTP 200) fields:
 ```text
   request_id
     string    Request ID.
-  tags
-    array    Tags added to a site network.
-  tags.key
-    string    -
-  tags.values
-    array    List of values with the same key.
+  tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  tags.[N].values.[N]
+    array<string>    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
 ```
 
 ## Output Examples
@@ -49,7 +47,6 @@ Successful response (HTTP 200) fields:
 
 ```json
 {
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "tags": [
     {
       "key": "key",

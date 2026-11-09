@@ -73,8 +73,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "policy_id": "value",
-    "vault_id": "value"
+    "policy_id": "policy_id",
+    "vault_id": "volume_id"
   },
   "path": {
     "project_id": "value"

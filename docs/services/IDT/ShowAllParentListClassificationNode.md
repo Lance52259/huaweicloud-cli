@@ -42,9 +42,9 @@ hcloud IDT ShowAllParentListClassificationNode --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "childId": 1
+      "childId": 0
     }
   },
   "path": {

@@ -42,7 +42,7 @@ hcloud CBR MigrateVaultResource --skeleton
 ```json
 {
   "body": {
-    "destination_vault_id": "value",
+    "destination_vault_id": "string",
     "resource_ids": [
       {}
     ]

@@ -37,9 +37,59 @@ hcloud AIDataLake DeleteV2AccessService --cli-profile=profileName --network_id=v
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  id
+    string    **参数解释**：接入服务记录ID。
+  status
+    integer    **参数解释**：接入服务状态。
+    **取值范围**：
+    - 0：已关闭（DISABLED）
+    - 1：开启中（CREATING）
+    - 2：已开启（ENABLED）
+    - 3：开启失败（ENABLE_FAILED）
+    - 4：关闭中（DELETING）
+    - 5：关闭失败（DISABLE_FAILED）
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 202）
+
+```json
+{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "status": 4
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
 ### 错误响应示例（HTTP 409）
 
 ```json
@@ -47,6 +97,15 @@ hcloud AIDataLake DeleteV2AccessService --cli-profile=profileName --network_id=v
   "error_code": "string",
   "error_msg": "string",
   "solution_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

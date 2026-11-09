@@ -205,96 +205,96 @@ hcloud FunctionGraph UpdateFunctionConfig --skeleton
 ```json
 {
   "body": {
-    "app_xrole": "value",
+    "app_xrole": "string",
     "custom_image": {
-      "args": "value",
-      "command": "value",
+      "args": "string",
+      "command": "string",
       "enabled": true,
-      "gid": "value",
-      "image": "value",
+      "gid": "string",
+      "image": "string",
       "is_public": true,
-      "uid": "value",
-      "working_dir": "value"
+      "uid": "string",
+      "working_dir": "string"
     },
-    "description": "value",
-    "domain_names": "value",
+    "description": "string",
+    "domain_names": "[{\"id\":\"8abf68937e009217017e7a90195437cc\",\"domain_name\":\"test.com.\"}]",
     "enable_auth_in_header": true,
     "enable_class_isolation": true,
     "enable_dynamic_memory": true,
     "enable_lts_log": true,
-    "encrypted_user_data": "value",
-    "enterprise_project_id": "value",
-    "ephemeral_storage": 1,
-    "extend_config": "value",
-    "func_name": "value",
+    "encrypted_user_data": "string",
+    "enterprise_project_id": "string",
+    "ephemeral_storage": 512,
+    "extend_config": "string",
+    "func_name": "string",
     "func_vpc": {
-      "cidr": "value",
-      "domain_id": "value",
-      "gateway": "value",
+      "cidr": "string",
+      "domain_id": "string",
+      "gateway": "string",
       "is_safety": true,
-      "namespace": "value",
+      "namespace": "string",
       "security_groups": [
         {}
       ],
-      "subnet_id": "value",
-      "subnet_name": "value",
-      "vpc_id": "value",
-      "vpc_name": "value"
+      "subnet_id": "string",
+      "subnet_name": "string",
+      "vpc_id": "string",
+      "vpc_name": "string"
     },
-    "gpu_memory": 1,
-    "gpu_type": "value",
-    "handler": "value",
-    "heartbeat_handler": "value",
-    "initializer_handler": "value",
-    "initializer_timeout": 1,
+    "gpu_memory": 0,
+    "gpu_type": "nvidia-a30",
+    "handler": "string",
+    "heartbeat_handler": "string",
+    "initializer_handler": "string",
+    "initializer_timeout": 0,
     "is_stateful_function": true,
     "log_config": {
-      "group_id": "value",
-      "group_name": "value",
-      "stream_id": "value",
-      "stream_name": "value"
+      "group_id": "string",
+      "group_name": "string",
+      "stream_id": "string",
+      "stream_name": "string"
     },
     "lts_custom_tag": {
       "{*}": "value"
     },
-    "memory_size": 1,
+    "memory_size": 0,
     "mount_config": {
       "func_mounts": [
         {
-          "local_mount_path": "value",
-          "mount_resource": "value",
-          "mount_share_path": "value",
-          "mount_type": "value"
+          "local_mount_path": "string",
+          "mount_resource": "string",
+          "mount_share_path": "string",
+          "mount_type": "string"
         }
       ],
       "mount_user": {
-        "user_group_id": 1,
-        "user_id": 1
+        "user_group_id": 0,
+        "user_id": 0
       }
     },
     "network_controller": {
       "disable_public_network": true,
       "trigger_access_vpcs": [
         {
-          "vpc_id": "value",
-          "vpc_name": "value"
+          "vpc_id": "string",
+          "vpc_name": "string"
         }
       ]
     },
-    "peering_cidr": "value",
-    "pre_stop_handler": "value",
-    "pre_stop_timeout": 1,
-    "restore_hook_handler": "value",
-    "restore_hook_timeout": 1,
-    "runtime": "value",
+    "peering_cidr": "string",
+    "pre_stop_handler": "string",
+    "pre_stop_timeout": 0,
+    "restore_hook_handler": "string",
+    "restore_hook_timeout": 0,
+    "runtime": "Java8",
     "strategy_config": {
-      "concurrency": 1,
-      "concurrent_num": 1
+      "concurrency": 0,
+      "concurrent_num": 0
     },
-    "timeout": 1,
-    "user_data": "value",
-    "user_data_encrypt_kms_key_id": "value",
-    "xrole": "value"
+    "timeout": 0,
+    "user_data": "{\"host\":\"192.168.0.1\"}",
+    "user_data_encrypt_kms_key_id": "string",
+    "xrole": "string"
   },
   "path": {
     "function_urn": "value",

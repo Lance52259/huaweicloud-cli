@@ -49,8 +49,8 @@ hcloud GaussDB BatchUpgradeDatabases --skeleton
   "body": {
     "databases_instance_infos": [
       {
-        "current_version": "value",
-        "instance_id": "value"
+        "current_version": "string",
+        "instance_id": "string"
       }
     ],
     "delay": true

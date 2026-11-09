@@ -86,37 +86,37 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "build": {
       "parameters": {
-        "artifact_namespace": "value",
-        "build_cmd": "value",
-        "cluster_id": "value",
-        "dockerfile_path": "value",
-        "node_label_selector": "value"
+        "artifact_namespace": "string",
+        "build_cmd": "string",
+        "cluster_id": "string",
+        "dockerfile_path": "string",
+        "node_label_selector": {}
       }
     },
-    "category": "value",
-    "description": "value",
-    "name": "value",
-    "runtime": "value",
+    "category": "Webapp",
+    "description": "string",
+    "name": "string",
+    "runtime": "Tomcat8",
     "source": {
-      "kind": "value",
+      "kind": "code",
       "spec": {
-        "auth": "value",
+        "auth": "string",
         "properties": {
-          "bucket": "value",
-          "endpoint": "value",
-          "key": "value"
+          "bucket": "string",
+          "endpoint": "string",
+          "key": "string"
         },
-        "repo_auth": "value",
-        "repo_ref": "value",
-        "repo_type": "value",
-        "repo_url": "value",
-        "storage": "value",
-        "type": "value",
-        "url": "value",
-        "webUrl": "value"
+        "repo_auth": "string",
+        "repo_ref": "string",
+        "repo_type": "GitHub",
+        "repo_url": "string",
+        "storage": "swr",
+        "type": "package",
+        "url": "string",
+        "webUrl": "string"
       }
     },
-    "sub_category": "value"
+    "sub_category": "Web"
   },
   "path": {
     "application_id": "value",
@@ -140,66 +140,26 @@ hcloud ServiceStage CreateComponent/v2 --cli-profile=profileName --cli-jsonInput
 Successful response (HTTP 200) fields:
 
 ```text
-  application_id
-    string    Application ID.
-  build
-    string    -
-  build.id
-    string    Build ID, which can be obtained from the build list.
-  build.parameters
-    object    Environment variable of the build job.
-  build.parameters.artifact_namespace
-    string    Build archive organization. Default value: cas_{project_id}.
-  build.parameters.build_cmd
-    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
-  build.parameters.cluster_id
-    string    Specifies the ID of a cluster to be built.
-  build.parameters.dockerfile_path
-    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
-  build.parameters.node_label_selector
-    object    key indicates the tag key, and value indicates the tag value.
-  category
-    string    -
-  create_time
-    integer    Creation time.
-  creator
-    string    Creator.
-  description
-    string    Description.
   id
     string    Application component ID.
   name
     string    Application component name.
-  pipeline_ids
-    array    Pipeline ID list. A maximum of 10 pipeline IDs are supported.
+  status
+    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
+  runtime
+    string    Runtime type.
+  category
+    string    Application component types include Webapp, MicroService, and Common.
+  sub_category
+    string    Application component sub-type. Webapp sub-types include Web, Magento, and Wordpress. MicroService sub-types include Java Chassis, Go Chassis, Mesher, and SpringCloud. Common sub-type can be empty.
+  description
+    string    Description.
   project_id
     string    Project ID.
-  runtime
-    string    -
-  source
-    string    -
+  application_id
+    string    Application ID.
   source.kind
-    string    -
-  source.spec
-    string    -
-  source.spec.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  source.spec.properties
-    string    -
-  source.spec.properties.bucket
-    string    Name of the OBS bucket where the software package is stored.
-  source.spec.properties.endpoint
-    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
-  source.spec.properties.key
-    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
-  source.spec.repo_auth
-    string    Authorization name, which can be obtained from the authorization list.
-  source.spec.repo_ref
-    string    Code branch or tag. Default value: master.
-  source.spec.repo_type
-    string    -
-  source.spec.repo_url
-    string    Code repository URL. Example: https://github.com/example/demo.git.
+    string    Source type. Option: source code or artifact software package.
   source.spec.storage
     string    Storage mode. Value: swr or obs.
   source.spec.type
@@ -208,12 +168,42 @@ Successful response (HTTP 200) fields:
     string    Source code address of the software package. Example: https://{IP}:20202/xxx/xxx.jar.
   source.spec.webUrl
     string    Address of the software package/source code repository.
-  status
-    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
-  sub_category
-    string    -
+  source.spec.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
+  source.spec.properties.endpoint
+    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
+  source.spec.properties.bucket
+    string    Name of the OBS bucket where the software package is stored.
+  source.spec.properties.key
+    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
+  source.spec.repo_type
+    string    Code repository. Value: GitHub, GitLab, Gitee, or Bitbucket.
+  source.spec.repo_url
+    string    Code repository URL. Example: https://github.com/example/demo.git.
+  source.spec.repo_ref
+    string    Code branch or tag. Default value: master.
+  source.spec.repo_auth
+    string    Authorization name, which can be obtained from the authorization list.
+  build.id
+    string    Build ID, which can be obtained from the build list.
+  build.parameters.build_cmd
+    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
+  build.parameters.dockerfile_path
+    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
+  build.parameters.artifact_namespace
+    string    Build archive organization. Default value: cas_{project_id}.
+  build.parameters.cluster_id
+    string    Specifies the ID of a cluster to be built.
+  build.parameters.node_label_selector
+    object    key indicates the tag key, and value indicates the tag value.
+  pipeline_ids.[N]
+    array<string>    Pipeline ID list. A maximum of 10 pipeline IDs are supported.
+  create_time
+    integer    Creation time.
   update_time
     integer    Update time.
+  creator
+    string    Creator.
 ```
 
 ## Output Examples
@@ -256,6 +246,36 @@ Successful response (HTTP 200) fields:
   "status": 0,
   "sub_category": "Web",
   "update_time": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

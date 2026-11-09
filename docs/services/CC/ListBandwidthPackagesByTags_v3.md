@@ -21,7 +21,7 @@
   --tags.[N].key
     required    string    body    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
   --tags.[N].values.[N]
-    required    array<string>    body    相同键的值列表
+    required    array<string>    body    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
 ```
 
 ## 请求示例
@@ -43,7 +43,7 @@ hcloud CC ListBandwidthPackagesByTags/v3 --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -51,7 +51,7 @@ hcloud CC ListBandwidthPackagesByTags/v3 --skeleton
     ]
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -68,6 +68,20 @@ hcloud CC ListBandwidthPackagesByTags/v3 --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  bandwidth_packages.[N]
+    array<object>    带宽包实例。
+```
 
 ## 输出示例
 

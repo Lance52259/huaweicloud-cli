@@ -57,16 +57,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "code_encrypt_kms_key_id": "value",
-    "code_filename": "value",
-    "code_type": "value",
-    "code_url": "value",
+    "code_encrypt_kms_key_id": "string",
+    "code_filename": "string",
+    "code_type": "inline",
+    "code_url": "string",
     "depend_version_list": [
       {}
     ],
     "func_code": {
-      "file": "value",
-      "link": "value"
+      "file": "string",
+      "link": "string"
     }
   },
   "path": {

@@ -44,11 +44,9 @@ Successful response (HTTP 200) fields:
     string    instance name。
   name
     string    name
-  related_data_nodes
-    array    related data nodes
-  related_data_nodes.instance_id
+  related_data_nodes.[N].instance_id
     string    DN instance id
-  related_data_nodes.instance_name
+  related_data_nodes.[N].instance_name
     string    DNinstance name。
 ```
 
@@ -57,18 +55,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "id": "string",
-  "instance_id": "string",
-  "instance_name": "string",
-  "name": "string",
-  "related_data_nodes": [
-    {
-      "instance_id": "string",
-      "instance_name": "string"
-    }
-  ]
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -36,6 +36,25 @@ hcloud CodeArtsRepo ListTenantCmks/v4 --cli-profile=profileName --tenant_id=valu
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  [N].cmk_key_name
+    string    **Definition**
+    Name of the encryption master key.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].cmk_key_id
+    string    **Definition**
+    ID of the encryption master key.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  [N].key_state
+    string    **Definition**
+    Status of the encryption master key.
+    **Range**
+    **1**: To-be-activated. **2**: Enabled. **3**: Disabled. **4**: Pending deletion. **5**: Pending import.
+```
 
 ## Output Examples
 

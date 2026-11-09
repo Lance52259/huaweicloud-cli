@@ -19,6 +19,8 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --created_at
     required    number    body    创建时间。
+  --file
+    required    string    body    扩展文件信息。
   --file.created_at
     required    number    body    创建时间
   --file.expire
@@ -27,8 +29,6 @@
     required    string    body    文件名
   --file.get_url
     required    string    body    GET地址
-  --file.post
-    required    object    body    POST地址
   --file.put_url
     required    string    body    PUT地址
   --file.ready
@@ -84,35 +84,35 @@ hcloud Octopus CreateSimExtensions --skeleton
 ```json
 {
   "body": {
-    "created_at": 1,
-    "description": "value",
+    "created_at": 0,
+    "description": "string",
     "file": {
-      "created_at": 1,
-      "expire": 1,
-      "filename": "value",
-      "get_url": "value",
+      "created_at": 0,
+      "expire": 0,
+      "filename": "string",
+      "get_url": "string",
       "post": {
         "fields": {
-          "key": "value",
-          "policy": "value",
-          "x-amz-algorithm": "value",
-          "x-amz-credential": "value",
-          "x-amz-date": "value",
-          "x-amz-signature": "value"
+          "key": "string",
+          "policy": "string",
+          "x-amz-algorithm": "string",
+          "x-amz-credential": "string",
+          "x-amz-date": "string",
+          "x-amz-signature": "string"
         },
-        "url": "value"
+        "url": "string"
       },
-      "put_url": "value",
+      "put_url": "string",
       "ready": true,
-      "sha256": "value",
-      "updated_at": 1,
-      "url": "value"
+      "sha256": "string",
+      "updated_at": 0,
+      "url": "string"
     },
-    "id": 1,
-    "mount_path": "value",
-    "name": "value",
-    "updated_at": 1,
-    "url": "value"
+    "id": 0,
+    "mount_path": "string",
+    "name": "string",
+    "updated_at": 0,
+    "url": "string"
   },
   "path": {
     "project_id": "value"
@@ -135,27 +135,33 @@ hcloud Octopus CreateSimExtensions --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 201）字段：
 
 ```text
-  created_at
-    number    创建时间。
+  name
+    string    名称
   description
     string    描述
+  mount_path
+    string    挂载路径
+  url
+    string    扩展文件资源地址。
+  id
+    integer    扩展文件ID。
+  created_at
+    number    创建时间。
+  updated_at
+    number    更新时间。
   file
     string    扩展文件信息。
+  file.url
+    string    地址
+  file.sha256
+    string    文件sha256值
   file.created_at
     number    创建时间
-  file.expire
-    integer    默认失效时间为600秒.
-  file.filename
-    string    文件名
-  file.get_url
-    string    GET地址
-  file.post
-    object    POST地址
-  file.post.fields
-    string    -
+  file.updated_at
+    number    更新时间
+  file.post.url
+    string    POST地址
   file.post.fields.key
-    string    -
-  file.post.fields.policy
     string    -
   file.post.fields.x-amz-algorithm
     string    -
@@ -163,30 +169,20 @@ hcloud Octopus CreateSimExtensions --cli-profile=profileName --cli-jsonInput=req
     string    -
   file.post.fields.x-amz-date
     string    -
+  file.post.fields.policy
+    string    -
   file.post.fields.x-amz-signature
     string    -
-  file.post.url
-    string    POST地址
   file.put_url
     string    PUT地址
+  file.get_url
+    string    GET地址
+  file.expire
+    integer    默认失效时间为600秒.
   file.ready
     boolean    文件状态
-  file.sha256
-    string    文件sha256值
-  file.updated_at
-    number    更新时间
-  file.url
-    string    地址
-  id
-    integer    扩展文件ID。
-  mount_path
-    string    挂载路径
-  name
-    string    名称
-  updated_at
-    number    更新时间。
-  url
-    string    扩展文件资源地址。
+  file.filename
+    string    文件名
 ```
 
 ## 输出示例

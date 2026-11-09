@@ -33,26 +33,6 @@ hcloud CodeArtsCheck ShowTaskListByProjectId --cli-profile=profileName --project
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  tasks.[N].task_id
-    string    任务id
-  tasks.[N].task_name
-    string    任务名字
-  tasks.[N].creator_id
-    string    创建者id
-  tasks.[N].git_url
-    string    代码仓地址
-  tasks.[N].git_branch
-    string    代码仓分支,如果是MR模式，为源分支
-  tasks.[N].created_at
-    string    创建时间
-  tasks.[N].last_check_time
-    string    上一次检查时间
-  total
-    integer    总数
-```
 
 ## 输出示例
 

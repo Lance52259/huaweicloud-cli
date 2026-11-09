@@ -44,10 +44,10 @@ hcloud IDT AddTagExaDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "objectId": 1,
-      "tagId": 1
+      "objectId": 0,
+      "tagId": 0
     }
   },
   "path": {

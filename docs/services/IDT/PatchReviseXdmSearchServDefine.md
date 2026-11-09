@@ -60,24 +60,24 @@ hcloud IDT PatchReviseXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "creator": "value",
+        "creator": "string",
         "customLinkSet": [
           {}
         ],
         "lifecycleState": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
         "lifecycleTemplate": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "masterId": 1,
-        "modifier": "value",
-        "workCopyType": "value",
+        "masterId": 0,
+        "modifier": "string",
+        "workCopyType": "BOTH",
         "workingCopy": true
       }
     ]

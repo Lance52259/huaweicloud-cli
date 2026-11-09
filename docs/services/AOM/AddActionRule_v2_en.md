@@ -66,24 +66,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "create_time": 1,
-    "desc": "value",
-    "notification_template": "value",
-    "project_id": "value",
-    "rule_name": "value",
+    "create_time": 0,
+    "desc": "string",
+    "notification_template": "string",
+    "project_id": "string",
+    "rule_name": "string",
     "smn_topics": [
       {
-        "display_name": "value",
-        "name": "value",
-        "push_policy": 1,
-        "status": 1,
-        "topic_urn": "value"
+        "display_name": "string",
+        "name": "string",
+        "push_policy": 0,
+        "status": 0,
+        "topic_urn": "string"
       }
     ],
-    "time_zone": "value",
-    "type": "value",
-    "update_time": 1,
-    "user_name": "value"
+    "time_zone": "string",
+    "type": "1",
+    "update_time": 0,
+    "user_name": "string"
   },
   "path": {
     "project_id": "value"

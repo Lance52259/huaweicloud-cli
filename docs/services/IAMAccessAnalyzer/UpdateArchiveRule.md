@@ -83,7 +83,7 @@ hcloud IAMAccessAnalyzer UpdateArchiveRule --skeleton
             {}
           ]
         },
-        "key": "value"
+        "key": "resource"
       }
     ]
   },

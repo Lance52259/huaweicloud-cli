@@ -38,6 +38,16 @@ hcloud GaussDBforNoSQL ShowInstanceBiactiveRegions --cli-profile=profileName --p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  region_codes.[N]
+    array<string>    **Definition**
+    Region where an active-active relationship can be created between two instances.
+    Creating an active-active relationship between two instances depends on network configurations and other prerequisites. Even if available regions exist, it does not guarantee that an active-active relationship can be successfully created.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -48,22 +58,6 @@ hcloud GaussDBforNoSQL ShowInstanceBiactiveRegions --cli-profile=profileName --p
   "region_codes": [
     "cn-north-4"
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

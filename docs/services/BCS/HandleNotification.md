@@ -58,25 +58,25 @@ hcloud BCS HandleNotification --skeleton
 ```json
 {
   "body": {
-    "channel_name": "value",
+    "channel_name": "new_channel",
     "invited_orgs": [
       {
-        "name": "value"
+        "name": "organization002"
       }
     ],
     "invitee_info": {
-      "invitee_bcs_id": "value",
-      "invitee_bcs_name": "value",
-      "invitee_project_id": "value",
-      "invitee_user_id": "value"
+      "invitee_bcs_id": "f390a735-9ff6-2f1b-f982-93992f861ca6",
+      "invitee_bcs_name": "abc",
+      "invitee_project_id": "397cd10b30544c588b2f4a56d83856c4",
+      "invitee_user_id": "28839632c7954c6380e59a4d416a60ee"
     },
     "invitor_info": {
-      "invitor_bcs_id": "value",
-      "invitor_bcs_name": "value",
-      "invitor_project_id": "value",
-      "invitor_user_id": "value"
+      "invitor_bcs_id": "eb1638e3-6272-24e0-5249-2abb7991c269",
+      "invitor_bcs_name": "bcs_invitor-xxx",
+      "invitor_project_id": "397cd10b30544c588b2f4a56d83856c4",
+      "invitor_user_id": "28839632c7954c6380e59a4d416a60ee"
     },
-    "status": "value"
+    "status": "reject"
   },
   "path": {
     "project_id": "value"

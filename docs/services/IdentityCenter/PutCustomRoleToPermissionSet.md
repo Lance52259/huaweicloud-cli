@@ -43,7 +43,7 @@ hcloud IdentityCenter PutCustomRoleToPermissionSet --skeleton
 ```json
 {
   "body": {
-    "custom_role": "value"
+    "custom_role": "string"
   },
   "path": {
     "instance_id": "value",

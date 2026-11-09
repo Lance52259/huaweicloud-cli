@@ -169,29 +169,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "agent_ids": [
           {}
         ],
-        "event_type": 1,
-        "field_key": "value",
-        "field_value": "value",
+        "event_type": 1001,
+        "field_key": "string",
+        "field_value": "string",
         "instance_ids": [
           {}
         ],
-        "judge_type": "value",
+        "judge_type": "string",
         "scope": true
       }
     ],
-    "memo": "value",
+    "memo": "memo",
     "operate_results": [
       {
-        "agent_id": "value",
-        "event_type": 1,
-        "file_attr": "value",
-        "file_hash": "value",
-        "file_path": "value",
-        "occur_time": 1,
-        "result_id": "value"
+        "agent_id": "bdcb6303b37c61342792f186e38d580b4b073e0024864019eaf982f30c9384db",
+        "event_type": 1001,
+        "file_attr": "33261",
+        "file_hash": "4845dbb7c2e3e064d88d844cd23883703b02c31dbc7be8cfee84e291eca5cb7e",
+        "file_path": "/root",
+        "occur_time": 1615564800000,
+        "result_id": "0009bae0-8700-11eb-bb3f-fa163e01e338"
       }
     ],
-    "operate_type": "value"
+    "operate_type": "ignore"
   },
   "path": {
     "project_id": "value"

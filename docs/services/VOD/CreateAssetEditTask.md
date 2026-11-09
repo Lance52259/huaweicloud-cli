@@ -83,19 +83,19 @@ hcloud VOD CreateAssetEditTask --skeleton
 {
   "body": {
     "editing_settings": {
-      "format": "value",
-      "height": 1,
-      "reference": "value",
+      "format": "MP4",
+      "height": 0,
+      "reference": "NONE",
       "resolution_adaptation": true,
       "resolution_upsample": true,
-      "video_codec": 1,
-      "width": 1
+      "video_codec": 0,
+      "width": 0
     },
     "inputs": [
       {
-        "asset_id": "value",
-        "timeline_end": "value",
-        "timeline_start": "value"
+        "asset_id": "string",
+        "timeline_end": "string",
+        "timeline_start": "string"
       }
     ]
   },

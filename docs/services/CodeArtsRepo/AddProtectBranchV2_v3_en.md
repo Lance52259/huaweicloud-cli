@@ -43,8 +43,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "access_level": {
-      "merge_access_level": 1,
-      "push_access_level": 1
+      "merge_access_level": 0,
+      "push_access_level": 0
     }
   },
   "path": {

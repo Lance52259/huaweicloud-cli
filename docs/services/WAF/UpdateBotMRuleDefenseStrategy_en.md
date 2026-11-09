@@ -93,16 +93,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "high": {
-      "defense_action": 1,
-      "threshold": 1
+      "defense_action": 0,
+      "threshold": 0
     },
     "low": {
-      "defense_action": 1,
-      "threshold": 1
+      "defense_action": 0,
+      "threshold": 0
     },
     "medium": {
-      "defense_action": 1,
-      "threshold": 1
+      "defense_action": 0,
+      "threshold": 0
     }
   },
   "path": {

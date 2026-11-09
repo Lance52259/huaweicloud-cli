@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "fgac_ids": [
       {
-        "dw_id": "value",
+        "dw_id": "string",
         "fgac_flag": true,
-        "fgac_type": "value"
+        "fgac_type": "string"
       }
     ]
   },

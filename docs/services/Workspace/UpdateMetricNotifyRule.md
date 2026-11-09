@@ -57,12 +57,12 @@ hcloud Workspace UpdateMetricNotifyRule --skeleton
 ```json
 {
   "body": {
-    "comparison_operator": "value",
+    "comparison_operator": "\u003e=",
     "enable": true,
     "interval": 1,
-    "metric_name": "value",
-    "notify_object": "value",
-    "threshold": 1
+    "metric_name": "desktop_idle_duration",
+    "notify_object": "urn:smn:REGION_ID:XXX-XXX-XXX:topicName",
+    "threshold": 30
   },
   "path": {
     "project_id": "value",

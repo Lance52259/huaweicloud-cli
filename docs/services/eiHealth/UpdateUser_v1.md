@@ -46,10 +46,10 @@ hcloud eiHealth UpdateUser/v1 --skeleton
 ```json
 {
   "body": {
-    "areacode": "value",
-    "email": "value",
-    "mobile": "value",
-    "ticket": "value"
+    "areacode": "0086",
+    "email": "example@huawei.com",
+    "mobile": "12345678910",
+    "ticket": "ticket"
   },
   "path": {
     "project_id": "value",

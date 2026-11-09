@@ -50,11 +50,11 @@ hcloud Live ModifyOttChannelInfoRecordSettings/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "id": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "id": "channelId",
     "record_settings": {
-      "rollingbuffer_duration": 1
+      "rollingbuffer_duration": 0
     }
   },
   "path": {

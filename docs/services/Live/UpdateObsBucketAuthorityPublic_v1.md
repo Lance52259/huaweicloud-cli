@@ -50,8 +50,8 @@ hcloud Live UpdateObsBucketAuthorityPublic/v1 --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "operation": 1
+    "bucket": "string",
+    "operation": 0
   },
   "path": {
     "project_id": "value"

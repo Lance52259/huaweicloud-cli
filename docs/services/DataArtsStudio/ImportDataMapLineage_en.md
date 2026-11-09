@@ -84,49 +84,49 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "input_source_id": "value",
+    "input_source_id": "string",
     "lineage_configs": [
       {
         "column_lineages": [
           {
             "input_columns": [
               {
-                "column": "value",
-                "database": "value",
+                "column": "string",
+                "database": "string",
                 "is_exist": true,
-                "schema": "value",
-                "table": "value"
+                "schema": "string",
+                "table": "string"
               }
             ],
-            "name": "value",
+            "name": "string",
             "output_column": {
-              "column": "value",
-              "database": "value",
+              "column": "string",
+              "database": "string",
               "is_exist": true,
-              "schema": "value",
-              "table": "value"
+              "schema": "string",
+              "table": "string"
             }
           }
         ],
         "input_tables": [
           {
-            "database": "value",
+            "database": "string",
             "is_exist": true,
-            "schema": "value",
-            "table": "value"
+            "schema": "string",
+            "table": "string"
           }
         ],
-        "name": "value",
+        "name": "string",
         "output_table": {
-          "database": "value",
+          "database": "string",
           "is_exist": true,
-          "schema": "value",
-          "table": "value"
+          "schema": "string",
+          "table": "string"
         },
-        "sql_statement": "value"
+        "sql_statement": "string"
       }
     ],
-    "output_source_id": "value"
+    "output_source_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -85,14 +85,14 @@ hcloud GaussDBforNoSQL CreateBack --skeleton
   "body": {
     "database_tables": [
       {
-        "database_name": "value",
+        "database_name": "string",
         "table_names": [
           {}
         ]
       }
     ],
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

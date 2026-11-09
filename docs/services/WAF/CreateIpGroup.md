@@ -76,12 +76,12 @@ hcloud WAF CreateIpGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ip_remarks": {
       "{*}": "value"
     },
-    "ips": "value",
-    "name": "value"
+    "ips": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

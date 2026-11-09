@@ -52,8 +52,8 @@ hcloud DataArtsStudio UpdateDatasourceConnectionHostMessage --skeleton
   "body": {
     "hosts": [
       {
-        "ip": "value",
-        "name": "value"
+        "ip": "192.168.0.2",
+        "name": "ecs-97f8-0001"
       }
     ]
   },

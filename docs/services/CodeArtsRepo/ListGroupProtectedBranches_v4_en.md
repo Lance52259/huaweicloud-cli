@@ -86,6 +86,19 @@ hcloud CodeArtsRepo ListGroupProtectedBranches/v4 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  [N]
+    array<object>    **Definition**
+    Protected branches in the repository group.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+```
 
 ## Output Examples
 

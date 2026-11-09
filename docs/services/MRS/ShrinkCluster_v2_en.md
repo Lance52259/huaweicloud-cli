@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "az_code": "value",
-    "count": 1,
+    "az_code": "xx-xxxx-xx-a",
+    "count": 0,
     "force_delete": true,
-    "node_group_name": "value",
+    "node_group_name": "node_group_1",
     "resource_ids": [
       {}
     ]
@@ -91,9 +91,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "result": "succeeded"
-}
+"string"
 ```
 
 ## Common Error Codes

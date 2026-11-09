@@ -50,10 +50,10 @@ hcloud MetaStudio CreateLlmConfig --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "llm_url": "value",
-    "model": "value",
-    "name": "value"
+    "api_key": "xxxxxxxxxx",
+    "llm_url": "https://xxx.xxx.xxx",
+    "model": "Qwen2.5-14B",
+    "name": "大模型"
   },
   "path": {
     "project_id": "value"

@@ -87,25 +87,25 @@ hcloud ROMA DebugApiV2 --skeleton
 ```json
 {
   "body": {
-    "app_key": "value",
-    "app_secret": "value",
-    "body": "value",
-    "domain": "value",
+    "app_key": "string",
+    "app_secret": "string",
+    "body": "string",
+    "domain": "string",
     "header": {
       "{*}": [
         {}
       ]
     },
-    "method": "value",
-    "mode": "value",
-    "path": "value",
+    "method": "GET",
+    "mode": "string",
+    "path": "string",
     "query": {
       "{*}": [
         {}
       ]
     },
-    "scheme": "value",
-    "stage": "value"
+    "scheme": "string",
+    "stage": "string"
   },
   "path": {
     "api_id": "value",

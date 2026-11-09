@@ -50,10 +50,10 @@ hcloud MetaStudio UpdateDocumentSegmentInfo --skeleton
 ```json
 {
   "body": {
-    "document_id": "value",
-    "id": "value",
-    "text": "value",
-    "text_index": 1
+    "document_id": "2c9081c5953a998201953be9db160020",
+    "id": "8a2de18a9559f1ce019559f26583002f",
+    "text": "杭州历史文化内涵博大精深。",
+    "text_index": 0
   },
   "path": {
     "project_id": "value"

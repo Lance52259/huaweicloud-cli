@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "ak": "value",
-    "bucket_name": "value",
-    "sk": "value"
+    "ak": "ak",
+    "bucket_name": "obs-bucket-test",
+    "sk": "sk"
   },
   "path": {
     "instance_id": "value",

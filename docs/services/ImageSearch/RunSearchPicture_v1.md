@@ -61,17 +61,17 @@ hcloud ImageSearch RunSearchPicture/v1 --skeleton
 {
   "body": {
     "box": {
-      "height": 1,
-      "width": 1,
-      "x": 1,
-      "y": 1
+      "height": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
     },
-    "file": "value",
+    "file": "string",
     "is_crop": true,
-    "limit": 1,
-    "offset": 1,
-    "path": "value",
-    "tags": "value"
+    "limit": 0,
+    "offset": 0,
+    "path": "string",
+    "tags": {}
   },
   "path": {
     "instance_name": "value",

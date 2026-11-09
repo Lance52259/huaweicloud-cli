@@ -67,15 +67,15 @@ hcloud ECS NovaRebuildServer --skeleton
 {
   "body": {
     "rebuild": {
-      "OS-DCF:diskConfig": "value",
-      "adminPass": "value",
-      "imageRef": "value",
+      "OS-DCF:diskConfig": "string",
+      "adminPass": "1qazXSW@",
+      "imageRef": "3b8d6fef-af77-42ab-b8b7-5a7f0f0af8f2",
       "metadata": {
         "{*}": "value"
       },
-      "name": "value",
+      "name": "string",
       "preserve_ephemeral": true,
-      "user_data": "value"
+      "user_data": "string"
     }
   },
   "path": {

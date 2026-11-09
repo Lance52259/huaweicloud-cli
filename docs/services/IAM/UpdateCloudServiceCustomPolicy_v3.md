@@ -67,9 +67,9 @@ hcloud IAM UpdateCloudServiceCustomPolicy/v3 --skeleton
 {
   "body": {
     "role": {
-      "description": "value",
-      "description_cn": "value",
-      "display_name": "value",
+      "description": "IAMDescription",
+      "description_cn": "中文描述",
+      "display_name": "IAMPolicy",
       "policy": {
         "Statement": [
           {
@@ -83,15 +83,15 @@ hcloud IAM UpdateCloudServiceCustomPolicy/v3 --skeleton
                 ]
               }
             },
-            "Effect": "value",
+            "Effect": "Allow",
             "Resource": [
               {}
             ]
           }
         ],
-        "Version": "value"
+        "Version": "1.1"
       },
-      "type": "value"
+      "type": "AX"
     }
   },
   "path": {

@@ -62,7 +62,7 @@ hcloud HSS SwitchAppWhitelistPolicyLearnStatus --skeleton
     "host_id_list": [
       {}
     ],
-    "switch_status": 1
+    "switch_status": 0
   },
   "path": {
     "policy_id": "value",

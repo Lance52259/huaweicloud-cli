@@ -54,8 +54,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "checkpoint": 1,
-    "shard_id": "value"
+    "checkpoint": 100000,
+    "shard_id": "lts-1"
   },
   "path": {
     "consumer_group_name": "value",

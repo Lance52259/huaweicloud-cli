@@ -105,9 +105,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "id_type": [
       {}
     ],
-    "image": "value",
+    "image": "string",
     "return_portrait_image": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

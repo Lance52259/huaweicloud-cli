@@ -51,8 +51,8 @@ hcloud OSM CreateLabels --skeleton
 ```json
 {
   "body": {
-    "color": "value",
-    "name": "value"
+    "color": "string",
+    "name": "string"
   }
 }
 ```

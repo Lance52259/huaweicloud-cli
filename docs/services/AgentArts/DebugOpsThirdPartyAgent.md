@@ -293,56 +293,56 @@ hcloud AgentArts DebugOpsThirdPartyAgent --skeleton
 ```json
 {
   "body": {
-    "agent_name": "value",
+    "agent_name": "string",
     "api_config": {
       "body": {
-        "content": "value"
+        "content": "string"
       },
       "headers": [
         {
-          "description": "value",
-          "key": "value",
-          "value": "value"
+          "description": "string",
+          "key": "string",
+          "value": "string"
         }
       ],
       "query_params": [
         {
-          "description": "value",
-          "key": "value",
-          "value": "value"
+          "description": "string",
+          "key": "string",
+          "value": "string"
         }
       ],
-      "url": "value"
+      "url": "string"
     },
     "auth_config": {
-      "api_key": "value",
-      "api_key_name": "value",
-      "api_key_position": "value",
-      "type": "value"
+      "api_key": "string",
+      "api_key_name": "string",
+      "api_key_position": "HEADER",
+      "type": "API_KEY"
     },
-    "description": "value",
+    "description": "string",
     "response_config": {
       "non_stream_config": {
-        "output_key": "value"
+        "output_key": "string"
       },
       "stream_config": {
         "end_condition": {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         },
-        "end_event_type": "value",
-        "event_type": "value",
+        "end_event_type": "string",
+        "event_type": "string",
         "match_condition": {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         },
-        "output_key": "value"
+        "output_key": "string"
       },
-      "type": "value"
+      "type": "STREAM"
     },
-    "runtime_id": "value",
-    "timeout": 1,
-    "type": "value",
+    "runtime_id": "string",
+    "timeout": 0,
+    "type": "third_party_agent",
     "variables": {
       "{*}": "value"
     }

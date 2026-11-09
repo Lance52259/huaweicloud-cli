@@ -17,8 +17,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --type.[N]
-    optional    array<string>    query    Specifies resource quotas.
+  --type
+    optional    array    query    Specifies resource quotas.
     
     - **physicalConnect**: connection quota and used quota
     - **virtualInterface**: virtual-interface quota and used quota
@@ -48,7 +48,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -67,6 +67,18 @@ hcloud DC ShowQuotas --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  quotas.resources.[N].type
+    string    Specifies the quota type.
+  quotas.resources.[N].quota
+    integer    Specifies the available quota. The value **-1** indicates that there is no quota limit.
+  quotas.resources.[N].used
+    integer    Specifies the used quotas.
+  quotas.resources.[N].unit
+    string    Specifies the measurement unit of resource usage.
+```
 
 ## Output Examples
 

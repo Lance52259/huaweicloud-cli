@@ -33,6 +33,16 @@ hcloud IdentityCenterStore ListBearerTokens --cli-profile=profileName --identity
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  bearer_tokens.[N].creation_time
+    number    创建时间
+  bearer_tokens.[N].expiration_time
+    number    过期时间
+  bearer_tokens.[N].token_id
+    string    访问令牌全局唯一标识（ID）
+```
 
 ## 输出示例
 

@@ -32,8 +32,8 @@
     optional    string    query    区域ID
   --resource_deleted
     optional    boolean    query    是否查询已删除的资源。默认为false，不查询已删除的资源
-  --tags.[N]
-    optional    array<string>    query    标签列表
+  --tags
+    optional    array    query    标签列表
   --type
     optional    string    query    资源类型（provider.type）
 ```
@@ -65,7 +65,7 @@ hcloud Config ListTrackedResources --skeleton
     "name": "value",
     "region_id": "value",
     "resource_deleted": true,
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -85,6 +85,16 @@ hcloud Config ListTrackedResources --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N]
+    array<string>    资源列表
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

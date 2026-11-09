@@ -133,64 +133,64 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_mode": "value",
+    "access_mode": "INTERNET",
     "ad_domains": {
-      "active_dns_ip": "value",
-      "active_domain_ip": "value",
-      "active_domain_name": "value",
+      "active_dns_ip": "string",
+      "active_domain_ip": "string",
+      "active_domain_name": "string",
       "cba_enabled": true,
-      "certificate_id": "value",
-      "delete_computer_object": 1,
-      "domain_admin_account": "value",
+      "certificate_id": "string",
+      "delete_computer_object": 0,
+      "domain_admin_account": "string",
       "domain_controllers": [
         {
-          "dc_ip": "value",
-          "dc_name": "value"
+          "dc_ip": "string",
+          "dc_name": "string"
         }
       ],
-      "domain_name": "value",
-      "domain_password": "value",
-      "domain_type": "value",
-      "id": "value",
-      "standby_dns_ip": "value",
-      "standby_domain_ip": "value",
-      "standby_domain_name": "value",
+      "domain_name": "string",
+      "domain_password": "string",
+      "domain_type": "LITE_AS",
+      "id": "string",
+      "standby_dns_ip": "string",
+      "standby_domain_ip": "string",
+      "standby_domain_name": "string",
       "tls_config": {
-        "cert_end_time": "value",
-        "cert_pem": "value",
-        "cert_start_time": "value"
+        "cert_end_time": "string",
+        "cert_pem": "string",
+        "cert_start_time": "string"
       },
       "use_ldaps": true
     },
     "ad_info": {
       "cba_enabled": true,
-      "certificate_id": "value",
-      "domain_admin_account": "value",
-      "domain_password": "value",
-      "domain_type": "value"
+      "certificate_id": "string",
+      "domain_admin_account": "string",
+      "domain_password": "string",
+      "domain_type": "LITE_AS"
     },
-    "adn_conflict_network": "value",
+    "adn_conflict_network": "7.88.123.0/24;8.99.0.0/16",
     "apply_dedicated_standby_network_param": {
-      "address": "value",
+      "address": "string",
       "availability_zone": [
         {}
       ],
-      "port": 1
+      "port": 0
     },
     "apply_shared_vpc_dedicated_param": {
-      "address": "value",
+      "address": "string",
       "availability_zone": [
         {}
       ],
-      "port": 1
+      "port": 0
     },
     "authorized_collect_log": true,
     "authorized_hda_upgrade": true,
-    "dc_vnc_ip": "value",
-    "dedicated_subnets": "value",
+    "dc_vnc_ip": "string",
+    "dedicated_subnets": "192.168.0.0/24;10.0.0.0/16",
     "enable_user_create_snapshot": true,
-    "enterprise_id": "value",
-    "internet_access_port": "value",
+    "enterprise_id": "string",
+    "internet_access_port": "string",
     "is_authorized_install_agent": true,
     "is_send_email": true,
     "subnet_ids": [

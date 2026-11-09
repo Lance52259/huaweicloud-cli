@@ -21,12 +21,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
-  --local_area_id.[N]
-    optional    array<string>    query    ID of a geographic region for querying the list of bandwidth package specifications.
+  --local_area_id
+    optional    array    query    ID of a geographic region for querying the list of bandwidth package specifications.
   --offset
     optional    integer    query    The index offset. The query starts from the next piece of data indexed by this parameter. This parameter is not required when you query the resources on the first page. The value in the response returned for querying the resources on the previous page will be included in this parameter for querying the resources on subsequent pages. This parameter is not available when **action** is set to **count**. If **action** is set to **filter**, the value must be a positive integer, and the default value is **0**.
-  --remote_area_id.[N]
-    optional    array<string>    query    ID of another geographic region for querying the list of bandwidth package specifications.
+  --remote_area_id
+    optional    array    query    ID of another geographic region for querying the list of bandwidth package specifications.
 ```
 
 ## Examples
@@ -46,15 +46,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "local_area_id.[N]": [
+    "limit": 10,
+    "local_area_id": [
       "value1"
     ],
     "offset": 1,
-    "remote_area_id.[N]": [
+    "remote_area_id": [
       "value1"
     ]
   }
@@ -73,6 +73,20 @@ hcloud CC ListAreaBandwidthPackageSpecifications/v3 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  area_specifications.[N]
+    array<string>    List of bandwidth package specifications in a geographic region.
+```
 
 ## Output Examples
 

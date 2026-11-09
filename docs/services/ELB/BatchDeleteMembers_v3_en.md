@@ -77,9 +77,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "members": [
       {
-        "address": "value",
-        "id": "value",
-        "protocol_port": 1
+        "address": "string",
+        "id": "string",
+        "protocol_port": 0
       }
     ]
   },

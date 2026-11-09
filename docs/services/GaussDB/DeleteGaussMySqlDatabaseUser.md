@@ -46,8 +46,8 @@ hcloud GaussDB DeleteGaussMySqlDatabaseUser --skeleton
   "body": {
     "users": [
       {
-        "host": "value",
-        "name": "value"
+        "host": "string",
+        "name": "string"
       }
     ]
   },

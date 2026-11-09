@@ -55,8 +55,8 @@ hcloud ROMA BatchPublishOrOfflineApiV2 --skeleton
     "apis": [
       {}
     ],
-    "env_id": "value",
-    "remark": "value"
+    "env_id": "string",
+    "remark": "string"
   },
   "path": {
     "instance_id": "value",

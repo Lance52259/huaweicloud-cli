@@ -21,10 +21,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Specifies the global DC gateway ID.
   --peer_link_id
     required    string    path    Specifies the peer link of the global DC gateway.
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
 ```
 
 ## Examples
@@ -49,10 +49,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -74,56 +74,50 @@ hcloud DC ShowPeerLink --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  peer_link
-    string    -
-  peer_link.bandwidth_info
-    string    -
+  peer_link.id
+    string    Specifies the peer link ID.
+  peer_link.tenant_id
+    string    Specifies the tenant ID.
+  peer_link.name
+    string    Specifies the name of the peer link.
+  peer_link.description
+    string    Provides supplementary information about the peer link.
+  peer_link.reason
+    string    Specifies the cause of the failure to add the peer link.
+  peer_link.global_dc_gateway_id
+    string    Specifies the ID of the global DC gateway that the peer link is added for.
   peer_link.bandwidth_info.bandwidth_size
     integer    Specifies the bandwidth.
   peer_link.bandwidth_info.gcb_id
     string    Specifies the global connection bandwidth ID.
-  peer_link.create_owner
-    string    Specifies the cloud service where the peer link is used.
-    
-    - **cc**: Cloud Connect
-    - **dc**: Direct Connect
-  peer_link.created_time
-    string    Specifies the time when the peer link was added.
-  peer_link.description
-    string    Provides supplementary information about the peer link.
-  peer_link.global_dc_gateway_id
-    string    Specifies the ID of the global DC gateway that the peer link is added for.
-  peer_link.id
-    string    Specifies the peer link ID.
-  peer_link.instance_id
-    string    Specifies the ID of the instance associated with the peer link.
-  peer_link.name
-    string    Specifies the name of the peer link.
-  peer_link.peer_site
-    string    -
   peer_link.peer_site.gateway_id
     string    Specifies the peer gateway ID.
   peer_link.peer_site.link_id
     string    Specifies the connection ID of the peer gateway at the peer site. For example, if the peer gateway is an enterprise router, this parameter is set to the attachment ID. If the peer gateway is a global DC gateway, this parameter is set to the peer link ID.
-  peer_link.peer_site.project_id
-    string    Specifies the project ID of the peer site.
   peer_link.peer_site.region_id
     string    Specifies the region ID of the peer site.
   peer_link.peer_site.site_code
     string    Specifies the site information of the global DC gateway.
+  peer_link.peer_site.project_id
+    string    Specifies the project ID of the peer site.
   peer_link.peer_site.type
     string    Specifies the type of the peer gateway.
     
     - **er**: enterprise router
     - **GDGW**: global DC gateway
-  peer_link.reason
-    string    Specifies the cause of the failure to add the peer link.
   peer_link.status
-    string    -
-  peer_link.tenant_id
-    string    Specifies the tenant ID.
+    string    Specifies the status of the peer link.- **PENDING_CREATE**: The peer link is being created.- **PENDING_UPDATE**: The peer link is being updated.- **ACTIVE**: The peer link is available.- **ERROR**: An error occurred.
+  peer_link.created_time
+    string    Specifies the time when the peer link was added.
   peer_link.updated_time
     string    Specifies the time when the peer link was updated.
+  peer_link.create_owner
+    string    Specifies the cloud service where the peer link is used.
+    
+    - **cc**: Cloud Connect
+    - **dc**: Direct Connect
+  peer_link.instance_id
+    string    Specifies the ID of the instance associated with the peer link.
   request_id
     string    Specifies the request ID.
 ```
@@ -146,14 +140,7 @@ Successful response (HTTP 200) fields:
     "id": "deddb081-a65b-4d3f-881a-c6a60114e9ad",
     "instance_id": "0851a5e0-6623-42c2-bb02-b8956e313dd8",
     "name": "peer_to_BJ4",
-    "peer_site": {
-      "gateway_id": "string",
-      "link_id": "string",
-      "project_id": "cn-north4",
-      "region_id": "cn-north4",
-      "site_code": "area-subArea-city",
-      "type": "ER"
-    },
+    "peer_site": "string",
     "reason": "global-dc-gateway-to-bj-region",
     "status": "ACTIVE",
     "tenant_id": "cef6293371db41929ffd7459d5fd6e01",

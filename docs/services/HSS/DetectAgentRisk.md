@@ -209,36 +209,36 @@ hcloud HSS DetectAgentRisk --skeleton
 ```json
 {
   "body": {
-    "agent_id": "value",
+    "agent_id": "550e8400-e29b-41d4-a716-446655440000",
     "payload": {
       "messages": [
         {
-          "content": "value",
-          "role": "value",
-          "tool_call_id": "value",
+          "content": "你好，有什么需要帮助你的吗",
+          "role": "user",
+          "tool_call_id": "b22784a6-fadd-4618-b692-85a62857b99e",
           "tool_calls": [
             {
               "function": {
-                "arguments": "value",
-                "name": "value"
+                "arguments": "{\"command\": \"ls -la\"}",
+                "name": "skill_tool"
               },
-              "id": "value",
-              "type": "value"
+              "id": "b22784a6-fadd-4618-b692-85a62857b99e",
+              "type": "function"
             }
           ]
         }
       ],
-      "prompt": "value"
+      "prompt": "请帮我查询今天的天气"
     },
-    "request_id": "value",
-    "runtime_id": "value",
-    "session_id": "value",
-    "streaming": true,
-    "timestamp": 1,
-    "trace_id": "value",
-    "type": "value",
-    "user_id": "value",
-    "user_name": "value"
+    "request_id": "0000008c-e8c0-3f31-9067-503e8ddf63e3",
+    "runtime_id": "runtime_xyz789",
+    "session_id": "session_abc123def456",
+    "streaming": false,
+    "timestamp": 1715678945678,
+    "trace_id": "0af7651916cd43dd8448eb211c80319c",
+    "type": "before_llm_call",
+    "user_id": "user_zhangsan_001",
+    "user_name": "zhangsan"
   }
 }
 ```

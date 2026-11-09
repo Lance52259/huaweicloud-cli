@@ -50,14 +50,14 @@ hcloud APM SaveMonitorItemConfig --skeleton
   "body": {
     "config_value_list": [
       {
-        "config_name": "value",
-        "config_value": "value",
+        "config_name": "string",
+        "config_value": "string",
         "should_override": true
       }
     ],
-    "env_id": 1,
-    "interval": 1,
-    "monitor_item_id": 1
+    "env_id": 0,
+    "interval": 0,
+    "monitor_item_id": 0
   }
 }
 ```

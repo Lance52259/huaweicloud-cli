@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_acl_type": "value",
+    "app_acl_type": "PERMIT",
     "app_acl_values": [
       {}
     ]
@@ -71,6 +71,18 @@ hcloud APIG UpdateAppAcl/v2 --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  app_acl_type
+    string    Type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  app_acl_values.[N]
+    array<string>    Access control values. The values can be IP addresses, IP address ranges, or CIDR blocks. Use hyphens (-) to separate IP address segments.
+  app_id
+    string    App ID.
+```
 
 ## Output Examples
 

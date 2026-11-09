@@ -46,13 +46,13 @@ hcloud BCS DeleteMemberInvite --skeleton
 ```json
 {
   "body": {
-    "bcs_id": "value",
-    "channel_name": "value",
+    "bcs_id": "string",
+    "channel_name": "string",
     "invited_userinfo": [
       {
-        "invited_bcs_id": "value",
-        "invited_user": "value",
-        "status": "value"
+        "invited_bcs_id": "string",
+        "invited_user": "string",
+        "status": "quit"
       }
     ]
   },

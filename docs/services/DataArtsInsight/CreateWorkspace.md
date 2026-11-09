@@ -56,9 +56,9 @@ hcloud DataArtsInsight CreateWorkspace --skeleton
     "configs": {
       "{*}": "value"
     },
-    "description": "value",
-    "eps_id": "value",
-    "name": "value"
+    "description": "这是一段测试描述",
+    "eps_id": 0,
+    "name": "测试name"
   },
   "path": {
     "instance_id": "value",

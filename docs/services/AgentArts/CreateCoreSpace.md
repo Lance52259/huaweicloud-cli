@@ -191,43 +191,43 @@ hcloud AgentArts CreateCoreSpace --skeleton
 ```json
 {
   "body": {
-    "api_key_id": "value",
-    "description": "value",
+    "api_key_id": "string",
+    "description": "string",
     "encryption_config": {
-      "key_id": "value"
+      "key_id": "string"
     },
-    "memory_extract_idle_seconds": 1,
-    "memory_extract_max_messages": 1,
-    "memory_extract_max_tokens": 1,
+    "memory_extract_idle_seconds": 0,
+    "memory_extract_max_messages": 0,
+    "memory_extract_max_tokens": 0,
     "memory_strategies_builtin": [
       {}
     ],
     "memory_strategies_customized": [
       {
-        "name": "value",
+        "name": "string",
         "steps": [
           {
-            "instruction": "value",
-            "step_order": 1
+            "instruction": "string",
+            "step_order": 0
           }
         ],
-        "type": "value"
+        "type": "semantic"
       }
     ],
-    "message_ttl_hours": 1,
-    "name": "value",
+    "message_ttl_hours": 0,
+    "name": "string",
     "network_access": {
       "private_access_config": {
         "enable": true,
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "vpc_id": "string"
       },
       "public_access_enable": true
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }

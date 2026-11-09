@@ -44,10 +44,10 @@ hcloud SWR CreateRepo --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
+    "category": "linux",
+    "description": "test_description",
     "is_public": true,
-    "repository": "value"
+    "repository": "test_repo"
   },
   "path": {
     "namespace": "value"

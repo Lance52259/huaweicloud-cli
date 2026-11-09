@@ -28,6 +28,46 @@ hcloud IAM GetAccountSummaryV5/v5 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  attached_policies_per_agency_quota
+    integer    附加到委托或信任委托上的身份策略的最大数量。
+  attached_policies_per_group_quota
+    integer    附加到用户组上的身份策略的最大数量。
+  attached_policies_per_user_quota
+    integer    附加到IAM用户上的身份策略的最大数量。
+  policies_quota
+    integer    自定义身份策略的最大数量。
+  policy_size_quota
+    integer    身份策略及信任策略的策略文档的最大字符数，不包括空格。
+  versions_per_policy_quota
+    integer    自定义身份策略同一时刻保留的最大版本数量。
+  policies
+    integer    此账号中当前创建的自定义身份策略数量。
+  agencies
+    integer    此账号中当前创建的委托及信任委托的总数量。
+  agencies_quota
+    integer    此账号能够创建的委托及信任委托的总数上限。
+  users
+    integer    此账号当前创建的IAM用户数量，包括根用户。
+  users_quota
+    integer    此账号能够创建的IAM用户数上限，包括根用户。
+  groups
+    integer    此账号当前创建的用户组数量。
+  groups_quota
+    integer    此账号能够创建的用户组数上限。
+  root_user_mfa_enabled
+    integer    根用户绑定的已启用MFA的数量。
+  oidc_provider
+    integer    此账号当前创建的OIDC身份提供商数量。
+  oidc_provider_quota
+    integer    此账号当前创建的OIDC身份提供商数量上限。
+  saml_provider
+    integer    此账号当前创建的SAML身份提供商数量。
+  saml_provider_quota
+    integer    此账号当前创建的SAML身份提供商数量上限。
+```
 
 ## 输出示例
 

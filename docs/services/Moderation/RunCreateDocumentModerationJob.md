@@ -100,17 +100,17 @@ hcloud Moderation RunCreateDocumentModerationJob --skeleton
     "audio_categories": [
       {}
     ],
-    "callback": "value",
+    "callback": "string",
     "data": {
-      "format": "value",
-      "frame_interval": 1,
-      "url": "value"
+      "format": "string",
+      "frame_interval": 0,
+      "url": "string"
     },
-    "event_type": "value",
+    "event_type": "string",
     "image_categories": [
       {}
     ],
-    "seed": "value",
+    "seed": "string",
     "text_categories": [
       {}
     ],

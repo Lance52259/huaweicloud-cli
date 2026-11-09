@@ -33,6 +33,27 @@ hcloud IAMAccessAnalyzer ListAccessPreviews --cli-profile=profileName --analyzer
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  access_previews.[N].access_preview_id
+    string    访问预览的唯一标识符。
+  access_previews.[N].analyzer_id
+    string    分析器的唯一标识符。
+  access_previews.[N].created_at
+    string    访问预览创建时间。
+  access_previews.[N].status
+    string    访问预览的状态。
+    - creating：创建中
+    - completed：创建成功
+    - failed：创建失败
+  access_previews.[N].status_reason.code
+    string    访问预览当前状态的原因。
+  page_info.current_count
+    integer    当前页中的项数。
+  page_info.next_marker
+    string    如果存在更多可用的输出，那么该值表示可用输出比当前响应中包含的更多。在后续调用此操作时，您可以在标记请求参数中使用此值，以获取输出的下一部分。您应该重复这个过程，直到next_marker返回为null。
+```
 
 ## 输出示例
 

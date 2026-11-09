@@ -85,11 +85,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             {}
           ]
         },
-        "key": "value"
+        "key": "resource"
       }
     ],
-    "limit": 1,
-    "marker": "value"
+    "limit": 0,
+    "marker": "string"
   },
   "path": {
     "analyzer_id": "value"
@@ -109,6 +109,85 @@ hcloud IAMAccessAnalyzer ListFindings --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  findings.[N].action.[N]
+    array<string>    Action that can be used by external principals
+  findings.[N].analyzed_at
+    string    Time when resources were analyzed
+  findings.[N].condition.[N].key
+    string    Identifier or name of a condition key
+  findings.[N].condition.[N].value
+    string    Value of the condition key
+  findings.[N].created_at
+    string    Time when the findings were generated
+  findings.[N].finding_type
+    string    Finding type.
+    - **external_access**: external access
+    - **privilege_escalation**: privilege escalation
+    - **unused_iam_user_access_key**: unused access key
+    - **unused_iam_user_password**: unused password
+    - **unused_permission**: unused permission
+    - **unused_iam_agency**: unused agency
+    - **iam_bp_root_user_has_access_key**: an AK/SK pair is bound to the root user
+    - **iam_bp_access_api_with_password**: APIs access using passwords
+    - **iam_bp_login_protection_disabled**: login protection disabled
+    - **iam_bp_mfa_unconfigured**: MFA not added
+    - **iam_bp_assign_high_risk_sys_policy_or_role_to_user**: high-risk system-defined policies or roles attached to users
+    - **iam_bp_attach_high_risk_sys_identity_policy_to_user**: high-risk system-defined identity policies attached to users
+    - **iam_bp_assign_high_risk_sys_policy_or_role_to_agency**: high-risk system-defined policies or roles attached to agencies
+    - **iam_bp_attach_high_risk_sys_identity_policy_to_agency**: high-risk system-defined identity policies attached to agencies
+  findings.[N].id
+    string    Unique identifier of a finding
+  findings.[N].is_public
+    boolean    Whether the policy that generates findings allows public access to resources
+  findings.[N].principal.identifier
+    string    Identifier of a principal.
+  findings.[N].principal.type
+    string    Type of a principal.
+    - **all_principal**: all principals
+    - **account**
+    - **all_user_in_account**: all users in an account
+    - **all_agency_in_account**: all agencies in an account
+    - **all_identity_provider_in_account**: all identity providers in an account
+    - **specific_user**: specific user
+    - **specific_agency**: specific agency
+    - **specific_group**: specific user group
+    - **specific_identity_provider**: specific identity provider
+  findings.[N].resource
+    string    Unique identifier of a resource
+  findings.[N].resource_id
+    string    Unique identifier of a resource
+  findings.[N].resource_owner_account
+    string    ID of the account that owns resources
+  findings.[N].resource_project_id
+    string    Identifier of the project that the resource belongs to
+  findings.[N].resource_type
+    string    Resource type.
+    - **iam:agency**: IAM agency
+    - **iam:user**: IAM user
+    - **kms:cmk**: DEW shared key
+    - **obs:bucket**: OBS bucket
+    - **swr:repo**: SWR image repository
+    - **cbr:backup**: CBR backup
+    - **ims:image**: IMS image
+  findings.[N].sources.[N]
+    array<string>    Source of findings.
+    - **bucket_acl**: bucket ACL
+    - **bucket_policy**: bucket policy
+  findings.[N].status
+    string    Finding status.
+    - **active**
+    - **archived**
+    - **resolved**
+  findings.[N].updated_at
+    string    Time when the findings are updated
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

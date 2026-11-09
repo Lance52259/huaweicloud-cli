@@ -51,11 +51,11 @@ hcloud DataArtsStudio CreateApp --skeleton
 ```json
 {
   "body": {
-    "apig_instance_id": "value",
-    "apig_type": "value",
-    "app_type": "value",
-    "description": "value",
-    "name": "value"
+    "apig_instance_id": "APIG",
+    "apig_type": "APIG",
+    "app_type": "APIG",
+    "description": "This is the app's description.",
+    "name": "app_test_001"
   },
   "path": {
     "project_id": "value"

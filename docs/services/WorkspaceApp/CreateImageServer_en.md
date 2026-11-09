@@ -124,49 +124,49 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "authorize_accounts": [
       {
-        "account": "value",
-        "account_type": "value",
-        "domain": "value"
+        "account": "zhangsan***@test.com",
+        "account_type": "USER_GROUP",
+        "domain": "siv.***.huawei.com"
       }
     ],
-    "availability_zone": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "extra_session_size": 1,
-    "extra_session_type": "value",
-    "flavor_id": "value",
+    "availability_zone": "cn-north-5a",
+    "description": "Process development application image (Windows Server 2016)",
+    "enterprise_project_id": "0",
+    "extra_session_size": 2,
+    "extra_session_type": "CPU",
+    "flavor_id": "c3.large.4",
     "image_ref": {
-      "id": "value",
-      "image_type": "value",
-      "product_id": "value",
-      "spce_code": "value"
+      "id": "1",
+      "image_type": "private",
+      "product_id": "00301-1238008-0--0",
+      "spce_code": "78b3e72878a81a9b3bfd2b3c912c0f58"
     },
-    "is_vdi": true,
-    "name": "value",
-    "ou_name": "value",
-    "product_id": "value",
+    "is_vdi": false,
+    "name": "Process development application image",
+    "ou_name": "wksappusers",
+    "product_id": "966e942b-ca09-4edc-8de7-9be0ccc350e1",
     "root_volume": {
-      "cluster_id": "value",
-      "size": 1,
-      "type": "value"
+      "cluster_id": "c950ee97-587c-4f24-8a74-3367e3da570f",
+      "size": 10,
+      "type": "SSD"
     },
     "route_policy": {
-      "cpu_threshold": 1,
-      "max_session": 1,
-      "mem_threshold": 1
+      "cpu_threshold": 85,
+      "max_session": 2,
+      "mem_threshold": 85
     },
     "scheduler_hints": {
-      "dedicated_host_id": "value",
-      "tenancy": "value"
+      "dedicated_host_id": "string",
+      "tenancy": "string"
     },
-    "subnet_id": "value",
+    "subnet_id": "0ddf778f-c0fe-4717-9251-001caee7c95e",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "demo01",
+        "value": "01"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "6d611025-b2e1-4877-b237-5eb10d37d86a"
   },
   "path": {
     "project_id": "value"

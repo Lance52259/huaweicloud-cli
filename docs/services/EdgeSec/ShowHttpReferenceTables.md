@@ -66,24 +66,22 @@ hcloud EdgeSec ShowHttpReferenceTables --cli-profile=profileName --cli-jsonInput
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    引用表列表
-  items.description
-    string    引用表描述
-  items.id
-    string    引用表id
-  items.name
-    string    引用表名称
-  items.producer
-    integer    创建来源
-  items.timestamp
-    integer    引用表时间戳
-  items.type
-    string    引用表类型
-  items.values
-    array    引用表的值
   total
     integer    引用表数量
+  items.[N].id
+    string    引用表id
+  items.[N].name
+    string    引用表名称
+  items.[N].type
+    string    引用表类型
+  items.[N].description
+    string    引用表描述
+  items.[N].timestamp
+    integer    引用表时间戳
+  items.[N].values.[N]
+    array<string>    引用表的值
+  items.[N].producer
+    integer    创建来源
 ```
 
 ## 输出示例

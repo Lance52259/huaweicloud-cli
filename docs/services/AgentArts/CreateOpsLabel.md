@@ -111,18 +111,18 @@ hcloud AgentArts CreateOpsLabel --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "暂无描述",
     "enums": [
       {
-        "color": "value",
-        "id": "value",
-        "order": 1,
-        "status": "value",
-        "tag_value_name": "value"
+        "color": "string",
+        "id": "bff361a2-8b57-46cc-8259-faba0dae34e4",
+        "order": 0,
+        "status": "ACTIVE",
+        "tag_value_name": "string"
       }
     ],
-    "name": "value",
-    "type": "value"
+    "name": "分类标签",
+    "type": "free-text"
   }
 }
 ```

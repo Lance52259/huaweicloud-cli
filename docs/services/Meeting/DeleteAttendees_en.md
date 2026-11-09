@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "bulkDelAttendInfo": [
       {
-        "number": "value",
-        "participantID": "value"
+        "number": "+991111234666",
+        "participantID": "af50e9e63b4111ea9668df997d1c89da"
       }
     ]
   },

@@ -33,6 +33,16 @@ hcloud GaussDBforNoSQL UpdateInstanceConfiguration --cli-profile=profileName --p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    ID of the asynchronous task for modifying instance parameters
+  restart_required
+    boolean    Whether the instance needs to be restarted.
+    - If the value is true, restart is required.
+    - If the value is false, restart is not required.
+```
 
 ## Output Examples
 
@@ -42,14 +52,6 @@ hcloud GaussDBforNoSQL UpdateInstanceConfiguration --cli-profile=profileName --p
 {
   "job_id": "463b4b58-d0e8-4e2b-9560-5dea4552fde9",
   "restart_required": false
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

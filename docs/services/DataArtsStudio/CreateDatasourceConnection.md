@@ -61,16 +61,16 @@ hcloud DataArtsStudio CreateDatasourceConnection --skeleton
     "clusters": [
       {}
     ],
-    "dest_network_id": "value",
-    "dest_vpc_id": "value",
+    "dest_network_id": "78f2562a-36e4-4b39-95b9-f5aab22e1281",
+    "dest_vpc_id": "22094d8f-c310-4621-913d-4c4d655d8495",
     "hosts": [
       {
-        "ip": "value",
-        "name": "value"
+        "ip": "192.168.0.2",
+        "name": "ecs-97f8-0001"
       }
     ],
-    "name": "value",
-    "routetable_id": "value"
+    "name": "test",
+    "routetable_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -183,21 +183,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dimensions": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "instance_id",
+        "value": "4270ff17-aba3-4138-89fa-820594c39755"
       }
     ],
-    "mask_id": "value",
-    "mask_name": "value",
-    "mask_status": "value",
-    "metric_name": "value",
-    "namespace": "value",
+    "mask_id": "nm1689737291469aj38xNVLK",
+    "mask_name": "mn_test",
+    "mask_status": "MASK_EFFECTIVE",
+    "metric_name": "cpu_util",
+    "namespace": "SYS.ECS",
     "relation_ids": [
       {}
     ],
-    "relation_type": "value",
-    "resource_id": "value",
-    "resource_level": "value"
+    "relation_type": "DEFAULT",
+    "resource_id": "dse23xw43",
+    "resource_level": "dimension"
   },
   "path": {
     "project_id": "value"

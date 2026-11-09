@@ -209,24 +209,24 @@ hcloud ModelArts CreateInferDeploymentHpa --skeleton
   "body": {
     "hpa_rules": [
       {
-        "disable": true,
-        "downscale_window": 1,
-        "id": "value",
-        "max_replicas": 1,
-        "min_replicas": 1,
-        "name": "value",
-        "operate": "value",
-        "schedule": "value",
-        "status": "value",
-        "target_replicas": 1,
-        "type": "value",
-        "upscale_window": 1
+        "disable": false,
+        "downscale_window": 0,
+        "id": "8e767bd5-ca5d-4e2f-af33-f944f15f1602",
+        "max_replicas": 0,
+        "min_replicas": 0,
+        "name": "rule_test",
+        "operate": "ADD",
+        "schedule": "* * * * *",
+        "status": "CREATING",
+        "target_replicas": 3,
+        "type": "CRON_HPA",
+        "upscale_window": 0
       }
     ],
-    "target_resource_id": "value",
-    "target_resource_type": "value",
-    "type": "value",
-    "workspace_id": "value"
+    "target_resource_id": "8a927efb-c13a-47ff-a765-74e127f19d9c",
+    "target_resource_type": "GROUP",
+    "type": "CRON_HPA",
+    "workspace_id": 0
   },
   "path": {
     "deployment_id": "value",

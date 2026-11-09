@@ -59,15 +59,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "ptrdname": "value",
+    "description": "string",
+    "ptrdname": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1
+    "ttl": 0
   },
   "path": {
     "floatingip_id": "value",

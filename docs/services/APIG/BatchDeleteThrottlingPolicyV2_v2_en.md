@@ -63,6 +63,20 @@ hcloud APIG BatchDeleteThrottlingPolicyV2/v2 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.error_code
+    string    Error code.
+  failure.error_msg
+    string    Error message.
+  failure.throttle_id
+    string    ID of the request throttling policy that fails the operation.
+  failure.throttle_name
+    string    Name of the request throttling policy that fails the operation.
+  success_count
+    integer    Number of request throttling policies that have been successfully deleted.
+```
 
 ## Output Examples
 

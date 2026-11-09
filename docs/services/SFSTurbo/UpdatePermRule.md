@@ -56,8 +56,8 @@ hcloud SFSTurbo UpdatePermRule --skeleton
 ```json
 {
   "body": {
-    "rw_type": "value",
-    "user_type": "value"
+    "rw_type": "string",
+    "user_type": "string"
   },
   "path": {
     "project_id": "value",

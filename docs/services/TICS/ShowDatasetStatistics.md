@@ -35,6 +35,22 @@ hcloud TICS ShowDatasetStatistics --cli-profile=profileName --project_id=value -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].dataset_domain_alias
+    string    参与方别名
+  [N].dataset_domain_name
+    string    参与方租户名称
+  [N].dataset_id
+    string    数据集id
+  [N].dataset_intercept_cnt
+    integer    数据集拦截次数
+  [N].dataset_name
+    string    数据集名称
+  [N].dataset_use_cnt
+    integer    数据集使用次数
+```
 
 ## 输出示例
 

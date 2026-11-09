@@ -57,17 +57,17 @@ hcloud Workspace CreateSkillPackage --skeleton
 ```json
 {
   "body": {
-    "package_hash": "value",
-    "package_name": "value",
-    "package_size": 1,
+    "package_hash": "sha256-def456...",
+    "package_name": "internal-doc-helper-2.0.0.zip",
+    "package_size": 62914560,
     "regions": [
       {
-        "region": "value",
-        "upload_status": "value"
+        "region": "cn-north-7",
+        "upload_status": "UPLOADED"
       }
     ],
-    "remark": "value",
-    "version": "value"
+    "remark": "New version upload",
+    "version": "2.0.0"
   },
   "path": {
     "skill_id": "value"

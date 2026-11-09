@@ -69,14 +69,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "business_type": "value",
-    "domain_name": "value",
-    "domain_status": "value",
-    "enterprise_project_id": "value",
+    "business_type": "string",
+    "domain_name": "string",
+    "domain_status": "string",
+    "enterprise_project_id": "0",
     "exact_match": true,
     "page_number": 1,
-    "page_size": 1,
-    "service_area": "value",
+    "page_size": 10,
+    "service_area": "string",
     "show_tags": true
   }
 }
@@ -97,31 +97,15 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  domains
-    array    Domain name details.
-  domains.auto_refresh_preheat
-    integer    Whether automatic cache purge and prefetch are enabled. Possible values: **0** (disabled) and **1** (enabled).
-  domains.banned_reason
-    string    Reason for disabling the domain name.
-  domains.business_type
-    string    Service type of the domain name. Possible values: **web** (website acceleration), **download** (file download acceleration), **video** (on-demand service acceleration), and **wholeSite** (whole site acceleration).
-  domains.cname
-    string    CNAME record of the domain name.
-  domains.create_time
-    integer    Time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
-  domains.disabled
-    integer    Whether the domain name is banned. Possible values: **0** (not banned) and **1** (banned).
-  domains.domain_name
-    string    Domain name.
-  domains.domain_origin_host
-    string    -
-  domains.domain_origin_host.customize_domain
-    string    Custom domain name of the retrieval host.
-  domains.domain_origin_host.domain_id
+  total
+    integer    Total number of records.
+  domains.[N].id
     string    Domain name ID.
-  domains.domain_origin_host.origin_host_type
-    string    Host type. Possible values: **accelerate** (Select the acceleration domain name as the retrieval host domain name), **customize** (Use the user-defined domain name as the retrieval host domain name).
-  domains.domain_status
+  domains.[N].domain_name
+    string    Domain name.
+  domains.[N].business_type
+    string    Service type of the domain name. Possible values: **web** (website acceleration), **download** (file download acceleration), **video** (on-demand service acceleration), and **wholeSite** (whole site acceleration).
+  domains.[N].domain_status
     string    Domain name status. Possible values:
     - **online**: CDN has been enabled for this domain name.
     - **offline**: CDN has been disabled for this domain name.
@@ -130,60 +114,68 @@ Successful response (HTTP 200) fields:
     - **configure_failed**: The configuration fails.
     - **check_failed**: The domain name fails the review.
     - **deleting**: The domain name is being deleted.
-  domains.enterprise_project_id
-    string    ID of the enterprise project to which the resource belongs. This parameter is valid only when the enterprise project function is enabled. If this parameter is not specified, the default project is queried. This parameter is mandatory when you use an IAM user to call this API.
-    
-    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
-  domains.follow_status
-    string    Whether redirect from origin is enabled. Possible values:
-    - **on**: enabled
-    - **off**: disabled
-  domains.https_status
-    integer    Whether HTTPS is enabled for acceleration. Possible values:
-    - **0**: disabled
-    - **1**: enabled
-  domains.id
+  domains.[N].cname
+    string    CNAME record of the domain name.
+  domains.[N].sources.[N].domain_id
     string    Domain name ID.
-  domains.locked
-    integer    Whether the domain name is locked. Possible values: **0** (not locked) and **1** (locked).
-  domains.locked_reason
-    string    Reason for locking the domain name.
-  domains.modify_time
-    integer    Time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
-  domains.origin_status
-    string    Origin pull status. Possible values:
-    - **on**: enabled
-    - **off**: disabled
-  domains.range_status
-    string    Whether range requests are supported. Possible values:
-    - **on**: supported
-    - **off**: not supported
-  domains.service_area
-    string    Service area of the CDN service. Possible values: **mainland_china** (Chinese mainland), **outside_mainland_china** (outside the Chinese mainland), and **global** (global).
-  domains.sources
-    array    Origin server address. The address type can be IP address or domain name. If the origin server address type is IP address, only IPv4 addresses are supported. If there are multiple IP addresses, you must specify multiple objects to pass these addresses respectively, and the values of the parameters except the IP address in these objects must be the same. Specify up to 15 IP addresses for the primary or standby origin server. If the origin server address type is domain name, only one domain name is supported. The address type can be either IP address or domain name.
-  domains.sources.active_standby
-    integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby).
-  domains.sources.domain_id
-    string    Domain name ID.
-  domains.sources.enable_obs_web_hosting
-    integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
-  domains.sources.ip_or_domain
+  domains.[N].sources.[N].ip_or_domain
     string    Non-intranet IP address or domain name of the origin server.
-  domains.sources.obs_bucket_type
+  domains.[N].sources.[N].origin_type
+    string    Origin server type. Possible values: **ipaddr** (origin server IP address), **domain** (origin server domain name), and **obs_bucket** (OBS bucket domain name).
+  domains.[N].sources.[N].obs_bucket_type
     string    OBS bucket type.
       - **private**: private bucket (Users except those authorized by the bucket ACL do not have the permission to access the bucket.)
       - **public**: public bucket (Any user can read objects in the bucket.)
-  domains.sources.origin_type
-    string    Origin server type. Possible values: **ipaddr** (origin server IP address), **domain** (origin server domain name), and **obs_bucket** (OBS bucket domain name).
-  domains.tags
-    array    Tag information.
-  domains.tags.key
+  domains.[N].sources.[N].active_standby
+    integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby).
+  domains.[N].sources.[N].enable_obs_web_hosting
+    integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
+  domains.[N].domain_origin_host.domain_id
+    string    Domain name ID.
+  domains.[N].domain_origin_host.origin_host_type
+    string    Host type. Possible values: **accelerate** (Select the acceleration domain name as the retrieval host domain name), **customize** (Use the user-defined domain name as the retrieval host domain name).
+  domains.[N].domain_origin_host.customize_domain
+    string    Custom domain name of the retrieval host.
+  domains.[N].https_status
+    integer    Whether HTTPS is enabled for acceleration. Possible values:
+    - **0**: disabled
+    - **1**: enabled
+  domains.[N].create_time
+    integer    Time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
+  domains.[N].modify_time
+    integer    Time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 01, 1970).
+  domains.[N].disabled
+    integer    Whether the domain name is banned. Possible values: **0** (not banned) and **1** (banned).
+  domains.[N].locked
+    integer    Whether the domain name is locked. Possible values: **0** (not locked) and **1** (locked).
+  domains.[N].auto_refresh_preheat
+    integer    Whether automatic cache purge and prefetch are enabled. Possible values: **0** (disabled) and **1** (enabled).
+  domains.[N].service_area
+    string    Service area of the CDN service. Possible values: **mainland_china** (Chinese mainland), **outside_mainland_china** (outside the Chinese mainland), and **global** (global).
+  domains.[N].range_status
+    string    Whether range requests are supported. Possible values:
+    - **on**: supported
+    - **off**: not supported
+  domains.[N].follow_status
+    string    Whether redirect from origin is enabled. Possible values:
+    - **on**: enabled
+    - **off**: disabled
+  domains.[N].origin_status
+    string    Origin pull status. Possible values:
+    - **on**: enabled
+    - **off**: disabled
+  domains.[N].banned_reason
+    string    Reason for disabling the domain name.
+  domains.[N].locked_reason
+    string    Reason for locking the domain name.
+  domains.[N].enterprise_project_id
+    string    ID of the enterprise project to which the resource belongs. This parameter is valid only when the enterprise project function is enabled. If this parameter is not specified, the default project is queried. This parameter is mandatory when you use an IAM user to call this API.
+    
+    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+  domains.[N].tags.[N].key
     string    Key of a Tag Management Service (TMS) resource tag.
-  domains.tags.value
+  domains.[N].tags.[N].value
     string    Value of the TMS resource tag.
-  total
-    integer    Total number of records.
 ```
 
 ## Output Examples
@@ -193,59 +185,9 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "domains": [
-    {
-      "auto_refresh_preheat": 0,
-      "banned_reason": 152,
-      "business_type": "web",
-      "cname": "www.example.com.c.test.com",
-      "create_time": 1516861994806,
-      "disabled": 0,
-      "domain_name": "example1.example2.example3.com",
-      "domain_origin_host": {
-        "customize_domain": "customize",
-        "domain_id": "ab1234a*********************g56",
-        "origin_host_type": "www.xxxx.com"
-      },
-      "domain_status": "online",
-      "enterprise_project_id": "string",
-      "follow_status": "off",
-      "https_status": 0,
-      "id": "ab1234a*********************g56",
-      "locked": 0,
-      "locked_reason": "The domain name has special configurations and has been locked. Submit a service ticket if you want to perform operations on it.",
-      "modify_time": 1532405346365,
-      "origin_status": "off",
-      "range_status": "off",
-      "service_area": "mainland_china",
-      "sources": [
-        {
-          "active_standby": 1,
-          "domain_id": "ab1234a*********************g56",
-          "enable_obs_web_hosting": 0,
-          "ip_or_domain": "10.62.53.75",
-          "obs_bucket_type": "string",
-          "origin_type": "ipaddr"
-        }
-      ],
-      "tags": [
-        {
-          "key": "string",
-          "value": "string"
-        }
-      ]
-    }
+    "string"
   ],
   "total": 1
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

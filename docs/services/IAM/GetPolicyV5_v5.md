@@ -32,6 +32,40 @@ hcloud IAM GetPolicyV5/v5 --cli-profile=profileName --policy_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  policy.policy_type
+    string    身份策略类型，可以为“自定义”（custom）或“系统预置”（system）。
+  policy.policy_name
+    string    身份策略名称，长度为1到128个字符，只包含字母、数字、"_"、"+"、"="、"."、"@"和"-"的字符串。
+  policy.policy_id
+    string    身份策略ID，长度为1到64个字符，只包含字母、数字和"-"的字符串。
+  policy.urn
+    string    统一资源名称。
+  policy.path
+    string    资源路径，默认为空串。由若干段字符串拼接而成，每段先包含一个或多个字母、数字、"."、","、"+"、"@"、"="、"_"或"-"，并以"/"结尾，例如"foo/bar/"。
+  policy.default_version_id
+    string    默认版本号。
+  policy.attachment_count
+    integer    附加了本身份策略的实体数量。
+  policy.description
+    string    **参数解释**：
+    身份策略描述信息。
+    
+    **约束限制**：
+    不涉及。
+    
+    **取值范围**：
+    长度范围为[0,1000]。
+    
+    **默认取值**：
+    不涉及。
+  policy.created_at
+    string    身份策略创建时间。
+  policy.updated_at
+    string    身份策略默认版本最近一次的更新时间。
+```
 
 ## 输出示例
 

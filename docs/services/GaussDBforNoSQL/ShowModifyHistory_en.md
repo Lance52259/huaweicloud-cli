@@ -96,6 +96,86 @@ hcloud GaussDBforNoSQL ShowModifyHistory --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  histories.[N].applied
+    boolean    **Explanation：**
+    Whether it has taken effect.
+    **Constraints：**
+    N/A
+    **Values：**
+    - true: A change is applied.
+    - false: A change is not applied.
+    **Default value：**
+    N/A
+  histories.[N].applied_at
+    string    **Explanation：**
+    Time when a change is applied
+    **Constraints：**
+    N/A
+    **Values：**
+    Format is "yyyy-MM-ddTHH:mm:ssZ".
+    **T** is the separator between calendar and hourly notation of time. **Z** indicates the time zone offset.
+    **Default value：**
+    N/A
+  histories.[N].new_value
+    string    **Explanation：**
+    New parameter value
+    **Constraints：**
+    N/A
+    **Values：**
+    N/A
+    **Default value：**
+    N/A
+  histories.[N].old_value
+    string    **Explanation：**
+    Old parameter value
+    **Constraints：**
+    N/A
+    **Values：**
+    N/A
+    **Default value：**
+    N/A
+  histories.[N].parameter_name
+    string    **Explanation：**
+    Parameter name.
+    **Constraints：**
+    N/A
+    **Values：**
+    N/A
+    **Default value：**
+    N/A
+  histories.[N].update_result
+    string    **Explanation：**
+    Update result.
+    **Constraints：**
+    N/A
+    **Values：**
+    - **SUCCESS**
+    - **FAILED**
+    **Default value：**
+    N/A
+  histories.[N].updated_at
+    string    **Explanation：**
+    Update time.
+    **Constraints：**
+    N/A
+    **Values：**
+    Format is "yyyy-MM-ddTHH:mm:ssZ".
+    **T** is the separator between calendar and hourly notation of time. **Z** indicates the time zone offset.
+    **Default value：**
+    N/A
+  total_count
+    integer    **Explanation：**
+    Total number of parameter change records
+    **Constraints：**
+    By default, the total number of parameter change records is returned. If a parameter name is searched, the total number of records that meet the search criteria is returned.
+    **Values：**
+    N/A
+    **Default value：**
+    N/A
+```
 
 ## Output Examples
 
@@ -115,14 +195,6 @@ hcloud GaussDBforNoSQL ShowModifyHistory --cli-profile=profileName --cli-jsonInp
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

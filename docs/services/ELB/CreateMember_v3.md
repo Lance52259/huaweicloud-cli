@@ -124,14 +124,14 @@ hcloud ELB CreateMember/v3 --skeleton
 {
   "body": {
     "member": {
-      "address": "value",
+      "address": "string",
       "admin_state_up": true,
-      "availability_zone": "value",
-      "name": "value",
-      "project_id": "value",
-      "protocol_port": 1,
-      "subnet_cidr_id": "value",
-      "weight": 1
+      "availability_zone": "string",
+      "name": "string",
+      "project_id": "string",
+      "protocol_port": 0,
+      "subnet_cidr_id": "string",
+      "weight": 0
     }
   },
   "path": {

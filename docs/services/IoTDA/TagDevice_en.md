@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "resource_id": "value",
-    "resource_type": "value",
+    "resource_id": "d4922d8a",
+    "resource_type": "device",
     "tags": [
       {
-        "tag_key": "value",
-        "tag_value": "value"
+        "tag_key": "testTagName",
+        "tag_value": "testTagValue"
       }
     ]
   },

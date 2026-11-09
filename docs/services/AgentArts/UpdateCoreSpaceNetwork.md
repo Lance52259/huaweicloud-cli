@@ -72,8 +72,8 @@ hcloud AgentArts UpdateCoreSpaceNetwork --skeleton
     "body": {
       "private_access_config": {
         "enable": true,
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "vpc_id": "string"
       },
       "public_access_enable": true
     }

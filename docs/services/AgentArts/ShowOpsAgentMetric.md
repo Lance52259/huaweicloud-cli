@@ -1,6 +1,6 @@
 # ShowOpsAgentMetric
 
-查询时间范围内智能体的总数 草稿数 发布态数
+查询时间范围内智能体的总数、草稿数、发布态数
 
 - 云服务：AgentArts（AgentArts）
 - 接口版本：v1

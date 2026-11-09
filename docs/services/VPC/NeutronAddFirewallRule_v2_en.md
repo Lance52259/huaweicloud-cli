@@ -42,9 +42,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "firewall_rule_id": "value",
-    "insert_after": "value",
-    "insert_before": "value"
+    "firewall_rule_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62",
+    "insert_after": "a7dea4c9-21db-4640-aaca-da0209c9ad62",
+    "insert_before": "a7dea4c9-21db-4640-aaca-da0209c9ad62"
   },
   "path": {
     "firewall_policy_id": "value"

@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "participantID": "value",
-    "viewType": 1
+    "participantID": "ID of the participant to focus on.",
+    "viewType": 2
   },
   "query": {
     "conferenceID": "value",

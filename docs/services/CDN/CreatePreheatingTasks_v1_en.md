@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "urls": [
         {}
       ],
-      "zh_url_encode": true
+      "zh_url_encode": false
     }
   },
   "query": {

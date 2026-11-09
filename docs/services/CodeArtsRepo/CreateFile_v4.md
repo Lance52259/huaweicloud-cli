@@ -57,14 +57,14 @@ hcloud CodeArtsRepo CreateFile/v4 --skeleton
 ```json
 {
   "body": {
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
-    "content": "value",
-    "encoding": "value",
-    "file_path": "value",
-    "name": "value"
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
+    "content": "string",
+    "encoding": "string",
+    "file_path": "string",
+    "name": "string"
   },
   "path": {
     "repository_id": 1
@@ -84,6 +84,14 @@ hcloud CodeArtsRepo CreateFile/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  file_path
+    string    文件路径
+  branch
+    string    分支名称
+```
 
 ## 输出示例
 

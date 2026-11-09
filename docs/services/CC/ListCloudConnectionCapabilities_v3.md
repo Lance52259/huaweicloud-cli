@@ -44,11 +44,11 @@ hcloud CC ListCloudConnectionCapabilities/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "resource_type": "value"
   }
 }
@@ -66,6 +66,14 @@ hcloud CC ListCloudConnectionCapabilities/v3 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  capabilities.[N]
+    array<string>    租户能力列表。
+```
 
 ## 输出示例
 

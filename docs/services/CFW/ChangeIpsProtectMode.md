@@ -44,8 +44,8 @@ hcloud CFW ChangeIpsProtectMode --skeleton
 ```json
 {
   "body": {
-    "mode": 1,
-    "object_id": "value"
+    "mode": 0,
+    "object_id": "string"
   },
   "path": {
     "project_id": "value"

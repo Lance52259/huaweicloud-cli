@@ -44,11 +44,11 @@ hcloud CAE CreateAgency --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Agency",
     "metadata": {
-      "enum": "value",
-      "name": "value"
+      "enum": "string",
+      "name": "string"
     }
   },
   "path": {

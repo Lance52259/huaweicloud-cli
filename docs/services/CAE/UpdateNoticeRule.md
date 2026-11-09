@@ -69,11 +69,11 @@ hcloud CAE UpdateNoticeRule --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "string",
+    "kind": "string",
     "spec": {
       "enable": true,
-      "event_name": "value",
+      "event_name": "Scheduled",
       "scope": {
         "applications": [
           {}
@@ -84,13 +84,13 @@ hcloud CAE UpdateNoticeRule --skeleton
         "environments": [
           {}
         ],
-        "type": "value"
+        "type": "environments"
       },
       "trigger_policy": {
-        "count": 1,
-        "operator": "value",
-        "period": 1,
-        "trigger_type": "value"
+        "count": 0,
+        "operator": "\u003e",
+        "period": 300,
+        "trigger_type": "accumulative"
       }
     }
   },

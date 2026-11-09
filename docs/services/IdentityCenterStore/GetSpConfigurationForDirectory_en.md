@@ -31,6 +31,22 @@ hcloud IdentityCenterStore GetSpConfigurationForDirectory --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  sp_oidc_config
+    string    OIDC configuration of a service provider.
+  sp_oidc_config.redirect_url
+    string    Redirection address.
+  sp_saml_config
+    string    SAML configuration of a service provider.
+  sp_saml_config.acs_url
+    string    Response address of a service provider's assertion.
+  sp_saml_config.issuer
+    string    Service provider issuer.
+  sp_saml_config.metadata
+    string    Service provider metadata.
+```
 
 ## Output Examples
 

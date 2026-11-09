@@ -242,45 +242,45 @@ hcloud AgentArts CreateOpsEvaluationTask --skeleton
 ```json
 {
   "body": {
-    "account_id": "value",
-    "creator": "value",
-    "dataset_id": "value",
-    "dataset_name": "value",
-    "dataset_version": "value",
-    "description": "value",
-    "domain_id": "value",
-    "eval_mode": "value",
-    "evaluation_object_config": "value",
-    "human_read_version": "value",
+    "account_id": "string",
+    "creator": "string",
+    "dataset_id": "8f245ce1-aac2-47bf-a6cf-4ea8839fb8c9",
+    "dataset_name": "OMGEval评测集",
+    "dataset_version": "bd6a8268-c45f-465c-bf10-6ceda5a1d9b6",
+    "description": "调用workflow测试14",
+    "domain_id": "string",
+    "eval_mode": "OFFLINE",
+    "evaluation_object_config": {},
+    "human_read_version": "0.0.1",
     "input_source": {
       "offline_config": {
         "evaluator_config": [
           {
-            "evaluator_id": "value",
-            "evaluator_name": "value",
+            "evaluator_id": "builtin0001",
+            "evaluator_name": "正确性",
             "evaluator_variable_mapping": {
               "{*}": {
-                "field_name": "value",
-                "source": "value"
+                "field_name": "instruction",
+                "source": "dataset"
               }
             },
-            "evaluator_version": "value"
+            "evaluator_version": "1.0.0"
           }
         ]
       }
     },
-    "input_source_type": "value",
-    "name": "value",
-    "run_at": "value",
+    "input_source_type": "DATASET_DYNAMIC",
+    "name": "hzx-4",
+    "run_at": "string",
     "runtime_config": {
-      "concurrency": 1,
+      "concurrency": 5,
       "continue_on_exception": true,
-      "execution_time": 1
+      "execution_time": "1768555998000"
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }

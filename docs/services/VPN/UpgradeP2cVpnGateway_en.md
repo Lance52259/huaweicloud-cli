@@ -36,10 +36,10 @@ hcloud VPN UpgradeP2cVpnGateway --cli-profile=profileName --project_id=value --p
 Successful response (HTTP 202) fields:
 
 ```text
-  job_id
-    string    Specifies the job ID.
   request_id
     string    Specifies the request ID.
+  job_id
+    string    Specifies the job ID.
 ```
 
 ## Output Examples

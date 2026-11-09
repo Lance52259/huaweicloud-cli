@@ -102,6 +102,44 @@ hcloud GaussDBforNoSQL ListJobs --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  jobs.[N].end_time
+    string    End time. The format is yyyy-mm-ddThh:mm:ssZ.
+    
+    Where T refers to the beginning of a time; Z refers to the time zone offset [for example, Beijing time offset is shown as +0800.] (tag:hc)
+  jobs.[N].fail_reason
+    string    indicates the error information when the task fails to be executed.
+  jobs.[N].id
+    string    indicates the task ID
+  jobs.[N].instance.id
+    string    indicates the instance ID.
+  jobs.[N].instance.name
+    string    indicates the instance name.
+  jobs.[N].name
+    string    indicates the instance name.
+  jobs.[N].progress
+    string    Task execution progress.
+    > The task progress is displayed only when the task is in the executing state. For example, 60% indicates that the task progress is 60%. Otherwise, the task progress is displayed.
+  jobs.[N].start_time
+    string    Creation time. The format is yyyy-mm-ddThh:mm:ssZ.
+    
+    Where T refers to the beginning of a time; Z refers to the time zone offset [for example, Beijing time offset is shown as +0800.] (tag:hc)
+  jobs.[N].status
+    string    Task execution status.
+    Value:
+    Running: indicates that the task is being executed.
+    Completed: The task is executed successfully.
+    Failed: Task execution failed.
+    
+    Enumeration values:
+    Running
+    Completed
+    Failed
+  total_count
+    integer    Task list total
+```
 
 ## Output Examples
 

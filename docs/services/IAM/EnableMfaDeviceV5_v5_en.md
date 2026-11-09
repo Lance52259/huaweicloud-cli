@@ -43,10 +43,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "authentication_code_first": "value",
-    "authentication_code_second": "value",
-    "serial_number": "value",
-    "user_id": "value"
+    "authentication_code_first": "string",
+    "authentication_code_second": "string",
+    "serial_number": "string",
+    "user_id": "string"
   }
 }
 ```

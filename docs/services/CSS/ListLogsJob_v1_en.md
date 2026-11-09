@@ -43,7 +43,7 @@ Successful response (HTTP 200) fields:
   clusterLogRecord.[N].clusterId
     string    Cluster ID.
   clusterLogRecord.[N].createAt
-    string    Creation time. Format: Unix timestamp.
+    integer    -
   clusterLogRecord.[N].logPath
     string    Storage path of backed up logs in the OBS bucket.
   clusterLogRecord.[N].status

@@ -122,26 +122,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
       "login": {
         "removeSSHKey": true,
         "removeUserPassword": true,
-        "sshKey": "value",
+        "sshKey": "string",
         "userPassword": {
-          "password": "value",
-          "username": "value"
+          "password": "string",
+          "username": "string"
         }
       },
       "nodes": [
         {
-          "uid": "value"
+          "uid": "string"
         }
       ]
     },
     "status": {
-      "jobID": "value"
+      "jobID": "string"
     }
   },
   "path": {

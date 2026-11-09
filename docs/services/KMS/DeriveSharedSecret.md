@@ -46,12 +46,12 @@ hcloud KMS DeriveSharedSecret --skeleton
 ```json
 {
   "body": {
-    "key_agreement_algorithm": "value",
-    "key_id": "value",
-    "public_key": "value",
+    "key_agreement_algorithm": "ECDH",
+    "key_id": "string",
+    "public_key": "string",
     "recipient": {
-      "attestation_document": "value",
-      "key_encryption_algorithm": "value"
+      "attestation_document": "string",
+      "key_encryption_algorithm": "string"
     }
   },
   "path": {

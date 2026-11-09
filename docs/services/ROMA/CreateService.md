@@ -48,11 +48,11 @@ hcloud ROMA CreateService --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "product_id": 1,
-    "product_template_id": 1,
-    "service_name": "value",
-    "status": 1
+    "description": "string",
+    "product_id": 0,
+    "product_template_id": 0,
+    "service_name": "string",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

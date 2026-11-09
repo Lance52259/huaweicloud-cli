@@ -35,7 +35,7 @@
     **默认取值**：不涉及。
   --description
     optional    string    body    **参数解释**：任务描述。
-    **约束限制**：^[-_.a-zA-Z0-9]{1,64}$。
+    **约束限制**：长度限制为512字符，不可包含特殊字符&<>"'/。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
   --is_reboot
@@ -64,21 +64,21 @@ hcloud ModelArts CreateDevServerJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "is_reboot": true,
     "items": [
       {
         "spec": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       }
     ],
-    "name": "value",
+    "name": "string",
     "server_ids": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value"
@@ -142,10 +142,10 @@ hcloud ModelArts CreateDevServerJob --cli-profile=profileName --cli-jsonInput=re
     string    **参数解释**：输出信息。
     **取值范围**：不涉及。
   tasks.[N].create_at
-    string    **参数解释**：创建时间。
+    integer    **参数解释**：创建时间。
     **取值范围**：不涉及。
   tasks.[N].update_at
-    string    **参数解释**：更新时间。
+    integer    **参数解释**：更新时间。
     **取值范围**：不涉及。
   template_id
     string    **参数解释**：任务模板ID。

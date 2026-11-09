@@ -50,13 +50,13 @@ hcloud DataArtsStudio ListSecurityTableApprovers --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "database_name": "value",
-    "datasource_type": "value",
-    "expire_time": 1,
-    "instance_id": "value",
-    "schema_name": "value",
-    "table_name": "value"
+    "cluster_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "database_name": "testdb",
+    "datasource_type": "hive",
+    "expire_time": 1730012519194,
+    "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "schema_name": "dbs",
+    "table_name": "testtable"
   },
   "path": {
     "project_id": "value"

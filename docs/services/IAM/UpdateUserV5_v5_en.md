@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enabled": true,
-    "new_description": "value",
-    "new_user_name": "value"
+    "new_description": "string",
+    "new_user_name": "string"
   },
   "path": {
     "user_id": "value"
@@ -65,6 +65,24 @@ hcloud IAM UpdateUserV5/v5 --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  user.description
+    string    IAM user description. The value can contain 0 to 255 characters and cannot contain the following special characters: @, #, %, &, <, >, \\, $, ^, and *.
+  user.user_name
+    string    IAM username. The value contains 1 to 64 characters, including only letters, digits, underscores (_), hyphens (-), periods (.), and spaces, and cannot start with a digit.
+  user.is_root_user
+    boolean    Indicates whether an IAM user is a root user.
+  user.created_at
+    string    Time when an IAM user was created.
+  user.user_id
+    string    IAM user ID.
+  user.urn
+    string    Uniform resource name.
+  user.enabled
+    boolean    Indicates whether an IAM user is enabled.
+```
 
 ## Output Examples
 

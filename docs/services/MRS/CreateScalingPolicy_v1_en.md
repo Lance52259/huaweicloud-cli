@@ -169,45 +169,45 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "auto_scaling_enable": true,
       "exec_scripts": [
         {
-          "action_stage": "value",
+          "action_stage": "before_scale_out",
           "active_master": true,
-          "fail_action": "value",
-          "name": "value",
+          "fail_action": "continue",
+          "name": "string",
           "nodes": [
             {}
           ],
-          "parameters": "value",
-          "uri": "value"
+          "parameters": "string",
+          "uri": "string"
         }
       ],
-      "max_capacity": 1,
-      "min_capacity": 1,
+      "max_capacity": 0,
+      "min_capacity": 0,
       "resources_plans": [
         {
-          "end_time": "value",
-          "max_capacity": 1,
-          "min_capacity": 1,
-          "period_type": "value",
-          "start_time": "value"
+          "end_time": "string",
+          "max_capacity": 0,
+          "min_capacity": 0,
+          "period_type": "string",
+          "start_time": "string"
         }
       ],
       "rules": [
         {
-          "adjustment_type": "value",
-          "cool_down_minutes": 1,
-          "description": "value",
-          "name": "value",
-          "scaling_adjustment": 1,
+          "adjustment_type": "scale_out",
+          "cool_down_minutes": 0,
+          "description": "string",
+          "name": "string",
+          "scaling_adjustment": 0,
           "trigger": {
-            "comparison_operator": "value",
-            "evaluation_periods": 1,
-            "metric_name": "value",
-            "metric_value": "value"
+            "comparison_operator": "string",
+            "evaluation_periods": 0,
+            "metric_name": "string",
+            "metric_value": "string"
           }
         }
       ]
     },
-    "node_group": "value"
+    "node_group": "task_node_default_group"
   },
   "path": {
     "cluster_id": "value",

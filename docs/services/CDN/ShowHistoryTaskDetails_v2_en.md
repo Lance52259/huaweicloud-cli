@@ -76,6 +76,47 @@ hcloud CDN ShowHistoryTaskDetails/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Task ID.
+  task_type
+    string    Task type. Possible values: **refresh** and **preheating**.
+  status
+    string    Task execution result. Possible values: **task_done** (successful) and **task_inprocess** (processing).
+  urls.[N].id
+    string    URL ID.
+  urls.[N].url
+    string    URL.
+  urls.[N].status
+    string    URL status. Possible values: **processing**, **succeed**, **failed**, **waiting**, **refreshing**, and **preheating**.
+  urls.[N].create_time
+    integer    The time when the URL was created. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  urls.[N].task_id
+    string    Task ID.
+  urls.[N].task_type
+    string    Task type. Possible values: **REFRESH** (refreshing), **PREHEATING** (preheating), or **REFRESH_AFTER_PREHEATING** (refreshing after preheating).
+  urls.[N].fail_classify
+    string    Failure cause. This parameter is returned when the URL status is failed.
+      - **ORIGIN_ERROR**: origin server error.
+      - **INNER_ERROR**: internal error.
+      - **UNKNOWN_ERROR**: unknown error.
+  urls.[N].fail_desc
+    string    Description of the cache purge/prefetch failure.
+  create_time
+    integer    Creation time.
+  processing
+    integer    Number of URLs that are being processed.
+  succeed
+    integer    Number of URLs processed.
+  failed
+    integer    Number of URLs that failed to be processed.
+  total
+    integer    Total number of URLs in historical tasks.
+  file_type
+    string    File type. Possible values: **file** (default value) and **directory**.
+```
 
 ## Output Examples
 

@@ -101,44 +101,44 @@ hcloud DCS CreateMigrationTask --skeleton
 {
   "body": {
     "backup_files": {
-      "backup_id": "value",
-      "bucket_name": "value",
-      "file_source": "value",
+      "backup_id": "string",
+      "bucket_name": "string",
+      "file_source": "self_build_obs",
       "files": [
         {
-          "file_name": "value",
-          "size": "value",
-          "update_at": "value"
+          "file_name": "string",
+          "size": "string",
+          "update_at": "string"
         }
       ]
     },
-    "description": "value",
-    "migration_method": "value",
-    "migration_type": "value",
-    "network_type": "value",
+    "description": "创建数据迁移任务",
+    "migration_method": "full_amount_migration",
+    "migration_type": "online_migration",
+    "network_type": "vpc",
     "source_instance": {
-      "addrs": "value",
-      "db": "value",
-      "id": "value",
-      "ip": "value",
-      "name": "value",
-      "password": "value",
-      "port": "value",
+      "addrs": "172.16.0.116:6379",
+      "db": "string",
+      "id": "string",
+      "ip": "string",
+      "name": "string",
+      "password": "xxxxxx",
+      "port": "string",
       "proxy_multi_db": true,
-      "task_status": "value"
+      "task_status": "string"
     },
     "target_instance": {
-      "addrs": "value",
-      "db": "value",
-      "id": "value",
-      "ip": "value",
-      "name": "value",
-      "password": "value",
-      "port": "value",
+      "addrs": "string",
+      "db": "string",
+      "id": "4cd5dbb8-aacd-4603-b817-3e97d48c7a20",
+      "ip": "string",
+      "name": "dcs-cdrc",
+      "password": "xxxxxx",
+      "port": "string",
       "proxy_multi_db": true,
-      "task_status": "value"
+      "task_status": "string"
     },
-    "task_name": "value"
+    "task_name": "dcs-migration"
   },
   "path": {
     "project_id": "value"

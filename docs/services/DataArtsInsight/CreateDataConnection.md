@@ -113,25 +113,25 @@ hcloud DataArtsInsight CreateDataConnection --skeleton
 {
   "body": {
     "cluster": {
-      "id": "value"
+      "id": "e559efe1-9756-483c-a06d-e2d8bf65c54d"
     },
     "config": {
-      "auth_type": "value",
-      "connect_type": "value",
-      "ds_ak": "value",
-      "ds_project_id": "value",
-      "ds_sk": "value",
-      "protocol": "value",
-      "queue_name": "value",
-      "region_id": "value",
-      "request_method": "value",
+      "auth_type": "NO_AUTH",
+      "connect_type": "default/other",
+      "ds_ak": "****",
+      "ds_project_id": "",
+      "ds_sk": "string",
+      "protocol": "REST",
+      "queue_name": "default",
+      "region_id": "cn-north-7",
+      "request_method": "GET",
       "request_params": [
         {
-          "alias_name": "value",
-          "field_type": "value",
-          "location": "value",
-          "param_name": "value",
-          "param_source": "value",
+          "alias_name": "resourceCode",
+          "field_type": "String",
+          "location": "Parameter",
+          "param_name": "resourceCode",
+          "param_source": "custom",
           "tag_id": "value",
           "type": true,
           "value": [
@@ -139,30 +139,30 @@ hcloud DataArtsInsight CreateDataConnection --skeleton
           ]
         }
       ],
-      "request_url": "value",
+      "request_url": "https://100.85.218.159:20168/v1/170a235024c54f8fa45e81c18d5822df/datasets",
       "resp_param": [
         {
-          "alias_name": "value",
-          "field_type": "value",
-          "param_name": "value"
+          "alias_name": "pid",
+          "field_type": "Long",
+          "param_name": "pid"
         }
       ],
       "ssl": true,
-      "time_out": 1,
-      "token_key": "value",
-      "token_value": "value"
+      "time_out": 10000,
+      "token_key": "",
+      "token_value": ""
     },
-    "database_name": "value",
-    "description": "value",
-    "host": "value",
-    "name": "value",
-    "password": "value",
-    "port": 1,
-    "region_id": "value",
-    "server_list": "value",
-    "source": "value",
-    "type": "value",
-    "user_name": "value"
+    "database_name": "gaussdb",
+    "description": "",
+    "host": "10.63.0.167",
+    "name": "dws04",
+    "password": "ModernBI@123",
+    "port": 8000,
+    "region_id": "cn-north-7",
+    "server_list": "x.x.x.x:xxxx",
+    "source": "dli",
+    "type": "DLI",
+    "user_name": "modernbi"
   },
   "path": {
     "project_id": "value"

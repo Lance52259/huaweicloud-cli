@@ -85,25 +85,25 @@ hcloud IoTDA CreateProtocolConfig --skeleton
 ```json
 {
   "body": {
-    "codec_mode": "value",
-    "description": "value",
+    "codec_mode": "string",
+    "description": "tcp protocol",
     "frame_decode_configs": [
       {
-        "adjustment_length": 1,
-        "delimiter": "value",
-        "field_length": 1,
-        "field_offset": 1,
-        "fixed_frame_length": 1,
-        "frame_decode_type": "value",
-        "initial_bytes": "value",
-        "initial_bytes_to_strip": 1,
-        "max_frame_length": 1
+        "adjustment_length": 8,
+        "delimiter": "02",
+        "field_length": 8,
+        "field_offset": 2,
+        "fixed_frame_length": 20,
+        "frame_decode_type": "DELIMITER",
+        "initial_bytes": "02",
+        "initial_bytes_to_strip": 2,
+        "max_frame_length": 200
       }
     ],
-    "func_urn": "value",
-    "keepalive_timeout": 1,
-    "port": 1,
-    "protocol_type": "value",
+    "func_urn": "urn:fss:cn-north-5:d92d9c5eb8e347b5bb31ecfe5bc0c4e1:function:default:mqtt_auth:latest",
+    "keepalive_timeout": 600,
+    "port": 6886,
+    "protocol_type": "string",
     "ssl_enable": true
   },
   "path": {

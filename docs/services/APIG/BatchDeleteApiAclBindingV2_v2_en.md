@@ -68,6 +68,22 @@ hcloud APIG BatchDeleteApiAclBindingV2/v2 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.[N].api_id
+    string    ID of an API from which unbinding fails.
+  failure.[N].api_name
+    string    Name of the API from which unbinding fails.
+  failure.[N].bind_id
+    string    ID of an access control policy binding record that fails to be canceled.
+  failure.[N].error_code
+    string    Error code.
+  failure.[N].error_msg
+    string    Error message.
+  success_count
+    integer    Number of access control policies that have been successfully unbound.
+```
 
 ## Output Examples
 

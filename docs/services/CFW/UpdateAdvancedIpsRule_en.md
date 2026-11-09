@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": 1,
-    "ips_rule_id": "value",
-    "ips_rule_type": 1,
-    "object_id": "value",
-    "param": "value",
-    "status": 1
+    "action": 0,
+    "ips_rule_id": "string",
+    "ips_rule_type": 0,
+    "object_id": "string",
+    "param": "string",
+    "status": 0
   },
   "path": {
     "project_id": "value"

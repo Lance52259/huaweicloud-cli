@@ -32,6 +32,12 @@ hcloud CC CreateBandwidthPackageOrder/v3 --cli-profile=profileName --domain_id=v
 
 ## 响应结构
 
+成功响应（HTTP 204）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

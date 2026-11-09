@@ -42,7 +42,7 @@ hcloud CBR SetVaultResource --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "suspend",
     "resource_ids": [
       {}
     ]

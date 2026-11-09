@@ -48,14 +48,14 @@ hcloud WorkspaceApp LogoffUserSession --skeleton
 ```json
 {
   "body": {
-    "delay_time": 1,
-    "message": "value",
+    "delay_time": 10,
+    "message": "会话注销",
     "message_type": 1,
     "session_ids": [
       {}
     ],
-    "title": "value",
-    "transaction_id": "value"
+    "title": "会话注销",
+    "transaction_id": "string"
   },
   "path": {
     "project_id": "value"

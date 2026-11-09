@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "ca_cert_id": "value",
-    "protocol": "value",
-    "protocol_port": 1,
-    "server_cert_id": "value",
-    "type": "value"
+    "ca_cert_id": "string",
+    "protocol": "string",
+    "protocol_port": 0,
+    "server_cert_id": "string",
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

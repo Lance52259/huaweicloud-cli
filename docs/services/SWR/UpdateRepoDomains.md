@@ -46,9 +46,9 @@ hcloud SWR UpdateRepoDomains --skeleton
 ```json
 {
   "body": {
-    "deadline": "value",
-    "description": "value",
-    "permit": "value"
+    "deadline": "2018-10-01T16:00:00.000Z",
+    "description": "description",
+    "permit": "read"
   },
   "path": {
     "access_domain": "value",

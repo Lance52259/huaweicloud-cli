@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "db_user_password": "value",
-    "db_username": "value"
+    "db_user_password": "string",
+    "db_username": "string"
   },
   "path": {
     "db_user_id": "value",

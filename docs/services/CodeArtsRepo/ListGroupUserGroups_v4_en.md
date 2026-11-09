@@ -72,6 +72,56 @@ hcloud CodeArtsRepo ListGroupUserGroups/v4 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    User group record ID
+  [N].user_group_id
+    string    **Definition**:
+    User group ID
+    **Value range**:
+    1–1,000 characters.
+  [N].name
+    string    **Definition**:
+    User group name
+    **Value range**:
+    1–1,000 characters.
+  [N].project_id
+    string    **Definition**:
+    ID of the project where the user group is located
+    **Value range**:
+    1–1,000 characters.
+  [N].tenant_id
+    string    **Definition**:
+    ID of the tenant to which the user group belongs
+    **Value range**:
+    1–1,000 characters.
+  [N].group_type
+    string    **Definition**:
+    Type of the user group
+    **Value range**:
+    1–1,000 characters.
+  [N].member_count
+    integer    **Definition**:
+    Number of user group members
+  [N].created_at
+    string    **Definition**:
+    Creation time
+    **Value range**:
+    1–1,000 characters.
+  [N].updated_at
+    string    **Definition**:
+    Update time
+    **Value range**:
+    1–1,000 characters.
+  [N].description
+    string    **Definition**:
+    Description
+    **Value range**:
+    1–1,000 characters.
+```
 
 ## Output Examples
 

@@ -55,9 +55,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "id": "value",
-    "lts_audit_switch": 1,
-    "status": "value"
+    "id": "Gadr-Y4B51p4J06s5s5B",
+    "lts_audit_switch": 0,
+    "status": ""
   },
   "path": {
     "instance_id": "value",

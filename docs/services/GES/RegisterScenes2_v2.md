@@ -48,7 +48,7 @@ hcloud GES RegisterScenes2/v2 --skeleton
         "applications": [
           {}
         ],
-        "name": "value"
+        "name": "string"
       }
     ]
   },

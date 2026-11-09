@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "language": "value",
-    "source": "value",
-    "templates": "value"
+    "language": "zh-cn",
+    "source": "LTS",
+    "templates": "Notification type: ${event_type};\nquantity: ${count};\nEvent level: ${event_severity};\nEvent name: ${event_name};\nOccurrence time: ${starts_at};\nEvent source: ${resource_provider};\nResource type: ${resource_type};\nResource ID: ${resources};\nPossible cause: ${alarm_probableCause_zh};\nAdditional information: ${message};\nSuggestion: ${alarm_fix_suggestion_zh};\nLTS data: $.__results[0].query[0].name;"
   },
   "path": {
     "domain_id": "value",

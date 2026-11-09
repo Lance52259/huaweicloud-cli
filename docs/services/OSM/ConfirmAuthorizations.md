@@ -65,18 +65,18 @@ hcloud OSM ConfirmAuthorizations --skeleton
 ```json
 {
   "body": {
-    "agency_id": "value",
+    "agency_id": "string",
     "auth_detail_list": [
       {
-        "account": "value",
-        "auth_detail_id": 1,
-        "password": "value",
-        "port": 1
+        "account": "string",
+        "auth_detail_id": 0,
+        "password": "string",
+        "port": 0
       }
     ],
-    "auth_effective_time": 1,
-    "auth_expire_time": 1,
-    "group_id": "value"
+    "auth_effective_time": 0,
+    "auth_expire_time": 0,
+    "group_id": "string"
   },
   "path": {
     "authorization_id": "value"

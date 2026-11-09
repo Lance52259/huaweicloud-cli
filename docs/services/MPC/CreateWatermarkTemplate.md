@@ -115,24 +115,24 @@ hcloud MPC CreateWatermarkTemplate --skeleton
 ```json
 {
   "body": {
-    "base": "value",
-    "dx": "value",
-    "dy": "value",
+    "base": "input",
+    "dx": "string",
+    "dy": "string",
     "error": {
-      "code": "value",
-      "msg": "value"
+      "code": "string",
+      "msg": "string"
     },
-    "height": "value",
-    "image_process": "value",
-    "random_time_max": "value",
-    "random_time_min": "value",
-    "referpos": "value",
-    "template_id": 1,
-    "template_name": "value",
-    "timeline_duration": "value",
-    "timeline_start": "value",
-    "type": "value",
-    "width": "value"
+    "height": "string",
+    "image_process": "string",
+    "random_time_max": "string",
+    "random_time_min": "string",
+    "referpos": "string",
+    "template_id": 0,
+    "template_name": "string",
+    "timeline_duration": "string",
+    "timeline_start": "string",
+    "type": "string",
+    "width": "string"
   },
   "path": {
     "project_id": "value"

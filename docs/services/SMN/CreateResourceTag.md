@@ -64,7 +64,7 @@ hcloud SMN CreateResourceTag --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
+      "key": "key",
       "value": "value"
     }
   },

@@ -33,22 +33,22 @@ hcloud EdgeSec ShowDomainDetail --cli-profile=profileName --domain_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    integer    创建域名的时间
-  description
-    string    域名描述
+  id
+    string    域名id
   domain_name
     string    域名
   enterprise_project_id
     string    企业项目id
-  id
-    string    域名id
+  description
+    string    域名描述
   policy_id
     string    策略id
   protect_status
     string    - 防护状态:
     - 防护中：on
     - 未防护：off
+  create_time
+    integer    创建域名的时间
   update_time
     integer    更新域名的时间
 ```

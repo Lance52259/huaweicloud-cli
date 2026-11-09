@@ -327,11 +327,11 @@ hcloud KooMessage CreateAimPersonalTemplate --skeleton
 ```json
 {
   "body": {
-    "card_id": "value",
+    "card_id": "string",
     "factorys": [
       {
-        "factory_type": "value",
-        "state": 1
+        "factory_type": "string",
+        "state": 0
       }
     ],
     "pages": [
@@ -339,58 +339,58 @@ hcloud KooMessage CreateAimPersonalTemplate --skeleton
         "contents": [
           {
             "action": {
-              "address": "value",
-              "begin_time": "value",
-              "body": "value",
-              "content": "value",
-              "description": "value",
-              "end_time": "value",
-              "floor_type": 1,
-              "floor_url": "value",
-              "latitude": "value",
-              "longitude": "value",
-              "mode": 1,
-              "package_name": "value",
-              "subject": "value",
-              "target": "value",
-              "text_button": "value"
+              "address": "string",
+              "begin_time": "1970-01-01 00:00:00",
+              "body": "string",
+              "content": "string",
+              "description": "string",
+              "end_time": "1970-01-01 00:00:00",
+              "floor_type": 0,
+              "floor_url": "string",
+              "latitude": "string",
+              "longitude": "string",
+              "mode": 0,
+              "package_name": "com.xxxx.service.koomsg",
+              "subject": "string",
+              "target": "string",
+              "text_button": "string"
             },
-            "action_type": "value",
-            "button_type": "value",
-            "content": "value",
-            "content_child": "value",
-            "cover": "value",
-            "currency_display": 1,
-            "is_text_title": "value",
-            "oppo_background": "value",
-            "position_number": 1,
-            "ratio": "value",
-            "src": "value",
-            "src_type": 1,
-            "type": "value",
-            "visible": 1,
-            "vivo_background": "value"
+            "action_type": "string",
+            "button_type": "string",
+            "content": "string",
+            "content_child": "string",
+            "cover": "string",
+            "currency_display": 0,
+            "is_text_title": "string",
+            "oppo_background": "string",
+            "position_number": 0,
+            "ratio": "string",
+            "src": "string",
+            "src_type": 0,
+            "type": "string",
+            "visible": 0,
+            "vivo_background": "string"
           }
         ],
-        "page_order": 1
+        "page_order": 0
       }
     ],
     "params": [
       {
-        "example": "value",
-        "name": "value",
-        "type": 1
+        "example": "string",
+        "name": "${param1}",
+        "type": 0
       }
     ],
-    "scene": "value",
-    "sms_example": "value",
+    "scene": "string",
+    "sms_example": "string",
     "sms_signs": [
       {}
     ],
-    "sms_template": "value",
-    "sub_type": 1,
-    "tpl_name": "value",
-    "use_id": 1
+    "sms_template": "string",
+    "sub_type": 0,
+    "tpl_name": "string",
+    "use_id": 0
   }
 }
 ```

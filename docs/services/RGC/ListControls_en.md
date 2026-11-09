@@ -31,6 +31,44 @@ hcloud RGC ListControls --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  controls.[N].identifier
+    string    Governance policy ID.
+  controls.[N].name
+    string    Name of a governance policy.
+  controls.[N].description
+    string    Description of a governance policy.
+  controls.[N].guidance
+    string    Necessity of a governance policy.
+  controls.[N].resource.[N]
+    array<string>    Governed resources.
+  controls.[N].framework.[N]
+    array<string>    Industry-standard compliance framework that the governance policy helps to enforce.
+  controls.[N].service
+    string    Service the governance policy applies to.
+  controls.[N].implementation
+    string    Policy type.
+  controls.[N].behavior
+    string    Type of a governance policy. A governance policy can be preventive, detective, or proactive.
+  controls.[N].owner
+    string    Source of a governance policy.
+  controls.[N].severity
+    string    Relative risk associated with any violation of the governance policy.
+  controls.[N].control_objective
+    string    Pre-defined objective that the governance policy helps you enforce.
+  controls.[N].version
+    string    Version of a governance policy.
+  controls.[N].release_date
+    string    Time when a governance policy is released.
+  page_info
+    string    Number of records displayed on the current page.
+  page_info.next_marker
+    string    Used in the marker request parameter to get the next part of the output. Repeat this operation until the response element comes back as null. If present, more output is available than that included in the current response.
+  page_info.current_count
+    integer    Number of records displayed on the current page.
+```
 
 ## Output Examples
 

@@ -74,16 +74,16 @@ hcloud ROMA UpdateHealthCheck --skeleton
 {
   "body": {
     "enable_client_ssl": true,
-    "http_code": "value",
-    "method": "value",
-    "path": "value",
-    "port": 1,
-    "protocol": "value",
+    "http_code": "string",
+    "method": "GET",
+    "path": "string",
+    "port": 0,
+    "protocol": "TCP",
     "status": 1,
-    "threshold_abnormal": 1,
-    "threshold_normal": 1,
-    "time_interval": 1,
-    "timeout": 1
+    "threshold_abnormal": 0,
+    "threshold_normal": 0,
+    "time_interval": 0,
+    "timeout": 0
   },
   "path": {
     "instance_id": "value",

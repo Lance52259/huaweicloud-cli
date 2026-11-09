@@ -42,9 +42,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "include_relative_resources": true,
-    "period_num": 1,
-    "period_type": 1,
+    "include_relative_resources": false,
+    "period_num": "1",
+    "period_type": "2",
     "resource_ids": [
       {}
     ]

@@ -18,15 +18,15 @@
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --[N].action
-    required    string    body    操作类型
+    optional    string    body    操作类型
   --[N].id
-    required    integer    body    作业id
+    optional    integer    body    作业id
 ```
 
 ## 请求示例
 
 ```bash
-hcloud Octopus BatchUpdateJob --cli-profile=profileName --project_id=value --[N].action=value --[N].id=1
+hcloud Octopus BatchUpdateJob --cli-profile=profileName --project_id=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
@@ -36,20 +36,16 @@ hcloud Octopus BatchUpdateJob --cli-profile=profileName --project_id=value --[N]
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
-  payload.list
-    array    返回结果列表
-  payload.list.error_msg
-    string    错误原因
-  payload.list.id
+  payload.list.[N].id
     integer    作业id
-  payload.list.result
+  payload.list.[N].result
     string    结果
+  payload.list.[N].error_msg
+    string    错误原因
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

@@ -46,10 +46,10 @@ hcloud MetaStudio CreateBatchKnowledgeQuestion --skeleton
 ```json
 {
   "body": {
-    "intent_id": "value",
+    "intent_id": "dce6e2196d02471b83ec48e31dea550c",
     "question_list": [
       {
-        "question": "value"
+        "question": "你叫什么名字"
       }
     ]
   },

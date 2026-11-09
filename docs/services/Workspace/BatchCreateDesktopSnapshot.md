@@ -52,16 +52,16 @@ hcloud Workspace BatchCreateDesktopSnapshot --skeleton
 {
   "body": {
     "data_disk_snapshot": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     },
     "desktop_ids": [
       {}
     ],
-    "disk_type": "value",
+    "disk_type": "SYSTEM_DISK",
     "system_disk_snapshot": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

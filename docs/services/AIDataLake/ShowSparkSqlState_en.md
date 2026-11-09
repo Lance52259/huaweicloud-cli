@@ -38,6 +38,24 @@ hcloud AIDataLake ShowSparkSqlState --cli-profile=profileName --statement_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  statement_id
+    string    **Parameter Description**: ID of the SparkSql job, used to uniquely identify a SparkSql job execution.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 6c98db52-cac2-4ff1-9a91-b7793e95557d.
+  state
+    string    **Parameter Description**: SparkSql job execution status.
+    **Value Range**: 
+      - QUEUED：Queued.
+      - RUNNING: Running.
+      - CANCELING: Cancelling.
+      - CANCELED: Cancelled.
+      - FAILED: Execution failed.
+      - QUEUED_TIMEOUT: Queue timeout.
+      - RUNNING_TIMEOUT: Execution timeout.
+      - SUCCEED: Execution succeeded.
+```
 
 ## Output Examples
 

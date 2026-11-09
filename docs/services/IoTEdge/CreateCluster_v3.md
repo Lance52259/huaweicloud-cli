@@ -60,32 +60,32 @@ hcloud IoTEdge CreateCluster/v3 --skeleton
 ```json
 {
   "body": {
-    "cluster_name": "value",
+    "cluster_name": "test-cluster",
     "cluster_node_config": {
       "dmz_nodes": [
         {
-          "node_ip": "value",
-          "node_name": "value"
+          "node_ip": "string",
+          "node_name": "string"
         }
       ],
-      "dmz_vip": "value",
-      "interface_name": "value",
-      "master_node_vip": "value",
+      "dmz_vip": "string",
+      "interface_name": "eth0",
+      "master_node_vip": "string",
       "master_nodes": [
         {
-          "node_ip": "value",
-          "node_name": "value"
+          "node_ip": "string",
+          "node_name": "string"
         }
       ],
       "work_nodes": [
         {
-          "node_ip": "value",
-          "node_name": "value"
+          "node_ip": "string",
+          "node_name": "string"
         }
       ]
     },
-    "cluster_type": "value",
-    "description": "value"
+    "cluster_type": "IoTEdge",
+    "description": "this is a test cluster"
   },
   "path": {
     "project_id": "value"

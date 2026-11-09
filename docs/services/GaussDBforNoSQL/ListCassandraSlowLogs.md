@@ -71,20 +71,20 @@ hcloud GaussDBforNoSQL ListCassandraSlowLogs --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "keyspace_keywords": [
       {}
     ],
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "max_cost_time": 1,
-    "min_cost_time": 1,
-    "node_id": "value",
-    "operate_type": "value",
-    "start_time": "value",
+    "limit": 0,
+    "line_num": "string",
+    "max_cost_time": 0,
+    "min_cost_time": 0,
+    "node_id": "string",
+    "operate_type": "string",
+    "start_time": "string",
     "table_keywords": [
       {}
     ]

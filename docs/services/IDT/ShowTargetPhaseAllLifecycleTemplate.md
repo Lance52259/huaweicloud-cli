@@ -46,11 +46,11 @@ hcloud IDT ShowTargetPhaseAllLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "oper": "value",
-      "phaseId": 1,
-      "templateId": 1
+      "oper": "string",
+      "phaseId": 0,
+      "templateId": 0
     }
   },
   "path": {

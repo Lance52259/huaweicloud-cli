@@ -60,8 +60,8 @@
     **约束限制**：不涉及。
     **取值范围**：长度为1~64的中文、字母、数字、下划线、中划线的组合。
     **默认取值**：不涉及。
-  --status.[N]
-    optional    array<string>    query    **参数解释**：状态过滤，支持多种状态查询，默认查询所有。
+  --status
+    optional    array    query    **参数解释**：状态过滤，支持多种状态查询，默认查询所有。
     **约束限制**：不涉及。
     **取值范围**：可选值有：
       - QUEUED：排队中。
@@ -104,7 +104,7 @@ hcloud AIDataLake ListRayJobs --skeleton
     "limit": 1,
     "marker": "value",
     "name": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -123,6 +123,28 @@ hcloud AIDataLake ListRayJobs --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  next_marker
+    string    **参数解释**：下一页查询marker值，若为空表示当前已是最后一页。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  previous_marker
+    string    **参数解释**：返回前一页查询地址，为空则表示是第一页。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  current_count
+    integer    **参数解释**：本次查询记录总数。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  jobs.[N]
+    array<string>    **参数解释**：作业详情信息。
+    **约束限制**：不涉及。
+```
 
 ## 输出示例
 

@@ -78,17 +78,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "metadata": {
-      "alias": "value"
+      "alias": "string"
     },
     "spec": {
       "customSan": [
         {}
       ],
-      "description": "value",
+      "description": "string",
       "eniNetwork": {
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       }

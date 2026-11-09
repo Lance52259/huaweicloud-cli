@@ -67,6 +67,22 @@ hcloud IdentityCenter ListApplicationAssignments --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_assignments.[N].application_urn
+    string    Application URN.
+  application_assignments.[N].principal_id
+    string    Principal ID.
+  application_assignments.[N].principal_type
+    string    Principal type.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

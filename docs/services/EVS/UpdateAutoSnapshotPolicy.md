@@ -63,12 +63,12 @@ hcloud EVS UpdateAutoSnapshotPolicy --skeleton
 {
   "body": {
     "snapshot_policy": {
-      "name": "value",
-      "repeat_interval_days": 1,
+      "name": "string",
+      "repeat_interval_days": 0,
       "repeat_weekdays": [
         {}
       ],
-      "retention_days": 1,
+      "retention_days": 0,
       "time_points": [
         {}
       ]

@@ -44,11 +44,11 @@ hcloud DAS ShowDdsSlowLogTrend --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": 1641081599000,
     "node_ids": [
       {}
     ],
-    "start_time": 1
+    "start_time": 1640995200000
   },
   "path": {
     "instance_id": "value",

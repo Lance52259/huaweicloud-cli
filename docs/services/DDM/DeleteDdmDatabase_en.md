@@ -37,6 +37,14 @@ hcloud DDM DeleteDdmDatabase --cli-profile=profileName --project_id=value --data
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  database_name
+    string    Schema name.
+  job_id
+    string    Workflow ID.
+```
 
 ## Output Examples
 

@@ -113,18 +113,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "event_grouping": true,
-    "from": 1,
-    "pipe_id": "value",
-    "query": "value",
-    "query_type": "value",
-    "to": 1,
+    "from": 0,
+    "pipe_id": "ead2769b-afb0-45dd-b9fa-a2953e6ac82f",
+    "query": "string",
+    "query_type": "SQL",
+    "to": 0,
     "triggers": [
       {
-        "accumulated_times": 1,
-        "expression": "value",
-        "mode": "value",
-        "operator": "value",
-        "severity": "value"
+        "accumulated_times": 0,
+        "expression": "string",
+        "mode": "COUNT",
+        "operator": "EQ",
+        "severity": "TIPS"
       }
     ]
   },

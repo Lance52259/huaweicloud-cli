@@ -46,11 +46,11 @@ hcloud WAF MigrateCompositeHosts --skeleton
 ```json
 {
   "body": {
-    "certificate_id": "value",
+    "certificate_id": "string",
     "host_ids": [
       {}
     ],
-    "policy_id": "value"
+    "policy_id": "string"
   },
   "path": {
     "project_id": "value"

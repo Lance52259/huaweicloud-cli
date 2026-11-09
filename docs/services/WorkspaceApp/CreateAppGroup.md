@@ -53,11 +53,11 @@ hcloud WorkspaceApp CreateAppGroup --skeleton
 ```json
 {
   "body": {
-    "app_server_group_id": "value",
-    "app_type": "value",
-    "authorization_type": "value",
-    "description": "value",
-    "name": "value"
+    "app_server_group_id": "1",
+    "app_type": "SESSION_DESKTOP_APP",
+    "authorization_type": "APP_GROUP",
+    "description": "XXX公司 软件开发应用组",
+    "name": "流程开发应用组"
   },
   "path": {
     "project_id": "value"

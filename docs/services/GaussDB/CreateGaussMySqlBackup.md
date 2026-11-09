@@ -46,9 +46,9 @@ hcloud GaussDB CreateGaussMySqlBackup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "instance_id": "value",
-    "name": "value"
+    "description": "string",
+    "instance_id": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

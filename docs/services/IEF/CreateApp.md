@@ -54,14 +54,14 @@ hcloud IEF CreateApp --skeleton
 {
   "body": {
     "app": {
-      "alias": "value",
-      "description": "value",
-      "icon_url": "value",
-      "name": "value",
+      "alias": "string",
+      "description": "string",
+      "icon_url": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

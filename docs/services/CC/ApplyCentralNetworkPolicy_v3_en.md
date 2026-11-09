@@ -34,6 +34,54 @@ hcloud CC ApplyCentralNetworkPolicy/v3 --cli-profile=profileName --central_netwo
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  central_network_policy.id
+    string    Instance ID.
+  central_network_policy.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network_policy.domain_id
+    string    ID of the account that the instance belongs to.
+  central_network_policy.state
+    string    Central network policy status.
+    - **AVAILABLE**: The policy is available.
+    - **CANCELING**: The policy is being cancelled.
+    - **APPLYING**: The policy is being applied.
+    - **FAILED**: The operation on the policy failed.
+    - **DELETED**: The policy is deleted.
+  central_network_policy.central_network_id
+    string    Central network ID.
+  central_network_policy.document_template_version
+    string    Document template version.
+    
+    - **2022.08.30**: August 30, 2022
+  central_network_policy.is_applied
+    boolean    Whether the policy is applied or not.
+  central_network_policy.version
+    integer    Version of the central network policy.
+  central_network_policy.document.default_plane
+    string    Name of the default central network plane.
+  central_network_policy.document.planes.[N]
+    array<string>    Central network plane document.
+  central_network_policy.document.er_instances.[N]
+    array<string>    Details of the central network.
+  central_network_policy_change_set.[N].operation_id
+    string    Operation on a central network.
+    
+    - **CreateCentralNetworkPlane**: Add a central network plane.
+    - **DeleteCentralNetworkPlane**: Remove a central network plane.
+    - **UpdateCentralNetworkPlane**: Update a central network plane.
+    - **CreateCentralNetworkErInstance**: Add an enterprise router as an attachment on a central network.
+    - **DeleteCentralNetworkErInstance**: Remove an enterprise router from a central network.
+    - **CreateCentralNetworkErConnection**: Create a connection between enterprise routers on a central network.
+    - **DeleteCentralNetworkErConnection**: Delete a connection between enterprise routers from a central network.
+    - **CreateCentralNetworkErTable**: Add an enterprise router route table as an attachment on a central network.
+    - **DeleteCentralNetworkErTable**: Remove an enterprise router route table from a central network.
+    - **SwitchCentralNetworkErTable**: Change an enterprise router route table on a central network.
+```
 
 ## Output Examples
 

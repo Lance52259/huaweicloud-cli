@@ -59,10 +59,10 @@ hcloud eiHealth RunDrugReceptorPreprocess/v1 --skeleton
     "add_hydrogen": true,
     "file": {
       "add_hydrogen": true,
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
     "remove_ion": true,
     "remove_ligand": true,

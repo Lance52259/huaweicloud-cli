@@ -85,19 +85,19 @@ hcloud MetaStudio CreateRole --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "instruction_library_id": "value",
-    "llm_config_id": "value",
-    "llm_source": "value",
+    "description": "我是展厅接待",
+    "instruction_library_id": "80ac485c5fa545a79f741df0aacf739a",
+    "llm_config_id": "87f7c101f727403fb018987603a3802b",
+    "llm_source": "LLM_CONFIG",
     "mcp_server_id_list": [
       {}
     ],
-    "name": "value",
+    "name": "展厅接待",
     "plugin_config_list": [
       {
-        "plugin_config_id": "value",
-        "plugin_source": "value",
-        "plugin_type": "value"
+        "plugin_config_id": "87f7c101f727403fb018987603a3802b",
+        "plugin_source": "PLUGIN_CONFIG",
+        "plugin_type": "WEATHER_QUERY"
       }
     ],
     "role_business_list": [
@@ -107,11 +107,11 @@ hcloud MetaStudio CreateRole --skeleton
             "knowledge_library_id_list": [
               {}
             ],
-            "knowledge_type": "value"
+            "knowledge_type": "QUESTION_ANSWER"
           }
         ],
-        "language": "value",
-        "prompt": "value"
+        "language": "zh_CN",
+        "prompt": "请扮演一名展厅接待"
       }
     ]
   },

@@ -98,6 +98,75 @@ hcloud CodeArtsRepo CreateReviewSetting/v4 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  categories_and_modules_enabled
+    boolean    **Definition**
+    Whether to enable review comment types and modules.
+  secondary_category_enabled
+    boolean    **Definition**
+    Whether to enable preset review comment types.
+  primary_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  primary_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  primary_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+  review_default_categories.[N]
+    array<string>    **Definition**
+    Review comment type keys (selected).
+  review_customized_categories.[N]
+    array<string>    **Definition**
+    Custom types.
+  review_modules.[N]
+    array<string>    **Definition**
+    Review comment module.
+  secondary_category_type
+    string    **Definition**
+    Preset review comment categories. (Returned when the relevant feature is enabled. **HiCode** is returned by default.)
+  secondary_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  secondary_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  secondary_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+  note_required_attributes.[N].name
+    string    **Definition**
+    Mandatory field name.
+    Description: Body
+    Severity: Severity
+    Assignee: AssigneeId
+    Comment type: ReviewCategories
+    Comment module: ReviewModules
+  note_required_attributes.[N].is_required
+    boolean    **Definition**
+    Mandatory or not.
+  codehub_default_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  codehub_default_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  codehub_default_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+  hicode_default_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  hicode_default_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  hicode_default_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+```
 
 ## Output Examples
 

@@ -36,11 +36,9 @@ hcloud VPN ShowResourceTags --cli-profile=profileName --project_id=value --resou
 Successful response (HTTP 200) fields:
 
 ```text
-  tags
-    array    Specifies the tag of resource.
-  tags.key
+  tags.[N].key
     string    Specifies a tag key.
-  tags.value
+  tags.[N].value
     string    Specifies a tag value.
 ```
 

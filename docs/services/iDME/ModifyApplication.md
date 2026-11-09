@@ -54,14 +54,14 @@ hcloud iDME ModifyApplication --skeleton
   "body": {
     "app_user_list": [
       {
-        "id": "value",
-        "name": "value"
+        "id": "string",
+        "name": "string"
       }
     ],
-    "description": "value",
-    "description_en": "value",
-    "id": "value",
-    "permission_control": "value"
+    "description": "asda",
+    "description_en": "",
+    "id": "d341b56b014346dc82c5a880fc100259",
+    "permission_control": ""
   },
   "path": {
     "app_id": "value",

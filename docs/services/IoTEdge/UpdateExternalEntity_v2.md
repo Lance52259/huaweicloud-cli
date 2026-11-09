@@ -60,18 +60,18 @@ hcloud IoTEdge UpdateExternalEntity/v2 --skeleton
 ```json
 {
   "body": {
-    "connection_type": "value",
+    "connection_type": "CLIENT",
     "mqtt_connection_info": {
-      "auth_type": "value",
-      "certificate": "value",
-      "client_id": "value",
-      "password": "value",
-      "private_key": "value",
-      "qos": 1,
-      "server_address": "value",
-      "user_name": "value"
+      "auth_type": "SECRET",
+      "certificate": "MIIGsDCCBJigAwIBAgIIdrfb4YBBxtQwDQYJKoZIhvcNAQELBQAwgZIxCzAJBgNV",
+      "client_id": "client_id",
+      "password": "password",
+      "private_key": "MIIGsDCCBJigAwIBAgIIdrfb4YBBxtQwDQYJKoZIhvcNAQELBQAwgZIxCzAJBgNV",
+      "qos": "0",
+      "server_address": "ssl://127.0.0.1:88883",
+      "user_name": "user_name"
     },
-    "protocol": "value"
+    "protocol": "MQTT"
   },
   "path": {
     "edge_node_id": "value",

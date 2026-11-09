@@ -40,7 +40,7 @@ hcloud Workspace CheckCidr --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "string",
     "tenant_cidrs": [
       {}
     ]

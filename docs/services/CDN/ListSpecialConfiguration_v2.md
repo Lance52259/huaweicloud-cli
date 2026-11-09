@@ -57,6 +57,16 @@ hcloud CDN ListSpecialConfiguration/v2 --cli-profile=profileName --domain_name=v
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    总条数。
+  specialConfigurations.[N].create_time
+    integer    创建时间
+  specialConfigurations.[N].note
+    string    备忘录
+```
 
 ## 输出示例
 
@@ -71,16 +81,6 @@ hcloud CDN ListSpecialConfiguration/v2 --cli-profile=profileName --domain_name=v
     }
   ],
   "total": 1
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

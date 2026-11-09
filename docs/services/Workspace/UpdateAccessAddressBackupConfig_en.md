@@ -52,13 +52,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "backup_info": [
           {
-            "address": "value",
-            "address_custom": "value",
-            "priority": 1
+            "address": "string",
+            "address_custom": "string",
+            "priority": 0
           }
         ],
-        "backup_mode": "value",
-        "site_id": "value"
+        "backup_mode": "ON",
+        "site_id": "string"
       }
     ]
   },

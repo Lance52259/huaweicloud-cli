@@ -65,9 +65,9 @@ hcloud DBSS SetAuditBackupRiskSwitch --skeleton
 ```json
 {
   "body": {
-    "cycle": "value",
-    "db_id": "value",
-    "status": 1
+    "cycle": "string",
+    "db_id": "string",
+    "status": 0
   },
   "path": {
     "domain_id": "value",

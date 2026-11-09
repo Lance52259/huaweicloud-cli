@@ -30,6 +30,20 @@ hcloud CC ListFreeBandwidthPackages/v3 --cli-profile=profileName --domain_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  free_bandwidth_packages.[N]
+    array<string>    同城带宽包实例。
+```
 
 ## 输出示例
 

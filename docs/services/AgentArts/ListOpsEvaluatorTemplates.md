@@ -65,9 +65,9 @@ hcloud AgentArts ListOpsEvaluatorTemplates --skeleton
 ```json
 {
   "body": {
-    "filter_option": "value",
+    "filter_option": {},
     "page_number": 1,
-    "page_size": 1
+    "page_size": 12
   }
 }
 ```

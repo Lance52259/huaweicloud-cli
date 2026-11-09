@@ -50,8 +50,8 @@ hcloud ServiceStage CreateFile/v2 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "message": "value"
+    "content": "string",
+    "message": "string"
   },
   "path": {
     "namespace": "value",
@@ -77,6 +77,12 @@ hcloud ServiceStage CreateFile/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  path
+    string    文件路径。
+```
 
 ## 输出示例
 

@@ -61,20 +61,20 @@ hcloud Config UpdatePolicyState --skeleton
 ```json
 {
   "body": {
-    "compliance_state": "value",
-    "evaluation_hash": "value",
-    "evaluation_time": "value",
-    "policy_assignment_id": "value",
-    "policy_assignment_name": "value",
+    "compliance_state": "NonCompliant",
+    "evaluation_hash": "string",
+    "evaluation_time": "string",
+    "policy_assignment_id": "string",
+    "policy_assignment_name": "string",
     "policy_resource": {
-      "domain_id": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value",
-      "resource_provider": "value",
-      "resource_type": "value"
+      "domain_id": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string",
+      "resource_provider": "string",
+      "resource_type": "string"
     },
-    "trigger_type": "value"
+    "trigger_type": "resource"
   },
   "path": {
     "domain_id": "value"
@@ -97,18 +97,8 @@ hcloud Config UpdatePolicyState --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  compliance_state
-    string    合规状态
   domain_id
     string    用户ID
-  evaluation_time
-    string    合规状态评估时间
-  policy_assignment_id
-    string    规则ID
-  policy_assignment_name
-    string    规则名称
-  policy_definition_id
-    string    策略ID
   region_id
     string    资源区域ID
   resource_id
@@ -121,6 +111,16 @@ hcloud Config UpdatePolicyState --cli-profile=profileName --cli-jsonInput=reques
     string    资源类型
   trigger_type
     string    触发器类型，可选值：resource, period
+  compliance_state
+    string    合规状态
+  policy_assignment_id
+    string    规则ID
+  policy_assignment_name
+    string    规则名称
+  policy_definition_id
+    string    策略ID
+  evaluation_time
+    string    合规状态评估时间
 ```
 
 ## 输出示例

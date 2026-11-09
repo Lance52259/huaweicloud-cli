@@ -23,51 +23,9 @@
   --central_network_policy_document.default_plane
     required    string    body    中心网络默认平面的名称。
   --central_network_policy_document.planes.[N]
-    required    object    body    中心网络平面列表。
-  --central_network_policy_document.planes.[N].name
-    required    string    body    实例名称。
+    required    array<string>    body    中心网络平面文档。
   --central_network_policy_document.er_instances.[N]
-    optional    object    body    中心网络ER实例列表。
-  --central_network_policy_document.er_instances.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network_policy_document.er_instances.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network_policy_document.er_instances.[N].region_id
-    optional    string    body    RegionID。
-  --central_network_policy_document.planes.[N].associate_er_tables.[N]
-    optional    object    body    关联的中心网络ER实例列表。
-  --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network_policy_document.planes.[N].associate_er_tables.[N].enterprise_router_table_id
-    optional    string    body    企业路由器的路由表ID。
-  --central_network_policy_document.planes.[N].associate_er_tables.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network_policy_document.planes.[N].associate_er_tables.[N].region_id
-    optional    string    body    RegionID。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N]
-    optional    object    body    自定义中心网络的ER实例的连接。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N]
-    optional    object    body    -
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].enterprise_router_table_id
-    optional    string    body    企业路由器的路由表ID。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].connection.[N].region_id
-    optional    string    body    RegionID。
-  --central_network_policy_document.planes.[N].custom_er_connections.[N].index
-    optional    integer    body    多连接index编码。
-  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N]
-    optional    object    body    当自动连接所有ER实例时，排除中心网络的ER实例的连接。
-  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].enterprise_router_id
-    optional    string    body    企业路由器的ID。
-  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].project_id
-    optional    string    body    实例所属项目ID。
-  --central_network_policy_document.planes.[N].exclude_er_connections.[N].[N].region_id
-    optional    string    body    RegionID。
-  --central_network_policy_document.planes.[N].is_full_mesh
-    optional    boolean    body    是否全连接。
+    optional    array<string>    body    中心网络实例详情。
 ```
 
 ## 请求示例
@@ -88,53 +46,18 @@ hcloud CC CreateCentralNetworkPolicy/v3 --skeleton
 {
   "body": {
     "central_network_policy_document": {
-      "default_plane": "value",
+      "default_plane": "default-plane",
       "er_instances": [
-        {
-          "enterprise_router_id": "value",
-          "project_id": "value",
-          "region_id": "value"
-        }
+        {}
       ],
       "planes": [
-        {
-          "associate_er_tables": [
-            {
-              "enterprise_router_id": "value",
-              "enterprise_router_table_id": "value",
-              "project_id": "value",
-              "region_id": "value"
-            }
-          ],
-          "custom_er_connections": [
-            {
-              "connection": [
-                {
-                  "enterprise_router_id": "value",
-                  "enterprise_router_table_id": "value",
-                  "project_id": "value",
-                  "region_id": "value"
-                }
-              ],
-              "index": 1
-            }
-          ],
-          "exclude_er_connections": [
-            {
-              "enterprise_router_id": "value",
-              "project_id": "value",
-              "region_id": "value"
-            }
-          ],
-          "is_full_mesh": true,
-          "name": "value"
-        }
+        {}
       ]
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -151,6 +74,40 @@ hcloud CC CreateCentralNetworkPolicy/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_policy.id
+    string    实例ID。
+  central_network_policy.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_policy.domain_id
+    string    实例所属账号ID。
+  central_network_policy.state
+    string    中心网络策略状态。
+    - AVAILABLE (可用)
+    - CANCELING (取消中)
+    - APPLYING (应用中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  central_network_policy.central_network_id
+    string    中心网络ID。
+  central_network_policy.document_template_version
+    string    文档模板版本。
+    - 2022.08.30 (2022.08.30)
+  central_network_policy.is_applied
+    boolean    是否被应用。
+  central_network_policy.version
+    integer    中心网络策略的版本。
+  central_network_policy.document.default_plane
+    string    中心网络默认平面的名称。
+  central_network_policy.document.planes.[N]
+    array<string>    中心网络平面文档。
+  central_network_policy.document.er_instances.[N]
+    array<string>    中心网络实例详情。
+```
 
 ## 输出示例
 

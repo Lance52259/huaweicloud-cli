@@ -96,43 +96,43 @@ hcloud IDT CreateXDmPermissionXdmPermission --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "controlledObjectId": 1,
-      "controlledObjectName": "value",
-      "controlledObjectType": "value",
+      "controlledObjectId": 0,
+      "controlledObjectName": "string",
+      "controlledObjectType": "string",
       "createTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "creator": "value",
-      "dataEntityId": 1,
-      "id": 1,
+      "creator": "string",
+      "dataEntityId": 0,
+      "id": 0,
       "lastUpdateTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "modifier": "value",
+      "modifier": "string",
       "operation": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       },
-      "rdmExtensionType": "value",
+      "rdmExtensionType": "string",
       "tenant": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       }
     }
   },

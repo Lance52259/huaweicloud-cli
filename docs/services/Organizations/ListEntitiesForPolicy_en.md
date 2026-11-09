@@ -34,6 +34,20 @@ hcloud Organizations ListEntitiesForPolicy --cli-profile=profileName --policy_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attached_entities.[N].name
+    string    Name of the entity.
+  attached_entities.[N].id
+    string    Unique ID of the entity.
+  attached_entities.[N].type
+    string    Entity type. It can be account, organizational_unit, or root.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

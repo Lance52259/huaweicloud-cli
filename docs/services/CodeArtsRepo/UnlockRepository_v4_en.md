@@ -36,6 +36,14 @@ hcloud CodeArtsRepo UnlockRepository/v4 --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  locked
+    string    Lock status
+    - true, locked
+    - false, unlocked
+```
 
 ## Output Examples
 

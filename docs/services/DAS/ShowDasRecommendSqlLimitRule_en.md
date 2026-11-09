@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "node_id": "value",
-    "rds_recommendation_type": "value",
-    "recommend_count": 1,
-    "taurus_recommendation_type": "value"
+    "engine_type": "string",
+    "node_id": "string",
+    "rds_recommendation_type": "string",
+    "recommend_count": 0,
+    "taurus_recommendation_type": "string"
   },
   "path": {
     "instance_id": "value",
@@ -81,7 +81,7 @@ Successful response (HTTP 200) fields:
   instance_id
     string    Instance ID
   sql_limit_infos.[N].raw_sql.session_id
-    number    Session ID
+    integer    Session ID
   sql_limit_infos.[N].raw_sql.host
     string    Host IP
   sql_limit_infos.[N].raw_sql.sql

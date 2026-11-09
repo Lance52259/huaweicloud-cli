@@ -98,15 +98,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "alarm": {
-      "level": "value",
-      "smn_topic": "value"
+      "level": "ES-Test-new",
+      "smn_topic": "ES-Test-new"
     },
     "check_items": [
       {}
     ],
-    "check_type": "value",
-    "description": "value",
-    "name": "value"
+    "check_type": "ES-Test-new",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "cluster_id": "value",

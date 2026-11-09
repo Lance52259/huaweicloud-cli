@@ -28,6 +28,32 @@ hcloud IAM ShowLoginPolicyV5/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  login_policy.user_validity_period
+    integer    If an IAM user does not log in within the validity period (days) specified by this parameter, the user is disabled. This does not apply to the root user.
+  login_policy.custom_info_for_login
+    string    Login information.
+  login_policy.lockout_duration
+    integer    Account lockout duration (minute) for IAM users.
+  login_policy.login_failed_times
+    integer    Maximum number of invalid login attempts.
+  login_policy.period_with_login_failures
+    integer    Specified duration (minute).
+  login_policy.session_timeout
+    integer    Timeout duration of a session.
+  login_policy.show_recent_login_info
+    boolean    Indicates whether to display the last login information upon successful login.
+  login_policy.allow_address_netmasks.[N].address_netmask
+    string    IP address or CIDR block, for example, **192.168.0.1/24**.
+  login_policy.allow_address_netmasks.[N].description
+    string    Description. The value cannot contain the following special characters: @#%&<>\\$^*
+  login_policy.allow_ip_ranges.[N].ip_range
+    string    IP address range, for example, **0.0.0.0-255.255.255.255**
+  login_policy.allow_ip_ranges.[N].description
+    string    Description. The value cannot contain the following special characters: @#%&<>\\$^*
+```
 
 ## Output Examples
 

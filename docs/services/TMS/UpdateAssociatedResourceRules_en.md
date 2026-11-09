@@ -47,10 +47,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rules": [
       {
-        "auto_delete_status": "value",
-        "existing_resource_status": "value",
-        "region_id": "value",
-        "setting_name": "value",
+        "auto_delete_status": "string",
+        "existing_resource_status": "string",
+        "region_id": "string",
+        "setting_name": "string",
         "tag_keys": [
           {}
         ]

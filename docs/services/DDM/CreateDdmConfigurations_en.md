@@ -64,10 +64,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "id": "string",
-  "name": "string"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -90,11 +90,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "policy": {
-      "size": 1,
-      "step": 1,
-      "threshold": 1
+      "size": 0,
+      "step": 0,
+      "threshold": 0
     },
-    "switch_option": "value"
+    "switch_option": "string"
   },
   "path": {
     "project_id": "value"
@@ -114,6 +114,20 @@ hcloud GaussDBforNoSQL SetAutoEnlargePolicy --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  error_results.[N].error_message
+    string    **Definition **
+    Error message
+    **Range **
+    N/A
+  error_results.[N].instance_id
+    string    **Definition **
+    Instance ID
+    **Range **
+    N/A
+```
 
 ## Output Examples
 
@@ -127,14 +141,6 @@ hcloud GaussDBforNoSQL SetAutoEnlargePolicy --cli-profile=profileName --cli-json
       "instance_id": "fsafadsfin02"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

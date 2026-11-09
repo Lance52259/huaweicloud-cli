@@ -116,7 +116,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "binaryData": {
       "{*}": "value"
     },
@@ -124,48 +124,48 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "{*}": "value"
     },
     "immutable": true,
-    "kind": "value",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "clusterName": "value",
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "clusterName": "string",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     }
   },
   "query": {

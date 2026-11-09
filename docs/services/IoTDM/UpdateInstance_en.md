@@ -77,27 +77,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "access_info": {
-      "access_type": "value",
-      "domain_name": "value",
+      "access_type": "string",
+      "domain_name": "domain",
       "ip_whitelist": {
         "allow_list": [
           {
-            "address": "value",
-            "description": "value"
+            "address": "127.0.0.1",
+            "description": "description"
           }
         ],
-        "enable": true
+        "enable": "false"
       },
       "public_addresses_enable": true
     },
-    "description": "value",
+    "description": "IoTDA instance for test.",
     "forwarding_info": {
-      "enable_snat": true
+      "enable_snat": "false"
     },
-    "name": "value",
+    "name": "iotda_instance",
     "operate_window": {
-      "end_time": "value",
-      "start_time": "value"
+      "end_time": "22:00",
+      "start_time": "18:00"
     }
   },
   "path": {

@@ -32,6 +32,34 @@ hcloud Config ShowOrganizationConformancePack --cli-profile=profileName --confor
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  org_conformance_pack_id
+    string    组织合规规则包ID。
+  org_conformance_pack_name
+    string    组织合规规则包名称。
+  owner_id
+    string    组织合规规则包创建者。
+  organization_id
+    string    组织ID
+  org_conformance_pack_urn
+    string    组织合规规则包资源唯一标识。
+  excluded_accounts.[N]
+    array<string>    排除配置合规包的帐号。
+  vars_structure.[N].var_key
+    string    参数名称。
+  vars_structure.[N].var_value
+    object    参数的值。
+  created_at
+    string    组织合规规则包创建时间。
+  updated_at
+    string    组织合规规则包更新时间。
+  template_key
+    string    预定义合规规则包模板名称。
+  template_uri
+    string    合规规则包模板OBS地址
+```
 
 ## 输出示例
 

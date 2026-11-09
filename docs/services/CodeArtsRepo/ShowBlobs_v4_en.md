@@ -39,6 +39,30 @@ hcloud CodeArtsRepo ShowBlobs/v4 --cli-profile=profileName --repository_id=1 --b
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    **Definition**
+    File size (in bytes).
+    **Constraints**
+    N/A.
+  encoding
+    string    **Definition**
+    File encoding mode.
+    **Constraints**
+    - Base64.
+  content
+    string    **Definition**
+    File content encoded using Base64.
+    **Constraints**
+    N/A.
+  blob_id
+    string    **Definition**:
+    Blog file ID
+    **Constraints**:
+    N/A
+```
 
 ## Output Examples
 

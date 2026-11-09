@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "regions": [
       {
-        "region": "value",
-        "upload_status": "value"
+        "region": "cn-north-7",
+        "upload_status": "UPLOADED"
       }
     ]
   },

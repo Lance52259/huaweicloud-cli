@@ -57,7 +57,7 @@ hcloud ModelArts CreateOrderId --skeleton
 ```json
 {
   "body": {
-    "actionType": "value"
+    "actionType": "string"
   },
   "path": {
     "name": "value",

@@ -47,8 +47,8 @@ hcloud IoTDA UpdateDeviceGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "群组A",
+    "name": "GroupA"
   },
   "path": {
     "group_id": "value",

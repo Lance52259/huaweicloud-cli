@@ -58,7 +58,10 @@ hcloud GaussDBforopenGauss UpdateFeatures --skeleton
 ```json
 {
   "body": {
-    "params": "value"
+    "params": {
+      "alt": "0",
+      "ilm": "on"
+    }
   },
   "path": {
     "instance_id": "value",

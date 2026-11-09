@@ -161,24 +161,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "string",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "string"
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "flavor": {
-      "extend_bandwidth": 1,
-      "extend_eip_count": 1,
-      "extend_vpc_count": 1,
-      "version": "value"
+      "extend_bandwidth": 0,
+      "extend_eip_count": 0,
+      "extend_vpc_count": 0,
+      "version": "Standard"
     },
-    "name": "value",
+    "name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

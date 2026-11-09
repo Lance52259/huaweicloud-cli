@@ -68,16 +68,16 @@ hcloud Meeting UpdateStartedConfConfig --skeleton
 ```json
 {
   "body": {
-    "allowOpenCamera": 1,
-    "allowRename": 1,
-    "allowUnmuteByOneself": 1,
-    "audienceCallInRestriction": 1,
-    "callInRestriction": 1,
-    "chatPermission": 1,
-    "clientRecMode": 1,
-    "freeShare": 1,
-    "isLock": 1,
-    "lockSharing": 1
+    "allowOpenCamera": 0,
+    "allowRename": 0,
+    "allowUnmuteByOneself": 0,
+    "audienceCallInRestriction": 0,
+    "callInRestriction": 0,
+    "chatPermission": 0,
+    "clientRecMode": 0,
+    "freeShare": 0,
+    "isLock": 0,
+    "lockSharing": 0
   },
   "query": {
     "conferenceID": "value"

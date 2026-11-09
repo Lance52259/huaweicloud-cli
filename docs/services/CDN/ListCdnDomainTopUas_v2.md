@@ -120,14 +120,14 @@ hcloud CDN ListCdnDomainTopUas/v2 --skeleton
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain",
     "include_ratio": true,
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "flux"
   }
 }
 ```
@@ -144,6 +144,22 @@ hcloud CDN ListCdnDomainTopUas/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  top_ua_summary.[N].ua
+    string    UA值。
+  top_ua_summary.[N].value
+    integer    **参数解释：**
+    对应查询类型的值
+    **取值范围：**
+    若值为流量，流量单位：Byte
+  top_ua_summary.[N].ratio
+    number    **参数解释：**
+    该ua的流量（或请求数）占当前查询条件下总流量（或请求数）的比例
+    **取值范围：**
+    保留4位小数
+```
 
 ## 输出示例
 
@@ -163,16 +179,6 @@ hcloud CDN ListCdnDomainTopUas/v2 --cli-profile=profileName --cli-jsonInput=requ
       "value": 12000
     }
   ]
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

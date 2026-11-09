@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "value": "value"
       }
     ],
-    "ttl_in_days": 1
+    "ttl_in_days": 7
   },
   "path": {
     "log_group_id": "value",

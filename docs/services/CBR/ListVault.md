@@ -17,6 +17,15 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --availability_zone
+    optional    string    query    **参数解释：**
+    存储库可用区信息
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --cloud_type
     optional    string    query    云类型
   --enterprise_project_id
@@ -61,6 +70,7 @@ hcloud CBR ListVault --skeleton
     "project_id": "value"
   },
   "query": {
+    "availability_zone": "value",
     "cloud_type": "value",
     "enterprise_project_id": "value",
     "id": [

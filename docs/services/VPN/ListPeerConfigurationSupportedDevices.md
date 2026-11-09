@@ -32,16 +32,14 @@ hcloud VPN ListPeerConfigurationSupportedDevices --cli-profile=profileName --pro
 成功响应（HTTP 200）字段：
 
 ```text
+  supported_devices.[N].vendor
+    string    厂商
+  supported_devices.[N].platform
+    string    型号
+  supported_devices.[N].version
+    string    版本
   request_id
     string    请求ID
-  supported_devices
-    array    -
-  supported_devices.platform
-    string    型号
-  supported_devices.vendor
-    string    厂商
-  supported_devices.version
-    string    版本
 ```
 
 ## 输出示例

@@ -29,6 +29,22 @@ hcloud RGC ShowOperation --cli-profile=profileName --operation_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  operation_id
+    string    操作ID。
+  percentage_complete
+    integer    完成进度百分比。
+  status
+    string    状态。
+  percentage_details.[N].percentage_name
+    string    进度名称。
+  percentage_details.[N].percentage_status
+    string    创建账号、注册OU、纳管账号的进度完成状态。
+  message
+    string    创建账号、注册OU、纳管账号的错误信息描述。
+```
 
 ## 输出示例
 

@@ -32,6 +32,20 @@ hcloud IAM CreateAccessKeyV5/v5 --cli-profile=profileName --user_id=value
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  access_key.user_id
+    string    IAM user ID.
+  access_key.access_key_id
+    string    ID of the created permanent access key (AK).
+  access_key.created_at
+    string    Time when the access key was created.
+  access_key.secret_access_key
+    string    Created SK.
+  access_key.status
+    string    Status of the access key. The value can be active or inactive.
+```
 
 ## Output Examples
 

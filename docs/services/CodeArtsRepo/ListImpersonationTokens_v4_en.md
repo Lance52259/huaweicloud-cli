@@ -66,6 +66,47 @@ hcloud CodeArtsRepo ListImpersonationTokens/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    Unique ID
+  [N].name
+    string    **Definition:**
+    Name.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].revoked
+    boolean    **Definition:**
+    Cancel or not.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].scopes.[N]
+    array<string>    **Definition:**
+    Scope permission.
+    **Value range:**
+    0 to 1,000 characters.
+  [N].active
+    boolean    **Definition:**
+    Whether it is available.
+  [N].expires_at
+    string    **Definition:**
+    Expiration time.
+    **Value range:**
+    1 to 1,000 characters.
+  [N].impersonation
+    boolean    **Definition:**
+    Whether the token is a personal token.
+  [N].description
+    string    **Definition:**
+    Description.
+    **Value range:**
+    1 to 1,000 characters.
+```
 
 ## Output Examples
 

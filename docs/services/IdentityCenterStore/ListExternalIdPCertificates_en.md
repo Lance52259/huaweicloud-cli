@@ -33,6 +33,32 @@ hcloud IdentityCenterStore ListExternalIdPCertificates --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  idp_certificates.[N].certificate_id
+    string    Globally unique ID of a certificate.
+  idp_certificates.[N].issuer_name
+    string    Issuer of an identity provider.
+  idp_certificates.[N].not_after
+    number    Certificate validity period.
+  idp_certificates.[N].not_before
+    number    Certificate validity period.
+  idp_certificates.[N].public_key
+    string    Certificate public key.
+  idp_certificates.[N].serial_number
+    number    Certificate SN.
+  idp_certificates.[N].serial_number_string
+    string    Certificate SN text.
+  idp_certificates.[N].signature_algorithm_name
+    string    Signature algorithm.
+  idp_certificates.[N].subject_name
+    string    Subject
+  idp_certificates.[N].version
+    number    Version.
+  idp_certificates.[N].x509_Certificate_in_pem
+    string    X.509 certificate.
+```
 
 ## Output Examples
 

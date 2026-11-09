@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "acl_id": "value",
+    "acl_id": "206bb985d8a04ec09f13c3e51ef77095",
     "publish_ids": [
       {}
     ]
@@ -68,6 +68,20 @@ hcloud APIG CreateApiAclBindingV2/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  acl_bindings.[N].acl_id
+    string    Access control policy ID.
+  acl_bindings.[N].api_id
+    string    API ID.
+  acl_bindings.[N].create_time
+    string    Binding time.
+  acl_bindings.[N].env_id
+    string    Environment ID.
+  acl_bindings.[N].id
+    string    Binding record ID.
+```
 
 ## Output Examples
 

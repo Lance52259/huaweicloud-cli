@@ -741,105 +741,105 @@ hcloud SecMaster ChangeResource/v1 --skeleton
 {
   "body": {
     "data_object": {
-      "checksum": "value",
-      "created": "value",
+      "checksum": "138cdaa54a5af5912a7766c2d6d418cab18781dc96cdebd5febe1448444658e5",
+      "created": "2022-09-23T10:27:30Z",
       "department": {
-        "id": "value",
-        "name": "value"
+        "id": "string",
+        "name": "string"
       },
       "environment": {
-        "domain_id": "value",
-        "ep_id": "value",
-        "ep_name": "value",
-        "idc_id": "value",
-        "idc_name": "value",
-        "project_id": "value",
-        "region_id": "value",
-        "vendor_name": "value",
-        "vendor_type": "value"
+        "domain_id": "string",
+        "ep_id": "string",
+        "ep_name": "string",
+        "idc_id": "string",
+        "idc_name": "string",
+        "project_id": "string",
+        "region_id": "string",
+        "vendor_name": "string",
+        "vendor_type": "string"
       },
       "governance_user": {
-        "name": "value",
-        "type": "value"
+        "name": "string",
+        "type": "string"
       },
-      "id": "value",
+      "id": "cae09c05-2e17-4ccb-96a6-b2edeb9f5394",
       "level": 1,
-      "name": "value",
+      "name": "ecs-test",
       "properties": {
         "hwc_domain": {
-          "audit_status": "value",
-          "audit_unpass_reason": "value",
+          "audit_status": "string",
+          "audit_unpass_reason": "string",
           "contact": [
             {
-              "address": "value",
-              "city": "value",
-              "contact_name": "value",
-              "email": "value",
-              "phone_num": "value",
-              "province": "value",
-              "register": "value",
-              "zip_code": "value"
+              "address": "string",
+              "city": "string",
+              "contact_name": "string",
+              "email": "string",
+              "phone_num": "string",
+              "province": "string",
+              "register": "string",
+              "zip_code": "string"
             }
           ],
-          "credential_id": "value",
-          "credential_type": "value",
-          "domain_name": "value",
-          "expire_date": "value",
+          "credential_id": "string",
+          "credential_type": "string",
+          "domain_name": "string",
+          "expire_date": "string",
           "name_server": [
             {}
           ],
-          "privacy_protection": "value",
-          "reg_type": "value",
-          "registrar": "value",
-          "status": "value",
-          "transfer_status": "value"
+          "privacy_protection": "string",
+          "reg_type": "string",
+          "registrar": "string",
+          "status": "string",
+          "transfer_status": "string"
         },
         "hwc_ecs": {
           "addresses": [
             {
-              "addr": "value",
-              "mac_addr": "value",
-              "port_id": "value",
-              "type": "value",
-              "version": "value",
-              "vpc_id": "value"
+              "addr": "string",
+              "mac_addr": "string",
+              "port_id": "string",
+              "type": "string",
+              "version": "string",
+              "vpc_id": "string"
             }
           ],
-          "availability_zone": "value",
-          "created": "value",
-          "description": "value",
-          "enterprise_project_id": "value",
+          "availability_zone": "string",
+          "created": "string",
+          "description": "string",
+          "enterprise_project_id": "string",
           "flavor": {
-            "disk": "value",
-            "id": "value",
-            "name": "value",
-            "ram": "value",
-            "vcpus": "value"
+            "disk": "string",
+            "id": "string",
+            "name": "string",
+            "ram": "string",
+            "vcpus": "string"
           },
-          "host_id": "value",
-          "host_name": "value",
-          "host_status": "value",
+          "host_id": "string",
+          "host_name": "string",
+          "host_status": "string",
           "hypervisor": {
-            "csd_hypervisor": "value",
-            "hypervisor_type": "value"
+            "csd_hypervisor": "string",
+            "hypervisor_type": "string"
           },
-          "id": "value",
-          "key_name": "value",
+          "id": "string",
+          "key_name": "string",
           "locked": true,
           "metadata": {
-            "agency_name": "value",
-            "image_id": "value",
-            "image_name": "value",
-            "image_type": "value",
-            "os_bit": "value",
-            "os_type": "value",
-            "resource_spec_code": "value",
-            "resource_type": "value",
-            "vpc_id": "value"
+            "agency_name": "string",
+            "image_id": "string",
+            "image_name": "string",
+            "image_type": "string",
+            "os_bit": "string",
+            "os_type": "string",
+            "resource_spec_code": "string",
+            "resource_type": "string",
+            "vpc_id": "string"
           },
-          "name": "value",
-          "project_id": "value",
-          "protected_status": "value",
+          "name": "string",
+          "project_id": "string",
+          "protected_status": "string",
           "scheduler_hints": {
             "dedicated_host_id": [
               {}
@@ -853,276 +853,276 @@ hcloud SecMaster ChangeResource/v1 --skeleton
           },
           "security_groups": [
             {
-              "id": "value",
-              "name": "value"
+              "id": "string",
+              "name": "string"
             }
           ],
-          "status": "value",
-          "updated": "value",
-          "user_id": "value",
+          "status": "string",
+          "updated": "string",
+          "user_id": "string",
           "volumes_attached": [
             {
-              "boot_index": "value",
-              "delete_on_termination": "value",
-              "device": "value",
-              "id": "value"
+              "boot_index": "string",
+              "delete_on_termination": "string",
+              "device": "string",
+              "id": "string"
             }
           ]
         },
         "hwc_eip": {
-          "alias": "value",
+          "alias": "string",
           "allow_share_bandwidth_types": [
             {}
           ],
-          "associate_instance_id": "value",
-          "associate_instance_type": "value",
+          "associate_instance_id": "string",
+          "associate_instance_type": "string",
           "bandwidth": {
-            "id": "value",
-            "name": "value",
-            "share_type": "value",
-            "size": 1
+            "id": "string",
+            "name": "string",
+            "share_type": "string",
+            "size": 0
           },
-          "created_at": "value",
-          "description": "value",
-          "enterprise_project_id": "value",
-          "id": "value",
-          "ip_version": 1,
-          "lock_status": "value",
-          "project_id": "value",
-          "protected_status": "value",
-          "public_border_group": "value",
-          "public_ip_address": "value",
-          "public_ipv6_address": "value",
-          "publicip_pool_id": "value",
-          "publicip_pool_name": "value",
-          "status": "value",
+          "created_at": "string",
+          "description": "string",
+          "enterprise_project_id": "string",
+          "id": "string",
+          "ip_version": 0,
+          "lock_status": "string",
+          "project_id": "string",
+          "protected_status": "string",
+          "public_border_group": "string",
+          "public_ip_address": "string",
+          "public_ipv6_address": "string",
+          "publicip_pool_id": "string",
+          "publicip_pool_name": "string",
+          "status": "string",
           "tags": [
             {}
           ],
-          "type": "value",
-          "updated_at": "value",
+          "type": "string",
+          "updated_at": "string",
           "vnic": {
-            "device_id": "value",
-            "device_owner": "value",
-            "instance_id": "value",
-            "instance_type": "value",
-            "mac": "value",
-            "port_id": "value",
-            "port_profile": "value",
-            "private_ip_address": "value",
-            "vni": "value",
-            "vpc_id": "value",
-            "vtep": "value"
+            "device_id": "string",
+            "device_owner": "string",
+            "instance_id": "string",
+            "instance_type": "string",
+            "mac": "string",
+            "port_id": "string",
+            "port_profile": "string",
+            "private_ip_address": "string",
+            "vni": "string",
+            "vpc_id": "string",
+            "vtep": "string"
           }
         },
         "hwc_rds": {
-          "alias": "value",
+          "alias": "string",
           "associated_with_ddm": true,
           "backup_strategy": {
-            "keep_days": 1,
-            "start_time": "value"
+            "keep_days": 0,
+            "start_time": "string"
           },
-          "backup_used_space": 1,
-          "cpu": "value",
-          "created": "value",
+          "backup_used_space": 0,
+          "cpu": "string",
+          "created": "string",
           "datastore": {
-            "complete_version": "value",
-            "type": "value",
-            "version": "value"
+            "complete_version": "string",
+            "type": "string",
+            "version": "string"
           },
-          "db_user_name": "value",
-          "disk_encryption_id": "value",
+          "db_user_name": "string",
+          "disk_encryption_id": "string",
           "enable_ssl": true,
-          "enterprise_project_id": "value",
-          "expiration_time": "value",
-          "flavor_ref": "value",
+          "enterprise_project_id": "string",
+          "expiration_time": "string",
+          "flavor_ref": "string",
           "ha": {
-            "replication_mode": "value"
+            "replication_mode": "string"
           },
-          "id": "value",
-          "maintenance_window": "value",
-          "max_iops": 1,
-          "mem": "value",
-          "name": "value",
+          "id": "string",
+          "maintenance_window": "string",
+          "max_iops": 0,
+          "mem": "string",
+          "name": "string",
           "nodes": [
             {
-              "availability_zone": "value",
-              "id": "value",
-              "name": "value",
-              "role": "value",
-              "status": "value"
+              "availability_zone": "string",
+              "id": "string",
+              "name": "string",
+              "role": "string",
+              "status": "string"
             }
           ],
-          "port": 1,
+          "port": 0,
           "private_dns_names": [
             {}
           ],
           "private_ips": [
             {}
           ],
-          "project_id": "value",
-          "protected_status": "value",
+          "project_id": "string",
+          "protected_status": "string",
           "public_ips": [
             {}
           ],
           "read_only_by_user": true,
-          "region": "value",
+          "region": "string",
           "related_instance": [
             {
-              "id": "value",
-              "type": "value"
+              "id": "string",
+              "type": "string"
             }
           ],
-          "security_group_id": "value",
-          "status": "value",
-          "storage_used_space": 1,
-          "subnet_id": "value",
-          "switch_strategy": "value",
+          "security_group_id": "string",
+          "status": "string",
+          "storage_used_space": 0,
+          "subnet_id": "string",
+          "switch_strategy": "string",
           "tags": [
             {
-              "key": "value",
+              "key": "string",
               "values": [
                 {}
               ]
             }
           ],
-          "time_zone": "value",
-          "type": "value",
-          "updated": "value",
+          "time_zone": "string",
+          "type": "string",
+          "updated": "string",
           "volume": {
-            "size": 1,
-            "type": "value"
+            "size": 0,
+            "type": "string"
           },
-          "vpc_id": "value"
+          "vpc_id": "string"
         },
         "hwc_subnet": {
-          "created_at": "value",
-          "description": "value",
-          "enterprise_project_id": "value",
-          "id": "value",
-          "name": "value",
-          "project_id": "value",
+          "created_at": "string",
+          "description": "string",
+          "enterprise_project_id": "string",
+          "id": "string",
+          "name": "string",
+          "project_id": "string",
           "security_group_rules": [
             {
-              "action": "value",
-              "created_at": "value",
-              "description": "value",
-              "direction": "value",
-              "ethertype": "value",
-              "id": "value",
-              "multiport": "value",
-              "priority": 1,
-              "project_id": "value",
-              "protocol": "value",
-              "remote_address_group_id": "value",
-              "remote_group_id": "value",
-              "remote_ip_prefix": "value",
-              "security_group_id": "value",
-              "updated_at": "value"
+              "action": "string",
+              "created_at": "string",
+              "description": "string",
+              "direction": "string",
+              "ethertype": "string",
+              "id": "string",
+              "multiport": "string",
+              "priority": 0,
+              "project_id": "string",
+              "protocol": "string",
+              "remote_address_group_id": "string",
+              "remote_group_id": "string",
+              "remote_ip_prefix": "string",
+              "security_group_id": "string",
+              "updated_at": "string"
             }
           ],
-          "updated_at": "value"
+          "updated_at": "string"
         },
         "hwc_vpc": {
-          "cidr": "value",
+          "cidr": "string",
           "cloud_resources": [
             {
-              "resource_count": 1,
-              "resource_type": "value"
+              "resource_count": 0,
+              "resource_type": "string"
             }
           ],
-          "created_at": "value",
-          "description": "value",
-          "enterprise_project_id": "value",
+          "created_at": "string",
+          "description": "string",
+          "enterprise_project_id": "string",
           "extend_cidrs": [
             {}
           ],
-          "id": "value",
-          "name": "value",
-          "project_id": "value",
-          "protected_status": "value",
-          "status": "value",
+          "id": "string",
+          "name": "string",
+          "project_id": "string",
+          "protected_status": "string",
+          "status": "string",
           "tags": [
             {
-              "key": "value",
+              "key": "string",
               "values": [
                 {}
               ]
             }
           ],
-          "updated_at": "value"
+          "updated_at": "string"
         },
         "oca_ip": {
           "data_center": {
-            "city_code": "value",
-            "country_code": "value",
-            "latitude": 1,
-            "longitude": 1
+            "city_code": "string",
+            "country_code": "string",
+            "latitude": 0,
+            "longitude": 0
           },
           "extend_properties": {
             "device": {
-              "model": "value",
-              "type": "value",
+              "model": "string",
+              "type": "string",
               "vendor": {
                 "is_xc": true,
-                "name": "value"
+                "name": "string"
               }
             },
             "services": [
               {
-                "name": "value",
-                "port": 1,
-                "protocol": "value",
+                "name": "string",
+                "port": 0,
+                "protocol": "string",
                 "vendor": {
                   "is_xc": true,
-                  "name": "value"
+                  "name": "string"
                 },
-                "version": "value"
+                "version": "string"
               }
             ],
             "system": {
-              "family": "value",
-              "name": "value",
+              "family": "string",
+              "name": "string",
               "vendor": {
                 "is_xc": true,
-                "name": "value"
+                "name": "string"
               },
-              "version": "value"
+              "version": "string"
             }
           },
-          "important": "value",
-          "mac_addr": "value",
-          "name": "value",
+          "important": "string",
+          "mac_addr": "string",
+          "name": "string",
           "network": {
             "is_public": true,
-            "partition": "value",
-            "plane": "value",
-            "vxlan_id": "value"
+            "partition": "string",
+            "plane": "string",
+            "vxlan_id": "string"
           },
-          "relative_value": "value",
-          "remark": "value",
-          "server_rack": "value",
-          "server_room": "value",
-          "value": "value",
-          "version": "value"
+          "relative_value": "string",
+          "remark": "string",
+          "server_rack": "string",
+          "server_room": "string",
+          "value": "string",
+          "version": "string"
         },
         "website": {
           "extend_properties": {
-            "mac_addr": "value"
+            "mac_addr": "string"
           },
           "is_public": true,
-          "main_domain": "value",
+          "main_domain": "string",
           "name_server": [
             {}
           ],
-          "protected_status": "value",
-          "remark": "value",
-          "value": "value"
+          "protected_status": "string",
+          "remark": "string",
+          "value": "string"
         }
       },
-      "provider": "value",
-      "provisioning_state": "value",
-      "type": "value"
+      "provider": "ecs",
+      "provisioning_state": "Succeeded",
+      "type": "cloudservers"
     }
   },
   "path": {

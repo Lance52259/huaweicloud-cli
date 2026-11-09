@@ -53,17 +53,17 @@ hcloud AOM ListMetricItems/v2 --skeleton
 ```json
 {
   "body": {
-    "inventoryId": "value",
+    "inventoryId": "string",
     "metricItems": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metricName": "value",
-        "namespace": "value"
+        "metricName": "string",
+        "namespace": "PAAS.CONTAINER"
       }
     ]
   },

@@ -65,7 +65,7 @@ hcloud DBSS UpdateAuditWhitelist --skeleton
     "db_ids": [
       {}
     ],
-    "desc": "value",
+    "desc": "更新",
     "enabled": true
   },
   "path": {

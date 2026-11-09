@@ -61,15 +61,15 @@ hcloud Meeting UpdateDepartment --skeleton
 ```json
 {
   "body": {
-    "deptName": "value",
+    "deptName": "综合管理部",
     "designatedOutDeptCodes": [
       {}
     ],
-    "inPermission": "value",
-    "note": "value",
-    "outPermission": "value",
-    "parentDeptCode": "value",
-    "sortLevel": 1
+    "inPermission": "UNLIMITED",
+    "note": "负责公司XX, XX等业务",
+    "outPermission": "UNLIMITED",
+    "parentDeptCode": "1",
+    "sortLevel": 10000
   },
   "path": {
     "dept_code": "value"

@@ -46,22 +46,6 @@ hcloud GaussDBforNoSQL SetInstanceDataDump --cli-profile=profileName --project_i
 
 ## Output Examples
 
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

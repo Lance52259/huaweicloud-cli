@@ -17,6 +17,8 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --connection_monitor
+    required    string    body    VPN连接监控
   --connection_monitor.vpn_connection_id
     required    string    body    VPN连接监控对应的VPN连接ID
 ```
@@ -24,7 +26,7 @@
 ## 请求示例
 
 ```bash
-hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor.vpn_connection_id=value
+hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value --connection_monitor=value --connection_monitor.vpn_connection_id=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
@@ -36,18 +38,18 @@ hcloud VPN CreateConnectionMonitor --cli-profile=profileName --project_id=value 
 ```text
   connection_monitor
     string    VPN连接监控
-  connection_monitor.destination_ip
-    string    VPN连接监控的目的地址
   connection_monitor.id
     string    VPN连接监控ID
-  connection_monitor.proto_type
-    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
-  connection_monitor.source_ip
-    string    VPN连接监控的源地址
-  connection_monitor.type
-    string    监控类型，取值范围：gateway
   connection_monitor.vpn_connection_id
     string    VPN连接监控对应的VPN连接ID
+  connection_monitor.type
+    string    监控类型，取值范围：gateway
+  connection_monitor.source_ip
+    string    VPN连接监控的源地址
+  connection_monitor.destination_ip
+    string    VPN连接监控的目的地址
+  connection_monitor.proto_type
+    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
   request_id
     string    请求id
 ```

@@ -92,25 +92,25 @@ hcloud OMS ShowCdnInfo --skeleton
 ```json
 {
   "body": {
-    "ak": "value",
-    "app_id": "value",
-    "bucket": "value",
-    "cloud_type": "value",
-    "connection_string": "value",
+    "ak": "string",
+    "app_id": "xxxxx",
+    "bucket": "xxx",
+    "cloud_type": "HuaweiCloud",
+    "connection_string": "string",
     "prefix": {
       "keys": [
         {}
       ]
     },
-    "region": "value",
-    "sk": "value",
+    "region": "cn-north-x",
+    "sk": "string",
     "source_cdn": {
-      "authentication_key": "value",
-      "authentication_type": "value",
-      "crypto_type": "value",
-      "domain": "value",
-      "kms_key_id": "value",
-      "protocol": "value"
+      "authentication_key": "xxx",
+      "authentication_type": "ALIYUN_OSS_A",
+      "crypto_type": "DEFAULT",
+      "domain": "xxx.xxx.xxx",
+      "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+      "protocol": "https"
     }
   },
   "path": {

@@ -32,6 +32,22 @@ hcloud IdentityCenter DescribeInstanceAccessControlAttributeConfiguration --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  instance_access_control_attribute_configuration
+    string    已添加到ABAC配置的IAM Identity Center身份源属性的列表
+  instance_access_control_attribute_configuration.access_control_attributes.[N].key
+    string    与您的身份源中的身份关联的属性的名称
+  instance_access_control_attribute_configuration.access_control_attributes.[N].value
+    string    用于将指定属性映射到身份源的值
+  instance_access_control_attribute_configuration.access_control_attributes.[N].value.source.[N]
+    array<string>    用于将指定属性映射到身份源的值
+  status
+    string    ABAC属性配置的状态
+  status_reason
+    string    提供有关指定属性的当前状态的更多详细信息
+```
 
 ## 输出示例
 

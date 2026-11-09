@@ -61,17 +61,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bssParam": {
-      "cloudServiceConsoleURL": "value",
-      "isAutoPay": "value"
+      "cloudServiceConsoleURL": "string",
+      "isAutoPay": "false"
     },
     "os-retype": {
-      "architecture_type": "value",
-      "iops": 1,
+      "architecture_type": "string",
+      "iops": 0,
       "metadata": {
         "{*}": "value"
       },
-      "new_type": "value",
-      "throughput": 1
+      "new_type": "SATA",
+      "throughput": 0
     }
   },
   "path": {

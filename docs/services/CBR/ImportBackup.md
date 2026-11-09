@@ -54,14 +54,14 @@ hcloud CBR ImportBackup --skeleton
   "body": {
     "sync": [
       {
-        "backup_id": "value",
-        "backup_name": "value",
-        "bucket_name": "value",
-        "created_at": 1,
-        "image_path": "value",
-        "resource_id": "value",
-        "resource_name": "value",
-        "resource_type": "value"
+        "backup_id": "string",
+        "backup_name": "string",
+        "bucket_name": "string",
+        "created_at": 0,
+        "image_path": "string",
+        "resource_id": "string",
+        "resource_name": "string",
+        "resource_type": "string"
       }
     ]
   },

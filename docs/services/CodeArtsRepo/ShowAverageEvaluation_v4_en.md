@@ -37,6 +37,78 @@ hcloud CodeArtsRepo ShowAverageEvaluation/v4 --cli-profile=profileName --merge_r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  merge_request_id
+    integer    **Definition**
+    MR ID.
+  average_evaluation_level
+    number    **Definition**
+    Average score of the evaluation.
+  evaluations.[N].id
+    integer    **Definition**
+    Evaluation ID.
+  evaluations.[N].merge_request_id
+    integer    **Definition**
+    MR ID.
+  evaluations.[N].level
+    integer    **Definition**
+    Score.
+  evaluations.[N].created_at
+    string    **Definition**
+    Creation time.
+  evaluations.[N].updated_at
+    string    **Definition**
+    Update time.
+  evaluations.[N].content
+    string    **Definition**
+    Evaluation text.
+  evaluations.[N].user.id
+    integer    **Definition**
+    User ID.
+  evaluations.[N].user.name
+    string    **Definition**
+    Username.
+  evaluations.[N].user.username
+    string    **Definition**
+    Username.
+  evaluations.[N].user.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  evaluations.[N].user.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  evaluations.[N].user.avatar_url
+    string    User profile picture URL
+  evaluations.[N].user.avatar_path
+    string    User profile picture path
+  evaluations.[N].user.email
+    string    User email
+  evaluations.[N].user.name_cn
+    string    Username (CN)
+  evaluations.[N].user.web_url
+    string    User homepage
+  evaluations.[N].user.nick_name
+    string    User alias
+  evaluations.[N].user.tenant_name
+    string    Tenant name
+  evaluations.[N].user.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  custom_evaluations.[N].evaluation_type_id
+    integer    **Definition**
+    Custom evaluation dimension ID.
+  custom_evaluations.[N].name
+    string    **Definition**
+    Name of a custom evaluation dimension.
+  custom_evaluations.[N].level
+    number    **Definition**
+    Average scores of custom evaluation dimensions.
+```
 
 ## Output Examples
 

@@ -114,13 +114,13 @@ hcloud AgentArts GenerateOpsEvaluatorEvaluationSteps --skeleton
 ```json
 {
   "body": {
-    "criteria": "value",
-    "language": "value",
+    "criteria": "评估{{actual_output}}是否准确回答了{{input}}，并与{{reference_output}}进行对比",
+    "language": "string",
     "model_config": {
-      "max_tokens": 1,
-      "model_id": "value",
-      "temperature": 1,
-      "top_p": 1
+      "max_tokens": 1000,
+      "model_id": "deepseek-v3.2",
+      "temperature": 0.1,
+      "top_p": 0.3
     }
   }
 }

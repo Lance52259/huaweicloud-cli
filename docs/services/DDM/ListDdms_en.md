@@ -61,6 +61,258 @@ hcloud DDM ListDdms --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_num
+    integer    **Parameter Explanation**：
+    
+    Number of instances.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].access_ip
+    string    **Parameter Explanation**：
+    
+    Access IP.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].access_port
+    string    **Parameter Explanation**：
+    
+    Access the port.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].admin_user_name
+    string    **Parameter Explanation**：
+    
+    Administrator account.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].available_zone
+    string    **Parameter Explanation**：
+    
+    Availability Zone.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].core_count
+    string    **Parameter Explanation**：
+    
+    Audit.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].description
+    string    **Parameter Explanation**：
+    
+    Description.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].enable_ssl
+    boolean    **Parameter Explanation**：
+    
+    if support SSL
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].engine_version
+    string    **Parameter Explanation**：
+    
+    Engine version.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].enterprise_project_id
+    string    **Parameter Explanation**：
+    
+    Enterprise project ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].error_msg
+    string    **Parameter Explanation**：
+    
+    Error message.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].flavor_ref
+    string    **Parameter Explanation**：
+    
+    Specification code.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].id
+    string    **Parameter Explanation**：
+    
+    Instance ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].maintenance_time
+    string    **Parameter Explanation**：
+    
+    Maintenance time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].name
+    string    **Parameter Explanation**：
+    
+    Instance name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].node_count
+    integer    **Parameter Explanation**：
+    
+    Number of nodes.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].node_status
+    string    **Parameter Explanation**：
+    
+    Node status.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].order_id
+    string    **Parameter Explanation**：
+    
+    Order ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].project_id
+    string    **Parameter Explanation**：
+    
+    Project ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].ram_capacity
+    string    **Parameter Explanation**：
+    
+    Memory size.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].security_group_id
+    string    **Parameter Explanation**：
+    
+    Security group ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].status
+    string    **Parameter Explanation**：
+    
+    Instance status.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].subnet_id
+    string    **Parameter Explanation**：
+    
+    Subnet ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].tags.[N].key
+    string    **Parameter Explanation**：
+    
+    Label name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].tags.[N].value
+    string    **Parameter Explanation**：
+    
+    Tag value.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].updated
+    string    **Parameter Explanation**：
+    
+    Update time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].vpc_id
+    string    **Parameter Explanation**：
+    
+    Virtual private cloud ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  page_no
+    integer    **Parameter Explanation**：
+    
+    Page number.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  page_size
+    integer    **Parameter Explanation**：
+    
+    Page size.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  total
+    integer    **Parameter Explanation**：
+    
+    Total number of instances.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  total_page
+    integer    **Parameter Explanation**：
+    
+    Total number of pages.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

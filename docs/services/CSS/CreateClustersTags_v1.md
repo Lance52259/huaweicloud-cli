@@ -45,8 +45,8 @@ hcloud CSS CreateClustersTags/v1 --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "K1",
+      "value": "V1"
     }
   },
   "path": {

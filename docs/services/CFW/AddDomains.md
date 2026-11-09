@@ -101,12 +101,12 @@ hcloud CFW AddDomains --skeleton
   "body": {
     "domain_names": [
       {
-        "description": "value",
-        "domain_name": "value"
+        "description": "string",
+        "domain_name": "string"
       }
     ],
-    "fw_instance_id": "value",
-    "object_id": "value"
+    "fw_instance_id": "string",
+    "object_id": "string"
   },
   "path": {
     "project_id": "value",

@@ -51,8 +51,8 @@ hcloud DCS UpdateAclAccountPassWord --skeleton
 ```json
 {
   "body": {
-    "new_password": "value",
-    "old_password": "value"
+    "new_password": "string",
+    "old_password": "string"
   },
   "path": {
     "account_id": "value",

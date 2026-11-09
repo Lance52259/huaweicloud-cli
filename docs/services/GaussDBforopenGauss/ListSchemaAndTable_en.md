@@ -74,8 +74,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
-    "sql_text": "value"
+    "instance_id": "string",
+    "sql_text": "select name $1 from table"
   },
   "path": {
     "instance_id": "value",

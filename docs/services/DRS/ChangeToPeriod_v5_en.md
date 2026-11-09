@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "is_auto_pay": true,
     "is_auto_renew": true,
-    "period_num": 1,
-    "period_type": "value"
+    "period_num": 0,
+    "period_type": 2
   },
   "path": {
     "job_id": "value",

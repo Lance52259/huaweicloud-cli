@@ -57,13 +57,13 @@ hcloud EVS CinderCreateSnapshotV3 --skeleton
 {
   "body": {
     "snapshot": {
-      "description": "value",
+      "description": "string",
       "force": true,
       "metadata": {
         "{*}": "value"
       },
-      "name": "value",
-      "volume_id": "value"
+      "name": "string",
+      "volume_id": "string"
     }
   },
   "path": {

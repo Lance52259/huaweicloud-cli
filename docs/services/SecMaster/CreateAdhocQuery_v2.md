@@ -60,21 +60,21 @@ hcloud SecMaster CreateAdhocQuery/v2 --skeleton
 ```json
 {
   "body": {
-    "from": 1,
-    "query": "value",
-    "query_type": "value",
+    "from": 0,
+    "query": "string",
+    "query_type": "string",
     "script_params": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "session_id": "value",
-    "source_page": "value",
-    "sql_render_from": 1,
-    "sql_render_to": 1,
-    "time_zone": "value",
-    "to": 1
+    "session_id": "00000000-0000-0000-0000-000000000000",
+    "source_page": "string",
+    "sql_render_from": 0,
+    "sql_render_to": 0,
+    "time_zone": "string",
+    "to": 0
   },
   "path": {
     "project_id": "value",

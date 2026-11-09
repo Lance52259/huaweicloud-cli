@@ -78,7 +78,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_id_list": [
       {}
     ],
-    "status": true
+    "status": false
   },
   "path": {
     "project_id": "value"

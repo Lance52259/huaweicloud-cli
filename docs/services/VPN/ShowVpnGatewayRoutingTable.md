@@ -73,34 +73,28 @@ hcloud VPN ShowVpnGatewayRoutingTable --cli-profile=profileName --cli-jsonInput=
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  routing_table
-    array    VPN网关的路由表
-  routing_table.as_path
-    string    BGP路由的AS路径
-  routing_table.destination
+  routing_table.[N].destination
     string    目的地址
-  routing_table.med
-    integer    BGP路由的MED值
-  routing_table.nexthop
+  routing_table.[N].nexthop
     string    下一跳地址
-  routing_table.nexthop_resource
-    string    -
-  routing_table.nexthop_resource.id
-    string    下一跳资源ID
-  routing_table.nexthop_resource.type
-    string    下一跳资源类型
-  routing_table.origin
-    string    BGP路由来源
-  routing_table.outbound_interface_ip
+  routing_table.[N].outbound_interface_ip
     string    出接口地址
+  routing_table.[N].origin
+    string    BGP路由来源
+  routing_table.[N].as_path
+    string    BGP路由的AS路径
+  routing_table.[N].med
+    integer    BGP路由的MED值
+  routing_table.[N].nexthop_resource.id
+    string    下一跳资源ID
+  routing_table.[N].nexthop_resource.type
+    string    下一跳资源类型
   total_count
     integer    该网关下的路由总条数
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
 ```
 
 ## 输出示例

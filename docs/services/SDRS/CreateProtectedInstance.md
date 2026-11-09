@@ -69,22 +69,22 @@ hcloud SDRS CreateProtectedInstance --skeleton
 {
   "body": {
     "protected_instance": {
-      "cluster_id": "value",
-      "dedicated_host_id": "value",
-      "description": "value",
-      "flavorRef": "value",
-      "name": "value",
-      "primary_ip_address": "value",
-      "primary_subnet_id": "value",
-      "server_group_id": "value",
-      "server_id": "value",
+      "cluster_id": "string",
+      "dedicated_host_id": "string",
+      "description": "string",
+      "flavorRef": "string",
+      "name": "string",
+      "primary_ip_address": "string",
+      "primary_subnet_id": "string",
+      "server_group_id": "string",
+      "server_id": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "tenancy": "value"
+      "tenancy": "shared"
     }
   },
   "path": {

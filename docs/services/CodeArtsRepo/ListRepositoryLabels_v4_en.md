@@ -116,6 +116,12 @@ hcloud CodeArtsRepo ListRepositoryLabels/v4 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<string>    Tag list.
+```
 
 ## Output Examples
 

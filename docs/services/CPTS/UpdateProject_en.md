@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "external_params": "value",
     "id": 1,
-    "name": "value",
-    "source": 1,
+    "name": "ProjectTest",
+    "source": 0,
     "variables_no_file": [
       {}
     ]

@@ -51,14 +51,14 @@ hcloud RAM SearchDistinctSharedResources --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "principal": "value",
+    "limit": 0,
+    "marker": "string",
+    "principal": "string",
     "resource_ids": [
       {}
     ],
-    "resource_owner": "value",
-    "resource_region": "value",
+    "resource_owner": "self",
+    "resource_region": "string",
     "resource_urns": [
       {}
     ]
@@ -78,6 +78,22 @@ hcloud RAM SearchDistinctSharedResources --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  distinct_shared_resources.[N].resource_urn
+    string    资源的统一资源名称。
+  distinct_shared_resources.[N].resource_type
+    string    资源的类型。
+  distinct_shared_resources.[N].updated_at
+    string    最后一次更新资源共享实例的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

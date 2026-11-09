@@ -49,16 +49,16 @@ hcloud AAD UpdateDomainConfig/v2 --skeleton
 ```json
 {
   "body": {
-    "cert_name": "value",
-    "overseas_type": "value",
+    "cert_name": 123,
+    "overseas_type": 0,
     "port_http": [
       {}
     ],
     "port_https": [
       {}
     ],
-    "real_server": "value",
-    "real_server_type": 1
+    "real_server": "11.2.3.11",
+    "real_server_type": 0
   },
   "path": {
     "domain_id": "value"

@@ -61,11 +61,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desc": "value",
-    "locale": "value",
-    "name": "value",
-    "source": "value",
-    "templates": "value"
+    "desc": "string",
+    "locale": "string",
+    "name": "string",
+    "source": "string",
+    "templates": "string"
   },
   "path": {
     "project_id": "value"

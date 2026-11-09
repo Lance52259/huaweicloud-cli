@@ -64,6 +64,18 @@ hcloud Config ListRegions --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].region_id
+    string    Specifies the region ID.
+  value.[N].display_name
+    string    Specifies the display name of the region.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

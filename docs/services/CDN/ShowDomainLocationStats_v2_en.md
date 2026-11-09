@@ -193,15 +193,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "query": {
     "action": "value",
-    "country": "value",
-    "domain_name": "value",
+    "country": "cn",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain,country",
     "interval": 1,
-    "ip_version": "value",
-    "isp": "value",
-    "province": "value",
+    "ip_version": "ipv4",
+    "isp": "dianxin",
+    "province": "sichuan,guizhou",
     "start_time": 1,
     "stat_type": "value"
   }
@@ -231,13 +231,11 @@ Successful response (HTTP 200) fields:
     - **country**: by country and region
     - **province**: by province
     - **isp**: by carrier
-  result
+  result.{*}
     object    **Definition**
     Data organized using the specified grouping method
     **Range**
     N/A
-  result.{*}
-    object    -
 ```
 
 ## Output Examples
@@ -249,16 +247,6 @@ Successful response (HTTP 200) fields:
   "group_by": "string",
   "result": {
     "{*}": {}
-  }
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
   }
 }
 ```

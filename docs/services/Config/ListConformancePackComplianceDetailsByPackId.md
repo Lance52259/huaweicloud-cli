@@ -68,6 +68,24 @@ hcloud Config ListConformancePackComplianceDetailsByPackId --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].policy_assignment_id
+    string    合规规则ID。
+  value.[N].policy_assignment_name
+    string    合规规则名称。
+  value.[N].resource_id
+    string    评估资源ID。
+  value.[N].compliance_state
+    string    合规规则合规结果。
+  value.[N].evaluation_time
+    string    资源评估时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

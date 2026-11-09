@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "app_ids": [
       {}
     ],
-    "cluster_id": "value"
+    "cluster_id": "string"
   },
   "path": {
     "project_id": "value"

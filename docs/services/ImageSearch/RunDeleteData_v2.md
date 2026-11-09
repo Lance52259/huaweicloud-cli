@@ -56,8 +56,8 @@ hcloud ImageSearch RunDeleteData/v2 --skeleton
   "body": {
     "custom_num_tags": {
       "{*}": {
-        "from": 1,
-        "to": 1
+        "from": 0,
+        "to": 0
       }
     },
     "custom_tags": {
@@ -66,7 +66,7 @@ hcloud ImageSearch RunDeleteData/v2 --skeleton
       ]
     },
     "force": true,
-    "item_id": "value"
+    "item_id": "string"
   },
   "path": {
     "project_id": "value",

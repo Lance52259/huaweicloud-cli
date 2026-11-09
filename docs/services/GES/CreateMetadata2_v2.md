@@ -48,11 +48,11 @@ hcloud GES CreateMetadata2/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ges_metadata": {
       "labels": [
         {
-          "name": "value",
+          "name": "string",
           "properties": [
             {
               "{*}": "value"
@@ -62,8 +62,8 @@ hcloud GES CreateMetadata2/v2 --skeleton
       ]
     },
     "is_overwrite": true,
-    "metadata_path": "value",
-    "name": "value"
+    "metadata_path": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

@@ -132,18 +132,18 @@ hcloud eiHealth CreateDockingJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
-    "engine": "value",
+    "engine": "AUTODOCK_VINA",
     "ligands": [
       {
-        "count": 1,
+        "count": 0,
         "ligand": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         }
       }
     ],
@@ -154,23 +154,23 @@ hcloud eiHealth CreateDockingJob/v1 --skeleton
           "center": [
             {}
           ],
-          "padding": 1,
+          "padding": 0,
           "size": [
             {}
           ]
         },
-        "docking_type": "value",
+        "docking_type": "POCKET_DOCKING",
         "receptor": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         },
         "reference_file": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         },
         "remove_ion": true,
         "remove_ligand": true,

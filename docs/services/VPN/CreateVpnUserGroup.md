@@ -21,6 +21,8 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
+  --user_group
+    required    string    body    VPN用户组
   --user_group.name
     required    string    body    用户组名
   --user_group.description
@@ -45,8 +47,8 @@ hcloud VPN CreateVpnUserGroup --skeleton
 {
   "body": {
     "user_group": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {
@@ -71,12 +73,10 @@ hcloud VPN CreateVpnUserGroup --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 201）字段：
 
 ```text
-  request_id
-    string    请求id
-  user_group
-    object    VPN用户组
   user_group.id
     string    VPN用户组ID
+  request_id
+    string    请求id
 ```
 
 ## 输出示例

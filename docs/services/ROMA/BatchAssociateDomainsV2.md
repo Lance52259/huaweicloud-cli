@@ -46,11 +46,11 @@ hcloud ROMA BatchAssociateDomainsV2 --skeleton
   "body": {
     "domains": [
       {
-        "domain": "value",
+        "domain": "apigtest.xxx.com",
         "instance_ids": [
           {}
         ],
-        "verified_client_certificate_enabled": true
+        "verified_client_certificate_enabled": false
       }
     ]
   },

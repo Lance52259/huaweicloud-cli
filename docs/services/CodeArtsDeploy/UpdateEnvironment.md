@@ -42,8 +42,8 @@ hcloud CodeArtsDeploy UpdateEnvironment --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "description",
+    "name": "envName"
   },
   "path": {
     "application_id": "value",

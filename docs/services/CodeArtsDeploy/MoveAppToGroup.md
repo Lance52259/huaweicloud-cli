@@ -43,7 +43,7 @@ hcloud CodeArtsDeploy MoveAppToGroup --skeleton
     "application_ids": [
       {}
     ],
-    "group_id": "value"
+    "group_id": "string"
   },
   "path": {
     "project_id": "value"

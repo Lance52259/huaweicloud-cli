@@ -151,15 +151,15 @@ hcloud HSS UpdateBackupPolicyInfo --skeleton
   "body": {
     "enabled": true,
     "operation_definition": {
-      "day_backups": 1,
+      "day_backups": 0,
       "max_backups": 1,
       "month_backups": 1,
-      "retention_duration_days": 1,
-      "timezone": "value",
-      "week_backups": 1,
-      "year_backups": 1
+      "retention_duration_days": 0,
+      "timezone": "string",
+      "week_backups": 0,
+      "year_backups": 0
     },
-    "policy_id": "value",
+    "policy_id": "f75b333f-f42c-4ea4-b990-5e9be129797f",
     "trigger": {
       "properties": {
         "pattern": [

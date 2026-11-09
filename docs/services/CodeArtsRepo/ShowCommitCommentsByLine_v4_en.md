@@ -37,6 +37,39 @@ hcloud CodeArtsRepo ShowCommitCommentsByLine/v4 --cli-profile=profileName --repo
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].new.[N].discussions.[N]
+    array<object>    Response body for the MR review comment
+  [N].new.[N].line
+    integer    **Definition**
+    Line No.
+  [N].new.[N].type
+    string    **Definition**:
+    Line type
+    **Value range**:
+    old: deleted line on the left
+    new: added line on the right
+    unchanged-l: unchanged line on the left
+    unchanged-r: unchanged line on the right
+  [N].old.[N].discussions.[N]
+    array<object>    Response body for the MR review comment
+  [N].old.[N].line
+    integer    **Definition**
+    Line No.
+  [N].old.[N].type
+    string    **Definition**:
+    Line type
+    **Value range**:
+    old: deleted line on the left
+    new: added line on the right
+    unchanged-l: unchanged line on the left
+    unchanged-r: unchanged line on the right
+  [N].path
+    string    **Definition**
+    File name.
+```
 
 ## Output Examples
 

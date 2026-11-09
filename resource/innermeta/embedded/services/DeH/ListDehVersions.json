@@ -1,1 +1,1 @@
-{"Params":null,"Description":"返回专属主机当前所有可用的版本信息列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"64322afdf5d5469dddba54ccc61fcc4d","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"返回专属主机当前所有可用的版本信息列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"64322afdf5d5469dddba54ccc61fcc4d","UpdateTime":0,"CLIVersion":""}

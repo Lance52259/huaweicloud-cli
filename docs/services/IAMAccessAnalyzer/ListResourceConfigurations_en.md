@@ -33,6 +33,18 @@ hcloud IAMAccessAnalyzer ListResourceConfigurations --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_configurations.[N].resource
+    string    Unique identifier of a resource
+  resource_configurations.[N].actions.[N]
+    array<string>    Name of the operation to be analyzed.
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

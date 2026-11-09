@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "whitelist": {
       "enable_whitelist": true,
-      "listener_id": "value",
-      "tenant_id": "value",
-      "whitelist": "value"
+      "listener_id": "string",
+      "tenant_id": "string",
+      "whitelist": "string"
     }
   },
   "path": {

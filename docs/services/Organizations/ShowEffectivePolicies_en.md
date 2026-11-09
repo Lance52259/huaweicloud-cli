@@ -32,6 +32,18 @@ hcloud Organizations ShowEffectivePolicies --cli-profile=profileName --entity_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  last_updated_at
+    string    Time when the effective policy is mostly updated.
+  policy_content
+    string    Content of the effective policy.
+  policy_type
+    string    Name of a policy type. Currently, the value tag_policy is available.
+  entity_id
+    string    Unique ID of the root, OU, or account.
+```
 
 ## Output Examples
 

@@ -42,6 +42,57 @@ hcloud AIDataLake CloseAuraSqlSession --cli-profile=profileName --session_id=val
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

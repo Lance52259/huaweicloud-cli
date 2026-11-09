@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_type_id": 1,
-    "cleaning_access_pos_id": 1,
+    "app_type_id": 0,
+    "cleaning_access_pos_id": 0,
     "enable_L7": true,
-    "http_request_pos_id": 1,
-    "traffic_pos_id": 1
+    "http_request_pos_id": 0,
+    "traffic_pos_id": 0
   },
   "path": {
     "floating_ip_id": "value",

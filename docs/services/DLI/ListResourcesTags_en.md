@@ -40,12 +40,10 @@ Successful response (HTTP 200) fields:
 ```text
   count
     integer    tags count。
-  tags
-    array    List of tags
-  tags.key
+  tags.[N].key
     string    Key
-  tags.values
-    array    Values
+  tags.[N].values.[N]
+    array<string>    Values
 ```
 
 ## Output Examples

@@ -54,7 +54,7 @@ hcloud DWS RestartCluster --skeleton
 ```json
 {
   "body": {
-    "restart": "value"
+    "restart": {}
   },
   "path": {
     "cluster_id": "value",

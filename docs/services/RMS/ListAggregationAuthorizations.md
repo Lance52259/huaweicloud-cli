@@ -65,6 +65,20 @@ hcloud RMS ListAggregationAuthorizations --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregation_authorizations.[N].aggregation_authorization_urn
+    string    资源聚合器授权标识符。
+  aggregation_authorizations.[N].authorized_account_id
+    string    授权的资源聚合器的帐号ID。
+  aggregation_authorizations.[N].created_at
+    string    资源聚合器授权的创建时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

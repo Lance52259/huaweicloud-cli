@@ -58,8 +58,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cpu_threshold": 1,
-    "mem_threshold": 1
+    "cpu_threshold": 0,
+    "mem_threshold": 0
   },
   "path": {
     "agent_id": "value",

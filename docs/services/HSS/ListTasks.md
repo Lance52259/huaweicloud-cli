@@ -106,18 +106,18 @@ hcloud HSS ListTasks --skeleton
         {}
       ]
     },
-    "end_create_time": 1,
+    "end_create_time": 1745311451000,
     "iac_scan_info": {
-      "file_type": "value"
+      "file_type": "dockerfile"
     },
-    "sort_dir": "value",
-    "sort_key": "value",
-    "start_create_time": 1,
-    "task_id": "value",
-    "task_name": "value",
-    "task_status": "value",
-    "task_type": "value",
-    "trigger_type": "value"
+    "sort_dir": "desc",
+    "sort_key": "start_time",
+    "start_create_time": 1745311451000,
+    "task_id": "d8xxxx05-8xx5-4xx0-9xx6-c3dbxxxxxxac",
+    "task_name": "taskName",
+    "task_status": "running",
+    "task_type": "cluster_scan",
+    "trigger_type": "manual"
   },
   "path": {
     "project_id": "value"

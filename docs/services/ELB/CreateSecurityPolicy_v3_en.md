@@ -96,9 +96,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "ciphers": [
         {}
       ],
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "protocols": [
         {}
       ]

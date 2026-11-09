@@ -59,12 +59,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "data_object": "value",
+    "data_object": {
+      "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+      "title": "MyDemo"
+    },
     "format_version": 1,
-    "id": "value",
-    "name": "value",
+    "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+    "name": "MyDemo",
     "trigger_flag": true,
-    "type": "value"
+    "type": "this is a demo"
   },
   "path": {
     "dataclass_name": "value",

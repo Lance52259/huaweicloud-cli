@@ -70,30 +70,28 @@ hcloud ServiceStage ListApplications/v2 --cli-profile=profileName --cli-jsonInpu
 Successful response (HTTP 200) fields:
 
 ```text
-  applications
-    array    Application list
-  applications.component_count
-    integer    Number of components.
-  applications.create_time
-    integer    Creation time.
-  applications.creator
-    string    Creator.
-  applications.description
-    string    App description.
-  applications.enterprise_project_id
-    string    Enterprise project ID.
-  applications.id
-    string    Application ID.
-  applications.name
-    string    Application name.
-  applications.project_id
-    string    Project ID.
-  applications.unified_model
-    string    Whether to enable the unified model.
-  applications.update_time
-    integer    Update time.
   count
     integer    Number of applications.
+  applications.[N].component_count
+    integer    Number of components.
+  applications.[N].unified_model
+    string    Whether to enable the unified model.
+  applications.[N].id
+    string    Application ID.
+  applications.[N].name
+    string    Application name.
+  applications.[N].description
+    string    App description.
+  applications.[N].creator
+    string    Creator.
+  applications.[N].project_id
+    string    Project ID.
+  applications.[N].enterprise_project_id
+    string    Enterprise project ID.
+  applications.[N].create_time
+    integer    Creation time.
+  applications.[N].update_time
+    integer    Update time.
 ```
 
 ## Output Examples
@@ -117,6 +115,16 @@ Successful response (HTTP 200) fields:
     }
   ],
   "count": 1
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

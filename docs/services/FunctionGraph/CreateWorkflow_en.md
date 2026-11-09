@@ -128,74 +128,87 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "constants": "value",
-    "description": "value",
-    "enable_stream_response": true,
-    "enterprise_project_id": "value",
+    "constants": {
+      "input": {
+        "bucket": "default_bucket"
+      }
+    },
+    "description": "test-flow-description",
+    "enable_stream_response": false,
+    "enterprise_project_id": "test-project-id",
     "express_config": {
-      "log_level": "value"
+      "log_level": "NONE"
     },
     "functions": [
       {
-        "metadata": "value",
-        "name": "value",
-        "operation": "value"
+        "metadata": {
+          "action_template_category": "video",
+          "action_template_name": "templateA",
+          "action_template_provider_name": "obs"
+        },
+        "name": "functionName",
+        "operation": "urn:fss:cn-north-7:*:test_workflow"
       }
     ],
-    "mode": "value",
-    "name": "value",
+    "mode": "NORMAL",
+    "name": "test-flow",
     "retries": [
       {
-        "delay": 1,
-        "max_attempts": 1,
-        "name": "value"
+        "delay": 10,
+        "max_attempts": 5,
+        "name": "retry-policy1"
       }
     ],
-    "start": "value",
+    "start": "Start",
     "states": [
       {
-        "action_mode": "value",
+        "action_mode": "sequential",
         "actions": [
           {
             "function_ref": {
-              "arguments": "value",
-              "invoke_mode": "value",
-              "ref_name": "value"
+              "arguments": {
+                "account": "$.account",
+                "dynamic_source": {
+                  "bucket": "$.input.bucket | $.constants.input.bucket"
+                }
+              },
+              "invoke_mode": "synchronize",
+              "ref_name": "functionName"
             }
           }
         ],
-        "duration": 1,
-        "end": true,
-        "id": "value",
-        "name": "value",
+        "duration": 5,
+        "end": false,
+        "id": "Start",
+        "name": "function1",
         "on_errors": [
           {
-            "error": "value",
-            "retry_ref": "value",
-            "transition": "value"
+            "error": "$.errorCode == 500",
+            "retry_ref": "retry-policy1",
+            "transition": "Node1"
           }
         ],
         "state_data_filter": {
-          "input": "value",
-          "output": "value"
+          "input": "$.body",
+          "output": "$.body"
         },
-        "transition": "value",
-        "type": "value"
+        "transition": "Node1",
+        "type": "Operation"
       }
     ],
     "triggers": [
       {
-        "enabled": true,
+        "enabled": false,
         "trigger_config": {
-          "bucket": "value",
+          "bucket": "bucket",
           "events": [
             {}
           ],
-          "prefix": "value",
-          "suffix": "value"
+          "prefix": "pre",
+          "suffix": "mp4"
         },
-        "trigger_name": "value",
-        "trigger_type": "value"
+        "trigger_name": "trigger-obs",
+        "trigger_type": "OBS"
       }
     ]
   },

@@ -1,6 +1,6 @@
 # ShowOpsSubscriptionInfo
 
-查询租户关联的AOM APM LTS信息
+查询租户关联的AOM /APM /LTS信息
 
 - 云服务：AgentArts（AgentArts）
 - 接口版本：v1

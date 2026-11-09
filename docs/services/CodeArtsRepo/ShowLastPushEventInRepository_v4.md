@@ -34,6 +34,45 @@ hcloud CodeArtsRepo ShowLastPushEventInRepository/v4 --cli-profile=profileName -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  ref
+    string    **参数解释：**
+    分支或者tag名称。
+    **取值范围：**
+    不涉及。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    不涉及。
+  repository.id
+    integer    **参数解释：**
+    仓库ID。
+    **取值范围：**
+    不涉及。
+  repository.name
+    string    **参数解释：**
+    仓库名称。
+    **取值范围：**
+    不涉及。
+  repository.path
+    string    **参数解释：**
+    仓库路径。
+    **取值范围：**
+    不涉及。
+  repository.path_with_namespace
+    string    **参数解释：**
+    仓库完整路径。
+    **取值范围：**
+    不涉及。
+  repository.project_name
+    string    **参数解释：**
+    仓库所属项目名称。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

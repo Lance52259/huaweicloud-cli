@@ -171,24 +171,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cpu_utilization": 1,
-    "databases": "value",
-    "end_time": "value",
-    "key_words": "value",
-    "limit_type": "value",
-    "limit_type_value": "value",
-    "memory_utilization": 1,
+    "cpu_utilization": 0,
+    "databases": "string",
+    "end_time": "string",
+    "key_words": "string",
+    "limit_type": "string",
+    "limit_type_value": "string",
+    "memory_utilization": 0,
     "node_infos": [
       {
-        "node_id": "value",
-        "sql_id": "value"
+        "node_id": "string",
+        "sql_id": "string"
       }
     ],
-    "parallel_size": 1,
-    "sql_model": "value",
-    "start_time": "value",
-    "task_name": "value",
-    "task_scope": "value"
+    "parallel_size": 0,
+    "sql_model": "string",
+    "start_time": "string",
+    "task_name": "string",
+    "task_scope": "string"
   },
   "path": {
     "instance_id": "value",

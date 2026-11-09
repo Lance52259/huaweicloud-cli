@@ -44,8 +44,10 @@ hcloud IoTEdge UpdateDevice/v2 --skeleton
 ```json
 {
   "body": {
-    "config": "value",
-    "device_name": "value"
+    "config": {
+      "temperature": "60"
+    },
+    "device_name": "dianadevice"
   },
   "path": {
     "device_id": "value",

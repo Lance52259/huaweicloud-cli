@@ -60,8 +60,8 @@ hcloud Kafka UpdateInstanceGroup --skeleton
   "body": {
     "groups": [
       {
-        "group_desc": "value",
-        "group_name": "value"
+        "group_desc": "string",
+        "group_name": "string"
       }
     ]
   },

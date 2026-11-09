@@ -173,40 +173,40 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "OS-SCH-HNT:scheduler_hints": {
-      "dedicated_storage_id": "value"
+      "dedicated_storage_id": "string"
     },
     "bssParam": {
-      "chargingMode": "value",
-      "cloudServiceConsoleURL": "value",
-      "isAutoPay": "value",
-      "isAutoRenew": "value",
-      "periodNum": 1,
-      "periodType": "value"
+      "chargingMode": "postPaid",
+      "cloudServiceConsoleURL": "string",
+      "isAutoPay": "true",
+      "isAutoRenew": "true",
+      "periodNum": 0,
+      "periodType": "month"
     },
-    "server_id": "value",
+    "server_id": "string",
     "volume": {
-      "availability_zone": "value",
-      "backup_id": "value",
-      "count": 1,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "imageRef": "value",
-      "iops": 1,
+      "availability_zone": "string",
+      "backup_id": "string",
+      "count": 0,
+      "description": "string",
+      "enterprise_project_id": "string",
+      "imageRef": "string",
+      "iops": 0,
       "metadata": {
         "{*}": "value"
       },
       "multiattach": true,
-      "name": "value",
-      "size": 1,
-      "snapshot_id": "value",
+      "name": "string",
+      "size": 0,
+      "snapshot_id": "string",
       "sys_tags": {
         "{*}": "value"
       },
       "tags": {
         "{*}": "value"
       },
-      "throughput": 1,
-      "volume_type": "value"
+      "throughput": 0,
+      "volume_type": "SATA"
     }
   },
   "path": {

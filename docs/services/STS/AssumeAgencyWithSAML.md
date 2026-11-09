@@ -91,11 +91,11 @@
     不涉及。
   --policy_ids.[N]
     optional    array<string>    body    **参数解释**：
-    预置策略列表，限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
-    每个元素为预置策略的标识ID，长度限制为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
+    预置策略。
     
     **约束限制**：
-    该数组允许的元素个数最多为20。
+    限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
+    长度为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
     
     **取值范围**：
     不涉及。
@@ -121,14 +121,14 @@ hcloud STS AssumeAgencyWithSAML --skeleton
 ```json
 {
   "body": {
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "policy": "value",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "policy": "string",
     "policy_ids": [
       {}
     ],
-    "provider_urn": "value",
-    "saml_assertion": "value"
+    "provider_urn": "string",
+    "saml_assertion": "string"
   }
 }
 ```
@@ -145,6 +145,94 @@ hcloud STS AssumeAgencyWithSAML --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  source_identity
+    string    **参数解释**：
+    SAML断言中SourceIdentity属性值所申明的身份。
+    
+    **约束限制**：
+    不涉及。
+  assumed_agency
+    string    **参数解释**：
+    信任委托会话信息。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.urn
+    string    **参数解释**：
+    信任委托会话的URN。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.id
+    string    **参数解释**：
+    信任委托会话的唯一标识，包含了信任委托ID和信任委托会话名称信息。
+    
+    **取值范围**：
+    不涉及。
+  credentials
+    string    **参数解释**：
+    生成的临时安全凭证。
+    
+    **取值范围**：
+    不涉及。
+  credentials.access_key_id
+    string    **参数解释**：
+    临时安全凭证的AK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.expiration
+    string    **参数解释**：
+    临时安全凭证的失效时间。
+    
+    **取值范围**：
+    不涉及。
+  credentials.secret_access_key
+    string    **参数解释**：
+    临时安全凭证的SK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.security_token
+    string    **参数解释**：
+    临时安全凭证的security_token。
+    
+    **取值范围**：
+    不涉及。
+  audience
+    string    **参数解释**：
+     SAML断言中SubjectConfirmationData元素的Recipient属性值。
+    
+    **约束限制**：
+    不涉及。
+  issuer
+    string    **参数解释**：
+    SAML断言中Issuer元素的值。
+    
+    **约束限制**：
+    不涉及。
+  name_qualifier
+    string    **参数解释**：
+    以下三部分的哈希值：issuer、华为云账号的Account ID以及IAM中SAML提供商的名称（URN的最后一部分）。name_qualifier和subject的组合可用于唯一标识用户。下面的伪代码展示了哈希值的计算方式：BASE64 ( SHA1 ( "https://example.com/saml" + "8c1eef3a241945f69c3d3axxxxxxxxxx" + "/MySAMLIdPName" ) )
+    
+    **约束限制**：
+    不涉及。
+  subject
+    string    **参数解释**：
+     SAML断言中Subject元素的NameID元素的值。
+    
+    **约束限制**：
+    不涉及。
+  subject_type
+    string    **参数解释**：
+     NameID的格式，由SAML断言中NameID元素的Format属性定义。格式的典型示例是transient（临时）或persistent（持久）。 如果该格式包含前缀urn:oasis:names:tc:SAML:2.0:nameid-format，该前缀将被移除。例如，urn:oasis:names:tc:SAML:2.0:nameid-format:transient将作为transient返回。如果格式包含任何其他前缀，则直接返回该格式而不作任何修改。
+    
+    **约束限制**：
+    不涉及。
+```
 
 ## 输出示例
 

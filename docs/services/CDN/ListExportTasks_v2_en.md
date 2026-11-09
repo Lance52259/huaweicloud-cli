@@ -75,7 +75,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "limit": 1,
+    "limit": 10,
     "offset": 1,
     "task_id": "value",
     "task_name": "value"
@@ -95,6 +95,50 @@ hcloud CDN ListExportTasks/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    **Definition**
+    Total number of export tasks.
+    **Range**
+    N/A
+  data.[N].task_id
+    string    **Definition**
+    Export task ID.
+    **Range**
+    N/A
+  data.[N].task_name
+    string    **Definition**
+    Export task name.
+    **Range**
+    N/A
+  data.[N].status
+    string    **Definition**
+    Task status.
+    **Constraints**
+    N/A
+    **Range**
+    - **success**: successful
+    - **fail**: failed
+    **Default Value**
+    N/A
+  data.[N].download_link
+    string    **Definition**
+    Download link.
+    **Range**
+    N/A
+  data.[N].create_time
+    integer    **Definition**
+    Creation time.
+    **Range**
+    N/A
+  data.[N].update_time
+    integer    **Definition**
+    Last update time.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -113,16 +157,6 @@ hcloud CDN ListExportTasks/v2 --cli-profile=profileName --cli-jsonInput=request.
     }
   ],
   "total": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

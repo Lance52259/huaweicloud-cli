@@ -84,6 +84,36 @@ hcloud MRS ShowHdfsFileList/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  files.[N].access_time
+    integer    File access time.
+  files.[N].block_size
+    integer    Block size.
+  files.[N].children_num
+    integer    Number of files in the directory.
+  files.[N].group
+    string    File owner group.
+  files.[N].length
+    integer    File length.
+  files.[N].modification_time
+    integer    File modification time.
+  files.[N].owner
+    string    File owner.
+  files.[N].path_suffix
+    string    File name extension in the current directory. For example, if you obtain the **/tmp/test** file in the **/tmp** directory, the value of **path_suffix** is **test**.
+  files.[N].permission
+    string    Permission information.
+  files.[N].replication
+    integer    Number of replicas.
+  files.[N].type
+    string    File type.
+    - FILE: file
+    - DIRECTORY: directory
+  total_count
+    integer    Total number of files, which is irrelevant to pagination.
+```
 
 ## Output Examples
 

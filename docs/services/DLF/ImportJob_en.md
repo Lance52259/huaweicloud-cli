@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "executeUser": "value",
-    "jobsParam": "value",
-    "params": "value",
-    "path": "value",
-    "sameNamePolicy": "value"
+    "executeUser": "string",
+    "jobsParam": {},
+    "params": {},
+    "path": "string",
+    "sameNamePolicy": "SKIP"
   },
   "path": {
     "project_id": "value"

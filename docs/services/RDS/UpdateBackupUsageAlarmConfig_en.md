@@ -102,9 +102,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_enabled": "value",
-    "increment_percent": 1,
-    "threshold_percent": 1
+    "alarm_enabled": "ON",
+    "increment_percent": 10,
+    "threshold_percent": 90
   },
   "path": {
     "project_id": "value"

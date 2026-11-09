@@ -161,13 +161,13 @@ hcloud DDM CreateDdmUser --skeleton
     ],
     "databases": [
       {
-        "name": "value"
+        "name": "logicdbname"
       }
     ],
-    "description": "value",
-    "name": "value",
-    "password": "value",
-    "password_lifetime": 1
+    "description": "user for project a",
+    "name": "DDMuser1",
+    "password": "xxxx",
+    "password_lifetime": "365"
   },
   "path": {
     "instance_id": "value",

@@ -61,16 +61,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "key_alias": "value",
-    "key_description": "value",
-    "key_id": "value",
-    "replica_project_id": "value",
-    "replica_region": "value",
+    "enterprise_project_id": "string",
+    "key_alias": "string",
+    "key_description": "string",
+    "key_id": "string",
+    "replica_project_id": "string",
+    "replica_region": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -99,33 +99,33 @@ hcloud MAS DeployInstance --skeleton
 {
   "body": {
     "az_info": {
-      "arbiter": "value",
-      "availableZoneId": "value",
-      "master_cloud": "value",
-      "monitors1": "value",
-      "monitors2": "value"
+      "arbiter": "string",
+      "availableZoneId": "string",
+      "master_cloud": "HUAWEICLOUD",
+      "monitors1": "string",
+      "monitors2": "string"
     },
-    "description": "value",
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
-    "flavor": "value",
-    "name": "value",
-    "namespace_id": "value",
-    "security_group_id": "value",
-    "site_id": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "enterprise_project_name": "string",
+    "flavor": "TINY",
+    "name": "string",
+    "namespace_id": "string",
+    "security_group_id": "string",
+    "site_id": "string",
     "spec": {
-      "cidr": "value",
+      "cidr": "string",
       "eips": [
         {}
       ],
-      "etcd_cluster": "value",
+      "etcd_cluster": "string",
       "etcd_is_https": true,
-      "etcd_ops_user": "value",
-      "etcd_ops_user_password": "value",
-      "etcd_password": "value",
-      "etcd_root_password": "value",
-      "etcd_username": "value",
-      "ief_config_path": "value",
+      "etcd_ops_user": "string",
+      "etcd_ops_user_password": "string",
+      "etcd_password": "string",
+      "etcd_root_password": "string",
+      "etcd_username": "string",
+      "ief_config_path": "string",
       "ief_nodes": [
         {}
       ],
@@ -136,11 +136,11 @@ hcloud MAS DeployInstance --skeleton
         {}
       ],
       "is_client_crt_auth": true,
-      "siteId": "value"
+      "siteId": "string"
     },
-    "subnet_id": "value",
-    "type": "value",
-    "vpc_id": "value"
+    "subnet_id": "string",
+    "type": "MULTI_AZ",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

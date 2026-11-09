@@ -84,17 +84,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "country": "value",
-    "deptCode": "value",
-    "description": "value",
-    "email": "value",
-    "model": "value",
-    "name": "value",
-    "phone": "value",
-    "prjCodeMode": 1,
-    "sendNotify": "value",
-    "sn": "value",
-    "status": 1
+    "country": "chinaPR",
+    "deptCode": "1",
+    "description": "description",
+    "email": "email@huawei.com",
+    "model": "TE30",
+    "name": "Hangzhou Meeting Room Z5-203",
+    "phone": "+86123456789",
+    "prjCodeMode": 0,
+    "sendNotify": "0",
+    "sn": "I2lwxg01VgZWM1bmzEBzpC52ZvvOw3",
+    "status": 0
   }
 }
 ```

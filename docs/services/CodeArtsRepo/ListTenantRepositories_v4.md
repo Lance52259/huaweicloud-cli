@@ -120,6 +120,71 @@ hcloud CodeArtsRepo ListTenantRepositories/v4 --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].owner
+    string    **参数解释：**
+    仓库所有者。
+    **取值范围：**
+    字符串长度不少于1，不超过128。
+  [N].capacity
+    number    **参数解释：**
+    仓库容量,单位:MB,保留2位小数。
+    **取值范围：**
+    不涉及。
+  [N].status
+    integer    **参数解释：**
+    仓库状态。
+    **取值范围：**
+    - 0，正常。
+    - 3，冻结。
+    - 4，关闭。
+    - 5，清理中。
+    - 7，删除中。
+  [N].moderation_result
+    boolean    **参数解释：**
+    内容审核结果。
+    **取值范围：**
+    true，审核通过。
+    false，审核未通过。
+  [N].create_time
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    不涉及。
+  [N].member_number
+    integer    **参数解释：**
+    成员数量。
+    **取值范围：**
+    不涉及。
+  [N].repository_id
+    integer    **参数解释：**
+    仓库Id。
+    **取值范围：**
+    不涉及。
+  [N].repository_name
+    string    **参数解释：**
+    仓库名。
+    **取值范围：**
+    不涉及。
+  [N].project_name
+    string    **参数解释：**
+    项目名。
+    **取值范围：**
+    不涉及。
+  [N].project_id
+    string    **参数解释：**
+    项目Id。
+    **取值范围：**
+    不涉及。
+  [N].locked
+    boolean    **参数解释：**
+    是否锁定。
+    **取值范围：**
+    - true，是。
+    - false，否。
+```
 
 ## 输出示例
 

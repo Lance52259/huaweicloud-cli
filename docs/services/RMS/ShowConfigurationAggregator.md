@@ -32,6 +32,24 @@ hcloud RMS ShowConfigurationAggregator --cli-profile=profileName --aggregator_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregator_name
+    string    资源聚合器名称。
+  aggregator_id
+    string    资源聚合器ID。
+  aggregator_urn
+    string    资源聚合器标识符。
+  aggregator_type
+    string    聚合器类型。
+  account_aggregation_sources.domain_ids.[N]
+    array<string>    domain_id。
+  updated_at
+    string    资源聚合器更新时间。
+  created_at
+    string    资源聚合器创建时间。
+```
 
 ## 输出示例
 

@@ -164,42 +164,42 @@ hcloud ASM CreateMesh --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
+      "creationTimestamp": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "uid": "value"
+      "name": "string",
+      "uid": "string"
     },
     "spec": {
       "config": {
         "proxyConfig": {
-          "excludeIPRanges": "value",
-          "excludeInboundPorts": "value",
-          "excludeOutboundPorts": "value",
-          "includeIPRanges": "value",
-          "includeInboundPorts": "value",
-          "includeOutboundPorts": "value"
+          "excludeIPRanges": "string",
+          "excludeInboundPorts": "string",
+          "excludeOutboundPorts": "string",
+          "includeIPRanges": "string",
+          "includeInboundPorts": "string",
+          "includeOutboundPorts": "string"
         },
         "telemetryConfig": {
           "accessLogging": {
             "lts": [
               {
-                "logGroupID": "value",
-                "logStreamID": "value"
+                "logGroupID": "string",
+                "logStreamID": "string"
               }
             ]
           },
           "metrics": {
             "aom": [
               {
-                "instanceID": "value"
+                "instanceID": "string"
               }
             ]
           },
@@ -209,26 +209,26 @@ hcloud ASM CreateMesh --skeleton
             ],
             "extensionProviders": [
               {
-                "name": "value",
+                "name": "string",
                 "zipkin": {
-                  "port": 1,
-                  "service": "value"
+                  "port": 0,
+                  "service": "string"
                 }
               }
             ],
-            "randomSamplingPercentage": 1
+            "randomSamplingPercentage": 0
           }
         }
       },
       "extendParams": {
         "clusters": [
           {
-            "clusterID": "value",
+            "clusterID": "string",
             "injection": {
               "namespaces": {
                 "fieldSelector": {
-                  "key": "value",
-                  "operator": "value",
+                  "key": "string",
+                  "operator": "string",
                   "values": [
                     {}
                   ]
@@ -238,8 +238,8 @@ hcloud ASM CreateMesh --skeleton
             "installation": {
               "nodes": {
                 "fieldSelector": {
-                  "key": "value",
-                  "operator": "value",
+                  "key": "string",
+                  "operator": "string",
                   "values": [
                     {}
                   ]
@@ -252,16 +252,16 @@ hcloud ASM CreateMesh --skeleton
       "ipv6Enable": true,
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "type": "value",
-      "version": "value"
+      "type": "InCluster",
+      "version": "string"
     },
     "status": {
-      "phase": "value",
-      "updateTimestamp": "value"
+      "phase": "string",
+      "updateTimestamp": "string"
     }
   },
   "path": {

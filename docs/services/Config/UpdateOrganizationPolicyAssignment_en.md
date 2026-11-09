@@ -47,19 +47,19 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --custom_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].key
     optional    string    body    Specifies the tag key.
   --custom_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].values.[N]
-    optional    array<string>    body    Specifies tag values.
+    optional    array<string>    body    Specifies the tag value.
   --custom_policy_assignment_metadata.policy_filter_v2.region_ids.[N]
-    optional    array<string>    body    Specifies the region IDs.
+    optional    array<string>    body    Specifies the region ID.
   --custom_policy_assignment_metadata.policy_filter_v2.resource_ids.[N]
-    optional    array<string>    body    Specifies the resource list.
+    optional    array<string>    body    Specifies the resource ID.
   --custom_policy_assignment_metadata.policy_filter_v2.resource_types.[N]
-    optional    array<string>    body    Specifies the cloud services.
+    optional    array<string>    body    Specifies the resource type.For example: iam.users
   --custom_policy_assignment_metadata.policy_filter_v2.tag_key_logic
     optional    string    body    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
   --custom_policy_assignment_metadata.policy_filter_v2.tags.[N].key
     optional    string    body    Specifies the tag key.
   --custom_policy_assignment_metadata.policy_filter_v2.tags.[N].values.[N]
-    optional    array<string>    body    Specifies tag values.
+    optional    array<string>    body    Specifies the tag value.
   --excluded_accounts.[N]
     optional    array<string>    body    Specifies the accounts to be excluded from the assignment.
   --managed_policy_assignment_metadata.description
@@ -87,19 +87,19 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --managed_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].key
     optional    string    body    Specifies the tag key.
   --managed_policy_assignment_metadata.policy_filter_v2.exclude_tags.[N].values.[N]
-    optional    array<string>    body    Specifies tag values.
+    optional    array<string>    body    Specifies the tag value.
   --managed_policy_assignment_metadata.policy_filter_v2.region_ids.[N]
-    optional    array<string>    body    Specifies the region IDs.
+    optional    array<string>    body    Specifies the region ID.
   --managed_policy_assignment_metadata.policy_filter_v2.resource_ids.[N]
-    optional    array<string>    body    Specifies the resource list.
+    optional    array<string>    body    Specifies the resource ID.
   --managed_policy_assignment_metadata.policy_filter_v2.resource_types.[N]
-    optional    array<string>    body    Specifies the cloud services.
+    optional    array<string>    body    Specifies the resource type.For example: iam.users
   --managed_policy_assignment_metadata.policy_filter_v2.tag_key_logic
     optional    string    body    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
   --managed_policy_assignment_metadata.policy_filter_v2.tags.[N].key
     optional    string    body    Specifies the tag key.
   --managed_policy_assignment_metadata.policy_filter_v2.tags.[N].values.[N]
-    optional    array<string>    body    Specifies tag values.
+    optional    array<string>    body    Specifies the tag value.
 ```
 
 ## Examples
@@ -120,27 +120,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "custom_policy_assignment_metadata": {
-      "description": "value",
-      "function_urn": "value",
+      "description": "string",
+      "function_urn": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
+      "period": "One_Hour",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       },
       "policy_filter_v2": {
-        "exclude_tag_key_logic": "value",
+        "exclude_tag_key_logic": "AND",
         "exclude_tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -155,10 +155,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "resource_types": [
           {}
         ],
-        "tag_key_logic": "value",
+        "tag_key_logic": "AND",
         "tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -170,27 +170,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "managed_policy_assignment_metadata": {
-      "description": "value",
+      "description": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
-      "policy_definition_id": "value",
+      "period": "One_Hour",
+      "policy_definition_id": "string",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       },
       "policy_filter_v2": {
-        "exclude_tag_key_logic": "value",
+        "exclude_tag_key_logic": "AND",
         "exclude_tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -205,10 +205,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "resource_types": [
           {}
         ],
-        "tag_key_logic": "value",
+        "tag_key_logic": "AND",
         "tags": [
           {
-            "key": "value",
+            "key": "string",
             "values": [
               {}
             ]
@@ -216,7 +216,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ]
       }
     },
-    "organization_policy_assignment_name": "value"
+    "organization_policy_assignment_name": "string"
   },
   "path": {
     "organization_id": "value",
@@ -240,68 +240,56 @@ hcloud Config UpdateOrganizationPolicyAssignment --cli-profile=profileName --cli
 Successful response (HTTP 200) fields:
 
 ```text
-  created_at
-    string    Specifies the creation time.
-  description
-    string    Specifies the description information.
+  owner_id
+    string    Specifies the organization assignment creator.
   organization_id
     string    Specifies the organization ID.
+  organization_policy_assignment_urn
+    string    Specifies the unique ID of the organization assignment.
   organization_policy_assignment_id
     string    Specifies the organization assignment ID.
   organization_policy_assignment_name
     string    Specifies the organization assignment name.
-  organization_policy_assignment_urn
-    string    Specifies the unique ID of the organization assignment.
-  owner_id
-    string    Specifies the organization assignment creator.
-  parameters
-    object    Specifies the assignment parameters.
-  parameters.{*}
-    string    -
-  parameters.{*}.value
-    object    Specifies the value of the policy assignment parameter.
+  description
+    string    Specifies the description information.
   period
     string    Specifies the trigger period.
-  policy_definition_id
-    string    Specifies the policy ID.
-  policy_filter
-    string    -
   policy_filter.region_id
     string    Specifies the region ID.
-  policy_filter.resource_id
-    string    Specifies the resource ID.
   policy_filter.resource_provider
     string    Specifies the provider name.
   policy_filter.resource_type
     string    Specifies the resource type.
+  policy_filter.resource_id
+    string    Specifies the resource ID.
   policy_filter.tag_key
     string    Specifies the tag key.
   policy_filter.tag_value
     string    Specifies the tag value.
-  policy_filter_v2
-    string    -
-  policy_filter_v2.exclude_tag_key_logic
-    string    The logical relationship when parameter exclude_tags takes multiple values, for example: When the exclude_tags is "exclude_tags.1.key":"a", "exclude_tags.1.values":"a", "exclude_tags.2.key":"b", "exclude_tags.2.values":"b", if this parameter is set to AND, it means that the rule excludes resources that are bound with the tags a:a and b:b. If not specified, the default logic is OR.
-  policy_filter_v2.exclude_tags
-    array    Exclude Tags.
-  policy_filter_v2.exclude_tags.key
-    string    Specifies the tag key.
-  policy_filter_v2.exclude_tags.values
-    array    Specifies tag values.
-  policy_filter_v2.region_ids
-    array    Specifies the region IDs.
-  policy_filter_v2.resource_ids
-    array    Specifies the resource list.
-  policy_filter_v2.resource_types
-    array    Specifies the cloud services.
+  policy_filter_v2.region_ids.[N]
+    array<string>    Specifies the region ID.
+  policy_filter_v2.resource_types.[N]
+    array<string>    Specifies the resource type.For example: iam.users
+  policy_filter_v2.resource_ids.[N]
+    array<string>    Specifies the resource ID.
   policy_filter_v2.tag_key_logic
     string    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
-  policy_filter_v2.tags
-    array    Tags.
-  policy_filter_v2.tags.key
+  policy_filter_v2.tags.[N].key
     string    Specifies the tag key.
-  policy_filter_v2.tags.values
-    array    Specifies tag values.
+  policy_filter_v2.tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  policy_filter_v2.exclude_tag_key_logic
+    string    The logical relationship when parameter exclude_tags takes multiple values, for example: When the exclude_tags is "exclude_tags.1.key":"a", "exclude_tags.1.values":"a", "exclude_tags.2.key":"b", "exclude_tags.2.values":"b", if this parameter is set to AND, it means that the rule excludes resources that are bound with the tags a:a and b:b. If not specified, the default logic is OR.
+  policy_filter_v2.exclude_tags.[N].key
+    string    Specifies the tag key.
+  policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  policy_definition_id
+    string    Specifies the policy ID.
+  created_at
+    string    Specifies the creation time.
   updated_at
     string    Specifies the update time.
 ```

@@ -53,10 +53,10 @@ hcloud ELB UpdateLoadbalancer/v2 --skeleton
   "body": {
     "loadbalancer": {
       "admin_state_up": true,
-      "description": "value",
-      "name": "value",
-      "protection_reason": "value",
-      "protection_status": "value"
+      "description": "string",
+      "name": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection"
     }
   },
   "path": {

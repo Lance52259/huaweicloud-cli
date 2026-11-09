@@ -68,6 +68,32 @@ hcloud Config ListOrganizationConformancePacks --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  organization_conformance_packs.[N].org_conformance_pack_id
+    string    组织合规规则包ID。
+  organization_conformance_packs.[N].org_conformance_pack_name
+    string    组织合规规则包名称。
+  organization_conformance_packs.[N].owner_id
+    string    组织合规规则包创建者。
+  organization_conformance_packs.[N].organization_id
+    string    组织ID
+  organization_conformance_packs.[N].org_conformance_pack_urn
+    string    组织合规规则包资源唯一标识。
+  organization_conformance_packs.[N].vars_structure.[N].var_key
+    string    参数名称。
+  organization_conformance_packs.[N].vars_structure.[N].var_value
+    object    参数的值。
+  organization_conformance_packs.[N].created_at
+    string    组织合规规则包创建时间。
+  organization_conformance_packs.[N].updated_at
+    string    组织合规规则包更新时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

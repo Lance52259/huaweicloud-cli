@@ -55,11 +55,11 @@ hcloud DDS ResizeInstanceVolume --skeleton
   "body": {
     "is_auto_pay": true,
     "volume": {
-      "group_id": "value",
+      "group_id": "string",
       "node_ids": [
         {}
       ],
-      "size": "value"
+      "size": "string"
     }
   },
   "path": {

@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --dc_attachment
-    required    object    body    -
   --dc_attachment.cloud_connection_region_id
     required    string    body    Region ID of the cloud connection.
   --dc_attachment.cloud_connection_site_code
@@ -64,22 +62,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "dc_attachment": {
-      "bandwidth_size": 1,
-      "cloud_connection_region_id": "value",
-      "cloud_connection_site_code": "value",
-      "dc_gateway_id": "value",
-      "dc_gateway_project_id": "value",
-      "dc_gateway_region_id": "value",
-      "dc_gateway_site_code": "value",
-      "dc_gateway_type": "value",
-      "description": "value",
-      "global_connection_bandwidth_id": "value",
-      "name": "value"
+      "bandwidth_size": 20,
+      "cloud_connection_region_id": "region-abc",
+      "cloud_connection_site_code": "site-abc",
+      "dc_gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "dc_gateway_project_id": "32f7402e18154ce5861c9989df956394",
+      "dc_gateway_region_id": "region-abc",
+      "dc_gateway_site_code": "site-abc",
+      "dc_gateway_type": "gdgw",
+      "description": "description",
+      "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "name": "name"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -96,6 +94,54 @@ hcloud CC CreateCloudConnectionDcAttachment/v3 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  dc_attachment.id
+    string    Instance ID.
+  dc_attachment.name
+    string    Instance name.
+  dc_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  dc_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  dc_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  dc_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  dc_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  dc_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  dc_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  dc_attachment.dc_gateway_id
+    string    ID of a DC gateway.
+  dc_attachment.dc_gateway_type
+    string    DC gateway type. **gdgw**: global DC gateway
+  dc_attachment.dc_gateway_project_id
+    string    Project ID of a DC gateway.
+  dc_attachment.dc_gateway_region_id
+    string    Region ID.
+  dc_attachment.dc_gateway_site_code
+    string    Site code.
+  dc_attachment.dc_gateway_peer_link_id
+    string    Attachment ID of a DC gateway.
+  dc_attachment.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  dc_attachment.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  dc_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

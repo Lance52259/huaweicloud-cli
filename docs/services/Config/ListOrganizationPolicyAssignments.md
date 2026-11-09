@@ -68,6 +68,66 @@ hcloud Config ListOrganizationPolicyAssignments --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  organization_policy_assignments.[N].owner_id
+    string    组织合规规则创建者。
+  organization_policy_assignments.[N].organization_id
+    string    组织ID。
+  organization_policy_assignments.[N].organization_policy_assignment_urn
+    string    组织合规规则资源唯一标识。
+  organization_policy_assignments.[N].organization_policy_assignment_id
+    string    组织合规规则ID。
+  organization_policy_assignments.[N].organization_policy_assignment_name
+    string    组织合规规则名称。
+  organization_policy_assignments.[N].description
+    string    描述信息。
+  organization_policy_assignments.[N].period
+    string    触发周期。
+  organization_policy_assignments.[N].policy_filter.region_id
+    string    区域ID
+  organization_policy_assignments.[N].policy_filter.resource_provider
+    string    云服务名称
+  organization_policy_assignments.[N].policy_filter.resource_type
+    string    资源类型
+  organization_policy_assignments.[N].policy_filter.resource_id
+    string    资源ID
+  organization_policy_assignments.[N].policy_filter.tag_key
+    string    标签键
+  organization_policy_assignments.[N].policy_filter.tag_value
+    string    标签值
+  organization_policy_assignments.[N].policy_filter_v2.region_ids.[N]
+    array<string>    区域ID
+  organization_policy_assignments.[N].policy_filter_v2.resource_types.[N]
+    array<string>    云服务类型，例如iam.users
+  organization_policy_assignments.[N].policy_filter_v2.resource_ids.[N]
+    array<string>    资源ID
+  organization_policy_assignments.[N].policy_filter_v2.tag_key_logic
+    string    参数tags的取值逻辑，例如tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  organization_policy_assignments.[N].policy_filter_v2.tags.[N].key
+    string    标签key
+  organization_policy_assignments.[N].policy_filter_v2.tags.[N].values.[N]
+    array<string>    标签值
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tag_key_logic
+    string    参数exclude_tags的取值逻辑，例如exclude_tags设置了a:a和b:b，当取值AND时，表示规则仅对同时绑定了a:a和b:b的资源生效；当取值为OR时，表示规则对任何绑定了a:a或b:b的资源生效。
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tags.[N].key
+    string    标签key
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    标签值
+  organization_policy_assignments.[N].parameters.{*}.value
+    object    规则参数值
+  organization_policy_assignments.[N].policy_definition_id
+    string    策略ID。
+  organization_policy_assignments.[N].created_at
+    string    创建时间。
+  organization_policy_assignments.[N].updated_at
+    string    更新时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

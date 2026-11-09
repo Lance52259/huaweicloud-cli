@@ -44,7 +44,7 @@ hcloud IDT EnableLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}

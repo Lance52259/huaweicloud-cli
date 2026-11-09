@@ -111,19 +111,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "approver_user_id": "value",
-    "approver_user_name": "value",
+    "approver_user_id": "string",
+    "approver_user_name": "string",
     "biz_infos": [
       {
-        "biz_id": "value",
-        "biz_type": "value",
-        "env_type": "value"
+        "biz_id": "string",
+        "biz_type": "TABLE_MODE",
+        "env_type": "INVALID_TYPE"
       }
     ],
-    "email": "value",
-    "env_type": "value",
+    "email": "string",
+    "env_type": "INVALID_TYPE",
     "fast_approval": true,
-    "schedule_time": "value"
+    "schedule_time": "string"
   },
   "path": {
     "project_id": "value"

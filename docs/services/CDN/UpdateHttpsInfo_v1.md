@@ -60,17 +60,17 @@ hcloud CDN UpdateHttpsInfo/v1 --skeleton
 {
   "body": {
     "https": {
-      "cert_name": "value",
-      "certificate": "value",
-      "certificate_type": 1,
+      "cert_name": "string",
+      "certificate": "string",
+      "certificate_type": 0,
       "force_redirect_config": {
-        "redirect_type": "value",
-        "switch": 1
+        "redirect_type": "string",
+        "switch": 0
       },
-      "force_redirect_https": 1,
-      "http2": 1,
-      "https_status": 1,
-      "private_key": "value"
+      "force_redirect_https": 0,
+      "http2": 0,
+      "https_status": 0,
+      "private_key": "string"
     }
   },
   "path": {

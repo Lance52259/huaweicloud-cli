@@ -453,86 +453,86 @@ hcloud Live ModifyOttChannelInfoEndPoints/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
     "endpoints": [
       {
         "dash_package": [
           {
-            "ad_marker": "value",
-            "ads": "value",
+            "ad_marker": "xml+bin",
+            "ads": {},
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "min_buffer_time": 1,
-            "minimum_update_period": 1,
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "min_buffer_time": 0,
+            "minimum_update_period": 0,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "suggested_presentation_delay": 1,
-            "url": "value"
+            "suggested_presentation_delay": 0,
+            "url": "your.pull.domain.com/ott/test/index.mpd"
           }
         ],
         "hls_package": [
@@ -540,156 +540,156 @@ hcloud Live ModifyOttChannelInfoEndPoints/v1 --skeleton
             "ad_marker": [
               {}
             ],
-            "ads": "value",
+            "ads": {},
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "hls_version": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "hls_version": "string",
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "url": "value"
+            "url": "your.pull.domain.com/ott/test/index.m3u8"
           }
         ],
         "mss_package": [
           {
             "allow_all_ip_access": true,
             "cdn_identifier_header": {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             },
-            "delay_segment": 1,
+            "delay_segment": 0,
             "enable_access": true,
             "encryption": {
-              "encryption_method": "value",
+              "encryption_method": "SAMPLE-AES",
               "http_headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "string",
+                  "value": "string"
                 }
               ],
-              "key_rotation_interval_seconds": 1,
-              "level": "value",
-              "request_mode": "value",
-              "resource_id": "value",
-              "speke_version": "value",
+              "key_rotation_interval_seconds": 0,
+              "level": "content",
+              "request_mode": "direct_http",
+              "resource_id": "string",
+              "speke_version": 1,
               "system_ids": [
                 {}
               ],
-              "url": "value",
-              "urn": "value"
+              "url": "string",
+              "urn": "string"
             },
-            "ext_args": "value",
-            "id": "value",
-            "ip_whitelist": "value",
-            "manifest_name": "value",
+            "ext_args": {},
+            "id": "374e48f3ce",
+            "ip_whitelist": "string",
+            "manifest_name": "string",
             "manifest_selection": {
-              "max_video_bandwidth": 1,
-              "min_video_bandwidth": 1,
-              "stream_order": "value"
+              "max_video_bandwidth": 0,
+              "min_video_bandwidth": 0,
+              "stream_order": "ORIGINAL"
             },
-            "origin_domain_master": "value",
-            "origin_domain_slave": "value",
-            "playlist_window_seconds": 1,
+            "origin_domain_master": "string",
+            "origin_domain_slave": "string",
+            "playlist_window_seconds": 0,
             "request_args": {
               "live": [
                 {
-                  "delay": "value",
-                  "unit": "value"
+                  "delay": "string",
+                  "unit": "string"
                 }
               ],
               "record": [
                 {
-                  "end_time": "value",
-                  "format": "value",
-                  "start_time": "value",
-                  "unit": "value"
+                  "end_time": "string",
+                  "format": "string",
+                  "start_time": "string",
+                  "unit": "string"
                 }
               ],
               "timeshift": [
                 {
-                  "back_time": "value",
-                  "unit": "value"
+                  "back_time": "string",
+                  "unit": "string"
                 }
               ]
             },
-            "segment_duration_seconds": 1,
-            "slave_url": "value",
+            "segment_duration_seconds": 0,
+            "slave_url": "string",
             "stream_selection": [
               {
-                "key": "value",
-                "max_bandwidth": 1,
-                "min_bandwidth": 1
+                "key": "your.pull.domain.com/ott/test.manifest",
+                "max_bandwidth": 0,
+                "min_bandwidth": 0
               }
             ],
-            "url": "value"
+            "url": "your.pull.domain.com/ott/test.manifest"
           }
         ]
       }
     ],
-    "id": "value"
+    "id": "channelId"
   },
   "path": {
     "project_id": "value"

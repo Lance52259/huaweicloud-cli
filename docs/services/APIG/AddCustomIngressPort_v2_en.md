@@ -37,6 +37,22 @@ hcloud APIG AddCustomIngressPort/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  ingress_port
+    integer    Inbound port number. The value ranges from 1024 to 49151.
+  ingress_port_id
+    string    Inbound port ID.
+  protocol
+    string    Custom inbound port protocol. 
+    - HTTP: The inbound port uses HTTP. 
+    - HTTPS: The inbound port uses HTTPS.
+  status
+    string    The status of the custom inbound port. 
+    - normal: The inbound port is normal. 
+    - abnormal: The inbound port is abnormal and cannot be used.
+```
 
 ## Output Examples
 

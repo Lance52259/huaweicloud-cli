@@ -33,6 +33,27 @@ hcloud APIG ListInstanceConfigsV2/v2 --cli-profile=profileName --project_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  configs.[N].config_id
+    string    Quota ID.
+  configs.[N].config_name
+    string    Quota name.
+  configs.[N].config_time
+    string    Time when the quota is created.
+  configs.[N].config_value
+    string    Quota value.
+    
+    It indicates the value of the quota for the current gateway.
+  configs.[N].remark
+    string    Quota description.
+    - INSTANCE_NUM_LIMIT: Maximum number of gateways that you can create.
+```
 
 ## Output Examples
 

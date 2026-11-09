@@ -173,100 +173,100 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_urn": "value",
-    "enterprise_project_id": "value",
+    "agency_urn": "string",
+    "enterprise_project_id": "string",
     "extend_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": "string"
     },
     "hour_package_resources": [
       {
         "create_desktops": {
           "apply_shared_vpc_dedicated_param": {
-            "address": "value",
+            "address": "string",
             "availability_zone": [
               {}
             ],
-            "port": 1
+            "port": 0
           },
-          "availability_zone": "value",
-          "buy_type": "value",
+          "availability_zone": "string",
+          "buy_type": "string",
           "data_volumes": [
             {
-              "iops": 1,
-              "kms_id": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "iops": 0,
+              "kms_id": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ],
           "desktop_ips": [
             {}
           ],
-          "desktop_name": "value",
-          "desktop_name_policy_id": "value",
-          "desktop_type": "value",
+          "desktop_name": "string",
+          "desktop_name_policy_id": "string",
+          "desktop_type": "DEDICATED",
           "desktops": [
             {
-              "computer_name": "value",
-              "copy_volume_desktop_id": "value",
+              "computer_name": "string",
+              "copy_volume_desktop_id": "string",
               "copy_volume_ids": [
                 {}
               ],
-              "desktop_name_prefix": "value",
-              "domain": "value",
+              "desktop_name_prefix": "string",
+              "domain": "string",
               "if_delete_old_desktop": true,
-              "os_host_name": "value",
-              "user_email": "value",
-              "user_group": "value",
-              "user_name": "value",
-              "user_phone": "value"
+              "os_host_name": "string",
+              "user_email": "string",
+              "user_group": "string",
+              "user_name": "string",
+              "user_phone": "string"
             }
           ],
-          "domain": "value",
+          "domain": "string",
           "eip": {
-            "bandwidth_size": 1,
-            "charge_mode": "value",
-            "id": "value",
-            "type": "value"
+            "bandwidth_size": 0,
+            "charge_mode": "TRAFFIC",
+            "id": "string",
+            "type": "string"
           },
           "email_notification": true,
-          "enterprise_project_id": "value",
-          "hour_package_offering_id": "value",
-          "hour_package_product_id": "value",
+          "enterprise_project_id": "string",
+          "hour_package_offering_id": "string",
+          "hour_package_product_id": "string",
           "if_mount_old_desktop_disk": true,
-          "image_id": "value",
-          "image_type": "value",
+          "image_id": "string",
+          "image_type": "string",
           "nics": [
             {
-              "subnet_id": "value"
+              "subnet_id": "string"
             }
           ],
-          "ou_name": "value",
-          "product_id": "value",
+          "ou_name": "string",
+          "product_id": "string",
           "root_volume": {
-            "iops": 1,
-            "kms_id": "value",
-            "size": 1,
-            "throughput": 1,
-            "type": "value"
+            "iops": 0,
+            "kms_id": "string",
+            "size": 0,
+            "throughput": 0,
+            "type": "string"
           },
           "security_groups": [
             {
-              "id": "value"
+              "id": "string"
             }
           ],
-          "size": 1,
+          "size": 0,
           "tags": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ]
         },
-        "is_auto_renew": 1,
-        "period_num": 1,
-        "period_type": 1,
-        "used_up_policy": "value"
+        "is_auto_renew": 0,
+        "period_num": 0,
+        "period_type": 0,
+        "used_up_policy": "SHUTDOWN_OR_HIBERNATE"
       }
     ]
   },

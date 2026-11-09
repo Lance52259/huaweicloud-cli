@@ -84,21 +84,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
-    "owner": "value",
-    "retrieve_table_id": "value",
-    "retrieve_table_name": "value",
-    "script": "value",
-    "script_name": "value",
+    "category": "ANALYSIS",
+    "description": "test description",
+    "directory": "Directory group.",
+    "owner": 0,
+    "retrieve_table_id": "00000000-0000-0000-0000-000000000000",
+    "retrieve_table_name": "demo_table",
+    "script": "select status, count(*) as count from table group by status",
+    "script_name": "Script.",
     "script_params": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "script_type": "value"
+    "script_type": "RETRIEVE_SQL"
   },
   "path": {
     "project_id": "value",

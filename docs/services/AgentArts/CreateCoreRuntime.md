@@ -437,23 +437,23 @@ hcloud AgentArts CreateCoreRuntime --skeleton
 ```json
 {
   "body": {
-    "agent_gateway_id": "value",
-    "arch": "value",
+    "agent_gateway_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "arch": "arm64",
     "artifact_source": {
       "commands": [
         {}
       ],
-      "swr_instance_id": "value",
-      "url": "value"
+      "swr_instance_id": "a8f6b2e1-2222-2222-2222-123456789012",
+      "url": "swr.cn-north-7.myhuaweicloud.com/agentrun/ai-assistant:v1.0.0"
     },
-    "description": "value",
+    "description": "首版本",
     "environment_variables": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "execution_agency_name": "value",
+    "execution_agency_name": "default-agency",
     "identity_configuration": {
       "authorizer_configuration": {
         "custom_jwt": {
@@ -469,80 +469,80 @@ hcloud AgentArts CreateCoreRuntime --skeleton
           "custom_claims": [
             {
               "authorizing_claim_match_value": {
-                "claim_match_operator": "value",
+                "claim_match_operator": "EQUALS",
                 "claim_match_value": {
-                  "match_value_string": "value",
+                  "match_value_string": "string",
                   "match_value_string_list": [
                     {}
                   ]
                 }
               },
-              "inbound_token_claim_name": "value",
-              "inbound_token_claim_value_type": "value"
+              "inbound_token_claim_name": "string",
+              "inbound_token_claim_value_type": "STRING"
             }
           ],
-          "discovery_url": "value"
+          "discovery_url": "string"
         },
         "key_auth": {
           "api_keys": [
             {
-              "api_key": "value",
-              "api_key_name": "value"
+              "api_key": "string",
+              "api_key_name": "string"
             }
           ]
         }
       },
-      "authorizer_type": "value"
+      "authorizer_type": "CUSTOM_JWT"
     },
     "invoke_config": {
       "file_transfer_config": {
         "enabled": true
       },
-      "port": 1,
-      "protocol": "value",
-      "url_match_type": "value"
+      "port": 8080,
+      "protocol": "HTTP",
+      "url_match_type": "ACCURATE_MATCH"
     },
-    "name": "value",
+    "name": "Agent-HelloWorld",
     "network_config": {
-      "network_mode": "value",
+      "network_mode": "VPC",
       "vpc_config": {
         "security_group_ids": [
           {}
         ],
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "2e79ba05-8e10-41f6-9650-00fea3ca24cc",
+        "vpc_id": "1a2ac6ec-c5ae-40f9-9677-bd73f37c0de5"
       }
     },
     "observability": {
       "logs": {
         "enabled": true,
-        "group_id": "value",
-        "project_id": "value",
-        "stream_id": "value"
+        "group_id": "xx-xx",
+        "project_id": "end_user_lts_project",
+        "stream_id": "end_user_lts_stream"
       },
       "metrics": {
         "enabled": true,
-        "instance_id": "value"
+        "instance_id": "xx-xx"
       },
       "tracing": {
         "enabled": true,
-        "service_group": "value"
+        "service_group": "app-user"
       }
     },
     "storage_config": {
       "sfs_turbo": [
         {
-          "mount_path": "value",
-          "read_only": true,
-          "sfs_path": "value",
-          "sfs_turbo_id": "value"
+          "mount_path": "/mnt/kb",
+          "read_only": false,
+          "sfs_path": "/shared/knowledge_base",
+          "sfs_turbo_id": "a8f6b2e1-1111-1111-1111-123456789012"
         }
       ]
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }

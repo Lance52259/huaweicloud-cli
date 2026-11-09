@@ -40,7 +40,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": 1,
+    "group_id": 8,
     "instance_ids": [
       {}
     ]

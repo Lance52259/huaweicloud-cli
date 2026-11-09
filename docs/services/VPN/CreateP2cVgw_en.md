@@ -19,6 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --X-Client-Token
     optional    string    header    Specifies an idempotence identifier.
+  --p2c_vpn_gateway
+    required    string    body    Specifies the p2c vpn gateway.
   --p2c_vpn_gateway.connect_subnet
     required    string    body    Specifies the ID of the VPC subnet used by the P2C VPN gateway.Standard UUID
   --p2c_vpn_gateway.vpc_id
@@ -91,25 +93,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "availability_zone_ids": [
         {}
       ],
-      "connect_subnet": "value",
+      "connect_subnet": "string",
       "eip": {
-        "bandwidth_name": "value",
-        "bandwidth_size": 1,
-        "charge_mode": "value",
-        "id": "value",
-        "type": "value"
+        "bandwidth_name": "string",
+        "bandwidth_size": 0,
+        "charge_mode": "bandwidth",
+        "id": "f1469b4a-df0b-4a98-a538-bb7de91cf493",
+        "type": "5_bgp"
       },
-      "enterprise_project_id": "value",
-      "flavor": "value",
-      "max_connection_number": 1,
-      "name": "value",
+      "enterprise_project_id": "string",
+      "flavor": "Professional1",
+      "max_connection_number": 0,
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

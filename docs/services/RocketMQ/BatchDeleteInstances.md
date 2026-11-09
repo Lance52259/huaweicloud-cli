@@ -73,8 +73,8 @@ hcloud RocketMQ BatchDeleteInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "all_failure": "value",
+    "action": "delete",
+    "all_failure": "reliability",
     "force_delete": true,
     "instances": [
       {}

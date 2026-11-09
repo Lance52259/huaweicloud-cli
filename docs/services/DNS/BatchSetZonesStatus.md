@@ -56,7 +56,7 @@ hcloud DNS BatchSetZonesStatus --skeleton
 ```json
 {
   "body": {
-    "status": "value",
+    "status": "string",
     "zone_ids": [
       {}
     ]

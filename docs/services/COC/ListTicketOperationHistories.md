@@ -54,18 +54,18 @@ hcloud COC ListTicketOperationHistories --skeleton
 {
   "body": {
     "sort_filter": {
-      "field": "value",
-      "name": "value",
-      "operator": "value",
+      "field": "title",
+      "name": "title_like",
+      "operator": "in",
       "values": [
         {}
       ]
     },
     "string_filters": [
       {
-        "field": "value",
-        "name": "value",
-        "operator": "value",
+        "field": "title",
+        "name": "title_like",
+        "operator": "in",
         "values": [
           {}
         ]

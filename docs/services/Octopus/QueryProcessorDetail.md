@@ -34,42 +34,42 @@ hcloud Octopus QueryProcessorDetail --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    元数据
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     string    算子详情信息
+  payload.item.id
+    integer    id
+  payload.item.user_id
+    string    用户id
+  payload.item.project_id
+    string    项目id
+  payload.item.output_type
+    string    输出类型
   payload.item.config
     string    算子配置
   payload.item.config.command
     string    启动命令
-  payload.item.create_at
-    integer    创建时间，UTC标准时间毫秒时间戳
+  payload.item.name
+    string    名称
   payload.item.description
     string    描述
-  payload.item.id
-    integer    id
+  payload.item.visibility
+    string    可见范围
+  payload.item.update_at
+    integer    更新时间，UTC标准时间毫秒时间戳
+  payload.item.create_at
+    integer    创建时间，UTC标准时间毫秒时间戳
   payload.item.image_repo_id
     integer    镜像仓库id
   payload.item.image_version
     integer    镜像仓库版本号
-  payload.item.name
-    string    名称
-  payload.item.output_type
-    string    输出类型
-  payload.item.project_id
-    string    项目id
-  payload.item.update_at
-    integer    更新时间，UTC标准时间毫秒时间戳
-  payload.item.user_id
-    string    用户id
-  payload.item.visibility
-    string    可见范围
   payload.item.workspace_id
     string    工作空间id
+  meta_info
+    string    元数据
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

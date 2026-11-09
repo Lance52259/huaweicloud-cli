@@ -31,6 +31,63 @@ hcloud APIG ShowDetailsOfCertificateV2/v2 --cli-profile=profileName --project_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  algorithm_type
+    string    Certificate algorithm type:
+    - RSA
+    - ECC
+    - SM2
+  common_name
+    string    Domain name.
+  create_time
+    string    Creation time.
+  id
+    string    Certificate ID.
+  instance_id
+    string    Gateway ID.
+    
+    - If type is set to global, the default value is common.
+    - If type is set to instance, a gateway ID is displayed.
+  is_has_trusted_root_ca
+    boolean    Whether a trusted root certificate (CA) exists. The value is true if trusted_root_ca exists in the bound certificate.
+  name
+    string    Certificate name.
+  not_after
+    string    Expiration time.
+  project_id
+    string    Project ID.
+  san.[N]
+    array<string>    SAN domain name.
+  signature_algorithm
+    string    Signature algorithm.
+  type
+    string    Certificate type.
+    
+    - global: Global certificate.
+    - instance: Gateway certificate.
+  update_time
+    string    Update time.
+  country.[N]
+    array<string>    Country or region.
+  issuer.[N]
+    array<string>    Issuer.
+  locality.[N]
+    array<string>    City.
+  not_before
+    string    Effective time.
+  organization.[N]
+    array<string>    Company or organization.
+  organizational_unit.[N]
+    array<string>    Department.
+  serial_number
+    string    Serial number.
+  state.[N]
+    array<string>    State or province.
+  version
+    integer    Version.
+```
 
 ## Output Examples
 

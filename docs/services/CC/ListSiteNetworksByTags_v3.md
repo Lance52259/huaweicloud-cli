@@ -21,7 +21,7 @@
   --tags.[N].key
     required    string    body    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
   --tags.[N].values.[N]
-    required    array<string>    body    相同键的值列表
+    required    array<string>    body    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
 ```
 
 ## 请求示例
@@ -43,7 +43,7 @@ hcloud CC ListSiteNetworksByTags/v3 --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -51,7 +51,7 @@ hcloud CC ListSiteNetworksByTags/v3 --skeleton
     ]
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -73,122 +73,14 @@ hcloud CC ListSiteNetworksByTags/v3 --cli-profile=profileName --cli-jsonInput=re
 ```text
   request_id
     string    请求ID。
-  page_info
-    string    -
   page_info.next_marker
     string    向后分页标识符。
   page_info.previous_marker
     string    向前分页标识符。
   page_info.current_count
     integer    当前列表中资源数量。
-  site_networks
-    array    分支网络列表。
-  site_networks.id
-    string    -
-  site_networks.name
-    string    -
-  site_networks.description
-    string    实例描述。不支持 <>。
-  site_networks.created_at
-    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_networks.updated_at
-    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_networks.domain_id
-    string    -
-  site_networks.state
-    string    -
-  site_networks.enterprise_project_id
-    string    实例所属企业项目ID。
-  site_networks.apply_policy_id
-    string    应用策略ID。
-  site_networks.tags
-    array    实例标签。
-  site_networks.tags.key
-    string    -
-  site_networks.tags.value
-    string    -
-  site_networks.topology
-    string    -
-  site_networks.connections
-    array    分支连接列表。
-  site_networks.connections.id
-    string    -
-  site_networks.connections.site_network_id
-    string    分支网络ID。
-  site_networks.connections.state
-    string    -
-  site_networks.connections.created_at
-    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_networks.connections.updated_at
-    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
-  site_networks.connections.edge_pair
-    array    分支网络连接的两个端点定义，长度固定为2的数组。
-  site_networks.connections.edge_pair.id
-    string    -
-  site_networks.connections.edge_pair.region_id
-    string    -
-  site_networks.connections.edge_pair.gateway_id
-    string    网关的ID。
-  site_networks.connections.edge_pair.gateway_type
-    string    -
-  site_networks.connections.edge_pair.site_code
-    string    -
-  site_networks.connections.edge_pair.project_id
-    string    -
-  site_networks.connections.cross_region_type
-    string    -
-  site_networks.connections.global_connection_bandwidth_id
-    string    全域互联带宽ID。
-  site_networks.connections.bandwidth_size
-    string    -
-  site_networks.connections.is_frozen
-    boolean    是否冻结。
-  site_networks.connections.frozen_effect
-    string    -
-  site_networks.connections.is_bind_bandwidth
-    boolean    是否绑定带宽包。
-  site_networks.hub_site
-    string    -
-  site_networks.hub_site.region_id
-    string    -
-  site_networks.hub_site.project_id
-    string    -
-  site_networks.hub_site.gateway_type
-    string    -
-  site_networks.hub_site.gateway_id
-    string    网关的ID。
-  site_networks.hub_site.site_code
-    string    -
-  site_networks.hub_site.asn
-    integer    网络实例BGP协议的AS号。
-  site_networks.sites
-    array    点对点拓扑或者网状拓扑中的节点。
-  site_networks.sites.region_id
-    string    -
-  site_networks.sites.project_id
-    string    -
-  site_networks.sites.gateway_type
-    string    -
-  site_networks.sites.gateway_id
-    string    网关的ID。
-  site_networks.sites.site_code
-    string    -
-  site_networks.sites.asn
-    integer    网络实例BGP协议的AS号。
-  site_networks.spoke_sites
-    string    -
-  site_networks.spoke_sites.region_id
-    string    -
-  site_networks.spoke_sites.project_id
-    string    -
-  site_networks.spoke_sites.gateway_type
-    string    -
-  site_networks.spoke_sites.gateway_id
-    string    网关的ID。
-  site_networks.spoke_sites.site_code
-    string    -
-  site_networks.spoke_sites.asn
-    integer    网络实例BGP协议的AS号。
+  site_networks.[N]
+    array<string>    分支网络。
 ```
 
 ## 输出示例
@@ -198,82 +90,22 @@ hcloud CC ListSiteNetworksByTags/v3 --cli-profile=profileName --cli-jsonInput=re
 ```json
 {
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
+    "current_count": 1
   },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "site_networks": [
     {
-      "apply_policy_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
       "connections": [
         {
-          "bandwidth_size": 20,
-          "created_at": "string",
-          "cross_region_type": "intra-region",
-          "edge_pair": [
-            {
-              "gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-              "gateway_type": "GDGW",
-              "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-              "project_id": "32f7402e18154ce5861c9989df956394",
-              "region_id": "region-abc",
-              "site_code": "site-abc"
-            }
-          ],
-          "frozen_effect": "RELEASABLE",
-          "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-          "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-          "is_bind_bandwidth": false,
-          "is_frozen": false,
-          "site_network_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-          "state": "AVAILABLE",
-          "updated_at": "string"
+          "is_bind_bandwidth": false
         }
       ],
-      "created_at": "string",
-      "description": "description",
-      "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-      "enterprise_project_id": "0c478f9e-73a4-4c45-b9bc-b2c3bfc0d4c0",
-      "hub_site": {
-        "asn": 64512,
-        "gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "gateway_type": "GDGW",
-        "project_id": "32f7402e18154ce5861c9989df956394",
-        "region_id": "region-abc",
-        "site_code": "site-abc"
-      },
-      "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-      "name": "name",
+      "hub_site": {},
       "sites": [
-        {
-          "asn": 64512,
-          "gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-          "gateway_type": "GDGW",
-          "project_id": "32f7402e18154ce5861c9989df956394",
-          "region_id": "region-abc",
-          "site_code": "site-abc"
-        }
+        {}
       ],
       "spoke_sites": [
-        {
-          "asn": 64512,
-          "gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-          "gateway_type": "GDGW",
-          "project_id": "32f7402e18154ce5861c9989df956394",
-          "region_id": "region-abc",
-          "site_code": "site-abc"
-        }
-      ],
-      "state": "AVAILABLE",
-      "tags": [
-        {
-          "key": "key",
-          "value": "value"
-        }
-      ],
-      "topology": "mesh",
-      "updated_at": "string"
+        {}
+      ]
     }
   ]
 }

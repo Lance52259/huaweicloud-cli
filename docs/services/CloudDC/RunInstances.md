@@ -81,26 +81,26 @@ hcloud CloudDC RunInstances --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "image_id": "value",
-    "max_count": 1,
+    "description": "string",
+    "image_id": "0b982ae2-a5cc-4a3f-94d8-735d0b724f88",
+    "max_count": 2,
     "metadata": {
       "{*}": "value"
     },
     "min_count": 1,
-    "name": "value",
+    "name": "test-name",
     "network_interfaces": [
       {
-        "subnet_id": "value"
+        "subnet_id": "696e4af7-e788-4dda-9866-61dcd30e0b88"
       }
     ],
-    "password": "value",
+    "password": "Qwe@123asda",
     "placement": {
       "server_id_set": [
         {}
       ]
     },
-    "vpc_id": "value"
+    "vpc_id": "4cba9711-2f53-4300-a52e-2442773acaac"
   },
   "path": {
     "project_id": "value"

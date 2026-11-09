@@ -78,15 +78,15 @@ hcloud BCC SetProtectionConfiguration --skeleton
 {
   "body": {
     "db_backup_policy": {
-      "differential_period": "value",
+      "differential_period": 1,
       "keep_days": 1,
-      "period": "value",
-      "start_time": "value"
+      "period": 1,
+      "start_time": "21:00-22:00"
     },
     "db_offsite_backup_policy": {
-      "backup_type": "value",
-      "destination_project_id": "value",
-      "destination_region": "value",
+      "backup_type": "auto",
+      "destination_project_id": "6e0251c544894fe989f64a4e04da7fc4",
+      "destination_region": "region-xx-7",
       "keep_days": 1
     },
     "ids": [
@@ -94,21 +94,21 @@ hcloud BCC SetProtectionConfiguration --skeleton
     ],
     "local_vaults": [
       {
-        "encrypted": true,
+        "encrypted": false,
         "policy_enable": true,
-        "policy_id": "value",
-        "vault_id": "value",
-        "worm": true
+        "policy_id": "03bc7d8d-01fc-4634-87eb-b113b9ee984d",
+        "vault_id": "037ac31c-cc58-4fdd-9695-50b1ed4c2590",
+        "worm": false
       }
     ],
-    "protect_engine": "value",
+    "protect_engine": "cbr",
     "remote_vaults": [
       {
-        "encrypted": true,
+        "encrypted": false,
         "policy_enable": true,
-        "policy_id": "value",
-        "vault_id": "value",
-        "worm": true
+        "policy_id": "03bc7d8d-01fc-4634-87eb-b113b9ee984d",
+        "vault_id": "037ac31c-cc58-4fdd-9695-50b1ed4c2590",
+        "worm": false
       }
     ]
   },

@@ -31,6 +31,16 @@ hcloud ER ListAvailabilityZone --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  availability_zones.[N].code
+    string    可用区编码
+  availability_zones.[N].state
+    string    可用区是否可用available|unavailable
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

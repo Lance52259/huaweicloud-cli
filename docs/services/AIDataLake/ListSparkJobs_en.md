@@ -80,8 +80,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --page_reverse
     optional    boolean    query    **Parameter Description**: Whether to reverse pagination query. Default is false, meaning forward pagination.
     When set to true, queries the previous page data, needs to be used with the marker parameter.
-  --states.[N]
-    optional    array<string>    query    **Parameter Description**: Spark Job status list, used to filter jobs by specified status.
+  --states
+    optional    array    query    **Parameter Description**: Spark Job status list, used to filter jobs by specified status.
     **Constraints**: Supports querying up to 10 statuses.
     **Value Range**: 
     - PENDING: Starting.
@@ -127,7 +127,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "marker": "value",
     "name": "value",
     "page_reverse": true,
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -146,6 +146,85 @@ hcloud AIDataLake ListSparkJobs --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  page_info
+    string    **Parameter Description**: Pagination information, including previous page cursor, next page cursor, and current page record count.
+  page_info.next_marker
+    string    **Parameter Description**: Next page cursor, used to identify the starting position of the next page data. Empty means no more data.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 6c98db52-cac2-4ff1-9a91-b7793e95557d.
+  page_info.previous_marker
+    string    **Parameter Description**: Previous page cursor, used to identify the starting position of the previous page data. Empty means the current page is the first page.
+    **Value Range**: Uses UUID format, length is 36 characters.
+  page_info.current_count
+    integer    **Parameter Description**: Current page data count, used to identify the number of data returned on the current page.
+    **Value Range**: Integer greater than or equal to 0, maximum 100.
+  jobs.[N].job_id
+    string    **Parameter Description**: Spark Job ID, used to uniquely identify the job.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 80ceaaff-3cfc-4162-a56f-70031ea4fa91.
+  jobs.[N].client_token
+    string    **Parameter Description**: Spark Job transaction ID, used to prevent duplicate submissions.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.
+  jobs.[N].name
+    string    **Parameter Description**: Spark job name, used to identify the job.
+    **Value Range**: Length is 1-128 characters.
+  jobs.[N].endpoint_name
+    string    **Parameter Description**: Endpoint name, used to specify the Spark job execution environment.
+    **Value Range**: Can only consist of lowercase English letters, numbers and hyphens, must start with a lowercase English letter and end with a lowercase English letter or number, with length of 1-63 characters.
+  jobs.[N].job_type
+    string    **Parameter Description**: Job type, used to identify the job type.
+    **Value Range**: 
+    - spark_jar_job：Spark jar job.
+    - spark_python_job：Python Spark job.
+    - spark_sql_scripting_job: SQL script job (reserved type).
+  jobs.[N].state
+    string    **Parameter Description**: Spark Job status, used to identify the current execution status of the job.
+    **Value Range**: 
+    - PENDING: Starting.
+    - QUEUED：Queued.
+    - RUNNING: Running.
+    - CANCELING: Cancelling.
+    - CANCELED: Cancelled.
+    - FAILED: Execution failed.
+    - SUCCEED: Execution succeeded.
+    - QUEUED_TIMEOUT: Queue timeout.
+    - RUNNING_TIMEOUT: Execution timeout.
+  jobs.[N].state_message
+    string    **Parameter Description**: Job status message, displays relevant information when the job ends abnormally.
+    **Value Range**: Length is 0-512 characters.
+  jobs.[N].metric_statistics
+    string    **Parameter Description**: Job metric information, including CPU and memory usage.
+  jobs.[N].metric_statistics.current_cpu
+    integer    **Parameter Description**: Current CPU usage, in millicores.
+    **Value Range**: Greater than or equal to 1000.
+  jobs.[N].metric_statistics.current_memory
+    integer    **Parameter Description**: Current memory usage, in MB.
+    **Value Range**: Greater than or equal to 1024.
+  jobs.[N].metric_statistics.total_cu_seconds
+    integer    **Parameter Description**: Estimated CU consumption in seconds (converted seconds, rounded to integer, e.g. 262).
+  jobs.[N].retry_times
+    integer    **Parameter Description**: Job retry count, used to record the number of retries after job failure.
+    **Value Range**: Minimum value is 0.
+  jobs.[N].create_time
+    integer    **Parameter Description**: Job creation time, used to record the job submission time.
+    **Value Range**: Unix timestamp, in milliseconds.
+  jobs.[N].start_time
+    integer    **Parameter Description**: Job start time, used to record the actual start time of job execution.
+    **Value Range**: Unix timestamp, in milliseconds.
+  jobs.[N].end_time
+    integer    **Parameter Description**: Job end time, used to record the completion time of job execution.
+    **Value Range**: Unix timestamp, in milliseconds.
+  jobs.[N].create_user.user_id
+    string    **Parameter Description**: User ID for job creation, used to identify the job creator.
+    **Value Range**: Length is 1-256 characters.
+  jobs.[N].create_user.user_name
+    string    **Parameter Description**: User name for job creation, used to identify the job creator.
+    **Value Range**: Length is 1-256 characters.
+  jobs.[N].log_url
+    string    **Parameter Description**: Log archive path OBS URL, used to view job execution logs.
+    **Value Range**: OBS URL format, length is1~1024characters.
+```
 
 ## Output Examples
 

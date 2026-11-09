@@ -32,6 +32,26 @@ hcloud RC ListResourceGroups --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_groups.[N].group_id
+    string    uuid
+  resource_groups.[N].domain_id
+    string    -
+  resource_groups.[N].group_name
+    string    -
+  resource_groups.[N].description
+    string    -
+  resource_groups.[N].created
+    string    -
+  resource_groups.[N].updated
+    string    -
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

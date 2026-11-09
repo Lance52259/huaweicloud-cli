@@ -57,9 +57,9 @@ hcloud MetaStudio UpdatePacifyWordsTriggerTime --skeleton
 ```json
 {
   "body": {
-    "language": "value",
-    "robot_id": "value",
-    "trigger_time": 1
+    "language": "zh_CN",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "trigger_time": 0
   },
   "path": {
     "project_id": "value"

@@ -51,12 +51,12 @@ hcloud ECS NovaCreateSecurityGroupRule --skeleton
 {
   "body": {
     "security_group_rule": {
-      "cidr": "value",
-      "from_port": 1,
-      "group_id": "value",
-      "ip_protocol": "value",
-      "parent_group_id": "value",
-      "to_port": 1
+      "cidr": "192.168.0.0/24",
+      "from_port": 40,
+      "group_id": "48700ff3-30b8-4e63-845f-a79c9633e9fb",
+      "ip_protocol": "tcp",
+      "parent_group_id": "48700ff3-30b8-4e63-845f-a79c9633e9fb",
+      "to_port": 20
     }
   },
   "path": {

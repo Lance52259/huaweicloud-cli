@@ -58,13 +58,13 @@ hcloud ROMA CreateDictionary --skeleton
 ```json
 {
   "body": {
-    "code": "value",
-    "extend_one": "value",
-    "extend_two": "value",
-    "name": "value",
-    "order": 1,
-    "parent_code": "value",
-    "remark": "value"
+    "code": "string",
+    "extend_one": "string",
+    "extend_two": "string",
+    "name": "string",
+    "order": 0,
+    "parent_code": "string",
+    "remark": "string"
   },
   "path": {
     "instance_id": "value",

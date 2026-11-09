@@ -74,6 +74,75 @@ hcloud CodeArtsRepo ListLogsTree/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    **Definition**:
+    File name
+  [N].path
+    string    **Definition**:
+    Path
+  [N].type
+    string    **Definition**:
+    File type
+  [N].commit.id
+    string    id
+  [N].commit.message
+    string    Message
+  [N].commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  [N].commit.authored_date
+    string    Time when the branch was created.
+  [N].commit.author_name
+    string    Creator name
+  [N].commit.author_email
+    string    Creator's email.
+  [N].commit.committed_date
+    string    Code commit date and time
+  [N].commit.committer_name
+    string    Committer name
+  [N].commit.committer_email
+    string    Committer email
+  [N].commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  [N].commit.verification_status
+    integer    Verification status
+  [N].commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  [N].commit.name
+    string    Username
+  [N].commit.gpg_nick_name
+    string    Alias
+  [N].commit.gpg_tenant_name
+    string    Tenant name
+  [N].commit.gpg_user_name
+    string    Information about a specific GPG user
+  [N].blob_id
+    string    **Definition**:
+    File ID
+  [N].submodule_url
+    string    **Definition**:
+    Submodule URL
+  [N].is_limited
+    boolean    **Definition**:
+    Whether a file is restricted.
+  [N].submodule_link
+    string    **Definition**:
+    Submodule link
+  [N].md5
+    string    **Definition**:
+    File MD5 value.
+  [N].nick_name
+    string    **Definition**:
+    Name of the latest commit author
+  [N].tenant_name
+    string    **Definition**:
+    Tenant name
+  [N].user_name
+    string    **Definition**:
+    Username
+```
 
 ## Output Examples
 

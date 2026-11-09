@@ -52,11 +52,11 @@ hcloud Meeting CheckSlideVerifyCode --skeleton
 {
   "body": {
     "checkType": 1,
-    "clientType": 1,
-    "pointX": 1,
-    "slideTime": 1,
-    "token": "value",
-    "user": "value"
+    "clientType": 5,
+    "pointX": 203,
+    "slideTime": 2000,
+    "token": "4aOVWuEenIoLAps5PRwjtkFkFuxCnOf5C",
+    "user": "a5a04580p6ph5b3d0d7i1"
   }
 }
 ```

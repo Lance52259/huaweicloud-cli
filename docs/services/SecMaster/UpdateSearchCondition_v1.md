@@ -44,8 +44,8 @@ hcloud SecMaster UpdateSearchCondition/v1 --skeleton
 ```json
 {
   "body": {
-    "condition_name": "value",
-    "query": "value"
+    "condition_name": "string",
+    "query": "string"
   },
   "path": {
     "condition_id": "value",

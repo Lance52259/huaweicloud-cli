@@ -49,7 +49,7 @@ hcloud HSS ResumePauseCustomRuleConfig --skeleton
 ```json
 {
   "body": {
-    "enable": 1,
+    "enable": 0,
     "rule_id_list": [
       {}
     ]

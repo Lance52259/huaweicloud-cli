@@ -45,9 +45,9 @@ hcloud SMS UpdateCommandResult --skeleton
 ```json
 {
   "body": {
-    "command_name": "value",
-    "result": "value",
-    "result_detail": "value"
+    "command_name": "string",
+    "result": "string",
+    "result_detail": {}
   },
   "path": {
     "server_id": "value"

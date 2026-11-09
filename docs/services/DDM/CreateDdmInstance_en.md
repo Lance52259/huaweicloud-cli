@@ -72,28 +72,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "admin_user_name": "value",
-    "admin_user_password": "value",
+    "admin_user_name": "string",
+    "admin_user_password": "string",
     "available_zones": [
       {}
     ],
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "string",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "string"
     },
-    "engine_version": "value",
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
-    "name": "value",
-    "node_num": 1,
-    "param_group_id": "value",
-    "security_group_id": "value",
-    "subnet_id": "value",
-    "time_zone": "value",
-    "vpc_id": "value"
+    "engine_version": "string",
+    "enterprise_project_id": "string",
+    "flavor_ref": "string",
+    "name": "string",
+    "node_num": 0,
+    "param_group_id": "string",
+    "security_group_id": "string",
+    "subnet_id": "string",
+    "time_zone": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -113,6 +113,16 @@ hcloud DDM CreateDdmInstance --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  id
+    string    instance id
+  job_id
+    string    job id
+  order_id
+    string    order id
+```
 
 ## Output Examples
 

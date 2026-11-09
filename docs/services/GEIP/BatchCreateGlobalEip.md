@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip.access_site
     required    string    body    接入点信息
   --global_eip.geip_pool_name
@@ -94,30 +94,30 @@ hcloud GEIP BatchCreateGlobalEip --skeleton
   "body": {
     "dry_run": true,
     "global_eip": {
-      "access_site": "value",
-      "count": 1,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "geip_pool_name": "value",
+      "access_site": "string",
+      "count": 0,
+      "description": "string",
+      "enterprise_project_id": "string",
+      "geip_pool_name": "string",
       "internet_bandwidth_info": {
-        "charge_mode": "value",
-        "id": "value",
-        "ingress_size": 1,
-        "name": "value",
-        "size": 1,
+        "charge_mode": "string",
+        "id": "string",
+        "ingress_size": 0,
+        "name": "string",
+        "size": 0,
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "type": "value"
+        "type": "string"
       },
-      "name": "value",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }
@@ -140,6 +140,19 @@ hcloud GEIP BatchCreateGlobalEip --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  global_eips.[N].id
+    string    全域弹性公网IP的ID
+  global_eips.[N].name
+    string    - 功能说明：全域弹性公网IP名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+  global_eips.[N].job_id
+    string    请求完成的job id
+```
 
 ## 输出示例
 

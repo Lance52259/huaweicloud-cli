@@ -141,51 +141,51 @@ hcloud LakeFormation UpdateTable --skeleton
     },
     "is_async": true,
     "table": {
-      "comments": "value",
-      "create_time": "value",
+      "comments": "string",
+      "create_time": "string",
       "data_statistic_enable": true,
-      "external_table_id": "value",
+      "external_table_id": "string",
       "ignore_obs_checked": true,
-      "last_access_time": "value",
-      "last_analyzed_time": "value",
-      "owner": "value",
-      "owner_type": "value",
+      "last_access_time": "string",
+      "last_analyzed_time": "string",
+      "owner": "zhangsan",
+      "owner_type": "USER",
       "parameters": {
         "{*}": "value"
       },
       "partition_keys": [
         {
-          "column_name": "value",
-          "column_type": "value",
-          "comment": "value"
+          "column_name": "c1",
+          "column_type": "string",
+          "comment": "string"
         }
       ],
-      "retention": 1,
+      "retention": 0,
       "storage_descriptor": {
         "bucket_columns": [
           {}
         ],
         "columns": [
           {
-            "column_name": "value",
-            "column_type": "value",
-            "comment": "value"
+            "column_name": "c1",
+            "column_type": "string",
+            "comment": "string"
           }
         ],
         "compressed": true,
-        "input_format": "value",
-        "location": "value",
-        "number_of_buckets": 1,
-        "output_format": "value",
+        "input_format": "string",
+        "location": "string",
+        "number_of_buckets": 0,
+        "output_format": "string",
         "parameters": {
           "{*}": "value"
         },
         "serde_info": {
-          "name": "value",
+          "name": "string",
           "parameters": {
             "{*}": "value"
           },
-          "serialization_library": "value"
+          "serialization_library": "string"
         },
         "skewed_info": {
           "skewed_column_names": [
@@ -200,20 +200,20 @@ hcloud LakeFormation UpdateTable --skeleton
         },
         "sort_columns": [
           {
-            "column": "value",
-            "sort_order": 1
+            "column": "string",
+            "sort_order": 0
           }
         ],
         "stored_as_sub_directories": true
       },
-      "table_format": "value",
-      "table_name": "value",
-      "table_type": "value",
-      "version_id": "value",
-      "view_expanded_text": "value",
-      "view_original_text": "value"
+      "table_format": "HIVE",
+      "table_name": "t1",
+      "table_type": "MANAGED_TABLE",
+      "version_id": "6628b08a9f1c8f29a9fcc7b4",
+      "view_expanded_text": "string",
+      "view_original_text": "string"
     },
-    "version_id": "value"
+    "version_id": "string"
   },
   "path": {
     "catalog_name": "value",

@@ -69,25 +69,25 @@ hcloud Meeting UpdateCorp --skeleton
 {
   "body": {
     "adminInfo": {
-      "country": "value",
-      "email": "value",
-      "name": "value",
-      "phone": "value"
+      "country": "chinaPR",
+      "email": "zhangsan@huawei.com",
+      "name": "zhangsan",
+      "phone": "+86191****9092"
     },
     "basicInfo": {
-      "address": "value",
-      "country": "value",
-      "description": "value",
-      "email": "value",
-      "fax": "value",
-      "name": "value",
-      "phone": "value"
+      "address": "浙江杭州",
+      "country": "chinaPR",
+      "description": "description",
+      "email": "zhangsan@huawei.com",
+      "fax": "+123456789",
+      "name": "华为技术有限公司",
+      "phone": "+86191****9092"
     },
-    "groupId": "value",
+    "groupId": "string",
     "propertyInfo": [
       {
-        "propertyKey": "value",
-        "propertyValue": "value"
+        "propertyKey": "string",
+        "propertyValue": "string"
       }
     ]
   },

@@ -73,8 +73,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "disaster_type": "value",
-    "xlog_keep_ratio": 1
+    "disaster_type": "stream",
+    "xlog_keep_ratio": 0
   },
   "path": {
     "instance_id": "value",

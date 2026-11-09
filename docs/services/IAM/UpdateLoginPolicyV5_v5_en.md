@@ -59,23 +59,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "allow_address_netmasks": [
       {
-        "address_netmask": "value",
-        "description": "value"
+        "address_netmask": "string",
+        "description": "string"
       }
     ],
     "allow_ip_ranges": [
       {
-        "description": "value",
-        "ip_range": "value"
+        "description": "string",
+        "ip_range": "string"
       }
     ],
-    "custom_info_for_login": "value",
-    "lockout_duration": 1,
-    "login_failed_times": 1,
-    "period_with_login_failures": 1,
-    "session_timeout": 1,
+    "custom_info_for_login": "string",
+    "lockout_duration": 0,
+    "login_failed_times": 0,
+    "period_with_login_failures": 0,
+    "session_timeout": 0,
     "show_recent_login_info": true,
-    "user_validity_period": 1
+    "user_validity_period": 0
   }
 }
 ```
@@ -92,6 +92,32 @@ hcloud IAM UpdateLoginPolicyV5/v5 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  login_policy.user_validity_period
+    integer    If an IAM user does not log in within the validity period (days) specified by this parameter, the user is disabled. This does not apply to the root user.
+  login_policy.custom_info_for_login
+    string    Login information.
+  login_policy.lockout_duration
+    integer    Account lockout duration (minute) for IAM users.
+  login_policy.login_failed_times
+    integer    Maximum number of invalid login attempts.
+  login_policy.period_with_login_failures
+    integer    Specified duration (minute).
+  login_policy.session_timeout
+    integer    Timeout duration of a session.
+  login_policy.show_recent_login_info
+    boolean    Indicates whether to display the last login information upon successful login.
+  login_policy.allow_address_netmasks.[N].address_netmask
+    string    IP address or CIDR block, for example, **192.168.0.1/24**.
+  login_policy.allow_address_netmasks.[N].description
+    string    Description. The value cannot contain the following special characters: @#%&<>\\$^*
+  login_policy.allow_ip_ranges.[N].ip_range
+    string    IP address range, for example, **0.0.0.0-255.255.255.255**
+  login_policy.allow_ip_ranges.[N].description
+    string    Description. The value cannot contain the following special characters: @#%&<>\\$^*
+```
 
 ## Output Examples
 

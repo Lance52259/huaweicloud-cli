@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "agency_mappings": [
       {
-        "agency": "value",
-        "agency_id": "value",
-        "identifier_type": "value",
+        "agency": "agency01",
+        "agency_id": "092adc623c00d2ea4fdac01d4b637f0b",
+        "identifier_type": "User",
         "identifiers": [
           {}
         ]
@@ -78,6 +78,12 @@ hcloud MRS UpdateAgencyMapping/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    Operation result of the mapping update request. Value **succeeded** indicates that the operation is successful, and value **failed** indicates that the operation fails.
+```
 
 ## Output Examples
 
@@ -86,14 +92,6 @@ hcloud MRS UpdateAgencyMapping/v2 --cli-profile=profileName --cli-jsonInput=requ
 ```json
 {
   "result": "succeeded"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

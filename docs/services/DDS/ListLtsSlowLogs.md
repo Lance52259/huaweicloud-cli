@@ -92,17 +92,17 @@ hcloud DDS ListLtsSlowLogs --skeleton
     "database_keywords": [
       {}
     ],
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "max_cost_time": 1,
-    "min_cost_time": 1,
-    "node_id": "value",
-    "operate_type": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "max_cost_time": 0,
+    "min_cost_time": 0,
+    "node_id": "string",
+    "operate_type": "insert",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

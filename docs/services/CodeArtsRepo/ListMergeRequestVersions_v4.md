@@ -72,6 +72,34 @@ hcloud CodeArtsRepo ListMergeRequestVersions/v4 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    diff主键ID。
+  head_commit_sha
+    string    **参数解释：**
+    head commit节点。
+  base_commit_sha
+    string    **参数解释：**
+    base commit节点。
+  start_commit_sha
+    string    **参数解释：**
+    start commit节点。
+  created_at
+    string    **参数解释：**
+    创建时间。
+  merge_request_id
+    integer    **参数解释：**
+    MR主键ID。
+  state
+    string    **参数解释：**
+    状态。
+  real_size
+    string    **参数解释：**
+    diff大小。
+```
 
 ## 输出示例
 

@@ -19,9 +19,9 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP的ID
 ```
 
 ## 请求示例

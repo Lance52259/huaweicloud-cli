@@ -54,12 +54,12 @@ hcloud Meeting AddPublication --skeleton
     "deviceList": [
       {}
     ],
-    "endTime": 1,
+    "endTime": 253402271999000,
     "programList": [
       {}
     ],
-    "publishName": "value",
-    "startTime": 1
+    "publishName": "u0XXszQ9MV",
+    "startTime": 0
   }
 }
 ```

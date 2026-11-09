@@ -32,6 +32,12 @@ hcloud GaussDBforNoSQL UpgradeDbVersion --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID.
+```
 
 ## Output Examples
 
@@ -40,14 +46,6 @@ hcloud GaussDBforNoSQL UpgradeDbVersion --cli-profile=profileName --project_id=v
 ```json
 {
   "job_id": "3711e2ad-5787-49bc-a47f-3f0b066af9f5"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

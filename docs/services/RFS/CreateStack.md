@@ -123,31 +123,31 @@ hcloud RFS CreateStack --skeleton
   "body": {
     "agencies": [
       {
-        "agency_name": "value",
-        "agency_urn": "value",
-        "provider_name": "value"
+        "agency_name": "string",
+        "agency_urn": "string",
+        "provider_name": "string"
       }
     ],
-    "description": "value",
+    "description": "string",
     "enable_auto_rollback": true,
     "enable_deletion_protection": true,
-    "stack_name": "value",
-    "template_body": "value",
-    "template_uri": "value",
-    "vars_body": "value",
+    "stack_name": "string",
+    "template_body": "string",
+    "template_uri": "string",
+    "vars_body": "string",
     "vars_structure": [
       {
         "encryption": {
           "kms": {
-            "cipher_text": "value",
-            "id": "value"
+            "cipher_text": "string",
+            "id": "string"
           }
         },
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": "string"
       }
     ],
-    "vars_uri": "value"
+    "vars_uri": "string"
   },
   "path": {
     "project_id": "value"

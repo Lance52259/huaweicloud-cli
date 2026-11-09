@@ -51,7 +51,7 @@ hcloud MetaStudio StartSmartChatJob --skeleton
 ```json
 {
   "body": {
-    "extend_param": "value"
+    "extend_param": "{\"city\": \"杭州\", \"client_id\": \"xxxx\", \"extra_json_param\":\"xxxxx\"}"
   },
   "path": {
     "project_id": "value",

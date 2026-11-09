@@ -33,66 +33,24 @@ hcloud IAM ShowOIDCProviderV5/v5 --cli-profile=profileName --provider_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  oidc_provider
-    object    **Definition**
-    OIDC provider.
-    
-    **Range**
-    N/A
-  oidc_provider.client_ids
-    array    **Definition**
-    List of client IDs.
-    
-    **Range**
-    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
-  oidc_provider.created_at
-    string    **Definition**
-    Time when a provider was created.
-    
-    **Range**
-    N/A
-  oidc_provider.description
-    string    **Definition**
-    Description of an identity provider.
-    
-    **Range**
-    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
-  oidc_provider.name
-    string    **Definition**
-    Name of an OIDC identity provider.
-    
-    **Range**
-    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
   oidc_provider.provider_id
     string    **Definition**
     ID of an OIDC identity provider.
     
     **Range**
     The value must contain 1 to 64 characters, including only letters, digits, and hyphens (-).
-  oidc_provider.tags
-    array    **Definition**
-    List of custom tags.
-    
-    **Range**
-    The array length is not involved.
-  oidc_provider.tags.tag_key
+  oidc_provider.name
     string    **Definition**
-    Tag key.
+    Name of an OIDC identity provider.
     
     **Range**
-    The value can contain 1 to 64 characters, including letters, digits, spaces, and the following special characters: _.:=+-@. The value cannot start or end with a space or start with **_sys_**.
-  oidc_provider.tags.tag_value
+    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
+  oidc_provider.description
     string    **Definition**
-    Tag value.
+    Description of an identity provider.
     
     **Range**
-    The value can contain 0 to 128 characters, including letters, digits, spaces, and the following special characters: _.:/=+-@. It can also be an empty string.
-  oidc_provider.thumbprints
-    array    **Definition**
-    List of server certificate fingerprints of an OIDC identity provider.
-    
-    **Range**
-    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
+    The value can contain a maximum of 255 characters and cannot contain the following special characters: @#%&<>\$^*.
   oidc_provider.url
     string    **Definition**
     URL of an OIDC identity provider.
@@ -105,6 +63,36 @@ Successful response (HTTP 200) fields:
     
     **Range**
     The value can contain 16 to 1,500 characters, including only letters, digits, and the following special characters: /=_:-.
+  oidc_provider.client_ids.[N]
+    array<string>    **Definition**
+    List of client IDs.
+    
+    **Range**
+    The array contains 1 to 100 elements. Each element contains 1 to 255 characters.
+  oidc_provider.thumbprints.[N]
+    array<string>    **Definition**
+    List of server certificate fingerprints of an OIDC identity provider.
+    
+    **Range**
+    The array contains 1 to 5 elements. Each element contains 64 characters, including letters and digits.
+  oidc_provider.tags.[N].tag_key
+    string    **Definition**
+    Tag key.
+    
+    **Range**
+    The value can contain 1 to 64 characters, including letters, digits, spaces, and the following special characters: _.:=+-@. The value cannot start or end with a space or start with **_sys_**.
+  oidc_provider.tags.[N].tag_value
+    string    **Definition**
+    Tag value.
+    
+    **Range**
+    The value can contain 0 to 128 characters, including letters, digits, spaces, and the following special characters: _.:/=+-@. It can also be an empty string.
+  oidc_provider.created_at
+    string    **Definition**
+    Time when a provider was created.
+    
+    **Range**
+    N/A
 ```
 
 ## Output Examples

@@ -39,9 +39,83 @@ hcloud AIDataLake ShowAuraSqlSession --cli-profile=profileName --session_id=valu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  session_id
+    string    **参数解释**：Session的ID。
+    **取值范围**：长度为1~32个字符，支持大小写英文字母、数字、连字符。
+  status
+    string    **参数解释**：session的状态。
+    **取值范围**：
+      - RUNNING：运行中。
+      - CLOSED：已关闭。
+      - WAITING：等待中。
+      - CREATING：创建中。
+      - FAIL：失败。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "session_id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e",
+  "status": "RUNNING"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

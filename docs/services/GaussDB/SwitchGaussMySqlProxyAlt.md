@@ -125,8 +125,8 @@ hcloud GaussDB SwitchGaussMySqlProxyAlt --skeleton
 ```json
 {
   "body": {
-    "alt_enabled": "value",
-    "alt_for_readonly": "value"
+    "alt_enabled": "on",
+    "alt_for_readonly": "on"
   },
   "path": {
     "instance_id": "value",

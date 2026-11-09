@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "cu_count": 1,
+    "action": "restart",
+    "cu_count": 0,
     "force": true
   },
   "path": {
@@ -67,6 +67,20 @@ hcloud DLI RunQueueAction --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successfully executed. Value true indicates that the request is executed.
+  job_id
+    string    Job ID returned when force is set to true. You can view the final result based on the job ID status.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  queue_name
+    string    Name of the queue to be scaled in or out.
+  result
+    boolean    Scaling result.
+```
 
 ## Output Examples
 

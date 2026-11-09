@@ -54,17 +54,17 @@ hcloud GSL BatchSetAttributes --skeleton
   "body": {
     "attributes": [
       {
-        "customer_attribute1": "value",
-        "customer_attribute2": "value",
-        "customer_attribute3": "value",
-        "customer_attribute4": "value",
-        "customer_attribute5": "value",
-        "customer_attribute6": "value",
-        "iccid": "value",
-        "sim_card_id": 1
+        "customer_attribute1": "attr1",
+        "customer_attribute2": "attr2",
+        "customer_attribute3": "attr3",
+        "customer_attribute4": "attr4",
+        "customer_attribute5": "attr5",
+        "customer_attribute6": "attr6",
+        "iccid": "89860622330010641805",
+        "sim_card_id": 158123456
       }
     ],
-    "file_temp_id": 1
+    "file_temp_id": 158123456
   }
 }
 ```

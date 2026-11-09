@@ -46,7 +46,7 @@ hcloud MetaStudio UpdateActiveCode --skeleton
 ```json
 {
   "body": {
-    "valid_period": 1
+    "valid_period": 7
   },
   "path": {
     "active_code_id": "value",

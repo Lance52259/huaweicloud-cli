@@ -128,15 +128,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value",
-      "followed_action_id": "value"
+      "category": "block",
+      "followed_action_id": "string"
     },
     "bind_host": [
       {
-        "hostname": "value",
-        "id": "value",
-        "mode": "value",
-        "waf_type": "value"
+        "hostname": "string",
+        "id": "string",
+        "mode": "string",
+        "waf_type": "string"
       }
     ],
     "extend": {
@@ -150,7 +150,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "modulex_options": {
       "{*}": "value"
     },
-    "name": "value",
+    "name": "string",
     "options": {
       "anticrawler": true,
       "antileakage": true,
@@ -176,7 +176,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "whiteblackip": true
     },
     "robot_action": {
-      "category": "value"
+      "category": "string"
     }
   },
   "path": {

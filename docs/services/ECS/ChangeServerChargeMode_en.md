@@ -76,15 +76,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charge_mode": "value",
-    "dry_run": true,
+    "charge_mode": "prePaid",
+    "dry_run": false,
     "prepaid_options": {
-      "auto_pay": true,
-      "auto_renew": true,
-      "include_data_disks": true,
-      "include_publicips": true,
-      "period_num": "value",
-      "period_type": "value"
+      "auto_pay": false,
+      "auto_renew": false,
+      "include_data_disks": false,
+      "include_publicips": false,
+      "period_num": "1",
+      "period_type": "month"
     },
     "server_ids": [
       {}

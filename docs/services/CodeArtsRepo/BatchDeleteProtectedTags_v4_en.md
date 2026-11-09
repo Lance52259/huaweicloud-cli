@@ -72,6 +72,15 @@ hcloud CodeArtsRepo BatchDeleteProtectedTags/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  status
+    string    **Definition**:
+    Status code
+    - success: The API request is successful.
+    - fail: The API request failed.
+```
 
 ## Output Examples
 

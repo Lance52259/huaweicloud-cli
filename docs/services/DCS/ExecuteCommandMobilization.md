@@ -44,9 +44,9 @@ hcloud DCS ExecuteCommandMobilization --skeleton
 ```json
 {
   "body": {
-    "client_id": "value",
-    "command": "value",
-    "database": 1
+    "client_id": "string",
+    "command": "SCAN 0",
+    "database": 0
   },
   "path": {
     "instance_id": "value",

@@ -32,24 +32,22 @@ hcloud ServiceStage ListFlavors/v2 --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  flavors
-    array    资源规格列表。
-  flavors.custom
-    boolean    是否是自定义资源规格。
-  flavors.flavor_id
-    string    -
-  flavors.label
-    string    展示标签。
-  flavors.memory_size
-    string    内存限制。
-  flavors.memory_size_init
-    string    内存初始。
-  flavors.num_cpu
-    string    CPU限制。
-  flavors.num_cpu_init
-    string    CPU初始。
-  flavors.storage_size
+  flavors.[N].flavor_id
+    string    资源规格。
+  flavors.[N].storage_size
     string    存储大小。
+  flavors.[N].num_cpu
+    string    CPU限制。
+  flavors.[N].num_cpu_init
+    string    CPU初始。
+  flavors.[N].memory_size
+    string    内存限制。
+  flavors.[N].memory_size_init
+    string    内存初始。
+  flavors.[N].label
+    string    展示标签。
+  flavors.[N].custom
+    boolean    是否是自定义资源规格。
 ```
 
 ## 输出示例

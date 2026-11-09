@@ -78,25 +78,25 @@ hcloud iDME CreateXdmApplication --skeleton
 ```json
 {
   "body": {
-    "app_desc": "value",
-    "app_desc_en": "value",
-    "app_env": "value",
-    "app_name_cn": "value",
-    "app_name_en": "value",
-    "app_type": "value",
+    "app_desc": "sd",
+    "app_desc_en": "ad",
+    "app_env": "",
+    "app_name_cn": "TEST",
+    "app_name_en": "TEST",
+    "app_type": "",
     "app_user_list": [
       {
-        "id": "value",
-        "name": "value"
+        "id": "string",
+        "name": "string"
       }
     ],
-    "certified_data_source_name": "value",
-    "certified_data_source_number": "value",
-    "database_type": "value",
-    "integration_mode": "value",
-    "metadata_synchronization": true,
-    "operate_type": "value",
-    "permission_control": "value"
+    "certified_data_source_name": "",
+    "certified_data_source_number": "",
+    "database_type": "mysql",
+    "integration_mode": "API",
+    "metadata_synchronization": false,
+    "operate_type": 1,
+    "permission_control": ""
   },
   "path": {
     "project_id": "value"

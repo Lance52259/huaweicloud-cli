@@ -67,12 +67,12 @@ hcloud APIG UpdateInstanceV2/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "instance_name": "value",
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "security_group_id": "value",
-    "vpcep_service_name": "value"
+    "description": "string",
+    "instance_name": "string",
+    "maintain_begin": "string",
+    "maintain_end": "string",
+    "security_group_id": "4b95a790-5cfc-463d-8de5-42199e55371c",
+    "vpcep_service_name": "apig_vpcep1"
   },
   "path": {
     "instance_id": "value",

@@ -35,6 +35,94 @@ hcloud CodeArtsRepo ListPersonalRecentPushEvents/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].author.id
+    integer    **Definition**:
+    User ID
+    **Constraints**:
+    N/A
+  [N].author.username
+    string    **Definition**:
+    Username
+    **Constraints**:
+    N/A
+  [N].repository.id
+    integer    **Definition:**
+    Repository ID.
+  [N].repository.description
+    string    **Definition:**
+    Repository description.
+  [N].repository.name
+    string    **Definition:**
+    Repository name.
+  [N].repository.name_with_namespace
+    string    **Definition:**
+    Repository full name.
+  [N].repository.path
+    string    **Definition:**
+    Repository path.
+  [N].repository.path_with_namespace
+    string    **Definition:**
+    Complete repository path.
+  [N].repository.created_at
+    string    **Definition:**
+    Creation time.
+  [N].repository.updated_at
+    string    **Definition:**
+    Update time.
+  [N].repository.archived
+    boolean    **Definition:**
+    Archived or not.
+  [N].repository.ssh_url_to_repo
+    string    **Definition:**
+    Repository SSH address.
+  [N].repository.http_url_to_repo
+    string    **Definition:**
+    HTTP address of the repository.
+  [N].repository.project_id
+    string    **Definition:**
+    Repository project ID.
+  [N].repository.project_name
+    string    **Definition:**
+    Repository project name.
+  [N].repository.develop_mode
+    string    **Definition:**
+    Repository development mode.
+    **Value range:**
+    - **normal**
+    - **CR**
+  [N].repository.moderation_result
+    boolean    **Definition:**
+    Review status.
+  [N].push_data.commit_count
+    integer    **Definition**
+    Number of commits.
+  [N].push_data.action
+    string    **Definition**
+    Operation type.
+  [N].push_data.ref_type
+    string    **Definition**
+    Ref type.
+  [N].push_data.commit_from
+    string    **Definition**
+    Source commit.
+  [N].push_data.commit_to
+    string    **Definition**
+    Target commit.
+  [N].push_data.ref
+    string    **Definition**
+    Branch.
+  [N].push_data.commit_title
+    string    **Definition**
+    Commit title.
+  [N].created_at
+    string    **Definition**:
+    Creation time
+    **Constraints**:
+    N/A
+```
 
 ## Output Examples
 

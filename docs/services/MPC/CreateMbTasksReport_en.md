@@ -127,50 +127,50 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "metadata": {
         "audio": [
           {
-            "bitrate": 1,
-            "bitrate_bps": 1,
-            "channels": 1,
-            "codec": "value",
-            "duration": "value",
-            "duration_ms": "value",
-            "embed_video": 1,
-            "file_size": 1,
-            "language": "value",
-            "sample": 1,
-            "sky_switch": 1,
-            "volume": "value",
-            "volume_adjust": "value"
+            "bitrate": 0,
+            "bitrate_bps": 0,
+            "channels": 0,
+            "codec": "string",
+            "duration": "string",
+            "duration_ms": "string",
+            "embed_video": 0,
+            "file_size": 0,
+            "language": "string",
+            "sample": 0,
+            "sky_switch": 0,
+            "volume": "string",
+            "volume_adjust": "up"
           }
         ],
-        "bitrate": 1,
-        "duration": 1,
-        "duration_ms": 1,
-        "format": "value",
-        "md5": "value",
-        "size": 1,
+        "bitrate": 0,
+        "duration": 0,
+        "duration_ms": 0,
+        "format": "string",
+        "md5": "string",
+        "size": 0,
         "video": [
           {
-            "bitrate": 1,
-            "bitrate_bps": 1,
-            "codec": "value",
-            "duration": "value",
-            "duration_ms": "value",
-            "dynamic_range": "value",
-            "frame_rate": 1,
-            "height": 1,
-            "peak_bitrate": 1,
-            "rotate": 1,
-            "width": 1
+            "bitrate": 0,
+            "bitrate_bps": 0,
+            "codec": "string",
+            "duration": "string",
+            "duration_ms": "string",
+            "dynamic_range": "SDR",
+            "frame_rate": 0,
+            "height": 0,
+            "peak_bitrate": 0,
+            "rotate": 0,
+            "width": 0
           }
         ]
       },
-      "output_filename": "value",
-      "status_description": "value"
+      "output_filename": "string",
+      "status_description": "string"
     },
     "retry": true,
-    "status": "value",
-    "task_id": "value",
-    "task_name": "value"
+    "status": "string",
+    "task_id": "string",
+    "task_name": "string"
   }
 }
 ```

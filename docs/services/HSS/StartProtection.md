@@ -357,15 +357,15 @@ hcloud HSS StartProtection --skeleton
     "backup_cycle": {
       "enabled": true,
       "operation_definition": {
-        "day_backups": 1,
+        "day_backups": 0,
         "max_backups": 1,
         "month_backups": 1,
-        "retention_duration_days": 1,
-        "timezone": "value",
-        "week_backups": 1,
-        "year_backups": 1
+        "retention_duration_days": 0,
+        "timezone": "string",
+        "week_backups": 0,
+        "year_backups": 0
       },
-      "policy_id": "value",
+      "policy_id": "f75b333f-f42c-4ea4-b990-5e9be129797f",
       "trigger": {
         "properties": {
           "pattern": [
@@ -374,40 +374,40 @@ hcloud HSS StartProtection --skeleton
         }
       }
     },
-    "backup_policy_id": "value",
-    "backup_protection_status": "value",
+    "backup_policy_id": "string",
+    "backup_protection_status": "string",
     "backup_resources": {
       "resource_list": [
         {
-          "history_backup_status": "value",
-          "host_id": "value"
+          "history_backup_status": "opened",
+          "host_id": "string"
         }
       ],
-      "vault_id": "value"
+      "vault_id": "string"
     },
     "create_protection_policy": {
-      "bait_protection_status": "value",
-      "exclude_directory": "value",
-      "operating_system": "value",
-      "policy_id": "value",
-      "policy_name": "value",
+      "bait_protection_status": "string",
+      "exclude_directory": "string",
+      "operating_system": "string",
+      "policy_id": "string",
+      "policy_name": "policy_name",
       "process_whitelist": [
         {
-          "hash": "value",
-          "path": "value"
+          "hash": "string",
+          "path": "string"
         }
       ],
-      "protection_directory": "value",
-      "protection_mode": "value",
-      "protection_type": "value",
-      "runtime_detection_status": "value"
+      "protection_directory": "protection_directory",
+      "protection_mode": "string",
+      "protection_type": "protection_type",
+      "runtime_detection_status": "string"
     },
     "host_id_list": [
       {}
     ],
-    "operating_system": "value",
-    "protection_policy_id": "value",
-    "ransom_protection_status": "value"
+    "operating_system": "string",
+    "protection_policy_id": "string",
+    "ransom_protection_status": "string"
   },
   "path": {
     "project_id": "value"

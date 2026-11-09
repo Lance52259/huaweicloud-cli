@@ -28,7 +28,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --tags.[N].key
     optional    string    body    The tag key.
   --tags.[N].values.[N]
-    optional    array<string>    body    The list of tag values.
+    optional    array<string>    body    The tag value.
 ```
 
 ## Examples
@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "name"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -84,10 +84,10 @@ hcloud GA CountResourcesByTag --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 200) fields:
 
 ```text
+  total_count
+    integer    Specifies the total number of resources.
   request_id
     string    Specifies the request ID.
-  total_count
-    string    -
 ```
 
 ## Output Examples

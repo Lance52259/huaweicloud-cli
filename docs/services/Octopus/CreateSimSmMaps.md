@@ -19,12 +19,20 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --agreement_confirm
     required    boolean    body    是否同意协议，必须为true
+  --file
+    required    string    body    文件
   --file.filename
     required    string    body    文件名
   --file.sha256
     required    string    body    文件sha256值
   --version
     required    string    body    版本
+  --version
+    required    string    body    * `v1.4.0` - v1.4.0
+    * `v1.5.0` - v1.5.0
+    * `v1.6.0` - v1.6.0
+    * `v1.6.1` - v1.6.1
+    * `v1.7.0` - v1.7.0
 ```
 
 ## 请求示例
@@ -46,10 +54,10 @@ hcloud Octopus CreateSimSmMaps --skeleton
   "body": {
     "agreement_confirm": true,
     "file": {
-      "filename": "value",
-      "sha256": "value"
+      "filename": "string",
+      "sha256": "string"
     },
-    "version": "value"
+    "version": {}
   },
   "path": {
     "project_id": "value"
@@ -72,25 +80,27 @@ hcloud Octopus CreateSimSmMaps --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 201）字段：
 
 ```text
+  url
+    string    地址
+  id
+    integer    ID
   created_at
     number    创建时间
+  updated_at
+    number    更新时间
   file
     string    文件
+  file.url
+    string    地址
+  file.sha256
+    string    文件sha256值
   file.created_at
     number    创建时间
-  file.expire
-    integer    默认失效时间为600秒.
-  file.filename
-    string    文件名
-  file.get_url
-    string    GET地址
-  file.post
-    object    POST地址
-  file.post.fields
-    string    -
+  file.updated_at
+    number    更新时间
+  file.post.url
+    string    POST地址
   file.post.fields.key
-    string    -
-  file.post.fields.policy
     string    -
   file.post.fields.x-amz-algorithm
     string    -
@@ -98,28 +108,28 @@ hcloud Octopus CreateSimSmMaps --cli-profile=profileName --cli-jsonInput=request
     string    -
   file.post.fields.x-amz-date
     string    -
+  file.post.fields.policy
+    string    -
   file.post.fields.x-amz-signature
     string    -
-  file.post.url
-    string    POST地址
   file.put_url
     string    PUT地址
+  file.get_url
+    string    GET地址
+  file.expire
+    integer    默认失效时间为600秒.
   file.ready
     boolean    文件状态
-  file.sha256
-    string    文件sha256值
-  file.updated_at
-    number    更新时间
-  file.url
-    string    地址
-  id
-    integer    ID
-  updated_at
-    number    更新时间
-  url
-    string    地址
+  file.filename
+    string    文件名
   version
     string    版本
+  version
+    string    * `v1.4.0` - v1.4.0
+    * `v1.5.0` - v1.5.0
+    * `v1.6.0` - v1.6.0
+    * `v1.6.1` - v1.6.1
+    * `v1.7.0` - v1.7.0
 ```
 
 ## 输出示例
@@ -154,7 +164,7 @@ hcloud Octopus CreateSimSmMaps --cli-profile=profileName --cli-jsonInput=request
   "id": 0,
   "updated_at": 0,
   "url": "string",
-  "version": "v1.4.0"
+  "version": {}
 }
 ```
 

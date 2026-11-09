@@ -73,18 +73,18 @@ hcloud ModelArts BatchResetPoolNodes --skeleton
 {
   "body": {
     "nodeConfig": {
-      "imageId": "value",
-      "imageType": "value",
-      "name": "value",
-      "os": "value",
-      "runtime": "value"
+      "imageId": "string",
+      "imageType": "private",
+      "name": "string",
+      "os": "string",
+      "runtime": "docker"
     },
     "nodeNames": [
       {}
     ],
     "rollingConfig": {
-      "maxUnavailable": 1,
-      "strategy": "value"
+      "maxUnavailable": 0,
+      "strategy": "string"
     }
   },
   "path": {

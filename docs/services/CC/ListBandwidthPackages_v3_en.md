@@ -20,25 +20,25 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --billing_mode.[N]
-    optional    array<string>    query    Billing mode used to query bandwidth packages.
-  --cloud_connection_id.[N]
-    optional    array<string>    query    Cloud connection IDs.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project IDs.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --billing_mode
+    optional    array    query    Billing mode used to query bandwidth packages.
+  --cloud_connection_id
+    optional    array    query    Cloud connection IDs.
+  --enterprise_project_id
+    optional    array    query    Enterprise project IDs.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --name.[N]
-    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
-  --resource_id.[N]
-    optional    array<string>    query    Resource ID used to query bandwidth packages.
-  --status.[N]
-    optional    array<string>    query    Bandwidth package status.
+  --name
+    optional    array    query    The resource name used for query. Multiple names can be specified for query.
+  --resource_id
+    optional    array    query    Resource ID used to query bandwidth packages.
+  --status
+    optional    array    query    Bandwidth package status.
     
     **ACTIVE**: Bandwidth packages are available.
 ```
@@ -60,30 +60,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "billing_mode.[N]": [
+    "billing_mode": [
       "value1"
     ],
-    "cloud_connection_id.[N]": [
+    "cloud_connection_id": [
+      "b3983675-4c10-46b0-b451-ab2280b025d5"
+    ],
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "id": [
+      "b30ce6acbc8f02d36b43175b950b0fc3"
+    ],
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
+    ],
+    "resource_id": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
-      "value1"
-    ],
-    "id.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "resource_id.[N]": [
-      "value1"
-    ],
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -102,6 +102,20 @@ hcloud CC ListBandwidthPackages/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  bandwidth_packages.[N]
+    array<object>    Bandwidth package.
+```
 
 ## Output Examples
 

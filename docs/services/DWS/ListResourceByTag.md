@@ -74,7 +74,7 @@ hcloud DWS ListResourceByTag --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

@@ -61,11 +61,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "master_weight": 1,
     "readonly_instances": [
       {
-        "instance_id": "value",
+        "instance_id": "ba0fd7c13cca4655820e0f858d5d467bin01",
         "weight": 1
       }
     ],
-    "route_mode": 1
+    "route_mode": 0
   },
   "path": {
     "instance_id": "value",

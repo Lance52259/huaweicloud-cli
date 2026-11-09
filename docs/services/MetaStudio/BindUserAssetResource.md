@@ -46,8 +46,8 @@ hcloud MetaStudio BindUserAssetResource --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "business_type": "value"
+    "asset_id": "string",
+    "business_type": "string"
   },
   "path": {
     "project_id": "value"

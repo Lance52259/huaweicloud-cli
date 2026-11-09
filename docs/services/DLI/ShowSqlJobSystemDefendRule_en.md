@@ -34,18 +34,16 @@ hcloud DLI ShowSqlJobSystemDefendRule --cli-profile=profileName --project_id=val
 Successful response (HTTP 201) fields:
 
 ```text
-  actions
-    array    Actions that can be performed
+  actions.[N]
+    array<string>    Actions that can be performed
   category
     string    Rule Status Type
   desc
     string    Rule Description
-  engines
-    array    Supported Engines
+  engines.[N]
+    array<string>    Supported Engines
   no_limit
     boolean    Whether the rule has a limit value
-  param
-    string    -
   param.defaultValue
     integer    Threshold Default Value
   param.desc
@@ -69,12 +67,7 @@ Successful response (HTTP 201) fields:
   "desc": "string",
   "engines": "spark",
   "no_limit": true,
-  "param": {
-    "defaultValue": 20,
-    "desc": "string",
-    "max": 120,
-    "min": 20
-  },
+  "param": "string",
   "rule_id": "static_0001"
 }
 ```

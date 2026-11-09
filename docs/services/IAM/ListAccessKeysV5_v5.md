@@ -34,6 +34,22 @@ hcloud IAM ListAccessKeysV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  access_keys.[N].user_id
+    string    IAM用户ID。
+  access_keys.[N].access_key_id
+    string    永久访问密钥ID，即AK。
+  access_keys.[N].created_at
+    string    访问密钥创建时间。
+  access_keys.[N].status
+    string    访问密钥状态，可以为“启用”（active）或“停用”（inactive）。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

@@ -84,21 +84,21 @@ hcloud KooMessage CreateVmsTemplate --skeleton
 ```json
 {
   "body": {
-    "callbackurl": "value",
-    "expiration_time": "value",
-    "is_draft": 1,
-    "remarks": "value",
+    "callbackurl": "htts://ip:port/xxx",
+    "expiration_time": "90",
+    "is_draft": 0,
+    "remarks": "希望30分钟内完成审批",
     "reslist": [
       {
-        "content": "value",
-        "index": "value",
-        "name": "value",
-        "source": "value",
-        "type": "value"
+        "content": "【签名】尊敬的#p_1#你好，你#p_2#月的账单如下",
+        "index": "1-1",
+        "name": "文本.txt",
+        "source": "txt",
+        "type": "txt"
       }
     ],
-    "title": "value",
-    "tpl_name": "value"
+    "title": "测试模板",
+    "tpl_name": "测试模板"
   }
 }
 ```

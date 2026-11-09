@@ -89,11 +89,11 @@
     不涉及。
   --policy_ids.[N]
     optional    array<string>    body    **参数解释**：
-    预置策略列表，限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
-    每个元素为预置策略的标识ID，长度限制为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
+    预置策略。
     
     **约束限制**：
-    该数组允许的元素个数最多为20。
+    限制本次会话获得的临时安全凭证的权限范围不会超过该预置策略指定的权限。
+    长度为1到64个字符，只允许大小写字母、数字、"_"、"-"，且至少包含一个字符。
     
     **取值范围**：
     不涉及。
@@ -215,29 +215,29 @@ hcloud STS AssumeAgency --skeleton
 ```json
 {
   "body": {
-    "agency_session_name": "value",
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "external_id": "value",
-    "policy": "value",
+    "agency_session_name": "string",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "external_id": "string",
+    "policy": "string",
     "policy_ids": [
       {}
     ],
     "provided_contexts": [
       {
-        "context_assertion": "value",
-        "context_provider_urn": "value"
+        "context_assertion": "string",
+        "context_provider_urn": "iam::system:contextProvider:IdentityCenter"
       }
     ],
-    "serial_number": "value",
-    "source_identity": "value",
+    "serial_number": "string",
+    "source_identity": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "token_code": "value",
+    "token_code": "string",
     "transitive_tag_keys": [
       {}
     ]
@@ -257,6 +257,64 @@ hcloud STS AssumeAgency --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  source_identity
+    string    **参数解释**：
+    调用链里最初调用者所声明的身份。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency
+    string    **参数解释**：
+    委托会话或信任委托会话信息。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.urn
+    string    **参数解释**：
+    委托会话或信任委托会话的URN。
+    
+    **取值范围**：
+    不涉及。
+  assumed_agency.id
+    string    **参数解释**：
+    委托会话或信任委托会话的唯一标识，包含了委托ID和委托会话名称信息。
+    
+    **取值范围**：
+    不涉及。
+  credentials
+    string    **参数解释**：
+    生成的临时安全凭证。
+    
+    **取值范围**：
+    不涉及。
+  credentials.access_key_id
+    string    **参数解释**：
+    临时安全凭证的AK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.expiration
+    string    **参数解释**：
+    临时安全凭证的失效时间。
+    
+    **取值范围**：
+    不涉及。
+  credentials.secret_access_key
+    string    **参数解释**：
+    临时安全凭证的SK。
+    
+    **取值范围**：
+    不涉及。
+  credentials.security_token
+    string    **参数解释**：
+    临时安全凭证的security_token。
+    
+    **取值范围**：
+    不涉及。
+```
 
 ## 输出示例
 

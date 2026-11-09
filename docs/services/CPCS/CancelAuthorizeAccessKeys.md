@@ -45,7 +45,7 @@ hcloud CPCS CancelAuthorizeAccessKeys --skeleton
     "access_key_ids": [
       {}
     ],
-    "app_id": "value"
+    "app_id": "string"
   },
   "path": {
     "cluster_id": "value",

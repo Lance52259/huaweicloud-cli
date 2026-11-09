@@ -47,9 +47,9 @@ hcloud DevStar UpdateApplication --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "icon": "value",
-    "name": "value"
+    "description": "string",
+    "icon": "string",
+    "name": "string"
   },
   "path": {
     "application_id": "value"

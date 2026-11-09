@@ -97,22 +97,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_type": "value",
+    "destination_type": "OBS",
     "obs_destination_descriptor": {
-      "agency_name": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "destination_file_type": "value",
-      "file_prefix": "value",
-      "obs_bucket_path": "value",
-      "partition_format": "value",
+      "agency_name": "string",
+      "consumer_strategy": "LATEST",
+      "deliver_time_interval": 0,
+      "destination_file_type": "text",
+      "file_prefix": "prefix1/prefix2",
+      "obs_bucket_path": "new-obs-bucket",
+      "partition_format": "yyyy/MM/dd",
       "processing_schema": {
-        "timestamp_format": "value",
-        "timestamp_name": "value",
-        "timestamp_type": "value"
+        "timestamp_format": "yyyy/MM/dd HH:mm:ss",
+        "timestamp_name": "string",
+        "timestamp_type": "string"
       },
-      "record_delimiter": "value",
-      "task_name": "value"
+      "record_delimiter": "\n\n",
+      "task_name": "string"
     }
   },
   "path": {

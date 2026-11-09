@@ -22,7 +22,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
   --app_ids.[N]
-    required    array<string>    body    Credential ID List.
+    required    array<string>    body    Credential ID.
 ```
 
 ## Examples
@@ -66,6 +66,16 @@ hcloud APIG AssociateAppsForAppQuota/v2 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  applies.[N].app_id
+    string    Credential ID.
+  applies.[N].app_quota_id
+    string    Credential quota ID.
+  applies.[N].bound_time
+    string    Binding time.
+```
 
 ## Output Examples
 

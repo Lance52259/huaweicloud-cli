@@ -121,10 +121,10 @@ hcloud GaussDB StartOnlineDdlTask --skeleton
       {
         "ddl_info": [
           {
-            "sql": "value"
+            "sql": "Alter table test_tb add name varchar(11)"
           }
         ],
-        "schema": "value"
+        "schema": "testdb"
       }
     ]
   },

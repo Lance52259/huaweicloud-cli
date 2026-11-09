@@ -47,7 +47,7 @@ hcloud eiHealth ImportNetworkData/v1 --skeleton
     "md5s": [
       {}
     ],
-    "target_folder": "value",
+    "target_folder": "test/",
     "urls": [
       {}
     ]

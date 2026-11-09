@@ -85,25 +85,25 @@ hcloud DevStar RunDevstarTemplateJob --skeleton
 ```json
 {
   "body": {
-    "application_name": "value",
-    "project_name": "value",
-    "properties": "value",
+    "application_name": "string",
+    "project_name": "string",
+    "properties": {},
     "repo_info": {
-      "description": "value",
-      "gitignore": "value",
-      "license_id": 1,
-      "member_permission": 1,
-      "name": "value",
-      "project_id": "value",
-      "readme_permission": 1,
-      "region_id": "value",
-      "visibility_level": 1
+      "description": "string",
+      "gitignore": "string",
+      "license_id": 0,
+      "member_permission": 0,
+      "name": "string",
+      "project_id": "string",
+      "readme_permission": 0,
+      "region_id": "string",
+      "visibility_level": 0
     },
-    "repo_type": 1,
+    "repo_type": 0,
     "template_dependencies": [
       {}
     ],
-    "template_id": "value"
+    "template_id": "string"
   }
 }
 ```

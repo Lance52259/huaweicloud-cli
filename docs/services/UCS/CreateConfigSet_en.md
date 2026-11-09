@@ -83,43 +83,43 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucketSpec": "value",
+    "bucketSpec": {},
     "clusterInfo": {
-      "clusterID": "value",
-      "clusterName": "value",
-      "clusterPath": "value"
+      "clusterID": "string",
+      "clusterName": "string",
+      "clusterPath": "string"
     },
-    "configSetType": "value",
+    "configSetType": "string",
     "gitRepositorySpec": {
-      "interval": "value",
+      "interval": "string",
       "ref": {
-        "branch": "value"
+        "branch": "string"
       },
       "secretRef": {
-        "name": "value"
+        "name": "string"
       },
-      "timeout": "value",
-      "url": "value"
+      "timeout": "string",
+      "url": "string"
     },
-    "helmChartSpec": "value",
-    "helmRepositorySpec": "value",
+    "helmChartSpec": {},
+    "helmRepositorySpec": {},
     "kustomizationSpec": {
-      "interval": "value",
-      "path": "value",
+      "interval": "string",
+      "path": "string",
       "prune": true,
       "sourceRef": {
-        "kind": "value",
-        "name": "value"
+        "kind": "string",
+        "name": "string"
       },
-      "targetNamespace": "value",
-      "timeout": "value"
+      "targetNamespace": "string",
+      "timeout": "string"
     },
-    "name": "value",
-    "namespace": "value",
-    "repoName": "value",
+    "name": "string",
+    "namespace": "string",
+    "repoName": "string",
     "secretInfo": {
-      "authMode": "value",
-      "secret": "value"
+      "authMode": "string",
+      "secret": {}
     }
   }
 }

@@ -47,13 +47,13 @@ hcloud RMS ShowAggregateDiscoveredResourceCounts --skeleton
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "region_id": "value",
-      "resource_type": "value"
+      "account_id": "string",
+      "region_id": "string",
+      "resource_type": "string"
     },
-    "group_by_key": "value"
+    "group_by_key": "string"
   },
   "path": {
     "domain_id": "value"
@@ -73,6 +73,18 @@ hcloud RMS ShowAggregateDiscoveredResourceCounts --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  group_by_key
+    string    资源计数进行分组的键。
+  grouped_resource_counts.[N].group_name
+    string    分组名称。
+  grouped_resource_counts.[N].resource_count
+    integer    资源数量。
+  total_discovered_resources
+    integer    指定过滤器的资源聚合器中存在的资源总数。
+```
 
 ## 输出示例
 

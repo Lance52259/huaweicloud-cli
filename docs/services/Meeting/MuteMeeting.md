@@ -46,7 +46,7 @@ hcloud Meeting MuteMeeting --skeleton
 {
   "body": {
     "allowUnmuteByOneself": 1,
-    "isMute": 1
+    "isMute": 0
   },
   "query": {
     "conferenceID": "value"

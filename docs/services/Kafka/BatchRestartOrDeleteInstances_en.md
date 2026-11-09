@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "all_failure": "value",
+    "action": "restart",
+    "all_failure": "kafka",
     "force_delete": true,
     "instances": [
       {}

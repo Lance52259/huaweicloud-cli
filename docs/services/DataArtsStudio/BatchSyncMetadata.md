@@ -50,17 +50,17 @@ hcloud DataArtsStudio BatchSyncMetadata --skeleton
 ```json
 {
   "body": {
-    "engine": "value",
-    "engine_version": "value",
+    "engine": "DLI",
+    "engine_version": "string",
     "events": [
       {
-        "event_message": "value",
-        "event_ts": 1,
-        "event_type": "value"
+        "event_message": {},
+        "event_ts": 0,
+        "event_type": "AddForeignKeyEvent"
       }
     ],
-    "instance_id": "value",
-    "project_id": "value"
+    "instance_id": "string",
+    "project_id": "string"
   },
   "path": {
     "project_id": "value"

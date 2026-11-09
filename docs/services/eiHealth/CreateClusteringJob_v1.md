@@ -63,14 +63,14 @@ hcloud eiHealth CreateClusteringJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "SMI",
+      "source": "PRIVATE",
+      "url": "https://eihealth-public-material.obs.cn-north-7.ulanqab.huawei.com/file.smi"
     }
   },
   "path": {

@@ -32,10 +32,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Value Range**: 0~10000000。
     **Default Value**: N/A.
   --bindings.[N].[N]
-    optional    array<array<string>>    body    **Parameter Description**: Parameter binding list.
-    **Constraints**: N/A.
-    **Value Range**: 0~10000。
-    **Default Value**: N/A.
+    optional    array<string>    body    -
   --is_maintain_statement
     optional    boolean    body    **Parameter Description**: Whether from ops channel.
     **Constraints**: N/A.
@@ -86,10 +83,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "is_maintain_statement": true,
     "is_sync": true,
-    "limit": 1,
-    "resultset_fetch_mode": "value",
-    "session_id": "value",
-    "statement": "value"
+    "limit": 100,
+    "resultset_fetch_mode": "DEFAULT",
+    "session_id": "bc8111bf-3601-4905-8ddd-b41d3e636a4f",
+    "statement": "select * from aaa"
   },
   "path": {
     "workspace_id": "value"
@@ -109,6 +106,64 @@ hcloud AIDataLake ExecuteAuraSqlStatement --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    **Parameter Description**: Response information for SQL execution.
+    **Value Range**: 
+    Asynchronous or synchronous execution timeout result:
+    ## StatementResponse
+    - **status**(Integer): Overall request execution status.
+      - 0: Success.
+      - -1: Failure.
+      - 1： Executing.
+      - 2: Execution completed but no result set.
+      - 3: Queued and waiting.
+      - 4: Statement not executed normally.
+    - **session_id**(String, UUID): Unique identifier of the current execution session.
+    - **statement_id**(String, UUID): Unique identifier of this statement execution.
+    Synchronous execution normal return result:
+    ## StatementResponse
+    - **status**(Integer): Overall request execution status
+      - 0: Success.
+      - -1: Failure.
+      - 1： Executing.
+      - 2: Execution completed but no result set.
+      - 3: Queued and waiting.
+      - 4: Statement not executed normally.
+    - **session_id**(String, UUID): Unique identifier of the current execution session.
+    - **statement_id**(String, UUID): Unique identifier of this statement execution.
+    - **results**（Array of StatementResult objects): Each SQL execution result.
+    ---
+    ## StatementResult
+    - **status**(String): SQL execution status.
+      - PGRES_TUPLES_OK: Query succeeded with result set.
+      - PGRES_COMMAND_OK: Execution succeeded with no results.
+      - PGRES_FATAL_ERROR: Execution failed.
+    - **statement_id**（String）：Statement ID.
+    - **num_rows**(Integer): Total number of rows in query results.
+    - **row_count**(Integer): Actual number of rows returned on the current page.
+    - **page_no**(Integer): Current page number.
+    - **page_count**（Integer）： Total pages.
+    - **err_code**(String): Error code, 0 means no error, see Error for other values message.
+    - **sql_state**(String): SQL status code.
+    - **message**(String): Execution information or error details.
+    - **result_set**（Object，type: StatementResultSet): Contains valid data only when query succeeds, otherwise empty structure.
+    ---
+    ## StatementResultSet
+    - **columns**（Array of RowType objects): Column metadata list.
+    - **rows**（Array of String arrays): Actual data rows, each row corresponds to columns in order.
+    ---
+    ## RowType
+    - **name**(String): Column name.
+    - **table_id**(Integer): Table ID.
+    - **column_id**(Integer): Column ID.
+    - **format**(Integer): Format.
+    - **type**(Integer): PG type OID.
+    - **size**(Integer): Size.
+    - **type_mod**（Integer）：typemod。
+```
 
 ## Output Examples
 
@@ -116,6 +171,57 @@ hcloud AIDataLake ExecuteAuraSqlStatement --cli-profile=profileName --cli-jsonIn
 
 ```json
 "string"
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
 ```
 
 ## Common Error Codes

@@ -57,12 +57,12 @@ hcloud ROMA AssociateCertificateV2 --skeleton
 ```json
 {
   "body": {
-    "cert_content": "value",
-    "instance_id": "value",
-    "name": "value",
-    "private_key": "value",
-    "trusted_root_ca": "value",
-    "type": "value"
+    "cert_content": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "instance_id": "f0fa1789-3b76-433b-a787-9892951c620e",
+    "name": "cert_demo",
+    "private_key": "-----BEGIN RSA PRIVATE KEY-----THIS IS YOUR PRIVATE KEY-----END RSA PRIVATE KEY-----",
+    "trusted_root_ca": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "type": "instance"
   },
   "path": {
     "domain_id": "value",

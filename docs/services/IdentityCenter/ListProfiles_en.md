@@ -34,6 +34,16 @@ hcloud IdentityCenter ListProfiles --cli-profile=profileName --application_insta
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_profiles.[N].name
+    string    Association name. The default value is **Default**.
+  application_profiles.[N].status
+    string    Association status. The default value is **ENABLED**.
+  application_profiles.[N].profile_id
+    string    ID of the association between a principal and an application.
+```
 
 ## Output Examples
 

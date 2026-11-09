@@ -44,9 +44,9 @@ hcloud DAS SetLongHistoryTransactionSwitchNew --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "switch_on": true,
-    "threshold": 1
+    "threshold": 3600
   },
   "path": {
     "instance_id": "value",

@@ -124,19 +124,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "includeResources": [
       {}
     ],
-    "kind": "value",
+    "kind": "string",
     "nodeList": [
       {}
     ],
     "periodOrderParam": {
       "isAutoPay": true,
       "isAutoRenew": true,
-      "periodNum": 1,
-      "periodType": "value"
+      "periodNum": 0,
+      "periodType": "string"
     }
   },
   "path": {

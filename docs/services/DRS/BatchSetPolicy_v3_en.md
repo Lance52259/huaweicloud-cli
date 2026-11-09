@@ -86,24 +86,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "jobs": [
       {
-        "conflict_policy": "value",
-        "ddl_topic": "value",
+        "conflict_policy": "ignore",
+        "ddl_topic": "string",
         "ddl_trans": true,
         "export_snapshot": true,
-        "file_and_position": "value",
-        "filter_ddl_policy": "value",
-        "gtid_set": "value",
+        "file_and_position": "string",
+        "filter_ddl_policy": "drop_database",
+        "gtid_set": "string",
         "index_trans": true,
         "is_fill_materialized_view": true,
-        "job_id": "value",
-        "kafka_data_format": "value",
-        "partition_policy": "value",
-        "partitions_num": "value",
-        "replication_factor": "value",
-        "slot_name": "value",
-        "topic": "value",
-        "topic_name_format": "value",
-        "topic_policy": "value"
+        "job_id": "string",
+        "kafka_data_format": "json",
+        "partition_policy": "0",
+        "partitions_num": "string",
+        "replication_factor": "string",
+        "slot_name": "string",
+        "topic": "string",
+        "topic_name_format": "string",
+        "topic_policy": "0"
       }
     ]
   },

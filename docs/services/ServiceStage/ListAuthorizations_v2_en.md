@@ -32,30 +32,28 @@ hcloud ServiceStage ListAuthorizations/v2 --cli-profile=profileName --project_id
 Successful response (HTTP 200) fields:
 
 ```text
-  authorizations
-    array    Authorization list.
-  authorizations.avartar
-    string    Repository Avatar.
-  authorizations.create_time
-    integer    Creation time.
-  authorizations.name
+  authorizations.[N].name
     string    Authorization name.
-  authorizations.repo_home
-    string    Repository homepage.
-  authorizations.repo_host
-    string    Repository address.
-  authorizations.repo_type
+  authorizations.[N].repo_type
     string    Repository type. Value: github, gitlab, bitbucket, or devcloud.
-  authorizations.repo_user
+  authorizations.[N].repo_host
+    string    Repository address.
+  authorizations.[N].repo_home
+    string    Repository homepage.
+  authorizations.[N].repo_user
     string    Repository username.
-  authorizations.status
-    integer    Status.
-  authorizations.tag
-    string    Type of the authorized site. Default value: null.
-  authorizations.token_type
+  authorizations.[N].avartar
+    string    Repository Avatar.
+  authorizations.[N].token_type
     string    Repository authorization type.
-  authorizations.update_time
+  authorizations.[N].create_time
+    integer    Creation time.
+  authorizations.[N].update_time
     integer    Update time.
+  authorizations.[N].status
+    integer    Status.
+  authorizations.[N].tag
+    string    Type of the authorized site. Default value: null.
   count
     integer    Number of authorized repositories.
 ```

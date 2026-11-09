@@ -46,10 +46,10 @@ hcloud ROMA CreateDeviceGroup --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "description": "value",
-    "name": "value",
-    "parent_id": 1
+    "app_id": "string",
+    "description": "string",
+    "name": "string",
+    "parent_id": 0
   },
   "path": {
     "instance_id": "value",

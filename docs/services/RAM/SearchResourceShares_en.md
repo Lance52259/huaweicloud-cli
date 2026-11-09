@@ -55,18 +55,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "name": "value",
-    "permission_id": "value",
-    "resource_owner": "value",
+    "limit": 0,
+    "marker": "string",
+    "name": "string",
+    "permission_id": "string",
+    "resource_owner": "self",
     "resource_share_ids": [
       {}
     ],
-    "resource_share_status": "value",
+    "resource_share_status": "string",
     "tag_filters": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -88,6 +88,36 @@ hcloud RAM SearchResourceShares --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_shares.[N].id
+    string    ID of the resource share.
+  resource_shares.[N].name
+    string    Name of the resource share.
+  resource_shares.[N].description
+    string    Description of the resource share.
+  resource_shares.[N].allow_external_principals
+    boolean    Whether resources can be shared with any accounts outside the organization.
+  resource_shares.[N].owning_account_id
+    string    ID of the resource owner in a resource share.
+  resource_shares.[N].status
+    string    Status of the resource share.
+  resource_shares.[N].tags.[N].key
+    string    Identifier or name of the tag key.
+  resource_shares.[N].tags.[N].value
+    string    Tag value. You can set the tag value to an empty string but not to null.
+  resource_shares.[N].created_at
+    string    Time when the resource share was created.
+  resource_shares.[N].updated_at
+    string    Time when the resource share was last updated.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

@@ -123,53 +123,53 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "checkpoint_enabled": true,
-    "checkpoint_interval": 1,
+    "checkpoint_enabled": false,
+    "checkpoint_interval": 10,
     "checkpoint_mode": 1,
-    "checkpoint_path": "value",
-    "cu_number": 1,
+    "checkpoint_path": "string",
+    "cu_number": 2,
     "dependency_files": [
       {}
     ],
     "dependency_jars": [
       {}
     ],
-    "desc": "value",
-    "entrypoint": "value",
-    "entrypoint_args": "value",
-    "execution_agency_urn": "value",
-    "feature": "value",
-    "flink_log_config": "value",
-    "flink_version": "value",
-    "image": "value",
-    "job_type": "value",
-    "log_enabled": true,
-    "main_class": "value",
+    "desc": "Job description.",
+    "entrypoint": "string",
+    "entrypoint_args": "a",
+    "execution_agency_urn": "string",
+    "feature": "string",
+    "flink_log_config": "string",
+    "flink_version": "string",
+    "image": "string",
+    "job_type": "string",
+    "log_enabled": false,
+    "main_class": "Main.class",
     "manager_cu_number": 1,
-    "name": "value",
-    "obs_bucket": "value",
+    "name": "name",
+    "obs_bucket": "https://cc-cm.obs.cn-north-7.ulanqab.huawei.com/2019/11/lib.zip",
     "parallel_number": 1,
-    "queue_name": "value",
+    "queue_name": "queue_name",
     "resource_config": {
       "jobmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       },
-      "max_slot": 1,
-      "parallel_number": 1,
+      "max_slot": 0,
+      "parallel_number": 0,
       "taskmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       }
     },
-    "resource_config_version": "value",
-    "restart_when_exception": true,
+    "resource_config_version": "string",
+    "restart_when_exception": false,
     "resume_checkpoint": true,
-    "resume_max_num": 1,
-    "runtime_config": "value",
-    "smn_topic": "value",
-    "tm_cus": 1,
-    "tm_slot_num": 1
+    "resume_max_num": 0,
+    "runtime_config": "string",
+    "smn_topic": "Alarm information.",
+    "tm_cus": 0,
+    "tm_slot_num": 0
   },
   "path": {
     "job_id": 1,
@@ -190,6 +190,16 @@ hcloud DLI UpdateFlinkJarJob --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value true indicates that the request is executed.
+  job.update_time
+    integer    Job update time, in milliseconds.
+  message
+    string    Message.
+```
 
 ## Output Examples
 

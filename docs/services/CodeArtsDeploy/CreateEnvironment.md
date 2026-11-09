@@ -46,11 +46,11 @@ hcloud CodeArtsDeploy CreateEnvironment --skeleton
 ```json
 {
   "body": {
-    "deploy_type": 1,
-    "description": "value",
-    "name": "value",
-    "os": "value",
-    "project_id": "value"
+    "deploy_type": 0,
+    "description": "环境描述",
+    "name": "string",
+    "os": "linux",
+    "project_id": "string"
   },
   "path": {
     "application_id": "value"

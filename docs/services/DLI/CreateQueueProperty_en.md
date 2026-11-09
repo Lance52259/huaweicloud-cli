@@ -48,14 +48,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "properties": {
       "computeEngine": {
-        "maxInstance": 1,
+        "maxInstance": 2,
         "maxPrefetchInstance": 1,
         "spark": {
-          "nativeEnabled": "value"
+          "nativeEnabled": "true"
         }
       },
       "job": {
-        "maxConcurrent": 1
+        "maxConcurrent": 32
       }
     }
   },

@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bandwidth_name": "value",
-    "bandwidth_size": "value",
-    "enterprise_project_id": "value",
+    "bandwidth_name": "string",
+    "bandwidth_size": "string",
+    "enterprise_project_id": "string",
     "extend_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": "string"
     }
   },
   "path": {

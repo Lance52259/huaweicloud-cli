@@ -49,11 +49,11 @@ hcloud CSS UpdateBatchClustersTags/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "K1",
+        "value": "V1"
       }
     ]
   },

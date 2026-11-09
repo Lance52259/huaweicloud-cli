@@ -80,29 +80,29 @@ hcloud SA CreatePlaybookVersion/v2 --skeleton
 ```json
 {
   "body": {
-    "action_strategy": "value",
+    "action_strategy": "sync",
     "actions": [
       {
-        "action_id": "value",
-        "action_type": "value",
-        "description": "value",
-        "id": "value",
-        "name": "value",
+        "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "action_type": "Workflow",
+        "description": "This my XXXX",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "name": "MyXXX",
         "playbook_id": "value",
         "playbook_version_id": "value",
         "project_id": "value",
         "sort_order": 1
       }
     ],
-    "dataclass_id": "value",
+    "dataclass_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
     "dataobject_create": true,
     "dataobject_delete": true,
     "dataobject_update": true,
-    "description": "value",
-    "playbook_id": "value",
+    "description": "This my XXXX",
+    "playbook_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
     "rule_enable": true,
-    "rule_id": "value",
-    "trigger_type": "value",
+    "rule_id": "4185bbd2-9d18-4362-92cb-46df0b24fe4e",
+    "trigger_type": "event",
     "workspace_id": "value"
   },
   "path": {

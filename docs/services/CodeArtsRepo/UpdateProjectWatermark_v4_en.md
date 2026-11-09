@@ -34,6 +34,15 @@ hcloud CodeArtsRepo UpdateProjectWatermark/v4 --cli-profile=profileName --projec
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  watermark
+    boolean    **Definition**
+    Watermark status.
+    - - true: enabled.
+    - false: disabled.
+```
 
 ## Output Examples
 

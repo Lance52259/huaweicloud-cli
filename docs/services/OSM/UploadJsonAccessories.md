@@ -55,10 +55,10 @@ hcloud OSM UploadJsonAccessories --skeleton
 ```json
 {
   "body": {
-    "accessory_data": "value",
-    "accessory_from": "value",
-    "accessory_name": "value",
-    "upload_type": 1
+    "accessory_data": "string",
+    "accessory_from": "incident",
+    "accessory_name": "string",
+    "upload_type": 0
   }
 }
 ```

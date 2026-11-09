@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "display_name": "value"
+    "display_name": "string"
   },
   "path": {
     "device_id": "value",

@@ -226,120 +226,120 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
       "behavior": {
         "scaleDown": {
           "policies": [
             {
-              "periodSeconds": 1,
-              "type": "value",
-              "value": 1
+              "periodSeconds": 0,
+              "type": "string",
+              "value": 0
             }
           ],
-          "selectPolicy": "value",
-          "stabilizationWindowSeconds": 1
+          "selectPolicy": "string",
+          "stabilizationWindowSeconds": 0
         },
         "scaleUp": {
           "policies": [
             {
-              "periodSeconds": 1,
-              "type": "value",
-              "value": 1
+              "periodSeconds": 0,
+              "type": "string",
+              "value": 0
             }
           ],
-          "selectPolicy": "value",
-          "stabilizationWindowSeconds": 1
+          "selectPolicy": "string",
+          "stabilizationWindowSeconds": 0
         }
       },
-      "maxReplicas": 1,
+      "maxReplicas": 0,
       "metrics": [
         {
           "resource": {
-            "name": "value",
+            "name": "string",
             "target": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "type": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "type": "string",
+              "value": "string"
             }
           },
-          "type": "value"
+          "type": "string"
         }
       ],
-      "minReplicas": 1,
+      "minReplicas": 0,
       "scaleTargetRef": {
-        "apiVersion": "value",
-        "kind": "value",
-        "name": "value"
+        "apiVersion": "string",
+        "kind": "string",
+        "name": "string"
       }
     },
     "status": {
       "conditions": [
         {
-          "lastTransitionTime": "value",
-          "message": "value",
-          "reason": "value",
-          "status": "value",
-          "type": "value"
+          "lastTransitionTime": "string",
+          "message": "string",
+          "reason": "string",
+          "status": "string",
+          "type": "string"
         }
       ],
       "currentMetrics": [
         {
           "containerResource": {
-            "container": "value",
+            "container": "string",
             "current": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "value": "string"
             },
-            "name": "value"
+            "name": "string"
           },
           "external": {
             "current": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "value": "string"
             },
             "metric": {
-              "name": "value",
+              "name": "string",
               "selector": {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "string",
                     "values": [
                       {}
                     ]
@@ -353,22 +353,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           },
           "object": {
             "current": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "value": "string"
             },
             "describedObject": {
-              "apiVersion": "value",
-              "kind": "value",
-              "name": "value"
+              "apiVersion": "string",
+              "kind": "string",
+              "name": "string"
             },
             "metric": {
-              "name": "value",
+              "name": "string",
               "selector": {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "string",
                     "values": [
                       {}
                     ]
@@ -382,17 +382,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           },
           "pods": {
             "current": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "value": "string"
             },
             "metric": {
-              "name": "value",
+              "name": "string",
               "selector": {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "string",
                     "values": [
                       {}
                     ]
@@ -406,19 +406,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           },
           "resource": {
             "current": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "value": "string"
             },
-            "name": "value"
+            "name": "string"
           },
-          "type": "value"
+          "type": "string"
         }
       ],
-      "currentReplicas": 1,
-      "desiredReplicas": 1,
-      "lastScaleTime": "value",
-      "observedGeneration": 1
+      "currentReplicas": 0,
+      "desiredReplicas": 0,
+      "lastScaleTime": "string",
+      "observedGeneration": 0
     }
   }
 }

@@ -52,21 +52,21 @@ hcloud AgentIdentity GetResourceStsToken --skeleton
 ```json
 {
   "body": {
-    "agency_session_name": "value",
-    "duration_seconds": 1,
-    "policy": "value",
-    "resource_credential_provider_name": "value",
-    "source_identity": "value",
+    "agency_session_name": "string",
+    "duration_seconds": 0,
+    "policy": "string",
+    "resource_credential_provider_name": "string",
+    "source_identity": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "transitive_tag_keys": [
       {}
     ],
-    "workload_access_token": "value"
+    "workload_access_token": "string"
   }
 }
 ```
@@ -86,14 +86,12 @@ hcloud AgentIdentity GetResourceStsToken --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  assumed_agency
-    object    Contains information about the assumed agency
-  assumed_agency.id
-    string    A unique identifier that contains the agency ID and the agency session name
+  source_identity
+    string    The source identity specified by the principal that is calling the operation
   assumed_agency.urn
     string    The URN of the assumed agency
-  credentials
-    object    Credentials for API authentication
+  assumed_agency.id
+    string    A unique identifier that contains the agency ID and the agency session name
   credentials.access_key_id
     string    The access key ID that identifies the temporary security credentials
   credentials.expiration
@@ -102,8 +100,6 @@ hcloud AgentIdentity GetResourceStsToken --cli-profile=profileName --cli-jsonInp
     string    The secret access key that can be used to sign requests
   credentials.security_token
     string    The token that users must pass to the service API to use the temporary credentials
-  source_identity
-    string    The source identity specified by the principal that is calling the operation
 ```
 
 ## 输出示例

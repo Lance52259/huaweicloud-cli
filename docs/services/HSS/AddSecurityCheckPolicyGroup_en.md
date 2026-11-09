@@ -138,28 +138,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "agent_id_list": [
       {}
     ],
-    "check_rule_num": 1,
+    "check_rule_num": 0,
     "default_group": true,
     "deletable": true,
-    "detection_period": "value",
-    "group_id": "value",
-    "group_name": "value",
-    "host_num": 1,
+    "detection_period": "string",
+    "group_id": "string",
+    "group_name": "string",
+    "host_num": 0,
     "policy_info": {
-      "content": "value"
+      "content": "string"
     },
-    "support_os": "value",
+    "support_os": "string",
     "task_condition": {
       "day_of_week": [
         {}
       ],
-      "hour": 1,
-      "minute": 1,
-      "random_offset": 1,
-      "type": "value"
+      "hour": 0,
+      "minute": 0,
+      "random_offset": 0,
+      "type": "string"
     },
     "weak_pwd_policy_info": {
-      "content": "value"
+      "content": "string"
     }
   },
   "path": {

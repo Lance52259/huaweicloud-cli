@@ -38,54 +38,46 @@ hcloud VPN ListCgws --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  customer_gateways
-    array    对端网关信息
-  customer_gateways.bgp_asn
-    integer    网关的bgp asn号
-  customer_gateways.ca_certificate
-    string    -
-  customer_gateways.ca_certificate.expire_time
-    string    证书过期时间
-  customer_gateways.ca_certificate.id
-    string    证书ID
-  customer_gateways.ca_certificate.is_updatable
-    boolean    是否能更新内容
-  customer_gateways.ca_certificate.issuer
-    string    证书颁发者
-  customer_gateways.ca_certificate.serial_number
-    string    证书序列号
-  customer_gateways.ca_certificate.signature_algorithm
-    string    签名算法
-  customer_gateways.ca_certificate.subject
-    string    证书主题
-  customer_gateways.created_at
-    string    创建时间
-  customer_gateways.id
+  customer_gateways.[N].id
     string    网关的ID
-  customer_gateways.id_type
-    string    对端网关标识类型
-  customer_gateways.id_value
-    string    对端网关标识值
-  customer_gateways.name
+  customer_gateways.[N].name
     string    网关名称
-  customer_gateways.tags
-    array    标签
-  customer_gateways.tags.key
-    string    标签的key
-  customer_gateways.tags.value
-    string    标签的value
-  customer_gateways.updated_at
+  customer_gateways.[N].bgp_asn
+    integer    网关的bgp asn号
+  customer_gateways.[N].id_type
+    string    对端网关标识类型
+  customer_gateways.[N].id_value
+    string    对端网关标识值
+  customer_gateways.[N].ca_certificate.id
+    string    证书ID
+  customer_gateways.[N].ca_certificate.serial_number
+    string    证书序列号
+  customer_gateways.[N].ca_certificate.signature_algorithm
+    string    签名算法
+  customer_gateways.[N].ca_certificate.issuer
+    string    证书颁发者
+  customer_gateways.[N].ca_certificate.subject
+    string    证书主题
+  customer_gateways.[N].ca_certificate.expire_time
+    string    证书过期时间
+  customer_gateways.[N].ca_certificate.is_updatable
+    boolean    是否能更新内容
+  customer_gateways.[N].created_at
+    string    创建时间
+  customer_gateways.[N].updated_at
     string    更新时间
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  request_id
-    string    请求id
+  customer_gateways.[N].tags.[N].key
+    string    标签的key
+  customer_gateways.[N].tags.[N].value
+    string    标签的value
   total_count
     integer    租户下对端网关总数
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求id
 ```
 
 ## 输出示例

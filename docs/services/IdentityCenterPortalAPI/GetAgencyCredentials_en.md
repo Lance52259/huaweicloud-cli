@@ -34,6 +34,20 @@ hcloud IdentityCenterPortalAPI GetAgencyCredentials --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  agency_credentials
+    string    Credential of a specified agency or trust agency assigned to a user.
+  agency_credentials.access_key_id
+    string    ID of a temporary security credential.
+  agency_credentials.expiration
+    integer    Expiration time of the temporary security credential.
+  agency_credentials.secret_access_key
+    string    Secret key used to sign requests.
+  agency_credentials.session_token
+    string    Temporary credential token.
+```
 
 ## Output Examples
 

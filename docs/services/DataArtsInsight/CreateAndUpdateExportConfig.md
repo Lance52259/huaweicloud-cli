@@ -49,10 +49,10 @@ hcloud DataArtsInsight CreateAndUpdateExportConfig --skeleton
 {
   "body": {
     "max_storage_days": 1,
-    "obs_bucket_name": "value",
-    "obs_endpoint": "value",
-    "obs_path_prefix": "value",
-    "service_type": "value"
+    "obs_bucket_name": "test-obs",
+    "obs_endpoint": "obs.cn-north-7.ulanqab.huawei.com",
+    "obs_path_prefix": "/dataArts-insight",
+    "service_type": "obs"
   },
   "path": {
     "project_id": "value"

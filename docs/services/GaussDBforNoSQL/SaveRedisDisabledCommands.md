@@ -51,14 +51,14 @@ hcloud GaussDBforNoSQL SaveRedisDisabledCommands --skeleton
     "commands": [
       {}
     ],
-    "disabled_type": "value",
+    "disabled_type": "command",
     "keys": [
       {
         "commands": [
           {}
         ],
-        "db_id": "value",
-        "key": "value"
+        "db_id": "string",
+        "key": "string"
       }
     ]
   },

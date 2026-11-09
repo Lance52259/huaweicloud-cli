@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "baseAudienceCount": 1,
-    "coverPictureId": "value",
-    "cropLogoId": "value",
-    "isRedoubleOpen": "value",
-    "multiple": 1,
-    "roomIntroduce": "value",
-    "showAudienceMode": "value"
+    "baseAudienceCount": 100,
+    "coverPictureId": "1213e0bd3abb11eb937179241b151879",
+    "cropLogoId": "16868728f90245ac9a267116a1f28ed0",
+    "isRedoubleOpen": "N",
+    "multiple": 1.5,
+    "roomIntroduce": "带你一起，探索未知世界",
+    "showAudienceMode": "none"
   },
   "path": {
     "conference_id": "value"

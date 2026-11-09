@@ -53,8 +53,8 @@ hcloud GaussDBforopenGauss ExecuteCrossCloudDisasterSwitchover --skeleton
 ```json
 {
   "body": {
-    "disaster_type": "value",
-    "post_process_config": "value"
+    "disaster_type": "stream",
+    "post_process_config": "AUTO"
   },
   "path": {
     "instance_id": "value",

@@ -98,22 +98,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "content": {
-      "action": 1,
+      "action": 0,
       "enable_image_startup": true,
-      "policy_type": "value",
+      "policy_type": "string",
       "risky_item": [
         {}
       ],
-      "severity": 1
+      "severity": 0
     },
-    "parameters": "value",
-    "policy_description": "value",
-    "policy_id": "value",
-    "policy_name": "value",
+    "parameters": "string",
+    "policy_description": "string",
+    "policy_id": "string",
+    "policy_name": "string",
     "resources": [
       {
-        "cluster_id": "value",
-        "cluster_name": "value",
+        "cluster_id": "string",
+        "cluster_name": "string",
         "images": [
           {}
         ],
@@ -125,12 +125,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ]
       }
     ],
-    "template_id": "value",
+    "template_id": "string",
     "white_image_list": [
       {
-        "cluster_id": "value",
-        "image_name": "value",
-        "image_version": "value"
+        "cluster_id": "string",
+        "image_name": "string",
+        "image_version": "string"
       }
     ]
   },

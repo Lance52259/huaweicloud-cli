@@ -47,11 +47,11 @@ hcloud BSS ReclaimSubEnterpriseAmount --skeleton
 ```json
 {
   "body": {
-    "amount": "value",
-    "balance_type": "value",
-    "customer_id": "value",
-    "expire_time": "value",
-    "trans_id": "value"
+    "amount": "10",
+    "balance_type": "BALANCE_TYPE_DEBIT",
+    "customer_id": "e8a*****b9c",
+    "expire_time": "2020-12-31T15:59:59Z",
+    "trans_id": "333333"
   }
 }
 ```

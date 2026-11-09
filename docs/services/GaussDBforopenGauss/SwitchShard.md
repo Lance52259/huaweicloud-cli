@@ -53,8 +53,8 @@ hcloud GaussDBforopenGauss SwitchShard --skeleton
   "body": {
     "shards": [
       {
-        "component_id": "value",
-        "node_id": "value"
+        "component_id": "dn_6001",
+        "node_id": "a09c97a49b6a475c93ca314e58868beeno14"
       }
     ]
   },

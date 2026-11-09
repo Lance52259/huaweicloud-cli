@@ -124,57 +124,57 @@ hcloud SecMaster CreateCollectorChannel/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "description": "value",
-    "group_id": "value",
+    "action": "START",
+    "description": "description",
+    "group_id": "00000000-0000-0000-0000-000000000000",
     "input": [
       {
-        "connection_module_id": "value",
+        "connection_module_id": "00000000-0000-0000-0000-000000000000",
         "fields": [
           {
-            "connection_module_id": "value",
-            "name": "value",
-            "other": "value",
-            "template_field_id": "value",
-            "type": "value",
-            "value": "value"
+            "connection_module_id": "00000000-0000-0000-0000-000000000000",
+            "name": "string",
+            "other": "string",
+            "template_field_id": "00000000-0000-0000-0000-000000000000",
+            "type": "string",
+            "value": "string"
           }
         ],
-        "name": "value",
-        "template_id": "value"
+        "name": "string",
+        "template_id": "00000000-0000-0000-0000-000000000000"
       }
     ],
     "nodes": [
       {
         "args": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
-        "node_id": "value",
-        "node_status": "value"
+        "node_id": "00000000-0000-0000-0000-000000000000",
+        "node_status": "RUN"
       }
     ],
     "output": [
       {
-        "connection_module_id": "value",
+        "connection_module_id": "00000000-0000-0000-0000-000000000000",
         "fields": [
           {
-            "connection_module_id": "value",
-            "name": "value",
-            "other": "value",
-            "template_field_id": "value",
-            "type": "value",
-            "value": "value"
+            "connection_module_id": "00000000-0000-0000-0000-000000000000",
+            "name": "string",
+            "other": "string",
+            "template_field_id": "00000000-0000-0000-0000-000000000000",
+            "type": "string",
+            "value": "string"
           }
         ],
-        "name": "value",
-        "template_id": "value"
+        "name": "string",
+        "template_id": "00000000-0000-0000-0000-000000000000"
       }
     ],
-    "parser_id": "value",
-    "title": "value"
+    "parser_id": "00000000-0000-0000-0000-000000000000",
+    "title": "Test Title"
   },
   "path": {
     "project_id": "value",

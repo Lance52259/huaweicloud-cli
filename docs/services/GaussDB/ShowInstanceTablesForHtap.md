@@ -199,22 +199,22 @@ hcloud GaussDB ShowInstanceTablesForHtap --skeleton
   "body": {
     "database_tables": [
       {
-        "database": "value",
+        "database": "string",
         "tables": [
           {}
         ]
       }
     ],
-    "filter_type": "value",
+    "filter_type": "string",
     "selected_tables": [
       {
-        "database": "value",
+        "database": "string",
         "tables": [
           {}
         ]
       }
     ],
-    "source_instance_id": "value"
+    "source_instance_id": "string"
   },
   "path": {
     "instance_id": "value",

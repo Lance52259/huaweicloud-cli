@@ -41,7 +41,7 @@ hcloud CPH RestoreElasticCloudPhonesData --skeleton
 {
   "body": {
     "restore_info": {
-      "backup_id": "value",
+      "backup_id": "string",
       "ids": [
         {}
       ]

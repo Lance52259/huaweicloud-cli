@@ -68,10 +68,10 @@ hcloud MetaStudio SaveTtscVocabularyConfigs --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "key": "value",
-    "type": "value",
-    "value": "value"
+    "group_id": "098848hd90247b5e90247b5e322213",
+    "key": "同行",
+    "type": "CHINESE_G2P",
+    "value": "tong2 xing2"
   },
   "path": {
     "project_id": "value",

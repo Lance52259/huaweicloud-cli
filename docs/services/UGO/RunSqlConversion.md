@@ -51,10 +51,10 @@ hcloud UGO RunSqlConversion --skeleton
 ```json
 {
   "body": {
-    "source_db_type": "value",
-    "sql_statement": "value",
-    "target_db_type": "value",
-    "target_db_version": "value"
+    "source_db_type": "ORACLE",
+    "sql_statement": "string",
+    "target_db_type": "RDS for MySQL",
+    "target_db_version": 5.7
   },
   "path": {
     "project_id": "value"

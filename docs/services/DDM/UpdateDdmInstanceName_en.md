@@ -63,6 +63,18 @@ hcloud DDM UpdateDdmInstanceName --cli-profile=profileName --project_id=value --
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Parameter Explanation**：
+    
+    Workflow ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

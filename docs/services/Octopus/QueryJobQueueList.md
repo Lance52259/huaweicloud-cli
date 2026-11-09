@@ -20,7 +20,7 @@
   --queue_type
     required    string    query    队列类型
   --data_id
-    optional    string    query    -
+    optional    string    query    数据id
   --job_id
     optional    integer    query    作业id
   --job_type
@@ -82,50 +82,44 @@ hcloud Octopus QueryJobQueueList --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
-  payload.list
-    array    队列列表
-  payload.list.data_id
-    string    数据id
-  payload.list.id
+  payload.list.[N].id
     integer    id
-  payload.list.job_id
+  payload.list.[N].job_id
     integer    作业id
-  payload.list.job_type
-    string    内部作业类型
-  payload.list.output_type
-    string    输出类型(内部作业队列不返回)
-  payload.list.priority
-    integer    优先级
-  payload.list.processor_id
+  payload.list.[N].processor_id
     integer    算子id(内部作业队列不返回)
-  payload.list.processor_name
-    string    算子名称(内部作业队列不返回)
-  payload.list.project_id
-    string    项目id
-  payload.list.queue_type
-    string    队列类型
-  payload.list.rank_stamp
-    integer    排序时间戳
-  payload.list.resource_spec
-    string    资源规格
-  payload.list.source
+  payload.list.[N].source
     string    来源(内部作业队列不返回)
-  payload.list.workspace_id
+  payload.list.[N].processor_name
+    string    算子名称(内部作业队列不返回)
+  payload.list.[N].job_type
+    string    内部作业类型
+  payload.list.[N].data_id
+    string    数据id
+  payload.list.[N].output_type
+    string    输出类型(内部作业队列不返回)
+  payload.list.[N].rank_stamp
+    integer    排序时间戳
+  payload.list.[N].project_id
+    string    项目id
+  payload.list.[N].resource_spec
+    string    资源规格
+  payload.list.[N].priority
+    integer    优先级
+  payload.list.[N].queue_type
+    string    队列类型
+  payload.list.[N].workspace_id
     string    工作空间id
-  payload.page_info
-    string    -
-  payload.page_info.limit
-    integer    返回个数上限
   payload.page_info.offset
     integer    查询偏移量
+  payload.page_info.limit
+    integer    返回个数上限
   payload.page_info.total
     integer    资源总数
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --segment
-    required    object    body    -
   --segment.name
     required    string    body    Instance name.
   --segment.description
@@ -46,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "segment": {
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -69,6 +67,34 @@ hcloud CC CreateCloudConnectionSegment/v3 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  segment.id
+    string    Instance ID.
+  segment.domain_id
+    string    ID of the account that the instance belongs to.
+  segment.cloud_connection_id
+    string    Cloud connection ID.
+  segment.name
+    string    Instance name.
+  segment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  segment.state
+    string    Status of the cloud connection attachment.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  segment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  segment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+```
 
 ## Output Examples
 

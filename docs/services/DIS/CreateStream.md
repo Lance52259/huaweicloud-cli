@@ -122,28 +122,28 @@ hcloud DIS CreateStream --skeleton
 {
   "body": {
     "auto_scale_enabled": true,
-    "auto_scale_max_partition_count": 1,
-    "auto_scale_min_partition_count": 1,
-    "compression_format": "value",
+    "auto_scale_max_partition_count": 0,
+    "auto_scale_min_partition_count": 0,
+    "compression_format": "snappy",
     "csv_properties": {
-      "delimiter": "value"
+      "delimiter": ","
     },
-    "data_duration": 1,
-    "data_schema": "value",
-    "data_type": "value",
+    "data_duration": 24,
+    "data_schema": "string",
+    "data_type": "JSON",
     "partition_count": 1,
-    "stream_name": "value",
-    "stream_type": "value",
+    "stream_name": "new-stream",
+    "stream_type": "COMMON",
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "_sys_enterprise_project_id",
+        "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },

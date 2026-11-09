@@ -361,26 +361,26 @@ hcloud Kafka CreatePostPaidInstance --skeleton
 ```json
 {
   "body": {
-    "access_user": "value",
+    "access_user": "string",
     "available_zones": [
       {}
     ],
-    "broker_num": 1,
+    "broker_num": 0,
     "connector_enable": true,
-    "description": "value",
+    "description": "string",
     "disk_encrypted_enable": true,
-    "disk_encrypted_key": "value",
+    "disk_encrypted_key": "string",
     "enable_auto_topic": true,
     "enable_publicip": true,
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
-    "kafka_security_protocol": "value",
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "name": "value",
-    "partition_num": 1,
-    "password": "value",
+    "engine": "kafka",
+    "engine_version": "string",
+    "enterprise_project_id": "string",
+    "kafka_security_protocol": "string",
+    "maintain_begin": "string",
+    "maintain_end": "string",
+    "name": "string",
+    "partition_num": 250,
+    "password": "string",
     "port_protocol": {
       "private_plain_enable": true,
       "private_sasl_plaintext_enable": true,
@@ -389,26 +389,26 @@ hcloud Kafka CreatePostPaidInstance --skeleton
       "public_sasl_plaintext_enable": true,
       "public_sasl_ssl_enable": true
     },
-    "product_id": "value",
-    "public_bandwidth": 1,
-    "publicip_id": "value",
-    "retention_policy": "value",
+    "product_id": "string",
+    "public_bandwidth": 0,
+    "publicip_id": "string",
+    "retention_policy": "time_base",
     "sasl_enabled_mechanisms": [
       {}
     ],
-    "security_group_id": "value",
-    "specification": "value",
+    "security_group_id": "string",
+    "specification": "100MB",
     "ssl_enable": true,
-    "storage_space": 1,
-    "storage_spec_code": "value",
-    "subnet_id": "value",
+    "storage_space": 0,
+    "storage_spec_code": "dms.physical.storage.high.v2",
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

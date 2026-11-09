@@ -92,39 +92,39 @@ hcloud APM ShowRawTable --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "env_id": 1,
-    "instance_id": 1,
-    "last_row_id": "value",
-    "monitor_item_id": 1,
-    "order_by": "value",
-    "page": 1,
-    "page_size": 1,
-    "search_word": "value",
-    "start_time": "value",
+    "end_time": "string",
+    "env_id": 0,
+    "instance_id": 0,
+    "last_row_id": "string",
+    "monitor_item_id": 0,
+    "order_by": "string",
+    "page": 0,
+    "page_size": 0,
+    "search_word": "string",
+    "start_time": "string",
     "view_config": {
-      "collector_name": "value",
+      "collector_name": "string",
       "field_item_list": [
         {
-          "as": "value",
-          "default_value": "value",
-          "function": "value",
-          "precision": 1,
+          "as": "string",
+          "default_value": "string",
+          "function": "string",
+          "precision": 0,
           "trace": true,
-          "unit": "value",
+          "unit": "string",
           "visible": true
         }
       ],
-      "filter": "value",
-      "group_by": "value",
+      "filter": "string",
+      "group_by": "string",
       "latest": true,
-      "metric_set": "value",
-      "order_by": "value",
+      "metric_set": "string",
+      "order_by": "string",
       "span": true,
-      "span_field": "value",
-      "table_direction": "value",
-      "title": "value",
-      "view_type": "value"
+      "span_field": "string",
+      "table_direction": "H",
+      "title": "string",
+      "view_type": "trend"
     }
   }
 }

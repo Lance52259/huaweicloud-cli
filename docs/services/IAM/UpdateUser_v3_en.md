@@ -76,17 +76,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "user": {
-      "access_mode": "value",
-      "areacode": "value",
-      "description": "value",
-      "email": "value",
+      "access_mode": "default",
+      "areacode": "0086",
+      "description": "IAMDescription",
+      "email": "IAMEmail@huawei.com",
       "enabled": true,
-      "name": "value",
-      "password": "value",
-      "phone": "value",
+      "name": "IAMUser",
+      "password": "IAMNewPassword@",
+      "phone": "12345678910",
       "pwd_status": true,
-      "xuser_id": "value",
-      "xuser_type": "value"
+      "xuser_id": "57e9bd87d4394fa380056250a7eb231b",
+      "xuser_type": "AGC"
     }
   },
   "path": {

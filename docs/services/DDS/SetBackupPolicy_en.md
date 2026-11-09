@@ -61,9 +61,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "backup_policy": {
       "enable_incremental_backup": true,
-      "keep_days": "value",
-      "period": "value",
-      "start_time": "value"
+      "keep_days": "string",
+      "period": "1,2,3,4",
+      "start_time": "08:15-09:15"
     }
   },
   "path": {

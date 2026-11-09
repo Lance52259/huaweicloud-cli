@@ -72,30 +72,30 @@ hcloud IoTAnalytics CreateBatchJob --skeleton
 ```json
 {
   "body": {
-    "created_time": "value",
-    "export_path": "value",
-    "job_id": "value",
-    "job_name": "value",
-    "job_type": "value",
+    "created_time": "string",
+    "export_path": "string",
+    "job_id": "string",
+    "job_name": "string",
+    "job_type": "string",
     "merge_result_file": true,
-    "modified_time": "value",
+    "modified_time": "string",
     "schedule": {
-      "computing_resource_id": "value",
+      "computing_resource_id": "string",
       "conf": [
         {}
       ],
-      "cron_expression": "value",
+      "cron_expression": "string",
       "enable": true,
-      "end_time": "value",
-      "next_fire_time": "value",
-      "prev_fire_time": "value",
-      "schedule_status": "value",
-      "start_time": "value"
+      "end_time": "string",
+      "next_fire_time": "string",
+      "prev_fire_time": "string",
+      "schedule_status": "string",
+      "start_time": "string"
     },
     "sql_job": {
-      "sql": "value"
+      "sql": "string"
     },
-    "tags": "value"
+    "tags": "string"
   },
   "path": {
     "project_id": "value"

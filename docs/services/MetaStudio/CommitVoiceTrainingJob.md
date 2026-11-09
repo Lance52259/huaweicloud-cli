@@ -75,15 +75,15 @@ hcloud MetaStudio CommitVoiceTrainingJob --skeleton
 ```json
 {
   "body": {
-    "app_user_id": "value",
-    "custom_text": "value",
-    "description": "value",
-    "language": "value",
-    "output_language": "value",
-    "phone": "value",
-    "sex": "value",
-    "tag": "value",
-    "voice_name": "value"
+    "app_user_id": "123qwe",
+    "custom_text": "你好，这是一段试听文本",
+    "description": "这是一段女声",
+    "language": "CN",
+    "output_language": "CN",
+    "phone": "13500001111",
+    "sex": "FEMALE",
+    "tag": "ECOMMERCE",
+    "voice_name": "温柔女声"
   },
   "path": {
     "job_id": "value",

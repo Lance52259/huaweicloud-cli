@@ -96,11 +96,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enabled": true,
-    "labels": "value",
-    "name": "value",
-    "version_id": "value"
+    "labels": "string",
+    "name": "string",
+    "version_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f"
   },
   "path": {
     "project_id": "value",

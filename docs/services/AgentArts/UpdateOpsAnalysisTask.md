@@ -300,38 +300,38 @@ hcloud AgentArts UpdateOpsAnalysisTask --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "agent": {
-      "id": "value",
-      "type": "value"
+      "id": "string",
+      "type": "agent"
     },
-    "description": "value",
+    "description": "string",
     "execution_strategy": {
-      "day_of_week": 1,
-      "end_time": 1,
+      "day_of_week": 0,
+      "end_time": 0,
       "repeat": true,
-      "repeat_interval": 1,
-      "repeat_type": "value",
-      "start_time": 1
+      "repeat_interval": 0,
+      "repeat_type": "daily",
+      "start_time": 0
     },
-    "name": "value",
+    "name": "string",
     "sample_strategy": {
-      "filter_sign": "value",
+      "filter_sign": "and",
       "filters": [
         {
-          "field": "value",
-          "label_name": "value",
-          "operator": "value",
-          "value": "value"
+          "field": "Duration",
+          "label_name": "string",
+          "operator": "like",
+          "value": "string"
         }
       ],
-      "max_sample_count": 1,
-      "sample_ratio": 1
+      "max_sample_count": 0,
+      "sample_ratio": 0
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

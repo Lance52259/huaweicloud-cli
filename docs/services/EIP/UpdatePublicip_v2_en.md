@@ -53,9 +53,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "publicip": {
-      "alias": "value",
-      "ip_version": 1,
-      "port_id": "value"
+      "alias": "string",
+      "ip_version": 4,
+      "port_id": "string"
     }
   },
   "path": {

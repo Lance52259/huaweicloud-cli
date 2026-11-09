@@ -37,34 +37,6 @@ hcloud CodeArtsCheck ListRulesets --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  info.[N].template_id
-    string    规则集id
-  info.[N].language
-    string    规则集语言
-  info.[N].template_name
-    string    规则集名称
-  info.[N].creator_id
-    string    创建人ID
-  info.[N].creator_name
-    string    创建人名称
-  info.[N].template_create_time
-    string    创建人时间
-  info.[N].is_used
-    string    使用状态1使用中，0空闲中
-  info.[N].rule_ids
-    string    规则集包含的规则id
-  info.[N].is_default
-    string    是否该语言默认规则集，0不是，1是
-  info.[N].is_devcloud_project_default
-    string    是否是项目下语言默认规则集，0不是，1是
-  info.[N].is_default_template
-    string    是否是系统规则集，0不是，1是
-  total
-    integer    总数
-```
 
 ## 输出示例
 

@@ -56,6 +56,14 @@ hcloud GaussDBforNoSQL ListInstanceDatabases --cli-profile=profileName --project
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  databases.[N]
+    array<string>    All databases in the GeminiDB Redis instance.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -69,22 +77,6 @@ hcloud GaussDBforNoSQL ListInstanceDatabases --cli-profile=profileName --project
     "3"
   ],
   "total_count": 3
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

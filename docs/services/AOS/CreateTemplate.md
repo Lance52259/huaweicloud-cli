@@ -63,11 +63,11 @@ hcloud AOS CreateTemplate --skeleton
 ```json
 {
   "body": {
-    "template_body": "value",
-    "template_description": "value",
-    "template_name": "value",
-    "template_uri": "value",
-    "version_description": "value"
+    "template_body": "string",
+    "template_description": "string",
+    "template_name": "string",
+    "template_uri": "string",
+    "version_description": "string"
   },
   "path": {
     "project_id": "value"

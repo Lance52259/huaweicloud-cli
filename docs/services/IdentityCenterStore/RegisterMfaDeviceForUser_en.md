@@ -33,6 +33,18 @@ hcloud IdentityCenterStore RegisterMfaDeviceForUser --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  user_id
+    string    Unique user ID in an identity source.
+  work_flow
+    string    One-time random character required for MFA registration.
+  redirect_url
+    string    Redirection address after an MFA device is registered.
+```
 
 ## Output Examples
 

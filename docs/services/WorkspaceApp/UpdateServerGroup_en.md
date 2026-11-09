@@ -88,23 +88,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_type": "value",
-    "description": "value",
-    "image_id": "value",
-    "image_product_id": "value",
-    "image_type": "value",
-    "name": "value",
-    "ou_name": "value",
+    "app_type": "SESSION_DESKTOP_APP",
+    "description": "Software Development Application Server Group of *XXX* Company",
+    "image_id": "a6ea73e0-9f4b-11ec-b909-0242ac120002",
+    "image_product_id": "a6ea73e0-9f4b-11ec-b909-0242ac120002",
+    "image_type": "private",
+    "name": "Server group for process development application",
+    "ou_name": "wksappusers",
     "route_policy": {
-      "cpu_threshold": 1,
-      "gpu_threshold": 1,
-      "max_session": 1,
-      "mem_threshold": 1
+      "cpu_threshold": 85,
+      "gpu_threshold": 85,
+      "max_session": 2,
+      "mem_threshold": 85
     },
     "server_group_status": true,
-    "storage_mount_policy": "value",
-    "system_disk_size": 1,
-    "system_disk_type": "value"
+    "storage_mount_policy": "ANY",
+    "system_disk_size": 10,
+    "system_disk_type": "SSD"
   },
   "path": {
     "project_id": "value",

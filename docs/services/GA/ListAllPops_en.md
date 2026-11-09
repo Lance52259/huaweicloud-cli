@@ -32,6 +32,16 @@ hcloud GA ListAllPops --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  pops.[N].id
+    string    The access point ID.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+```
 
 ## Output Examples
 

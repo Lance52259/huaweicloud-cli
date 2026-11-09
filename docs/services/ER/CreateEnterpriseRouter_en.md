@@ -61,21 +61,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "instance": {
-      "asn": 1,
+      "asn": 0,
       "auto_accept_shared_attachments": true,
       "availability_zone_ids": [
         {}
       ],
-      "charge_mode": "value",
-      "description": "value",
+      "charge_mode": "postPaid",
+      "description": "string",
       "enable_default_association": true,
       "enable_default_propagation": true,
-      "enterprise_project_id": "value",
-      "name": "value",
+      "enterprise_project_id": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }
@@ -98,6 +98,50 @@ hcloud ER CreateEnterpriseRouter --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance.id
+    string    Enterprise router ID
+  instance.name
+    string    Enterprise router name
+  instance.description
+    string    Supplementary information about an enterprise router
+  instance.state
+    string    Running status
+  instance.tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  instance.tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  instance.charge_mode
+    string    Billing mode: Pay-per-use
+  instance.created_at
+    string    Creation time
+  instance.updated_at
+    string    Update time
+  instance.enterprise_project_id
+    string    Enterprise project ID
+  instance.project_id
+    string    Project ID
+  instance.asn
+    integer    Enterprise router BGP ASN
+  instance.enable_default_propagation
+    boolean    Whether to enable the Default Route Table Propagation function. The default value is false, indicating that the function is disabled.
+  instance.enable_default_association
+    boolean    Whether to enable the Default Route Table Association function. The default value is false, indicating that the function is disabled.
+  instance.default_propagation_route_table_id
+    string    Default propagation route table ID
+  instance.default_association_route_table_id
+    string    Default association route table ID
+  instance.availability_zone_ids.[N]
+    array<string>    AZs where the enterprise router is located
+  instance.auto_accept_shared_attachments
+    boolean    Whether to automatically accept shared attachments. The default value is false, indicating that the function is disabled.
+  instance.domain_id
+    string    domain id
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

@@ -17,22 +17,22 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --hosting_id.[N]
-    optional    array<string>    query    Specifies operations connection ID for querying hosted connections.
-  --id.[N]
-    optional    array<string>    query    Specifies the resource ID for querying instances.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --hosting_id
+    optional    array    query    Specifies operations connection ID for querying hosted connections.
+  --id
+    optional    array    query    Specifies the resource ID for querying instances.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --name.[N]
-    optional    array<string>    query    Specifies the resource name for querying instances. You can specify multiple names.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --name
+    optional    array    query    Specifies the resource name for querying instances. You can specify multiple names.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
 ```
@@ -57,24 +57,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "hosting_id.[N]": [
+    "hosting_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
+    ],
+    "sort_dir": [
       "value1"
     ],
-    "sort_dir.[N]": [
-      "value1"
-    ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -94,35 +96,31 @@ hcloud DC ListHostedDirectConnects --cli-profile=profileName --cli-jsonInput=req
 Successful response (HTTP 200) fields:
 
 ```text
-  hosted_connects
-    array    -
-  hosted_connects.admin_state_up
-    boolean    Specifies the administrative status, which can be **true** or **false**.
-  hosted_connects.apply_time
-    string    Specifies when the hosted connection was requested. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
-  hosted_connects.bandwidth
-    integer    Specifies the bandwidth of the hosted connection, in Mbit/s.
-  hosted_connects.create_time
-    string    Specifies when the hosted connection was created. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
-  hosted_connects.description
-    string    Provides supplementary information about the hosted connection.
-  hosted_connects.hosting_id
-    string    Specifies the ID of the operations connection on which the hosted connection is created.
-  hosted_connects.id
+  request_id
+    string    Specifies the request ID of the current operation.
+  hosted_connects.[N].id
     string    Specifies the hosted connection ID.
-  hosted_connects.location
-    string    Specifies information about the Direct Connect location.
-  hosted_connects.name
+  hosted_connects.[N].tenant_id
+    string    Specifies the ID of the project that the instance belongs to.
+  hosted_connects.[N].name
     string    Specifies the name of the hosted connection.
-  hosted_connects.peer_location
+  hosted_connects.[N].description
+    string    Provides supplementary information about the hosted connection.
+  hosted_connects.[N].bandwidth
+    integer    Specifies the bandwidth of the hosted connection, in Mbit/s.
+  hosted_connects.[N].location
+    string    Specifies information about the Direct Connect location.
+  hosted_connects.[N].peer_location
     string    Specifies the location of the on-premises facility at the other end of the hosted connection, specific to the street or data center name in a city.
-  hosted_connects.port_type
-    string    Specifies the type of the port used by the hosted connection. The value can be **1G**, **10G**, **40G**, or **100G**.
-  hosted_connects.provider
+  hosted_connects.[N].hosting_id
+    string    Specifies the ID of the operations connection on which the hosted connection is created.
+  hosted_connects.[N].provider
     string    Specifies the provider of the leased line.
-  hosted_connects.provider_status
-    string    Specifies the carrier status of the hosted connection. The value can be **ACTIVE** or **DOWN**.
-  hosted_connects.status
+  hosted_connects.[N].admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  hosted_connects.[N].vlan
+    integer    Specifies the VLAN that will be allocated to the hosted connection.
+  hosted_connects.[N].status
     string    Specifies the status of the hosted connection.
     
     - **BUILD**: The hosted connection has been enabled.
@@ -132,22 +130,22 @@ Successful response (HTTP 200) fields:
     - **PENDING_DELETE**: The hosted connection is being deleted.
     - **PENDING_UPDATE**: The hosted connection is being updated.
     - **PENDING_CREATE**: The hosted connection is being created.
-  hosted_connects.tenant_id
-    string    -
-  hosted_connects.type
+  hosted_connects.[N].apply_time
+    string    Specifies when the hosted connection was requested. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connects.[N].create_time
+    string    Specifies when the hosted connection was created. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connects.[N].provider_status
+    string    Specifies the carrier status of the hosted connection. The value can be **ACTIVE** or **DOWN**.
+  hosted_connects.[N].port_type
+    string    Specifies the type of the port used by the hosted connection. The value can be **1G**, **10G**, **40G**, or **100G**.
+  hosted_connects.[N].type
     string    Specifies the type of the connection. The value can be **standard** (a standard connection), **hosting** (an operations connection)[, **onestop_standard** (a full-service standard connection), **onestop_hosted** (a full-service operations connection),](tag:hws) or **hosted** (a hosted connection).
-  hosted_connects.vlan
-    integer    Specifies the VLAN that will be allocated to the hosted connection.
-  page_info
-    string    -
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
   page_info.current_count
     integer    Specifies the number of resources in the current list.
   page_info.next_marker
     string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
-  page_info.previous_marker
-    string    Specifies the marker of the previous page. The value is the resource UUID.
-  request_id
-    string    Specifies the request ID of the current operation.
 ```
 
 ## Output Examples

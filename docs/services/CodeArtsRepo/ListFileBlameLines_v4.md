@@ -42,6 +42,68 @@ hcloud CodeArtsRepo ListFileBlameLines/v4 --cli-profile=profileName --repository
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].commit.id
+    string    id
+  [N].commit.message
+    string    消息
+  [N].commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  [N].commit.authored_date
+    string    创建该分支的时间
+  [N].commit.author_name
+    string    创建者名称
+  [N].commit.author_email
+    string    创建者邮箱
+  [N].commit.committed_date
+    string    代码提交的日期和时间
+  [N].commit.committer_name
+    string    提交者名称
+  [N].commit.committer_email
+    string    提交者邮箱
+  [N].commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  [N].commit.verification_status
+    integer    验证状态
+  [N].commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  [N].commit.name
+    string    用户名
+  [N].commit.gpg_nick_name
+    string    昵称
+  [N].commit.gpg_tenant_name
+    string    租户名
+  [N].commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  [N].avatar_url
+    string    **参数解释：**
+    头像链接
+    **取值范围：**
+    不涉及。
+  [N].lines.[N].lineNO
+    integer    **参数解释：**
+    文件行数
+  [N].lines.[N].content
+    string    **参数解释：**
+    该行对应内容
+  [N].nick_name
+    string    **参数解释：**
+    昵称
+    **取值范围：**
+    不涉及。
+  [N].tenant_name
+    string    **参数解释：**
+    租户名称。
+    **取值范围：**
+    不涉及。
+  [N].user_name
+    string    **参数解释：**
+    用户名。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

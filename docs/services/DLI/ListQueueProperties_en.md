@@ -42,11 +42,9 @@ Successful response (HTTP 200) fields:
     boolean    -
   message
     string    -
-  properties
-    array    -
-  properties.key
+  properties.[N].key
     string    Keys of the queue property: computeEngine.maxInstances: Maximum number of Spark drivers that can be started by the queue. computeEngine.maxPrefetchInstance: Maximum number of Spark drivers that can be pre-fetched by the queue. job.maxConcurrent: Maximum number of tasks that a single Spark driver can run. multipleSc.support: Whether multiple Spark drivers are supported. job.saveJobResultToJobBucket: Whether SQL query results are saved to the user OBS bucket. 'true' indicates that save to user OBS bucket. computeEngine.spark.nativeEnabled: Whether DLI Native is used.
-  properties.value
+  properties.[N].value
     string    -
 ```
 

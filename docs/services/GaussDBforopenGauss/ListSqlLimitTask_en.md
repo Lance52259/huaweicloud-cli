@@ -137,17 +137,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "limit_type": "value",
-    "limit_type_value": "value",
+    "limit": 0,
+    "limit_type": "string",
+    "limit_type_value": "string",
     "node_ids": [
       {}
     ],
-    "offset": 1,
-    "rule_name": "value",
-    "sql_id": "value",
-    "task_name": "value",
-    "task_scope": "value"
+    "offset": 0,
+    "rule_name": "string",
+    "sql_id": "string",
+    "task_name": "string",
+    "task_scope": "string"
   },
   "path": {
     "instance_id": "value",

@@ -102,38 +102,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cancel": true,
     "column_names": [
       {
-        "column_name": "value",
-        "description": "value",
+        "column_name": "string",
+        "description": "string",
         "is_partition_column": true,
-        "type": "value"
+        "type": "string"
       }
     ],
-    "database_name": "value",
-    "db_type": "value",
-    "dw_id": "value",
+    "database_name": "string",
+    "db_type": "DWS",
+    "dw_id": "string",
     "fields_name": [
       {}
     ],
-    "job_id": "value",
+    "job_id": "string",
     "obsconfig": {
-      "column_map": "value",
-      "comment": "value",
-      "data_type": "value",
-      "date_format": "value",
-      "delimiter": "value",
-      "escape": "value",
+      "column_map": {},
+      "comment": "string",
+      "data_type": "string",
+      "date_format": "string",
+      "delimiter": "string",
+      "escape": "string",
       "header": true,
-      "join_table": "value",
-      "null_value": "value",
-      "parse_mode": "value",
-      "path": "value",
-      "quote": "value",
-      "timestamp_format": "value"
+      "join_table": "string",
+      "null_value": "string",
+      "parse_mode": "string",
+      "path": "string",
+      "quote": "string",
+      "timestamp_format": "string"
     },
-    "queue": "value",
-    "sample": "value",
-    "table_id": "value",
-    "table_name": "value",
+    "queue": "string",
+    "sample": "string",
+    "table_id": "string",
+    "table_name": "string",
     "time_profile": true,
     "unique": true
   },

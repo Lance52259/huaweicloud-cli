@@ -30,6 +30,20 @@ hcloud RAM ListQuota --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.resources.[N].type
+    string    Quota type. resource_share indicates the number of resource shares allowed to be created by the current account; resource_association indicates the number of resources allowed to be associated with a resource share; principal_association indicates the number of principals allowed to be associated with a resource share; permission_association indicates the number of permissions allowed to be associated with a resource share; tag_association indicates the number of tags allowed to be associated with a resource share.
+  quotas.resources.[N].quota
+    integer    Total number of quotas.
+  quotas.resources.[N].min
+    integer    Minimum quota.
+  quotas.resources.[N].max
+    integer    Maximum quota.
+  quotas.resources.[N].used
+    integer    Used quotas.
+```
 
 ## Output Examples
 

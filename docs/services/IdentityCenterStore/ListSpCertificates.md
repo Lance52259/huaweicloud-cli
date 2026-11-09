@@ -31,6 +31,20 @@ hcloud IdentityCenterStore ListSpCertificates --cli-profile=profileName --identi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].certificate_id
+    string    证书ID
+  [N].x509certificate
+    string    x509证书
+  [N].algorithm
+    string    签名算法
+  [N].expiry_date
+    integer    证书过期时间戳
+  [N].state
+    string    证书激活状态
+```
 
 ## 输出示例
 

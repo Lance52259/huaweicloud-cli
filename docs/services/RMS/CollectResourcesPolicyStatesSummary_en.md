@@ -71,44 +71,32 @@ hcloud RMS CollectResourcesPolicyStatesSummary --cli-profile=profileName --cli-j
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  value.[N].compliance_state
+    string    Specifies the resource compliance status.
+  value.[N].resource.resource_id
+    string    Specifies the resource ID.
+  value.[N].resource.resource_name
+    string    Specifies the resource name.
+  value.[N].resource.resource_provider
+    string    Specifies the provider name.
+  value.[N].resource.resource_type
+    string    Specifies the resource type.
+  value.[N].resource.region_id
+    string    Specifies the region ID.
+  value.[N].resource.domain_id
+    string    Specifies the ID of the user that the resource belongs to.
+  value.[N].results.resource_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  value.[N].results.resource_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+  value.[N].results.assignment_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  value.[N].results.assignment_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
   page_info.current_count
     integer    Specifies the resource quantity on the current page.
   page_info.next_marker
     string    Specifies the marker value of the next page.
-  value
-    array    Specifies the resource compliance summary.
-  value.compliance_state
-    string    Specifies the resource compliance status.
-  value.resource
-    string    -
-  value.resource.domain_id
-    string    Specifies the ID of the user that the resource belongs to.
-  value.resource.region_id
-    string    Specifies the region ID.
-  value.resource.resource_id
-    string    Specifies the resource ID.
-  value.resource.resource_name
-    string    Specifies the resource name.
-  value.resource.resource_provider
-    string    Specifies the provider name.
-  value.resource.resource_type
-    string    Specifies the resource type.
-  value.results
-    string    -
-  value.results.assignment_details
-    string    -
-  value.results.assignment_details.compliant_count
-    integer    Specifies the number of compliant resources.
-  value.results.assignment_details.non_compliant_count
-    integer    Specifies the number of non-compliant resources.
-  value.results.resource_details
-    string    -
-  value.results.resource_details.compliant_count
-    integer    Specifies the number of compliant resources.
-  value.results.resource_details.non_compliant_count
-    integer    Specifies the number of non-compliant resources.
 ```
 
 ## Output Examples

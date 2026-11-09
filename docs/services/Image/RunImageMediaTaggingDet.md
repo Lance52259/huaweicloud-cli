@@ -66,11 +66,11 @@ hcloud Image RunImageMediaTaggingDet --skeleton
 ```json
 {
   "body": {
-    "image": "value",
-    "language": "value",
-    "limit": 1,
-    "threshold": 1,
-    "url": "value"
+    "image": "/9j/4AAQSkZJRgABAgEASABIAAD/4RFZRXhpZgAATU0AKgAAAAgABwESAAMAAAABAAEAAAEaAAUAAAABAAAAYgEbAA...\n",
+    "language": "zh",
+    "limit": 5,
+    "threshold": 20,
+    "url": ""
   },
   "path": {
     "project_id": "value"

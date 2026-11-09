@@ -105,14 +105,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "brokers": [
       {}
     ],
-    "message_type": "value",
-    "name": "value",
-    "permission": "value",
-    "queue_num": 1,
+    "message_type": "NORMAL",
+    "name": "string",
+    "permission": "sub",
+    "queue_num": 0,
     "queues": [
       {
-        "broker": "value",
-        "queue_num": 1
+        "broker": "string",
+        "queue_num": 0
       }
     ],
     "topics": [

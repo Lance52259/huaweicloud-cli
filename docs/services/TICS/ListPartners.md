@@ -35,6 +35,20 @@ hcloud TICS ListPartners --cli-profile=profileName --project_id=value --league_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].id
+    string    联盟合作方Id
+  lists.[N].partner_domain_alias
+    string    联盟合作方别名
+  lists.[N].partner_domain_name
+    string    联盟合作方租户名
+  lists.[N].partner_status
+    string    联盟合作方状态
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

@@ -70,8 +70,8 @@ hcloud AgentArts ListOpsEvaluationTaskResults --skeleton
 ```json
 {
   "body": {
-    "filters": "value",
-    "limit": 1,
+    "filters": {},
+    "limit": 10,
     "offset": 1
   },
   "path": {

@@ -42,7 +42,7 @@ hcloud IDT RefreshTypeDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}

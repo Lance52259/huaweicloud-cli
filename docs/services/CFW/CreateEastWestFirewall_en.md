@@ -81,9 +81,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "er_id": "value",
-    "inspection_cidr": "value",
-    "mode": "value"
+    "er_id": "string",
+    "inspection_cidr": "string",
+    "mode": "string"
   },
   "path": {
     "project_id": "value"

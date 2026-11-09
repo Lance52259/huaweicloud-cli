@@ -30,8 +30,8 @@
     optional    string    query    资源名称
   --region_id
     optional    string    query    区域ID
-  --tags.[N]
-    optional    array<string>    query    标签列表
+  --tags
+    optional    array    query    标签列表
   --type
     optional    string    query    资源类型（provider.type）
 ```
@@ -62,7 +62,7 @@ hcloud Config ListAllResources --skeleton
     "marker": "value",
     "name": "value",
     "region_id": "value",
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -82,6 +82,16 @@ hcloud Config ListAllResources --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N]
+    array<string>    资源列表
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

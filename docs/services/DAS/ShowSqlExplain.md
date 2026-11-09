@@ -48,9 +48,9 @@ hcloud DAS ShowSqlExplain --skeleton
 ```json
 {
   "body": {
-    "database": "value",
-    "db_user_id": "value",
-    "sql": "value"
+    "database": "string",
+    "db_user_id": "string",
+    "sql": "string"
   },
   "path": {
     "instance_id": "value",

@@ -95,10 +95,10 @@ hcloud SA CreateAlertRule/v2 --skeleton
     },
     "description": "value",
     "event_grouping": true,
-    "pipe_id": "value",
+    "pipe_id": "2b31ed520xxxxxxebedb6e57xxxxxxxx",
     "query": "value",
     "query_type": "value",
-    "rule_name": "value",
+    "rule_name": "Rule name",
     "schedule": {
       "delay_interval": 1,
       "frequency_interval": 1,

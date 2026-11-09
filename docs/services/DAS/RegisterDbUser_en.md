@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "db_user_password": "value",
-    "db_username": "value"
+    "datastore_type": "string",
+    "db_user_password": "string",
+    "db_username": "string"
   },
   "path": {
     "instance_id": "value",

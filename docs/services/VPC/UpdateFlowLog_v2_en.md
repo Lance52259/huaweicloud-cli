@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "flow_log": {
       "admin_state": true,
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

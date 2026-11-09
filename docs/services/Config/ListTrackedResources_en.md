@@ -32,8 +32,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Specifies the region ID.
   --resource_deleted
     optional    boolean    query    Indicating whether deleted resources need to be returned. This parameter is set to false by default.
-  --tags.[N]
-    optional    array<string>    query    Specifies tags.
+  --tags
+    optional    array    query    Specifies tags.
   --type
     optional    string    query    Specifies the resource type (provider.type).
 ```
@@ -65,7 +65,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "name": "value",
     "region_id": "value",
     "resource_deleted": true,
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -85,6 +85,16 @@ hcloud Config ListTrackedResources --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    Specifies the resource list.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

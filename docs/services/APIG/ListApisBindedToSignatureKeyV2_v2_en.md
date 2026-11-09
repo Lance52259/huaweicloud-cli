@@ -82,6 +82,44 @@ hcloud APIG ListApisBindedToSignatureKeyV2/v2 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  bindings.[N].api_id
+    string    API ID.
+  bindings.[N].api_name
+    string    API name.
+  bindings.[N].api_remark
+    string    API description.
+  bindings.[N].api_type
+    integer    API type.
+    - 1: Public API
+    - 2: Private API
+  bindings.[N].binding_time
+    string    Binding time.
+  bindings.[N].env_id
+    string    ID of the environment in which the API has been published.
+  bindings.[N].env_name
+    string    Name of the environment in which the API has been published.
+  bindings.[N].group_name
+    string    Name of the API group to which the API belongs.
+  bindings.[N].id
+    string    Binding record ID.
+  bindings.[N].publish_id
+    string    API publication record ID.
+  bindings.[N].req_method
+    string    Request method.
+  bindings.[N].sign_id
+    string    Signature key ID.
+  bindings.[N].sign_name
+    string    Signature key name. It can contain 3 to 64 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  bindings.[N].tags.[N]
+    array<string>    Tags bound to the API. The default quota is 10. You can contact technical support to adjust the quota.
+```
 
 ## Output Examples
 

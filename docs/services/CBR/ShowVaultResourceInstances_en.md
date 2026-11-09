@@ -157,18 +157,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "cloud_type": "value",
-    "limit": "value",
+    "action": "string",
+    "cloud_type": "public",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -176,17 +176,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "object_type": "value",
-    "offset": "value",
+    "object_type": "server",
+    "offset": "string",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -194,7 +194,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -202,7 +202,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

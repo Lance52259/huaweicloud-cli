@@ -78,7 +78,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "operate_all": true,
-    "plugin_code": "value"
+    "plugin_code": "string"
   },
   "path": {
     "project_id": "value"

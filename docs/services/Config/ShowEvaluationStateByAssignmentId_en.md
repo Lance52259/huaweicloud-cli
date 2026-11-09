@@ -32,6 +32,20 @@ hcloud Config ShowEvaluationStateByAssignmentId --cli-profile=profileName --doma
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy_assignment_id
+    string    Specifies the policy assignment ID.
+  state
+    string    Specifies the evaluation status.
+  start_time
+    string    Specifies the evaluation start time.
+  end_time
+    string    Specifies the evaluation end time.
+  error_message
+    string    Specifies the error message for an evaluation failure.
+```
 
 ## Output Examples
 

@@ -44,9 +44,9 @@ hcloud SecMaster CreatePlaybook/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "workspace_id": "value"
+    "description": "This is a description.",
+    "name": "名称",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

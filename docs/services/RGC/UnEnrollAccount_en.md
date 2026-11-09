@@ -29,6 +29,12 @@ hcloud RGC UnEnrollAccount --cli-profile=profileName --managed_account_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  operation_id
+    string    Operation ID for creating an account, enrolling an account, or registering an OU.
+```
 
 ## Output Examples
 

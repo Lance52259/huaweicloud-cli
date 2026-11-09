@@ -21,14 +21,14 @@
     required    string    path    path中租户的账号ID
   --edge_site_id
     optional    string    query    边缘小站ID
-  --id.[N]
-    optional    array<string>    query    根据ID过滤，支持多值查询，查询条件格式：id=xxx&id=xxx。
+  --id
+    optional    array    query    根据ID过滤，支持多值查询，查询条件格式：id=xxx&id=xxx。
   --limit
     optional    integer    query    每页的数量
   --marker
     optional    string    query    分页标识
-  --status.[N]
-    optional    array<string>    query    根据网络设备状态查询，支持多值查询
+  --status
+    optional    array    query    根据网络设备状态查询，支持多值查询
 ```
 
 ## 请求示例
@@ -52,12 +52,12 @@ hcloud CloudPond ListNetworkDevices/v2 --skeleton
   },
   "query": {
     "edge_site_id": "value",
-    "id.[N]": [
+    "id": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -79,78 +79,78 @@ hcloud CloudPond ListNetworkDevices/v2 --cli-profile=profileName --cli-jsonInput
 成功响应（HTTP 200）字段：
 
 ```text
-  network_devices
-    array    网络设备列表
-  network_devices.created_at
-    string    创建时间
-  network_devices.domain_id
-    string    账号ID
-  network_devices.edge_site_id
-    string    站点ID
-  network_devices.id
+  network_devices.[N].id
     string    网络设备资源ID
-  network_devices.location
-    string    -
-  network_devices.location.rack_id
-    string    机柜ID
-  network_devices.location.start_index
-    integer    起始U位
-  network_devices.location.unit
-    integer    U位数
-  network_devices.market_options
-    string    -
-  network_devices.market_options.charge_mode
-    string    -
-  network_devices.market_options.prepaid_options
-    string    -
-  network_devices.market_options.prepaid_options.order_id
-    string    订单ID
-  network_devices.market_options.prepaid_options.pay_mode
-    string    -
-  network_devices.market_options.prepaid_options.product_id
-    string    产品ID
-  network_devices.market_options.strategies
-    array    销售策略列表
-  network_devices.market_options.strategies.effect
-    string    -
-  network_devices.market_options.strategies.scene
-    string    -
-  network_devices.market_options.strategies.status
-    string    -
-  network_devices.name
+  network_devices.[N].domain_id
+    string    账号ID
+  network_devices.[N].edge_site_id
+    string    站点ID
+  network_devices.[N].name
     string    名称
-  network_devices.offering_id
+  network_devices.[N].status
+    string    - PENDING_PAYMENT：待支付
+    - DELIVERING：交付中
+    - USING：使用中
+  network_devices.[N].offering_id
     string    商品ID
-  network_devices.product_info
-    string    -
-  network_devices.product_info.cloud_service_type
-    string    云服务类型
-  network_devices.product_info.resource_spec_code
-    string    资源编码
-  network_devices.product_info.resource_type
-    string    资源类型
-  network_devices.spec
-    string    -
-  network_devices.spec.id
+  network_devices.[N].spec.id
     string    网络设备规格ID
-  network_devices.spec.name
+  network_devices.[N].spec.name
     string    网络设备规格名称。
-  network_devices.spec.performance_type
-    string    用途
-  network_devices.spec.power
+  network_devices.[N].spec.power
     integer    设备功率。单位：w
-  network_devices.spec.unit
+  network_devices.[N].spec.unit
     integer    设备高度。U位数。
-  network_devices.status
+  network_devices.[N].spec.performance_type
+    string    用途
+  network_devices.[N].market_options.charge_mode
+    string    计费模式。
+    - prepaid：包周期
+  network_devices.[N].market_options.prepaid_options.order_id
+    string    订单ID
+  network_devices.[N].market_options.prepaid_options.product_id
+    string    产品ID
+  network_devices.[N].market_options.prepaid_options.pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  network_devices.[N].market_options.strategies.[N].status
+    string    运维状态说明：
+    - FREEZE - 已冻结
+  network_devices.[N].market_options.strategies.[N].scene
+    string    资源运营状态场景：
+    ARREAR：欠费场景
+    POLICE：公安场景
+    ILLEGAL：违规场景
+    VERIFY：客户未实名认证冻结场景
+  network_devices.[N].market_options.strategies.[N].effect
+    string    资源运营功能：
+    DELETABLE：可删除
+    UNDELETABLE：不可删除
+  network_devices.[N].product_info.cloud_service_type
+    string    云服务类型
+  network_devices.[N].product_info.resource_type
+    string    资源类型
+  network_devices.[N].product_info.resource_spec_code
+    string    资源编码
+  network_devices.[N].location
     string    -
-  network_devices.updated_at
+  network_devices.[N].location.rack_id
+    string    机柜ID
+  network_devices.[N].location.start_index
+    integer    起始U位
+  network_devices.[N].location.unit
+    integer    U位数
+  network_devices.[N].created_at
+    string    创建时间
+  network_devices.[N].updated_at
     string    更新时间
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前页数量。
   page_info.next_marker
     string    下一页标识。
+  page_info.current_count
+    integer    当前页数量。
 ```
 
 ## 输出示例

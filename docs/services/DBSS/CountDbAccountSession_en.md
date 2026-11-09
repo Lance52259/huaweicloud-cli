@@ -64,9 +64,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "time": {
-      "end_time": "value",
-      "start_time": "value",
-      "time_range": "value"
+      "end_time": "2025-08-08 01:17:49",
+      "start_time": "2025-08-08 01:17:49",
+      "time_range": "WEEK"
     }
   },
   "path": {

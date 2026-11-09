@@ -35,6 +35,57 @@ hcloud CodeArtsRepo ShowProjectMemberSetting/v4 --cli-profile=profileName --proj
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  product_id
+    string    **Definition**:
+    Project ID
+    **Value range**:
+    1–1,000 characters.
+  sync_enabled
+    boolean    **Definition**:
+    Synchronization switch
+  sync_all_role_enabled
+    boolean    **Definition**:
+    Switch for synchronizing all roles
+  role_sync.[N].id
+    integer    **Definition**
+    Role record ID.
+  role_sync.[N].role_id
+    string    **Definition**
+    Role ID.
+    **Range**
+    1–1,000 characters.
+  role_sync.[N].role_sync_enabled
+    boolean    **Definition**
+    Role synchronization switch.
+  role_sync.[N].role_name
+    string    **Definition**
+    Role name.
+    **Range**
+    1–1,000 characters.
+  role_sync.[N].role_type
+    string    **Definition**
+    Role type.
+    **Range**
+    1–1,000 characters.
+  role_sync.[N].role_chinese_name
+    string    **Definition**
+    Role name in Chinese.
+    **Range**
+    1–1,000 characters.
+  role_sync.[N].created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+  role_sync.[N].updated_at
+    string    **Definition**
+    Update time.
+    **Range**
+    1–1,000 characters.
+```
 
 ## Output Examples
 

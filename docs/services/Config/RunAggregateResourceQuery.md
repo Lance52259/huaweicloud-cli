@@ -34,6 +34,14 @@ hcloud Config RunAggregateResourceQuery --cli-profile=profileName --aggregator_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  query_info.select_fields.[N]
+    array<string>    字段名
+  results.[N]
+    array<object>    ResourceQL 查询结果.
+```
 
 ## 输出示例
 

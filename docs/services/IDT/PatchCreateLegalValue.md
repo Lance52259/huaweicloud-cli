@@ -140,71 +140,71 @@ hcloud IDT PatchCreateLegalValue --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "category": "value",
+        "category": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "description": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
         "disabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "enabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "id": 1,
-        "kiaguid": "value",
+        "id": 0,
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "legalValueType": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
-        "order": 1,
-        "rdmExtensionType": "value",
-        "securityLevel": "value",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
+        "order": 0,
+        "rdmExtensionType": "string",
+        "securityLevel": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "value": "value"
+        "value": "string"
       }
     ]
   },

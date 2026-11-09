@@ -94,9 +94,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "db_list": [
       {}
     ],
-    "extension_action": "value",
-    "extension_name": "value",
-    "plugin_name": "value"
+    "extension_action": true,
+    "extension_name": "postgis-raster",
+    "plugin_name": "postgis"
   },
   "path": {
     "instance_id": "value",

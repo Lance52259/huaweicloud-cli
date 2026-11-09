@@ -52,12 +52,12 @@ hcloud KMS CreateEcDatakeyPair --skeleton
 ```json
 {
   "body": {
-    "additional_authenticated_data": "value",
-    "key_id": "value",
-    "key_spec": "value",
-    "pin": "value",
-    "pin_type": "value",
-    "sequence": "value",
+    "additional_authenticated_data": "string",
+    "key_id": "string",
+    "key_spec": "ECC_NIST_P256",
+    "pin": "string",
+    "pin_type": "string",
+    "sequence": "string",
     "with_plain_text": true
   },
   "path": {

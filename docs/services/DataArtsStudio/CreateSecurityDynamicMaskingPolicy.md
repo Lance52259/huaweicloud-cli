@@ -102,32 +102,32 @@ hcloud DataArtsStudio CreateSecurityDynamicMaskingPolicy --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "cluster_name": "value",
-    "conn_id": "value",
-    "conn_name": "value",
-    "database_name": "value",
-    "datasource_type": "value",
-    "name": "value",
+    "cluster_id": "string",
+    "cluster_name": "string",
+    "conn_id": "string",
+    "conn_name": "string",
+    "database_name": "string",
+    "datasource_type": "HIVE",
+    "name": "string",
     "policy_list": [
       {
-        "algorithm_detail": "value",
+        "algorithm_detail": "string",
         "algorithm_detail_dto": {
-          "end": 1,
-          "int_target": 1,
-          "start": 1,
-          "string_target": "value"
+          "end": 0,
+          "int_target": 0,
+          "start": 0,
+          "string_target": "string"
         },
-        "algorithm_type": "value",
-        "column_name": "value",
-        "column_type": "value"
+        "algorithm_type": "string",
+        "column_name": "string",
+        "column_type": "string"
       }
     ],
-    "schema_name": "value",
-    "table_id": "value",
-    "table_name": "value",
-    "user_groups": "value",
-    "users": "value"
+    "schema_name": "string",
+    "table_id": "string",
+    "table_name": "string",
+    "user_groups": "string",
+    "users": "string"
   },
   "path": {
     "project_id": "value"

@@ -88,51 +88,51 @@ hcloud CCI createImageSnapshot/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "spec": {
       "buildingConfig": {
         "autoCreateEIP": true,
         "autoCreateEIPAttribute": {
-          "bandwidthChargeMode": "value",
-          "bandwidthID": "value",
-          "bandwidthSize": 1,
-          "ipVersion": 1,
-          "type": "value"
+          "bandwidthChargeMode": "string",
+          "bandwidthID": "string",
+          "bandwidthSize": 0,
+          "ipVersion": 0,
+          "type": "string"
         },
         "dnsServers": [
           {}
         ],
-        "eipID": "value",
-        "namespace": "value",
-        "timeoutMinutes": 1
+        "eipID": "string",
+        "namespace": "string",
+        "timeoutMinutes": 0
       },
-      "imageSnapshotSize": 1,
+      "imageSnapshotSize": 0,
       "images": [
         {
-          "image": "value"
+          "image": "string"
         }
       ],
       "registries": [
         {
-          "imagePullSecret": "value",
+          "imagePullSecret": "string",
           "insecureSkipVerify": true,
           "plainHTTP": true,
-          "server": "value"
+          "server": "string"
         }
       ],
-      "ttlDaysAfterCreated": 1
+      "ttlDaysAfterCreated": 0
     }
   }
 }

@@ -45,10 +45,10 @@ hcloud UCS CreateFederationCert --skeleton
 ```json
 {
   "body": {
-    "duration": 1,
-    "projectID": "value",
-    "subnetID": "value",
-    "vpcID": "value"
+    "duration": 0,
+    "projectID": "string",
+    "subnetID": "string",
+    "vpcID": "string"
   },
   "path": {
     "clustergroupid": "value"

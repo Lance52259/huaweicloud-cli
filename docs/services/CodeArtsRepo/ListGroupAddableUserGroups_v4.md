@@ -43,6 +43,51 @@ hcloud CodeArtsRepo ListGroupAddableUserGroups/v4 --cli-profile=profileName --gr
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    唯一标识id。
+  [N].name
+    string    **参数解释：**
+    名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].user_group_id
+    string    **参数解释：**
+    成员组id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].tenant_id
+    string    **参数解释：**
+    租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].group_type
+    string    **参数解释：**
+    代码组类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].member_count
+    integer    **参数解释：**
+    成员数量。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "target_ids": [
       {}
     ],
-    "target_type": "value"
+    "target_type": "device"
   },
   "path": {
     "policy_id": "value",

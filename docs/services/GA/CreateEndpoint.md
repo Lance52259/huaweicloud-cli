@@ -51,10 +51,10 @@ hcloud GA CreateEndpoint --skeleton
 {
   "body": {
     "endpoint": {
-      "ip_address": "value",
-      "resource_id": "value",
-      "resource_type": "value",
-      "weight": 1
+      "ip_address": "208.182.11.121",
+      "resource_id": "1923923e-fe8a-484f-bdbc-e11559b1f48f",
+      "resource_type": "EIP",
+      "weight": 10
     }
   },
   "path": {
@@ -75,6 +75,67 @@ hcloud GA CreateEndpoint --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  endpoint.id
+    string    终端节点ID。
+  endpoint.resource_id
+    string    对应后端资源ID。
+  endpoint.endpoint_group_id
+    string    终端节点组ID。
+  endpoint.resource_type
+    string    -
+  endpoint.resource_type
+    string    终端节点类型，取值范围:
+    - EIP：本账号中的弹性公网IP
+    - ECS：本账号中私网ECS实例
+    - ELB：本账号中私网ELB实例
+    - CUSTOM_IP：云外公网IP
+    - CUSTOM_DOMAIN_NAME：云外公网域名
+    - CUSTOM_EIP：本Region的弹性公网IP
+  endpoint.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  endpoint.weight
+    integer    终端节点权重。
+  endpoint.health_state
+    string    终端的健康状态，取值：
+    - INITIAL：初始
+    - HEALTHY：正常
+    - UNHEALTHY：异常
+    - NO_MONITOR：未监控
+  endpoint.created_at
+    string    创建时间。
+  endpoint.updated_at
+    string    更新时间。
+  endpoint.domain_id
+    string    租户ID。
+  endpoint.ip_address
+    string    IP地址。
+  endpoint.frozen_info.status
+    integer    云服务或资源实例状态，取值：
+    - 0：解冻/正常（云服务恢复正常）。
+    - 1：冻结（资源和数据会保留，但租户无法再正常使用云服务）。
+    - 2：删除/终止（资源和数据将清除）。
+  endpoint.frozen_info.effect
+    integer    在冻结/解冻操作下，取值：
+    - 1（默认值）：冻结可释放。
+    - 2：冻结不可释放。
+    - 3：冻结后不可续费。
+  endpoint.frozen_info.scene.[N]
+    array<string>    更新云服务状态的业务场景，取值：
+    - ARREAR（默认值）：欠费场景。为正常的运营业务场景，包括包周期资源到期、按需资源扣费失败。
+    - POLICE：公安冻结场景。
+    - ILLEGAL：违规冻结场景。
+    - VERIFY：客户未实名认证冻结场景。
+    - PARTNER：合作伙伴冻结（合作伙伴冻结子客户资源）。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

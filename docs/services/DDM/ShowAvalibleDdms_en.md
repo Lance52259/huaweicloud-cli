@@ -38,19 +38,17 @@ hcloud DDM ShowAvalibleDdms --cli-profile=profileName --project_id=value --insta
 Successful response (HTTP 200) fields:
 
 ```text
-  instances
-    array    instances
-  instances.available
+  instances.[N].available
     boolean    is available
-  instances.instance_id
+  instances.[N].instance_id
     string    instance id
-  instances.instance_name
+  instances.[N].instance_name
     string    instance name。
-  instances.status
+  instances.[N].status
     string    status
-  instances.unavailable_reason
+  instances.[N].unavailable_reason
     string    unavailable reason
-  instances.vpc_name
+  instances.[N].vpc_name
     string    vpc name
   limit
     integer    **Parameter Explanation**：
@@ -83,21 +81,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "instances": [
-    {
-      "available": true,
-      "instance_id": "string",
-      "instance_name": "string",
-      "status": "string",
-      "unavailable_reason": "string",
-      "vpc_name": "string"
-    }
-  ],
-  "limit": 10,
-  "offset": 1,
-  "total": 11
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -59,12 +59,12 @@ hcloud HSS SwitchRasp --skeleton
 {
   "body": {
     "app_status": true,
-    "app_type": "value",
+    "app_type": "java",
     "auto_attach": true,
     "host_id_list": [
       {}
     ],
-    "policy_id": "value",
+    "policy_id": "2b31ed520xxxxxxebedb6e57xxxxxxxx",
     "rasp_port_list": [
       {}
     ]

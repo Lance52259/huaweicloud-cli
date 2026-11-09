@@ -68,14 +68,14 @@ hcloud IDT Listauthorization --skeleton
 ```json
 {
   "body": {
-    "condition": "value",
-    "entityId": "value",
+    "condition": "string",
+    "entityId": "string",
     "inherited": true,
-    "policySetId": "value",
-    "principalId": "value",
-    "principalName": "value",
-    "principalType": "value",
-    "sortCondition": "value"
+    "policySetId": "string",
+    "principalId": "string",
+    "principalName": "string",
+    "principalType": "ALL",
+    "sortCondition": "string"
   },
   "path": {
     "appName": "value",

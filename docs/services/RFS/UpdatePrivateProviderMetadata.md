@@ -59,8 +59,8 @@ hcloud RFS UpdatePrivateProviderMetadata --skeleton
 ```json
 {
   "body": {
-    "provider_description": "value",
-    "provider_id": "value"
+    "provider_description": "string",
+    "provider_id": "string"
   },
   "path": {
     "provider_name": "value"

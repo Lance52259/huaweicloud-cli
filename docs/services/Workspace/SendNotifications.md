@@ -43,7 +43,7 @@ hcloud Workspace SendNotifications --skeleton
     "desktop_ids": [
       {}
     ],
-    "notifications": "value"
+    "notifications": "string"
   },
   "path": {
     "project_id": "value"

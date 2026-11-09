@@ -57,14 +57,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Certificate",
     "metadata": {
-      "name": "value"
+      "name": "string"
     },
     "spec": {
-      "crt": "value",
-      "key": "value"
+      "crt": "string",
+      "key": "string"
     }
   },
   "path": {

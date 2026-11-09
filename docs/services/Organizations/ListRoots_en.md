@@ -32,6 +32,26 @@ hcloud Organizations ListRoots --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  roots.[N].id
+    string    Unique ID of a root.
+  roots.[N].urn
+    string    Uniform resource name of the root.
+  roots.[N].name
+    string    Root name.
+  roots.[N].policy_types.[N].status
+    string    Status of the policy type associated with a root. To attach a policy of a specified type to a root or an OU or account in the root, the policy must be available in the organization and enabled for the root.
+  roots.[N].policy_types.[N].type
+    string    Name of a policy type. It can be service_control_policy or tag_policy.
+  roots.[N].created_at
+    string    Time when a root was created.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

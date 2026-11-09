@@ -136,14 +136,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "connect_cluster_id": "value",
-    "get_scan_image_channel": "value",
-    "namespace": "value",
-    "protocol": "value",
-    "registry_addr": "value",
-    "registry_password": "value",
-    "registry_username": "value"
+    "api_version": "V2",
+    "connect_cluster_id": "ed5202b31xxxxxxe6e57bedbxxxxxxxx",
+    "get_scan_image_channel": "Swr",
+    "namespace": "user",
+    "protocol": "http",
+    "registry_addr": "myharbor.com",
+    "registry_password": 123456,
+    "registry_username": "me"
   },
   "path": {
     "id": "value",

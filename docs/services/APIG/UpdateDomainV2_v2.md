@@ -60,11 +60,11 @@ hcloud APIG UpdateDomainV2/v2 --skeleton
 ```json
 {
   "body": {
-    "ingress_http_port": 1,
-    "ingress_https_port": 1,
+    "ingress_http_port": 8080,
+    "ingress_https_port": 8443,
     "is_http_redirect_to_https": true,
-    "min_ssl_version": "value",
-    "verified_client_certificate_enabled": true
+    "min_ssl_version": "TLSv1.1",
+    "verified_client_certificate_enabled": false
   },
   "path": {
     "domain_id": "value",

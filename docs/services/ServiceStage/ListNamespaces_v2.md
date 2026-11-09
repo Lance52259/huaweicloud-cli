@@ -31,6 +31,14 @@ hcloud ServiceStage ListNamespaces/v2 --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  namespaces.[N].id
+    string    命名空间ID。
+  namespaces.[N].name
+    string    命名空间名称。
+```
 
 ## 输出示例
 

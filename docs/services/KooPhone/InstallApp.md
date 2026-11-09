@@ -57,18 +57,18 @@ hcloud KooPhone InstallApp --skeleton
 ```json
 {
   "body": {
-    "biz_type": "value",
-    "content_md5": "value",
-    "content_type": "value",
-    "fast_install": "value",
-    "file_name": "value",
-    "install_package_url": "value",
+    "biz_type": "apk",
+    "content_md5": "fghfg",
+    "content_type": "application/octet-stream",
+    "fast_install": 0,
+    "file_name": "meituan.apk",
+    "install_package_url": "string",
     "instance_id_list": [
       {}
     ],
-    "object_name": "value",
-    "object_size": "value",
-    "object_version": "value"
+    "object_name": "com.tencent.mm",
+    "object_size": 120,
+    "object_version": "8.0.58"
   }
 }
 ```

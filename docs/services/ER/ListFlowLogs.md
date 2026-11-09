@@ -25,14 +25,14 @@
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --resource_id.[N]
-    optional    array<string>    query    连接对应的资源ID列表
+  --resource_id
+    optional    array    query    连接对应的资源ID列表
   --resource_type
     optional    string    query    采集的资源类型
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序或降序排列，默认为asc,降序为desc
-  --sort_key.[N]
-    optional    array<string>    query    按关键字排序，默认按照id排序，可选值:id|name|state
+  --sort_dir
+    optional    array    query    返回结果按照升序或降序排列，默认为asc,降序为desc
+  --sort_key
+    optional    array    query    按关键字排序，默认按照id排序，可选值:id|name|state
 ```
 
 ## 请求示例
@@ -56,16 +56,16 @@ hcloud ER ListFlowLogs --skeleton
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
     "resource_type": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -84,6 +84,46 @@ hcloud ER ListFlowLogs --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  flow_logs.[N].id
+    string    流日志ID
+  flow_logs.[N].name
+    string    流日志名称
+  flow_logs.[N].description
+    string    流日志描述
+  flow_logs.[N].project_id
+    string    流日志任务创建者项目ID
+  flow_logs.[N].resource_type
+    string    采集的资源类型:attachment
+  flow_logs.[N].resource_id
+    string    采集的资源ID
+  flow_logs.[N].log_group_id
+    string    日志组ID
+  flow_logs.[N].log_stream_id
+    string    日志流ID
+  flow_logs.[N].log_store_type
+    string    流日志存储类型
+  flow_logs.[N].log_aggregation_interval
+    integer    日志聚合时间，单位s，取值范围：60-600
+  flow_logs.[N].created_at
+    string    创建时间
+  flow_logs.[N].updated_at
+    string    更新时间
+  flow_logs.[N].state
+    string    日志资源状态:pending|available|modifying|deleting|deleted|failed
+  flow_logs.[N].enabled
+    boolean    日志开关:true|false
+  request_id
+    string    请求ID
+  total_count
+    integer    总计数量
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+```
 
 ## 输出示例
 

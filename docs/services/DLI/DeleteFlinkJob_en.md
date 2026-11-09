@@ -31,6 +31,14 @@ hcloud DLI DeleteFlinkJob --cli-profile=profileName --project_id=value --job_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

@@ -110,22 +110,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v3",
+    "kind": "Partition",
     "metadata": {
-      "name": "value"
+      "name": "partitionName"
     },
     "spec": {
-      "category": "value",
+      "category": "category",
       "containerNetwork": [
         {
-          "subnetID": "value"
+          "subnetID": "subnetID"
         }
       ],
       "hostNetwork": {
-        "subnetID": "value"
+        "subnetID": "subnetID"
       },
-      "publicBorderGroup": "value"
+      "publicBorderGroup": "publicBorderGroup"
     }
   }
 }

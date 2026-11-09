@@ -139,18 +139,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charge_mode": "value",
+    "charge_mode": "prepaid",
     "loadbalancer_ids": [
       {}
     ],
-    "pay_type": "value",
+    "pay_type": "postpaid",
     "prepaid_options": {
       "auto_pay": true,
       "auto_renew": true,
-      "cloud_service_console_url": "value",
+      "cloud_service_console_url": "string",
       "include_publicip": true,
-      "period_num": 1,
-      "period_type": "value",
+      "period_num": 0,
+      "period_type": "month",
       "publicip_ids": [
         {}
       ]

@@ -42,6 +42,12 @@ hcloud CodeArtsRepo UpdateMergeRequestReviewers/v4 --cli-profile=profileName --m
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    Get a merge request approver info
+```
 
 ## 输出示例
 

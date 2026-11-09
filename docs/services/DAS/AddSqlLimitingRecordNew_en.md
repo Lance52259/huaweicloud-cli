@@ -56,17 +56,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "automaticity": true,
-    "duration": 1,
-    "engine_type": "value",
-    "his_sql_limiting_switch": true,
-    "key_str": "value",
+    "automaticity": false,
+    "duration": -1,
+    "engine_type": "MySQL",
+    "his_sql_limiting_switch": false,
+    "key_str": "select~from~abc",
     "max_connection": 1,
-    "max_waiting": 1,
+    "max_waiting": -1,
     "node_ids": [
       {}
     ],
-    "type": "value"
+    "type": "SELECT"
   },
   "path": {
     "instance_id": "value",

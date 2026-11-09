@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "kill_all": true,
-    "node_id": "value",
-    "node_role": "value",
+    "kill_all": false,
+    "node_id": "node-123",
+    "node_role": "master",
     "process_ids": [
       {}
     ]

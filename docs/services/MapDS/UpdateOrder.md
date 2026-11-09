@@ -51,7 +51,7 @@ hcloud MapDS UpdateOrder --skeleton
 ```json
 {
   "body": {
-    "download_obs_link": "value",
+    "download_obs_link": "obs://bucketname/key/dir/",
     "provider": 1,
     "status": 1
   },

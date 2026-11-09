@@ -30,6 +30,18 @@ hcloud IAM GetServiceLinkedAgencyDeletionStatusV5/v5 --cli-profile=profileName -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    Status of a deleted task.
+  reason
+    string    Cause of the deletion failure.
+  agency_usage_list.[N].region
+    string    Region name.
+  agency_usage_list.[N].resources.[N]
+    array<string>    Uniform resource name.
+```
 
 ## Output Examples
 

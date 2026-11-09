@@ -175,14 +175,14 @@ hcloud CCE UpdateCluster/v3 --skeleton
 {
   "body": {
     "metadata": {
-      "alias": "value"
+      "alias": "string"
     },
     "spec": {
-      "agencyName": "value",
+      "agencyName": "string",
       "containerNetwork": {
         "cidrs": [
           {
-            "cidr": "value"
+            "cidr": "string"
           }
         ],
         "containercidrs": [
@@ -193,17 +193,17 @@ hcloud CCE UpdateCluster/v3 --skeleton
         {}
       ],
       "deletionProtection": true,
-      "description": "value",
+      "description": "string",
       "enableAutoResizing": true,
       "eniNetwork": {
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       },
       "hostNetwork": {
-        "SecurityGroup": "value"
+        "SecurityGroup": "string"
       },
       "secretConfig": {
         "disableDefaultAddonCredSecret": true,

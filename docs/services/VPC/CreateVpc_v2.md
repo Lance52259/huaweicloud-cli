@@ -70,12 +70,12 @@ hcloud VPC CreateVpc/v2 --skeleton
 {
   "body": {
     "vpc": {
-      "block_service_endpoint_states": "value",
-      "cidr": "value",
-      "description": "value",
+      "block_service_endpoint_states": "string",
+      "cidr": "string",
+      "description": "string",
       "enable_network_address_usage_metrics": true,
-      "enterprise_project_id": "value",
-      "name": "value",
+      "enterprise_project_id": "string",
+      "name": "string",
       "tags": [
         {}
       ]

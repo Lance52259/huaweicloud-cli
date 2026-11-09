@@ -389,11 +389,11 @@ hcloud RES CreateResIntelligentScene --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "datasource_id": "value",
+    "category": "string",
+    "datasource_id": "string",
     "job_configs": {
       "algorithm_specify_parameters": {
-        "active_function": "value",
+        "active_function": "relu",
         "architecture": [
           {}
         ],
@@ -407,39 +407,39 @@ hcloud RES CreateResIntelligentScene --skeleton
         "hash_sizes": [
           {}
         ],
-        "latent_vector_length": 1,
-        "max_order": 1,
+        "latent_vector_length": 0,
+        "max_order": 0,
         "merge_multi_hot": true,
         "mlp_architecture": [
           {}
         ],
         "structure_optimizer": {
-          "decay_rate": 1,
-          "decay_steps": 1,
-          "epsilon": 1,
-          "initial_accumulator_value": 1,
-          "lambda1": 1,
-          "lambda2": 1,
-          "learning_rate": 1,
-          "type": "value"
+          "decay_rate": 0,
+          "decay_steps": 0,
+          "epsilon": 0,
+          "initial_accumulator_value": 0,
+          "lambda1": 0,
+          "lambda2": 0,
+          "learning_rate": 0,
+          "type": "adam"
         },
         "use_wide_part": true,
-        "value_keep_probability": 1
+        "value_keep_probability": 0
       },
       "behavior_frequencys": [
         {
-          "behavior_type": "value",
-          "lower_limit": 1,
-          "time_interval": 1,
-          "upper_limit": 1
+          "behavior_type": "string",
+          "lower_limit": 0,
+          "time_interval": 0,
+          "upper_limit": 0
         }
       ],
       "behavior_gravity": {
-        "algo_type": "value",
-        "view_type": "value",
-        "weaken_factor": 1
+        "algo_type": "string",
+        "view_type": "string",
+        "weaken_factor": 0
       },
-      "behavior_logic": "value",
+      "behavior_logic": "string",
       "category": {
         "item_meta_list": [
           {}
@@ -449,33 +449,33 @@ hcloud RES CreateResIntelligentScene --skeleton
         ]
       },
       "deep_learning_parameters": {
-        "batch_size": 1,
-        "dataset_split_parts": 1,
-        "early_stop_iterations": 1,
+        "batch_size": 0,
+        "dataset_split_parts": 0,
+        "early_stop_iterations": 0,
         "initial_parameters": {
-          "initial_method": "value",
-          "max_value": 1,
-          "mean_value": 1,
-          "min_value": 1,
-          "standard_deviation": 1
+          "initial_method": "normal",
+          "max_value": 0,
+          "mean_value": 0,
+          "min_value": 0,
+          "standard_deviation": 0
         },
-        "max_iterations": 1,
+        "max_iterations": 0,
         "optimize_parameters": {
-          "decay_rate": 1,
-          "decay_steps": 1,
-          "epsilon": 1,
-          "initial_accumulator_value": 1,
-          "lambda1": 1,
-          "lambda2": 1,
-          "learning_rate": 1,
-          "type": "value"
+          "decay_rate": 0,
+          "decay_steps": 0,
+          "epsilon": 0,
+          "initial_accumulator_value": 0,
+          "lambda1": 0,
+          "lambda2": 0,
+          "learning_rate": 0,
+          "type": "adam"
         },
         "regular_parameters": {
-          "embed_l2_regularization": 1,
-          "l2_regularization": 1,
-          "regular_loss_compute_mode": "value",
-          "structure_l2_regularization": 1,
-          "wide_l2_regularization": 1
+          "embed_l2_regularization": 0,
+          "l2_regularization": 0,
+          "regular_loss_compute_mode": "full",
+          "structure_l2_regularization": 0,
+          "wide_l2_regularization": 0
         },
         "restart_train": true
       },
@@ -483,43 +483,43 @@ hcloud RES CreateResIntelligentScene --skeleton
         "item_features": [
           {
             "attr": {
-              "data_type": "value",
-              "name": "value",
+              "data_type": "string",
+              "name": "string",
               "other_uses": [
                 {}
               ]
             },
-            "discrete_method": "value",
-            "params": "value"
+            "discrete_method": "string",
+            "params": {}
           }
         ],
         "rank_etl_filter": {
-          "filter_type": "value",
+          "filter_type": "string",
           "is_monday_first": true,
-          "time_type": "value"
+          "time_type": "string"
         },
         "user_features": [
           {
             "attr": {
-              "data_type": "value",
-              "name": "value",
+              "data_type": "string",
+              "name": "string",
               "other_uses": [
                 {}
               ]
             },
-            "discrete_method": "value",
-            "params": "value"
+            "discrete_method": "string",
+            "params": {}
           }
         ]
       },
-      "file_path": "value",
+      "file_path": "string",
       "flows": {
         "attr_pair_rules_filter": [
           {
             "attr_pairs": [
               {
-                "party_a": "value",
-                "party_b": "value"
+                "party_a": "string",
+                "party_b": "string"
               }
             ]
           }
@@ -528,8 +528,8 @@ hcloud RES CreateResIntelligentScene --skeleton
           {
             "attr_pairs": [
               {
-                "party_a": "value",
-                "party_b": "value"
+                "party_a": "string",
+                "party_b": "string"
               }
             ]
           }
@@ -538,14 +538,14 @@ hcloud RES CreateResIntelligentScene --skeleton
           {
             "attr_values_a": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ],
             "attr_values_b": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ]
           }
@@ -554,31 +554,31 @@ hcloud RES CreateResIntelligentScene --skeleton
           {
             "attr_values_a": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ],
             "attr_values_b": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ]
           }
         ],
         "attribute_info": {
-          "num_statistics_type": "value",
+          "num_statistics_type": "ORDER",
           "numerical_attrs": [
             {
-              "name": "value",
-              "weight": 1
+              "name": "string",
+              "weight": 0
             }
           ],
           "rank_feature_pairs": [
             {
-              "feature_name_a": "value",
-              "feature_name_b": "value",
-              "weight": 1
+              "feature_name_a": "string",
+              "feature_name_b": "string",
+              "weight": 0
             }
           ]
         },
@@ -586,9 +586,9 @@ hcloud RES CreateResIntelligentScene --skeleton
           "behaviors": [
             {}
           ],
-          "interval": 1
+          "interval": 0
         },
-        "ctr_job": "value",
+        "ctr_job": "string",
         "deduplication_list": [
           {
             "attributes": [
@@ -599,15 +599,15 @@ hcloud RES CreateResIntelligentScene --skeleton
         "filter_sets": [
           {}
         ],
-        "flow_id": "value",
-        "group_attr": "value",
+        "flow_id": "string",
+        "group_attr": "string",
         "pre_deal": true,
-        "rank_setting": "value",
-        "ratio": 1,
+        "rank_setting": "string",
+        "ratio": 0,
         "rules": {
-          "priority": 1,
-          "rule_ratio": 1,
-          "table_name": "value"
+          "priority": 0,
+          "rule_ratio": 0,
+          "table_name": "string"
         },
         "toppings": [
           {}
@@ -615,17 +615,17 @@ hcloud RES CreateResIntelligentScene --skeleton
       },
       "indicators": [
         {
-          "indicator_name": "value",
+          "indicator_name": "string",
           "indicator_params": {
             "customize_formula": {
-              "alias": "value",
-              "formula": "value"
+              "alias": "string",
+              "formula": "string"
             },
             "customize_parameter": {
-              "alias": "value",
-              "behavior_type": "value",
-              "deduplication": "value",
-              "threshold": 1
+              "alias": "string",
+              "behavior_type": "string",
+              "deduplication": "string",
+              "threshold": 0
             }
           }
         }
@@ -634,66 +634,66 @@ hcloud RES CreateResIntelligentScene --skeleton
       "load_widetable": true,
       "match_feature_pairs": [
         {
-          "item_feature_name": "value",
+          "item_feature_name": "string",
           "match_count": true,
-          "user_feature_name": "value",
-          "weight": 1
+          "user_feature_name": "string",
+          "weight": 0
         }
       ],
-      "match_type": "value",
+      "match_type": "string",
       "matrix_factorization": {
-        "implicit_vector_rank": 1,
-        "max_iterator_num": 1,
-        "regular_param": 1
+        "implicit_vector_rank": 0,
+        "max_iterator_num": 0,
+        "regular_param": 0
       },
-      "max_recommended_num": 1,
+      "max_recommended_num": 0,
       "nearline_recall_param": {
-        "itemCF_job_name": "value",
+        "itemCF_job_name": "string",
         "recall_fileds": [
           {
-            "name": "value",
-            "value": 1
+            "name": "string",
+            "value": 0
           }
         ],
-        "retainDays": 1,
-        "timeFeature": "value",
+        "retainDays": 0,
+        "timeFeature": "string",
         "time_limit": true
       },
-      "offline_rank_job_name": "value",
+      "offline_rank_job_name": "string",
       "optimizer": {
-        "decay_rate": 1,
-        "decay_steps": 1,
-        "epsilon": 1,
-        "initial_accumulator_value": 1,
-        "lambda1": 1,
-        "lambda2": 1,
-        "learning_rate": 1,
-        "type": "value"
+        "decay_rate": 0,
+        "decay_steps": 0,
+        "epsilon": 0,
+        "initial_accumulator_value": 0,
+        "lambda1": 0,
+        "lambda2": 0,
+        "learning_rate": 0,
+        "type": "adam"
       },
       "sample_param": {
-        "divide_type": "value",
-        "test_rate": 1,
-        "train_rate": 1
+        "divide_type": "string",
+        "test_rate": 0,
+        "train_rate": 0
       },
-      "save_mode": "value",
+      "save_mode": "string",
       "striping": {
-        "band": 1,
-        "nearest_neighborhood": 1,
-        "row": 1
+        "band": 0,
+        "nearest_neighborhood": 0,
+        "row": 0
       },
       "ucb_param": {
-        "alpha": 1,
-        "min_used_num": 1
+        "alpha": 0,
+        "min_used_num": 0
       },
-      "update_interval": 1
+      "update_interval": 0
     },
-    "scene_name": "value",
-    "schedule": "value",
+    "scene_name": "string",
+    "schedule": "string",
     "specs_config": {
-      "nearline": "value",
-      "offline": "value",
-      "online_tps": 1,
-      "rank": "value"
+      "nearline": "string",
+      "offline": "string",
+      "online_tps": 0,
+      "rank": "string"
     }
   },
   "path": {

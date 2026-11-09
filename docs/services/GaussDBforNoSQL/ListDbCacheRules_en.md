@@ -125,6 +125,86 @@ hcloud GaussDBforNoSQL ListDbCacheRules --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  dbcache_mapping_id
+    string    **Definition**
+    Memory acceleration mapping ID
+    **Range**
+    N/A
+  rules.[N].id
+    string    **Definition**
+    ID of a memory acceleration rule
+    **Range**
+    N/A
+  rules.[N].key_columns.[N]
+    array<string>    **Definition**
+    Columns used by mapped keys
+    **Range**
+    N/A
+  rules.[N].key_prefix
+    string    **Definition**
+    Key prefix
+    **Range**
+    N/A
+  rules.[N].key_separator
+    string    **Definition**
+    Key separator of a mapping
+    **Range**
+    N/A
+  rules.[N].name
+    string    **Definition**
+    Name of a memory acceleration rule
+    **Range**
+    N/A
+  rules.[N].source_db_schema
+    string    **Definition**
+    Source database
+    **Range**
+    N/A
+  rules.[N].source_db_table
+    string    **Definition**
+    Source database table
+    **Range**
+    N/A
+  rules.[N].status
+    string    **Definition**
+    Status of a memory acceleration rule
+    **Range**
+    - normal: A memory acceleration rule is normal.
+    - createfail: A memory acceleration rule failed to be created.
+  rules.[N].storage_type
+    string    **Definition**
+    Storage type of the destination database
+    **Range**
+    hash
+  rules.[N].target_database
+    string    **Definition**
+    Destination database
+    **Range**
+    N/A
+  rules.[N].ttl
+    string    **Definition**
+    Lifetime of a key (unit: ms) If this parameter is not transferred, default value -1 is used, indicating permanent storage.
+    **Range**
+    N/A
+  rules.[N].value_columns.[N]
+    array<string>    **Definition**
+    Columns used by mapped values
+    **Range**
+    N/A
+  rules.[N].value_separator
+    string    **Definition**
+    Value separator of a mapping
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

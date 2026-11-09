@@ -45,7 +45,7 @@ hcloud Meeting ProlongMeeting --skeleton
 {
   "body": {
     "auto": 1,
-    "duration": 1
+    "duration": 15
   },
   "query": {
     "conferenceID": "value"

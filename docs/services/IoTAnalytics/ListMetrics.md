@@ -77,52 +77,52 @@ hcloud IoTAnalytics ListMetrics --skeleton
 {
   "body": {
     "aggregate": {
-      "interval": "value",
-      "limit": 1,
+      "interval": "1d|1h|10m|10s",
+      "limit": 100,
       "metrics": [
         {
-          "expression": "value",
+          "expression": "avg(x1)",
           "inputs": [
             {
-              "name": "value",
-              "property_name": "value"
+              "name": "x1",
+              "property_name": "prop_1"
             }
           ],
-          "metric_name": "value"
+          "metric_name": "temperature_avg"
         }
       ],
-      "offset": "value",
+      "offset": "1h|10m|10s",
       "tags": {
         "{*}": "value"
       },
       "time_span": {
-        "from": "value",
-        "to": "value"
+        "from": "2021-02-01T00:00:00.123Z",
+        "to": "2021-02-05T20:00:00.100Z"
       }
     },
     "transform": {
-      "limit": 1,
+      "limit": 100,
       "metrics": [
         {
-          "expression": "value",
+          "expression": "floor(x1)",
           "inputs": [
             {
-              "name": "value",
-              "property_name": "value"
+              "name": "x1",
+              "property_name": "prop_1"
             }
           ],
-          "metric_name": "value"
+          "metric_name": "temperature_floor"
         }
       ],
       "tags": {
         "{*}": "value"
       },
       "time_span": {
-        "from": "value",
-        "to": "value"
+        "from": "2021-02-01T00:00:00.123Z",
+        "to": "2021-02-05T20:00:00.100Z"
       }
     },
-    "type": "value"
+    "type": "aggregate"
   },
   "path": {
     "data_store_id": "value",

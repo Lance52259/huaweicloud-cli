@@ -47,8 +47,8 @@ hcloud DRS UpdateJobConfigurations/v5 --skeleton
   "body": {
     "values": [
       {
-        "parameter_name": "value",
-        "parameter_value": "value"
+        "parameter_name": "string",
+        "parameter_value": "string"
       }
     ]
   },

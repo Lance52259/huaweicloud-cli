@@ -52,9 +52,9 @@ hcloud ServiceStage UpdateFile/v2 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "message": "value",
-    "sha": "value"
+    "content": "string",
+    "message": "string",
+    "sha": "string"
   },
   "path": {
     "namespace": "value",
@@ -80,6 +80,12 @@ hcloud ServiceStage UpdateFile/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  path
+    string    文件路径。
+```
 
 ## 输出示例
 

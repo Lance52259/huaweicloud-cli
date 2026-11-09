@@ -109,11 +109,11 @@ hcloud GaussDBforNoSQL ModifyAutoNodeExpansionPolicy --skeleton
 ```json
 {
   "body": {
-    "cpu_threshold": 1,
-    "mem_threshold": 1,
-    "node_limit": 1,
-    "overload_node_threshold": 1,
-    "step": 1,
+    "cpu_threshold": 0,
+    "mem_threshold": 0,
+    "node_limit": 0,
+    "overload_node_threshold": 0,
+    "step": 0,
     "switch_option": true
   },
   "path": {

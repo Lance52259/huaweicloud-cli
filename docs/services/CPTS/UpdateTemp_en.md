@@ -112,52 +112,52 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {
             "content": {
               "bitrate_type": 1,
-              "body_type": 1,
+              "body_type": 0,
               "bodys": [
                 {}
               ],
               "check_end_length": "value",
               "check_end_str": "value",
               "check_end_type": "value",
-              "connect_timeout": 1,
+              "connect_timeout": 5000,
               "connect_type": 1,
               "duration": 1,
               "flv_url": "value",
               "headers": [
                 {
-                  "key": "value",
-                  "value": "value"
+                  "key": "Content-Type",
+                  "value": "application/json"
                 }
               ],
-              "http_version": "value",
-              "method": "value",
-              "name": "value",
+              "http_version": "HTTP/1.1",
+              "method": "GET",
+              "name": "Msg-fe27",
               "protocol_type": 1,
               "retry_delay": 1,
               "retry_time": 1,
-              "return_timeout": 1,
+              "return_timeout": 5000,
               "return_timeout_param": "value",
               "rtmp_url": "value",
-              "url": "value"
+              "url": "http://1.1.1.1"
             },
-            "content_type": 1
+            "content_type": 2
           }
         ],
-        "content_id": 1,
+        "content_id": 0,
         "data": "value",
-        "data_type": 1,
-        "index": 1
+        "data_type": 0,
+        "index": 0
       }
     ],
     "description": "value",
-    "enable_pre": true,
+    "enable_pre": false,
     "for_loop_params": [
       {}
     ],
     "id": 1,
-    "name": "value",
+    "name": "testTemp",
     "project_id": 1,
-    "temp_type": 1
+    "temp_type": 0
   },
   "path": {
     "project_id": "value",

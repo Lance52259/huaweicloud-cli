@@ -44,7 +44,7 @@ hcloud GaussDB UpdateProxyName --skeleton
 ```json
 {
   "body": {
-    "alias": "value"
+    "alias": "newName"
   },
   "path": {
     "instance_id": "value",

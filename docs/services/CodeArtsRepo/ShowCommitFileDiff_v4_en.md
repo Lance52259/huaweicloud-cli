@@ -83,6 +83,59 @@ hcloud CodeArtsRepo ShowCommitFileDiff/v4 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].old_path
+    string    **Definition**
+    Old file name.
+    **Range**
+    1–10,000 characters.
+  [N].new_path
+    string    **Definition**
+    New file name.
+    **Range**
+    1–10,000 characters.
+  [N].a_mode
+    string    **Definition**
+    Old file permissions.
+  [N].b_mode
+    string    **Definition**
+    New file permissions.
+  [N].new_file
+    boolean    **Definition**
+    New file or not.
+    **Range**
+    - true: new file.
+    - false: not a new file
+  [N].renamed_file
+    boolean    **Definition**
+    Renamed file or not.
+    **Range**
+    - true: renamed file.
+    - false: not a renamed file
+  [N].deleted_file
+    boolean    **Definition**
+    Deleted file or not.
+    **Range**
+    - true: deleted file.
+    - false: non-deleted file.
+  [N].diff
+    string    **Definition**
+    Difference information.
+  [N].too_large
+    boolean    **Definition**
+    Large file or not.
+    **Range**
+    - true: large file.
+    - false: not a large file
+  [N].added_lines
+    integer    **Definition**
+    Number of added lines.
+  [N].removed_lines
+    integer    **Definition**
+    Number of deleted lines.
+```
 
 ## Output Examples
 

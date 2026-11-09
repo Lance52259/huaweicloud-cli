@@ -29,6 +29,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Parameter configuration list, where the value is the JSON data to be modified. This parameter is also used in the OpenSearch cluster. That is, when you modify the opensearch_dashboards.yml file, you should also set this parameter to kibana.yml.
     **Constraints and limitations**：
     Not involved
+  --edit.delete.system.config
+    optional    object    body    -
   --edit.modify.elasticsearch.yml
     optional    object    body    **Parameter Explanation**：
     Parameter configuration list, whose value is the JSON data to be modified. This parameter is also used in the OpenSearch cluster. That is, when you modify the opensearch.yml file, you need to set this parameter to elasticsearch.yml.
@@ -39,6 +41,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Parameter configuration list, where the value is the JSON data to be modified. This parameter is also used in the OpenSearch cluster. That is, when you modify the opensearch_dashboards.yml file, you should also set this parameter to kibana.yml.
     **Constraints and limitations**：
     Not involved
+  --edit.modify.system.config
+    optional    object    body    -
   --edit.reset.elasticsearch.yml
     optional    object    body    **Parameter Explanation**：
     Parameter configuration list, whose value is the JSON data to be modified. This parameter is also used in the OpenSearch cluster. That is, when you modify the opensearch.yml file, you need to set this parameter to elasticsearch.yml.
@@ -49,6 +53,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Parameter configuration list, where the value is the JSON data to be modified. This parameter is also used in the OpenSearch cluster. That is, when you modify the opensearch_dashboards.yml file, you should also set this parameter to kibana.yml.
     **Constraints and limitations**：
     Not involved
+  --edit.reset.system.config
+    optional    object    body    -
   --inst_type
     optional    string    body    **Parameter Explanation**：
     Node type。
@@ -81,30 +87,51 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "edit": {
       "delete": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       },
       "modify": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       },
       "reset": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       }
     },
-    "inst_type": "value"
+    "inst_type": "kos"
   },
   "path": {
     "cluster_id": "value",

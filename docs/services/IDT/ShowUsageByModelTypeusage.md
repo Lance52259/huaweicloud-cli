@@ -62,12 +62,12 @@ hcloud IDT ShowUsageByModelTypeusage --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
-      "modelType": "value",
-      "orderBy": "value",
-      "sort": "value"
+      "id": 0,
+      "modelType": "string",
+      "orderBy": "string",
+      "sort": "string"
     }
   },
   "path": {

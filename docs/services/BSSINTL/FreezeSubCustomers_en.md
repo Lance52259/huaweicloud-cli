@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "customer_ids": [
       {}
     ],
-    "freeze_type": "value",
-    "indirect_partner_id": "value",
-    "reason": "value"
+    "freeze_type": "ACCOUNT",
+    "indirect_partner_id": "c9e731c********3122837b6",
+    "reason": "Arrears"
   }
 }
 ```

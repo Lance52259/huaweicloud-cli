@@ -75,18 +75,18 @@ hcloud GES ImportGraph/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "delimiter": "value",
-    "edgesetFormat": "value",
-    "edgesetPath": "value",
+    "action": "string",
+    "delimiter": "string",
+    "edgesetFormat": "csv",
+    "edgesetPath": "testbucket/demo_movie/edges/",
     "ignoreLabel": true,
-    "logDir": "value",
-    "offline": true,
-    "parallelEdge": "value",
-    "schemaPath": "value",
-    "trimQuote": "value",
-    "vertexsetFormat": "value",
-    "vertexsetPath": "value"
+    "logDir": "testbucket/importlogdir",
+    "offline": false,
+    "parallelEdge": {},
+    "schemaPath": "testbucket/demo_movie/incremental_data_schema.xml",
+    "trimQuote": "string",
+    "vertexsetFormat": "csv",
+    "vertexsetPath": "testbucket/demo_movie/vertices/"
   },
   "path": {
     "graph_id": "value",

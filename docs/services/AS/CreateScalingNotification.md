@@ -45,7 +45,7 @@ hcloud AS CreateScalingNotification --skeleton
     "topic_scene": [
       {}
     ],
-    "topic_urn": "value"
+    "topic_urn": "string"
   },
   "path": {
     "project_id": "value",

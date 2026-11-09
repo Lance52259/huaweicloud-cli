@@ -46,11 +46,11 @@ hcloud Workspace SetRuleRestriction --skeleton
 ```json
 {
   "body": {
-    "app_control_mode": 1,
+    "app_control_mode": 0,
     "app_force_kill_proc_switch": true,
-    "app_periodic_interval": 1,
-    "app_periodic_switch": true,
-    "app_restrict_rule_switch": true
+    "app_periodic_interval": 5,
+    "app_periodic_switch": false,
+    "app_restrict_rule_switch": false
   },
   "path": {
     "project_id": "value"

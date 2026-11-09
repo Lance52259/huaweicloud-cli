@@ -59,8 +59,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "duration": 1,
-    "type": "value"
+    "duration": 3600000,
+    "type": "timing"
   },
   "path": {
     "id": "value",

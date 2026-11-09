@@ -89,26 +89,22 @@ hcloud Octopus ListSimAlgorithms --cli-profile=profileName --cli-jsonInput=reque
     string    -
   previous
     string    -
-  results
-    array    -
-  results.category
-    object    算法类型
-    
-    * `code` - Code
+  results.[N].url
+    string    -
+  results.[N].id
+    integer    -
+  results.[N].updated_at
+    number    -
+  results.[N].created_at
+    number    -
+  results.[N].category
+    string    * `code` - Code
     * `artifact` - Artifact
     * `image` - Image
-  results.created_at
-    number    -
-  results.description
-    string    描述
-  results.id
-    integer    -
-  results.name
+  results.[N].name
     string    名称
-  results.updated_at
-    number    -
-  results.url
-    string    -
+  results.[N].description
+    string    描述
 ```
 
 ## 输出示例

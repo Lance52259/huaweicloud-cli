@@ -57,8 +57,8 @@ hcloud GaussDBforopenGauss SetDbUserPwd --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "password": "value"
+    "name": "string",
+    "password": "string"
   },
   "path": {
     "instance_id": "value",

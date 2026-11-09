@@ -18,7 +18,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --analyzer_id
     required    string    path    Unique identifier of an analyzer
   --resource_configurations.[N].actions.[N]
-    required    array<string>    body    List of operations to be analyzed for the current resource.
+    required    array<string>    body    Name of the operation to be analyzed.
   --resource_configurations.[N].resource
     required    string    body    Unique identifier of a resource
 ```
@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "actions": [
           {}
         ],
-        "resource": "value"
+        "resource": "string"
       }
     ]
   },

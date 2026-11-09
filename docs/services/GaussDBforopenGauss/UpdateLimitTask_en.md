@@ -126,14 +126,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cpu_utilization": 1,
-    "databases": "value",
-    "end_time": "value",
-    "key_words": "value",
-    "memory_utilization": 1,
-    "parallel_size": 1,
-    "start_time": "value",
-    "task_name": "value"
+    "cpu_utilization": 0,
+    "databases": "string",
+    "end_time": "string",
+    "key_words": "string",
+    "memory_utilization": 0,
+    "parallel_size": 0,
+    "start_time": "string",
+    "task_name": "string"
   },
   "path": {
     "instance_id": "value",

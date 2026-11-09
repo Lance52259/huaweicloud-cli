@@ -46,10 +46,10 @@ hcloud KooMessage LockPort --skeleton
 ```json
 {
   "body": {
-    "ext_port_id": "value",
-    "port": "value",
-    "province": "value",
-    "pub_id": "value",
+    "ext_port_id": "38083332fd3b472d929d2db28f915548",
+    "port": "port",
+    "province": "广东省",
+    "pub_id": "044c1bf88e391204c92746ee502109cb",
     "sign": [
       {}
     ]

@@ -27,12 +27,57 @@
     如该字段为iam-user01，则创建出来的委托名称为ma_agency_iam-user01。
     
     默认为空，表示创建名称为modelarts_agency的委托。
+  --agency_services.[N].actions.[N]
+    optional    array<string>    body    **参数解释**：该服务下的细粒度权限操作列表，格式为 服务:资源:操作，如 "evs:volumes:delete"
+    **约束限制**：不涉及。
+    **取值范围**：长度限制为256个字符。
+    **默认取值**：空。
+  --agency_services.[N].service_id
+    optional    string    body    **参数解释**：服务ID。服务ID，标识目标云服务（如 "19" 代表 EVS）
+    **约束限制**：不涉及。
+    **取值范围**：长度限制为64个字符。
+    **默认取值**：空。
 ```
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts CreateModelArtsAgency --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud ModelArts CreateModelArtsAgency --cli-profile=profileName --project_id=value
+hcloud ModelArts CreateModelArtsAgency --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "body": {
+    "agency_name_suffix": "iam-user01",
+    "agency_services": [
+      {
+        "actions": [
+          {}
+        ],
+        "service_id": 19
+      }
+    ]
+  },
+  "path": {
+    "project_id": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud ModelArts CreateModelArtsAgency --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

@@ -100,6 +100,64 @@ hcloud CodeArtsRepo ListMergeRequestChanges/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].sha
+    string    当前变更对应的目标版本commitId
+  [N].change_count
+    integer    变更文件数量
+  [N].diff_refs.base_sha
+    string    目标分支以及源分支的共同祖先commitId
+  [N].diff_refs.head_sha
+    string    源分支的最新commitId
+  [N].diff_refs.start_sha
+    string    目标分支的最新commitId
+  [N].added_lines
+    integer    新增行
+  [N].removed_lines
+    integer    删除行
+  [N].changes.[N].file_path
+    string    文件路径
+  [N].changes.[N].old_path
+    string    变更文件源分支路径
+  [N].changes.[N].new_path
+    string    变更文件目标分支路径
+  [N].changes.[N].a_mode
+    string    旧文件权限
+  [N].changes.[N].b_mode
+    string    新文件权限
+  [N].changes.[N].mode_changed
+    boolean    文件权限是否变更
+  [N].changes.[N].file_type
+    string    文件类型
+  [N].changes.[N].new_file
+    boolean    是否为新增文件
+  [N].changes.[N].renamed_file
+    boolean    是否为重命名文件
+  [N].changes.[N].deleted_file
+    boolean    是否为删除文件
+  [N].changes.[N].diff
+    string    变更文件内容
+  [N].changes.[N].binary
+    boolean    是否为二进制文件
+  [N].changes.[N].too_large
+    boolean    是否为大文件
+  [N].changes.[N].collapsed
+    boolean    是否折叠文件
+  [N].changes.[N].added_lines
+    integer    文件新增行
+  [N].changes.[N].removed_lines
+    integer    文件删除行
+  [N].changes.[N].content_sha
+    string    文件最新commitId
+  [N].changes.[N].diff_refs.base_sha
+    string    目标分支以及源分支的共同祖先commitId
+  [N].changes.[N].diff_refs.head_sha
+    string    源分支的最新commitId
+  [N].changes.[N].diff_refs.start_sha
+    string    目标分支的最新commitId
+```
 
 ## 输出示例
 

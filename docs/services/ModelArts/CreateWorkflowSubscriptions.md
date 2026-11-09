@@ -48,12 +48,12 @@ hcloud ModelArts CreateWorkflowSubscriptions --skeleton
 ```json
 {
   "body": {
-    "created_at": "value",
-    "entity": "value",
+    "created_at": "2020-12-28T14:43:01.118131+08:00",
+    "entity": "string",
     "events": [
       {}
     ],
-    "subscription_id": "value",
+    "subscription_id": "string",
     "topic_urns": [
       {}
     ]

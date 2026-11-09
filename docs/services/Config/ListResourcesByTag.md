@@ -53,13 +53,13 @@ hcloud Config ListResourcesByTag --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -89,6 +89,22 @@ hcloud Config ListResourcesByTag --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID
+  resources.[N].resource_detail
+    object    资源详情。 资源对象，用于扩展。默认为空
+  resources.[N].tags.[N].key
+    string    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
+  resources.[N].tags.[N].value
+    string    值。每个值最大长度255个unicode字符。value符合3.2 VALUE字符集规范。
+  resources.[N].resource_name
+    string    资源名称，资源没有名称时默认为空字符串，eip返回ip地址。
+  total_count
+    integer    总记录数
+```
 
 ## 输出示例
 

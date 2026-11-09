@@ -36,6 +36,14 @@ hcloud CodeArtsRepo LockRepository/v4 --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  locked
+    string    锁定状态
+    - true 已锁定
+    - false 未锁定
+```
 
 ## 输出示例
 

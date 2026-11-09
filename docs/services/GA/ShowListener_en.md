@@ -29,6 +29,70 @@ hcloud GA ShowListener --cli-profile=profileName --listener_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  listener.id
+    string    Specifies the listener ID.
+  listener.name
+    string    Specifies the listener name. The name can contain 1 to 64 characters. Only letters, digits, and hyphens (-) are allowed.
+  listener.description
+    string    Specifies the information about the listener. The value can contain 0 to 255 characters. The following characters are not allowed: <>
+  listener.protocol
+    string    The protocol used by listeners to forward requests.
+    Value range: **TCP** and **UDP**
+  listener.status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  listener.port_ranges.[N].from_port
+    integer    Specifies the start port number.
+  listener.port_ranges.[N].to_port
+    integer    Specifies the end port number.
+  listener.client_affinity
+    string    Specifies the client affinity. The value can be one of the following:
+    - **Source IP address**: Requests from the same IP address are forwarded to the same endpoint.
+    - **NONE**: Requests are evenly forwarded across the endpoints.
+  listener.accelerator_id
+    string    Specifies the ID of the global accelerator associated with the listener.
+  listener.created_at
+    string    Specifies when the listener was added.
+  listener.updated_at
+    string    Specifies when the listener was updated.
+  listener.domain_id
+    string    Specifies the tenant ID.
+  listener.frozen_info.status
+    integer    Specifies the status of a cloud service or resource. The value can be one of the following:
+    - **0**: unfrozen/normal (The cloud service will recover after being unfrozen.)
+    - **1**: frozen (Resources and data will be retained, but the cloud service cannot be used.)
+    - **2**: deleted/terminated (Both resources and data will be cleared.)
+  listener.frozen_info.effect
+    integer    Specifies the status of the resource after being frozen. The value can be one of the following:
+    - **1** (default): The resource is frozen and can be released.
+    - **2**: The resource is frozen and cannot be released.
+    - **3**: The resource is frozen and cannot be renewed.
+  listener.frozen_info.scene.[N]
+    array<string>    Specifies the service scenarios. The value can be one of the following:
+    - **ARREAR**: The cloud service is in arrears, including expiration of yearly/monthly resources and fee deduction failure of pay-per-use resources.
+    - **POLICE**: The cloud service is frozen for public security.
+    - **ILLEGAL**: The cloud service is frozen due to violation of laws and regulations.
+    - **VERIFY**: The cloud service is frozen because the user fails to pass the real-name authentication.
+    - **PARTNER**: A partner freezes their customer's resources.
+  listener.tags.[N].key
+    string    The tag key.
+    - A key can contain 1 to 128 characters. It cannot be left blank.
+    - A key can contain UTF-8 letters, digits, spaces, and the following characters _.:=+-@
+    - Do not enter a tag key starting with **_sys_**. Tag keys starting with **_sys_** are system tags.
+  listener.tags.[N].value
+    string    The tag value.
+    - A value can contain 0 to 255 characters.
+    - A value can contain UTF-8 letters, digits, spaces, and the following characters _.:/=+-@
+    - The tag value can be empty or null.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

@@ -54,13 +54,13 @@ hcloud IoTDA UpdateDeviceProxy --skeleton
 {
   "body": {
     "effective_time_range": {
-      "end_time": "value",
-      "start_time": "value"
+      "end_time": "20200812T121212Z",
+      "start_time": "20200812T121212Z"
     },
     "proxy_devices": [
       {}
     ],
-    "proxy_name": "value"
+    "proxy_name": "jeQDJQZltU8iKgFFoW060F5SGZka"
   },
   "path": {
     "project_id": "value",

@@ -125,59 +125,59 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "resources": [
       {
         "add_volumes": {
-          "service_id": "value",
+          "service_id": "string",
           "volumes": [
             {
-              "cluster_id": "value",
-              "size": 1,
-              "type": "value"
+              "cluster_id": "c950ee97-587c-4f24-8a74-3367e3da570f",
+              "size": 10,
+              "type": "SSD"
             }
           ]
         },
-        "cloud_service_console_url": "value",
+        "cloud_service_console_url": "http://10.*.*.0:8003/v1/{project_id}/bundles/services/create",
         "create_services": {
-          "availability_zone": "value",
+          "availability_zone": "cn-north-5a",
           "data_volumes": [
             {
-              "cluster_id": "value",
-              "size": 1,
-              "type": "value"
+              "cluster_id": "c950ee97-587c-4f24-8a74-3367e3da570f",
+              "size": 10,
+              "type": "SSD"
             }
           ],
-          "flavor_id": "value",
+          "flavor_id": "c3.large.4",
           "nics": [
             {
-              "ip_address": "value",
-              "subnet_id": "value"
+              "ip_address": "string",
+              "subnet_id": "197c1aa4-2611-48bd-a3af-ac4ce2c17c4c"
             }
           ],
-          "os_type": "value",
-          "ou_name": "value",
-          "product_id": "value",
+          "os_type": "Windows",
+          "ou_name": "string",
+          "product_id": "workspacehost.s.large2.p01",
           "root_volume": {
-            "cluster_id": "value",
-            "size": 1,
-            "type": "value"
+            "cluster_id": "c950ee97-587c-4f24-8a74-3367e3da570f",
+            "size": 10,
+            "type": "SSD"
           },
           "security_groups": [
             {
-              "id": "value",
-              "name": "value"
+              "id": "string",
+              "name": "string"
             }
           ],
-          "server_group_id": "value",
-          "service_type": "value",
-          "subnet_id": "value",
+          "server_group_id": "1",
+          "service_type": "string",
+          "subnet_id": "197c1aa4-2611-48bd-a3af-ac4ce2c17c4c",
           "update_access_agent": true,
-          "vpc_id": "value"
+          "vpc_id": "string"
         },
         "is_auto_renew": 1,
-        "period_num": 1,
-        "period_type": 1,
-        "subscription_num": 1
+        "period_num": 3,
+        "period_type": 3,
+        "subscription_num": 3
       }
     ],
-    "type": "value"
+    "type": "createApps"
   },
   "path": {
     "project_id": "value"

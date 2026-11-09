@@ -56,10 +56,10 @@ hcloud ROMA CreateAppConfigV2 --skeleton
 ```json
 {
   "body": {
-    "config_name": "value",
-    "config_type": "value",
-    "config_value": "value",
-    "description": "value"
+    "config_name": "string",
+    "config_type": "variable",
+    "config_value": "string",
+    "description": "string"
   },
   "path": {
     "app_id": "value",

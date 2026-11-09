@@ -41,7 +41,7 @@ hcloud SDRS StartFailoverProtectionGroup --skeleton
 ```json
 {
   "body": {
-    "failover-server-group": "value"
+    "failover-server-group": {}
   },
   "path": {
     "project_id": "value",

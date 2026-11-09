@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "tags": [
       {
-        "tag_key": "value",
-        "tag_value": "value"
+        "tag_key": "string",
+        "tag_value": "string"
       }
     ]
   },
@@ -69,6 +69,14 @@ hcloud IAM TagResourceV5/v5 --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].tag_key
+    string    Tag key. The value can contain 1 to 64 characters. Letters, digits, spaces, and the following special characters are allowed: _.:=+-@. The key cannot start with a space or **\_sys\_** or end with a space.
+  tags.[N].tag_value
+    string    Tag value. The value can be an empty string or contain 0 to 128 characters. Letters, digits, spaces, and the following special characters are allowed: _.:/=+-@
+```
 
 ## Output Examples
 

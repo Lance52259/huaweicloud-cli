@@ -33,6 +33,14 @@ hcloud GaussDBforNoSQL ShowSecondLevelMonitoringStatus --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enabled
+    boolean    Whether second-level monitoring is enabled
+    - true: enabled
+    - false: disabled
+```
 
 ## Output Examples
 

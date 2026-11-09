@@ -22,8 +22,8 @@
   --marker
     optional    string    query    分页查询的起始的资源ID，表示上一页最后一条查询资源记录的ID。不指定时表示查询第一页。
     必须与limit一起使用。
-  --resource_ids.[N]
-    optional    array<string>    query    资源ID列表。
+  --resource_ids
+    optional    array    query    资源ID列表。
   --resource_type
     optional    string    query    云日志的资源类型。
     取值范围：
@@ -56,7 +56,7 @@ hcloud GA ListLogtanks --skeleton
     "id": "value",
     "limit": 1,
     "marker": "value",
-    "resource_ids.[N]": [
+    "resource_ids": [
       "value1"
     ],
     "resource_type": "value",
@@ -77,6 +77,42 @@ hcloud GA ListLogtanks --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  logtanks.[N].id
+    string    云日志ID。
+  logtanks.[N].domain_id
+    string    租户ID。
+  logtanks.[N].project_id
+    string    项目ID。
+  logtanks.[N].resource_type
+    string    云日志的资源类型。
+    取值范围：
+    LISTENER：监听器
+  logtanks.[N].resource_id
+    string    开启云日志的资源ID。
+  logtanks.[N].log_group_id
+    string    云日志组ID。
+  logtanks.[N].log_stream_id
+    string    云日志流ID。
+  logtanks.[N].status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  logtanks.[N].created_at
+    string    创建时间。
+  logtanks.[N].updated_at
+    string    更新时间。
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

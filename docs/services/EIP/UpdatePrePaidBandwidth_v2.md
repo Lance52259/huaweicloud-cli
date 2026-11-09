@@ -69,13 +69,13 @@ hcloud EIP UpdatePrePaidBandwidth/v2 --skeleton
 {
   "body": {
     "bandwidth": {
-      "name": "value",
-      "size": 1
+      "name": "string",
+      "size": 0
     },
     "extendParam": {
       "is_auto_pay": true,
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "month"
     }
   },
   "path": {

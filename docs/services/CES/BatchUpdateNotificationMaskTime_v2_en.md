@@ -102,15 +102,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "effective_timezone": "value",
-    "end_date": "value",
-    "end_time": "value",
-    "mask_type": "value",
+    "effective_timezone": "GMT-08:00",
+    "end_date": "yyyy-MM-dd",
+    "end_time": "HH:mm:ss",
+    "mask_type": "START_END_TIME",
     "notification_mask_ids": [
       {}
     ],
-    "start_date": "value",
-    "start_time": "value"
+    "start_date": "yyyy-MM-dd",
+    "start_time": "HH:mm:ss"
   },
   "path": {
     "project_id": "value"

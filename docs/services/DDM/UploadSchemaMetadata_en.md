@@ -46,12 +46,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compressed_databases_info": "value",
+    "compressed_databases_info": "string",
     "dn_instance": [
       {
-        "admin_password": "value",
-        "admin_user": "value",
-        "dn_instance_id": "value"
+        "admin_password": "string",
+        "admin_user": "string",
+        "dn_instance_id": "string"
       }
     ]
   },
@@ -90,11 +90,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "instance_id": "string",
-  "instance_name": "string",
-  "job_id": "string"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

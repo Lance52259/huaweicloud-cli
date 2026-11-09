@@ -51,9 +51,9 @@ hcloud ECS DisassociateServerVirtualIp --skeleton
 {
   "body": {
     "nic": {
-      "ip_address": "value",
-      "reverse_binding": true,
-      "subnet_id": "value"
+      "ip_address": "",
+      "reverse_binding": false,
+      "subnet_id": ""
     }
   },
   "path": {

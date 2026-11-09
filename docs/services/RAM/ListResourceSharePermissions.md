@@ -67,6 +67,28 @@ hcloud RAM ListResourceSharePermissions --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  associated_permissions.[N].permission_id
+    string    权限的ID。
+  associated_permissions.[N].permission_name
+    string    共享资源权限的名称。
+  associated_permissions.[N].resource_type
+    string    权限适用的资源类型。
+  associated_permissions.[N].status
+    string    权限的当前状态。
+  associated_permissions.[N].created_at
+    string    创建权限的时间。
+  associated_permissions.[N].updated_at
+    string    最后一次更新权限的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

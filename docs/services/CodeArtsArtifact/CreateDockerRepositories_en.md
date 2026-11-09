@@ -42,10 +42,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "format": "value",
-    "type": "value"
+    "description": "string",
+    "display_name": "string",
+    "format": "string",
+    "type": "string"
   }
 }
 ```

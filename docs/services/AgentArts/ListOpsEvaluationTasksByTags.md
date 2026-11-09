@@ -102,13 +102,13 @@ hcloud AgentArts ListOpsEvaluationTasksByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -116,7 +116,7 @@ hcloud AgentArts ListOpsEvaluationTasksByTags --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

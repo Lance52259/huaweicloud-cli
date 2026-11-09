@@ -35,44 +35,42 @@ hcloud EdgeSec ShowHttpBlockTrustIpRule --cli-profile=profileName --policy_id=va
 成功响应（HTTP 200）字段：
 
 ```text
-  addr
-    string    ip地址/地址段
-  description
-    string    规则描述
-  followed_action_id
-    string    攻击惩罚规则id
   id
     string    规则id
-  ip_group
-    string    -
-  ip_group.create_time
-    integer    ip地址组创建时间戳
-  ip_group.description
-    string    ip地址组描述
-  ip_group.id
-    string    ip地址组id
-  ip_group.ips
-    array    ip地址/地址段列表
-  ip_group.name
-    string    ip地址组名称
-  ip_group.size
-    integer    ip地址/地址段大小
   name
     string    规则名称
   policy_id
     string    规则所在策略id
   policy_name
     string    规则所在策略名称
+  timestamp
+    integer    创建规则时间戳
+  description
+    string    规则描述
   status
     integer    规则开关：
     - 0：关闭
     - 1：开启
-  timestamp
-    integer    创建规则时间戳
+  addr
+    string    ip地址/地址段
   white
     integer    - 0：拦截
     - 1：放行
     - 2：仅记录
+  followed_action_id
+    string    攻击惩罚规则id
+  ip_group.id
+    string    ip地址组id
+  ip_group.name
+    string    ip地址组名称
+  ip_group.ips.[N]
+    array<string>    ip地址/地址段列表
+  ip_group.size
+    integer    ip地址/地址段大小
+  ip_group.description
+    string    ip地址组描述
+  ip_group.create_time
+    integer    ip地址组创建时间戳
 ```
 
 ## 输出示例

@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --internet_bandwidth.access_site
     required    string    body    接入点信息
   --internet_bandwidth.isp
@@ -144,58 +144,58 @@ hcloud GEIP SubscribeBillingBandwidth --skeleton
 {
   "body": {
     "internet_bandwidth": {
-      "access_site": "value",
-      "charge_mode": "value",
-      "count": 1,
-      "description": "value",
-      "enterprise_project_id": "value",
+      "access_site": "string",
+      "charge_mode": "bandwidth",
+      "count": 0,
+      "description": "string",
+      "enterprise_project_id": "string",
       "global_eip": {
-        "access_site": "value",
-        "count": 1,
-        "description": "value",
-        "enterprise_project_id": "value",
-        "geip_pool_name": "value",
-        "name": "value",
+        "access_site": "string",
+        "count": 0,
+        "description": "string",
+        "enterprise_project_id": "string",
+        "geip_pool_name": "string",
+        "name": "string",
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ]
       },
       "global_eip_segment": {
-        "access_site": "value",
-        "description": "value",
-        "enterprise_project_id": "value",
-        "geip_pool_name": "value",
-        "mask": 1,
-        "name": "value",
+        "access_site": "string",
+        "description": "string",
+        "enterprise_project_id": "string",
+        "geip_pool_name": "string",
+        "mask": 24,
+        "name": "string",
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ]
       },
-      "ingress_size": 1,
-      "isp": "value",
-      "name": "value",
+      "ingress_size": 300,
+      "isp": "string",
+      "name": "string",
       "period_param": {
-        "cloud_service_console_url": "value",
-        "expire_policy": "value",
+        "cloud_service_console_url": "string",
+        "expire_policy": "AUTO_RENEW",
         "is_auto_pay": true,
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value"
+        "period_num": 0,
+        "period_type": "month",
+        "promotion_info": "string"
       },
-      "size": 1,
+      "size": 300,
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {
@@ -219,12 +219,12 @@ hcloud GEIP SubscribeBillingBandwidth --cli-profile=profileName --cli-jsonInput=
 成功响应（HTTP 201）字段：
 
 ```text
-  order_id
-    string    订单ID
   request_id
     string    本次请求的编号
-  resource_ids
-    array    批创的资源ID列表
+  order_id
+    string    订单ID
+  resource_ids.[N]
+    array<string>    公网带宽ID
 ```
 
 ## 输出示例

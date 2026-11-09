@@ -130,36 +130,36 @@ hcloud DRIS CreateTrafficEvent --skeleton
 ```json
 {
   "body": {
-    "area_code": 1,
-    "end_time": "value",
-    "event_class": "value",
-    "event_confidence": 1,
-    "event_description": "value",
-    "event_level": 1,
+    "area_code": 0,
+    "end_time": "string",
+    "event_class": "string",
+    "event_confidence": 0,
+    "event_description": "string",
+    "event_level": 0,
     "event_params": {
       "{*}": "value"
     },
     "event_position": {
-      "lat": 1,
-      "lon": 1
+      "lat": 0,
+      "lon": 0
     },
-    "event_position_name": "value",
-    "event_source_id": "value",
-    "event_source_type": "value",
-    "event_type": 1,
-    "note": "value",
+    "event_position_name": "string",
+    "event_source_id": "string",
+    "event_source_type": "string",
+    "event_type": 0,
+    "note": "string",
     "reference_paths": [
       {
         "active_path": [
           {
-            "lat": 1,
-            "lon": 1
+            "lat": 0,
+            "lon": 0
           }
         ],
-        "path_radius": 1
+        "path_radius": 0
       }
     ],
-    "start_time": "value"
+    "start_time": "string"
   },
   "path": {
     "project_id": "value"

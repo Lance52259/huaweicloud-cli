@@ -34,6 +34,18 @@ hcloud IAM UpdateAccessKeyV5/v5 --cli-profile=profileName --access_key_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  access_key.user_id
+    string    IAM user ID.
+  access_key.access_key_id
+    string    Permanent access key ID (AK).
+  access_key.created_at
+    string    Time when the access key was created.
+  access_key.status
+    string    Status of the access key. The value can be active or inactive.
+```
 
 ## Output Examples
 

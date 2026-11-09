@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Specifies the ID of a VPN access policy.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --access_policy
+    required    string    body    Specifies the access policy request body of vpn.
   --access_policy.description
     optional    string    body    Specifies access policy description.
   --access_policy.dest_ip_cidrs.[N]
@@ -49,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "access_policy": {
-      "description": "value",
+      "description": "string",
       "dest_ip_cidrs": [
         {}
       ],
-      "name": "value",
-      "user_group_id": "value"
+      "name": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -80,26 +82,24 @@ hcloud VPN UpdateVpnAccessPolicy --cli-profile=profileName --cli-jsonInput=reque
 Successful response (HTTP 200) fields:
 
 ```text
-  access_policy
-    string    -
-  access_policy.created_at
-    string    Specifies the creation time.
-  access_policy.description
-    string    Specifies access policy description.
-  access_policy.dest_ip_cidrs
-    array    Specifies the destination CIDR block list.
   access_policy.id
     string    Specifies the ID of an access policy.
   access_policy.name
     string    Specifies the name of an access policy.
   access_policy.type
     string    Access policy type
-  access_policy.updated_at
-    string    Specifies the update time.
   access_policy.user_group_id
     string    Specifies the ID of the associated user group.
   access_policy.user_group_name
     string    Specifies the name of the associated user group.
+  access_policy.description
+    string    Specifies access policy description.
+  access_policy.dest_ip_cidrs.[N]
+    array<string>    Specifies the destination CIDR block list.
+  access_policy.created_at
+    string    Specifies the creation time.
+  access_policy.updated_at
+    string    Specifies the update time.
   request_id
     string    Specifies a request ID.
 ```

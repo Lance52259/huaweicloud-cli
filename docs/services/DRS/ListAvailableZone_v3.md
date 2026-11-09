@@ -50,11 +50,11 @@ hcloud DRS ListAvailableZone/v3 --skeleton
 ```json
 {
   "body": {
-    "db_use_type": "value",
-    "engine_type": "value",
-    "job_direction": "value",
-    "multi_write": "value",
-    "node_type": "value"
+    "db_use_type": "sync",
+    "engine_type": "mysql",
+    "job_direction": "up",
+    "multi_write": "string",
+    "node_type": "medium"
   },
   "path": {
     "project_id": "value"

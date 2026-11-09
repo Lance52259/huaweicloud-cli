@@ -38,42 +38,38 @@ hcloud VPN ListP2cVpnGatewayJobs --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  jobs
-    array    Specifies the job list.
-  jobs.created_at
-    string    Specifies the creation time.
-  jobs.error_message
-    string    Specifies the error information.
-  jobs.expected_time_seconds
-    integer    Specifies the estimated remaining execution time, unit:s.
-  jobs.finished_at
-    string    Specifies the completion time.
-  jobs.id
-    string    Specifies the job ID.
-  jobs.job_type
-    string    Specifies the job type.
-  jobs.resource_id
-    string    Specifies a resource ID.
-  jobs.status
-    string    Specifies the job status.
-  jobs.sub_jobs
-    array    Specifies the sub job list.
-  jobs.sub_jobs.created_at
-    string    Specifies the creation time.
-  jobs.sub_jobs.error_message
-    string    Specifies the error information.
-  jobs.sub_jobs.expected_time_seconds
-    integer    Specifies the estimated remaining execution time, unit:s.
-  jobs.sub_jobs.finished_at
-    string    Specifies the completion time.
-  jobs.sub_jobs.id
-    string    Specifies the sub job ID.
-  jobs.sub_jobs.job_type
-    string    Specifies the sub job type.
-  jobs.sub_jobs.status
-    string    Specifies the sub job status.
   request_id
     string    Specifies the request ID.
+  jobs.[N].id
+    string    Specifies the job ID.
+  jobs.[N].resource_id
+    string    Specifies a resource ID.
+  jobs.[N].job_type
+    string    Specifies the job type.
+  jobs.[N].status
+    string    Specifies the job status.
+  jobs.[N].created_at
+    string    Specifies the creation time.
+  jobs.[N].expected_time_seconds
+    integer    Specifies the estimated remaining execution time, unit:s.
+  jobs.[N].finished_at
+    string    Specifies the completion time.
+  jobs.[N].error_message
+    string    Specifies the error information.
+  jobs.[N].sub_jobs.[N].id
+    string    Specifies the sub job ID.
+  jobs.[N].sub_jobs.[N].job_type
+    string    Specifies the sub job type.
+  jobs.[N].sub_jobs.[N].status
+    string    Specifies the sub job status.
+  jobs.[N].sub_jobs.[N].expected_time_seconds
+    integer    Specifies the estimated remaining execution time, unit:s.
+  jobs.[N].sub_jobs.[N].created_at
+    string    Specifies the creation time.
+  jobs.[N].sub_jobs.[N].finished_at
+    string    Specifies the completion time.
+  jobs.[N].sub_jobs.[N].error_message
+    string    Specifies the error information.
 ```
 
 ## Output Examples

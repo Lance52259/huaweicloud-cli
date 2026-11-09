@@ -73,18 +73,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "approval_enabled": true,
-    "description": "value",
-    "ip": "value",
-    "port_id": "value",
+    "description": "string",
+    "ip": "string",
+    "port_id": "string",
     "ports": [
       {
-        "client_port": 1,
-        "protocol": "value",
-        "server_port": 1
+        "client_port": 0,
+        "protocol": "TCP",
+        "server_port": 0
       }
     ],
-    "service_name": "value",
-    "tcp_proxy": "value"
+    "service_name": "string",
+    "tcp_proxy": "close"
   },
   "path": {
     "project_id": "value",

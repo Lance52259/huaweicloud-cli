@@ -34,6 +34,23 @@ hcloud CodeArtsRepo ShowProjectTenantSettings/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  default_encryption_enabled
+    boolean    **Definition**
+    Whether the default encryption function of the repository is enabled.
+  encryption_type
+    string    **Definition**
+    Encryption type set by the tenant.
+    **Range**
+    **KMS**, **normal**, or **null**. If the value is **KMS**, KMS encryption is enabled.
+  permit_public
+    string    **Definition**
+    Whether public access is allowed.
+    **Range**
+    **allow**: Allow. **deny**: Reject.
+```
 
 ## Output Examples
 

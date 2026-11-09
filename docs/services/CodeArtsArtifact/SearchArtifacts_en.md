@@ -46,12 +46,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "artifact_name": "value",
-    "artifact_type": "value",
+    "artifact_name": "demo.jar",
+    "artifact_type": "maven2",
     "in_project": true,
     "page_no": 1,
-    "page_size": 1,
-    "project_id": "value"
+    "page_size": 10,
+    "project_id": "035a1e9da3074adfb57acd1da494d736"
   }
 }
 ```

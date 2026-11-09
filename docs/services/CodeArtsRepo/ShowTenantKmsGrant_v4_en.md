@@ -30,6 +30,18 @@ hcloud CodeArtsRepo ShowTenantKmsGrant/v4 --cli-profile=profileName --tenant_id=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  tenant_id
+    string    **Definition**
+    Tenant ID.
+    **Range**
+    The value must contain 1 to 1,000 characters.
+  assumed
+    boolean    **Definition**
+    Whether granted delegation and authorization.
+```
 
 ## Output Examples
 

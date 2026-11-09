@@ -59,11 +59,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "sub_network_interface": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
-      "description": "value",
+      "description": "string",
       "security_groups": [
         {}
       ]

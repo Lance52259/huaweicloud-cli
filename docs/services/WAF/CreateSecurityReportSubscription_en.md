@@ -224,8 +224,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "console_url_prefix": "value",
-    "report_category": "value",
+    "console_url_prefix": "https://console.huaweicloud.com/console/",
+    "report_category": "daily_report",
     "report_content_subscription": {
       "attack_type_distribution_enable": true,
       "bandwidth_statistics_enable": true,
@@ -240,14 +240,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "top_attacked_urls_enable": true,
       "top_error_pages_enable": true
     },
-    "report_name": "value",
-    "sending_period": "value",
+    "report_name": "string",
+    "sending_period": "morning",
     "stat_period": {
-      "begin_time": 1,
-      "end_time": 1
+      "begin_time": 11111,
+      "end_time": 222222
     },
-    "subscription_type": "value",
-    "topic_urn": "value"
+    "subscription_type": "silent",
+    "topic_urn": "urn:smn:cn-north-4:0456cf04d6f64725ab02ed5bd2efdfa4:test"
   },
   "path": {
     "project_id": "value"

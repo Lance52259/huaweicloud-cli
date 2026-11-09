@@ -55,7 +55,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cluster_ids": [
       {}
     ],
-    "invoked_service": "value"
+    "invoked_service": "hss"
   },
   "path": {
     "project_id": "value"

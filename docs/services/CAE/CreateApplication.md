@@ -53,10 +53,10 @@ hcloud CAE CreateApplication --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Application",
     "metadata": {
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

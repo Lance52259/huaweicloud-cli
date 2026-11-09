@@ -84,13 +84,13 @@ hcloud DDS SetAutoEnlargePolicies --skeleton
   "body": {
     "policies": [
       {
-        "instance_id": "value",
-        "size": 1,
-        "step": 1,
-        "threshold": 1
+        "instance_id": "string",
+        "size": 0,
+        "step": 0,
+        "threshold": 0
       }
     ],
-    "switch_option": "value"
+    "switch_option": "off"
   },
   "path": {
     "project_id": "value"

@@ -34,6 +34,30 @@ hcloud Organizations UpdateAccount --cli-profile=profileName --account_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account.id
+    string    账号的唯一标识符（ID）。
+  account.urn
+    string    账号的统一资源名称。
+  account.join_method
+    string    账号加入组织的方式。invited：邀请加入，created：创建加入。
+  account.status
+    string    账号当前的状态。active：有效； suspended：已关闭； pending_closure：关闭中。
+  account.joined_at
+    string    账号加入组织的日期。
+  account.name
+    string    账号名称
+  account.mobile_phone
+    string    手机号码
+  account.intl_number_prefix
+    string    手机号前缀。
+  account.email
+    string    与此账号关联的电子邮件地址。
+  account.description
+    string    描述信息。
+```
 
 ## 输出示例
 

@@ -79,6 +79,52 @@ hcloud APIG ListApisBindedToRequestThrottlingPolicyV2/v2 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N].apply_time
+    string    Binding time.
+  apis.[N].auth_type
+    string    API authentication mode. Options:
+    - NONE: no authentication
+    - APP: App authentication
+    - IAM: IAM authentication
+    - AUTHORIZER: Custom authentication
+  apis.[N].group_id
+    string    ID of the API group to which the API belongs.
+  apis.[N].group_name
+    string    Name of the API group to which the API belongs.
+  apis.[N].id
+    string    API ID.
+  apis.[N].name
+    string    API name.
+  apis.[N].publish_id
+    string    API publication record ID.
+  apis.[N].remark
+    string    API description.
+  apis.[N].req_method
+    string    Request method.
+  apis.[N].req_uri
+    string    Access address of the API.
+  apis.[N].run_env_id
+    string    ID of the environment in which the API has been published.
+  apis.[N].run_env_name
+    string    Name of the environment in which the API has been published.
+  apis.[N].tags.[N]
+    array<string>    Tags bound to the API. The default quota is 10. You can contact technical support to adjust the quota.
+  apis.[N].throttle_apply_id
+    string    ID of a request throttling policy binding record.
+  apis.[N].throttle_name
+    string    Name of the request throttling policy bound to the API.
+  apis.[N].type
+    integer    API type.
+    - 1: Public API
+    - 2: Private API
+```
 
 ## Output Examples
 

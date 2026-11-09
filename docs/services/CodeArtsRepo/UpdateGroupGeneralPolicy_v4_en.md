@@ -55,10 +55,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch_name_regex": "value",
+    "branch_name_regex": "string",
     "disable_fork": true,
     "generate_pre_merge_ref": true,
-    "tag_name_regex": "value"
+    "tag_name_regex": "string"
   },
   "path": {
     "group_id": 1
@@ -78,6 +78,26 @@ hcloud CodeArtsRepo UpdateGroupGeneralPolicy/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  disable_fork
+    boolean    **Definition**:
+    Whether to disable fork.
+  branch_name_regex
+    string    **Definition**:
+    Regular expression of the branch name
+    **Value range**:
+    1–1,000 characters.
+  tag_name_regex
+    string    **Definition**:
+    Regular expression of the tag name
+    **Value range**:
+    1–1,000 characters.
+  generate_pre_merge_ref
+    boolean    **Definition**:
+    Generate a merge request for pre-merging
+```
 
 ## Output Examples
 

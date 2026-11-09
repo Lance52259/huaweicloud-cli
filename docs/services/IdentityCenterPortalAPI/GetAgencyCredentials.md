@@ -34,6 +34,20 @@ hcloud IdentityCenterPortalAPI GetAgencyCredentials --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  agency_credentials
+    string    分配给用户的指定委托或信任委托的凭证
+  agency_credentials.access_key_id
+    string    用于临时安全凭证的标识符
+  agency_credentials.expiration
+    integer    临时安全凭证到期的日期
+  agency_credentials.secret_access_key
+    string    用于对请求进行签名的密钥
+  agency_credentials.session_token
+    string    用于临时凭证的令牌
+```
 
 ## 输出示例
 

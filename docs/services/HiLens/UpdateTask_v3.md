@@ -80,50 +80,50 @@ hcloud HiLens UpdateTask/v3 --skeleton
 ```json
 {
   "body": {
-    "business": "value",
+    "business": "string",
     "data": {
       "source_usage_estimate": {
-        "cpu": 1,
-        "memory": 1
+        "cpu": 0,
+        "memory": 0
       },
       "start_time_info": {
         "day_time_frame": [
           {
-            "start": "value",
-            "stop": "value"
+            "start": "string",
+            "stop": "string"
           }
         ],
-        "frequency": "value",
-        "mode": "value",
+        "frequency": "string",
+        "mode": "string",
         "single_time_frame": [
           {
-            "start": "value",
-            "stop": "value"
+            "start": "string",
+            "stop": "string"
           }
         ],
-        "start_time": "value"
+        "start_time": "string"
       },
       "streams": [
         {
-          "common": "value",
+          "common": {},
           "input": {
-            "data": "value",
-            "type": "value"
+            "data": {},
+            "type": "string"
           },
           "outputs": [
             {
-              "data": "value",
-              "type": "value"
+              "data": {},
+              "type": "string"
             }
           ]
         }
       ],
-      "task_id": "value"
+      "task_id": "string"
     },
-    "description": "value",
-    "instance_id": "value",
-    "name": "value",
-    "timestamp": "value"
+    "description": "string",
+    "instance_id": "string",
+    "name": "string",
+    "timestamp": "string"
   },
   "path": {
     "deployment_id": "value",

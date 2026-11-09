@@ -64,18 +64,18 @@ hcloud GaussDB CheckStarRocksResource --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "createInstance",
     "resource": {
-      "availability_zone": "value",
-      "availability_zone_mode": "value",
-      "be_flavor_ref": "value",
-      "be_node_num": 1,
-      "enterprise_project_id": "value",
-      "fe_flavor_ref": "value",
-      "fe_node_num": 1,
+      "availability_zone": "cn-southwest-244d",
+      "availability_zone_mode": "single",
+      "be_flavor_ref": "gaussdb.sr-be.8xlarge.x86.4",
+      "be_node_num": 3,
+      "enterprise_project_id": 0,
+      "fe_flavor_ref": "gaussdb.sr-fe.16xlarge.x86.4",
+      "fe_node_num": 3,
       "instance_num": 1,
-      "mode": "value",
-      "subnet_id": "value"
+      "mode": "Cluster",
+      "subnet_id": "8926baca-467a-4556-8603-b4077805ff9d"
     }
   },
   "path": {

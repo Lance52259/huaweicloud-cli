@@ -47,7 +47,7 @@ hcloud MetaStudio UpdateHotWordsSwitch --skeleton
 {
   "body": {
     "enable_hot_words": true,
-    "robot_id": "value"
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

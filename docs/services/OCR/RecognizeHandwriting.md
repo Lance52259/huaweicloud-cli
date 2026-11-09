@@ -91,11 +91,11 @@ hcloud OCR RecognizeHandwriting --skeleton
 ```json
 {
   "body": {
-    "char_set": "value",
+    "char_set": "string",
     "detect_direction": true,
-    "image": "value",
+    "image": "string",
     "quick_mode": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

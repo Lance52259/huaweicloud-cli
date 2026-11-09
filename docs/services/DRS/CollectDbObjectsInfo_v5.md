@@ -57,8 +57,8 @@ hcloud DRS CollectDbObjectsInfo/v5 --skeleton
     "db_names": [
       {}
     ],
-    "is_refresh": "value",
-    "type": "value"
+    "is_refresh": "string",
+    "type": "string"
   },
   "path": {
     "job_id": "value",

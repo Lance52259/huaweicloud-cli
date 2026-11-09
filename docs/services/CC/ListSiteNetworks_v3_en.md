@@ -20,29 +20,29 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --connection_id.[N]
-    optional    array<string>    query    Site-to-site connection ID.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project IDs.
-  --global_connection_bandwidth_id.[N]
-    optional    array<string>    query    Bandwidth package IDs.
-  --global_dc_gateway_id.[N]
-    optional    array<string>    query    Global DC gateway IDs.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --connection_id
+    optional    array    query    Site-to-site connection ID.
+  --enterprise_project_id
+    optional    array    query    Enterprise project IDs.
+  --global_connection_bandwidth_id
+    optional    array    query    Bandwidth package IDs.
+  --global_dc_gateway_id
+    optional    array    query    Global DC gateway IDs.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --name.[N]
-    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
+  --name
+    optional    array    query    The resource name used for query. Multiple names can be specified for query.
   --sort_dir
     optional    string    query    Whether the resources are sorted in ascending or descending order. **asc** indicates the ascending order and **desc** indicates the descending order.
   --sort_key
     optional    string    query    Field for sorting.
-  --state.[N]
-    optional    array<string>    query    Resource status. Multiple statuses can be queried.
+  --state
+    optional    array    query    Resource status. Multiple statuses can be queried.
 ```
 
 ## Examples
@@ -62,33 +62,33 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "connection_id.[N]": [
+    "connection_id": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "global_connection_bandwidth_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "global_dc_gateway_id": [
       "value1"
     ],
-    "global_connection_bandwidth_id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "global_dc_gateway_id.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ],
-    "id.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "sort_dir": "value",
-    "sort_key": "value",
-    "state.[N]": [
-      "value1"
+    "sort_dir": "asc",
+    "sort_key": "id",
+    "state": [
+      "available"
     ]
   }
 }
@@ -106,6 +106,20 @@ hcloud CC ListSiteNetworks/v3 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  site_networks.[N]
+    array<string>    Site network.
+```
 
 ## Output Examples
 

@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "key_id": "value",
-    "mac": "value",
-    "mac_algorithm": "value",
-    "message": "value"
+    "key_id": "string",
+    "mac": "string",
+    "mac_algorithm": "HMAC_SHA_256",
+    "message": "string"
   },
   "path": {
     "project_id": "value"

@@ -63,19 +63,19 @@ hcloud DRS CreateSubscription/v5 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "instance_type": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "instance_type": "string",
     "is_grant_new_agency": true,
-    "name": "value",
+    "name": "string",
     "source_endpoint_info": {
-      "id": "value",
-      "type": "value"
+      "id": "string",
+      "type": "string"
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

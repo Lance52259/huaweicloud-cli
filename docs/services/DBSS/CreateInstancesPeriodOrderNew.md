@@ -102,46 +102,46 @@ hcloud DBSS CreateInstancesPeriodOrderNew --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "charging_mode": 1,
-    "cloud_service_type": "value",
-    "comment": "value",
-    "enterprise_project_id": "value",
-    "flavor_ref": "value",
-    "is_auto_renew": 1,
-    "name": "value",
+    "availability_zone": "az1.dc1",
+    "charging_mode": 0,
+    "cloud_service_type": "hws.service.type.dbss",
+    "comment": "period-create",
+    "enterprise_project_id": "string",
+    "flavor_ref": "s2.xlarge.2",
+    "is_auto_renew": 0,
+    "name": "period",
     "nics": [
       {
-        "ip_address": "value",
-        "subnet_id": "value"
+        "ip_address": "string",
+        "subnet_id": "d13adb5e-be13-4c5b-97ee-30e2bfa7d35c"
       }
     ],
-    "period_num": 1,
-    "period_type": 1,
+    "period_num": 3,
+    "period_type": 2,
     "product_infos": [
       {
-        "cloud_service_type": "value",
-        "product_id": "value",
-        "product_spec_desc": "value",
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "cloud_service_type": "hws.service.type.dbss",
+        "product_id": "00301-123210-0--0",
+        "product_spec_desc": "string",
+        "resource_spec_code": " dbss.oracle_audit.low",
+        "resource_type": "hws.resource.type.dbss"
       }
     ],
-    "promotion_info": "value",
-    "region": "value",
+    "promotion_info": "string",
+    "region": "southchina",
     "security_groups": [
       {
-        "id": "value"
+        "id": "8c7bbdbe-6b32-4ad3-8c78-63076db20817"
       }
     ],
     "subscription_num": 1,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "1e521e76-ea11-4f8c-a3a4-b93f31c775e4"
   },
   "path": {
     "project_id": "value"

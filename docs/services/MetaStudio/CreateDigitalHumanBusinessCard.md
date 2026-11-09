@@ -115,41 +115,41 @@ hcloud MetaStudio CreateDigitalHumanBusinessCard --skeleton
 ```json
 {
   "body": {
-    "business_card_type": "value",
+    "business_card_type": "2D_DIGITAL_HUMAN_CARD",
     "callback_config": {
-      "auth_type": "value",
-      "callback_url": "value",
-      "key": "value"
+      "auth_type": "NONE",
+      "callback_url": "string",
+      "key": "string"
     },
     "card_image_config": {
       "authorize_use_human_image": true,
-      "human_image": "value",
-      "id_card_image1": "value",
-      "id_card_image2": "value",
-      "logo_image": "value"
+      "human_image": "/9j/4AAQSkZJRgABAQEAYABg...",
+      "id_card_image1": "/9j/4AAQSkZJRgABAQEAYABg...",
+      "id_card_image2": "/9j/4AAQSkZJRgABAQEAYABg...",
+      "logo_image": "/9j/4AAQSkZJRgABAQEASABIAAD..."
     },
-    "card_templet_asset_id": "value",
+    "card_templet_asset_id": "b5d295cdb345c11bd9f366c22cedefdc",
     "card_text_config": {
-      "address": "value",
-      "company": "value",
-      "mail": "value",
-      "mobile_phone": "value",
-      "name": "value",
-      "other1": "value",
-      "other2": "value",
-      "other3": "value",
-      "phone": "value",
-      "title": "value"
+      "address": "浙江省杭州市滨江区江虹路410号",
+      "company": "XXX公司",
+      "mail": "yunsheng@example.com",
+      "mobile_phone": "13978854987",
+      "name": "云笙",
+      "other1": "string",
+      "other2": "string",
+      "other3": "string",
+      "phone": "0571-88601265",
+      "title": "软件工程师"
     },
-    "gender": "value",
-    "introduction_audio_asset_id": "value",
-    "introduction_text": "value",
-    "introduction_type": "value",
+    "gender": "MALE",
+    "introduction_audio_asset_id": "93769b5a-c8c6-4692-9c95-53933a1f0c93",
+    "introduction_text": "你好，我是MetaStudio服务工程师，期待与您的合作。",
+    "introduction_type": "TEXT",
     "review_config": {
       "no_need_review": true
     },
-    "video_asset_name": "value",
-    "voice_asset_id": "value"
+    "video_asset_name": "云笙的名片",
+    "voice_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7a"
   },
   "path": {
     "project_id": "value"

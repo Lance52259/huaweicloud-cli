@@ -258,14 +258,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "artifacts": {
       "{*}": {
-        "auth": "value",
+        "auth": "string",
         "properties": {
           "{*}": "value"
         },
-        "storage": "value",
-        "type": "value",
-        "url": "value",
-        "version": "value"
+        "storage": "swr",
+        "type": "image",
+        "url": "string",
+        "version": "string"
       }
     },
     "configuration": {
@@ -274,8 +274,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {
             "env": [
               {
-                "name": "value",
-                "value": "value"
+                "name": "string",
+                "value": "string"
               }
             ],
             "lifecycle": {
@@ -292,84 +292,84 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                   "command": [
                     {}
                   ],
-                  "host": "value",
-                  "path": "value",
-                  "port": 1
+                  "host": "string",
+                  "path": "string",
+                  "port": 0
                 },
-                "type": "value"
+                "type": "string"
               },
               "pre-stop": {
                 "parameters": {
                   "command": [
                     {}
                   ],
-                  "host": "value",
-                  "path": "value",
-                  "port": 1
+                  "host": "string",
+                  "path": "string",
+                  "port": 0
                 },
-                "type": "value"
+                "type": "string"
               }
             },
-            "name": "value",
+            "name": "string",
             "probes": {
               "livenessProbe": {
-                "delay": 1,
+                "delay": 0,
                 "parameters": {
                   "command": [
                     {}
                   ],
-                  "host": "value",
-                  "path": "value",
-                  "port": 1,
-                  "scheme": "value"
+                  "host": "string",
+                  "path": "string",
+                  "port": 0,
+                  "scheme": "HTTP"
                 },
-                "timeout": 1,
-                "type": "value"
+                "timeout": 0,
+                "type": "http"
               },
               "readinessProbe": {
-                "delay": 1,
+                "delay": 0,
                 "parameters": {
                   "command": [
                     {}
                   ],
-                  "host": "value",
-                  "path": "value",
-                  "port": 1,
-                  "scheme": "value"
+                  "host": "string",
+                  "path": "string",
+                  "port": 0,
+                  "scheme": "HTTP"
                 },
-                "timeout": 1,
-                "type": "value"
+                "timeout": 0,
+                "type": "http"
               }
             },
             "size": {
-              "id": "value"
+              "id": "string"
             },
             "storage": [
               {
                 "mounts": [
                   {
-                    "path": "value",
+                    "path": "string",
                     "readOnly": true,
-                    "subPath": "value"
+                    "subPath": "string"
                   }
                 ],
                 "parameters": {
-                  "defaultMode": 1,
-                  "medium": "value",
-                  "name": "value",
-                  "path": "value"
+                  "defaultMode": 0,
+                  "medium": "string",
+                  "name": "string",
+                  "path": "string"
                 },
-                "type": "value"
+                "type": "HostPath"
               }
             ]
           }
         ],
-        "type": "value"
+        "type": "string"
       },
       "env": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
       "lifecycle": {
@@ -386,111 +386,111 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "command": [
               {}
             ],
-            "host": "value",
-            "path": "value",
-            "port": 1
+            "host": "string",
+            "path": "string",
+            "port": 0
           },
-          "type": "value"
+          "type": "string"
         },
         "pre-stop": {
           "parameters": {
             "command": [
               {}
             ],
-            "host": "value",
-            "path": "value",
-            "port": 1
+            "host": "string",
+            "path": "string",
+            "port": 0
           },
-          "type": "value"
+          "type": "string"
         }
       },
       "probes": {
         "livenessProbe": {
-          "delay": 1,
+          "delay": 0,
           "parameters": {
             "command": [
               {}
             ],
-            "host": "value",
-            "path": "value",
-            "port": 1,
-            "scheme": "value"
+            "host": "string",
+            "path": "string",
+            "port": 0,
+            "scheme": "HTTP"
           },
-          "timeout": 1,
-          "type": "value"
+          "timeout": 0,
+          "type": "http"
         },
         "readinessProbe": {
-          "delay": 1,
+          "delay": 0,
           "parameters": {
             "command": [
               {}
             ],
-            "host": "value",
-            "path": "value",
-            "port": 1,
-            "scheme": "value"
+            "host": "string",
+            "path": "string",
+            "port": 0,
+            "scheme": "HTTP"
           },
-          "timeout": 1,
-          "type": "value"
+          "timeout": 0,
+          "type": "http"
         }
       },
       "scheduler": {
         "affinity": {
-          "application": "value",
-          "az": "value",
-          "node": "value"
+          "application": "string",
+          "az": "string",
+          "node": "string"
         },
         "anti-affinity": {
-          "application": "value",
-          "az": "value",
-          "node": "value"
+          "application": "string",
+          "az": "string",
+          "node": "string"
         }
       },
       "storage": [
         {
           "mounts": [
             {
-              "path": "value",
+              "path": "string",
               "readOnly": true,
-              "subPath": "value"
+              "subPath": "string"
             }
           ],
           "parameters": {
-            "defaultMode": 1,
-            "medium": "value",
-            "name": "value",
-            "path": "value"
+            "defaultMode": 0,
+            "medium": "string",
+            "name": "string",
+            "path": "string"
           },
-          "type": "value"
+          "type": "HostPath"
         }
       ],
       "strategy": {
-        "upgrade": "value"
+        "upgrade": "string"
       }
     },
-    "description": "value",
+    "description": "string",
     "external_accesses": [
       {
-        "address": "value",
-        "create_time": 1,
-        "forward_port": 1,
-        "id": "value",
-        "protocol": "value",
-        "status": "value",
-        "type": "value",
-        "update_time": 1
+        "address": "string",
+        "create_time": 0,
+        "forward_port": 0,
+        "id": "string",
+        "protocol": "HTTP",
+        "status": "NORMAL",
+        "type": "AUTO_GENERATED",
+        "update_time": 0
       }
     ],
-    "flavor_id": "value",
+    "flavor_id": "MICRO-5G:0.5C:1G",
     "refer_resources": [
       {
-        "id": "value",
-        "parameters": "value",
-        "refer_alias": "value",
-        "type": "value"
+        "id": "string",
+        "parameters": {},
+        "refer_alias": "string",
+        "type": "security_group"
       }
     ],
-    "version": "value"
+    "version": "string"
   },
   "path": {
     "application_id": "value",
@@ -527,6 +527,36 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "job_id": "string"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

@@ -309,39 +309,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "admin_state_up": true,
       "any_port_enable": true,
       "az_affinity": {
-        "az_minimum_healthy_member_count": 1,
-        "az_minimum_healthy_member_percentage": 1,
-        "az_unhealthy_fallback_strategy": "value",
+        "az_minimum_healthy_member_count": 0,
+        "az_minimum_healthy_member_percentage": 0,
+        "az_unhealthy_fallback_strategy": "string",
         "enable": true
       },
       "connection_drain": {
         "enable": true,
-        "timeout": 1
+        "timeout": 0
       },
-      "description": "value",
-      "lb_algorithm": "value",
+      "description": "string",
+      "lb_algorithm": "string",
       "member_deletion_protection_enable": true,
-      "name": "value",
+      "name": "string",
       "pool_health": {
-        "minimum_healthy_member_count": 1
+        "minimum_healthy_member_count": 0
       },
-      "protection_reason": "value",
-      "protection_status": "value",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
       "quic_cid_hash_strategy": {
-        "len": 1,
-        "offset": 1
+        "len": 0,
+        "offset": 0
       },
       "session_persistence": {
-        "cookie_name": "value",
-        "persistence_timeout": 1,
-        "type": "value"
+        "cookie_name": "string",
+        "persistence_timeout": "related",
+        "type": "SOURCE_IP"
       },
       "slow_start": {
-        "duration": 1,
+        "duration": 0,
         "enable": true
       },
-      "type": "value",
-      "vpc_id": "value"
+      "type": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

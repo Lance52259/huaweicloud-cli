@@ -83,6 +83,38 @@ hcloud APIG ImportApiDefinitionsV2/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.[N].error_code
+    string    Error code displayed for an import failure.
+  failure.[N].error_msg
+    string    Error message displayed for an import failure.
+  failure.[N].method
+    string    API request method.
+  failure.[N].path
+    string    API request path.
+  success.[N].action
+    string    Import type. Options:
+    - update: Update the APIs to an existing API group.
+    - create: Create APIs for a new API group.
+  success.[N].id
+    string    ID of a successfully imported API.
+  success.[N].method
+    string    API request method.
+  success.[N].path
+    string    API request path.
+  swagger.id
+    string    Swagger file No.
+  swagger.result
+    string    Import result description.
+  group_id
+    string    API group ID.
+  ignore.[N].method
+    string    API request method.
+  ignore.[N].path
+    string    API request path.
+```
 
 ## Output Examples
 

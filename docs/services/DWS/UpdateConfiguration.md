@@ -71,9 +71,9 @@ hcloud DWS UpdateConfiguration --skeleton
   "body": {
     "configurations": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "type": "string",
+        "value": "string"
       }
     ]
   },

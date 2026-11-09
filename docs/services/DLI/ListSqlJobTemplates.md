@@ -40,19 +40,17 @@ hcloud DLI ListSqlJobTemplates --cli-profile=profileName --project_id=value
     string    系统提示信息，执行成功时，信息可能为空。执行失败时，用于显示执行失败的原因。
   sql_count
     integer    SQL模板总数。
-  sqls
-    array    -
-  sqls.description
+  sqls.[N].description
     string    SQL模板描述信息。
-  sqls.group
+  sqls.[N].group
     string    分组名称。
-  sqls.owner
+  sqls.[N].owner
     string    SQL模板的创建者。
-  sqls.sql
+  sqls.[N].sql
     string    SQL模板文本。
-  sqls.sql_id
+  sqls.[N].sql_id
     string    SQL模板ID。
-  sqls.sql_name
+  sqls.[N].sql_name
     string    SQL模板名称。
 ```
 

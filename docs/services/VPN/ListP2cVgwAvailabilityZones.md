@@ -34,8 +34,8 @@ hcloud VPN ListP2cVgwAvailabilityZones --cli-profile=profileName --project_id=va
 成功响应（HTTP 200）字段：
 
 ```text
-  availability_zones
-    array    可用区列表
+  availability_zones.[N]
+    array<string>    可用区名称
   request_id
     string    请求id
 ```

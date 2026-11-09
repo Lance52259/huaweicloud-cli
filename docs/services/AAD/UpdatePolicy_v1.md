@@ -63,19 +63,19 @@ hcloud AAD UpdatePolicy/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "icmp": "value",
-    "icmp_traffic_limiting": 1,
-    "name": "value",
-    "other": "value",
-    "other_traffic_limiting": 1,
-    "tcp": "value",
-    "tcp_fragment_rate_limiting": 1,
-    "tcp_traffic_limiting": 1,
-    "threshold": 1,
-    "udp": "value",
-    "udp_fragment_rate_limiting": 1,
-    "udp_traffic_limiting": 1
+    "description": "描述",
+    "icmp": "block",
+    "icmp_traffic_limiting": 100,
+    "name": "name",
+    "other": "block",
+    "other_traffic_limiting": 100,
+    "tcp": "bloc",
+    "tcp_fragment_rate_limiting": 100,
+    "tcp_traffic_limiting": 100,
+    "threshold": 100,
+    "udp": "block",
+    "udp_fragment_rate_limiting": 100,
+    "udp_traffic_limiting": 100
   },
   "path": {
     "policy_id": "value"

@@ -99,12 +99,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "consume_orderly": true,
     "enabled": true,
-    "group_desc": "value",
+    "group_desc": "string",
     "groups": [
       {}
     ],
-    "name": "value",
-    "retry_max_time": 1
+    "name": "string",
+    "retry_max_time": 0
   },
   "path": {
     "instance_id": "value",

@@ -31,6 +31,19 @@ hcloud GaussDBforNoSQL ShowHighRiskCommands --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  commands.[N].name
+    string    Name of an enabled command. 
+    If this parameter is left blank, the command is disabled. 
+    The value can contain a maximum of 30 characters, including digits, letters, and underscores (_).
+  commands.[N].origin_name
+    string    **Definition**
+    Original high-risk commands
+    **Range**
+    keys, flushdb, flushall, hgetall, hkeys, hvals, and smembers
+```
 
 ## Output Examples
 
@@ -68,22 +81,6 @@ hcloud GaussDBforNoSQL ShowHighRiskCommands --cli-profile=profileName --project_
       "origin_name": "smembers"
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

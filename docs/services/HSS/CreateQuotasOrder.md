@@ -117,10 +117,10 @@ hcloud HSS CreateQuotasOrder --skeleton
   "body": {
     "is_auto_pay": true,
     "is_auto_renew": true,
-    "period_num": 1,
-    "period_type": 1,
-    "resource_spec_code": "value",
-    "subscription_num": 1
+    "period_num": 0,
+    "period_type": 0,
+    "resource_spec_code": "string",
+    "subscription_num": 0
   },
   "path": {
     "project_id": "value"

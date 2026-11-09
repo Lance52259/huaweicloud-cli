@@ -48,6 +48,54 @@ hcloud CodeArtsRepo ListFileUpperTreeEntries/v4 --cli-profile=profileName --repo
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    **Definition**
+    Commit ID.
+    **Range**
+    N/A
+  [N].name
+    string    **Definition**
+    File name.
+    **Range**
+    N/A
+  [N].type
+    string    **Definition**
+    File structure.
+    **Range**
+    - commit: sub-module.
+    - tree: directory.
+    - blob: file
+  [N].path
+    string    **Definition**
+    File path.
+    **Range**
+    N/A
+  [N].level
+    integer    **Definition**
+    Current directory level.
+    **Range**
+    N/A
+  [N].isShownDropDown
+    boolean    **Definition**
+    Whether to drop down.
+    **Range**
+    - false: no.
+    - true: yes.
+  [N].folder
+    boolean    **Definition**
+    Whether a file is collapsed.
+    **Range**
+    - false: no.
+    - true: collapsed.
+  [N].submodule_link
+    string    **Definition**
+    Submodule connection.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

@@ -75,6 +75,28 @@ hcloud DLI ListElasticResourcePoolScaleRecords --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    Number of elements in the array.
+  items.[N].current_cu
+    integer    Scaled number of CUs
+  items.[N].fail_reason
+    string    Failure cause
+  items.[N].max_cu
+    integer    Maximum CUs
+  items.[N].min_cu
+    integer    Minimum CUs
+  items.[N].origin_cu
+    integer    Original number of CUs
+  items.[N].record_time
+    integer    Operation completion time
+  items.[N].status
+    string    Scaling status, which can be success or failure
+  items.[N].target_cu
+    integer    Target number of CUs
+```
 
 ## Output Examples
 

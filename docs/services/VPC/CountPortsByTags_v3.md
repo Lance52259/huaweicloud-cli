@@ -75,13 +75,13 @@ hcloud VPC CountPortsByTags/v3 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -89,7 +89,7 @@ hcloud VPC CountPortsByTags/v3 --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -97,7 +97,7 @@ hcloud VPC CountPortsByTags/v3 --skeleton
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -105,7 +105,7 @@ hcloud VPC CountPortsByTags/v3 --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -113,7 +113,7 @@ hcloud VPC CountPortsByTags/v3 --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

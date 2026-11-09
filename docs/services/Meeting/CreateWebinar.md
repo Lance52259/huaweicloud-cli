@@ -113,36 +113,36 @@ hcloud Meeting CreateWebinar --skeleton
   "body": {
     "attendees": [
       {
-        "appId": "value",
-        "deptName": "value",
-        "email": "value",
-        "isHardTerminal": true,
-        "phone": "value",
-        "sms": "value",
-        "userAccount": "value",
-        "userName": "value"
+        "appId": "af87ec8167ef1edf003df339533f9741",
+        "deptName": "部门A",
+        "email": "alice@example.com",
+        "isHardTerminal": false,
+        "phone": 99111215337819478,
+        "sms": "+86XXXXXXXXXXX",
+        "userAccount": "alice@example.com",
+        "userName": "Alice"
       }
     ],
-    "audiencePasswd": "value",
-    "audienceScope": 1,
-    "auxAddress": "value",
-    "callRestriction": true,
-    "description": "value",
-    "duration": 1,
-    "enableRecording": "value",
-    "guestPasswd": "value",
-    "liveAddress": "value",
-    "liveUrl": "value",
+    "audiencePasswd": 333333,
+    "audienceScope": 0,
+    "auxAddress": "rtmp://example/aux",
+    "callRestriction": false,
+    "description": "周例行网络研讨会, 周一召开。",
+    "duration": 120,
+    "enableRecording": "Y",
+    "guestPasswd": 222222,
+    "liveAddress": "rtmp://example/live",
+    "liveUrl": "https://example/watch",
     "notifySetting": {
-      "enableCalendar": "value",
-      "enableEmail": "value",
-      "enableSms": "value"
+      "enableCalendar": "Y",
+      "enableEmail": "N",
+      "enableSms": "Y"
     },
-    "scope": 1,
-    "startTime": "value",
-    "subject": "value",
-    "timeZoneId": 1,
-    "vmrID": "value"
+    "scope": 0,
+    "startTime": "2020-12-12 09:30",
+    "subject": "周例行网络研讨会",
+    "timeZoneId": 56,
+    "vmrID": "ff80808167ef1edf0167f339533f05a8"
   }
 }
 ```

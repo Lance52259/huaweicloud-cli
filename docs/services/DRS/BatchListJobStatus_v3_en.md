@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "page_req": {
-      "cur_page": 1,
-      "per_page": 1
+      "cur_page": 0,
+      "per_page": 0
     }
   },
   "path": {

@@ -82,6 +82,12 @@ hcloud CodeArtsRepo DownloadBlobsRaw/v4 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

@@ -21,6 +21,8 @@
     optional    string    header    幂等性标识
   --vpn_server_id
     required    string    path    VPN服务端 ID
+  --access_policy
+    required    string    body    创建VPN访问策略请求体对象
   --access_policy.dest_ip_cidrs.[N]
     required    array<string>    body    目的IP网段列表，至少有一个网段
   --access_policy.name
@@ -49,12 +51,12 @@ hcloud VPN CreateVpnAccessPolicy --skeleton
 {
   "body": {
     "access_policy": {
-      "description": "value",
+      "description": "string",
       "dest_ip_cidrs": [
         {}
       ],
-      "name": "value",
-      "user_group_id": "value"
+      "name": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -79,8 +81,6 @@ hcloud VPN CreateVpnAccessPolicy --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 201）字段：
 
 ```text
-  access_policy
-    object    VPN访问策略请求体对象
   access_policy.id
     string    访问策略ID
   request_id

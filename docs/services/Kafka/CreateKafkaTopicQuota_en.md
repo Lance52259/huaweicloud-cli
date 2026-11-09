@@ -51,9 +51,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "consumer_byte_rate": 1,
-    "producer_byte_rate": 1,
-    "topic": "value"
+    "consumer_byte_rate": 0,
+    "producer_byte_rate": 0,
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

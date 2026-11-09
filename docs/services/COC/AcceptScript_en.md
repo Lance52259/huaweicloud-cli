@@ -50,8 +50,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "comments": "value",
-    "status": "value"
+    "comments": "Passed",
+    "status": "APPROVED"
   },
   "path": {
     "script_uuid": "value"

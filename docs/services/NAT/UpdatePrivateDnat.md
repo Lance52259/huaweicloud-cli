@@ -55,13 +55,13 @@ hcloud NAT UpdatePrivateDnat --skeleton
 {
   "body": {
     "dnat_rule": {
-      "description": "value",
-      "internal_service_port": "value",
-      "network_interface_id": "value",
-      "private_ip_address": "value",
-      "protocol": "value",
-      "transit_ip_id": "value",
-      "transit_service_port": "value"
+      "description": "dnat rule description",
+      "internal_service_port": "80",
+      "network_interface_id": "95df1b88-d9bc-4edd-a808-a771dd4ded32",
+      "private_ip_address": "192.168.1.1",
+      "protocol": "tcp",
+      "transit_ip_id": "3faa719d-6d18-4ccb-a5c7-33e65a09663e",
+      "transit_service_port": "80"
     }
   },
   "path": {

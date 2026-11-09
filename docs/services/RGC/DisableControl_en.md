@@ -31,6 +31,12 @@ hcloud RGC DisableControl --cli-profile=profileName --identifier=value --target_
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  control_operate_request_id
+    string    Operation ID of a governance policy.
+```
 
 ## Output Examples
 

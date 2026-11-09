@@ -91,9 +91,9 @@ hcloud GaussDBforopenGauss ResizeInstanceFlavor --skeleton
 ```json
 {
   "body": {
-    "cn_concurrent_resize_num": 1,
-    "dn_concurrent_resize_num": 1,
-    "flavor_ref": "value",
+    "cn_concurrent_resize_num": 0,
+    "dn_concurrent_resize_num": 0,
+    "flavor_ref": "string",
     "is_auto_pay": true
   },
   "path": {

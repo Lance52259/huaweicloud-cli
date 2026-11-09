@@ -76,16 +76,16 @@ hcloud MetaStudio Execute2dModelTrainingCommandByUser --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "command_message": "value",
+    "command": "SUBMITVERIFYING",
+    "command_message": "UPDATE_VIDEO",
     "comment_data": {
       "attachment_name": [
         {}
       ],
-      "comment_message": "value",
-      "comment_title": "value"
+      "comment_message": "string",
+      "comment_title": "string"
     },
-    "operation_reason": "value"
+    "operation_reason": "string"
   },
   "path": {
     "job_id": "value",

@@ -45,7 +45,7 @@ hcloud Meeting AllowWaitingParticipant --skeleton
 {
   "body": {
     "allowAll": true,
-    "participantID": "value"
+    "participantID": "af50e9e63b4111ea9668df997d1c89da"
   },
   "query": {
     "conferenceID": "value"

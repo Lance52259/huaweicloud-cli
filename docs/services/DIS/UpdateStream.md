@@ -70,12 +70,12 @@ hcloud DIS UpdateStream --skeleton
 {
   "body": {
     "auto_scale_enabled": true,
-    "auto_scale_max_partition_count": 1,
-    "auto_scale_min_partition_count": 1,
-    "data_duration": 1,
-    "data_schema": "value",
-    "data_type": "value",
-    "stream_name": "value"
+    "auto_scale_max_partition_count": 0,
+    "auto_scale_min_partition_count": 0,
+    "data_duration": 24,
+    "data_schema": "JSON",
+    "data_type": "JSON",
+    "stream_name": "new-stream"
   },
   "path": {
     "project_id": "value",

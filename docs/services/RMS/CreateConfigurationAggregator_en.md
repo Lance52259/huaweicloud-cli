@@ -23,7 +23,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --aggregator_type
     required    string    body    Specifies the resource aggregator type, which can be **ACCOUNT** or **ORGANIZATION**.
   --account_aggregation_sources.domain_ids.[N]
-    optional    array<string>    body    Specifies the account list.
+    optional    array<string>    body    Specifies domain IDs.
 ```
 
 ## Examples
@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "aggregator_name": "value",
-    "aggregator_type": "value"
+    "aggregator_name": "string",
+    "aggregator_type": "string"
   },
   "path": {
     "domain_id": "value"
@@ -69,6 +69,24 @@ hcloud RMS CreateConfigurationAggregator --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregator_name
+    string    Specifies the resource aggregator name.
+  aggregator_id
+    string    Specifies the resource aggregator ID.
+  aggregator_urn
+    string    Specifies the resource aggregator identifier.
+  aggregator_type
+    string    Specifies the resource aggregator type.
+  account_aggregation_sources.domain_ids.[N]
+    array<string>    Specifies domain IDs.
+  updated_at
+    string    Specifies the time when the resource aggregator was updated.
+  created_at
+    string    Specifies the time when the resource aggregator was created.
+```
 
 ## Output Examples
 

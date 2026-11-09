@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "app_ids": [
       {}
     ],
-    "env_id": "value"
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID"
   },
   "path": {
     "instance_id": "value",
@@ -71,6 +71,47 @@ hcloud APIG CreateAuthorizingAppsV2/v2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  auths.[N].api_id
+    string    API ID.
+  auths.[N].app_id
+    string    App ID.
+  auths.[N].auth_blacklist.[N]
+    array<string>    Blacklist for the green channel.
+  auths.[N].auth_result.api_name
+    string    Name of the API for which authorization fails.
+  auths.[N].auth_result.app_name
+    string    Name of the app that fails to be authorized.
+  auths.[N].auth_result.error_code
+    string    Error code.
+  auths.[N].auth_result.error_msg
+    string    Error message.
+  auths.[N].auth_result.status
+    string    Authorization result.
+    - SUCCESS
+    - SKIPPED
+    - FAILED
+  auths.[N].auth_role
+    string    Authorizer.
+    - PROVIDER: API provider
+    - CONSUMER: API user
+  auths.[N].auth_time
+    string    Authorization time.
+  auths.[N].auth_tunnel
+    string    Authorization channel type.
+    - NORMAL: normal channel
+    - GREEN: green channel
+    
+    The default value is NORMAL. This parameter is not supported currently.
+  auths.[N].auth_whitelist.[N]
+    array<string>    Whitelist for the green channel.
+  auths.[N].id
+    string    Authorization record ID.
+  auths.[N].visit_params
+    string    Access parameters.
+```
 
 ## Output Examples
 

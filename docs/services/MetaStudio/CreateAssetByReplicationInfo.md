@@ -54,14 +54,14 @@ hcloud MetaStudio CreateAssetByReplicationInfo --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "asset_info": "value",
+    "asset_id": "8cb2f48a2cb006154794741933421100",
+    "asset_info": "qKasfMo0EUrwSd7j:fR...",
     "encryption_info": {
-      "algorithm": "value",
-      "iv": "value",
-      "key_id": "value"
+      "algorithm": "AES128_GCM",
+      "iv": "qKasfMo0EUrwSd7j",
+      "key_id": "1"
     },
-    "expire_time": 1
+    "expire_time": 1719314937
   },
   "path": {
     "project_id": "value"

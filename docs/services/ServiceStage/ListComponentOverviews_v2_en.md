@@ -73,168 +73,142 @@ hcloud ServiceStage ListComponentOverviews/v2 --cli-profile=profileName --cli-js
 Successful response (HTTP 200) fields:
 
 ```text
-  components
-    array    Component list.
-  components.application_id
-    string    Application id.
-  components.build
-    string    -
-  components.build.id
-    string    Build ID, which can be obtained from the build list.
-  components.build.parameters
-    object    Environment variable of the build job.
-  components.build.parameters.artifact_namespace
-    string    Build archive organization. Default value: cas_{project_id}.
-  components.build.parameters.build_cmd
-    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
-  components.build.parameters.cluster_id
-    string    Specifies the ID of a cluster to be built.
-  components.build.parameters.dockerfile_path
-    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
-  components.build.parameters.node_label_selector
-    object    key indicates the tag key, and value indicates the tag value.
-  components.category
-    string    -
-  components.create_time
-    integer    Create time.
-  components.creator
-    string    Creator.
-  components.description
-    string    Component description.
-  components.id
-    string    Application component id.
-  components.instances
-    array    Component deployment information list
-  components.instances.artifacts
-    string    -
-  components.instances.artifacts.{*}
-    object    -
-  components.instances.artifacts.{*}.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  components.instances.artifacts.{*}.properties
-    object    Property information.
-  components.instances.artifacts.{*}.properties.{*}
-    string    -
-  components.instances.artifacts.{*}.storage
-    string    Storage mode. Value: swr or obs.
-  components.instances.artifacts.{*}.type
-    string    Type. Value: package (VM-based deployment) or image (container-based deployment).
-  components.instances.artifacts.{*}.url
-    string    Software package or image address. For the image which is automatically generated using the component source code or software package, the format is "Component name:v${index}".
-  components.instances.artifacts.{*}.version
-    string    Version number.
-  components.instances.configuration
-    object    Component configurations, such as environment variables.
-  components.instances.create_time
-    integer    Create time.
-  components.instances.creator
-    string    Creator.
-  components.instances.description
-    string    Component description.
-  components.instances.environment_id
-    string    Component environment ID.
-  components.instances.external_accesses
-    array    Access mode.
-  components.instances.external_accesses.address
-    string    Access address.
-  components.instances.external_accesses.create_time
-    integer    Creation time.
-  components.instances.external_accesses.forward_port
-    integer    Port for listening to an application component process.
-  components.instances.external_accesses.id
-    string    ID.
-  components.instances.external_accesses.protocol
-    string    -
-  components.instances.external_accesses.status
-    string    -
-  components.instances.external_accesses.type
-    string    -
-  components.instances.external_accesses.update_time
-    integer    Update time.
-  components.instances.flavor_id
-    string    -
-  components.instances.instance_id
-    string    Component instance id.
-  components.instances.instance_name
-    string    Component instance name.
-  components.instances.platform_type
-    string    -
-  components.instances.refer_resources
-    array    Deployed resource list.
-  components.instances.refer_resources.id
-    string    Resource ID.
-  components.instances.refer_resources.parameters
-    object    Reference resource parameter.
-  components.instances.refer_resources.refer_alias
-    string    -
-  components.instances.refer_resources.type
-    string    -
-  components.instances.status_detail
-    string    -
-  components.instances.status_detail.available_replica
-    integer    Number of normal instance replicas.
-  components.instances.status_detail.enterprise_project_id
-    string    Enterprise project ID.
-  components.instances.status_detail.fail_detail
-    string    -
-  components.instances.status_detail.last_job_id
-    string    Latest job ID.
-  components.instances.status_detail.last_job_status
-    string    last job status
-  components.instances.status_detail.replica
-    integer    Number of replicas.
-  components.instances.status_detail.status
-    string    -
-  components.instances.update_time
-    integer    Update time.
-  components.instances.version
-    string    Version number.
-  components.name
-    string    Application component name.
-  components.project_id
-    string    Project id.
-  components.runtime
-    string    -
-  components.source
-    string    -
-  components.source.kind
-    string    -
-  components.source.spec
-    string    -
-  components.source.spec.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  components.source.spec.properties
-    string    -
-  components.source.spec.properties.bucket
-    string    Name of the OBS bucket where the software package is stored.
-  components.source.spec.properties.endpoint
-    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
-  components.source.spec.properties.key
-    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
-  components.source.spec.repo_auth
-    string    Authorization name, which can be obtained from the authorization list.
-  components.source.spec.repo_ref
-    string    Code branch or tag. Default value: master.
-  components.source.spec.repo_type
-    string    -
-  components.source.spec.repo_url
-    string    Code repository URL. Example: https://github.com/example/demo.git.
-  components.source.spec.storage
-    string    Storage mode. Value: swr or obs.
-  components.source.spec.type
-    string    Type. Value: package.
-  components.source.spec.url
-    string    Source code address of the software package. Example: https://{IP}:20202/xxx/xxx.jar.
-  components.source.spec.webUrl
-    string    Address of the software package/source code repository.
-  components.status
-    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
-  components.sub_category
-    string    -
-  components.update_time
-    integer    Update time.
   count
     integer    Component number
+  components.[N].id
+    string    Application component id.
+  components.[N].application_id
+    string    Application id.
+  components.[N].name
+    string    Application component name.
+  components.[N].project_id
+    string    Project id.
+  components.[N].runtime
+    string    Runtime type.
+  components.[N].category
+    string    Application component types include Webapp, MicroService, and Common.
+  components.[N].sub_category
+    string    Application component sub-type. Webapp sub-types include Web, Magento, and Wordpress. MicroService sub-types include Java Chassis, Go Chassis, Mesher, and SpringCloud. Common sub-type can be empty.
+  components.[N].description
+    string    Component description.
+  components.[N].status
+    integer    Value: 0 or 1. 0: Normal. 1: Being deleted.
+  components.[N].source.kind
+    string    Source type. Option: source code or artifact software package.
+  components.[N].source.spec.storage
+    string    Storage mode. Value: swr or obs.
+  components.[N].source.spec.type
+    string    Type. Value: package.
+  components.[N].source.spec.url
+    string    Source code address of the software package. Example: https://{IP}:20202/xxx/xxx.jar.
+  components.[N].source.spec.webUrl
+    string    Address of the software package/source code repository.
+  components.[N].source.spec.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
+  components.[N].source.spec.properties.endpoint
+    string    Object Storage Service (OBS) endpoint address. Example: https://obs.region_name.external_domain_name.com.
+  components.[N].source.spec.properties.bucket
+    string    Name of the OBS bucket where the software package is stored.
+  components.[N].source.spec.properties.key
+    string    Object in the OBS bucket, which is usually the name of the software package. If there is a folder, the path of the folder must be added. Example: test.jar or demo/test.jar.
+  components.[N].source.spec.repo_type
+    string    Code repository. Value: GitHub, GitLab, Gitee, or Bitbucket.
+  components.[N].source.spec.repo_url
+    string    Code repository URL. Example: https://github.com/example/demo.git.
+  components.[N].source.spec.repo_ref
+    string    Code branch or tag. Default value: master.
+  components.[N].source.spec.repo_auth
+    string    Authorization name, which can be obtained from the authorization list.
+  components.[N].build.id
+    string    Build ID, which can be obtained from the build list.
+  components.[N].build.parameters.build_cmd
+    string    Compilation command. Default:1. When build.sh exists in the root directory, the command is ./build.sh.2. When build.sh does not exist in the root directory, the command varies depending on the OS. Example:Java and Tomcat: mvn clean package.Nodejs: npm build.
+  components.[N].build.parameters.dockerfile_path
+    string    Address of the Docker file. By default, the Docker file is in the root directory (./).
+  components.[N].build.parameters.artifact_namespace
+    string    Build archive organization. Default value: cas_{project_id}.
+  components.[N].build.parameters.cluster_id
+    string    Specifies the ID of a cluster to be built.
+  components.[N].build.parameters.node_label_selector
+    object    key indicates the tag key, and value indicates the tag value.
+  components.[N].creator
+    string    Creator.
+  components.[N].create_time
+    integer    Create time.
+  components.[N].update_time
+    integer    Update time.
+  components.[N].instances.[N].instance_id
+    string    Component instance id.
+  components.[N].instances.[N].instance_name
+    string    Component instance name.
+  components.[N].instances.[N].description
+    string    Component description.
+  components.[N].instances.[N].environment_id
+    string    Component environment ID.
+  components.[N].instances.[N].platform_type
+    string    Platform type. Value: cce or vmapp.
+  components.[N].instances.[N].flavor_id
+    string    Resource specifications.
+  components.[N].instances.[N].artifacts.{*}.storage
+    string    Storage mode. Value: swr or obs.
+  components.[N].instances.[N].artifacts.{*}.type
+    string    Type. Value: package (VM-based deployment) or image (container-based deployment).
+  components.[N].instances.[N].artifacts.{*}.url
+    string    Software package or image address. For the image which is automatically generated using the component source code or software package, the format is "Component name:v${index}".
+  components.[N].instances.[N].artifacts.{*}.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
+  components.[N].instances.[N].artifacts.{*}.version
+    string    Version number.
+  components.[N].instances.[N].artifacts.{*}.properties.{*}
+    string    Property information.
+  components.[N].instances.[N].version
+    string    Version number.
+  components.[N].instances.[N].configuration
+    object    Component configurations, such as environment variables.
+  components.[N].instances.[N].creator
+    string    Creator.
+  components.[N].instances.[N].create_time
+    integer    Create time.
+  components.[N].instances.[N].update_time
+    integer    Update time.
+  components.[N].instances.[N].external_accesses.[N].id
+    string    ID.
+  components.[N].instances.[N].external_accesses.[N].protocol
+    string    Protocol.
+  components.[N].instances.[N].external_accesses.[N].address
+    string    Access address.
+  components.[N].instances.[N].external_accesses.[N].forward_port
+    integer    Port for listening to an application component process.
+  components.[N].instances.[N].external_accesses.[N].type
+    string    Type.
+  components.[N].instances.[N].external_accesses.[N].status
+    string    Status.
+  components.[N].instances.[N].external_accesses.[N].create_time
+    integer    Creation time.
+  components.[N].instances.[N].external_accesses.[N].update_time
+    integer    Update time.
+  components.[N].instances.[N].refer_resources.[N].id
+    string    Resource ID.
+  components.[N].instances.[N].refer_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  components.[N].instances.[N].refer_resources.[N].refer_alias
+    string    Application alias. This parameter is available only when type is set to dcs. Value: "distributed_session", "distributed_cache",or "distributed_session, distributed_cache" (default).
+  components.[N].instances.[N].refer_resources.[N].parameters
+    object    Reference resource parameter.
+  components.[N].instances.[N].status_detail.status
+    string    Instance status.
+  components.[N].instances.[N].status_detail.available_replica
+    integer    Number of normal instance replicas.
+  components.[N].instances.[N].status_detail.replica
+    integer    Number of replicas.
+  components.[N].instances.[N].status_detail.fail_detail
+    string    Failure description. cluster_deleted,        // The cluster has been deleted.cluster_unavailable,    // The cluster is unavailable.cluster_inaccessible,   // The cluster cannot be accessed.namespace_deleted,      // The namespace has been deleted.namespace_unavailable,  // The namespace is unavailable.namespace_inaccessible, // The namespace cannot be accessed.resource_deleted,       // The resource has been deleted.
+  components.[N].instances.[N].status_detail.last_job_id
+    string    Latest job ID.
+  components.[N].instances.[N].status_detail.last_job_status
+    string    last job status
+  components.[N].instances.[N].status_detail.enterprise_project_id
+    string    Enterprise project ID.
 ```
 
 ## Output Examples
@@ -331,6 +305,16 @@ Successful response (HTTP 200) fields:
     }
   ],
   "count": 10
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

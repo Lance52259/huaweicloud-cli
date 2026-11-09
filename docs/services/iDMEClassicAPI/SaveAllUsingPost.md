@@ -257,23 +257,23 @@ hcloud iDMEClassicAPI SaveAllUsingPost --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "createTime": "value",
-        "creator": "value",
-        "id": "value",
-        "lastUpdateTime": "value",
-        "modifier": "value",
+        "createTime": "2023-12-02T03:03:07.695+0000",
+        "creator": "test1",
+        "id": 1,
+        "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+        "modifier": "test1",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
+        "rdmExtensionType": "PersistableModel",
         "tenant": {
-          "clazz": "value",
-          "id": "value"
+          "clazz": "tenant",
+          "id": -1
         },
-        "uniqueKey": "value"
+        "uniqueKey": "saveAll接口通过唯一键更新所有值"
       }
     ]
   },

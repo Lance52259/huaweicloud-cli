@@ -42,11 +42,11 @@ hcloud CPH DetachShareFilesystem --skeleton
 ```json
 {
   "body": {
-    "id": "value",
+    "id": "string",
     "server_ids": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value"

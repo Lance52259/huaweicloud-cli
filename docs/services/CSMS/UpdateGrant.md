@@ -48,11 +48,11 @@ hcloud CSMS UpdateGrant --skeleton
 ```json
 {
   "body": {
-    "grantee_target_id": "value",
-    "grantee_type": "value",
-    "resource_id": "value",
-    "type": "value",
-    "validity_time": "value"
+    "grantee_target_id": "string",
+    "grantee_type": "string",
+    "resource_id": "string",
+    "type": "string",
+    "validity_time": "string"
   },
   "path": {
     "project_id": "value"

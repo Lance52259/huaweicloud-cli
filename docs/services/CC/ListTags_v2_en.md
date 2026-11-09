@@ -37,6 +37,16 @@ hcloud CC ListTags/v2 --cli-profile=profileName --domain_id=value --resource_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key.
+  tags.[N].value
+    string    Tag value.
+  request_id
+    string    Request ID.
+```
 
 ## Output Examples
 

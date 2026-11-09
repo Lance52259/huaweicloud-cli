@@ -90,13 +90,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "attach_rule": {
           "{*}": "value"
         },
-        "ends_at": 1,
-        "id": "value",
+        "ends_at": 0,
+        "id": "string",
         "metadata": {
           "{*}": "value"
         },
-        "starts_at": 1,
-        "timeout": 1
+        "starts_at": 0,
+        "timeout": 0
       }
     ]
   },

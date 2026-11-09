@@ -67,6 +67,34 @@ hcloud APIG ListGatewayResponsesV2/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  responses.[N].create_time
+    string    Creation time.
+  responses.[N].default
+    boolean    Indicates whether the group response is the default response.
+  responses.[N].id
+    string    Response ID.
+  responses.[N].name
+    string    Response name.
+  responses.[N].responses.{*}.body
+    string    Response body template.
+  responses.[N].responses.{*}.headers.[N].key
+    string    Key of the custom group response header, which can contain 1 to 128 characters of letters, digits, and hyphens (-).
+  responses.[N].responses.{*}.headers.[N].value
+    string    Value of the custom group response header, which is a string of 1 to 1,024 characters.
+  responses.[N].responses.{*}.status
+    integer    HTTP status code of the response. The value ranges from 200 to 599, but cannot be 444.
+  responses.[N].responses.{*}.default
+    boolean    Indicates whether the response is the default response.
+  responses.[N].update_time
+    string    Update time.
+```
 
 ## Output Examples
 

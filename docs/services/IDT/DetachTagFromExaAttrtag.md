@@ -42,8 +42,8 @@ hcloud IDT DetachTagFromExaAttrtag --skeleton
 ```json
 {
   "body": {
-    "exaAttrId": 1,
-    "tagId": 1
+    "exaAttrId": 0,
+    "tagId": 0
   },
   "path": {
     "appName": "value"

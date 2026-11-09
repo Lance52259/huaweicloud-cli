@@ -32,6 +32,99 @@ hcloud CodeArtsRepo ShowGroupSettingsInheritCfg/v4 --cli-profile=profileName --g
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  can_update
+    boolean    **参数解释：**
+    是否可用。
+  id
+    integer    **参数解释：**
+    记录id。
+  product_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  namespace_id
+    integer    **参数解释：**
+    代码组id。
+  parent_id
+    integer    **参数解释：**
+    父id。
+  ownership
+    integer    **参数解释：**
+    排序id。
+  pbi
+    integer    **参数解释：**
+    排序id。
+  protected_branches
+    integer    **参数解释：**
+    保护分支策略。
+  protected_tags
+    integer    **参数解释：**
+    保护tag策略。
+  push_rules
+    integer    **参数解释：**
+    推送规则策略。
+  change_requests
+    integer    **参数解释：**
+    cr策略。
+  custom_ctrl_items
+    integer    **参数解释：**
+    排序id。
+  reviews
+    integer    **参数解释：**
+    排序id。
+  issues
+    integer    **参数解释：**
+    issue继承模式。
+  cr_evaluation
+    integer    **参数解释：**
+    排序id。
+  e2e_settings
+    integer    **参数解释：**
+    e2e策略。
+  committer_settings
+    integer    **参数解释：**
+    提交策略。
+  webhook_settings
+    integer    **参数解释：**
+    webhook策略。
+  stream_event_settings
+    integer    **参数解释：**
+    排序id。
+  pipeline_settings
+    integer    **参数解释：**
+    排序id。
+  issue_templates
+    integer    **参数解释：**
+    issue模板继承模式。
+  cr_comment_templates
+    integer    **参数解释：**
+    排序id。
+  merge_requests
+    integer    **参数解释：**
+    排序id。
+  mr_branch_policies
+    integer    **参数解释：**
+    合并请求策略。
+  repository_settings
+    integer    **参数解释：**
+    仓库策略。
+  deploy_keys
+    integer    **参数解释：**
+    部署密钥策略。
+  watermark
+    integer    **参数解释：**
+    水印策略。
+  created_at
+    string    **参数解释：**
+    创建时间。
+  update_at
+    string    **参数解释：**
+    更新时间。
+```
 
 ## 输出示例
 

@@ -56,20 +56,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desktop_id": "value",
-    "enterprise_project_id": "value",
+    "desktop_id": "string",
+    "enterprise_project_id": "string",
     "execute_sysprep": true,
-    "image_description": "value",
-    "image_name": "value",
+    "image_description": "string",
+    "image_name": "string",
     "image_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "is_clear_data": true,
-    "max_ram": "value",
-    "min_ram": "value"
+    "max_ram": "string",
+    "min_ram": "string"
   },
   "path": {
     "project_id": "value"

@@ -39,6 +39,22 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A
     **Range**: N/A
     **Default Value**: N/A
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
+    optional    string    body    **Definition**: Scheduling algorithm of the resource pool.
+    **Constraints**: N/A
+    **Range**:
+    - **FIFO**: first in, first out (default)
+    - **Range**: traversal scheduling
+    - **Step**: step-based round-robin scheduling
+    - **Rank**: priority-based scheduling
+    **Default Value**: **FIFO**
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    optional    string    body    **Definition**: Scheduling policy configuration of the resource pool.
+    **Constraints**: This parameter is only valid when the scheduling policy is **Step** or **Rank**.
+    **Range**: A user-defined JSON string. Examples:
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
+    **Default Value**: N/A
   --metadata.annotations.os.modelarts/auto.pay
     optional    string    body    **Definition**: Specifies whether to automatically pay for the subscription. This parameter is only valid when you purchase a yearly/monthly resource.
     **Constraints**: N/A
@@ -189,80 +205,89 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v2",
+    "kind": "Pool",
     "metadata": {
       "annotations": {
         "os": {
+          "modelarts": {
+            "pool/scheduler": {
+              "queue": {
+                "strategy": {
+                  "config": "string"
+                }
+              }
+            }
+          },
           "modelarts/auto": {
-            "pay": "value",
-            "renew": "value"
+            "pay": "string",
+            "renew": "string"
           },
           "modelarts/billing": {
-            "mode": "value"
+            "mode": "string"
           },
-          "modelarts/description": "value",
+          "modelarts/description": "Test Resource Pool",
           "modelarts/order": {
-            "id": "value"
+            "id": "string"
           },
           "modelarts/period": {
-            "num": "value",
-            "type": "value"
+            "num": "string",
+            "type": "string"
           },
           "modelarts/promotion": {
-            "info": "value"
+            "info": "string"
           },
           "modelarts/service": {
             "console": {
-              "url": "value"
+              "url": "string"
             }
           }
         }
       },
       "labels": {
         "os": {
-          "modelarts/name": "value",
+          "modelarts/name": "pool-01",
           "modelarts/node": {
-            "prefix": "value"
+            "prefix": "string"
           },
           "modelarts/workspace": {
-            "id": "value"
+            "id": "ccd05d1a553b4e188ea878e7dcb65e47"
           }
         }
       }
     },
     "spec": {
       "driver": {
-        "gpuVersion": "value",
-        "npuVersion": "value",
-        "updateStrategy": "value"
+        "gpuVersion": "string",
+        "npuVersion": "string",
+        "updateStrategy": "string"
       },
       "jobFlavors": [
         {}
       ],
       "network": {
-        "name": "value"
+        "name": "string"
       },
       "resources": [
         {
-          "count": 1,
+          "count": 0,
           "extendParams": {
-            "dockerBaseSize": "value"
+            "dockerBaseSize": "string"
           },
-          "flavor": "value",
-          "maxCount": 1,
+          "flavor": "string",
+          "maxCount": 0,
           "os": {
-            "autoMatch": "value",
-            "imageId": "value",
-            "imageType": "value",
-            "name": "value"
+            "autoMatch": "string",
+            "imageId": "string",
+            "imageType": "string",
+            "name": "string"
           }
         }
       ],
       "scope": [
         {}
       ],
-      "type": "value"
+      "type": "Dedicate"
     }
   },
   "path": {
@@ -418,8 +443,13 @@ Successful response (HTTP 200) fields:
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
     string    **Definition**: Policy of the resource pool scheduling queue, which is used to define task scheduling rules.
-    **Constraints**: N/A
-    **Range**: N/A
+    **Range**: The value can be **FIFO**, **Range**, **Step**, or **Rank**.
+  metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    string    **Definition**: Scheduling policy configuration of the resource pool.
+    **Constraints**: This parameter is only valid when the scheduling policy is **Step** or **Rank**.
+    **Range**: A user-defined JSON string. Examples:
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/subpools.count
     string    **Definition**: Number of logical subpools in a resource pool.
@@ -683,6 +713,7 @@ Successful response (HTTP 200) fields:
   "metadata": {
     "annotations": {
       "os.modelarts.pool/scheduler.queue.strategy": "string",
+      "os.modelarts.pool/scheduler.queue.strategy.config": "string",
       "os.modelarts.pool/scope.external.dependency.train": "string",
       "os.modelarts.pool/subpools.count": "string",
       "os.modelarts/auto.renew": "string",

@@ -44,7 +44,7 @@ hcloud IoTDA ResetBridgeSecret --skeleton
 ```json
 {
   "body": {
-    "force_disconnect": true
+    "force_disconnect": false
   },
   "path": {
     "bridge_id": "value",

@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "managed_policy_id": "value",
-    "managed_policy_name": "value"
+    "managed_policy_id": "string",
+    "managed_policy_name": "string"
   },
   "path": {
     "instance_id": "value",

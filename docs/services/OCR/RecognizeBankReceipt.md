@@ -76,11 +76,11 @@ hcloud OCR RecognizeBankReceipt --skeleton
 ```json
 {
   "body": {
-    "data": "value",
+    "data": "string",
     "erase_seal": true,
-    "page_num": 1,
+    "page_num": 0,
     "single_orientation_mode": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

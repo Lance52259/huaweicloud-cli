@@ -81,27 +81,27 @@ hcloud IoTAnalytics UpdateAssetNew --skeleton
         "aggregate": {
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_id": "value"
+                "asset_id": "string"
               }
             }
           ],
           "outputs": [
             {
-              "name": "value",
-              "output_dynamic_asset_id": "value",
-              "output_static_asset_id": "value"
+              "name": "string",
+              "output_dynamic_asset_id": "string",
+              "output_static_asset_id": "string"
             }
           ]
         },
-        "name": "value",
+        "name": "string",
         "stream": {
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_id": "value"
+                "asset_id": "string"
               }
             }
           ]
@@ -109,30 +109,30 @@ hcloud IoTAnalytics UpdateAssetNew --skeleton
         "transform": {
           "inputs": [
             {
-              "name": "value",
+              "name": "string",
               "property_reference": {
-                "asset_id": "value"
+                "asset_id": "string"
               }
             }
           ],
           "outputs": [
             {
-              "name": "value",
-              "output_dynamic_asset_id": "value",
-              "output_static_asset_id": "value"
+              "name": "string",
+              "output_dynamic_asset_id": "string",
+              "output_static_asset_id": "string"
             }
           ]
         }
       }
     ],
-    "display_name": "value",
-    "name": "value",
-    "parent": "value",
+    "display_name": "string",
+    "name": "string",
+    "parent": "string",
     "properties": [
       {
-        "device_id": "value",
-        "name": "value",
-        "value": "value"
+        "device_id": "string",
+        "name": "string",
+        "value": {}
       }
     ]
   },

@@ -18,20 +18,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --p2p_site_network
-    required    object    body    -
   --p2p_site_network.name
     required    string    body    Instance name.
   --p2p_site_network.sites.[N]
-    required    object    body    Definition of the two ends of a site-to-site connection on a P2P site network. The length is fixed to an array of 2.
-  --p2p_site_network.sites.[N].gateway_id
-    required    string    body    Gateway ID.
-  --p2p_site_network.sites.[N].gateway_type
-    required    string    body    Gateway type. **GDGW** indicates global DC gateways.
-  --p2p_site_network.sites.[N].project_id
-    required    string    body    Project ID.
-  --p2p_site_network.sites.[N].region_id
-    required    string    body    Region ID.
+    required    array<string>    body    Definition of the two ends of a site-to-site connection on a P2P site network. The length is fixed to an array of 2.
   --p2p_site_network.description
     optional    string    body    Resource description. Angle brackets (<>) are not allowed.
   --p2p_site_network.enterprise_project_id
@@ -60,27 +50,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "p2p_site_network": {
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "description",
+      "enterprise_project_id": "0c478f9e-73a4-4c45-b9bc-b2c3bfc0d4c0",
+      "name": "name",
       "sites": [
-        {
-          "gateway_id": "value",
-          "gateway_type": "value",
-          "project_id": "value",
-          "region_id": "value"
-        }
+        {}
       ],
       "tags": [
         {
-          "key": "value",
+          "key": "key",
           "value": "value"
         }
       ]
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -97,6 +82,68 @@ hcloud CC CreateP2PSiteNetwork/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  site_network.id
+    string    Instance ID.
+  site_network.name
+    string    Instance name.
+  site_network.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  site_network.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_network.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  site_network.domain_id
+    string    ID of the account that the instance belongs to.
+  site_network.state
+    string    Site network status.
+    
+    - **AVAILABLE**: The site network is available.
+    - **UPDATING**: The site network is being updated.
+    - **FAILED**: The site network failed.
+    - **CREATING**: The site network is being created.
+    - **DELETING**: The site network is being deleted.
+    - **DELETED**: The site network is deleted.
+    - **NON-COMPLETE**: The configuration is incomplete.
+    - **RESTORING**: The site network is being restored.
+  site_network.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  site_network.apply_policy_id
+    string    Policy ID.
+  site_network.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  site_network.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  site_network.topology
+    string    Site network topology.
+    
+    - **p2p**: point-to-point topology
+    - **mesh**: mesh topology
+    - **star**: star topology
+    - **hybrid**: hybrid topology
+  site_network.connections.[N]
+    array<string>    Site-to-site connection.
+  site_network.sites.[N]
+    array<string>    Site information.
+  site_network.hub_site.region_id
+    string    Region ID.
+  site_network.hub_site.project_id
+    string    Project ID.
+  site_network.hub_site.gateway_type
+    string    Gateway type. **GDGW** indicates global DC gateways.
+  site_network.hub_site.gateway_id
+    string    Gateway ID.
+  site_network.hub_site.site_code
+    string    Site code.
+  site_network.hub_site.asn
+    integer    ASN of the network instance when BGP is used for routing.
+  site_network.spoke_sites.[N]
+    array<string>    Site information.
+```
 
 ## Output Examples
 

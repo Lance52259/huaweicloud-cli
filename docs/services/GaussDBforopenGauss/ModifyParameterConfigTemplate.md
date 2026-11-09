@@ -44,7 +44,7 @@ hcloud GaussDBforopenGauss ModifyParameterConfigTemplate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": 8.218,
     "values": {
       "{*}": "value"
     }

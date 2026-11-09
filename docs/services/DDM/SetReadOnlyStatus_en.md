@@ -63,6 +63,18 @@ hcloud DDM SetReadOnlyStatus --cli-profile=profileName --project_id=value --inst
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Parameter Explanation**:
+    
+    workflow ID.
+    
+    **Parameter Range**:
+    
+    Not applicable.
+```
 
 ## Output Examples
 

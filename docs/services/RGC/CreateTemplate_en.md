@@ -42,10 +42,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "template_body": "value",
-    "template_description": "value",
-    "template_name": "value",
-    "template_type": "value"
+    "template_body": "string",
+    "template_description": "string",
+    "template_name": "string",
+    "template_type": "predefined"
   }
 }
 ```
@@ -62,6 +62,16 @@ hcloud RGC CreateTemplate --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  template_id
+    string    Template ID.
+  template_version
+    string    Template version.
+  template_name
+    string    Template name.
+```
 
 ## Output Examples
 

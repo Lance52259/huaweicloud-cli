@@ -58,13 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "additional_version_strategy": {
       "{*}": {
-        "combine_type": "value",
+        "combine_type": "and",
         "rules": [
           {
-            "op": "value",
-            "param": "value",
-            "rule_type": "value",
-            "value": "value"
+            "op": "in",
+            "param": "xxx",
+            "rule_type": "header",
+            "value": "xxx,xxx"
           }
         ]
       }
@@ -72,8 +72,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "additional_version_weights": {
       "{*}": 1
     },
-    "description": "value",
-    "version": "value"
+    "description": "string",
+    "version": "string"
   },
   "path": {
     "alias_name": "value",

@@ -54,12 +54,12 @@ hcloud APIG UpdateAppV2/v2 --skeleton
 ```json
 {
   "body": {
-    "app_key": "value",
-    "app_secret": "value",
-    "name": "value",
-    "related_domain_id": "value",
-    "related_project_id": "value",
-    "remark": "value"
+    "app_key": "app_key_sample",
+    "app_secret": "ap************le",
+    "name": "app_001",
+    "related_domain_id": "c90f12a0f1ee43bc90a1f4d17bce35bc",
+    "related_project_id": "a10f12a0f1ee43bc90a1f4d17bce35aa",
+    "remark": "APP1"
   },
   "path": {
     "app_id": "value",

@@ -23,8 +23,8 @@ A DRF ViewSet for Scenario.
     optional    string    query    -
   --gen_scenario
     optional    string    query    -
-  --group.[N]
-    optional    array<integer>    query    -
+  --group
+    optional    array    query    -
   --id
     optional    integer    query    -
   --label
@@ -85,7 +85,7 @@ hcloud Octopus ListSimSmScenarios --skeleton
     "exclude_group": 1,
     "file": "value",
     "gen_scenario": "value",
-    "group.[N]": [
+    "group": [
       "value1"
     ],
     "id": 1,
@@ -126,59 +126,68 @@ hcloud Octopus ListSimSmScenarios --cli-profile=profileName --cli-jsonInput=requ
     string    -
   previous
     string    -
-  results
-    array    -
-  results.created_at
-    number    -
-  results.filename
+  results.[N].url
     string    -
-  results.gen_scenario
-    string    -
-  results.id
+  results.[N].id
     integer    -
-  results.labels
-    array    -
-  results.labels.family
-    string    -
-  results.labels.id
-    integer    标签ID
-  results.labels.name
-    string    标签名称
-  results.labels.parent_names
-    array    父标签名称
-  results.labels.root
-    integer    根标签
-  results.labels.tag_type
-    string    标签类型
-  results.labels.url
-    string    标签地址
-  results.map
-    string    -
-  results.map_filename
-    string    -
-  results.model
-    string    -
-  results.model_filename
-    string    -
-  results.name
-    string    -
-  results.priority
-    string    -
-  results.road_scenario
-    string    -
-  results.simulator
-    string    仿真器名称,取值范围:A,B,C,D,E
-  results.status
-    string    -
-  results.updated_at
+  results.[N].created_at
     number    -
-  results.url
+  results.[N].updated_at
+    number    -
+  results.[N].labels.[N].name
+    string    标签名称
+  results.[N].labels.[N].url
+    string    标签地址
+  results.[N].labels.[N].id
+    integer    标签ID
+  results.[N].labels.[N].family
+    integer    * `0` - Customized
+    * `1` - Odd China
+    * `2` - Open Odd
+    * `3` - Odd Nhtsa
+    * `4` - Open Label
+  results.[N].labels.[N].root
+    integer    根标签
+  results.[N].labels.[N].tag_type
+    string    标签类型
+  results.[N].labels.[N].parent_names.[N]
+    array<string>    父标签名称
+  results.[N].gen_scenario
     string    -
-  results.user_id
+  results.[N].road_scenario
     string    -
-  results.user_name
+  results.[N].simulator
+    string    仿真器名称,取值范围:A,B,C,D,E
+  results.[N].version
+    string    版本
+  results.[N].filename
     string    -
-  results.version
+  results.[N].map_filename
+    string    -
+  results.[N].model_filename
+    string    -
+  results.[N].user_id
+    string    -
+  results.[N].user_name
+    string    -
+  results.[N].name
+    string    -
+  results.[N].priority
+    integer    * `120` - S
+    * `100` - A
+    * `80` - B
+    * `60` - C
+    * `40` - D
+  results.[N].status
+    integer    * `0` - Released
+    * `1` - Available
+    * `10` - Initial
+    * `11` - Unavailable
+    * `12` - Releasing
+    * `100` - Deprecated
+  results.[N].map
+    string    -
+  results.[N].model
     string    -
 ```
 

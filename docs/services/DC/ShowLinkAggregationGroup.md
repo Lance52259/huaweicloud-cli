@@ -19,8 +19,8 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --dc_lag_id
     required    string    path    链路聚合组资源ID
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
+  --fields
+    optional    array    query    显示字段列表
 ```
 
 ## 请求示例
@@ -44,7 +44,7 @@ hcloud DC ShowLinkAggregationGroup --skeleton
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -63,6 +63,40 @@ hcloud DC ShowLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID
+  link_aggregation_group.id
+    string    链路聚合组的ID
+  link_aggregation_group.tenant_id
+    string    归属的租户的项目ID
+  link_aggregation_group.name
+    string    链路聚合组的名字
+  link_aggregation_group.description
+    string    链路聚合组的描述信息
+  link_aggregation_group.work_mode
+    string    链路聚合组的协商模式,手工模式和LACP模式
+  link_aggregation_group.min_up_num
+    integer    链路聚合组的活动的链路数的下限阈值，当前活动物理连接链路数目小于下限阈值时，链路聚合组的状态转为Down
+  link_aggregation_group.device_id
+    string    链路聚合组归属的设备ID
+  link_aggregation_group.status
+    string    链路聚合组的状态
+  link_aggregation_group.admin_state_up
+    boolean    链路聚合组的管理状态
+  link_aggregation_group.enterprise_project_id
+    string    链路聚合组归属的企业项目ID
+  link_aggregation_group.apply_time
+    string    链路聚合组申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_group.create_time
+    string    链路聚合组创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_group.delete_time
+    string    链路聚合组删除时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  link_aggregation_group.public_border_group
+    string    链路聚合组归属的可用区对应的边界组(public border group)
+```
 
 ## 输出示例
 

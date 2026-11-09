@@ -79,17 +79,17 @@ hcloud MetaStudio CreateHotWords --skeleton
 ```json
 {
   "body": {
-    "hot_words_type": "value",
+    "hot_words_type": "SIS",
     "mobvoi_hot_words": {
-      "language": "value",
-      "vocabulary_id": "value"
+      "language": "zh_CN",
+      "vocabulary_id": "036bd500-27cd-4e2d-bba9-0e6baf9c1bd8"
     },
-    "robot_id": "value",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
     "sis_hot_words": {
-      "language": "value",
-      "region": 1,
-      "sis_project_id": "value",
-      "vocabulary_id": "value"
+      "language": "zh_CN",
+      "region": 0,
+      "sis_project_id": "3c4a6bad10334e64823520d734d8f678",
+      "vocabulary_id": "036bd500-27cd-4e2d-bba9-0e6baf9c1bd8"
     }
   },
   "path": {

@@ -52,7 +52,7 @@ hcloud GaussDBforopenGauss ModifyHotfixes --skeleton
 ```json
 {
   "body": {
-    "hotfixes": "value"
+    "hotfixes": {}
   },
   "path": {
     "project_id": "value"

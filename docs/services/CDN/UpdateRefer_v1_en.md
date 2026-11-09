@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "referer": {
       "include_empty": true,
-      "referer_list": "value",
-      "referer_type": 1
+      "referer_list": "string",
+      "referer_type": 0
     }
   },
   "path": {

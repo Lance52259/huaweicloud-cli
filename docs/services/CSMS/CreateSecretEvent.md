@@ -56,13 +56,13 @@ hcloud CSMS CreateSecretEvent --skeleton
     "event_types": [
       {}
     ],
-    "name": "value",
+    "name": "demo",
     "notification": {
-      "target_id": "value",
-      "target_name": "value",
-      "target_type": "value"
+      "target_id": "urn:smn:cn-north-4:dc3b7c85759141accc0f2068:test-poc",
+      "target_name": "test-poc",
+      "target_type": "SMN"
     },
-    "state": "value"
+    "state": "ENABLED"
   },
   "path": {
     "project_id": "value"

@@ -52,9 +52,9 @@ hcloud HSS SaveBrowsingHistory --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "id": "value",
-    "path": "value"
+    "action": "string",
+    "id": "string",
+    "path": "string"
   },
   "path": {
     "project_id": "value"

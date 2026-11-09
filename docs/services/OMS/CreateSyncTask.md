@@ -114,33 +114,33 @@ hcloud OMS CreateSyncTask --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "consistency_check": "value",
-    "description": "value",
-    "dst_ak": "value",
-    "dst_bucket": "value",
-    "dst_crypto_type": "value",
-    "dst_kms_key_id": "value",
-    "dst_region": "value",
-    "dst_sk": "value",
-    "dst_storage_policy": "value",
-    "enable_metadata_migration": true,
+    "app_id": "string",
+    "consistency_check": "size_last_modified",
+    "description": "string",
+    "dst_ak": "string",
+    "dst_bucket": "string",
+    "dst_crypto_type": "DEFAULT",
+    "dst_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "dst_region": "string",
+    "dst_sk": "string",
+    "dst_storage_policy": "STANDARD",
+    "enable_metadata_migration": false,
     "enable_restore": true,
     "source_cdn": {
-      "authentication_key": "value",
-      "authentication_type": "value",
-      "crypto_type": "value",
-      "domain": "value",
-      "kms_key_id": "value",
-      "protocol": "value"
+      "authentication_key": "xxx",
+      "authentication_type": "ALIYUN_OSS_A",
+      "crypto_type": "DEFAULT",
+      "domain": "xxx.xxx.xxx",
+      "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+      "protocol": "https"
     },
-    "src_ak": "value",
-    "src_bucket": "value",
-    "src_cloud_type": "value",
-    "src_crypto_type": "value",
-    "src_kms_key_id": "value",
-    "src_region": "value",
-    "src_sk": "value"
+    "src_ak": "string",
+    "src_bucket": "string",
+    "src_cloud_type": "string",
+    "src_crypto_type": "DEFAULT",
+    "src_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_region": "string",
+    "src_sk": "string"
   },
   "path": {
     "project_id": "value"

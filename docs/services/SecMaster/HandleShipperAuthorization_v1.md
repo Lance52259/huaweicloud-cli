@@ -45,7 +45,7 @@ hcloud SecMaster HandleShipperAuthorization/v1 --skeleton
     "ids": [
       {}
     ],
-    "type": 1
+    "type": 0
   },
   "path": {
     "project_id": "value",

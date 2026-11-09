@@ -56,9 +56,9 @@ hcloud BSS CancelResourcesSubscription --skeleton
     "resource_ids": [
       {}
     ],
-    "unsubscribe_reason": "value",
-    "unsubscribe_reason_type": 1,
-    "unsubscribe_type": 1
+    "unsubscribe_reason": "不好用",
+    "unsubscribe_reason_type": "1",
+    "unsubscribe_type": "1"
   }
 }
 ```

@@ -65,7 +65,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "firewall_status": "value",
+    "firewall_status": "Opened",
     "host_id_list": [
       {}
     ]

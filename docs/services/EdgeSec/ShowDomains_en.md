@@ -69,33 +69,31 @@ hcloud EdgeSec ShowDomains --cli-profile=profileName --cli-jsonInput=request.jso
 Successful response (HTTP 200) fields:
 
 ```text
-  domain_list
-    array    Details about a protected domain name.
-  domain_list.create_time
-    integer    Time when the domain name is created.
-  domain_list.dispatch_status
+  total
+    integer    Total number of protected domain names.
+  domain_used_quota
+    integer    Used domain name quota.
+  domain_list.[N].id
+    string    Domain name ID.
+  domain_list.[N].domain_name
+    string    Domain name.
+  domain_list.[N].enterprise_project_id
+    string    Enterprise project ID.
+  domain_list.[N].dispatch_status
     integer    - Scheduling status:
     - 1: Scheduling
     - 2: Scheduled
     - 3: Deleting
-  domain_list.domain_name
-    string    Domain name.
-  domain_list.enterprise_project_id
-    string    Enterprise project ID.
-  domain_list.id
-    string    Domain name ID.
-  domain_list.policy_id
+  domain_list.[N].policy_id
     string    Policy ID.
-  domain_list.protect_status
+  domain_list.[N].protect_status
     string    Protection status:
     - Protected: on
     - Not protected: off
-  domain_list.update_time
+  domain_list.[N].create_time
+    integer    Time when the domain name is created.
+  domain_list.[N].update_time
     integer    Time when the domain name is updated.
-  domain_used_quota
-    integer    Used domain name quota.
-  total
-    integer    Total number of protected domain names.
 ```
 
 ## Output Examples

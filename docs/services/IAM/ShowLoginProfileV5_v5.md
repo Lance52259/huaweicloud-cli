@@ -30,6 +30,18 @@ hcloud IAM ShowLoginProfileV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  login_profile.user_id
+    string    IAM用户ID。
+  login_profile.password_reset_required
+    boolean    IAM用户下次登录时是否需要修改密码。
+  login_profile.password_expires_at
+    string    IAM用户密码过期时间。
+  login_profile.created_at
+    string    IAM用户登录信息创建时间。
+```
 
 ## 输出示例
 

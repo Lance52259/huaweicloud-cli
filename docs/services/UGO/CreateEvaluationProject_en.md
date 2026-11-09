@@ -58,7 +58,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "evaluation_project_name": "value",
+    "evaluation_project_name": "string",
     "objects_type_info": {
       "is_select_all_objects_type": true,
       "objects_type_list": [
@@ -72,11 +72,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ]
     },
     "source_db_info": {
-      "connection_string": "value",
-      "password": "value",
-      "source_db_type": "value",
-      "source_db_version": "value",
-      "user_name": "value"
+      "connection_string": "string",
+      "password": "string",
+      "source_db_type": "ORACLE",
+      "source_db_version": "11g",
+      "user_name": "string"
     }
   },
   "path": {

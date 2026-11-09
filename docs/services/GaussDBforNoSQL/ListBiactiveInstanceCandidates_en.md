@@ -115,6 +115,77 @@ hcloud GaussDBforNoSQL ListBiactiveInstanceCandidates --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].actions.[N]
+    array<string>    **Definition**
+    Operations supported by the instance.
+    **Range**
+    N/A
+  instances.[N].cidr
+    string    **Definition**
+    VPC CIDR block.
+    **Range**
+    N/A
+  instances.[N].disk_size
+    string    **Definition**
+    Disk size, in GB.
+    **Range**
+    N/A
+  instances.[N].id
+    string    **Definition**
+    Instance ID.
+    **Range**
+    N/A
+  instances.[N].name
+    string    **Definition**
+    Instance name.
+    **Range**
+    N/A
+  instances.[N].node_num
+    integer    **Definition**
+    Number of nodes.
+    **Range**
+    N/A
+  instances.[N].project_id
+    string    **Definition**
+    Project ID.
+    **Range**
+    N/A
+  instances.[N].project_name
+    string    **Definition**
+    Project name.
+    **Range**
+    N/A
+  instances.[N].ram
+    string    **Definition**
+    Memory size (GB).
+    **Range**
+    N/A
+  instances.[N].region_code
+    string    **Definition**
+    Region.
+    **Range**
+    N/A
+  instances.[N].status
+    string    **Definition**
+    Instance status.
+    **Range**
+    N/A
+  instances.[N].used_disk_size
+    string    **Definition**
+    Used disk size in GB.
+    **Range**
+    N/A
+  instances.[N].vcpus
+    string    **Definition**
+    Number of vCPUs.
+    **Range**
+    N/A
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -142,14 +213,6 @@ hcloud GaussDBforNoSQL ListBiactiveInstanceCandidates --cli-profile=profileName 
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

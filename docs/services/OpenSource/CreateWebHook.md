@@ -60,14 +60,14 @@ hcloud OpenSource CreateWebHook --skeleton
   "body": {
     "issues_events": true,
     "merge_requests_events": true,
-    "name": "value",
+    "name": "string",
     "note_events": true,
     "push_events": true,
-    "push_events_branch_filter": "value",
+    "push_events_branch_filter": "string",
     "tag_push_events": true,
-    "token": "value",
-    "token_type": "value",
-    "url": "value"
+    "token": "string",
+    "token_type": "string",
+    "url": "string"
   },
   "path": {
     "namespace": "value",

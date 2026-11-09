@@ -102,22 +102,22 @@ hcloud MetaStudio Update2dModelTrainingJob --skeleton
 ```json
 {
   "body": {
-    "action_video_multipart_count": 1,
-    "audio_source_type": "value",
-    "batch_name": "value",
-    "command_message": "value",
-    "contact": "value",
+    "action_video_multipart_count": 0,
+    "audio_source_type": "VIDEO",
+    "batch_name": "第一批",
+    "command_message": "UPDATE_VIDEO",
+    "contact": "13775652635",
     "is_background_replacement": true,
     "is_fast_flexus": true,
-    "name": "value",
+    "name": "华为云笙",
     "samples_basic_info": [
       {
-        "action_name_en": "value",
-        "action_name_zh": "value",
-        "action_tag": "value",
-        "catalog": "value",
+        "action_name_en": "Raise lest hand",
+        "action_name_zh": "伸左手",
+        "action_tag": "Raise lest hand",
+        "catalog": "Raise lest hand",
         "is_selected": true,
-        "recommended_value": 1
+        "recommended_value": 0
       }
     ],
     "supported_service": [
@@ -126,11 +126,11 @@ hcloud MetaStudio Update2dModelTrainingJob --skeleton
     "tags": [
       {}
     ],
-    "video_multipart_count": 1,
+    "video_multipart_count": 0,
     "voice_properties": {
-      "job_tag": "value",
-      "language": "value",
-      "sex": "value"
+      "job_tag": "ECOMMERCE",
+      "language": "CN",
+      "sex": "FEMALE"
     }
   },
   "path": {

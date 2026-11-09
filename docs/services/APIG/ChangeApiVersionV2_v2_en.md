@@ -37,6 +37,24 @@ hcloud APIG ChangeApiVersionV2/v2 --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  api_id
+    string    API ID.
+  api_name
+    string    API name.
+  env_id
+    string    ID of the environment in which the API has been published.
+  publish_id
+    string    Publication record ID.
+  publish_time
+    string    Publication time.
+  remark
+    string    Description about the publication.
+  version_id
+    string    API version currently in use.
+```
 
 ## Output Examples
 

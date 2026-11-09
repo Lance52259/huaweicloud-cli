@@ -74,17 +74,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dry_run": true,
+    "dry_run": false,
     "resize": {
       "cpu_options": {
         "hw:cpu_threads": 1
       },
-      "dedicated_host_id": "value",
+      "dedicated_host_id": "459a2b9d-804a-4745-ab19-a113bb1b6666",
       "extendparam": {
-        "isAutoPay": "value"
+        "isAutoPay": "true"
       },
-      "flavorRef": "value",
-      "mode": "value"
+      "flavorRef": "c3.15xlarge.2",
+      "mode": "string"
     }
   },
   "path": {

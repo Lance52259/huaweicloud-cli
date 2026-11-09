@@ -79,54 +79,48 @@ hcloud CodeArtsRepo ListMergeRequestConflictFiles/v4 --cli-profile=profileName -
 成功响应（HTTP 200）字段：
 
 ```text
-  blob_icon
-    string    blob_icon
-  blob_path
-    string    blob 路径
-  conflict_type
-    string    冲突类型
-  content
-    string    内容
-  content_path
-    string    内容路径
-  error_message
-    string    错误信息
-  new_path
-    string    **参数解释：**
-    新文件名称。
-  old_path
+  [N].old_path
     string    **参数解释：**
     旧文件名称。
-  sections
-    array    片段
-  sections.conflict
+  [N].new_path
+    string    **参数解释：**
+    新文件名称。
+  [N].blob_icon
+    string    blob_icon
+  [N].blob_path
+    string    blob 路径
+  [N].conflict_type
+    string    冲突类型
+  [N].content
+    string    内容
+  [N].content_path
+    string    内容路径
+  [N].sections.[N].conflict
     boolean    是否冲突
-  sections.id
-    string    编号
-  sections.lines
-    array    冲突行列表
-  sections.lines.can_receive_suggestion
-    boolean    可接受建议
-  sections.lines.line_code
+  [N].sections.[N].lines.[N].line_code
     string    行
-  sections.lines.meta_data
-    string    -
-  sections.lines.meta_data.new_pos
-    integer    新列位置
-  sections.lines.meta_data.old_pos
-    integer    旧列位置
-  sections.lines.new_line
-    integer    新行
-  sections.lines.old_line
+  [N].sections.[N].lines.[N].type
+    string    类型
+  [N].sections.[N].lines.[N].old_line
     integer    旧行
-  sections.lines.rich_text
-    string    富文本
-  sections.lines.text
+  [N].sections.[N].lines.[N].new_line
+    integer    新行
+  [N].sections.[N].lines.[N].text
     string    文本
-  sections.lines.type
+  [N].sections.[N].lines.[N].meta_data.old_pos
+    integer    旧列位置
+  [N].sections.[N].lines.[N].meta_data.new_pos
+    integer    新列位置
+  [N].sections.[N].lines.[N].rich_text
+    string    富文本
+  [N].sections.[N].lines.[N].can_receive_suggestion
+    boolean    可接受建议
+  [N].sections.[N].id
+    string    编号
+  [N].type
     string    类型
-  type
-    string    类型
+  [N].error_message
+    string    错误信息
 ```
 
 ## 输出示例

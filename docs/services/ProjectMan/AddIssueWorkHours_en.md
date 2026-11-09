@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "due_date": "value",
-    "start_date": "value",
-    "work_hours": 1,
-    "work_hours_type_id": 1
+    "due_date": "2023-05-15",
+    "start_date": "2023-05-15",
+    "work_hours": 2,
+    "work_hours_type_id": 21
   },
   "path": {
     "issue_id": 1,

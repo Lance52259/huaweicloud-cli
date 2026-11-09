@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "mode": "value"
+    "mode": "EMAIL"
   },
   "path": {
     "identity_store_id": "value",
@@ -63,6 +63,12 @@ hcloud IdentityCenterStore ResetPwdMode --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  password
+    string    Password.
+```
 
 ## Output Examples
 

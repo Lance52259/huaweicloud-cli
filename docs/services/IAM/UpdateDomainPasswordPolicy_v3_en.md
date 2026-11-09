@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "password_policy": {
-      "maximum_consecutive_identical_chars": 1,
-      "minimum_password_age": 1,
-      "minimum_password_length": 1,
-      "number_of_recent_passwords_disallowed": 1,
-      "password_char_combination": 1,
+      "maximum_consecutive_identical_chars": 3,
+      "minimum_password_age": 20,
+      "minimum_password_length": 6,
+      "number_of_recent_passwords_disallowed": 2,
+      "password_char_combination": 0,
       "password_not_username_or_invert": true,
-      "password_validity_period": 1
+      "password_validity_period": 60
     }
   },
   "path": {

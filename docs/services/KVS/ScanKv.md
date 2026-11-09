@@ -129,7 +129,7 @@ hcloud KVS ScanKv --skeleton
 ```json
 {
   "body": {
-    "end_key": "value",
+    "end_key": "string",
     "filter_expression": {
       "composed_expression": {
         "expressions": [
@@ -137,62 +137,62 @@ hcloud KVS ScanKv --skeleton
             "multi_field_expression": {
               "expressions": [
                 {
-                  "field": "value",
-                  "func": "value",
-                  "value": "value",
+                  "field": "string",
+                  "func": "string",
+                  "value": "string",
                   "value_array": [
                     {}
                   ]
                 }
               ],
-              "logic": "value"
+              "logic": "string"
             },
             "single_field_expression": {
-              "field": "value",
-              "func": "value",
-              "value": "value",
+              "field": "string",
+              "func": "string",
+              "value": "string",
               "value_array": [
                 {}
               ]
             }
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "multi_field_expression": {
         "expressions": [
           {
-            "field": "value",
-            "func": "value",
-            "value": "value",
+            "field": "string",
+            "func": "string",
+            "value": "string",
             "value_array": [
               {}
             ]
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "single_field_expression": {
-        "field": "value",
-        "func": "value",
-        "value": "value",
+        "field": "string",
+        "func": "string",
+        "value": "string",
         "value_array": [
           {}
         ]
       },
       "single_kv_expression": {
-        "func": "value"
+        "func": "string"
       }
     },
-    "hint_index_name": "value",
-    "limit": 1,
+    "hint_index_name": "string",
+    "limit": 0,
     "projection_fields": [
       {}
     ],
     "return_count_only": true,
-    "sample_segments_count": 1,
-    "start_key": "value",
-    "table_name": "value"
+    "sample_segments_count": 0,
+    "start_key": "string",
+    "table_name": "string"
   },
   "query": {
     "store_name": "value"

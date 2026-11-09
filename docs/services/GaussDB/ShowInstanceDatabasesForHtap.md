@@ -136,7 +136,7 @@ hcloud GaussDB ShowInstanceDatabasesForHtap --skeleton
     "databases": [
       {}
     ],
-    "source_instance_id": "value"
+    "source_instance_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -75,6 +75,56 @@ hcloud CodeArtsRepo ShowResourcePermissions/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].order
+    integer    **参数解释：**
+    排序id。
+  [N].role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].role_name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].role_name_cn
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].resource_permissions.{*}.permission_id
+    integer    **参数解释：**
+    记录id。
+  [N].resource_permissions.{*}.action
+    string    **参数解释：**
+    操作。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].resource_permissions.{*}.display_name
+    string    **参数解释：**
+    操作名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].resource_permissions.{*}.display_name_cn
+    string    **参数解释：**
+    操作中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].resource_permissions.{*}.enabled
+    boolean    **参数解释：**
+    角色是否有该权限点的权限。
+    **取值范围：**
+    true, false。
+  [N].resource_permissions.{*}.editable
+    boolean    **参数解释：**
+    角色在该权限点的权限是否可编辑。
+    **取值范围：**
+    true, false。
+```
 
 ## 输出示例
 

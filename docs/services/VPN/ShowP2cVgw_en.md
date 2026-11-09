@@ -36,44 +36,30 @@ Successful response (HTTP 200) fields:
 ```text
   p2c_vpn_gateway
     string    Specifies the p2c vpn gateway.
-  p2c_vpn_gateway.admin_state_up
-    boolean    Indicates whether a P2C VPN gateway is frozen.
-  p2c_vpn_gateway.applied_at
-    string    Specifies the apply time.
-  p2c_vpn_gateway.availability_zone_ids
-    array    Specifies the list of AZs.
+  p2c_vpn_gateway.id
+    string    Specifies the ID of a P2C VPN gateway.
+  p2c_vpn_gateway.name
+    string    Specifies the name of a P2C VPN gateway.
+  p2c_vpn_gateway.status
+    string    Specifies the status of a P2C VPN gateway.
+  p2c_vpn_gateway.vpc_id
+    string    Specifies the ID of the VPC to which a P2C VPN gateway connects.
   p2c_vpn_gateway.connect_subnet
     string    Specifies the ID of the VPC subnet used by a P2C VPN gateway
-  p2c_vpn_gateway.created_at
-    string    Specifies the creation time.
-  p2c_vpn_gateway.current_connection_number
-    integer    Specifies the number of current client connections.
+  p2c_vpn_gateway.flavor
+    string    Specifies the specification of a P2C VPN gateway.
+  p2c_vpn_gateway.availability_zone_ids.[N]
+    array<string>    Specifies the list of AZs.
   p2c_vpn_gateway.eip
     string    Specifies the eip info.
-  p2c_vpn_gateway.eip.bandwidth_billing_info
-    string    Specifies bandwidth order information.
-  p2c_vpn_gateway.eip.bandwidth_id
-    string    Specifies the bandwidth ID.
-  p2c_vpn_gateway.eip.bandwidth_name
-    string    Specifies the bandwidth name.
-  p2c_vpn_gateway.eip.bandwidth_size
-    integer    Specifies the bandwidth, in Mbit/s. If **flavor** is set to **Professional1**, the value cannot be greater than 300.
-  p2c_vpn_gateway.eip.charge_mode
-    string    Specifies whether the billing is based on traffic or bandwidth.
-     Specifies whether the EIP is billed by traffic or fixed bandwidth.
   p2c_vpn_gateway.eip.id
     string    Specifies an EIP ID.
-  p2c_vpn_gateway.eip.ip_address
-    string    Specifies a public IPv4 address.
-  p2c_vpn_gateway.eip.ip_billing_info
-    string    Specifies the EIP order information.
-    This parameter is available only for yearly/monthly EIPs.
   p2c_vpn_gateway.eip.ip_version
     integer    Specifies the EIP version.
      The value can only be **4**.
-  p2c_vpn_gateway.eip.share_type
-    string    Specifies a bandwidth type.
-     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
+  p2c_vpn_gateway.eip.ip_billing_info
+    string    Specifies the EIP order information.
+    This parameter is available only for yearly/monthly EIPs.
   p2c_vpn_gateway.eip.type
     string    Specifies the EIP type.
      The value can be **5_bgp** (dynamic BGP) or **5_sbgp** (static BGP).
@@ -94,36 +80,48 @@ Successful response (HTTP 200) fields:
      LA-Lima1: 5_bgp
      LA-Santiago2: 5_bgp
     The configured value must be supported by the system.
-  p2c_vpn_gateway.enterprise_project_id
-    string    Specifies the ID of an enterprise project.
-  p2c_vpn_gateway.flavor
-    string    Specifies the specification of a P2C VPN gateway.
-  p2c_vpn_gateway.frozen_effect
-    integer    Indicates whether a P2C VPN gateway can be deleted after being frozen. Value 0 indicates that the P2C VPN gateway is not frozen. Value 1 indicates that the P2C VPN gateway can be deleted after being frozen. Value 2 indicates that the P2C VPN gateway cannot be deleted after being frozen.
-  p2c_vpn_gateway.id
-    string    Specifies the ID of a P2C VPN gateway.
+  p2c_vpn_gateway.eip.ip_address
+    string    Specifies a public IPv4 address.
+  p2c_vpn_gateway.eip.charge_mode
+    string    Specifies whether the billing is based on traffic or bandwidth.
+     Specifies whether the EIP is billed by traffic or fixed bandwidth.
+  p2c_vpn_gateway.eip.bandwidth_id
+    string    Specifies the bandwidth ID.
+  p2c_vpn_gateway.eip.bandwidth_size
+    integer    Specifies the bandwidth, in Mbit/s. If **flavor** is set to **Professional1**, the value cannot be greater than 300.
+  p2c_vpn_gateway.eip.bandwidth_name
+    string    Specifies the bandwidth name.
+  p2c_vpn_gateway.eip.bandwidth_billing_info
+    string    Specifies bandwidth order information.
+  p2c_vpn_gateway.eip.share_type
+    string    Specifies a bandwidth type.
+     **WHOLE** indicates shared bandwidth. **PER** indicates exclusive bandwidth.
   p2c_vpn_gateway.max_connection_number
     integer    Specifies the maximum number of concurrent client connections.
-  p2c_vpn_gateway.name
-    string    Specifies the name of a P2C VPN gateway.
+  p2c_vpn_gateway.current_connection_number
+    integer    Specifies the number of current client connections.
+  p2c_vpn_gateway.enterprise_project_id
+    string    Specifies the ID of an enterprise project.
+  p2c_vpn_gateway.tags.[N].key
+    string    Specifies a tag key.
+  p2c_vpn_gateway.tags.[N].value
+    string    Specifies a tag value.
   p2c_vpn_gateway.order_id
     string    Specifies an order ID.
-  p2c_vpn_gateway.status
-    string    Specifies the status of a P2C VPN gateway.
-  p2c_vpn_gateway.tags
-    array    Specifies a tag.
-  p2c_vpn_gateway.tags.key
-    string    Specifies a tag key.
-  p2c_vpn_gateway.tags.value
-    string    Specifies a tag value.
-  p2c_vpn_gateway.updated_at
-    string    Specifies the update time.
-  p2c_vpn_gateway.upgrade_info
-    string    Specifies the upgrade information.
+  p2c_vpn_gateway.admin_state_up
+    boolean    Indicates whether a P2C VPN gateway is frozen.
+  p2c_vpn_gateway.frozen_effect
+    integer    Indicates whether a P2C VPN gateway can be deleted after being frozen. Value 0 indicates that the P2C VPN gateway is not frozen. Value 1 indicates that the P2C VPN gateway can be deleted after being frozen. Value 2 indicates that the P2C VPN gateway cannot be deleted after being frozen.
   p2c_vpn_gateway.version
     string    Specifies the VPN gateway version.
-  p2c_vpn_gateway.vpc_id
-    string    Specifies the ID of the VPC to which a P2C VPN gateway connects.
+  p2c_vpn_gateway.upgrade_info
+    string    Specifies the upgrade information.
+  p2c_vpn_gateway.created_at
+    string    Specifies the creation time.
+  p2c_vpn_gateway.updated_at
+    string    Specifies the update time.
+  p2c_vpn_gateway.applied_at
+    string    Specifies the apply time.
   request_id
     string    Specifies a request ID.
 ```

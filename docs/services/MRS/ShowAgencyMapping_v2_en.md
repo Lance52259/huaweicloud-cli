@@ -31,6 +31,20 @@ hcloud MRS ShowAgencyMapping/v2 --cli-profile=profileName --project_id=value --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  agency_mappings.[N].agency
+    string    Name of the IAM agency bound to the mapping.
+  agency_mappings.[N].agency_id
+    string    Unique ID of the agency bound to the mapping.
+  agency_mappings.[N].identifier_type
+    string    Agency type, which can be **User** or **Group**.
+    - User: indicates that the mapping is for users. The username list is displayed in **identifiers**.
+    - Group: indicates that the mapping is for user groups. The user group name list is displayed in **identifiers**.
+  agency_mappings.[N].identifiers.[N]
+    array<string>    List of users or user groups mapped to the IAM agency.
+```
 
 ## Output Examples
 
@@ -66,14 +80,6 @@ hcloud MRS ShowAgencyMapping/v2 --cli-profile=profileName --project_id=value --c
       ]
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

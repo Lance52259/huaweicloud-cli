@@ -72,6 +72,12 @@ hcloud CodeArtsRepo ListPipelineJobs/v4 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    Task phase information
+```
 
 ## Output Examples
 

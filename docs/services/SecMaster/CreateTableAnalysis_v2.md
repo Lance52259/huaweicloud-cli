@@ -54,17 +54,17 @@ hcloud SecMaster CreateTableAnalysis/v2 --skeleton
 ```json
 {
   "body": {
-    "from": 1,
-    "limit": 1,
-    "offset": 1,
-    "query": "value",
+    "from": 0,
+    "limit": 10,
+    "offset": 10,
+    "query": "* | select id, count",
     "script_params": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "to": 1
+    "to": 0
   },
   "path": {
     "project_id": "value",

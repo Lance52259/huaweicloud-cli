@@ -60,16 +60,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "managed_cluster_id": "value",
-    "managed_cluster_name": "value",
-    "managed_role_name": "value",
-    "manager_id": "value",
-    "manager_name": "value",
-    "manager_type": "value",
-    "name": "value",
-    "parent_id": "value",
-    "type": "value"
+    "description": "string",
+    "managed_cluster_id": "string",
+    "managed_cluster_name": "string",
+    "managed_role_name": "string",
+    "manager_id": "string",
+    "manager_name": "string",
+    "manager_type": "USER",
+    "name": "string",
+    "parent_id": "string",
+    "type": "COMMON"
   },
   "path": {
     "permission_set_id": "value",

@@ -48,7 +48,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ip_list": [
       {}
     ],
-    "type": 1
+    "type": 0
   },
   "path": {
     "domain_id": "value"

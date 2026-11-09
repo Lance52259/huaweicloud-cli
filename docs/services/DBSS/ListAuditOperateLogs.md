@@ -74,16 +74,16 @@ hcloud DBSS ListAuditOperateLogs --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "page": "value",
-    "result": "value",
-    "size": "value",
+    "action": "string",
+    "page": "string",
+    "result": "success",
+    "size": "string",
     "time": {
-      "end_time": "value",
-      "start_time": "value",
-      "time_range": "value"
+      "end_time": "string",
+      "start_time": "string",
+      "time_range": "string"
     },
-    "user_name": "value"
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

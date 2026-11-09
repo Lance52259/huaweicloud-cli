@@ -31,6 +31,14 @@ hcloud DDM UpdateDatabaseInfo --cli-profile=profileName --project_id=value --ins
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instanceId
+    string    DDM instance ID.
+  jobId
+    string    Task ID.
+```
 
 ## Output Examples
 

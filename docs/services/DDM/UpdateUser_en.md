@@ -58,10 +58,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "databases": [
         {
-          "name": "value"
+          "name": "db_7350"
         }
       ],
-      "description": "value"
+      "description": "test11"
     }
   },
   "path": {
@@ -84,6 +84,12 @@ hcloud DDM UpdateUser --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    Username of the DDM account.
+```
 
 ## Output Examples
 

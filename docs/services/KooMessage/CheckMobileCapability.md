@@ -49,11 +49,11 @@ hcloud KooMessage CheckMobileCapability --skeleton
 ```json
 {
   "body": {
-    "encryption_alg": "value",
+    "encryption_alg": "string",
     "mobiles": [
       {}
     ],
-    "tpl_id": "value"
+    "tpl_id": "6000001"
   }
 }
 ```

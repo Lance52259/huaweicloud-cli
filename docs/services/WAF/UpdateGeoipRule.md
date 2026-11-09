@@ -76,10 +76,10 @@ hcloud WAF UpdateGeoipRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "geoip": "value",
-    "name": "value",
-    "white": 1
+    "description": "string",
+    "geoip": "string",
+    "name": "string",
+    "white": 0
   },
   "path": {
     "policy_id": "value",

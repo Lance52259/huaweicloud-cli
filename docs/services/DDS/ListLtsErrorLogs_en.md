@@ -67,16 +67,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "node_id": "value",
-    "search_type": "value",
-    "severity": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "node_id": "string",
+    "search_type": "backwards",
+    "severity": "Warning",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

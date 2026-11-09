@@ -95,21 +95,21 @@ hcloud CCM CreateCertificateByCsr --skeleton
 ```json
 {
   "body": {
-    "csr": "value",
-    "enterprise_project_id": "value",
-    "issuer_id": "value",
-    "path_length": 1,
+    "csr": "string",
+    "enterprise_project_id": "string",
+    "issuer_id": "string",
+    "path_length": 0,
     "subject_alternative_names": [
       {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       }
     ],
-    "type": "value",
+    "type": "string",
     "validity": {
-      "start_from": 1,
-      "type": "value",
-      "value": 1
+      "start_from": 0,
+      "type": "string",
+      "value": 0
     }
   }
 }

@@ -130,17 +130,17 @@ hcloud DWS CreateLogicalClusterPlan --skeleton
   "body": {
     "actions": [
       {
-        "strategy": "value",
-        "type": "value"
+        "strategy": "string",
+        "type": "string"
       }
     ],
-    "end_time": 1,
-    "logical_cluster_name": "value",
-    "main_logical_cluster": "value",
-    "node_num": 1,
-    "plan_type": "value",
-    "start_time": 1,
-    "user": "value"
+    "end_time": 0,
+    "logical_cluster_name": "string",
+    "main_logical_cluster": "string",
+    "node_num": 0,
+    "plan_type": "string",
+    "start_time": 0,
+    "user": "string"
   },
   "path": {
     "cluster_id": "value",

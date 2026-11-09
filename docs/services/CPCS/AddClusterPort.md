@@ -53,13 +53,13 @@ hcloud CPCS AddClusterPort --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "elb_id": "value",
+    "cluster_id": "string",
+    "elb_id": "string",
     "lb_listener_port": 1,
-    "mode": "value",
-    "server_port": 1,
-    "tunnel_lb_listener_port": 1,
-    "tunnel_server_port": 1
+    "mode": "PROXY",
+    "server_port": 17443,
+    "tunnel_lb_listener_port": "",
+    "tunnel_server_port": 0
   },
   "path": {
     "cluster_id": "value",

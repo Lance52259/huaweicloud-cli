@@ -58,6 +58,16 @@
     不涉及。
   --search_type
     optional    string    body    首次查询为 “init”, 分页查询时为 “forwards”或者“backwards”, 默认为首次查询“init”, 与 is_desc 参数配合进行分页查询。
+  --sql_timezone
+    optional    string    body    **参数解释：**
+    查询时区。
+    当开启管道符语句查询功能时，将会按照sql_timezone中的时区信息对时间算子进行处理。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    标准时区值
+    **默认取值：**
+    UTC
 ```
 
 ## 请求示例
@@ -84,7 +94,7 @@ hcloud LTS ListLogs --skeleton
     "is_count": true,
     "is_desc": true,
     "is_iterative": true,
-    "keywords": "value",
+    "keywords": "error",
     "labels": {
       "{*}": "value"
     },
@@ -93,6 +103,7 @@ hcloud LTS ListLogs --skeleton
     "query": "value",
     "scroll_id": "value",
     "search_type": "value",
+    "sql_timezone": "value",
     "start_time": "value"
   },
   "path": {

@@ -86,8 +86,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "description",
     "values": {
       "{*}": "value"
     }
@@ -123,9 +123,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "need_restart": true
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

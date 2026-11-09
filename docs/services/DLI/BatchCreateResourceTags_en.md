@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -71,6 +71,12 @@ hcloud DLI BatchCreateResourceTags --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

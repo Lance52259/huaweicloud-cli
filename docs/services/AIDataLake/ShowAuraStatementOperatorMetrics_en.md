@@ -42,6 +42,86 @@ hcloud AIDataLake ShowAuraStatementOperatorMetrics --cli-profile=profileName --s
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].session_id
+    string    **Parameter Description**: Session ID.
+    **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  [N].statement_id
+    string    **Parameter Description**: Statement ID.
+    **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  [N].endpoint_id
+    string    **Parameter Description**: Endpoint ID.
+    **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  [N].operator_metrics.[N].query_id
+    integer    **Parameter Description**: Query ID.
+    **Value Range**: 1~9223372036854775807。
+  [N].operator_metrics.[N].plan_node_id
+    integer    **Parameter Description**: Node ID.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].plan_node_name
+    string    **Parameter Description**: Node name.
+    **Value Range**: Length is 1-64 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  [N].operator_metrics.[N].start_time
+    string    **Parameter Description**: Start time, format: YYYY-MM-DD HH:MM:SS。
+    **Value Range**: Time range: 1000-01-01 00:00:00/9999-12-31 23:59:59。
+  [N].operator_metrics.[N].duration
+    integer    **Parameter Description**: Execution duration.
+    **Value Range**: 1~9223372036854775807。
+  [N].operator_metrics.[N].status
+    string    **Parameter Description**: Operator current execution status.
+    **Value Range**: 
+      - init: Initializing.
+      - waiting: Waiting.
+      - finished: Finished.
+      - running: Running.
+  [N].operator_metrics.[N].query_dop
+    integer    **Parameter Description**: Query parallelism.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].estimated_rows
+    integer    **Parameter Description**: Estimated row count.
+    **Value Range**: 1~9223372036854775807。
+  [N].operator_metrics.[N].tuple_processed
+    integer    **Parameter Description**: Number of rows currently processed.
+    **Value Range**: 1~9223372036854775807。
+  [N].operator_metrics.[N].min_peak_memory
+    integer    **Parameter Description**: Minimum memory usage peak.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].max_peak_memory
+    integer    **Parameter Description**: Maximum memory usage peak.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].average_peak_memory
+    integer    **Parameter Description**: Average memory usage peak.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].memory_skew_percent
+    integer    **Parameter Description**: Memory usage skew percentage.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].min_spill_size
+    integer    **Parameter Description**: Minimum spill data volume.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].max_spill_size
+    integer    **Parameter Description**: Maximum spill data volume.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].average_spill_size
+    integer    **Parameter Description**: Average spill data volume.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].spill_skew_percent
+    string    **Parameter Description**: Spill data skew percentage.
+    **Value Range**: N/A.
+  [N].operator_metrics.[N].loops
+    integer    **Parameter Description**: Operator execution iteration count.
+    **Value Range**: 1~2147483647。
+  [N].operator_metrics.[N].progress
+    string    **Parameter Description**: Execution progress percentage.
+    **Value Range**: N/A.
+  [N].operator_metrics.[N].total_read_size
+    integer    **Parameter Description**: Total data read by all nodes.
+    **Value Range**: 1~9223372036854775807。
+  [N].operator_metrics.[N].total_write_size
+    integer    **Parameter Description**: Total data written by all nodes.
+    **Value Range**: 1~9223372036854775807。
+```
 
 ## Output Examples
 
@@ -102,6 +182,57 @@ hcloud AIDataLake ShowAuraStatementOperatorMetrics --cli-profile=profileName --s
   ],
   "session_id": "019ecb4f-0662-7689-b348-a02a5a823a44,",
   "statement_id": "019ecb4f-84b8-7f34-8475-3554291ff8ee,"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

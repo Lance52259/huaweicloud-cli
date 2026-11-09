@@ -29,6 +29,34 @@ hcloud IAMAccessAnalyzer ShowNotificationSetting --cli-profile=profileName --not
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    消息通知配置的唯一标识符。
+  urn
+    string    消息通知配置的唯一资源标识符。
+  analyzer_id
+    string    分析器的唯一标识符。
+  analyzer_name
+    string    分析器的名称。
+  analyzer_type
+    string    分析器的类型。
+    - account: 账号级外部访问分析器
+    - organization：组织级外部访问分析器
+    - account_unused_access：账号级未使用访问分析器
+    - organization_unused_access：组织级未使用访问分析器
+    - account_privilege_escalation：账号级提权访问分析器
+    - account_iam_best_practice：账号级IAM最佳实践分析器
+  mc_switch
+    boolean    是否开启消息中心通知开关。
+  smn_topic_urns.[N]
+    array<string>    消息通知配置的SMN主题URN列表。
+  created_at
+    string    创建消息通知配置的时间。
+  updated_at
+    string    上次更新消息通知配置的时间。
+```
 
 ## 输出示例
 

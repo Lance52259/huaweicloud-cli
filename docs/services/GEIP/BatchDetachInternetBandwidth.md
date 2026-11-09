@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eips.[N].global_eip_id
     required    string    body    全域弹性公网IP的ID
 ```
@@ -34,6 +34,12 @@ hcloud GEIP BatchDetachInternetBandwidth --cli-profile=profileName --X-Apig-AppC
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    请求完成的job id
+```
 
 ## 输出示例
 

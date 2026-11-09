@@ -73,19 +73,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cidr_whitelist": [
       {}
     ],
-    "description": "value",
-    "destination": "value",
+    "description": "This is an output of **srt-listener**.",
+    "destination": "10.1.2.30",
     "encryption": {
-      "algorithm": "value",
-      "key_type": "value",
-      "passphrase": "value"
+      "algorithm": "aes128",
+      "key_type": "speke",
+      "passphrase": "string"
     },
-    "min_latency": 1,
-    "name": "value",
-    "output_status": "value",
-    "port": 1,
-    "protocol": "value",
-    "stream_id": "value"
+    "min_latency": 2000,
+    "name": "output_name_xxx",
+    "output_status": "ENABLED",
+    "port": 2025,
+    "protocol": "srt-caller",
+    "stream_id": "m=request"
   },
   "path": {
     "project_id": "value"

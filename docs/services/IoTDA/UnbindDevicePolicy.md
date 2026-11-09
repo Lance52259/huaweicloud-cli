@@ -50,7 +50,7 @@ hcloud IoTDA UnbindDevicePolicy --skeleton
     "target_ids": [
       {}
     ],
-    "target_type": "value"
+    "target_type": "device"
   },
   "path": {
     "policy_id": "value",

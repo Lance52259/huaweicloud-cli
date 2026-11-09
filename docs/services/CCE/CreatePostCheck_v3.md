@@ -85,12 +85,12 @@ hcloud CCE CreatePostCheck/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
-      "clusterID": "value",
-      "clusterVersion": "value",
-      "targetVersion": "value"
+      "clusterID": "string",
+      "clusterVersion": "string",
+      "targetVersion": "string"
     }
   },
   "path": {

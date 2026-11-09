@@ -65,6 +65,32 @@ hcloud IAM ListServiceSpecificCredentialsV5/v5 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  service_specific_credentials.[N].created_at
+    string    创建日期和时间，ISO 8601格式。
+  service_specific_credentials.[N].service_name
+    string    关联的服务名称。
+  service_specific_credentials.[N].credential_id
+    string    凭证标识符ID。
+  service_specific_credentials.[N].status
+    string    凭证状态。
+  service_specific_credentials.[N].user_id
+    string    与服务专属凭证关联的IAM用户ID。
+  service_specific_credentials.[N].user_name
+    string    关联的IAM用户名称。
+  service_specific_credentials.[N].expires_at
+    string    过期日期和时间，仅指定credential_age_days时返回。
+  service_specific_credentials.[N].credential_mask
+    string    凭证的掩码值。
+  service_specific_credentials.[N].description
+    string    凭证描述。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

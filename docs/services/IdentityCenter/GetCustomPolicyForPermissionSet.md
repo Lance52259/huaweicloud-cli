@@ -34,6 +34,12 @@ hcloud IdentityCenter GetCustomPolicyForPermissionSet --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  custom_policy
+    string    附加到权限集的自定义身份策略
+```
 
 ## 输出示例
 

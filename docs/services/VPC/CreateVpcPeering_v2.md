@@ -52,14 +52,14 @@ hcloud VPC CreateVpcPeering/v2 --skeleton
   "body": {
     "peering": {
       "accept_vpc_info": {
-        "tenant_id": "value",
-        "vpc_id": "value"
+        "tenant_id": "b433fedb577940bfa59abff86482ed1a",
+        "vpc_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62"
       },
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "peering-01",
       "request_vpc_info": {
-        "tenant_id": "value",
-        "vpc_id": "value"
+        "tenant_id": "b433fedb577940bfa59abff86482ed1a",
+        "vpc_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62"
       }
     }
   }

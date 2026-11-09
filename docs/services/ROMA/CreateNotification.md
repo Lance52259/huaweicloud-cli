@@ -46,10 +46,10 @@ hcloud ROMA CreateNotification --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "status": 1,
-    "topic": "value",
-    "type": 1
+    "app_id": "string",
+    "status": 0,
+    "topic": "string",
+    "type": 0
   },
   "path": {
     "instance_id": "value",

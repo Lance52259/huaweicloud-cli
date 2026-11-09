@@ -901,29 +901,29 @@ hcloud MetaStudio UpdateSmartLiveRoom --skeleton
       {}
     ],
     "co_streamer_config": {
-      "streamer_action": "value",
+      "streamer_action": "SILENCE",
       "voice_config": {
-        "pitch": 1,
-        "speed": 1,
-        "voice_asset_id": "value",
-        "volume": 1
+        "pitch": 0,
+        "speed": 0,
+        "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+        "volume": 0
       }
     },
     "interaction_config": {
       "ignore_current_sentence": true,
-      "play_type": "value"
+      "play_type": "INSERT"
     },
     "interaction_rules": [
       {}
     ],
     "live_event_callback_config": {
-      "auth_type": "value",
+      "auth_type": "NONE",
       "callback_event_type": [
         {}
       ],
       "is_inheritance_platform_callback": true,
-      "key": "value",
-      "live_event_type_callback_url": "value"
+      "key": "string",
+      "live_event_type_callback_url": "string"
     },
     "output_urls": [
       {}
@@ -932,26 +932,26 @@ hcloud MetaStudio UpdateSmartLiveRoom --skeleton
       "auto_play_script": true,
       "is_rewrite_delay": true,
       "live_exit_config": {
-        "auto_stop_mode": "value",
-        "max_exception_waiting_duration": 1,
-        "max_live_duration": 1
+        "auto_stop_mode": "FORCE_EXIT",
+        "max_exception_waiting_duration": 0,
+        "max_live_duration": 0
       },
       "need_independent_capture_client": true,
-      "play_mode": "value",
-      "random_play_mode": "value",
-      "repeat_count": 1
+      "play_mode": "TEXT",
+      "random_play_mode": "NONE",
+      "repeat_count": 0
     },
-    "priv_data": "value",
+    "priv_data": "string",
     "relation_live_platform_info": {
-      "live_id": "value",
-      "platform_id": "value"
+      "live_id": "string",
+      "platform_id": "string"
     },
     "review_config": {
       "no_need_review": true
     },
-    "room_description": "value",
-    "room_name": "value",
-    "room_type": "value",
+    "room_description": "课件",
+    "room_name": "大自然的传说",
+    "room_type": "NORMAL",
     "rtc_callback_config": {
       "rtc_callback_event_type": [
         {}
@@ -961,82 +961,82 @@ hcloud MetaStudio UpdateSmartLiveRoom --skeleton
       {
         "background_config": [
           {
-            "background_asset_id": "value",
-            "background_color_config": "value",
-            "background_config": "value",
+            "background_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7b",
+            "background_color_config": "string",
+            "background_config": "https://{endpoint}/0d697589d98091f12f92c0073501cd79/8cb2f48a2cb006154794741933421100/b2f8a9e9c39b6dc7ed4c0cfd67366c6a.jpg?AccessKeyId=XCQKTA8IWQPCAUQS4SDA\u0026Expires=1671241324\u0026Signature=tD38peKsCkh%2FygE3IffeLbewuEw%3D",
             "background_image_config": {
-              "dx": 1,
-              "dy": 1,
-              "height": 1,
-              "width": 1
+              "dx": -256,
+              "dy": -512,
+              "height": 1620,
+              "width": 2880
             },
-            "background_type": "value"
+            "background_type": "IMAGE"
           }
         ],
-        "dh_id": "value",
+        "dh_id": "b5ec8585fb42699cc9b1bac87787d3a7c",
         "layer_config": [
           {
-            "asset_id": "value",
-            "group_id": "value",
+            "asset_id": "string",
+            "group_id": "string",
             "image_config": {
-              "image_url": "value"
+              "image_url": "string"
             },
-            "layer_type": "value",
+            "layer_type": "HUMAN",
             "position": {
-              "dx": 1,
-              "dy": 1,
+              "dx": 256,
+              "dy": 512,
               "layer_index": 1
             },
             "rotation": {
-              "angle": 1
+              "angle": 0
             },
             "sequence_no": 1,
             "size": {
-              "height": 1,
-              "width": 1
+              "height": 0,
+              "width": 0
             },
             "text_config": {
-              "font_color": "value",
-              "font_name": "value",
-              "font_size": 1,
-              "text_context": "value"
+              "font_color": "string",
+              "font_name": "string",
+              "font_size": 0,
+              "text_context": "string"
             },
             "video_config": {
               "is_play_the_entire_video": true,
-              "loop_count": 1,
-              "video_cover_url": "value",
-              "video_sound": 1,
-              "video_url": "value"
+              "loop_count": 0,
+              "video_cover_url": "string",
+              "video_sound": 0,
+              "video_url": "string"
             }
           }
         ],
-        "model_asset_id": "value",
-        "script_description": "value",
-        "script_id": "value",
-        "script_name": "value",
+        "model_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7a",
+        "script_description": "课件",
+        "script_id": "string",
+        "script_name": "大自然的传说",
         "shoot_scripts": [
           {
             "audio_config": {
-              "asset_id": "value",
-              "audio_url": "value",
-              "subtitle_url": "value"
+              "asset_id": "string",
+              "audio_url": "string",
+              "subtitle_url": "string"
             },
             "relation_product": {
-              "product_id": "value",
-              "product_title": "value"
+              "product_id": "string",
+              "product_title": "string"
             },
             "sequence_no": 1,
             "text_config": {
-              "text": "value"
+              "text": "string"
             },
-            "title": "value"
+            "title": "string"
           }
         ],
         "voice_config": {
-          "pitch": 1,
-          "speed": 1,
-          "voice_asset_id": "value",
-          "volume": 1
+          "pitch": 0,
+          "speed": 0,
+          "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+          "volume": 0
         }
       }
     ],
@@ -1044,41 +1044,41 @@ hcloud MetaStudio UpdateSmartLiveRoom --skeleton
       "allowed_project_ids": [
         {}
       ],
-      "expire_time": "value",
-      "shared_state": "value",
-      "shared_type": "value"
+      "expire_time": "string",
+      "shared_state": "PUBLISHED",
+      "shared_type": "PRIVATE"
     },
     "stream_keys": [
       {}
     ],
     "video_config": {
-      "bitrate": 1,
-      "clip_mode": "value",
-      "codec": "value",
-      "dx": 1,
-      "dy": 1,
-      "frame_rate": "value",
-      "height": 1,
+      "bitrate": 0,
+      "clip_mode": "RESIZE",
+      "codec": "H264",
+      "dx": 256,
+      "dy": 0,
+      "frame_rate": "24",
+      "height": 0,
       "is_enable_super_resolution": true,
       "is_end_at_first_frame": true,
       "is_subtitle_enable": true,
       "is_vocabulary_config_enable": true,
-      "output_external_url": "value",
+      "output_external_url": "https://{endpoint}/a5d295cdb345c11bd9f36bc22ced3a7a/test.mp3?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
       "subtitle_config": {
-        "dx": 1,
-        "dy": 1,
-        "font_color": "value",
-        "font_name": "value",
-        "font_size": 1,
-        "h": 1,
-        "opacity": 1,
-        "stroke_color": "value",
-        "stroke_thickness": 1,
-        "w": 1
+        "dx": 256,
+        "dy": 0,
+        "font_color": "string",
+        "font_name": "string",
+        "font_size": 0,
+        "h": 0,
+        "opacity": 0.5,
+        "stroke_color": "string",
+        "stroke_thickness": 0,
+        "w": 0
       },
-      "width": 1
+      "width": 0
     },
-    "view_mode": "value"
+    "view_mode": "LANDSCAPE"
   },
   "path": {
     "project_id": "value",

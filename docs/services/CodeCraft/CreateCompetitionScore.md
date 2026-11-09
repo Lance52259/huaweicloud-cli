@@ -58,18 +58,18 @@ hcloud CodeCraft CreateCompetitionScore --skeleton
 ```json
 {
   "body": {
-    "competition_id": "value",
-    "created_time": "value",
-    "domain_id": "value",
-    "message": "value",
-    "name": "value",
-    "note": "value",
-    "score": 1,
-    "stage_id": "value",
-    "status": "value",
-    "user_id": "value",
-    "works_id": 1,
-    "works_kind": "value"
+    "competition_id": "1000001898",
+    "created_time": "2021-05-20 13:45:30",
+    "domain_id": "8624ae47cdc646e49e3fed2562c876e4",
+    "message": "这是一条描述信息",
+    "name": "这是作品名称.zip",
+    "note": "这是作品备注信息",
+    "score": 66.66,
+    "stage_id": "1001",
+    "status": "success",
+    "user_id": "8624ae47cdc646e49e3fed2562c876e4",
+    "works_id": 4056012,
+    "works_kind": "zip"
   }
 }
 ```

@@ -60,9 +60,9 @@ hcloud GaussDB CreateClickHouseDatabaseUser --skeleton
     "databases": [
       {}
     ],
-    "dml": 1,
-    "password": "value",
-    "user_name": "value"
+    "dml": 0,
+    "password": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

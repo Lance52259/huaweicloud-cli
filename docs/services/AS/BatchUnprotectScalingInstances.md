@@ -46,9 +46,9 @@ hcloud AS BatchUnprotectScalingInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "instance_append": "value",
-    "instance_delete": "value",
+    "action": "UNPROTECT",
+    "instance_append": "no",
+    "instance_delete": "yes",
     "instances_id": [
       {}
     ]

@@ -47,6 +47,15 @@ hcloud GaussDBforNoSQL CreateDbCacheMapping --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    ID of a memory mapping task to be created
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

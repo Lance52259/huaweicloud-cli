@@ -54,9 +54,9 @@ hcloud Kafka DeleteKafkaUserClientQuotaTask --skeleton
 ```json
 {
   "body": {
-    "client": "value",
+    "client": "string",
     "client_default": true,
-    "user": "value",
+    "user": "string",
     "user_default": true
   },
   "path": {

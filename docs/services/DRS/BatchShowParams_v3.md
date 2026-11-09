@@ -45,7 +45,7 @@ hcloud DRS BatchShowParams/v3 --skeleton
     "jobs": [
       {}
     ],
-    "refresh": "value"
+    "refresh": "string"
   },
   "path": {
     "project_id": "value"

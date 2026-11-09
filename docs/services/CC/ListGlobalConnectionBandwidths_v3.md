@@ -19,29 +19,29 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --admin_state.[N]
-    optional    array<string>    query    根据带宽状态过滤全域互联带宽列表：
+  --admin_state
+    optional    array    query    根据带宽状态过滤全域互联带宽列表：
     - NORMAL: 正常
     - FREEZED: 冻结
-  --binding_service.[N]
-    optional    array<string>    query    根据支持绑定实例类型过滤全域互联带宽列表。实例类型：
+  --binding_service
+    optional    array    query    根据支持绑定实例类型过滤全域互联带宽列表。实例类型：
     - CC: 云连接
     - GEIP: 全域弹性公网IP
     - GCN: 中心网络
     - GSN: 分支网络
-  --charge_mode.[N]
-    optional    array<string>    query    根据计费方式过滤全域互联带宽列表：
+  --charge_mode
+    optional    array    query    根据计费方式过滤全域互联带宽列表：
     - bwd: 按带宽计费
     - '95': 按传统型95计费
     - 95avr (日95计费)
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤列表。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
-  --instance_id.[N]
-    optional    array<string>    query    根据绑定实例id过滤全域互联带宽列表。
-  --instance_type.[N]
-    optional    array<string>    query    根据绑定实例类型过滤全域互联带宽列表。实例类型：
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤列表。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
+  --instance_id
+    optional    array    query    根据绑定实例id过滤全域互联带宽列表。
+  --instance_type
+    optional    array    query    根据绑定实例类型过滤全域互联带宽列表。实例类型：
     - CC: 云连接
     - GEIP: 全域弹性公网IP
     - GCN: 中心网络
@@ -51,10 +51,10 @@
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --name.[N]
-    optional    array<string>    query    根据名称查询，可查询多个名称。
-  --type.[N]
-    optional    array<string>    query    根据带宽类型过滤全域互联带宽列表。带宽类型：
+  --name
+    optional    array    query    根据名称查询，可查询多个名称。
+  --type
+    optional    array    query    根据带宽类型过滤全域互联带宽列表。带宽类型：
     - TrsArea: 跨区带宽
     - Area: 大区带宽
     - SubArea: 区域带宽
@@ -78,36 +78,36 @@ hcloud CC ListGlobalConnectionBandwidths/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "admin_state.[N]": [
+    "admin_state": [
       "value1"
     ],
-    "binding_service.[N]": [
+    "binding_service": [
       "value1"
     ],
-    "charge_mode.[N]": [
+    "charge_mode": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
+    ],
+    "instance_id": [
       "value1"
     ],
-    "id.[N]": [
+    "instance_type": [
       "value1"
     ],
-    "instance_id.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ],
-    "instance_type.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -126,6 +126,20 @@ hcloud CC ListGlobalConnectionBandwidths/v3 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  globalconnection_bandwidths.[N]
+    array<string>    全域互联带宽实例的详细信息。
+```
 
 ## 输出示例
 

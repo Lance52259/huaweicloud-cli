@@ -29,6 +29,58 @@ hcloud GA ShowHealthCheck --cli-profile=profileName --health_check_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  health_check.id
+    string    健康检查ID。
+  health_check.endpoint_group_id
+    string    终端节点组ID。
+  health_check.protocol
+    string    监听的网络传输协议类型。
+    取值范围：TCP、UDP
+  health_check.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  health_check.port
+    integer    健康检查的端口。
+  health_check.interval
+    integer    健康检查的时间间隔，单位为秒。
+  health_check.timeout
+    integer    健康检查的超时时间，单位为秒。建议该值小于interval的值。
+  health_check.max_retries
+    integer    最大重试次数。将终端节点的状态从“健康”设置为“不健康”或从“不健康”设置为“健康”所需的连续健康检查次数。
+  health_check.created_at
+    string    创建时间。
+  health_check.updated_at
+    string    更新时间。
+  health_check.domain_id
+    string    租户ID。
+  health_check.enabled
+    boolean    是否开启健康检查。
+  health_check.frozen_info.status
+    integer    云服务或资源实例状态，取值：
+    - 0：解冻/正常（云服务恢复正常）。
+    - 1：冻结（资源和数据会保留，但租户无法再正常使用云服务）。
+    - 2：删除/终止（资源和数据将清除）。
+  health_check.frozen_info.effect
+    integer    在冻结/解冻操作下，取值：
+    - 1（默认值）：冻结可释放。
+    - 2：冻结不可释放。
+    - 3：冻结后不可续费。
+  health_check.frozen_info.scene.[N]
+    array<string>    更新云服务状态的业务场景，取值：
+    - ARREAR（默认值）：欠费场景。为正常的运营业务场景，包括包周期资源到期、按需资源扣费失败。
+    - POLICE：公安冻结场景。
+    - ILLEGAL：违规冻结场景。
+    - VERIFY：客户未实名认证冻结场景。
+    - PARTNER：合作伙伴冻结（合作伙伴冻结子客户资源）。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

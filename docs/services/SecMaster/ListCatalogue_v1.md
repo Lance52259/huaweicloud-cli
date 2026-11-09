@@ -77,13 +77,13 @@ hcloud SecMaster ListCatalogue/v1 --skeleton
 ```json
 {
   "body": {
-    "analysis_version": "value",
+    "analysis_version": "v2",
     "catalogue_status": true,
-    "catalogue_type": "value",
-    "layout_name": "value",
-    "parent_catalogue": "value",
-    "publisher_name": "value",
-    "second_catalogue": "value"
+    "catalogue_type": "custom",
+    "layout_name": "name",
+    "parent_catalogue": "parent_catalogue",
+    "publisher_name": "publisher",
+    "second_catalogue": "second"
   },
   "path": {
     "project_id": "value",

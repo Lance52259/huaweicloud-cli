@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "active_type": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "language": "value",
-    "user_name": "value",
+    "active_type": "admin_activate",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "language": "zh_CN",
+    "user_name": "string",
     "user_names": [
       {}
     ]

@@ -46,11 +46,11 @@ hcloud DataArtsStudio ChangeResource --skeleton
 ```json
 {
   "body": {
-    "change_mode": 1,
-    "product_id": "value",
-    "promotion_info": "value",
-    "resource_id": "value",
-    "resource_spec_code": "value"
+    "change_mode": 0,
+    "product_id": "string",
+    "promotion_info": "string",
+    "resource_id": "string",
+    "resource_spec_code": "string"
   },
   "path": {
     "project_id": "value"

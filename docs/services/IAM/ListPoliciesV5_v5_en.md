@@ -68,6 +68,44 @@ hcloud IAM ListPoliciesV5/v5 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policies.[N].policy_type
+    string    Identity policy type. The value can be custom or system-defined.
+  policies.[N].policy_name
+    string    Identity policy name. The value contains 1 to 128 characters, including only letters, digits, and the following special characters: _+=.@-
+  policies.[N].policy_id
+    string    Identity policy ID. The value contains 1 to 64 characters, including only letters, digits, and hyphens (-).
+  policies.[N].urn
+    string    Uniform resource name.
+  policies.[N].path
+    string    Resource path, which is an empty string by default. It consists of multiple character strings. Each character string must end with a slash (/) and can only contain letters, digits, and the following special characters: .,+@=_-, for example, **foo/bar/**.
+  policies.[N].default_version_id
+    string    Default version number.
+  policies.[N].attachment_count
+    integer    Number of entities to which an identity policy is attached.
+  policies.[N].description
+    string    **Definition**:
+    Identity policy description.
+    
+    **Constraints**:
+    N/A
+    
+    **Range**:
+    The value contains 0 to 1,000 characters.
+    
+    **Default Value**:
+    N/A
+  policies.[N].created_at
+    string    Time when an identity policy was created.
+  policies.[N].updated_at
+    string    Time when the default version of an identity policy was last updated.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

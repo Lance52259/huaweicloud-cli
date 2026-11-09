@@ -59,8 +59,8 @@ hcloud RFS UpdatePrivateModuleMetadata --skeleton
 ```json
 {
   "body": {
-    "module_description": "value",
-    "module_id": "value"
+    "module_description": "string",
+    "module_id": "string"
   },
   "path": {
     "module_name": "value"

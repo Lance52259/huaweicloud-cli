@@ -379,66 +379,66 @@ hcloud ROMA CreateApiV2 --skeleton
 {
   "body": {
     "auth_opt": {
-      "app_code_auth_type": "value"
+      "app_code_auth_type": "DISABLE"
     },
-    "auth_type": "value",
-    "authorizer_id": "value",
+    "auth_type": "IAM",
+    "authorizer_id": "string",
     "backend_api": {
-      "authorizer_id": "value",
+      "authorizer_id": "7f9dab147a414f35a19d158da62e5264",
       "enable_client_ssl": true,
-      "remark": "value",
-      "req_method": "value",
-      "req_protocol": "value",
-      "req_uri": "value",
-      "retry_count": "value",
-      "timeout": 1,
-      "url_domain": "value",
-      "version": "value",
+      "remark": "描述",
+      "req_method": "GET",
+      "req_protocol": "HTTP",
+      "req_uri": "/bechmark",
+      "retry_count": "1",
+      "timeout": 3000,
+      "url_domain": "apig.example.com:7443",
+      "version": "v1",
       "vpc_channel_info": {
         "cascade_flag": true,
-        "ecs_id": "value",
-        "ecs_name": "value",
-        "vpc_channel_id": "value",
-        "vpc_channel_port": 1,
-        "vpc_channel_proxy_host": "value"
+        "ecs_id": "string",
+        "ecs_name": "string",
+        "vpc_channel_id": "7efb2b91155a4f6a9f45c5c95a6e4950",
+        "vpc_channel_port": 0,
+        "vpc_channel_proxy_host": "www.example.com"
       },
       "vpc_channel_status": 1
     },
     "backend_params": [
       {
-        "location": "value",
-        "name": "value",
-        "origin": "value",
-        "remark": "value",
-        "value": "value"
+        "location": "QUERY",
+        "name": "backParamName",
+        "origin": "REQUEST",
+        "remark": "后端参数描述",
+        "value": "paramName"
       }
     ],
-    "backend_type": "value",
-    "body_remark": "value",
-    "content_type": "value",
-    "cors": true,
-    "domain_name": "value",
+    "backend_type": "HTTP",
+    "body_remark": "API请求体描述",
+    "content_type": "application/json",
+    "cors": false,
+    "domain_name": "string",
     "func_info": {
-      "alias_urn": "value",
-      "authorizer_id": "value",
-      "function_urn": "value",
-      "invocation_type": "value",
-      "network_type": "value",
-      "remark": "value",
-      "timeout": 1,
-      "version": "value"
+      "alias_urn": "urn:fss:region01:73d69ae0cfcf460190522d06b60f05ad:function:default:auto_testfunc00000:!a1",
+      "authorizer_id": "5b8cd3f06f004115aec69c58f57272c9",
+      "function_urn": "'urn:fss:region01:73d69ae0cfcf460190522d06b60f05ad:function:default:auto_testfunc00000'",
+      "invocation_type": "async",
+      "network_type": "V1",
+      "remark": "描述信息",
+      "timeout": 3000,
+      "version": "latest"
     },
-    "group_id": "value",
-    "match_mode": "value",
+    "group_id": "b9be707660c5406394f8973e087bae20",
+    "match_mode": "NORMAL",
     "mock_info": {
-      "authorizer_id": "value",
-      "header": "value",
-      "remark": "value",
-      "result_content": "value",
-      "status_code": 1,
-      "version": "value"
+      "authorizer_id": "966bc52ccf824b088f2f3d14ac994194",
+      "header": "[{\"key\":\"Content-Type\", \"value\":\"application/json\", \"remark\":\"remark1\"}]",
+      "remark": "描述信息",
+      "result_content": "返回结果成功",
+      "status_code": 200,
+      "version": "v1"
     },
-    "name": "value",
+    "name": "api_name",
     "policy_functions": [
       {}
     ],
@@ -448,43 +448,43 @@ hcloud ROMA CreateApiV2 --skeleton
     "policy_mocks": [
       {}
     ],
-    "remark": "value",
-    "req_method": "value",
+    "remark": "API描述",
+    "req_method": "GET",
     "req_params": [
       {
-        "default_value": "value",
-        "enumerations": "value",
-        "json_schema": "value",
-        "location": "value",
-        "max_num": 1,
-        "max_size": 1,
-        "min_num": 1,
-        "min_size": 1,
-        "name": "value",
+        "default_value": "参数默认值",
+        "enumerations": "string",
+        "json_schema": "string",
+        "location": "QUERY",
+        "max_num": 0,
+        "max_size": 0,
+        "min_num": 0,
+        "min_size": 0,
+        "name": "paramName",
         "orchestrations": [
           {}
         ],
         "pass_through": 1,
-        "regular": "value",
-        "remark": "value",
+        "regular": "string",
+        "remark": "描述信息",
         "required": 1,
-        "sample_value": "value",
-        "type": "value",
+        "sample_value": "参数示例值",
+        "type": "STRING",
         "valid_enable": 1
       }
     ],
-    "req_protocol": "value",
-    "req_uri": "value",
-    "response_id": "value",
-    "result_failure_sample": "value",
-    "result_normal_sample": "value",
-    "roma_app_id": "value",
-    "tag": "value",
+    "req_protocol": "HTTP",
+    "req_uri": "/test",
+    "response_id": "string",
+    "result_failure_sample": "失败返回示例",
+    "result_normal_sample": "正常响应示例",
+    "roma_app_id": "98df09fb-d459-4cbf-83a7-2b55ca6f3d5d",
+    "tag": "string",
     "tags": [
       {}
     ],
     "type": 1,
-    "version": "value"
+    "version": "v1"
   },
   "path": {
     "instance_id": "value",

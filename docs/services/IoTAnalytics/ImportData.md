@@ -58,17 +58,17 @@ hcloud IoTAnalytics ImportData --skeleton
 ```json
 {
   "body": {
-    "bad_records_path": "value",
-    "computing_resource_id": "value",
-    "data_path": "value",
-    "data_type": "value",
-    "date_format": "value",
-    "delimiter": "value",
-    "escape_char": "value",
-    "quote_char": "value",
-    "table_id": "value",
-    "timestamp_format": "value",
-    "with_column_header": "value"
+    "bad_records_path": "string",
+    "computing_resource_id": "string",
+    "data_path": "string",
+    "data_type": "string",
+    "date_format": "string",
+    "delimiter": "string",
+    "escape_char": "string",
+    "quote_char": "string",
+    "table_id": "string",
+    "timestamp_format": "string",
+    "with_column_header": "string"
   },
   "path": {
     "project_id": "value"

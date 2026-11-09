@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "This is the app's description.",
+    "name": "app_test_001"
   },
   "path": {
     "app_id": "value",

@@ -41,7 +41,7 @@ hcloud ProjectMan BatchBaselineIpdIssues --skeleton
 {
   "body": {
     "attribute": {
-      "baseline": "value"
+      "baseline": "string"
     },
     "id": [
       {}

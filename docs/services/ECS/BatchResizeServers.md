@@ -62,15 +62,15 @@ hcloud ECS BatchResizeServers --skeleton
       "cpu_options": {
         "hw:cpu_threads": 1
       },
-      "flavorRef": "value",
-      "mode": "value",
+      "flavorRef": "string",
+      "mode": "string",
       "promotion": {
-        "id": "value",
-        "type": "value"
+        "id": "string",
+        "type": "string"
       },
       "servers": [
         {
-          "id": "value"
+          "id": "616fb98f-46ca-475e-917e-2563e5a86666"
         }
       ]
     }

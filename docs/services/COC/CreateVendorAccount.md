@@ -87,11 +87,11 @@ hcloud COC CreateVendorAccount --skeleton
 ```json
 {
   "body": {
-    "account_id": "value",
-    "account_name": "value",
-    "ak": "value",
-    "sk": "value",
-    "vendor": "value"
+    "account_id": "string",
+    "account_name": "string",
+    "ak": "string",
+    "sk": "string",
+    "vendor": "string"
   }
 }
 ```

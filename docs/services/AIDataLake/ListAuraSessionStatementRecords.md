@@ -78,7 +78,7 @@ hcloud AIDataLake ListAuraSessionStatementRecords --skeleton
   "query": {
     "limit": 1,
     "marker": "value",
-    "statement_id": "value",
+    "statement_id": "e74ca346-xxxx-xxxx-b602-0b64dbbb8587",
     "status": "value"
   }
 }
@@ -96,9 +96,114 @@ hcloud AIDataLake ListAuraSessionStatementRecords --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  records.[N].statement_id
+    string    **参数解释**：statement id。
+    **取值范围**：长度为1~36的英文字母、数字、连字符和下划线的组合。
+  records.[N].statement_content
+    string    **参数解释**：查询语句。
+    **取值范围**：不涉及。
+  records.[N].create_time
+    string    **参数解释**：创建时间，时间戳，单位：毫秒。
+    **取值范围**：不涉及。
+  records.[N].status
+    string    **参数解释**：状态。
+    **取值范围**： 
+      - CANCELED：取消。
+      - FAILED：失败。
+      - SUCCESSFUL：成功。
+      - RUNNING：运行中。
+      - SUBMITTED：提交。
+      - ERROR：错误。
+  records.[N].user_name
+    string    **参数解释**：用户名称。
+    **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、下划线。
+  current_count
+    integer    **参数解释**：本次查询记录总数。
+    **取值范围**：1~2147483647。
+  next_marker
+    string    **参数解释**：下一页查询marker值，若为空表示当前已是最后一页。
+    **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、连字符。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "records": [
+    {
+      "create_time": "2025-07-22T08:44:00.000+00:00",
+      "statement_content": "select 1",
+      "statement_id": "4272****02409",
+      "status": "FAILED",
+      "user_name": "example"
+    },
+    {
+      "create_time": "2025-07-22T08:43:58.000+00:00",
+      "statement_content": "select 1",
+      "statement_id": "ba5e****78fd",
+      "status": "SUCCESSFUL",
+      "user_name": "example"
+    }
+  ],
+  "total": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

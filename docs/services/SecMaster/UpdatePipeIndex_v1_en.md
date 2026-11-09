@@ -75,12 +75,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "mapping": {
       "{*}": {
         "is_chinese_exist": true,
-        "type": "value"
+        "type": "text"
       }
     },
-    "pipe_id": "value",
-    "status": "value",
-    "timestamp_field": "value"
+    "pipe_id": "string",
+    "status": "open",
+    "timestamp_field": "string"
   },
   "path": {
     "pipe_id": "value",

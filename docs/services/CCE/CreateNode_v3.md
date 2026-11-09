@@ -1030,91 +1030,91 @@ hcloud CCE CreateNode/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
+      "creationTimestamp": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
+      "name": "string",
       "ownerReferences": {
-        "hyperNodeID": "value",
-        "hyperNodeName": "value",
-        "nodepoolID": "value",
-        "nodepoolName": "value"
+        "hyperNodeID": "string",
+        "hyperNodeName": "string",
+        "nodepoolID": "string",
+        "nodepoolName": "string"
       },
-      "uid": "value",
-      "updateTimestamp": "value"
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
-      "az": "value",
-      "billingMode": 1,
-      "count": 1,
+      "az": "string",
+      "billingMode": 0,
+      "count": 0,
       "dataVolumes": [
         {
-          "cluster_id": "value",
-          "cluster_type": "value",
+          "cluster_id": "string",
+          "cluster_type": "string",
           "extendParam": {
             "{*}": "value"
           },
           "hw:passthrough": true,
-          "iops": 1,
+          "iops": 0,
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "string",
+            "__system__encrypted": "string"
           },
-          "size": 1,
-          "throughput": 1,
-          "volumetype": "value"
+          "size": 0,
+          "throughput": 0,
+          "volumetype": "string"
         }
       ],
-      "dedicatedHostId": "value",
-      "ecsGroupId": "value",
+      "dedicatedHostId": "string",
+      "ecsGroupId": "string",
       "extendParam": {
-        "DockerLVMConfigOverride": "value",
-        "agency_name": "value",
+        "DockerLVMConfigOverride": "string",
+        "agency_name": "string",
         "alpha": {
-          "cce/NodeImageID": "value",
-          "cce/postInstall": "value",
-          "cce/preInstall": "value"
+          "cce/NodeImageID": "string",
+          "cce/postInstall": "string",
+          "cce/preInstall": "string"
         },
-        "chargingMode": 1,
-        "containerBaseSize": 1,
-        "dockerBaseSize": 1,
-        "ecs:performancetype": "value",
-        "init-node-password": "value",
-        "isAutoPay": "value",
-        "isAutoRenew": "value",
-        "kubeReservedCpu": 1,
-        "kubeReservedMem": 1,
-        "kubeReservedPid": 1,
-        "kubeReservedStorage": 1,
-        "marketType": "value",
-        "maxPods": 1,
-        "nicMultiqueue": "value",
-        "nicThreshold": "value",
-        "offloadNode": "value",
-        "orderID": "value",
-        "periodNum": 1,
-        "periodType": "value",
-        "productID": "value",
-        "publicKey": "value",
-        "securityReinforcementType": "value",
-        "serverMetadataHttpTokens": "value",
-        "spotPrice": "value",
-        "systemReservedCpu": 1,
-        "systemReservedMem": 1,
-        "systemReservedPid": 1,
-        "systemReservedStorage": 1
+        "chargingMode": 0,
+        "containerBaseSize": 0,
+        "dockerBaseSize": 0,
+        "ecs:performancetype": "string",
+        "init-node-password": "******",
+        "isAutoPay": "string",
+        "isAutoRenew": "string",
+        "kubeReservedCpu": 0,
+        "kubeReservedMem": 0,
+        "kubeReservedPid": 0,
+        "kubeReservedStorage": 0,
+        "marketType": "spot",
+        "maxPods": 0,
+        "nicMultiqueue": "string",
+        "nicThreshold": "string",
+        "offloadNode": "string",
+        "orderID": "string",
+        "periodNum": 0,
+        "periodType": "string",
+        "productID": "string",
+        "publicKey": "string",
+        "securityReinforcementType": "null",
+        "serverMetadataHttpTokens": "string",
+        "spotPrice": "0.25",
+        "systemReservedCpu": 0,
+        "systemReservedMem": 0,
+        "systemReservedPid": 0,
+        "systemReservedStorage": 0
       },
-      "faultDomain": "value",
-      "flavor": "value",
+      "faultDomain": "FD1",
+      "flavor": "string",
       "hostnameConfig": {
-        "type": "value"
+        "type": "privateIp"
       },
       "initializedConditions": [
         {}
@@ -1126,15 +1126,15 @@ hcloud CCE CreateNode/v3 --skeleton
       "login": {
         "removeSSHKey": true,
         "removeUserPassword": true,
-        "sshKey": "value",
+        "sshKey": "string",
         "userPassword": {
-          "password": "value",
-          "username": "value"
+          "password": "string",
+          "username": "string"
         }
       },
       "nodeNameTemplate": {
-        "nodeNamePrefix": "value",
-        "nodeNameSuffix": "value"
+        "nodeNamePrefix": "prefix",
+        "nodeNameSuffix": "suffix"
       },
       "nodeNicSpec": {
         "extNics": [
@@ -1142,8 +1142,8 @@ hcloud CCE CreateNode/v3 --skeleton
             "fixedIps": [
               {}
             ],
-            "ipBlock": "value",
-            "subnetId": "value",
+            "ipBlock": "string",
+            "subnetId": "ca964acf-8468-4735-8229-97940ef6c881",
             "subnetList": [
               {}
             ]
@@ -1153,76 +1153,76 @@ hcloud CCE CreateNode/v3 --skeleton
           "fixedIps": [
             {}
           ],
-          "ipBlock": "value",
-          "subnetId": "value",
+          "ipBlock": "string",
+          "subnetId": "ca964acf-8468-4735-8229-97940ef6c881",
           "subnetList": [
             {}
           ]
         }
       },
       "offloadNode": true,
-      "os": "value",
-      "partition": "value",
+      "os": "string",
+      "partition": "string",
       "publicIP": {
         "bandwidth": {
-          "chargemode": "value",
-          "sharetype": "value",
-          "size": 1
+          "chargemode": "string",
+          "sharetype": "string",
+          "size": 0
         },
-        "count": 1,
+        "count": 0,
         "eip": {
           "bandwidth": {
-            "chargemode": "value",
-            "sharetype": "value",
-            "size": 1
+            "chargemode": "string",
+            "sharetype": "string",
+            "size": 0
           },
-          "iptype": "value"
+          "iptype": "string"
         },
         "ids": [
           {}
         ],
-        "iptype": "value"
+        "iptype": "string"
       },
       "rootVolume": {
-        "cluster_id": "value",
-        "cluster_type": "value",
+        "cluster_id": "string",
+        "cluster_type": "string",
         "extendParam": {
           "{*}": "value"
         },
         "hw:passthrough": true,
-        "iops": 1,
+        "iops": 0,
         "metadata": {
-          "__system__cmkid": "value",
-          "__system__encrypted": "value"
+          "__system__cmkid": "string",
+          "__system__encrypted": "string"
         },
-        "size": 1,
-        "throughput": 1,
-        "volumetype": "value"
+        "size": 0,
+        "throughput": 0,
+        "volumetype": "string"
       },
       "runtime": {
-        "name": "value",
-        "runtimeClass": "value"
+        "name": "docker",
+        "runtimeClass": "runc"
       },
-      "serverEnterpriseProjectID": "value",
+      "serverEnterpriseProjectID": "string",
       "storage": {
         "storageGroups": [
           {
             "cceManaged": true,
-            "name": "value",
+            "name": "string",
             "selectorNames": [
               {}
             ],
             "virtualSpaces": [
               {
                 "lvmConfig": {
-                  "lvType": "value",
-                  "path": "value"
+                  "lvType": "string",
+                  "path": "string"
                 },
-                "name": "value",
+                "name": "string",
                 "runtimeConfig": {
-                  "lvType": "value"
+                  "lvType": "string"
                 },
-                "size": "value"
+                "size": "string"
               }
             ]
           }
@@ -1230,30 +1230,30 @@ hcloud CCE CreateNode/v3 --skeleton
         "storageSelectors": [
           {
             "matchLabels": {
-              "count": "value",
-              "iops": "value",
-              "metadataCmkid": "value",
-              "metadataEncrypted": "value",
-              "size": "value",
-              "throughput": "value",
-              "volumeType": "value"
+              "count": "string",
+              "iops": "string",
+              "metadataCmkid": "string",
+              "metadataEncrypted": "string",
+              "size": "string",
+              "throughput": "string",
+              "volumeType": "string"
             },
-            "name": "value",
-            "storageType": "value"
+            "name": "string",
+            "storageType": "string"
           }
         ]
       },
       "taints": [
         {
-          "effect": "value",
-          "key": "value",
-          "value": "value"
+          "effect": "NoSchedule",
+          "key": "string",
+          "value": "string"
         }
       ],
       "userTags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "waitPostInstallFinish": true

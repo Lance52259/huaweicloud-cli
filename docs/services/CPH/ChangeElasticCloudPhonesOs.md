@@ -43,7 +43,7 @@ hcloud CPH ChangeElasticCloudPhonesOs --skeleton
     "ids": [
       {}
     ],
-    "image_id": "value"
+    "image_id": "string"
   },
   "path": {
     "project_id": "value"

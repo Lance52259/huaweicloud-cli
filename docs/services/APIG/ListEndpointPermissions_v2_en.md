@@ -67,6 +67,20 @@ hcloud APIG ListEndpointPermissions/v2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  permissions.[N].created_at
+    string    Creation time.
+  permissions.[N].id
+    string    Record ID.
+  permissions.[N].permission
+    string    Permission rules.
+```
 
 ## Output Examples
 

@@ -38,42 +38,38 @@ hcloud VPN ListP2cVpnGatewayJobs --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  jobs
-    array    任务列表
-  jobs.created_at
-    string    创建时间
-  jobs.error_message
-    string    错误信息
-  jobs.expected_time_seconds
-    integer    预计剩余执行时间，单位：s
-  jobs.finished_at
-    string    完成时间
-  jobs.id
-    string    任务ID
-  jobs.job_type
-    string    任务类型
-  jobs.resource_id
-    string    资源Id
-  jobs.status
-    string    任务状态
-  jobs.sub_jobs
-    array    子任务列表
-  jobs.sub_jobs.created_at
-    string    创建时间
-  jobs.sub_jobs.error_message
-    string    错误信息
-  jobs.sub_jobs.expected_time_seconds
-    integer    预计剩余执行时间，单位：s
-  jobs.sub_jobs.finished_at
-    string    完成时间
-  jobs.sub_jobs.id
-    string    任务ID
-  jobs.sub_jobs.job_type
-    string    任务类型
-  jobs.sub_jobs.status
-    string    任务状态
   request_id
     string    请求ID
+  jobs.[N].id
+    string    任务ID
+  jobs.[N].resource_id
+    string    资源Id
+  jobs.[N].job_type
+    string    任务类型
+  jobs.[N].status
+    string    任务状态
+  jobs.[N].created_at
+    string    创建时间
+  jobs.[N].expected_time_seconds
+    integer    预计剩余执行时间，单位：s
+  jobs.[N].finished_at
+    string    完成时间
+  jobs.[N].error_message
+    string    错误信息
+  jobs.[N].sub_jobs.[N].id
+    string    任务ID
+  jobs.[N].sub_jobs.[N].job_type
+    string    任务类型
+  jobs.[N].sub_jobs.[N].status
+    string    任务状态
+  jobs.[N].sub_jobs.[N].expected_time_seconds
+    integer    预计剩余执行时间，单位：s
+  jobs.[N].sub_jobs.[N].created_at
+    string    创建时间
+  jobs.[N].sub_jobs.[N].finished_at
+    string    完成时间
+  jobs.[N].sub_jobs.[N].error_message
+    string    错误信息
 ```
 
 ## 输出示例

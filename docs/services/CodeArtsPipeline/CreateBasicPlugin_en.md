@@ -146,18 +146,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "business_type": "value",
-    "business_type_display_name": "value",
-    "description": "value",
-    "display_name": "value",
-    "icon_url": "value",
-    "is_private": 1,
-    "maintainers": "value",
-    "plugin_composition_type": "value",
-    "plugin_name": "value",
-    "region": "value",
-    "runtime_attribution": "value",
-    "unique_id": "value"
+    "business_type": "Build",
+    "business_type_display_name": "Build",
+    "description": "This is a test extension.",
+    "display_name": "Test extension.",
+    "icon_url": "string",
+    "is_private": 0,
+    "maintainers": "string",
+    "plugin_composition_type": "string",
+    "plugin_name": "my-test-plugin",
+    "region": "{region}",
+    "runtime_attribution": "agent",
+    "unique_id": "string"
   },
   "path": {
     "domain_id": "value"

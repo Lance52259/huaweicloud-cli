@@ -245,19 +245,19 @@ hcloud HSS RemoveAlarmWhiteList --skeleton
     "data_list": [
       {
         "delete_white_rule": true,
-        "description": "value",
-        "event_type": 1,
-        "field_value": "value",
-        "file_hash": "value",
-        "file_path": "value",
-        "hash": "value",
-        "judge_type": "value",
-        "white_field": "value"
+        "description": "description",
+        "event_type": 1001,
+        "field_value": "string",
+        "file_hash": "string",
+        "file_path": "string",
+        "hash": "81b6d5aeb96da420338fa42552db3c4f114673672de66fed6ff8d38de9cc866f",
+        "judge_type": "string",
+        "white_field": "string"
       }
     ],
-    "delete_all": true,
-    "event_type": 1,
-    "restore_alarm": true
+    "delete_all": false,
+    "event_type": 1001,
+    "restore_alarm": false
   },
   "path": {
     "project_id": "value"

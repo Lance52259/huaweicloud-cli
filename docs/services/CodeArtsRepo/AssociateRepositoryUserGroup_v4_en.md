@@ -41,6 +41,16 @@ hcloud CodeArtsRepo AssociateRepositoryUserGroup/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    **Definition**:
+    Association result.
+    **Value range**:
+    - success: The association is successful.
+    - error: The association failed.
+```
 
 ## Output Examples
 

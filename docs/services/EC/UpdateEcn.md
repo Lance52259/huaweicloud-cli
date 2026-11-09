@@ -49,11 +49,11 @@ hcloud EC UpdateEcn --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "ecn_asn": 1,
-    "hub_enable": true,
-    "ieg_asn": 1,
-    "name": "value"
+    "description": "desc_ecn001",
+    "ecn_asn": 64512,
+    "hub_enable": false,
+    "ieg_asn": 64513,
+    "name": "ecn001"
   },
   "path": {
     "domain_id": "value",
@@ -77,52 +77,52 @@ hcloud EC UpdateEcn --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  area_id
-    string    大区ID
-  bandwidth_size
-    integer    带宽
-  bind_ieg_count
-    integer    绑定智能企业网关数量
-  created_at
-    string    创建时间
-  description
-    string    描述信息
+  id
+    string    企业连接网络ID
+  project_id
+    string    项目ID
   domain_id
     string    租户账号ID
+  name
+    string    企业连接网络名字
+  description
+    string    描述信息
+  bandwidth_size
+    integer    带宽
+  type
+    string    企业连接网络类型
+  area_id
+    string    大区ID
+  region_id
+    string    区域ID
   ecn_asn
     integer    企业连接网络AS号
+  ieg_asn
+    integer    智能企业网关AS号
+  vni
+    integer    VXLAN网络标识
+  enterprise_router_ids.[N]
+    array<string>    企业路由器ID
+  vpc_ids.[N]
+    array<string>    虚拟私有云ID
+  bind_ieg_count
+    integer    绑定智能企业网关数量
   enterprise_project_id
     string    企业项目ID
-  enterprise_router_ids
-    array    企业路由器列表
+  status
+    string    状态
   frozen_effect
     integer    冻结效果
   hub_enable
     boolean    分支互联开关
-  id
-    string    企业连接网络ID
-  ieg_asn
-    integer    智能企业网关AS号
-  name
-    string    企业连接网络名字
+  created_at
+    string    创建时间
+  updated_at
+    string    更新时间
   order_id
     string    包周期场景下购买的订单号，按需场景下为空
   product_id
     string    包周期场景下购买的订单号，按需场景下为空
-  project_id
-    string    项目ID
-  region_id
-    string    区域ID
-  status
-    string    状态
-  type
-    string    企业连接网络类型
-  updated_at
-    string    更新时间
-  vni
-    integer    VXLAN网络标识
-  vpc_ids
-    array    虚拟私有云列表
 ```
 
 ## 输出示例

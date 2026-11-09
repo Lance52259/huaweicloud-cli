@@ -53,13 +53,13 @@ hcloud CBR CopyBackup --skeleton
 {
   "body": {
     "replicate": {
-      "cross_account_urn": "value",
-      "description": "value",
-      "destination_project_id": "value",
-      "destination_region": "value",
-      "destination_vault_id": "value",
+      "cross_account_urn": "string",
+      "description": "string",
+      "destination_project_id": "string",
+      "destination_region": "string",
+      "destination_vault_id": "string",
       "enable_acceleration": true,
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

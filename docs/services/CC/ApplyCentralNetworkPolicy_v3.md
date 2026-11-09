@@ -34,6 +34,52 @@ hcloud CC ApplyCentralNetworkPolicy/v3 --cli-profile=profileName --central_netwo
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_policy.id
+    string    实例ID。
+  central_network_policy.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_policy.domain_id
+    string    实例所属账号ID。
+  central_network_policy.state
+    string    中心网络策略状态。
+    - AVAILABLE (可用)
+    - CANCELING (取消中)
+    - APPLYING (应用中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  central_network_policy.central_network_id
+    string    中心网络ID。
+  central_network_policy.document_template_version
+    string    文档模板版本。
+    - 2022.08.30 (2022.08.30)
+  central_network_policy.is_applied
+    boolean    是否被应用。
+  central_network_policy.version
+    integer    中心网络策略的版本。
+  central_network_policy.document.default_plane
+    string    中心网络默认平面的名称。
+  central_network_policy.document.planes.[N]
+    array<string>    中心网络平面文档。
+  central_network_policy.document.er_instances.[N]
+    array<string>    中心网络实例详情。
+  central_network_policy_change_set.[N].operation_id
+    string    实例状态。
+    - CreateCentralNetworkPlane: 新增中心网络平面
+    - DeleteCentralNetworkPlane: 移除中心网络平面
+    - UpdateCentralNetworkPlane: 更新中心网络平面
+    - CreateCentralNetworkErInstance: 新增中心网络ER实例
+    - DeleteCentralNetworkErInstance: 移除中心网络ER实例
+    - CreateCentralNetworkErConnection: 新增中心网络ER连接
+    - DeleteCentralNetworkErConnection: 移除中心网络ER连接
+    - CreateCentralNetworkErTable: 新增中心网络ER路由表
+    - DeleteCentralNetworkErTable: 移除中心网络ER路由表
+    - SwitchCentralNetworkErTable: 切换中心网络ER路由表
+```
 
 ## 输出示例
 

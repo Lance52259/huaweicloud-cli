@@ -50,9 +50,9 @@ hcloud MetaStudio UpdateQuestionAnswer --skeleton
 ```json
 {
   "body": {
-    "answer": "value",
-    "question": "value",
-    "similar_questions": "value"
+    "answer": "我是智能助手",
+    "question": "你是谁",
+    "similar_questions": "你是谁\\n你叫什么名字"
   },
   "path": {
     "project_id": "value",

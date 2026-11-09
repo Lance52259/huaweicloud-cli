@@ -63,12 +63,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "key_id": "value",
-    "message": "value",
-    "message_type": "value",
-    "sequence": "value",
-    "signature": "value",
-    "signing_algorithm": "value"
+    "key_id": "string",
+    "message": "string",
+    "message_type": "DIGEST",
+    "sequence": "string",
+    "signature": "string",
+    "signing_algorithm": "RSASSA_PSS_SHA_256"
   },
   "path": {
     "project_id": "value"

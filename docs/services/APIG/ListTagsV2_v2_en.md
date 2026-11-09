@@ -35,6 +35,16 @@ hcloud APIG ListTagsV2/v2 --cli-profile=profileName --project_id=value --instanc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  tags.[N]
+    array<string>    Tag list.
+```
 
 ## Output Examples
 

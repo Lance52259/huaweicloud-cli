@@ -64,13 +64,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cname": "value",
-    "name": "value",
+    "cname": "string",
+    "name": "string",
     "servers": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "port": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "port": 0
       }
     ]
   },

@@ -46,12 +46,12 @@ hcloud BSSINTL UpdateSubCustomerBudget --skeleton
 ```json
 {
   "body": {
-    "budget_amount": 1,
-    "budget_type": "value",
-    "cancel_partner_frozen": "value",
-    "customer_id": "value",
-    "frozen_operate_type": 1,
-    "indirect_partner_id": "value"
+    "budget_amount": "100",
+    "budget_type": "MONTHLY",
+    "cancel_partner_frozen": "0",
+    "customer_id": "0930b12c4400d3dd0fcdc002eb1f5720",
+    "frozen_operate_type": 0,
+    "indirect_partner_id": "c9e731c********3122837b6"
   }
 }
 ```

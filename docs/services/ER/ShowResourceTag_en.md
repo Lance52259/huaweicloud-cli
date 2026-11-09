@@ -39,6 +39,14 @@ hcloud ER ShowResourceTag --cli-profile=profileName --project_id=value --resourc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+```
 
 ## Output Examples
 

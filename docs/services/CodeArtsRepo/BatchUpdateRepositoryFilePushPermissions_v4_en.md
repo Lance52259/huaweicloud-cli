@@ -23,7 +23,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**
     N/A
   --permissions.[N].actions.[N]
-    optional    object    body    **Definition**
+    optional    array<object>    body    **Definition**
     Event setting list.
     **Constraints**
     N/A
@@ -31,52 +31,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
     **Default Value**
     N/A
-  --permissions.[N].actions.[N].action
-    optional    string    body    **Definition**
-    Event name.
-    **Constraints**
-    N/A
-    **Range**
-      - push: push.
-    **Default Value**
-    N/A
-  --permissions.[N].actions.[N].enable
-    optional    boolean    body    **Definition:**
-    Whether to enable.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    - **true**: Yes.
-    - **false**: No.
-    **Default value:**
-    N/A.
-  --permissions.[N].actions.[N].related_role_ids.[N]
-    optional    array<string>    body    **Definition:**
-    Associated role ID list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    N/A.
-    **Default value:**
-    N/A.
-  --permissions.[N].actions.[N].user_ids.[N]
-    optional    array<integer>    body    **Definition:**
-    User ID list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    Integer
-    **Default value:**
-    N/A.
-  --permissions.[N].actions.[N].user_team_ids.[N]
-    optional    array<integer>    body    **Definition:**
-    Member group ID list.
-    **Constraints:**
-    N/A.
-    **Value range:**
-    N/A.
-    **Default value:**
-    N/A.
   --permissions.[N].id
     optional    integer    body    **Definition**
     Repository file push permission ID.
@@ -117,22 +71,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "permissions": [
       {
         "actions": [
-          {
-            "action": "value",
-            "enable": true,
-            "related_role_ids": [
-              {}
-            ],
-            "user_ids": [
-              {}
-            ],
-            "user_team_ids": [
-              {}
-            ]
-          }
+          {}
         ],
-        "id": 1,
-        "path": "value"
+        "id": 0,
+        "path": "string"
       }
     ]
   },
@@ -154,6 +96,66 @@ hcloud CodeArtsRepo BatchUpdateRepositoryFilePushPermissions/v4 --cli-profile=pr
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    Repository file push permission ID.
+    **Range**
+    1-2147483647
+  [N].path
+    string    **Definition**
+    Directory path or wildcard.
+    **Range**
+    N/A
+  [N].actions.[N].action
+    string    **Definition:**
+    Event name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].enable
+    boolean    **Definition:**
+    Whether to enable.
+    **Value range:**
+    - **true**: Yes.
+    - **false**: No.
+  [N].actions.[N].users.[N]
+    array<object>    **Definition:**
+    Whitelisted user list.
+    **Value range:**
+    N/A.
+  [N].actions.[N].user_teams.[N].id
+    integer    **Definition:**
+    User group ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **Definition:**
+    User group name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].id
+    integer    **Definition:**
+    Role ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].roles.[N].name
+    string    **Definition:**
+    Role name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].related_role_id
+    string    **Definition:**
+    Associated role ID.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].chinese_name
+    string    **Definition:**
+    Role name in Chinese.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

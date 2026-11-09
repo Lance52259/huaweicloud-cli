@@ -52,14 +52,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "databases": [
           {
-            "database": "value",
+            "database": "",
             "schemas": [
               {
-                "schema": "value",
+                "schema": "",
                 "tables": [
                   {
                     "new_name": "value",
-                    "old_name": "value"
+                    "old_name": ""
                   }
                 ]
               }
@@ -67,7 +67,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           }
         ],
         "instance_id": "value",
-        "restore_time": 1
+        "restore_time": ""
       }
     ]
   },

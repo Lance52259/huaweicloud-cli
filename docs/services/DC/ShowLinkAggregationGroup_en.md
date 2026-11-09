@@ -19,8 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --dc_lag_id
     required    string    path    Specifies the LAG ID.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -63,6 +63,40 @@ hcloud DC ShowLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  link_aggregation_group.id
+    string    Specifies the LAG ID.
+  link_aggregation_group.tenant_id
+    string    Specifies the project ID.
+  link_aggregation_group.name
+    string    Specifies the LAG name.
+  link_aggregation_group.description
+    string    Provides supplementary information about the LAG.
+  link_aggregation_group.work_mode
+    string    Specifies the negotiation mode of the LAG: static or LACP.
+  link_aggregation_group.min_up_num
+    integer    Specifies the lower threshold of active links in a LAG. When the number of active links is smaller than the lower threshold, the LAG status changes to **Down**.
+  link_aggregation_group.device_id
+    string    Specifies the ID of the device on which the LAG is used.
+  link_aggregation_group.status
+    string    Specifies the LAG status.
+  link_aggregation_group.admin_state_up
+    boolean    Specifies the administrative status of the LAG.
+  link_aggregation_group.enterprise_project_id
+    string    Specifies the ID of the enterprise project that the LAG belongs to.
+  link_aggregation_group.apply_time
+    string    Specifies the time when the LAG was requested. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.create_time
+    string    Specifies the time when the LAG was created. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.delete_time
+    string    Specifies the time when the LAG was deleted. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_group.public_border_group
+    string    Specifies the public border group corresponding to the AZ where the LAG is used.
+```
 
 ## Output Examples
 

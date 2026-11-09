@@ -64,7 +64,7 @@ hcloud HSS CreateVpcEndpoint --skeleton
         "subnet_id_list": [
           {}
         ],
-        "vpc_id": "value"
+        "vpc_id": "VpcId"
       }
     ]
   },

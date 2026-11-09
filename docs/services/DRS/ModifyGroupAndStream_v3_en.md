@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "job": {
-      "log_group_id": "value",
-      "log_stream_id": "value",
+      "log_group_id": "dfc5d3ee-ca8d-44c6-81b0-28f6c843048b",
+      "log_stream_id": "f6774c34-73c0-4808-902e-952d83f4804b",
       "lts_enabled": true
     }
   },

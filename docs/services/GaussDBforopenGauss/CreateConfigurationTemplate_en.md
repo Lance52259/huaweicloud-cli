@@ -92,11 +92,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "datastore": {
-      "engine_version": "value",
-      "instance_mode": "value"
+      "engine_version": 2.3,
+      "instance_mode": "independent"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "paramTemplate-test",
     "parameter_values": {
       "{*}": "value"
     }

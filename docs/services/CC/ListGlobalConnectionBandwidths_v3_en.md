@@ -20,31 +20,31 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --admin_state.[N]
-    optional    array<string>    query    Status used for listing global connection bandwidths.
+  --admin_state
+    optional    array    query    Status used for listing global connection bandwidths.
     
     - **NORMAL**: The global connection bandwidth is available.
     - **FREEZED**: The global connection bandwidth is frozen.
-  --binding_service.[N]
-    optional    array<string>    query    Instance type used for listing global connection bandwidths.
+  --binding_service
+    optional    array    query    Instance type used for listing global connection bandwidths.
     
     - **Cloud Connect**: cloud connection
     - **GEIP**: global EIP
     - **GCN**: central network
     - **GSN**: site network
-  --charge_mode.[N]
-    optional    array<string>    query    Billing option used for querying global connection bandwidths.
+  --charge_mode
+    optional    array    query    Billing option used for querying global connection bandwidths.
     - **bwd**: billed by bandwidth
     - **95**: standard 95th percentile bandwidth billing
     - **95avr**: average daily 95th percentile bandwidth billing
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project IDs.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
-  --instance_id.[N]
-    optional    array<string>    query    Bound instance ID used for listing global connection bandwidths.
-  --instance_type.[N]
-    optional    array<string>    query    Instance type used for listing global connection bandwidths.
+  --enterprise_project_id
+    optional    array    query    Enterprise project IDs.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
+  --instance_id
+    optional    array    query    Bound instance ID used for listing global connection bandwidths.
+  --instance_type
+    optional    array    query    Instance type used for listing global connection bandwidths.
     
     - **Cloud Connect**: cloud connection
     - **GEIP**: global EIP
@@ -55,10 +55,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --name.[N]
-    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
-  --type.[N]
-    optional    array<string>    query    Bandwidth type used for listing global connection bandwidths.
+  --name
+    optional    array    query    The resource name used for query. Multiple names can be specified for query.
+  --type
+    optional    array    query    Bandwidth type used for listing global connection bandwidths.
     
     - **TrsArea**: cross-geographic-region bandwidth
     - **Area**: geographic-region bandwidth
@@ -83,36 +83,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "admin_state.[N]": [
+    "admin_state": [
       "value1"
     ],
-    "binding_service.[N]": [
+    "binding_service": [
       "value1"
     ],
-    "charge_mode.[N]": [
+    "charge_mode": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
+    ],
+    "instance_id": [
       "value1"
     ],
-    "id.[N]": [
+    "instance_type": [
       "value1"
     ],
-    "instance_id.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ],
-    "instance_type.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -131,6 +131,20 @@ hcloud CC ListGlobalConnectionBandwidths/v3 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  globalconnection_bandwidths.[N]
+    array<string>    Details about a global connection bandwidth.
+```
 
 ## Output Examples
 

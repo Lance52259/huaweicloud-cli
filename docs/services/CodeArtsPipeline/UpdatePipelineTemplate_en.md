@@ -229,14 +229,80 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "definition": "value",
-    "description": "value",
-    "domain_id": "value",
+    "definition": {
+      "stages": [
+        {
+          "depends_on": [],
+          "identifier": "0",
+          "jobs": [
+            {
+              "depends_on": [],
+              "exec_type": "OCTOPUS_JOB",
+              "identifier": "166860727889079917574-5000-49bf-bf32-6ebe3ab1a18c",
+              "name": "Pipeline Template Building Plug-in (Test Version)",
+              "sequence": 0,
+              "stage_id": 1668607272883,
+              "steps": [
+                {
+                  "business_type": "Build",
+                  "identifier": "16686072762781248b5d3-ff81-4f94-a2de-779834047365",
+                  "inputs": [
+                    {
+                      "encrypt": false,
+                      "key": "orgName",
+                      "value": "org"
+                    },
+                    {
+                      "encrypt": false,
+                      "key": "pipelineNumber",
+                      "value": "v1.0.0"
+                    },
+                    {
+                      "encrypt": false,
+                      "key": "imageName",
+                      "value": "demo"
+                    },
+                    {
+                      "encrypt": false,
+                      "key": "is_build_in",
+                      "value": "system"
+                    },
+                    {
+                      "encrypt": false,
+                      "key": "module_or_template_id",
+                      "value": "00055"
+                    }
+                  ],
+                  "multi_step_editable": 1,
+                  "name": "Pipeline Template Building Plug-in (Test Version)",
+                  "runtime_attribution": "agent",
+                  "sequence": 0,
+                  "task": "test_build_template@0.0.2"
+                }
+              ],
+              "timeout": "",
+              "timeout_unit": ""
+            }
+          ],
+          "name": "Stage_1",
+          "post": null,
+          "pre": [
+            {
+              "task": "official_devcloud_autoTrigger@0.0.1"
+            }
+          ],
+          "run_always": false,
+          "sequence": "0"
+        }
+      ]
+    },
+    "description": "",
+    "domain_id": "string",
     "is_show_source": true,
-    "is_system": true,
-    "language": "value",
-    "manifest_version": "value",
-    "name": "value",
+    "is_system": false,
+    "language": "",
+    "manifest_version": "3.0",
+    "name": "Creating a Pipeline Template-2022111622112",
     "variables": [
       {
         "description": "value",

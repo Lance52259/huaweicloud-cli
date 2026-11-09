@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "architecture_guid": "value",
+    "architecture_guid": "string",
     "include_sub_architecture": true,
-    "limit": 1,
-    "offset": 1,
-    "query": "value",
+    "limit": 0,
+    "offset": 0,
+    "query": "string",
     "search_name_description": true
   },
   "path": {

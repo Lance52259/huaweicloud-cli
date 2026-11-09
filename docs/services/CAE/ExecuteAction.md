@@ -93,38 +93,38 @@ hcloud CAE ExecuteAction --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Action",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "deploy"
     },
     "spec": {
       "build": {
         "archive": {
-          "artifact_namespace": "value"
+          "artifact_namespace": "string"
         },
         "parameters": {
           "{*}": "value"
         }
       },
-      "replica": 1,
+      "replica": 0,
       "resource_limit": {
-        "cpu_limit": "value",
-        "memory_limit": "value"
+        "cpu_limit": "500m",
+        "memory_limit": "1Gi"
       },
-      "snapshot_index": 1,
+      "snapshot_index": 0,
       "source": {
         "code": {
-          "auth_name": "value",
-          "branch": "value",
-          "namespace": "value"
+          "auth_name": "string",
+          "branch": "string",
+          "namespace": "string"
         },
-        "sub_type": "value",
-        "type": "value",
-        "url": "value"
+        "sub_type": "BinObs",
+        "type": "image",
+        "url": "string"
       }
     }
   },

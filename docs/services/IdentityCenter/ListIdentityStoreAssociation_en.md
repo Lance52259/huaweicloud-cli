@@ -32,6 +32,20 @@ hcloud IdentityCenter ListIdentityStoreAssociation --cli-profile=profileName --i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identity_store_associations.[N].identity_store_id
+    string    Globally unique ID of the identity source associated with an IAM Identity Center instance.
+  identity_store_associations.[N].identity_store_type
+    string    Identity source type.
+  identity_store_associations.[N].authentication_type
+    string    Login authentication type.
+  identity_store_associations.[N].provisioning_type.[N]
+    array<string>    Provisioning type.
+  identity_store_associations.[N].status
+    string    Whether the identity source is enabled.
+```
 
 ## Output Examples
 

@@ -44,11 +44,11 @@ hcloud KooMap ShowSpurCount --skeleton
 ```json
 {
   "body": {
-    "accuracy": "value",
-    "height": "value",
-    "latitude": "value",
-    "longitude": "value",
-    "taskId": "value"
+    "accuracy": "string",
+    "height": "string",
+    "latitude": "string",
+    "longitude": "string",
+    "taskId": "string"
   }
 }
 ```

@@ -36,9 +36,7 @@ hcloud DLI ShowDataMaskStrategyUserAuth --cli-profile=profileName --project_id=v
 ```text
   strategy_id
     string    脱敏策略ID。
-  users
-    array    用户信息。
-  users.user_id
+  users.[N].user_id
     string    用户ID。
 ```
 

@@ -78,19 +78,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "databases": [
       {
-        "db_name": "value",
-        "enterprise_id": "value",
-        "enterprise_name": "value",
-        "id": "value",
-        "instance_name": "value",
-        "ip": "value",
-        "port": "value",
-        "status": "value",
-        "type": "value",
-        "version": "value"
+        "db_name": "rds1",
+        "enterprise_id": 0,
+        "enterprise_name": "default",
+        "id": "123751d3ee2f47aea64822e98318c6a8in01",
+        "instance_name": "rds1",
+        "ip": "192.168.0.119",
+        "port": 3306,
+        "status": true,
+        "type": "MySQL",
+        "version": 8
       }
     ],
-    "total_count": 1
+    "total_count": 0
   },
   "path": {
     "instance_id": "value",

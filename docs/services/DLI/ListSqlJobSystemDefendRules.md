@@ -32,29 +32,25 @@ hcloud DLI ListSqlJobSystemDefendRules --cli-profile=profileName --project_id=va
 成功响应（HTTP 201）字段：
 
 ```text
-  rules
-    array    系统预制规则信息。
-  rules.actions
-    array    可执行的动作
-  rules.category
+  rules.[N].actions.[N]
+    array<string>    可执行的动作
+  rules.[N].category
     string    规则状态类型
-  rules.desc
+  rules.[N].desc
     string    规则描述
-  rules.engines
-    array    支持的引擎
-  rules.no_limit
+  rules.[N].engines.[N]
+    array<string>    支持的引擎
+  rules.[N].no_limit
     boolean    规则是否有限制值
-  rules.param
-    string    -
-  rules.param.defaultValue
+  rules.[N].param.defaultValue
     integer    阀值默认值
-  rules.param.desc
+  rules.[N].param.desc
     string    描述
-  rules.param.max
+  rules.[N].param.max
     integer    阀值上限
-  rules.param.min
+  rules.[N].param.min
     integer    阀值下限
-  rules.rule_id
+  rules.[N].rule_id
     string    规则类型
   total_count
     integer    总个数。
@@ -73,12 +69,7 @@ hcloud DLI ListSqlJobSystemDefendRules --cli-profile=profileName --project_id=va
       "desc": "string",
       "engines": "spark",
       "no_limit": true,
-      "param": {
-        "defaultValue": 20,
-        "desc": "string",
-        "max": 120,
-        "min": 20
-      },
+      "param": "string",
       "rule_id": "static_0001"
     }
   ],

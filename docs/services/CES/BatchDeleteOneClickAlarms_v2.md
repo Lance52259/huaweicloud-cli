@@ -55,7 +55,7 @@ hcloud CES BatchDeleteOneClickAlarms/v2 --skeleton
 ```json
 {
   "body": {
-    "action_type": "value",
+    "action_type": "string",
     "one_click_alarm_ids": [
       {}
     ]

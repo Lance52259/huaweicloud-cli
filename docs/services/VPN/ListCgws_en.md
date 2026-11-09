@@ -38,54 +38,46 @@ hcloud VPN ListCgws --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  customer_gateways
-    array    Specifies customer gateway information.
-  customer_gateways.bgp_asn
-    integer    Specifies the BGP ASN of the gateway.
-  customer_gateways.ca_certificate
-    string    -
-  customer_gateways.ca_certificate.expire_time
-    string    Specifies the time when the certificate expires.
-  customer_gateways.ca_certificate.id
-    string    Specifies a certificate ID.
-  customer_gateways.ca_certificate.is_updatable
-    boolean    Specifies whether the certificate content can be updated.
-  customer_gateways.ca_certificate.issuer
-    string    Specifies the certificate issuer.
-  customer_gateways.ca_certificate.serial_number
-    string    Specifies the certificate serial number.
-  customer_gateways.ca_certificate.signature_algorithm
-    string    Specifies the signature algorithm.
-  customer_gateways.ca_certificate.subject
-    string    Specifies the certificate subject.
-  customer_gateways.created_at
-    string    Specifies the creation time.
-  customer_gateways.id
+  customer_gateways.[N].id
     string    Specifies a gateway ID.
-  customer_gateways.id_type
-    string    Specifies the identifier type of a customer gateway.
-  customer_gateways.id_value
-    string    Specifies the identifier of a customer gateway.
-  customer_gateways.name
+  customer_gateways.[N].name
     string    Specifies a gateway name.
-  customer_gateways.tags
-    array    Specifies a tag.
-  customer_gateways.tags.key
-    string    Specifies a tag key.
-  customer_gateways.tags.value
-    string    Specifies a tag value.
-  customer_gateways.updated_at
+  customer_gateways.[N].bgp_asn
+    integer    Specifies the BGP ASN of the gateway.
+  customer_gateways.[N].id_type
+    string    Specifies the identifier type of a customer gateway.
+  customer_gateways.[N].id_value
+    string    Specifies the identifier of a customer gateway.
+  customer_gateways.[N].ca_certificate.id
+    string    Specifies a certificate ID.
+  customer_gateways.[N].ca_certificate.serial_number
+    string    Specifies the certificate serial number.
+  customer_gateways.[N].ca_certificate.signature_algorithm
+    string    Specifies the signature algorithm.
+  customer_gateways.[N].ca_certificate.issuer
+    string    Specifies the certificate issuer.
+  customer_gateways.[N].ca_certificate.subject
+    string    Specifies the certificate subject.
+  customer_gateways.[N].ca_certificate.expire_time
+    string    Specifies the time when the certificate expires.
+  customer_gateways.[N].ca_certificate.is_updatable
+    boolean    Specifies whether the certificate content can be updated.
+  customer_gateways.[N].created_at
+    string    Specifies the creation time.
+  customer_gateways.[N].updated_at
     string    Specifies the update time.
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  customer_gateways.[N].tags.[N].key
+    string    Specifies a tag key.
+  customer_gateways.[N].tags.[N].value
+    string    Specifies a tag value.
   total_count
     integer    Specifies the total number of customer gateways of the tenant.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

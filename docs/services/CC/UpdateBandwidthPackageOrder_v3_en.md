@@ -32,6 +32,12 @@ hcloud CC UpdateBandwidthPackageOrder/v3 --cli-profile=profileName --domain_id=v
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

@@ -50,10 +50,10 @@ hcloud SWR ExecuteGcSchedule --skeleton
     "parameters": {
       "delete_untagged": true,
       "dry_run": true,
-      "workers": 1
+      "workers": 0
     },
     "schedule": {
-      "type": "value"
+      "type": "Manual"
     }
   },
   "path": {

@@ -70,8 +70,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": "value",
-    "group_name": "value",
+    "group_id": "7dc07653-a46d-44f7-ac27-5471bf98ace2",
+    "group_name": "Server group name.",
     "host_id_list": [
       {}
     ]

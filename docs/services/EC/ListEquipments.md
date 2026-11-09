@@ -32,6 +32,34 @@ hcloud EC ListEquipments --cli-profile=profileName --domain_id=value --ieg_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  equipments.[N].id
+    string    智能企业网关设备ID
+  equipments.[N].ieg_id
+    string    智能企业网关ID
+  equipments.[N].esn
+    string    esn
+  equipments.[N].name
+    string    设备名字
+  equipments.[N].type
+    string    设备类型
+  equipments.[N].ha_type
+    string    高可用类型
+  equipments.[N].version
+    string    设备软件版本
+  equipments.[N].active_at
+    string    激活时间
+  equipments.[N].go_live_at
+    string    上线时间
+  equipments.[N].start_up_at
+    string    设备启动时间
+  equipments.[N].cloud_access_status
+    string    VPN状态
+  equipments.[N].status
+    string    状态
+```
 
 ## 输出示例
 

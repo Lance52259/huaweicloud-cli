@@ -63,8 +63,8 @@ hcloud AIDataLake ListV2ResourceTags --skeleton
 {
   "path": {
     "project_id": "value",
-    "resource_id": "value",
-    "resource_type": "value"
+    "resource_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "resource_type": "aidatalake-workspace"
   },
   "query": {
     "limit": 1,
@@ -85,9 +85,96 @@ hcloud AIDataLake ListV2ResourceTags --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    **参数解释**：资源标签的键。
+    **约束限制**：不能以空格开头或结尾，也不能以_sys_开头。
+    **取值范围**：长度1~128的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
+    **默认取值**：不涉及。
+  tags.[N].value
+    string    **参数解释**：资源标签的值。
+    **约束限制**：不涉及。
+    **取值范围**：长度0~255的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
+    **默认取值**：不涉及。
+  sys_tags.[N].key
+    string    **参数解释**：系统标签键。
+    **约束限制**：不涉及。
+    **取值范围**：目前仅支持 _sys_enterprise_project_id。
+    **默认取值**：不涉及。
+  sys_tags.[N].value
+    string    **参数解释**：系统标签值。企业项目ID，获取方法，请参见[获取企业项目ID](aidatalake_02_0042.xml)。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~64个字符，由英文字母、数字和中划线组成。
+    **默认取值**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "sys_tags": [
+    {
+      "key": "_sys_enterprise_project_id",
+      "value": "01049549-82cd-4b2b-9733-ddb94350c125"
+    }
+  ],
+  "tags": [
+    {
+      "key": "key1",
+      "value": "value1"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

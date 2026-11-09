@@ -119,14 +119,14 @@ hcloud OptVerse UpdateAlgorithm/v1 --skeleton
 ```json
 {
   "body": {
-    "build_command": "value",
-    "create_at": 1,
-    "description": "value",
-    "env": "value",
-    "id": "value",
-    "lang": "value",
-    "name": "value",
-    "project_id": "value"
+    "build_command": "string",
+    "create_at": 0,
+    "description": "string",
+    "env": "string",
+    "id": "string",
+    "lang": "c++",
+    "name": "string",
+    "project_id": "string"
   },
   "path": {
     "algorithm_id": "value",

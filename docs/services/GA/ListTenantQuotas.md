@@ -29,6 +29,18 @@ hcloud GA ListTenantQuotas --cli-profile=profileName --domain_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  quotas.resources.[N].type
+    string    配额标识。
+  quotas.resources.[N].min
+    integer    配额的最小阈值。
+  quotas.resources.[N].max
+    integer    配额的最大阈值。
+  quotas.resources.[N].quota
+    integer    配额大小。
+```
 
 ## 输出示例
 

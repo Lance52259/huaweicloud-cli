@@ -60,18 +60,18 @@ hcloud DAS CreateInstanceConnection --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "engine_type": "value",
+    "database_name": "string",
+    "engine_type": "string",
     "is_save_password": true,
-    "network_type": "value",
+    "network_type": "gaussdb",
     "node_ids": [
       {}
     ],
-    "password": "value",
-    "port": 1,
-    "remarks": "value",
+    "password": "string",
+    "port": 0,
+    "remarks": "string",
     "sql_record_flag": true,
-    "username": "value"
+    "username": "string"
   },
   "path": {
     "instance_id": "value",

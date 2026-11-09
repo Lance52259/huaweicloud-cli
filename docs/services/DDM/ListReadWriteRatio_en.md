@@ -70,6 +70,24 @@ hcloud DDM ListReadWriteRatio --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  readWriteRatioList.[N].lastUpdated
+    string    Last execution time.
+  readWriteRatioList.[N].readCount
+    string    Reads.
+  readWriteRatioList.[N].relationTables
+    string    Associated tables.
+  readWriteRatioList.[N].schema
+    string    Schema name.
+  readWriteRatioList.[N].table
+    string    Logical table name.
+  readWriteRatioList.[N].writeCount
+    string    Writes.
+  totalRecord
+    integer    Number of read/write weight monitoring records on DDM.
+```
 
 ## Output Examples
 

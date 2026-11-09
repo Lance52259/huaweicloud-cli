@@ -64,9 +64,9 @@ hcloud GaussDB UpdateBackupOffsitePolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "destination_project_id": "value",
-      "destination_region": "value",
-      "keep_days": 1,
+      "destination_project_id": "string",
+      "destination_region": "string",
+      "keep_days": 0,
       "open_auto_backup": true,
       "open_incremental_backup": true
     }

@@ -50,7 +50,7 @@ hcloud VPC NeutronUpdateNetwork/v2 --skeleton
   "body": {
     "network": {
       "admin_state_up": true,
-      "name": "value",
+      "name": "string",
       "port_security_enabled": true
     }
   },

@@ -45,10 +45,10 @@ hcloud Workspace CreatePolicyTemplate --skeleton
 {
   "body": {
     "policy_group": {
-      "description": "value",
-      "policies": "value",
-      "policy_group_name": "value",
-      "policy_group_type": "value"
+      "description": "string",
+      "policies": "string",
+      "policy_group_name": "string",
+      "policy_group_type": "string"
     }
   },
   "path": {

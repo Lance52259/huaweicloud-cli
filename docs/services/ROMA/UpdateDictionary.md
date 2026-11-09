@@ -54,11 +54,11 @@ hcloud ROMA UpdateDictionary --skeleton
 ```json
 {
   "body": {
-    "extend_one": "value",
-    "extend_two": "value",
-    "name": "value",
-    "order": 1,
-    "remark": "value"
+    "extend_one": "string",
+    "extend_two": "string",
+    "name": "string",
+    "order": 0,
+    "remark": "string"
   },
   "path": {
     "dict_id": "value",

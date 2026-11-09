@@ -28,8 +28,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - aidatalake-endpoint-flink: Flink engine endpoint.
       - aidatalake-compute: Compute resource.
     **Default Value**: N/A.
-  --engine_types.[N]
-    optional    array<string>    query    **Parameter Description**: Endpoint engine type list.
+  --engine_types
+    optional    array    query    **Parameter Description**: Endpoint engine type list.
     **Constraints**: N/A.
     **Value Range**: 
       - AuraJob: AuraJob engine.
@@ -57,16 +57,20 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Value Range**: _sys_enterprise_project_id，Enterprise project ID.
     **Default Value**: N/A.
   --sys_tags.[N].values.[N]
-    optional    array<string>    body    **Parameter Description**: System tag value list.
+    optional    array<string>    body    **Parameter Description**: System tag value. Enterprise project ID, for how to obtain, see[Obtain enterprise project ID](aidatalake_02_0042.xml)。
     **Constraints**: N/A.
+    **Value Range**: Length is 0-255 characters.
+    **Default Value**: N/A.
   --tags.[N].key
     optional    string    body    **Parameter Description**: Resource tag key.
     **Constraints**: N/A.
     **Value Range**: Length is 1-128 characters.
     **Default Value**: N/A.
   --tags.[N].values.[N]
-    optional    array<string>    body    **Parameter Description**: Resource tag value list.
-    **Constraints**: Maximum 20 strings. Each string maximum 255 characters.
+    optional    array<string>    body    **Parameter Description**: Resource tag value.
+    **Constraints**: N/A.
+    **Value Range**: Length is 0-255 characters.
+    **Default Value**: N/A.
   --without_any_tag
     optional    boolean    body    **Parameter Description**: Does not contain any tags.
     **Constraints**: N/A.
@@ -95,13 +99,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "resource_name",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "_sys_enterprise_project_id",
         "values": [
           {}
         ]
@@ -109,20 +113,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "tag_key",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value",
-    "resource_type": "value"
+    "resource_type": "aidatalake-workspace"
   },
   "query": {
-    "engine_types.[N]": [
+    "engine_types": [
       "value1"
     ]
   }
@@ -141,9 +145,77 @@ hcloud AIDataLake CountV2TagResources --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    **Parameter Description**: Tag resource instance count.
+    **Value Range**: 0~2147483647。
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "total_count": 1
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

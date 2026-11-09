@@ -40,8 +40,8 @@
     **约束限制**：不涉及。
     **取值范围**：0~1000000000。
     **默认取值**：0。
-  --tags.[N]
-    optional    array<string>    query    **参数解释**：标签过滤条件，支持多个标签。格式为 key#value1,value2，用英文逗号分隔多个值。
+  --tags
+    optional    array    query    **参数解释**：标签过滤条件，支持多个标签。格式为 key#value1,value2，用英文逗号分隔多个值。
     **约束限制**：最多10个标签。
 ```
 
@@ -69,7 +69,7 @@ hcloud AIDataLake ListV2Computes --skeleton
     "limit": 1,
     "name": "value",
     "offset": 1,
-    "tags.[N]": [
+    "tags": [
       "value1"
     ]
   }
@@ -88,9 +88,112 @@ hcloud AIDataLake ListV2Computes --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    **参数解释**：总记录数。
+    **取值范围**：0~10000。
+  computes.[N]
+    array<string>    **参数解释**：计算资源详细信息（Create/Show返回）。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "computes": [
+    {
+      "capacity": [
+        {
+          "capacity": 0,
+          "resource_id": "string",
+          "spec_code": "string",
+          "type": "string"
+        }
+      ],
+      "charge_mode": {},
+      "create_time": {},
+      "creator": {
+        "domain_id": "string",
+        "domain_name": "string",
+        "user_id": "string",
+        "user_name": "string"
+      },
+      "description": {},
+      "error": {
+        "error_code": "string",
+        "error_msg": "string"
+      },
+      "id": {},
+      "name": {},
+      "prometheus_config": {
+        "aom_prometheus_id": "prometheus-001",
+        "enable": false
+      },
+      "properties": {
+        "{*}": "string"
+      },
+      "status": {},
+      "tags": [
+        {
+          "key": "string",
+          "value": "string"
+        }
+      ],
+      "update_time": {}
+    }
+  ],
+  "total": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

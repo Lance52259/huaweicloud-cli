@@ -89,9 +89,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bottom": 1,
-    "dest_rule_id": "value",
-    "top": 1
+    "bottom": 0,
+    "dest_rule_id": "string",
+    "top": 0
   },
   "path": {
     "acl_rule_id": "value",

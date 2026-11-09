@@ -34,6 +34,22 @@ hcloud CodeArtsRepo ListRepositoryLanguages/v4 --cli-profile=profileName --repos
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  languages.[N].color
+    string    **参数解释：**
+    颜色。
+  languages.[N].label
+    string    **参数解释：**
+    语言类型。
+  languages.[N].value
+    number    **参数解释：**
+    比重。
+  status
+    string    **参数解释：**
+    返回状态。
+```
 
 ## 输出示例
 

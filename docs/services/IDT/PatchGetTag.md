@@ -44,7 +44,7 @@ hcloud IDT PatchGetTag --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
       "ids": [

@@ -70,14 +70,14 @@ hcloud ROMA CheckApisV2 --skeleton
 ```json
 {
   "body": {
-    "api_id": "value",
-    "group_id": "value",
-    "match_mode": "value",
-    "name": "value",
-    "req_method": "value",
-    "req_uri": "value",
-    "roma_app_id": "value",
-    "type": "value"
+    "api_id": "string",
+    "group_id": "string",
+    "match_mode": "NORMAL",
+    "name": "string",
+    "req_method": "GET",
+    "req_uri": "string",
+    "roma_app_id": "string",
+    "type": "path"
   },
   "path": {
     "instance_id": "value",

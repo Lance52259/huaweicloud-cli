@@ -80,10 +80,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "attachment_id": "value",
-    "comment": "value",
-    "comment_id": "value"
+    "action": "TERMINATE",
+    "attachment_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "comment": "string",
+    "comment_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f"
   },
   "path": {
     "project_id": "value",

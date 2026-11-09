@@ -106,30 +106,30 @@ hcloud MetaStudio CreateAsyncTtsJob --skeleton
 ```json
 {
   "body": {
-    "action_output_external_url": "value",
-    "audio_format": "value",
+    "action_output_external_url": "https://{endpoint}/f40579bcc9f146f7aad308882a052295/415885a1f1f245389fe179a02f75d8a9?AccessKeyId=TO34W7XKB17XRAXO4ORG\u0026Expires=1705545755\u0026x-obs-security-token=gQpjbi1ub3J0aC00jMvnckIomHWumw8JQBkzk9yZgOH",
+    "audio_format": "WAV",
     "callback_config": {
-      "callback_url": "value"
+      "callback_url": "string"
     },
-    "channels": 1,
+    "channels": 0,
     "gen_srt": true,
     "is_concurrent_resource": true,
     "is_vocabulary_config_enable": true,
     "need_timestamp": true,
-    "output_external_url": "value",
-    "pitch": 1,
-    "priority": 1,
+    "output_external_url": "https://{endpoint}/f40579bcc9f146f7aad308882a052295/415885a1f1f245389fe179a02f75d8a9?AccessKeyId=TO34W7XKB17XRAXO4ORG\u0026Expires=1705545755\u0026x-obs-security-token=gQpjbi1ub3J0aC00jMvnckIomHWumw8JQBkzk9yZgOH",
+    "pitch": 0,
+    "priority": 5,
     "silence_flag": true,
-    "silence_time_ms": 1,
+    "silence_time_ms": 1000,
     "slice_segments": true,
-    "speed": 1,
-    "srt_len": 1,
-    "srt_line_limit": 1,
-    "srt_output_external_url": "value",
-    "text": "value",
-    "tts_text": "value",
-    "voice_asset_id": "value",
-    "volume": 1
+    "speed": 0,
+    "srt_len": 28,
+    "srt_line_limit": 10,
+    "srt_output_external_url": "https://{endpoint}/f40579bcc9f146f7aad308882a052295/415885a1f1f245389fe179a02f75d8a9?AccessKeyId=TO34W7XKB17XRAXO4ORG\u0026Expires=1705545755\u0026x-obs-security-token=gQpjbi1ub3J0aC00jMvnckIomHWumw8JQBkzk9yZgOH",
+    "text": "string",
+    "tts_text": "string",
+    "voice_asset_id": "string",
+    "volume": 100
   },
   "path": {
     "project_id": "value"

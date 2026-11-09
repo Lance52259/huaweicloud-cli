@@ -55,16 +55,16 @@ hcloud BCS UpdateInstance --skeleton
     "is_delete_org": true,
     "node_orgs": [
       {
-        "name": "value",
-        "node_count": 1,
-        "pvc_name": "value"
+        "name": "string",
+        "node_count": 0,
+        "pvc_name": "string"
       }
     ],
     "publicips": [
       {
-        "id": "value",
-        "public_ip_address": "value",
-        "status": "value"
+        "id": "string",
+        "public_ip_address": "string",
+        "status": "string"
       }
     ]
   },

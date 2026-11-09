@@ -70,25 +70,25 @@ hcloud VOD ModifySubtitle --skeleton
   "body": {
     "add_subtitles": [
       {
-        "language": "value",
+        "language": "string",
         "obs_info": {
-          "bucket": "value",
-          "object": "value",
-          "region": "value"
+          "bucket": "string",
+          "object": "string",
+          "region": "string"
         },
-        "type": "value"
+        "type": "VTT"
       }
     ],
-    "asset_id": "value",
-    "default_language": "value",
-    "delete_mode": "value",
+    "asset_id": "string",
+    "default_language": "string",
+    "delete_mode": "0",
     "delete_subtitles": [
       {
-        "language": "value",
-        "type": "value"
+        "language": "string",
+        "type": "VTT"
       }
     ],
-    "repackage_mode": "value"
+    "repackage_mode": "0"
   },
   "path": {
     "project_id": "value"

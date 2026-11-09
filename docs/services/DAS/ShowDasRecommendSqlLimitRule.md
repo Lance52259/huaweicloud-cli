@@ -50,11 +50,11 @@ hcloud DAS ShowDasRecommendSqlLimitRule --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "node_id": "value",
-    "rds_recommendation_type": "value",
-    "recommend_count": 1,
-    "taurus_recommendation_type": "value"
+    "engine_type": "string",
+    "node_id": "string",
+    "rds_recommendation_type": "string",
+    "recommend_count": 0,
+    "taurus_recommendation_type": "string"
   },
   "path": {
     "instance_id": "value",
@@ -81,7 +81,7 @@ hcloud DAS ShowDasRecommendSqlLimitRule --cli-profile=profileName --cli-jsonInpu
   instance_id
     string    实例id
   sql_limit_infos.[N].raw_sql.session_id
-    number    会话id
+    integer    会话id
   sql_limit_infos.[N].raw_sql.host
     string    主机ip
   sql_limit_infos.[N].raw_sql.sql

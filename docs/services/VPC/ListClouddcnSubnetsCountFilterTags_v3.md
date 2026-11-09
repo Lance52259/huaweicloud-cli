@@ -42,7 +42,7 @@ hcloud VPC ListClouddcnSubnetsCountFilterTags/v3 --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]

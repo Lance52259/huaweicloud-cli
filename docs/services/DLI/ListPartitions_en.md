@@ -67,6 +67,32 @@ hcloud DLI ListPartitions --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Request result. Value true indicates that the request is executed successfully. Value false indicates that the request fails to be executed.
+  message
+    string    Information
+  partitions.partition_infos.[N].create_time
+    integer    Created
+  partitions.partition_infos.[N].last_access_time
+    integer    Last update time.
+  partitions.partition_infos.[N].last_ddl_time
+    integer    Execution time of the last DDL statement. The timestamp is in seconds.
+  partitions.partition_infos.[N].locations.[N]
+    array<string>    Path. This parameter is displayed only for foreign tables.
+  partitions.partition_infos.[N].num_files
+    integer    Number of files in a partition.
+  partitions.partition_infos.[N].num_rows
+    integer    Total rows in the partition.
+  partitions.partition_infos.[N].partition_name
+    string    Partition name.
+  partitions.partition_infos.[N].total_size
+    integer    Total size of data in the partition, in bytes.
+  partitions.total_count
+    integer    Total number.
+```
 
 ## Output Examples
 

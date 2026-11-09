@@ -34,6 +34,464 @@ hcloud CodeArtsRepo ShowRepository/v4 --cli-profile=profileName --repository_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    仓库ID。
+  description
+    string    **参数解释：**
+    仓库描述信息。
+  name
+    string    **参数解释：**
+    仓库名称。
+  name_with_namespace
+    string    **参数解释：**
+    仓库完整名称。
+  path
+    string    **参数解释：**
+    仓库路径。
+  path_with_namespace
+    string    **参数解释：**
+    仓库完整路径。
+  created_at
+    string    **参数解释：**
+    创建时间。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  archived
+    boolean    **参数解释：**
+    是否归档。
+  ssh_url_to_repo
+    string    **参数解释：**
+    仓库ssh地址。
+  http_url_to_repo
+    string    **参数解释：**
+    仓库http地址。
+  project_id
+    string    **参数解释：**
+    仓库所属项目ID。
+  project_name
+    string    **参数解释：**
+    仓库所属项目名称。
+  develop_mode
+    string    **参数解释：**
+    仓库开发模式。
+    **取值范围：**
+    - normal
+    - CR
+  moderation_result
+    boolean    **参数解释：**
+    审核状态。
+  default_branch
+    string    **参数解释：**
+    仓库默认分支
+    **约束限制：**
+    不涉及。
+  avatar_url
+    string    **参数解释：**
+    仓库图标url
+    **约束限制：**
+    不涉及。
+  star_count
+    integer    **参数解释：**
+    关注数
+    **约束限制：**
+    不涉及。
+  forks_count
+    integer    **参数解释：**
+    fork数
+    **约束限制：**
+    不涉及。
+  open_issues_count
+    integer    **参数解释：**
+    开启issue数
+    **约束限制：**
+    不涉及。
+  open_merge_requests_count
+    integer    **参数解释：**
+    开启中的CR、MR数量
+    **约束限制：**
+    不涉及。
+  last_activity_at
+    string    **参数解释：**
+    最后活跃时间
+    **约束限制：**
+    不涉及。
+  namespace.id
+    integer    **参数解释：**
+    命名空间ID。
+    **约束限制：**
+    不涉及。
+  namespace.name
+    string    **参数解释：**
+    命名空间名称。
+    **约束限制：**
+    不涉及。
+  namespace.path
+    string    **参数解释：**
+    路径。
+    **约束限制：**
+    不涉及。
+  namespace.develop_mode
+    string    **参数解释：**
+    开发模式。
+    **约束限制：**
+    不涉及。
+  namespace.kind
+    string    **参数解释：**
+    类型。
+    **约束限制：**
+    不涉及。
+  namespace.full_path
+    string    **参数解释：**
+    完整路径。
+    **约束限制：**
+    不涉及。
+  namespace.full_name
+    string    **参数解释：**
+    完整名称。
+    **约束限制：**
+    不涉及。
+  namespace.parent_id
+    integer    **参数解释：**
+    父级ID。
+    **约束限制：**
+    不涉及。
+  namespace.visibility_level
+    integer    **参数解释：**
+    可见级别。
+    **约束限制：**
+    不涉及。
+  namespace.enable_file_control
+    boolean    **参数解释：**
+    开启文件权限控制。
+    **约束限制：**
+    不涉及。
+  namespace.owner_id
+    integer    **参数解释：**
+    所有人ID。
+    **约束限制：**
+    不涉及。
+  empty_repo
+    boolean    **参数解释：**
+    空仓库
+    **约束限制：**
+    不涉及。
+  starred
+    boolean    **参数解释：**
+    是否已关注
+    **约束限制：**
+    不涉及。
+  visibility
+    string    **参数解释：**
+    仓库可见等级
+    **约束限制：**
+    不涉及。
+  security_tag
+    string    **参数解释：**
+    仓库保密等级
+    **约束限制：**
+    不涉及。
+  security
+    string    **参数解释：**
+    仓库保密等级
+    **约束限制：**
+    不涉及。
+  network_type
+    string    **参数解释：**
+    网络类型
+    **约束限制：**
+    不涉及。
+  owner.id
+    integer    **参数解释：**
+     用户id
+    **约束限制：**
+    不涉及。
+  owner.name
+    string    **参数解释：**
+     用户名称
+    **约束限制：**
+    不涉及。
+  owner.username
+    string    **参数解释：**
+     用户名
+    **约束限制：**
+    不涉及。
+  owner.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active，激活。
+    - blocked，禁用。
+  owner.service_license_status
+    integer    **参数解释：**
+     服务级权限状态 0：停用 1：启用
+    **约束限制：**
+    不涉及。
+  owner.name_cn
+    string    **参数解释：**
+     用户中文名称
+    **约束限制：**
+    不涉及。
+  owner.nick_name
+    string    **参数解释：**
+     用户昵称
+    **约束限制：**
+    不涉及。
+  owner.tenant_name
+    string    **参数解释：**
+     租户名称
+    **约束限制：**
+    不涉及。
+  creator.id
+    integer    **参数解释：**
+     用户id
+    **约束限制：**
+    不涉及。
+  creator.name
+    string    **参数解释：**
+     用户名称
+    **约束限制：**
+    不涉及。
+  creator.username
+    string    **参数解释：**
+     用户名
+    **约束限制：**
+    不涉及。
+  creator.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active，激活。
+    - blocked，禁用。
+  creator.service_license_status
+    integer    **参数解释：**
+     服务级权限状态 0：停用 1：启用
+    **约束限制：**
+    不涉及。
+  creator.name_cn
+    string    **参数解释：**
+     用户中文名称
+    **约束限制：**
+    不涉及。
+  creator.nick_name
+    string    **参数解释：**
+     用户昵称
+    **约束限制：**
+    不涉及。
+  creator.tenant_name
+    string    **参数解释：**
+     租户名称
+    **约束限制：**
+    不涉及。
+  creator_id
+    integer    **参数解释：**
+    创建者ID
+    **约束限制：**
+    不涉及。
+  forked_from_repository.id
+    integer    **参数解释：**
+    仓库ID。
+  forked_from_repository.description
+    string    **参数解释：**
+    仓库描述信息。
+  forked_from_repository.name
+    string    **参数解释：**
+    仓库名称。
+  forked_from_repository.name_with_namespace
+    string    **参数解释：**
+    仓库完整名称。
+  forked_from_repository.path
+    string    **参数解释：**
+    仓库路径。
+  forked_from_repository.path_with_namespace
+    string    **参数解释：**
+    仓库完整路径。
+  forked_from_repository.created_at
+    string    **参数解释：**
+    创建时间。
+  forked_from_repository.updated_at
+    string    **参数解释：**
+    更新时间。
+  forked_from_repository.archived
+    boolean    **参数解释：**
+    是否归档。
+  forked_from_repository.ssh_url_to_repo
+    string    **参数解释：**
+    仓库ssh地址。
+  forked_from_repository.http_url_to_repo
+    string    **参数解释：**
+    仓库http地址。
+  forked_from_repository.project_id
+    string    **参数解释：**
+    仓库所属项目ID。
+  forked_from_repository.project_name
+    string    **参数解释：**
+    仓库所属项目名称。
+  forked_from_repository.develop_mode
+    string    **参数解释：**
+    仓库开发模式。
+    **取值范围：**
+    - normal
+    - CR
+  forked_from_repository.moderation_result
+    boolean    **参数解释：**
+    审核状态。
+  encryption_status
+    string    **参数解释：**
+    仓库加密状态
+    **取值范围：**
+    - encrypting，加密中。
+    - encrypted，已加密。
+    - decrypting，解密中。
+    - decrypted，已解密。
+    **默认取值：**
+    不涉及。
+  repo_encryption_enabled
+    boolean    **参数解释：**
+    是否开启仓库加密
+    **取值范围：**
+    - true，已开启加密。
+    - false，未开启加密。
+  uuid
+    string    **参数解释：**
+    仓库唯一标识符。
+    **约束限制：**
+    不涉及。
+  ancestor_ids.[N]
+    array<integer>    **参数解释：**
+    祖先仓库ID列表。
+    **约束限制：**
+    不涉及。
+  ancestor_names.[N]
+    array<string>    **参数解释：**
+    祖先仓库名称列表。
+    **约束限制：**
+    不涉及。
+  import_status
+    string    **参数解释：**
+    导入状态。
+    **约束限制：**
+    不涉及。
+  import_url
+    string    **参数解释：**
+    导入源地址。
+    **约束限制：**
+    不涉及。
+  import_error
+    string    **参数解释：**
+    导入错误信息。
+    **约束限制：**
+    不涉及。
+  repo_type
+    string    **参数解释：**
+    仓库类型。
+    **约束限制：**
+    不涉及。
+  only_allow_merge_if_pipeline_succeeds
+    boolean    **参数解释：**
+    是否仅在流水线成功时允许合并。
+    **约束限制：**
+    不涉及。
+  request_access_enabled
+    boolean    **参数解释：**
+    是否启用访问请求。
+    **约束限制：**
+    不涉及。
+  only_allow_merge_if_all_discussions_are_resolved
+    boolean    **参数解释：**
+    是否仅在所有检视意见解决时允许合并。
+    **约束限制：**
+    不涉及。
+  merge_method
+    string    **参数解释：**
+    合并方法。
+    **约束限制：**
+    不涉及。
+  fork_network_repositories.[N].id
+    integer    **参数解释：**
+    项目ID。
+    **约束限制：**
+    不涉及。
+  fork_network_repositories.[N].path_with_namespace
+    string    **参数解释：**
+    项目路径。
+    **约束限制：**
+    不涉及。
+  permissions.repository_access.access_level
+    integer    **参数解释：**
+    访问级别。
+    **约束限制：**
+    不涉及。
+  permissions.repository_access.notification_level
+    integer    **参数解释：**
+    通知级别。
+    **约束限制：**
+    不涉及。
+  permissions.group_access.access_level
+    integer    **参数解释：**
+    访问级别。
+    **约束限制：**
+    不涉及。
+  permissions.group_access.notification_level
+    integer    **参数解释：**
+    通知级别。
+    **约束限制：**
+    不涉及。
+  repository_type
+    string    **参数解释：**
+    仓库类型。
+    **约束限制：**
+    不涉及。
+  statistics.commit_count
+    integer    **参数解释：**
+    提交数量。
+    **约束限制：**
+    不涉及。
+  statistics.storage_size
+    number    **参数解释：**
+    存储大小。
+    **约束限制：**
+    不涉及。
+  statistics.repository_size
+    number    **参数解释：**
+    仓库大小。
+    **约束限制：**
+    不涉及。
+  statistics.lfs_objects_size
+    number    **参数解释：**
+    LFS对象大小。
+    **约束限制：**
+    不涉及。
+  statistics.tenant_repo_size_limit
+    integer    **参数解释：**
+    租户仓库大小限制。
+    **约束限制：**
+    不涉及。
+  branch_count
+    integer    **参数解释：**
+    分支数量。
+    **约束限制：**
+    不涉及。
+  tag_count
+    integer    **参数解释：**
+    Tag数量。
+    **约束限制：**
+    不涉及。
+  label_count
+    integer    **参数解释：**
+    标签数量。
+    **约束限制：**
+    不涉及。
+  member_count
+    integer    **参数解释：**
+    成员数量。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

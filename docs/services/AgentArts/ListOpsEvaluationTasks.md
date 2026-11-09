@@ -89,7 +89,7 @@ hcloud AgentArts ListOpsEvaluationTasks --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
+    "limit": 10,
     "offset": 1,
     "tag_key_exists": [
       {}
@@ -97,7 +97,7 @@ hcloud AgentArts ListOpsEvaluationTasks --skeleton
     "tag_key_matches": [
       {}
     ],
-    "tag_match_policy": "value",
+    "tag_match_policy": "string",
     "tag_value_matches": [
       {}
     ]

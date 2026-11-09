@@ -363,96 +363,96 @@ hcloud MetaStudio UpdateInteractionRule --skeleton
 ```json
 {
   "body": {
-    "event_type": 1,
+    "event_type": 0,
     "hit_condition": {
-      "priority": 1,
-      "relation": "value",
+      "priority": 0,
+      "relation": "AND",
       "tags": [
         {
-          "match": "value",
-          "operation": "value",
-          "tag": "value",
-          "value": "value"
+          "match": "EQUAL",
+          "operation": "SUM",
+          "tag": "string",
+          "value": "string"
         }
       ]
     },
-    "rule_name": "value",
+    "rule_name": "string",
     "trigger": {
       "extra_layer_config": {
-        "asset_id": "value",
+        "asset_id": "string",
         "image_config": {
-          "display_duration": 1,
-          "image_url": "value"
+          "display_duration": 0,
+          "image_url": "string"
         },
-        "layer_type": "value",
+        "layer_type": "IMAGE",
         "position": {
-          "dx": 1,
-          "dy": 1,
+          "dx": 256,
+          "dy": 512,
           "layer_index": 1
         },
         "size": {
-          "height": 1,
-          "width": 1
+          "height": 0,
+          "width": 0
         },
         "text_config": {
-          "display_duration": 1,
-          "font_color": "value",
-          "font_name": "value",
-          "font_size": 1,
-          "text_context": "value",
-          "text_type": "value"
+          "display_duration": 0,
+          "font_color": "string",
+          "font_name": "string",
+          "font_size": 0,
+          "text_context": "string",
+          "text_type": "DYNAMIC"
         },
         "video_config": {
-          "display_duration": 1,
-          "video_cover_url": "value",
-          "video_url": "value"
+          "display_duration": 0,
+          "video_cover_url": "string",
+          "video_url": "string"
         }
       },
       "layer_config": {
-        "asset_id": "value",
+        "asset_id": "string",
         "image_config": {
-          "display_duration": 1,
-          "image_url": "value"
+          "display_duration": 0,
+          "image_url": "string"
         },
-        "layer_type": "value",
+        "layer_type": "IMAGE",
         "position": {
-          "dx": 1,
-          "dy": 1,
+          "dx": 256,
+          "dy": 512,
           "layer_index": 1
         },
         "size": {
-          "height": 1,
-          "width": 1
+          "height": 0,
+          "width": 0
         },
         "text_config": {
-          "display_duration": 1,
-          "font_color": "value",
-          "font_name": "value",
-          "font_size": 1,
-          "text_context": "value",
-          "text_type": "value"
+          "display_duration": 0,
+          "font_color": "string",
+          "font_name": "string",
+          "font_size": 0,
+          "text_context": "string",
+          "text_type": "DYNAMIC"
         },
         "video_config": {
-          "display_duration": 1,
-          "video_cover_url": "value",
-          "video_url": "value"
+          "display_duration": 0,
+          "video_cover_url": "string",
+          "video_url": "string"
         }
       },
-      "play_type": "value",
+      "play_type": "PLAY_NOW",
       "reply_audios": [
         {
-          "audio_name": "value",
-          "audio_url": "value"
+          "audio_name": "string",
+          "audio_url": "string"
         }
       ],
-      "reply_mode": "value",
-      "reply_order": "value",
-      "reply_role": "value",
+      "reply_mode": "SYSTEM_REPLY",
+      "reply_order": "RANDOM",
+      "reply_role": "STREAMER",
       "reply_texts": [
         {}
       ],
-      "robot_id": "value",
-      "time_window": 1
+      "robot_id": "e37a28485f684769aa537466e719629d",
+      "time_window": 0
     }
   },
   "path": {

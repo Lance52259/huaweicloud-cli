@@ -66,15 +66,15 @@ hcloud IEF CreateRule --skeleton
 {
   "body": {
     "rule": {
-      "description": "value",
-      "ief_instance_id": "value",
+      "description": "string",
+      "ief_instance_id": "string",
       "in_using": true,
-      "name": "value",
-      "source": "value",
+      "name": "string",
+      "source": "string",
       "source_resource": {
         "{*}": "value"
       },
-      "target": "value",
+      "target": "string",
       "target_resource": {
         "{*}": "value"
       }

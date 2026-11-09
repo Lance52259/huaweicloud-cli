@@ -72,6 +72,54 @@ hcloud CodeArtsRepo ListSubmodules/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].repo_id
+    integer    **Definition**
+    Repository ID.
+  [N].branch
+    string    **Definition**
+    Branch name.
+    **Range**
+    1 to 200 bytes.
+  [N].path
+    string    **Definition**
+    Branch name.
+    **Range**
+    1 to 200 bytes
+  [N].git_url
+    string    **Definition**
+    Submodule Git address.
+  [N].submodule_branch
+    string    **Definition**
+    Submodule branch name.
+    **Range**
+    1 to 200 bytes.
+  [N].namespace_uuid
+    string    Organization name/Organization name.../Repository name
+  [N].submodule_repo_id
+    integer    **Definition**
+    Submodule repository ID.
+  [N].repo_name
+    string    **Definition**
+    Submodule repository name.
+  [N].sub_commitId
+    string    **Definition**
+    Submodule repository commit.
+  [N].deployKey_status
+    integer    **Definition**:
+    Deploy key synchronization status
+    **Value range**:
+    - 0: not synchronized
+    - 1: synchronized
+  [N].status
+    integer    **Definition**
+    Submodule status.
+    **Range**
+    - 0: abnormal.
+    - 1: normal.
+```
 
 ## Output Examples
 

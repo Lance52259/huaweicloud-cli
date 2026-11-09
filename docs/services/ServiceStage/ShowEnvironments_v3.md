@@ -83,33 +83,29 @@ hcloud ServiceStage ShowEnvironments/v3 --cli-profile=profileName --cli-jsonInpu
 ```text
   count
     integer    total number of enviroment
-  environments
-    array    -
-  environments.create_time
+  environments.[N].id
+    string    -
+  environments.[N].name
+    string    -
+  environments.[N].description
+    string    -
+  environments.[N].project_id
+    string    -
+  environments.[N].enterprise_project_id
+    string    -
+  environments.[N].vpc_id
+    string    -
+  environments.[N].creator
+    string    -
+  environments.[N].create_time
     integer    创建时间。
-  environments.creator
-    string    -
-  environments.deploy_mode
-    string    -
-  environments.description
-    string    -
-  environments.enterprise_project_id
-    string    -
-  environments.id
-    string    -
-  environments.labels
-    array    -
-  environments.labels.key
-    string    -
-  environments.labels.value
-    string    -
-  environments.name
-    string    -
-  environments.project_id
-    string    -
-  environments.update_time
+  environments.[N].update_time
     integer    修改时间。
-  environments.vpc_id
+  environments.[N].deploy_mode
+    string    -
+  environments.[N].labels.[N].key
+    string    -
+  environments.[N].labels.[N].value
     string    -
 ```
 
@@ -135,6 +131,16 @@ hcloud ServiceStage ShowEnvironments/v3 --cli-profile=profileName --cli-jsonInpu
       "vpc_id": "081c539d-ed09-43b0-81d7-a87603e528b7"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

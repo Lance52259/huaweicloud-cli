@@ -53,10 +53,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "2025-07-11 03:00:00",
     "page": 1,
-    "size": 1,
-    "start_time": "value"
+    "size": 10,
+    "start_time": "2025-07-10 03:00:00"
   },
   "path": {
     "instance_id": "value",

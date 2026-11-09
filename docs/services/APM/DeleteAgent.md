@@ -42,11 +42,11 @@ hcloud APM DeleteAgent --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
+    "business_id": 0,
     "instance_list": [
       {}
     ],
-    "region": "value"
+    "region": "string"
   }
 }
 ```

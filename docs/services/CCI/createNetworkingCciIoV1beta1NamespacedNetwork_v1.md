@@ -141,68 +141,68 @@ hcloud CCI createNetworkingCciIoV1beta1NamespacedNetwork/v1 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "clusterName": "value",
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "clusterName": "string",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
-      "attachedVPC": "value",
-      "availableZone": "value",
-      "cidr": "value",
-      "networkID": "value",
-      "networkType": "value",
-      "subnetID": "value",
+      "attachedVPC": "string",
+      "availableZone": "string",
+      "cidr": "string",
+      "networkID": "string",
+      "networkType": "string",
+      "subnetID": "string",
       "subnets": [
         {
-          "cidr": "value",
-          "networkID": "value",
-          "subnetID": "value"
+          "cidr": "string",
+          "networkID": "string",
+          "subnetID": "string"
         }
       ]
     },
     "status": {
-      "message": "value",
-      "state": "value"
+      "message": "string",
+      "state": "string"
     }
   },
   "query": {

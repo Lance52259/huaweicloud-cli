@@ -95,6 +95,24 @@ hcloud APIG ListMetricData/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  datapoints.[N].average
+    integer    Average value of metric data within a rollup period. This parameter is supported only when the value of filter in the request is average.
+  datapoints.[N].max
+    integer    Maximum value of metric data within a rollup period. This parameter is supported only when the value of filter in the request is max.
+  datapoints.[N].min
+    integer    Minimum value of metric data within a rollup period. This parameter is supported only when the value of filter in the request is min.
+  datapoints.[N].sum
+    integer    Sum of metric data within a rollup period. This parameter is supported only when the value of filter in the request is sum.
+  datapoints.[N].timestamp
+    integer    Time when the metric is collected. It is a UNIX timestamp in milliseconds.
+  datapoints.[N].unit
+    string    Metric unit.
+  datapoints.[N].variance
+    integer    Variance value of metric data within a rollup period. This parameter is supported only when the value of filter in the request is variance.
+```
 
 ## Output Examples
 

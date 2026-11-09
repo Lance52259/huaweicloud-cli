@@ -62,9 +62,9 @@ hcloud DRS DownloadCompareResultFile/v3 --skeleton
 ```json
 {
   "body": {
-    "compare_job_id": "value",
-    "compare_type": "value",
-    "time_zone": "value"
+    "compare_job_id": "string",
+    "compare_type": "string",
+    "time_zone": "string"
   },
   "path": {
     "job_id": "value",

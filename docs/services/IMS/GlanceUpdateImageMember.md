@@ -47,8 +47,8 @@ hcloud IMS GlanceUpdateImageMember --skeleton
 ```json
 {
   "body": {
-    "status": "value",
-    "vault_id": "value"
+    "status": "accepted",
+    "vault_id": "string"
   },
   "path": {
     "image_id": "value",

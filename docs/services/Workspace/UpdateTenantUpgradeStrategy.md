@@ -59,17 +59,17 @@ hcloud Workspace UpdateTenantUpgradeStrategy --skeleton
   "body": {
     "apply_objects": [
       {
-        "object_id": "value",
-        "object_type": "value"
+        "object_id": "string",
+        "object_type": "DESKTOP"
       }
     ],
-    "is_force_upgrade": 1,
-    "min_version": "value",
-    "status": 1,
-    "strategy_desc": "value",
-    "strategy_name": "value",
-    "strategy_priority": 1,
-    "target_version": "value"
+    "is_force_upgrade": 0,
+    "min_version": "string",
+    "status": 0,
+    "strategy_desc": "string",
+    "strategy_name": "string",
+    "strategy_priority": 0,
+    "target_version": "string"
   },
   "path": {
     "project_id": "value",

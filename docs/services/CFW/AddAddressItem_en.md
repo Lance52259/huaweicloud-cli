@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "address_items": [
       {
-        "address": "value",
-        "address_type": 1,
-        "description": "value"
+        "address": "string",
+        "address_type": 0,
+        "description": "string"
       }
     ],
-    "set_id": "value"
+    "set_id": "string"
   },
   "path": {
     "project_id": "value"

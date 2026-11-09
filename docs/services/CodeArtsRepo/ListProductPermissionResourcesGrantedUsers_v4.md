@@ -38,6 +38,51 @@ hcloud CodeArtsRepo ListProductPermissionResourcesGrantedUsers/v4 --cli-profile=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    用户id。
+  [N].name
+    string    **参数解释：**
+    用户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].name_cn
+    string    **参数解释：**
+    用户中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].username
+    string    **参数解释：**
+    用户iam_id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].nick_name
+    string    **参数解释：**
+    用户昵称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].tenant_name
+    string    **参数解释：**
+    租户名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].email
+    string    **参数解释：**
+    用户邮箱。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].iam_id
+    string    **参数解释：**
+    用户iam_id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].service_license_status
+    integer    **参数解释：**
+    license的状态。
+```
 
 ## 输出示例
 

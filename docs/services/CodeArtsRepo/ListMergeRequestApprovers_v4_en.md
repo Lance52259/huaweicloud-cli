@@ -88,6 +88,20 @@ hcloud CodeArtsRepo ListMergeRequestApprovers/v4 --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  required_approvers_list.[N]
+    array<object>    **Definition**
+    List of mandatory approvers.
+    **Range**
+    N/A.
+  optional_approvers_list.[N]
+    array<object>    **Definition**
+    List of optional approvers.
+    **Range**
+    N/A.
+```
 
 ## Output Examples
 

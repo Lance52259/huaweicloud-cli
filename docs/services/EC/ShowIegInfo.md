@@ -35,62 +35,60 @@ hcloud EC ShowIegInfo --cli-profile=profileName --domain_id=value --ieg_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  area_id
-    string    大区ID
-  bind_ecn
-    string    绑定的企业连接网络ID
-  created_at
-    string    创建时间
-  domain_id
-    string    租户账号ID
-  enterprise_project_id
-    string    企业项目ID
-  equipment_infos
-    array    ieg设备信息
-  equipment_infos.active_at
-    string    激活时间
-  equipment_infos.cloud_access_status
-    string    VPN状态
-  equipment_infos.esn
-    string    esn
-  equipment_infos.go_live_at
-    string    上线时间
-  equipment_infos.ha_type
-    string    高可用类型
-  equipment_infos.id
-    string    智能企业网关设备ID
-  equipment_infos.ieg_id
-    string    智能企业网关ID
-  equipment_infos.name
-    string    设备名字
-  equipment_infos.start_up_at
-    string    设备启动时间
-  equipment_infos.status
-    string    状态
-  equipment_infos.type
-    string    设备类型
-  equipment_infos.version
-    string    设备软件版本
-  equipment_type
-    string    设备类型
-  frozen_effect
-    integer    冻结效果
-  high_availability
-    string    高可用性
   id
     string    智能企业网关ID
+  project_id
+    string    项目ID
+  domain_id
+    string    租户账号ID
   name
     string    智能企业网关名字
+  area_id
+    string    大区ID
+  equipment_type
+    string    设备类型
+  high_availability
+    string    高可用性
+  frozen_effect
+    integer    冻结效果
+  created_at
+    string    创建时间
+  updated_at
+    string    更新时间
+  status
+    string    状态
+  bind_ecn
+    string    绑定的企业连接网络ID
+  enterprise_project_id
+    string    企业项目ID
   order_id
     string    包周期场景下购买的订单号，按需场景下为空
   product_id
     string    包周期场景下购买的订单号，按需场景下为空
-  project_id
-    string    项目ID
-  status
+  equipment_infos.[N].id
+    string    智能企业网关设备ID
+  equipment_infos.[N].ieg_id
+    string    智能企业网关ID
+  equipment_infos.[N].esn
+    string    esn
+  equipment_infos.[N].name
+    string    设备名字
+  equipment_infos.[N].type
+    string    设备类型
+  equipment_infos.[N].ha_type
+    string    高可用类型
+  equipment_infos.[N].version
+    string    设备软件版本
+  equipment_infos.[N].active_at
+    string    激活时间
+  equipment_infos.[N].go_live_at
+    string    上线时间
+  equipment_infos.[N].start_up_at
+    string    设备启动时间
+  equipment_infos.[N].cloud_access_status
+    string    VPN状态
+  equipment_infos.[N].status
     string    状态
-  updated_at
-    string    更新时间
 ```
 
 ## 输出示例

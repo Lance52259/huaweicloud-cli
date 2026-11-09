@@ -57,11 +57,11 @@ hcloud EC UpdateEquipmentWlan --skeleton
 ```json
 {
   "body": {
-    "authentication_method": "value",
-    "encrption_method": "value",
-    "name": "value",
+    "authentication_method": "WPA",
+    "encrption_method": "TKIP",
+    "name": "string",
     "name_hided": true,
-    "password": "value",
+    "password": "string",
     "security_enabled": true,
     "support_wlan": true,
     "wlan_enabled": true
@@ -86,6 +86,26 @@ hcloud EC UpdateEquipmentWlan --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  support_wlan
+    boolean    是否支持wlan，提供给UI识别是否显示Wi-Fi配置页面
+  wlan_enabled
+    boolean    是否使能wlan，取值为true时，必须填写name、security_enabled、name_hided
+  name
+    string    Wi-Fi名称，长度1-32个字符，不支持中文字符，特殊字符只支持!~@_.?
+  security_enabled
+    boolean    是否开启无线安全，取值为true时，必须填写authentication_method、encrption_method
+  password
+    string    Wi-Fi密码，长度8-63个字符，包含大写字母、小写字母、数字、特殊字符中至少两种，不能和Wi-Fi名称及名称逆序相同，特殊字符只支持!~@_.?
+  authentication_method
+    string    认证类型
+  encrption_method
+    string    加密方式，认证类型为WPA或者WPA2时，可选TKIP、AES
+  name_hided
+    boolean    是否隐藏Wi-Fi名称
+```
 
 ## 输出示例
 

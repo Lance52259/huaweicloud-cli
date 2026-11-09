@@ -27,6 +27,24 @@ hcloud RGC ListDriftDetails --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  drift_details.[N].managed_account_id
+    string    管理员账号ID。
+  drift_details.[N].drift_type
+    string    漂移类型。
+  drift_details.[N].drift_target_id
+    string    漂移发生的纳管账号ID或注册OU ID。
+  drift_details.[N].drift_target_type
+    string    漂移目标类型，类型有account、ou和policy。
+  drift_details.[N].drift_message
+    string    漂移信息。
+  drift_details.[N].parent_organizational_unit_id
+    string    父注册OU ID。
+  drift_details.[N].solve_solution
+    string    漂移修复方法。
+```
 
 ## 输出示例
 

@@ -238,31 +238,31 @@ hcloud DWS CreateCluster --skeleton
 {
   "body": {
     "cluster": {
-      "availability_zone": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
-      "node_type": "value",
-      "number_of_cn": 1,
-      "number_of_node": 1,
-      "port": 1,
+      "availability_zone": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
+      "node_type": "string",
+      "number_of_cn": 3,
+      "number_of_node": 0,
+      "port": 8000,
       "public_ip": {
-        "band_width": 1,
-        "eip_address": "value",
-        "eip_id": "value",
-        "error_message": "value",
-        "ip_type": "value",
-        "public_bind_type": "value",
-        "status": "value"
+        "band_width": 0,
+        "eip_address": "string",
+        "eip_id": "string",
+        "error_message": "string",
+        "ip_type": "string",
+        "public_bind_type": "auto_assign",
+        "status": "string"
       },
-      "security_group_id": "value",
-      "subnet_id": "value",
+      "security_group_id": "string",
+      "subnet_id": "string",
       "tags": {
-        "key": "value",
-        "value": "value"
+        "key": "Flower",
+        "value": "rose"
       },
-      "user_name": "value",
-      "user_pwd": "value",
-      "vpc_id": "value"
+      "user_name": "dbadmin",
+      "user_pwd": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

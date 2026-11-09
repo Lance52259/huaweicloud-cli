@@ -109,22 +109,22 @@ hcloud CCE UpdatePartition/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v3",
+    "kind": "Partition",
     "metadata": {
-      "name": "value"
+      "name": "partitionName"
     },
     "spec": {
-      "category": "value",
+      "category": "category",
       "containerNetwork": [
         {
-          "subnetID": "value"
+          "subnetID": "subnetID"
         }
       ],
       "hostNetwork": {
-        "subnetID": "value"
+        "subnetID": "subnetID"
       },
-      "publicBorderGroup": "value"
+      "publicBorderGroup": "publicBorderGroup"
     }
   }
 }

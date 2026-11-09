@@ -39,6 +39,12 @@ Successful response (HTTP 200) fields:
     >Either alarm_action_rule_name or notification_save_rule can be set. If both alarm_action_rule_name and notification_save_rule are set, alarm_action_rule_name is preferred.
   sql_alarm_rules.condition_expression
     string    Condition expression
+  sql_alarm_rules.condition_expressions
+    array    -
+  sql_alarm_rules.condition_expressions.alarm_level
+    string    -
+  sql_alarm_rules.condition_expressions.condition_expression
+    string    -
   sql_alarm_rules.create_time
     integer    Creation time (mstamp)
   sql_alarm_rules.domain_id
@@ -89,9 +95,13 @@ Successful response (HTTP 200) fields:
     string    -
   sql_alarm_rules.sql_requests.log_group_name
     string    -
+  sql_alarm_rules.sql_requests.log_group_name_alias
+    string    -
   sql_alarm_rules.sql_requests.log_stream_id
     string    -
   sql_alarm_rules.sql_requests.log_stream_name
+    string    -
+  sql_alarm_rules.sql_requests.log_stream_name_alias
     string    -
   sql_alarm_rules.sql_requests.search_time_range
     integer    -
@@ -141,6 +151,12 @@ Successful response (HTTP 200) fields:
     {
       "alarm_action_rule_name": "string",
       "condition_expression": "string",
+      "condition_expressions": [
+        {
+          "alarm_level": "string",
+          "condition_expression": "string"
+        }
+      ],
       "create_time": 1628327321403,
       "domain_id": "string",
       "frequency": {
@@ -169,8 +185,10 @@ Successful response (HTTP 200) fields:
           "is_time_range_relative": true,
           "log_group_id": "string",
           "log_group_name": "string",
+          "log_group_name_alias": "string",
           "log_stream_id": "string",
           "log_stream_name": "string",
+          "log_stream_name_alias": "string",
           "search_time_range": 0,
           "search_time_range_unit": "string",
           "sql": "string",

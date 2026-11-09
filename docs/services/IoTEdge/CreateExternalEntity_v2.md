@@ -62,20 +62,20 @@ hcloud IoTEdge CreateExternalEntity/v2 --skeleton
 ```json
 {
   "body": {
-    "connection_type": "value",
-    "external_id": "value",
+    "connection_type": "CLIENT",
+    "external_id": "test",
     "mqtt_connection_info": {
-      "auth_type": "value",
-      "certificate": "value",
-      "client_id": "value",
-      "password": "value",
-      "private_key": "value",
-      "qos": 1,
-      "server_address": "value",
-      "user_name": "value"
+      "auth_type": "SECRET",
+      "certificate": "MIIGsDCCBJigAwIBAgIIdrfb4YBBxtQwDQYJKoZIhvcNAQELBQAwgZIxCzAJBgNV",
+      "client_id": "client_id",
+      "password": "password",
+      "private_key": "MIIGsDCCBJigAwIBAgIIdrfb4YBBxtQwDQYJKoZIhvcNAQELBQAwgZIxCzAJBgNV",
+      "qos": "0",
+      "server_address": "ssl://127.0.0.1:88883",
+      "user_name": "user_name"
     },
-    "protocol": "value",
-    "space_id": "value"
+    "protocol": "MQTT",
+    "space_id": "jeQDJQZltU8iKgFFoW060F5SGZka"
   },
   "path": {
     "edge_node_id": "value",

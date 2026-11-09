@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "end_time": "value",
+    "begin_time": 1618922659000,
+    "end_time": 1618922679000,
     "node_ip_list": [
       {}
     ]

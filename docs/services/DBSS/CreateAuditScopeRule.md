@@ -61,14 +61,14 @@ hcloud DBSS CreateAuditScopeRule --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "db_ids": "value",
-    "db_names": "value",
-    "db_users": "value",
-    "exception_ips": "value",
-    "rule_name": "value",
-    "source_ips": "value",
-    "source_ports": "value"
+    "action": "string",
+    "db_ids": "string",
+    "db_names": "string",
+    "db_users": "string",
+    "exception_ips": "string",
+    "rule_name": "string",
+    "source_ips": "string",
+    "source_ports": "string"
   },
   "path": {
     "instance_id": "value",

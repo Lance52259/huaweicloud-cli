@@ -64,18 +64,18 @@ hcloud Workspace RebuildDesktopPool --skeleton
 ```json
 {
   "body": {
-    "delay_time": 1,
+    "delay_time": 0,
     "desktop_ids": [
       {}
     ],
-    "encrypt_type": "value",
-    "handle_type": "value",
-    "image_id": "value",
-    "image_type": "value",
+    "encrypt_type": "KEEP",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "image_id": "string",
+    "image_type": "string",
     "is_fix": true,
-    "kms_id": "value",
-    "message": "value",
-    "os_type": "value"
+    "kms_id": "string",
+    "message": "string",
+    "os_type": "string"
   },
   "path": {
     "pool_id": "value",

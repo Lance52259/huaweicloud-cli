@@ -33,16 +33,16 @@ hcloud RC ShowStoredQuery --cli-profile=profileName --query_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  created
-    string    ResourceQL creation time
-  description
-    string    ResourceQL description
-  expression
-    string    ResourceQL expression
   id
     string    ResourceQL ID
   name
     string    ResourceQL name
+  description
+    string    ResourceQL description
+  expression
+    string    ResourceQL expression
+  created
+    string    ResourceQL creation time
   updated
     string    ResourceQL update time
 ```

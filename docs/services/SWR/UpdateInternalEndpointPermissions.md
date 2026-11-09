@@ -58,8 +58,8 @@ hcloud SWR UpdateInternalEndpointPermissions --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "permission_type": "value",
+    "action": "add",
+    "permission_type": "domainId",
     "permissions": [
       {}
     ]

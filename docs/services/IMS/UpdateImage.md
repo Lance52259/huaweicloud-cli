@@ -42,9 +42,9 @@ hcloud IMS UpdateImage --skeleton
 ```json
 {
   "body": {
-    "op": "value",
-    "path": "value",
-    "value": "value"
+    "op": "add",
+    "path": "string",
+    "value": "string"
   },
   "path": {
     "image_id": "value"

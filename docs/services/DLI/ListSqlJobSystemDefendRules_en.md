@@ -32,29 +32,25 @@ hcloud DLI ListSqlJobSystemDefendRules --cli-profile=profileName --project_id=va
 Successful response (HTTP 201) fields:
 
 ```text
-  rules
-    array    Preset rule information
-  rules.actions
-    array    Actions that can be performed
-  rules.category
+  rules.[N].actions.[N]
+    array<string>    Actions that can be performed
+  rules.[N].category
     string    Rule Status Type
-  rules.desc
+  rules.[N].desc
     string    Rule Description
-  rules.engines
-    array    Supported Engines
-  rules.no_limit
+  rules.[N].engines.[N]
+    array<string>    Supported Engines
+  rules.[N].no_limit
     boolean    Whether the rule has a limit value
-  rules.param
-    string    -
-  rules.param.defaultValue
+  rules.[N].param.defaultValue
     integer    Threshold Default Value
-  rules.param.desc
+  rules.[N].param.desc
     string    Description
-  rules.param.max
+  rules.[N].param.max
     integer    Upper Threshold
-  rules.param.min
+  rules.[N].param.min
     integer    Lower Threshold
-  rules.rule_id
+  rules.[N].rule_id
     string    Rule type
   total_count
     integer    Total number
@@ -73,12 +69,7 @@ Successful response (HTTP 201) fields:
       "desc": "string",
       "engines": "spark",
       "no_limit": true,
-      "param": {
-        "defaultValue": 20,
-        "desc": "string",
-        "max": 120,
-        "min": 20
-      },
+      "param": "string",
       "rule_id": "static_0001"
     }
   ],

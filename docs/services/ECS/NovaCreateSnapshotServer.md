@@ -57,7 +57,7 @@ hcloud ECS NovaCreateSnapshotServer --skeleton
       "metadata": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "test-image-name"
     }
   },
   "path": {

@@ -67,8 +67,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "list_ids": [
       {}
     ],
-    "list_type": 1,
-    "object_id": "value"
+    "list_type": 0,
+    "object_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -79,20 +79,20 @@ hcloud ModelArts CountTrainingJobsByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
     "without_any_tag": true,
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

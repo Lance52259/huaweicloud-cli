@@ -162,96 +162,96 @@ hcloud IDT PatchUpdateTypeDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "applicationNameEn": "value",
+        "applicationNameEn": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
+        "creator": "string",
         "curLifecycleTemplateAttached": [
           {}
         ],
-        "description": "value",
-        "descriptionEn": "value",
+        "description": "string",
+        "descriptionEn": "string",
         "designDefaultUnit": [
           {}
         ],
         "displayFlag": true,
-        "entityClass": "value",
-        "entityNumber": "value",
-        "entityType": "value",
-        "entityVersion": "value",
+        "entityClass": "string",
+        "entityNumber": "string",
+        "entityType": "string",
+        "entityVersion": "string",
         "exaShared": true,
         "extAttrConfig": [
           {}
         ],
-        "extAttrMap": "value",
+        "extAttrMap": {},
         "extAttrs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": {}
           }
         ],
-        "graphIndex": true,
-        "graphLabel": "value",
-        "id": 1,
+        "graphIndex": false,
+        "graphLabel": "string",
+        "id": 0,
         "inheritAttachTemplate": true,
         "innerModel": true,
-        "kiaguid": "value",
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "lifecycleTemplateAttached": [
           {}
         ],
-        "locationAttached": "value",
-        "logicalNumber": "value",
-        "modelType": "value",
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
+        "locationAttached": "string",
+        "logicalNumber": "string",
+        "modelType": "string",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
         "needSetNullAttrs": [
           {}
         ],
         "parentNode": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "rdmExtensionType": "value",
-        "relationshipType": "value",
+        "rdmExtensionType": "string",
+        "relationshipType": "string",
         "runTimeDefaultUnit": [
           {}
         ],
-        "securityLevel": "value",
+        "securityLevel": "string",
         "source": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "sourceAlias": "value",
-        "tableName": "value",
+        "sourceAlias": "string",
+        "tableName": "string",
         "target": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "targetAlias": "value",
+        "targetAlias": "string",
         "updateRelation": true,
-        "versionId": "value"
+        "versionId": "string"
       }
     ]
   },

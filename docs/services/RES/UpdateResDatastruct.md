@@ -65,27 +65,27 @@ hcloud RES UpdateResDatastruct --skeleton
     "behaviors": {
       "negative_behaviors": [
         {
-          "behavior_type": "value",
+          "behavior_type": "view",
           "other_uses": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ],
       "positive_behaviors": [
         {
-          "behavior_type": "value",
+          "behavior_type": "view",
           "other_uses": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ]
     },
     "item_attrs": [
       {
-        "data_type": "value",
-        "name": "value",
+        "data_type": "string",
+        "name": "string",
         "other_uses": [
           {}
         ]
@@ -93,8 +93,8 @@ hcloud RES UpdateResDatastruct --skeleton
     ],
     "user_attrs": [
       {
-        "data_type": "value",
-        "name": "value"
+        "data_type": "string",
+        "name": "string"
       }
     ]
   },

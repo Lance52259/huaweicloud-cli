@@ -75,100 +75,94 @@ hcloud ServiceStage ShowComponentsInApplication/v3 --cli-profile=profileName --c
 成功响应（HTTP 200）字段：
 
 ```text
-  components
-    array    -
-  components.application_id
-    string    -
-  components.application_name
-    string    -
-  components.creator
-    string    -
-  components.environment_id
-    string    -
-  components.environment_name
-    string    -
-  components.external_accesses
-    array    -
-  components.external_accesses.address
-    string    -
-  components.external_accesses.forward_port
-    integer    -
-  components.external_accesses.protocol
-    string    -
-  components.id
-    string    -
-  components.labels
-    array    -
-  components.labels.key
-    string    -
-  components.labels.value
-    string    -
-  components.name
-    string    -
-  components.platform_type
-    string    -
-  components.runtime_stack
-    string    -
-  components.runtime_stack.deploy_mode
-    string    -
-  components.runtime_stack.name
-    string    -
-  components.runtime_stack.type
-    string    -
-  components.runtime_stack.version
-    string    -
-  components.source
-    string    -
-  components.source.auth
-    string    -
-  components.source.kind
-    string    -
-  components.source.repo_auth
-    string    -
-  components.source.repo_namespace
-    string    -
-  components.source.repo_ref
-    string    -
-  components.source.repo_type
-    string    -
-  components.source.repo_url
-    string    -
-  components.source.storage
-    string    -
-  components.source.url
-    string    -
-  components.source.version
-    string    软件包版本
-  components.source.web_url
-    string    -
-  components.status
-    string    -
-  components.status.artifact
-    string    -
-  components.status.artifact.type
-    string    虚机类型的均为package，其他一律为iamge
-  components.status.artifact.url
-    string    软件包/镜像地址。
-  components.status.available_replica
-    integer    -
-  components.status.component_status
-    string    -
-  components.status.create_time
-    integer    创建时间。
-  components.status.creator
-    string    -
-  components.status.fail_detail
-    string    -
-  components.status.last_job_id
-    string    -
-  components.status.replica
-    integer    -
-  components.status.update_time
-    integer    修改时间。
-  components.version
-    string    -
   count
     integer    组件数量
+  components.[N].name
+    string    -
+  components.[N].labels.[N].key
+    string    -
+  components.[N].labels.[N].value
+    string    -
+  components.[N].runtime_stack.name
+    string    -
+  components.[N].runtime_stack.type
+    string    -
+  components.[N].runtime_stack.version
+    string    -
+  components.[N].runtime_stack.deploy_mode
+    string    -
+  components.[N].status.component_status
+    string    -
+  components.[N].status.available_replica
+    integer    -
+  components.[N].status.replica
+    integer    -
+  components.[N].status.fail_detail
+    string    cluster_deleted,        // 集群被删除
+    cluster_unavailable,    // 集群不可用
+    cluster_inaccessible,   // 集群无法访问
+    namespace_deleted,      // 命名空间被删除
+    namespace_unavailable,  // 命名空间不可用
+    namespace_inaccessible, // 命名空间无法访问
+    resource_deleted,       // 资源已删除
+    create_failed,          // 创建组件失败
+    delete_failed           // 删除组件失败
+  components.[N].status.last_job_id
+    string    -
+  components.[N].status.creator
+    string    -
+  components.[N].status.create_time
+    integer    创建时间。
+  components.[N].status.update_time
+    integer    修改时间。
+  components.[N].status.artifact.type
+    string    虚机类型的均为package，其他一律为iamge
+  components.[N].status.artifact.url
+    string    软件包/镜像地址。
+  components.[N].environment_name
+    string    -
+  components.[N].application_name
+    string    -
+  components.[N].environment_id
+    string    -
+  components.[N].application_id
+    string    -
+  components.[N].id
+    string    -
+  components.[N].creator
+    string    -
+  components.[N].source.kind
+    string    -
+  components.[N].source.url
+    string    -
+  components.[N].source.version
+    string    软件包版本
+  components.[N].source.storage
+    string    -
+  components.[N].source.auth
+    string    -
+  components.[N].source.repo_auth
+    string    -
+  components.[N].source.repo_namespace
+    string    -
+  components.[N].source.repo_ref
+    string    -
+  components.[N].source.repo_type
+    string    -
+  components.[N].source.web_url
+    string    -
+  components.[N].source.repo_url
+    string    -
+  components.[N].version
+    string    -
+  components.[N].platform_type
+    string    -
+  components.[N].external_accesses.[N].protocol
+    string    -
+  components.[N].external_accesses.[N].address
+    string    -
+  components.[N].external_accesses.[N].forward_port
+    integer    -
 ```
 
 ## 输出示例
@@ -225,6 +219,16 @@ hcloud ServiceStage ShowComponentsInApplication/v3 --cli-profile=profileName --c
     }
   ],
   "count": 10
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

@@ -68,6 +68,28 @@ hcloud Config ShowOrganizationPolicyAssignmentStatuses --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].organization_policy_assignment_id
+    string    Specifies the organization assignment ID.
+  value.[N].organization_policy_assignment_name
+    string    Specifies the organization assignment name.
+  value.[N].organization_policy_assignment_status
+    string    Specifies the status of the organization assignment.
+  value.[N].error_code
+    string    Specifies the error code returned when an organization assignment fails to be created or updated.
+  value.[N].error_message
+    string    Specifies the error message displayed when an organization assignment fails to be created or updated.
+  value.[N].created_at
+    string    Specifies the creation time.
+  value.[N].updated_at
+    string    Specifies the update time.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

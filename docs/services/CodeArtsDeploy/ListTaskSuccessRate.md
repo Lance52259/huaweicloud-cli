@@ -42,8 +42,8 @@ hcloud CodeArtsDeploy ListTaskSuccessRate --skeleton
 ```json
 {
   "body": {
-    "end_date": "value",
-    "start_date": "value",
+    "end_date": "2022-02-03T00:00:00Z",
+    "start_date": "2022-02-02T00:00:00Z",
     "task_ids": [
       {}
     ]

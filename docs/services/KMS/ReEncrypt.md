@@ -64,14 +64,14 @@ hcloud KMS ReEncrypt --skeleton
 ```json
 {
   "body": {
-    "cipher_text": "value",
-    "datakey_cipher_length": "value",
-    "destination_additional_authenticated_data": "value",
-    "destination_encryption_algorithm": "value",
-    "destination_key_id": "value",
-    "source_additional_authenticated_data": "value",
-    "source_encryption_algorithm": "value",
-    "source_key_id": "value"
+    "cipher_text": "string",
+    "datakey_cipher_length": "string",
+    "destination_additional_authenticated_data": "string",
+    "destination_encryption_algorithm": "string",
+    "destination_key_id": "string",
+    "source_additional_authenticated_data": "string",
+    "source_encryption_algorithm": "string",
+    "source_key_id": "string"
   },
   "path": {
     "project_id": "value"

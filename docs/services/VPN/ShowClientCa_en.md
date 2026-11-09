@@ -38,22 +38,22 @@ Successful response (HTTP 200) fields:
 ```text
   client_ca_certificate
     string    Specifies the client ca certificate.
-  client_ca_certificate.created_at
-    string    Specifies the creation time.
-  client_ca_certificate.expiration_time
-    string    Specifies the expiration time.
   client_ca_certificate.id
     string    ID
-  client_ca_certificate.issuer
-    string    Specifies an issuer.
   client_ca_certificate.name
     string    Specifies a certificate name.
-  client_ca_certificate.serial_number
-    string    Specifies a serial number.
-  client_ca_certificate.signature_algorithm
-    string    Specifies the signature algorithm of the client CA certificate.
+  client_ca_certificate.issuer
+    string    Specifies an issuer.
   client_ca_certificate.subject
     string    Specifies the body.
+  client_ca_certificate.serial_number
+    string    Specifies a serial number.
+  client_ca_certificate.expiration_time
+    string    Specifies the expiration time.
+  client_ca_certificate.signature_algorithm
+    string    Specifies the signature algorithm of the client CA certificate.
+  client_ca_certificate.created_at
+    string    Specifies the creation time.
   client_ca_certificate.updated_at
     string    Specifies the update time.
   request_id

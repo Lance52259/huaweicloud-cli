@@ -46,12 +46,12 @@ hcloud DAS ShowNodeMetrics --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": 1783063441782,
     "metric_names": [
       {}
     ],
-    "node_id": "value",
-    "start_time": 1
+    "node_id": "da304cd5bbb944de828759bc7be3d3feno01",
+    "start_time": 1783059841782
   },
   "path": {
     "node_id": "value",

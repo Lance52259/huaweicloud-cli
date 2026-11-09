@@ -121,6 +121,7 @@ Successful response (HTTP 200) fields:
 {
   "subnet": {
     "availability_zone": "aa-bb-cc",
+    "available_ip_address_count": 251,
     "cidr": "192.168.20.0/24",
     "description": "",
     "dhcp_enable": true,
@@ -128,6 +129,7 @@ Successful response (HTTP 200) fields:
       "114.xx.xx.114",
       "114.xx.xx.115"
     ],
+    "enable_network_address_usage_metrics": false,
     "extra_dhcp_opts": [
       {
         "opt_name": "ntp",

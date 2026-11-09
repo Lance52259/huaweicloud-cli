@@ -64,29 +64,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "dest_namespace": "value",
+    "description": "string",
+    "dest_namespace": "string",
     "dest_registry": {
-      "id": 1
+      "id": 0
     },
     "enabled": true,
     "filters": [
       {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       }
     ],
-    "name": "value",
+    "name": "string",
     "override": true,
-    "repo_scope_mode": "value",
+    "repo_scope_mode": "string",
     "src_registry": {
-      "id": 1
+      "id": 0
     },
     "trigger": {
       "trigger_settings": {
-        "cron": "value"
+        "cron": "string"
       },
-      "type": "value"
+      "type": "manual"
     }
   },
   "path": {

@@ -73,10 +73,10 @@ hcloud FRS DetectLiveByUrlIntl --skeleton
 ```json
 {
   "body": {
-    "action_time": "value",
-    "actions": "value",
-    "nod_threshold": 1,
-    "video_url": "value"
+    "action_time": "string",
+    "actions": "string",
+    "nod_threshold": 0,
+    "video_url": "string"
   },
   "path": {
     "project_id": "value"

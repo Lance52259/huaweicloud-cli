@@ -66,7 +66,7 @@ hcloud RocketMQ BatchResetRocketMqMessageOffsets --skeleton
     "groups": [
       {}
     ],
-    "timestamp": 1
+    "timestamp": 0
   },
   "path": {
     "instance_id": "value",

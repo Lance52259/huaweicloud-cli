@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
-  --ApiCheckInfoV2
-    required    object    body    -
   --api_id
     optional    string    body    ID of the API to be compared.
   --group_id
@@ -72,15 +70,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "ApiCheckInfoV2": "value",
-    "api_id": "value",
-    "group_id": "value",
-    "match_mode": "value",
-    "name": "value",
-    "req_method": "value",
-    "req_uri": "value",
-    "roma_app_id": "value",
-    "type": "value"
+    "api_id": "string",
+    "group_id": "string",
+    "match_mode": "NORMAL",
+    "name": "string",
+    "req_method": "GET",
+    "req_uri": "string",
+    "roma_app_id": "string",
+    "type": "path"
   },
   "path": {
     "instance_id": "value",

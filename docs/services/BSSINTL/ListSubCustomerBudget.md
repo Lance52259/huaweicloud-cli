@@ -41,7 +41,7 @@ hcloud BSSINTL ListSubCustomerBudget --skeleton
     "customer_ids": [
       {}
     ],
-    "indirect_partner_id": "value"
+    "indirect_partner_id": "dc*******78797a"
   }
 }
 ```

@@ -30,10 +30,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Pagination parameter, use the marker returned in the previous request as input to get the current page
   --region_id
     optional    string    query    Region ID
-  --sort_key.[N]
-    optional    array<string>    query    sort key list, only createdAt and updatedAt are supported
-  --sort_value.[N]
-    optional    array<string>    query    sort key list, only asc and desc are supported
+  --sort_key
+    optional    array    query    sort key list, only createdAt and updatedAt are supported
+  --sort_value
+    optional    array    query    sort key list, only asc and desc are supported
   --tag
     optional    object    query    Tag
 ```
@@ -64,10 +64,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "limit": 1,
     "marker": "value",
     "region_id": "value",
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "sort_value.[N]": [
+    "sort_value": [
       "value1"
     ],
     "tag": "value"
@@ -87,6 +87,16 @@ hcloud RC ListResources --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    Resource list
+  page_info.current_count
+    integer    Number of resources on the current page
+  page_info.next_marker
+    string    Marker for the next page
+```
 
 ## Output Examples
 

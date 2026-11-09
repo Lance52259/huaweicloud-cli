@@ -48,14 +48,14 @@ hcloud Live ModifyOttChannelInfoEncoderSettings/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
     "encoder_settings": [
       {
-        "template_id": "value"
+        "template_id": "string"
       }
     ],
-    "id": "value"
+    "id": "channelId"
   },
   "path": {
     "project_id": "value"

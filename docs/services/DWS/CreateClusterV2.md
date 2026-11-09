@@ -329,43 +329,43 @@ hcloud DWS CreateClusterV2 --skeleton
       "availability_zones": [
         {}
       ],
-      "crypt_algorithm": "value",
-      "datastore_version": "value",
-      "db_name": "value",
-      "db_password": "value",
-      "db_port": 1,
-      "dss_pool_id": "value",
-      "enterprise_project_id": "value",
-      "flavor": "value",
+      "crypt_algorithm": "string",
+      "datastore_version": "string",
+      "db_name": "string",
+      "db_password": "string",
+      "db_port": 0,
+      "dss_pool_id": "string",
+      "enterprise_project_id": "string",
+      "flavor": "string",
       "ipv6_enable": true,
-      "master_key_id": "value",
-      "master_key_name": "value",
-      "name": "value",
-      "num_cn": 1,
-      "num_node": 1,
+      "master_key_id": "string",
+      "master_key_name": "string",
+      "name": "string",
+      "num_cn": 0,
+      "num_node": 0,
       "public_ip": {
-        "band_width": 1,
-        "eip_address": "value",
-        "eip_id": "value",
-        "error_message": "value",
-        "ip_type": "value",
-        "public_bind_type": "value",
-        "status": "value"
+        "band_width": 0,
+        "eip_address": "string",
+        "eip_id": "string",
+        "error_message": "string",
+        "ip_type": "string",
+        "public_bind_type": "auto_assign",
+        "status": "string"
       },
-      "security_group_id": "value",
-      "subnet_id": "value",
+      "security_group_id": "string",
+      "subnet_id": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "Flower",
+          "value": "rose"
         }
       ],
       "volume": {
-        "capacity": 1,
-        "iops": 1,
-        "volume": "value"
+        "capacity": 0,
+        "iops": 0,
+        "volume": "string"
       },
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

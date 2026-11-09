@@ -47,10 +47,10 @@ hcloud SFSTurbo ChangeShareChargeModeV2 --skeleton
 {
   "body": {
     "bss_param": {
-      "is_auto_pay": 1,
-      "is_auto_renew": 1,
-      "period_num": 1,
-      "period_type": 1
+      "is_auto_pay": 0,
+      "is_auto_renew": 0,
+      "period_num": 0,
+      "period_type": 2
     }
   },
   "path": {

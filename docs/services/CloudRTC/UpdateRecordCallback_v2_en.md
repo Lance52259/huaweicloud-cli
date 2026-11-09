@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auth_key": "value",
-    "url": "value"
+    "auth_key": "string",
+    "url": "string"
   },
   "path": {
     "app_id": "value"

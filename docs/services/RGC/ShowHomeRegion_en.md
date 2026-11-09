@@ -27,6 +27,12 @@ hcloud RGC ShowHomeRegion --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  home_region
+    string    Region name.
+```
 
 ## Output Examples
 

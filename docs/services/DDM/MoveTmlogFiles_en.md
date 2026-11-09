@@ -35,7 +35,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     
     Not applicable.
   --node_ids.[N]
-    required    array<string>    body    Node ID List
+    required    array<string>    body    Node ID of the TMLOG to be moved.
 ```
 
 ## Examples
@@ -78,6 +78,12 @@ hcloud DDM MoveTmlogFiles --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID
+```
 
 ## Output Examples
 

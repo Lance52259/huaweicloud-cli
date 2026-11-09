@@ -78,26 +78,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "audio_files": [
         {
           "input": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
           "tracks_info": [
             {
-              "channel_layout": "value",
-              "language": "value"
+              "channel_layout": "string",
+              "language": "string"
             }
           ]
         }
       ],
       "output": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
-      "output_filename": "value"
+      "output_filename": "string"
     }
   },
   "path": {

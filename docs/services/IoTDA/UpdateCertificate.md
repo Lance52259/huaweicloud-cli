@@ -53,10 +53,10 @@ hcloud IoTDA UpdateCertificate --skeleton
 {
   "body": {
     "ocsp_enable": true,
-    "ocsp_server_ca_id": "value",
+    "ocsp_server_ca_id": "b8bcc4e2f8594d2ba59c7fc28ef8d547",
     "ocsp_ssl_enable": true,
     "provision_enable": true,
-    "template_id": "value"
+    "template_id": "61c970ce2d63eb6ee655dbf0"
   },
   "path": {
     "certificate_id": "value",

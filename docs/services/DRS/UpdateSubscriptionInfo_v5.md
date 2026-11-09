@@ -50,9 +50,9 @@ hcloud DRS UpdateSubscriptionInfo/v5 --skeleton
 ```json
 {
   "body": {
-    "consume_time": 1,
-    "description": "value",
-    "name": "value"
+    "consume_time": 0,
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "job_id": "value",

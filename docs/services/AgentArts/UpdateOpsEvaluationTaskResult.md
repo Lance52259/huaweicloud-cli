@@ -108,14 +108,14 @@ hcloud AgentArts UpdateOpsEvaluationTaskResult --skeleton
 {
   "body": {
     "correction": {
-      "reason": "value",
-      "score": "value"
+      "reason": "正确",
+      "score": "0.8"
     },
-    "evaluator_id": "value",
-    "evaluator_version": "value",
-    "item_id": "value",
+    "evaluator_id": "2",
+    "evaluator_version": "3",
+    "item_id": "x",
     "revoke": true,
-    "task_id": "value"
+    "task_id": "1769496108575576900361"
   },
   "path": {
     "task_id": "value"

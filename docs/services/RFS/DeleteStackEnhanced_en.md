@@ -68,7 +68,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "retain_all_resources": true,
-    "stack_id": "value"
+    "stack_id": "string"
   },
   "path": {
     "project_id": "value",

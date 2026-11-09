@@ -62,7 +62,7 @@ hcloud Image CreateImageHighresolutionMattingTask --skeleton
           "coord": [
             {}
           ],
-          "return_type": "value"
+          "return_type": "foreground"
         }
       }
     },

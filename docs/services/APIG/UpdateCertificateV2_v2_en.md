@@ -61,15 +61,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "algorithm_type": "value",
-    "cert_content": "value",
-    "cert_content_sign": "value",
-    "instance_id": "value",
-    "name": "value",
-    "private_key": "value",
-    "private_key_sign": "value",
-    "trusted_root_ca": "value",
-    "type": "value"
+    "algorithm_type": "RSA",
+    "cert_content": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "cert_content_sign": "string",
+    "instance_id": "f0fa1789-3b76-433b-a787-9892951c620e",
+    "name": "cert_demo",
+    "private_key": "-----BEGIN RSA PRIVATE KEY-----THIS IS YOUR PRIVATE KEY-----END RSA PRIVATE KEY-----",
+    "private_key_sign": "string",
+    "trusted_root_ca": "-----BEGIN CERTIFICATE-----THIS IS YOUR CERT CONTENT-----END CERTIFICATE-----",
+    "type": "instance"
   },
   "path": {
     "certificate_id": "value",
@@ -90,6 +90,63 @@ hcloud APIG UpdateCertificateV2/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  algorithm_type
+    string    Certificate algorithm type:
+    - RSA
+    - ECC
+    - SM2
+  common_name
+    string    Domain name.
+  create_time
+    string    Creation time.
+  id
+    string    Certificate ID.
+  instance_id
+    string    Gateway ID.
+    
+    - If type is set to global, the default value is common.
+    - If type is set to instance, a gateway ID is displayed.
+  is_has_trusted_root_ca
+    boolean    Whether a trusted root certificate (CA) exists. The value is true if trusted_root_ca exists in the bound certificate.
+  name
+    string    Certificate name.
+  not_after
+    string    Expiration time.
+  project_id
+    string    Project ID.
+  san.[N]
+    array<string>    SAN domain name.
+  signature_algorithm
+    string    Signature algorithm.
+  type
+    string    Certificate type.
+    
+    - global: Global certificate.
+    - instance: Gateway certificate.
+  update_time
+    string    Update time.
+  country.[N]
+    array<string>    Country or region.
+  issuer.[N]
+    array<string>    Issuer.
+  locality.[N]
+    array<string>    City.
+  not_before
+    string    Effective time.
+  organization.[N]
+    array<string>    Company or organization.
+  organizational_unit.[N]
+    array<string>    Department.
+  serial_number
+    string    Serial number.
+  state.[N]
+    array<string>    State or province.
+  version
+    integer    Version.
+```
 
 ## Output Examples
 

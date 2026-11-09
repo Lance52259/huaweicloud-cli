@@ -31,6 +31,8 @@
     required    string    body    传输方式
   --workspace_id
     required    string    body    工作空间id
+  --desensitize_processor_config
+    optional    string    body    脱敏处理任务
   --desensitize_processor_config.envs.[N].key
     optional    string    body    环境变量键，不能重复，配置环境变量时此项必填
   --desensitize_processor_config.envs.[N].value
@@ -39,6 +41,8 @@
     optional    integer    body    算子id，配置算子时此项必填
   --desensitize_processor_config.resource_spec
     optional    string    body    资源规格，配置算子时此项必填，示例：1Core_4GiB。具体获取方式可参考“查询可用资源规格“接口
+  --opendata_processor_config
+    optional    string    body    转opendata处理任务
   --opendata_processor_config.envs.[N].key
     optional    string    body    环境变量键，不能重复，配置环境变量时此项必填
   --opendata_processor_config.envs.[N].value
@@ -67,34 +71,34 @@ hcloud Octopus CreateCollectionRecord --skeleton
 {
   "body": {
     "agreement_confirm": true,
-    "ak": "value",
+    "ak": "string",
     "desensitize_processor_config": {
       "envs": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "processor_id": 1,
-      "resource_spec": "value"
+      "processor_id": 0,
+      "resource_spec": "string"
     },
     "opendata_processor_config": {
       "envs": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "processor_id": 1,
-      "resource_spec": "value"
+      "processor_id": 0,
+      "resource_spec": "string"
     },
     "packages": [
       {}
     ],
-    "path": "value",
-    "sk": "value",
-    "type": "value",
-    "workspace_id": "value"
+    "path": "string",
+    "sk": "string",
+    "type": "OBS(对象存储)",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -117,14 +121,12 @@ hcloud Octopus CreateCollectionRecord --cli-profile=profileName --cli-jsonInput=
 成功响应（HTTP 201）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     string    创建的导入任务id
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

@@ -50,11 +50,11 @@ hcloud DataArtsStudio CreateFactoryPendingItemsPackage --skeleton
 ```json
 {
   "body": {
-    "apply_user_id": "value",
+    "apply_user_id": "f8ccc2ff3c7748e8a7bfede38ae1cffa",
     "approver_ids": [
       {}
     ],
-    "package_name": "value",
+    "package_name": "job_0948_20250513112100444444",
     "pending_item_list": [
       {}
     ]

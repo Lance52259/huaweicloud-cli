@@ -62,26 +62,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "modules": [
       {
-        "connection_module_id": "value",
+        "connection_module_id": "00000000-0000-0000-0000-000000000000",
         "fields": [
           {
-            "connection_module_id": "value",
-            "name": "value",
-            "other": "value",
-            "template_field_id": "value",
-            "type": "value",
-            "value": "value"
+            "connection_module_id": "00000000-0000-0000-0000-000000000000",
+            "name": "string",
+            "other": "string",
+            "template_field_id": "00000000-0000-0000-0000-000000000000",
+            "type": "string",
+            "value": "string"
           }
         ],
-        "name": "value",
-        "template_id": "value"
+        "name": "string",
+        "template_id": "00000000-0000-0000-0000-000000000000"
       }
     ],
-    "parser_id": "value",
-    "title": "value"
+    "parser_id": "00000000-0000-0000-0000-000000000000",
+    "title": "Test Title"
   },
   "path": {
     "project_id": "value",

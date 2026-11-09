@@ -46,15 +46,15 @@ hcloud DLI CreateDataMaskStrategy --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "name": "value",
+    "database_name": "string",
+    "name": "string",
     "rules": [
       {
-        "column_name": "value",
-        "rule_id": "value"
+        "column_name": "string",
+        "rule_id": "string"
       }
     ],
-    "table_name": "value"
+    "table_name": "string"
   },
   "path": {
     "project_id": "value"

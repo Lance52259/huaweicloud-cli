@@ -152,31 +152,31 @@ hcloud VPC UpdateRouteTable/v2 --skeleton
 {
   "body": {
     "routetable": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "routes": {
         "add": [
           {
-            "description": "value",
-            "destination": "value",
-            "nexthop": "value",
-            "type": "value"
+            "description": "string",
+            "destination": "string",
+            "nexthop": "string",
+            "type": "string"
           }
         ],
         "del": [
           {
-            "description": "value",
-            "destination": "value",
-            "nexthop": "value",
-            "type": "value"
+            "description": "string",
+            "destination": "string",
+            "nexthop": "string",
+            "type": "string"
           }
         ],
         "mod": [
           {
-            "description": "value",
-            "destination": "value",
-            "nexthop": "value",
-            "type": "value"
+            "description": "string",
+            "destination": "string",
+            "nexthop": "string",
+            "type": "string"
           }
         ]
       }

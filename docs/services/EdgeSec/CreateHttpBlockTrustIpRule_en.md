@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "addr": "value",
-    "description": "value",
-    "followed_action_id": "value",
-    "ip_group_id": "value",
-    "name": "value",
-    "white": 1
+    "addr": "string",
+    "description": "string",
+    "followed_action_id": "string",
+    "ip_group_id": "string",
+    "name": "string",
+    "white": 0
   },
   "path": {
     "policy_id": "value"
@@ -79,44 +79,42 @@ hcloud EdgeSec CreateHttpBlockTrustIpRule --cli-profile=profileName --cli-jsonIn
 Successful response (HTTP 200) fields:
 
 ```text
-  addr
-    string    IP address/address segment
-  description
-    string    Rule description
-  followed_action_id
-    string    Attack penalty rule ID
   id
     string    Rule ID.
-  ip_group
-    string    -
-  ip_group.create_time
-    integer    Timestamp when an IP address group is created
-  ip_group.description
-    string    IP address group description
-  ip_group.id
-    string    IP address group ID
-  ip_group.ips
-    array    IP address/address segment list
-  ip_group.name
-    string    IP address group name
-  ip_group.size
-    integer    IP address/address segment size
   name
     string    Rule name.
   policy_id
     string    ID of the policy to which the rule belongs
   policy_name
     string    Name of the policy to which the rule belongs
+  timestamp
+    integer    Time when a rule is created
+  description
+    string    Rule description
   status
     integer    Rule status:
     - 0: disabled
     - 1: enabled
-  timestamp
-    integer    Time when a rule is created
+  addr
+    string    IP address/address segment
   white
     integer    - 0: Block
     - 1: Allow
     - 2: Record only
+  followed_action_id
+    string    Attack penalty rule ID
+  ip_group.id
+    string    IP address group ID
+  ip_group.name
+    string    IP address group name
+  ip_group.ips.[N]
+    array<string>    IP address/address segment list
+  ip_group.size
+    integer    IP address/address segment size
+  ip_group.description
+    string    IP address group description
+  ip_group.create_time
+    integer    Timestamp when an IP address group is created
 ```
 
 ## Output Examples

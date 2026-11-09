@@ -116,26 +116,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "abuse_config": {
       "scope": {
-        "type": "value",
-        "user_identifier": "value"
+        "type": "all_users",
+        "user_identifier": "string"
       },
       "threshold": {
         "conditions": [
           {
-            "dimension": "value",
-            "metric": "value",
-            "value": 1
+            "dimension": "input",
+            "metric": "call_count",
+            "value": 0
           }
         ],
-        "time_window_seconds": 1
+        "time_window_seconds": 0
       }
     },
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "custom_answers_id": "value",
-    "custom_answers_name": "value",
-    "description": "value",
+    "custom_answers_id": "string",
+    "custom_answers_name": "string",
+    "description": "string",
     "detect_labels": {
       "compliance_labels": [
         {}
@@ -162,24 +162,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "detect_opts": [
       {
         "enable": true,
-        "type": "value"
+        "type": "lexicon"
       }
     ],
-    "name": "value",
-    "not_supported_language_action": "value",
-    "status": "value",
+    "name": "string",
+    "not_supported_language_action": "pass",
+    "status": "enable",
     "topic_config": {
       "black_samples": [
         {}
       ],
-      "block_response": "value",
-      "custom_llm_id": "value",
-      "scope": "value",
+      "block_response": "string",
+      "custom_llm_id": "string",
+      "scope": "string",
       "sensitive_words": [
         {}
       ],
-      "topic_description": "value",
-      "topic_name": "value",
+      "topic_description": "string",
+      "topic_name": "string",
       "white_samples": [
         {}
       ]

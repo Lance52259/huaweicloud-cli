@@ -54,7 +54,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dry_run": true,
     "port": {
-      "index": 1,
+      "index": 0,
       "security_groups": [
         {}
       ]

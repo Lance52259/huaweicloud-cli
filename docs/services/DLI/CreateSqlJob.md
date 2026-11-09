@@ -81,14 +81,14 @@ hcloud DLI CreateSqlJob --skeleton
     "conf": [
       {}
     ],
-    "current_catalog": "value",
-    "currentdb": "value",
-    "engine_type": "value",
-    "queue_name": "value",
-    "sql": "value",
+    "current_catalog": "dli",
+    "currentdb": "db1",
+    "engine_type": "hetuEngine",
+    "queue_name": "q1",
+    "sql": "desc table1",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
@@ -139,13 +139,10 @@ hcloud DLI CreateSqlJob --cli-profile=profileName --cli-jsonInput=request.json
     约束限制:  无
     取值范围: 无
     默认取值: 无
-  rows
-    array    参数解释:  当语句类型为DDL时，直接返回其执行结果 示例: [["c1","int",null],["c2","string",null]]
-    约束限制:  无
-    取值范围: 无
-    默认取值: 无
-  schema
-    array    参数解释:  当语句类型为DDL时，返回其结果的列名称及类型 示例: [{"col_name": "string"},{"data_type": "string"},{"comment": "string"}]
+  rows.[N].[N]
+    array<object>    -
+  schema.[N]
+    array<object>    参数解释:  当语句类型为DDL时，返回其结果的列名称及类型 示例: [{"col_name": "string"},{"data_type": "string"},{"comment": "string"}]
     约束限制:  无
     取值范围: 无
     默认取值: 无
@@ -156,19 +153,7 @@ hcloud DLI CreateSqlJob --cli-profile=profileName --cli-jsonInput=request.json
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "is_success": true,
-  "job_id": "8ecb0777-9c70-4529-9935-29ea0946039c",
-  "job_mode": "async",
-  "job_type": "DCL",
-  "message": "success",
-  "rows": [
-    [
-      {}
-    ]
-  ],
-  "schema": "[{\"col_name\": \"string\"},{\"data_type\": \"string\"},{\"comment\": \"string\"}]"
-}
+"string"
 ```
 ### 错误响应示例（HTTP 400）
 

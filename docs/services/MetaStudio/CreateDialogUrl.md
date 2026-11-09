@@ -46,8 +46,8 @@ hcloud MetaStudio CreateDialogUrl --skeleton
 ```json
 {
   "body": {
-    "robot_id": "value",
-    "room_id": "value"
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "room_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

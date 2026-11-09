@@ -116,44 +116,44 @@ hcloud CBS ExecuteUpdateVideoInfoById --skeleton
 {
   "body": {
     "character_config": {
-      "character_id": "value",
+      "character_id": "string",
       "position": {
-        "x": 1,
-        "y": 1
+        "x": 0,
+        "y": 0
       }
     },
     "read_config": {
-      "audio_url": "value",
-      "character_position": 1,
-      "image_frame_id": "value",
+      "audio_url": "string",
+      "character_position": 0,
+      "image_frame_id": "string",
       "image_read_configs": [
         {
-          "image_id": "value",
-          "read_content": "value",
+          "image_id": "string",
+          "read_content": "string",
           "resolution": {
-            "x": 1,
-            "y": 1
+            "x": 0,
+            "y": 0
           }
         }
       ],
-      "read_content": "value",
-      "read_content_paragraph_interval": 1,
-      "read_type": 1
+      "read_content": "string",
+      "read_content_paragraph_interval": 0,
+      "read_type": 0
     },
     "tts_config": {
-      "audio_format": "value",
-      "delay": 1,
-      "pitch": "value",
-      "property": "value",
-      "sample_rate": "value",
-      "speed": 1,
-      "tts_source": 1,
-      "volume": 1
+      "audio_format": "string",
+      "delay": 0,
+      "pitch": "string",
+      "property": "string",
+      "sample_rate": "string",
+      "speed": 0,
+      "tts_source": 0,
+      "volume": 0
     },
     "video_config": {
-      "background_id": "value",
-      "logo_id": "value",
-      "resolution_type": 1,
+      "background_id": "string",
+      "logo_id": "string",
+      "resolution_type": 0,
       "show_subtitles": true
     }
   },

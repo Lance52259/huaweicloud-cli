@@ -31,6 +31,14 @@ hcloud APIG ListAppQuantitiesV2/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  authed_nums
+    integer    Number of apps that have been authorized to access APIs.
+  unauthed_nums
+    integer    Number of apps that have not been authorized to access APIs.
+```
 
 ## Output Examples
 

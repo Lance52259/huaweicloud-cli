@@ -123,12 +123,12 @@ hcloud iDMEClassicAPI DisableDataInstance --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "ids": [
         {}
       ],
-      "modifier": "value"
+      "modifier": "test1"
     }
   },
   "path": {

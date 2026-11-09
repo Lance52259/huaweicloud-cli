@@ -48,8 +48,8 @@ hcloud MetaStudio UpdateBatchKnowledgeQuestion --skeleton
   "body": {
     "question_list": [
       {
-        "question": "value",
-        "question_id": "value"
+        "question": "你叫什么名字",
+        "question_id": "a1dc20708623453fa5761e30a501c66b"
       }
     ]
   },

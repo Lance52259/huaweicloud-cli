@@ -54,19 +54,19 @@ hcloud BSSINTL ListResourceSpecsPrice --skeleton
 ```json
 {
   "body": {
-    "cloud_service_type": "value",
+    "cloud_service_type": "hws.service.type.ec2",
     "filters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "RESOURCE_SPEC",
+        "value": "ac3.2xlarge.4.linux"
       }
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 50,
+    "marker": "***",
     "need_attributes": true,
     "need_price": true,
-    "region_code": "value",
-    "resource_type": "value"
+    "region_code": "ap-southeast-1",
+    "resource_type": "hws.resource.type.vm"
   }
 }
 ```
@@ -130,6 +130,44 @@ hcloud BSSINTL ListResourceSpecsPrice --cli-profile=profileName --cli-jsonInput=
     array<integer>    销售周期数列表
   resource_spec_infos.[N].price_lists.[N].billing_usage_factor
     string    计费因子编码
+  resource_spec_infos.[N].price_lists.[N].policy_mode
+    string    定价策略模式，SIMPLE：简单定价、DIVISION：阶梯定价、CONDITION：条件选择定价
+  resource_spec_infos.[N].price_lists.[N].division_pattern.pattern_type
+    integer    阶梯类型，1：一次分档模式、2：累计分档模式
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_type
+    integer    分档类型，1：STEP，按档拆分定价、2：TIER，按最终档定价
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].begin_value
+    number    阶梯起始值
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].end_value
+    number    阶梯结束值
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].begin_unit
+    integer    阶梯起始单位
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].end_unit
+    integer    阶梯结束单位
+  resource_spec_infos.[N].price_lists.[N].division_pattern.division_list.[N].official_price
+    string    阶梯官网价
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].condition_type
+    string    条件类型，SERVICE_HOUR_TIME：时间段 PERIOD_NUM：周期数 PERIOD_TYPE：周期类型，年、月、天、小时 PURCHASE_SCENE：订购场景，订购、续订、变更 NUMBER_OF_PEOPLE：线性大小
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].condition_statement
+    string    条件表达式
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].policy_mode
+    string    定价策略类型，SIMPLE：简单定价 DIVISION：阶梯定价
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].official_price
+    string    阶梯官网价，policy_mode取值为SIMPLE时为官网价，如果取值为DIVISION，则价格在division_pattern中。
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.pattern_type
+    integer    阶梯类型，1：一次分档模式、2：累计分档模式
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_type
+    integer    分档类型，1：STEP，按档拆分定价、2：TIER，按最终档定价
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].begin_value
+    number    阶梯起始值
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].end_value
+    number    阶梯结束值
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].begin_unit
+    integer    阶梯起始单位
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].end_unit
+    integer    阶梯结束单位
+  resource_spec_infos.[N].price_lists.[N].condition_nodes.[N].division_pattern.division_list.[N].official_price
+    string    阶梯官网价
 ```
 
 ## 输出示例
@@ -163,7 +201,21 @@ hcloud BSSINTL ListResourceSpecsPrice --cli-profile=profileName --cli-jsonInput=
         {
           "billing_usage_factor": "TRAFFIC***GB",
           "charging_mode": "PERIOD",
+          "condition_nodes": [],
           "currency": "USD",
+          "division_pattern": {
+            "division_list": [
+              {
+                "begin_unit": 4,
+                "begin_value": 0,
+                "end_unit": 4,
+                "end_value": -1,
+                "official_price": "1.72"
+              }
+            ],
+            "division_type": 1,
+            "pattern_type": 2
+          },
           "offering_id": "OFF***003",
           "official_price": "300.00",
           "period_nums": [
@@ -171,7 +223,8 @@ hcloud BSSINTL ListResourceSpecsPrice --cli-profile=profileName --cli-jsonInput=
             2,
             3
           ],
-          "period_type": 3
+          "period_type": 3,
+          "policy_mode": "DIVISION"
         }
       ],
       "resource_spec": "ac3.2xlarge.2.linux",

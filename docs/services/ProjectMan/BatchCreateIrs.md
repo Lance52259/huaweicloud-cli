@@ -75,27 +75,27 @@ hcloud ProjectMan BatchCreateIrs --skeleton
         "assigned_cc": [
           {}
         ],
-        "assigned_to": "value",
-        "description": "value",
-        "done_ratio": "value",
-        "dst_program": "value",
+        "assigned_to": "b1d239f743724e228fde11fe58b228d7",
+        "description": "创建IR样例",
+        "done_ratio": "0%",
+        "dst_program": "41b5ccfa79904a9b9780005cd5ecc4d4",
         "fields": [
           {
-            "field_id": "value",
-            "name": "value",
+            "field_id": "1",
+            "name": "subject",
             "value": [
               {}
             ]
           }
         ],
-        "importance": "value",
-        "node_type": "value",
-        "parent": "value",
-        "plan_due_date": "value",
-        "plan_start_date": "value",
-        "priority": "value",
-        "src_program": "value",
-        "subject": "value",
+        "importance": "一般",
+        "node_type": "TBD_IR",
+        "parent": "string",
+        "plan_due_date": "2021-7-18",
+        "plan_start_date": "2021-7-8",
+        "priority": "低",
+        "src_program": "41b5ccfa79904a9b9780005cd5ecc4d4",
+        "subject": "创建IR样例",
         "tags": [
           {}
         ]

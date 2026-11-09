@@ -56,7 +56,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "metadata": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "test-image-name"
     }
   },
   "path": {

@@ -46,8 +46,8 @@ hcloud IdentityCenterStore UpdateUser --skeleton
   "body": {
     "operations": [
       {
-        "attribute_path": "value",
-        "attribute_value": "value"
+        "attribute_path": "string",
+        "attribute_value": "string"
       }
     ]
   },

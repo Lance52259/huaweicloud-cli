@@ -68,6 +68,24 @@ hcloud Config ShowResourceRelations --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  relations.[N].relation_type
+    string    Specifies the relationship type.
+  relations.[N].from_resource_type
+    string    Specifies the type of the source resource.
+  relations.[N].to_resource_type
+    string    Specifies the type of the destination resource.
+  relations.[N].from_resource_id
+    string    Specifies the source resource ID.
+  relations.[N].to_resource_id
+    string    Specifies the destination resource ID.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

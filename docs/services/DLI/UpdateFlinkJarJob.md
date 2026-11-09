@@ -127,53 +127,53 @@ hcloud DLI UpdateFlinkJarJob --skeleton
 ```json
 {
   "body": {
-    "checkpoint_enabled": true,
-    "checkpoint_interval": 1,
+    "checkpoint_enabled": false,
+    "checkpoint_interval": 10,
     "checkpoint_mode": 1,
-    "checkpoint_path": "value",
-    "cu_number": 1,
+    "checkpoint_path": "string",
+    "cu_number": 2,
     "dependency_files": [
       {}
     ],
     "dependency_jars": [
       {}
     ],
-    "desc": "value",
-    "entrypoint": "value",
-    "entrypoint_args": "value",
-    "execution_agency_urn": "value",
-    "feature": "value",
-    "flink_log_config": "value",
-    "flink_version": "value",
-    "image": "value",
-    "job_type": "value",
-    "log_enabled": true,
-    "main_class": "value",
+    "desc": "作业描述。",
+    "entrypoint": "string",
+    "entrypoint_args": "a",
+    "execution_agency_urn": "string",
+    "feature": "string",
+    "flink_log_config": "string",
+    "flink_version": "string",
+    "image": "string",
+    "job_type": "string",
+    "log_enabled": false,
+    "main_class": "Main.class",
     "manager_cu_number": 1,
-    "name": "value",
-    "obs_bucket": "value",
+    "name": "name",
+    "obs_bucket": "https://cc-cm.obs.cn-north-7.ulanqab.huawei.com/2019/11/lib.zip",
     "parallel_number": 1,
-    "queue_name": "value",
+    "queue_name": "queue_name",
     "resource_config": {
       "jobmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       },
-      "max_slot": 1,
-      "parallel_number": 1,
+      "max_slot": 0,
+      "parallel_number": 0,
       "taskmanager_resource_spec": {
-        "cpu": 1,
-        "memory": "value"
+        "cpu": 0,
+        "memory": "string"
       }
     },
-    "resource_config_version": "value",
-    "restart_when_exception": true,
+    "resource_config_version": "string",
+    "restart_when_exception": false,
     "resume_checkpoint": true,
-    "resume_max_num": 1,
-    "runtime_config": "value",
-    "smn_topic": "value",
-    "tm_cus": 1,
-    "tm_slot_num": 1
+    "resume_max_num": 0,
+    "runtime_config": "string",
+    "smn_topic": "告警信息",
+    "tm_cus": 0,
+    "tm_slot_num": 0
   },
   "path": {
     "job_id": 1,
@@ -194,6 +194,16 @@ hcloud DLI UpdateFlinkJarJob --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    string    执行请求是否成功。“true”表示请求执行成功。
+  job.update_time
+    integer    作业更新时间, 毫秒数。
+  message
+    string    消息内容。
+```
 
 ## 输出示例
 

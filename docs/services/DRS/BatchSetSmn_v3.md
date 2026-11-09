@@ -91,24 +91,24 @@ hcloud DRS BatchSetSmn/v3 --skeleton
   "body": {
     "alarm_notify_info": {
       "alarm_to_user": true,
-      "delay_time": 1,
-      "rpo_delay": 1,
-      "rto_delay": 1,
+      "delay_time": 0,
+      "rpo_delay": 0,
+      "rto_delay": 0,
       "subscriptions": [
         {
           "endpoints": [
             {}
           ],
-          "protocol": "value"
+          "protocol": "sms"
         }
       ],
-      "topic_urn": "value"
+      "topic_urn": "string"
     },
     "jobs": [
       {
-        "engine_type": "value",
-        "job_id": "value",
-        "status": "value"
+        "engine_type": "string",
+        "job_id": "string",
+        "status": "string"
       }
     ]
   },

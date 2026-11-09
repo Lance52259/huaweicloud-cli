@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "newName": "value",
-    "number": "value",
-    "participantID": "value"
+    "newName": "Najing Site",
+    "number": "+991111234666",
+    "participantID": "af50e9e63b4111ea9668df997d1c89da"
   },
   "query": {
     "conferenceID": "value"

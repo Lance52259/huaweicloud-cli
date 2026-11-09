@@ -57,7 +57,7 @@ hcloud CSS ShowIkThesaurus/v1 --cli-profile=profileName --project_id=value --clu
   extraStopObj
     string    Extra停词词库对象。
   updateTime
-    string    词库最近更新时间。
+    integer    词库最近更新时间。
   updateDetails
     string    更新详情。
   clusterId

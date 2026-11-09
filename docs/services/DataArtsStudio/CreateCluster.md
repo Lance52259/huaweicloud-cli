@@ -58,10 +58,10 @@ hcloud DataArtsStudio CreateCluster --skeleton
 {
   "body": {
     "charge_mode": 1,
-    "cidr_in_vpc": "value",
-    "cluster_name": "value",
-    "description": "value",
-    "flavor_id": "value",
+    "cidr_in_vpc": "10.0.0.0/8",
+    "cluster_name": "cluster1",
+    "description": "test",
+    "flavor_id": "26afb850-d3c9-42c1-81c0-583d1163e80f",
     "workspaces": [
       {}
     ]

@@ -33,6 +33,32 @@ hcloud IdentityCenterStore DescribeGroup --cli-profile=profileName --group_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  description
+    string    Group description.
+  display_name
+    string    Display name of a group.
+  external_id
+    string    Identifier assigned by an external identity source to a resource.
+  external_ids.[N].id
+    string    Resource ID issued by an external identity provider.
+  external_ids.[N].issuer
+    string    Issuer of an external ID.
+  group_id
+    string    Globally unique ID of an IAM Identity Center group in the identity source.
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  created_at
+    integer    Creation timestamp.
+  created_by
+    string    Creator.
+  updated_at
+    integer    Update timestamp.
+  updated_by
+    string    Updater.
+```
 
 ## Output Examples
 

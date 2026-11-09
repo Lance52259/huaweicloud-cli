@@ -53,9 +53,9 @@ hcloud AIDataLake CreateV2NetworkConnection --skeleton
 ```json
 {
   "body": {
-    "dest_subnet_id": "value",
-    "dest_vpc_id": "value",
-    "name": "value"
+    "dest_subnet_id": "string",
+    "dest_vpc_id": "string",
+    "name": "string"
   },
   "path": {
     "network_id": "value",
@@ -76,9 +76,83 @@ hcloud AIDataLake CreateV2NetworkConnection --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    **参数解释**：连接名称。
+  id
+    string    **参数解释**：连接id。
+  dest_vpc_id
+    string    **参数解释**：需要建立连接的vpc id。
+  dest_subnet_id
+    string    **参数解释**：需要建立连接的subnet id。
+  status
+    string    **参数解释**：网络连接状态。
+  create_time
+    string    **参数解释**：资源创建时间。
+    **取值范围**：ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSZ，UTC时间。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "dest_subnet_id": "eea4ea9c-4f63-4d04-bb79-cab69594a0c2",
+  "dest_vpc_id": "88aaa53a-bcde-4267-98fd-2359b8370af7",
+  "id": "22b76469-08e3-4937-8c1d-7aad34892be1",
+  "name": "to-hbase",
+  "status": "CREATING"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

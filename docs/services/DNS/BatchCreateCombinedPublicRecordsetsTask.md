@@ -99,15 +99,15 @@ hcloud DNS BatchCreateCombinedPublicRecordsetsTask --skeleton
 ```json
 {
   "body": {
-    "line": "value",
+    "line": "string",
     "records": [
       {}
     ],
     "recordset_name_prefixes": [
       {}
     ],
-    "ttl": 1,
-    "type": "value",
+    "ttl": 0,
+    "type": "string",
     "zone_names": [
       {}
     ]

@@ -58,13 +58,13 @@ hcloud MapDS CreateAuthentication --skeleton
   "body": {
     "cloud_services": [
       {
-        "availableZoneId": "value",
-        "cloudServiceType": "value",
-        "operationType": "value",
-        "regionId": "value",
-        "resourceId": "value",
-        "resourceSpecCode": "value",
-        "resourceType": "value"
+        "availableZoneId": "",
+        "cloudServiceType": "hws.service.type.mapds",
+        "operationType": "SUBSCRIBE",
+        "regionId": "cn-north-7",
+        "resourceId": "b08c357773574ca29db02e09fc7695abin02.cluster",
+        "resourceSpecCode": "mapds.mongodb.repset",
+        "resourceType": "hws.resource.type.mapds.cluster"
       }
     ]
   }

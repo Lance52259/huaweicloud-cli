@@ -71,6 +71,30 @@ hcloud RMS ShowOrganizationPolicyAssignmentDetailedStatus --cli-profile=profileN
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].domain_id
+    string    帐号ID。
+  value.[N].policy_assignment_id
+    string    合规规则ID。
+  value.[N].policy_assignment_name
+    string    合规规则名称。
+  value.[N].member_account_policy_assignment_status
+    string    成员帐号中配置规则的部署状态。
+  value.[N].error_code
+    string    当创建或更新合规规则失败时错误码。
+  value.[N].error_message
+    string    当创建或更新合规规则失败时错误信息。
+  value.[N].created_at
+    string    创建时间。
+  value.[N].updated_at
+    string    更新时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

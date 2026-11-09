@@ -34,31 +34,29 @@ hcloud DLI ListDatasourceConnections --cli-profile=profileName --project_id=valu
 Successful response (HTTP 200) fields:
 
 ```text
-  connections
-    array    Information about datasource connections.
-  connections.cluster_name
+  connections.[N].cluster_name
     string    Name of the Serverless Spark queue. For the datasource connection established in SQL queue mode, this field is left blank.
-  connections.connection_id
+  connections.[N].connection_id
     string    Connection ID, which is the UUID of a datasource connection.
-  connections.connection_url
+  connections.[N].connection_url
     string    Connection URL used to create a datasource association table.
-  connections.create_time
+  connections.[N].create_time
     integer    Time when a connection is created. The time is converted to a UTC timestamp.
-  connections.destination
+  connections.[N].destination
     string    Queue access address entered by the user during connection creation.
-  connections.is_success
+  connections.[N].is_success
     boolean    Whether the request is executed. Value true indicates that the request is executed.
-  connections.message
+  connections.[N].message
     string    System prompt. If execution succeeds, the message is left blank.
-  connections.name
+  connections.[N].name
     string    User-defined connection name.
-  connections.process
+  connections.[N].process
     number    Progress of the datasource connection that is being created. The value ranges from 0.0 to 1.0, indicating 0% to 100%.
-  connections.queue_list
-    array    Name of the queue bound to the current datasource connection.
-  connections.service
+  connections.[N].queue_list.[N]
+    array<string>    Name of the queue bound to the current datasource connection.
+  connections.[N].service
     string    The peer service (CloudTable/CloudTable.OpenTSDB/MRS.OpenTSDB/DWS/RDS/CSS) specified by the user during connection creation.
-  connections.state
+  connections.[N].state
     string    Connection status. CREATING: The datasource connection is being created. ACTIVE: The datasource connection is successfully created and properly connected to the destination address. FAILED: The datasource connection fails to be created. DELETED: The datasource connection has been deleted.
   count
     integer    Total number.

@@ -34,6 +34,28 @@ hcloud Organizations ShowDryRunConfig --cli-profile=profileName --policy_type=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  root.root_id
+    string    根的唯一标识符（ID）。
+  root.status
+    string    策略试运行的开启状态。enabled：启用；pending_enable：启用中；disabled：禁用；pending_disable：禁用中。
+  root.bucket_name
+    string    用户桶名称。
+  root.region_id
+    string    用户桶所在的region。
+  root.bucket_prefix
+    string    用户桶的前缀。
+  root.agency_name
+    string    委托名称。Organizations服务通过此委托将试运行日志写入用户obs桶
+  root.policy_type
+    string    试运行策略的类型名称，service_control_policy服务控制策略。
+  root.created_at
+    string    策略试运行配置的开启时间。
+  root.updated_at
+    string    策略试运行配置的更新时间。
+```
 
 ## 输出示例
 

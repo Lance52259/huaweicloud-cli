@@ -83,18 +83,18 @@ hcloud SecMaster CreatePipe/v1 --skeleton
 ```json
 {
   "body": {
-    "dataspace_id": "value",
-    "description": "value",
+    "dataspace_id": "string",
+    "description": "string",
     "mapping": {
       "{*}": {
         "is_chinese_exist": true,
-        "type": "value"
+        "type": "text"
       }
     },
-    "pipe_name": "value",
-    "shards": 1,
-    "storage_period": 1,
-    "timestamp_field": "value"
+    "pipe_name": "string",
+    "shards": 0,
+    "storage_period": 7,
+    "timestamp_field": "timestamp"
   },
   "path": {
     "project_id": "value",

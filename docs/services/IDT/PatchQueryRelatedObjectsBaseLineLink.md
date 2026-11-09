@@ -60,13 +60,13 @@ hcloud IDT PatchQueryRelatedObjectsBaseLineLink --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "latestOnly": true,
       "objectIds": [
         {}
       ],
-      "role": "value"
+      "role": "string"
     }
   },
   "path": {

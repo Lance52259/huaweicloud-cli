@@ -47,6 +47,22 @@ hcloud CDN ListShareCacheGroups/v2 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of shared cache groups.
+  share_cache_groups.[N].id
+    string    Shared cache group ID.
+  share_cache_groups.[N].group_name
+    string    Shared cache group name.
+  share_cache_groups.[N].create_time
+    integer    Time when the shared cache group is created.
+  share_cache_groups.[N].share_cache_records.[N].domain_name
+    string    Associated domain name of the shared cache group.
+  share_cache_groups.[N].primary_domain
+    string    Primary domain name of the shared cache group.
+```
 
 ## Output Examples
 

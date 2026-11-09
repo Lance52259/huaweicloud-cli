@@ -61,14 +61,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "subnetpool": {
-      "address_scope_id": "value",
-      "default_prefixlen": 1,
-      "default_quota": 1,
-      "description": "value",
-      "is_default": true,
-      "max_prefixlen": 1,
-      "min_prefixlen": 1,
-      "name": "value",
+      "address_scope_id": "string",
+      "default_prefixlen": 10,
+      "default_quota": 10,
+      "description": "description-01",
+      "is_default": false,
+      "max_prefixlen": 32,
+      "min_prefixlen": 8,
+      "name": "name-01",
       "prefixes": [
         {}
       ],

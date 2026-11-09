@@ -257,25 +257,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "alarm_notifications": {
-      "bind_notification_rule_id": "value",
+      "bind_notification_rule_id": "string",
       "notification_enable": true,
-      "notification_type": "value",
-      "notify_frequency": 1,
-      "notify_resolved": true,
-      "notify_triggered": true,
+      "notification_type": "direct",
+      "notify_frequency": 0,
+      "notify_resolved": "",
+      "notify_triggered": "",
       "route_group_enable": true,
-      "route_group_rule": "value"
+      "route_group_rule": "string"
     },
-    "alarm_rule_description": "value",
+    "alarm_rule_description": "string",
     "alarm_rule_enable": true,
-    "alarm_rule_name": "value",
-    "alarm_rule_type": "value",
-    "alias": "value",
+    "alarm_rule_name": "string",
+    "alarm_rule_type": "metric",
+    "alias": "string",
     "event_alarm_spec": {
       "alarm_rule_template_bind_enable": true,
-      "alarm_rule_template_id": "value",
-      "alarm_source": "value",
-      "event_source": "value",
+      "alarm_rule_template_id": "string",
+      "alarm_source": "systemEvent",
+      "event_source": "string",
       "monitor_objects": [
         {
           "{*}": "value"
@@ -283,20 +283,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ],
       "trigger_conditions": [
         {
-          "aggregation_window": 1,
-          "event_name": "value",
-          "frequency": "value",
-          "operator": "value",
+          "aggregation_window": 0,
+          "event_name": "string",
+          "frequency": "string",
+          "operator": "string",
           "thresholds": {
             "{*}": 1
           },
-          "trigger_type": "value"
+          "trigger_type": "immediately"
         }
       ]
     },
     "metric_alarm_spec": {
       "alarm_rule_template_bind_enable": true,
-      "alarm_rule_template_id": "value",
+      "alarm_rule_template_id": "string",
       "alarm_tags": [
         {
           "auto_tags": [
@@ -315,58 +315,58 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "{*}": "value"
         }
       ],
-      "monitor_type": "value",
+      "monitor_type": "all_metric",
       "no_data_conditions": [
         {
-          "no_data_alert_state": "value",
-          "no_data_timeframe": 1,
+          "no_data_alert_state": "",
+          "no_data_timeframe": 0,
           "notify_no_data": true
         }
       ],
       "recovery_conditions": {
-        "recovery_timeframe": 1
+        "recovery_timeframe": 0
       },
       "trigger_conditions": [
         {
-          "aggregate_type": "value",
-          "aggregation_type": "value",
-          "aggregation_window": "value",
-          "aom_monitor_level": "value",
+          "aggregate_type": "by",
+          "aggregation_type": "string",
+          "aggregation_window": "string",
+          "aom_monitor_level": "string",
           "cmdb": {
-            "app_id": "value",
+            "app_id": "string",
             "node_ids": [
               {
-                "node_id": "value",
-                "node_type": "value"
+                "node_id": "string",
+                "node_type": "string"
               }
             ]
           },
-          "expression": "value",
+          "expression": "string",
           "metric_labels": [
             {}
           ],
-          "metric_name": "value",
-          "metric_namespace": "value",
-          "metric_query_mode": "value",
-          "metric_statistic_method": "value",
-          "metric_unit": "value",
-          "mix_promql": "value",
-          "operator": "value",
-          "promql": "value",
-          "promql_expr": "value",
-          "promql_for": "value",
-          "query_match": "value",
-          "query_param": "value",
+          "metric_name": "string",
+          "metric_namespace": "string",
+          "metric_query_mode": "AOM",
+          "metric_statistic_method": "single",
+          "metric_unit": "string",
+          "mix_promql": "string",
+          "operator": "string",
+          "promql": "string",
+          "promql_expr": "string",
+          "promql_for": "string",
+          "query_match": "string",
+          "query_param": {},
           "thresholds": {
             "{*}": "value"
           },
-          "trigger_interval": "value",
-          "trigger_times": 1,
-          "trigger_type": "value"
+          "trigger_interval": "string",
+          "trigger_times": 0,
+          "trigger_type": "FIXED_RATE"
         }
       ]
     },
-    "prom_instance_id": "value"
+    "prom_instance_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -47,8 +47,8 @@ hcloud CloudDC BatchDeleteTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "tag key",
+        "value": "tag value"
       }
     ]
   },

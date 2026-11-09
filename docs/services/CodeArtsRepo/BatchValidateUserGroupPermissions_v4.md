@@ -16,7 +16,7 @@
 
 ```text
   --[N].group_id
-    required    string    body    **参数解释：**
+    optional    string    body    **参数解释：**
     **参数解释：**
     代码组id，代码组首页，Group ID后的数字Id
   --[N].group_name
@@ -34,13 +34,32 @@
 ## 请求示例
 
 ```bash
-hcloud CodeArtsRepo BatchValidateUserGroupPermissions/v4 --cli-profile=profileName --[N].group_id=value
+hcloud CodeArtsRepo BatchValidateUserGroupPermissions/v4 --cli-profile=profileName
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  [N].can_create_group
+    boolean    **参数解释：**
+    是否可以创建代码组。
+  [N].can_craete_project
+    boolean    **参数解释：**
+    是否可以创建仓库。
+  [N].can_set_group
+    boolean    **参数解释：**
+    是否可以设置代码组。
+  [N].group_id
+    integer    **参数解释：**
+    代码组id。
+  [N].group_visibility
+    string    **参数解释：**
+    可见性, private public。
+```
 
 ## 输出示例
 

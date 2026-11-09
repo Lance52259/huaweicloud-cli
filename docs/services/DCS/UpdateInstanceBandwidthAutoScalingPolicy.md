@@ -52,11 +52,11 @@ hcloud DCS UpdateInstanceBandwidthAutoScalingPolicy --skeleton
 ```json
 {
   "body": {
-    "bandwidth_usage_lower_threshold": 1,
-    "bandwidth_usage_upper_threshold": 1,
-    "scale_in_cooldown": 1,
+    "bandwidth_usage_lower_threshold": 0,
+    "bandwidth_usage_upper_threshold": 50,
+    "scale_in_cooldown": 0,
     "scale_in_enabled": true,
-    "scale_out_cooldown": 1,
+    "scale_out_cooldown": 0,
     "window_size": 1
   },
   "path": {

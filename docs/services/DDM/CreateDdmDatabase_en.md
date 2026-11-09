@@ -62,14 +62,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dn_instances": [
       {
-        "id": "value",
-        "user_name": "value",
-        "user_password": "value"
+        "id": "string",
+        "user_name": "string",
+        "user_password": "string"
       }
     ],
-    "name": "value",
-    "shard_mode": "value",
-    "shard_number": 1
+    "name": "string",
+    "shard_mode": "string",
+    "shard_number": 0
   },
   "path": {
     "instance_id": "value",
@@ -90,6 +90,14 @@ hcloud DDM CreateDdmDatabase --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    ID of the job for deleting a schema
+  name
+    string    Schema name
+```
 
 ## Output Examples
 

@@ -56,8 +56,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "switch_status": "value",
-    "weight": 1
+    "switch_status": "ON",
+    "weight": 0
   },
   "path": {
     "instance_id": "value",

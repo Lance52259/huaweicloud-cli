@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --instance_id
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
-  --OrchestrationCreate
-    required    object    body    -
   --orchestration_name
     required    string    body    Orchestration mapping rule name. 
     
@@ -77,28 +75,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "OrchestrationCreate": "value",
-    "is_preprocessing": true,
+    "is_preprocessing": false,
     "orchestration_map": [
       {
-        "intercept_length": 1,
+        "intercept_length": 2,
         "map_param_list": [
           {}
         ],
         "map_param_range": {
-          "range_end": "value",
-          "range_start": "value"
+          "range_end": "1000",
+          "range_start": "1"
         },
-        "mapped_param_value": "value"
+        "mapped_param_value": "1"
       }
     ],
     "orchestration_mapped_param": {
-      "mapped_param_location": "value",
-      "mapped_param_name": "value",
-      "mapped_param_type": "value"
+      "mapped_param_location": "header",
+      "mapped_param_name": "mapped-param",
+      "mapped_param_type": "string"
     },
-    "orchestration_name": "value",
-    "orchestration_strategy": "value"
+    "orchestration_name": "orchestration_demo",
+    "orchestration_strategy": "range"
   },
   "path": {
     "instance_id": "value",
@@ -119,6 +116,53 @@ hcloud APIG CreateOrchestration/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  is_preprocessing
+    boolean    Indicates whether the policy is a preprocessing policy. A preprocessing policy generates only temporary parameters as the input of the subsequent parameter orchestration rule. And it cannot be used as the last orchestration rule except the default orchestration rule.
+  orchestration_mapped_param.mapped_param_location
+    string    Position of the orchestrated parameter. The value can be query or header.
+  orchestration_mapped_param.mapped_param_name
+    string    Name of the request parameter after orchestration. The value can contain 1 to 128 characters, including letters, digits, and hyphens (-). It must start with a letter and cannot be the same as an existing parameter name. By default, the parameter name is transparently transmitted to the backend.
+  orchestration_mapped_param.mapped_param_type
+    string    Type of the parameter after orchestration. The value can be string or number.
+  orchestration_name
+    string    Orchestration mapping rule name. 
+    
+    The name must be 3 to 64 characters long, start with a letter and use only letters, digits, and underscores (_). It must be unique in the same gateway.
+  orchestration_strategy
+    string    Orchestration policy. Options:
+    - list
+    - hash
+    - range
+    - hash_range
+    - none_value
+    - default
+    - head_n
+    - tail_n. 
+    If the orchestration policy is list, the number of objects in orchestration_map multiplied by that in map_param_list cannot exceed 3,000.
+  orchestration_map.[N].intercept_length
+    integer    Truncation length. The value ranges from 1 to 100. This parameter is mandatory when the policy type is head_n or tail_n. If the truncation length is greater than the parameter length, the parameter truncation result is a complete parameter.
+  orchestration_map.[N].map_param_list.[N]
+    array<string>    List of parameters after mapping orchestration. This parameter is mandatory when orchestration_strategy is set to list. The list length ranges from 0 to 3000. 
+    
+    The value can contain 1 to 128 characters, including letters, digits, hyphens (-), and underscores (_).
+  orchestration_map.[N].map_param_range.range_end
+    string    Range end value. The value is a string that can be converted to an integer. After the conversion, the value of range_end ranges from 0 to 9223372036854775807. And the value of range_start cannot be greater than that of range_end.
+  orchestration_map.[N].map_param_range.range_start
+    string    Range start value. The value is a string that can be converted to an integer. After the conversion, the value of range_start ranges from 0 to 9223372036854775807. And the value of range_start cannot be greater than that of range_end.
+  orchestration_map.[N].mapped_param_value
+    string    The parameter value after orchestration can contain 1 to 128 characters, including only letters and digits. 
+    
+    This parameter is optional only when orchestration_strategy is set to hash, head_n, or tail_n, or is_preprocessing is set to false.
+  orchestration_create_time
+    string    Time when an orchestration rule was created.
+  orchestration_id
+    string    Orchestration rule ID.
+  orchestration_update_time
+    string    Time when an orchestration rule was updated.
+```
 
 ## Output Examples
 

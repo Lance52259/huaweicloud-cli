@@ -38,6 +38,12 @@ hcloud CodeArtsRepo ListGroupMergeRequestValidAssignedCandidates/v4 --cli-profil
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    User information
+```
 
 ## Output Examples
 

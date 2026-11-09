@@ -531,45 +531,45 @@ hcloud iDMEClassicAPI UpdateByAdmin --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "branch": {
-        "createTime": "value",
-        "creator": "value",
-        "id": "value",
-        "lastUpdateTime": "value",
-        "modifier": "value",
+        "createTime": "2023-12-02T03:03:07.695+0000",
+        "creator": "test1",
+        "id": "602157284411318274",
+        "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+        "modifier": "test1",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value"
+        "rdmExtensionType": "VersionModelBranch"
       },
-      "checkOutTime": "value",
-      "checkOutUserName": "value",
-      "createTime": "value",
-      "creator": "value",
-      "description": "value",
-      "id": "value",
-      "kiaguid": "value",
-      "lastUpdateTime": "value",
+      "checkOutTime": "2023-12-02T03:03:07.695+0000",
+      "checkOutUserName": "zhangsan",
+      "createTime": "2023-12-02T03:03:07.695+0000",
+      "creator": "test1",
+      "description": "this is the description used for the test.",
+      "id": "602157284411318272",
+      "kiaguid": "18409de0386546f8af4bb6c1dc5cf50f",
+      "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
       "master": {
-        "createTime": "value",
-        "creator": "value",
-        "id": "value",
-        "lastUpdateTime": "value",
-        "modifier": "value",
+        "createTime": "2023-12-02T03:03:07.695+0000",
+        "creator": "test1",
+        "id": "602157284411318273",
+        "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+        "modifier": "test1",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value"
+        "rdmExtensionType": "VersionModelMaster"
       },
-      "modifier": "value",
-      "name": "value",
+      "modifier": "test1",
+      "name": "this is the Chinese name used for testing.",
       "needSetNullAttrs": [
         {}
       ],
-      "rdmExtensionType": "value",
-      "securityLevel": "value"
+      "rdmExtensionType": "VersionModel",
+      "securityLevel": "internal"
     }
   },
   "path": {

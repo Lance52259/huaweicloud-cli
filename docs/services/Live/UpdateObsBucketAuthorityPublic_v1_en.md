@@ -50,8 +50,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket": "value",
-    "operation": 1
+    "bucket": "string",
+    "operation": 0
   },
   "path": {
     "project_id": "value"

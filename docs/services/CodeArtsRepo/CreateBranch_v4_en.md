@@ -50,14 +50,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**
     N/A.
   --related_ids.[N]
-    optional    array<string>    body    **Definition**
-    Associated work item list.
-    **Constraints**
-    None.
-    **Range**
-    None.
-    **Default Value**
-    N/A.
+    optional    array<string>    body    Associated work item No.
 ```
 
 ## Examples
@@ -77,9 +70,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch": "value",
-    "description": "value",
-    "ref": "value",
+    "branch": "string",
+    "description": "string",
+    "ref": "string",
     "related_ids": [
       {}
     ]
@@ -102,6 +95,139 @@ hcloud CodeArtsRepo CreateBranch/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  name
+    string    Branch name
+  default
+    boolean    Default branch or not
+  can_delete
+    boolean    Whether user's branch is the default branch
+  can_read
+    boolean    Default branch or not
+  can_download
+    boolean    Default branch or not
+  can_push
+    boolean    Default branch or not
+  commit.id
+    string    id
+  commit.message
+    string    Message
+  commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  commit.authored_date
+    string    Time when the branch was created.
+  commit.author_name
+    string    Creator name
+  commit.author_email
+    string    Creator's email.
+  commit.committed_date
+    string    Code commit date and time
+  commit.committer_name
+    string    Committer name
+  commit.committer_email
+    string    Committer email
+  commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  commit.verification_status
+    integer    Verification status
+  commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  commit.name
+    string    Username
+  commit.gpg_nick_name
+    string    Alias
+  commit.gpg_tenant_name
+    string    Tenant name
+  commit.gpg_user_name
+    string    Information about a specific GPG user
+  commit.short_id
+    string    Short ID
+  commit.created_at
+    string    Creation time
+  commit.title
+    string    Title
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    Associated work item ID
+  commit.relate_url.[N].related_url
+    string    Associated work item URL
+  commit.nick_name
+    string    Title
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    Username
+  commit.author_id
+    integer    Author ID.
+  merged
+    boolean    Whether all commits are merged into the default branch
+  protected
+    boolean    Protected branch or not
+  created_at
+    string    Creation time
+  creator.id
+    integer    **Definition**
+    User ID.
+  creator.name
+    string    **Definition**
+    Username.
+  creator.username
+    string    **Definition**
+    Username.
+  creator.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  creator.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  creator.avatar_url
+    string    User profile picture URL
+  creator.avatar_path
+    string    User profile picture path
+  creator.email
+    string    User email
+  creator.name_cn
+    string    Username (CN)
+  creator.web_url
+    string    User homepage
+  creator.nick_name
+    string    User alias
+  creator.tenant_name
+    string    Tenant name
+  creator.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  description
+    string    Branch description
+  create_source
+    string    Branch-based
+  create_source_exists
+    boolean    Whether the branch to be based exists
+  latest_pipeline.id
+    integer    Pipeline ID
+  latest_pipeline.web_url
+    string    Pipeline link
+  latest_pipeline.sha
+    string    commit id
+  latest_pipeline.ref
+    string    Branch
+  latest_pipeline.status
+    string    Pipeline status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  opened_mr_count
+    integer    Number of MRs that are being enabled of the branch
+  diverging_commit_counts.behind
+    integer    Number of commits that lag behind the default branch.
+  diverging_commit_counts.ahead
+    integer    Number of commits ahead of the default branch.
+```
 
 ## Output Examples
 

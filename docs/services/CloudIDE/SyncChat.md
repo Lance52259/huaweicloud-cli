@@ -52,16 +52,16 @@ hcloud CloudIDE SyncChat --skeleton
 ```json
 {
   "body": {
-    "case": "value",
-    "chat_id": "value",
-    "infer_end": true,
-    "message": "value",
+    "case": "c",
+    "chat_id": "1",
+    "infer_end": false,
+    "message": "mes",
     "meta_prompt": [
       {}
     ],
     "need_preprocess": true,
-    "task_parameters": "value",
-    "user_id": "value"
+    "task_parameters": {},
+    "user_id": "string"
   }
 }
 ```

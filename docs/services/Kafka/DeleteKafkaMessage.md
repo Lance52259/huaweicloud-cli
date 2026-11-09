@@ -46,8 +46,8 @@ hcloud Kafka DeleteKafkaMessage --skeleton
   "body": {
     "partitions": [
       {
-        "offset": 1,
-        "partition": 1
+        "offset": 0,
+        "partition": 0
       }
     ]
   },

@@ -73,15 +73,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "conf": [
       {}
     ],
-    "current_catalog": "value",
-    "currentdb": "value",
-    "engine_type": "value",
-    "queue_name": "value",
-    "sql": "value",
+    "current_catalog": "dli",
+    "currentdb": "db1",
+    "engine_type": "hetuEngine",
+    "queue_name": "q1",
+    "sql": "desc table1",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -145,13 +145,10 @@ Successful response (HTTP 200) fields:
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  rows
-    array    Parameter explanation: When the statement type is DDL, directly return its execution result Example: [ [ "c1", "int", null ], [ "c2", "string", null ] ]
-    Constraints and limitations: not have
-    Value range: not have
-    Default value: not have
-  schema
-    array    Parameter explanation: When the statement type is DDL, return the column name and type of its result Example: [ { "col_name": "string" }, { "dataotype": "string" }, { "comment": "string" } ]
+  rows.[N].[N]
+    array<object>    -
+  schema.[N]
+    array<object>    Parameter explanation: When the statement type is DDL, return the column name and type of its result Example: [ { "col_name": "string" }, { "dataotype": "string" }, { "comment": "string" } ]
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
@@ -162,19 +159,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "is_success": true,
-  "job_id": "8ecb0777-9c70-4529-9935-29ea0946039c",
-  "job_mode": "async",
-  "job_type": "DCL",
-  "message": "success",
-  "rows": [
-    [
-      {}
-    ]
-  ],
-  "schema": "[{\"col_name\": \"string\"},{\"data_type\": \"string\"},{\"comment\": \"string\"}]"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

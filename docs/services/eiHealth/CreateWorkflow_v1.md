@@ -86,52 +86,52 @@ hcloud eiHealth CreateWorkflow/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "labels": [
       {}
     ],
-    "name": "value",
-    "output_dir": "value",
-    "summary": "value",
+    "name": "demo-workflow",
+    "output_dir": "/workflow",
+    "summary": "summary",
     "tasks": [
       {
-        "app_id": "value",
-        "display_name": "value",
+        "app_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+        "display_name": "步骤1",
         "inputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
         "location": {
-          "x": 1,
-          "y": 1
+          "x": 100,
+          "y": 100
         },
-        "output_dir": "value",
+        "output_dir": "/task",
         "outputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
         "resources": {
-          "cpu": "value",
-          "cpu_type": "value",
-          "gpu": "value",
-          "gpu_type": "value",
-          "memory": "value"
+          "cpu": "1C",
+          "cpu_type": "X86",
+          "gpu": "0",
+          "gpu_type": "GPU",
+          "memory": "1G"
         },
-        "task_name": "value"
+        "task_name": "app1-1"
       }
     ],
-    "timeout": 1,
-    "version": "value"
+    "timeout": 1440,
+    "version": "1.0.0"
   },
   "path": {
     "eihealth_project_id": "value",

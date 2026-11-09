@@ -31,6 +31,22 @@ hcloud IdentityCenterStore GetSpConfigurationForDirectory --cli-profile=profileN
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  sp_oidc_config
+    string    服务提供商OIDC配置信息
+  sp_oidc_config.redirect_url
+    string    重定向地址
+  sp_saml_config
+    string    服务提供商SAML配置信息
+  sp_saml_config.acs_url
+    string    服务提供商断言响应地址
+  sp_saml_config.issuer
+    string    服务提供商签发者
+  sp_saml_config.metadata
+    string    服务提供商元数据
+```
 
 ## 输出示例
 

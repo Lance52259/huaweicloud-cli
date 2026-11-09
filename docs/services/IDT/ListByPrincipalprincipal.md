@@ -60,10 +60,10 @@ hcloud IDT ListByPrincipalprincipal --skeleton
 ```json
 {
   "body": {
-    "condition": "value",
-    "principalId": "value",
-    "principalType": "value",
-    "sortType": "value"
+    "condition": "string",
+    "principalId": "string",
+    "principalType": "ALL",
+    "sortType": "string"
   },
   "path": {
     "appName": "value",

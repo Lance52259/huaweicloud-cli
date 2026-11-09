@@ -30,6 +30,15 @@ hcloud CodeArtsRepo DeleteTenantTrustedIpAddress/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    string    **参数解释：**
+    状态码。
+    - success，表示接口请求成功。
+    - fail，表示接口请求失败。
+```
 
 ## 输出示例
 

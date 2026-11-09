@@ -86,10 +86,10 @@ hcloud GaussDBforopenGauss BindLtsConfig --skeleton
   "body": {
     "list": [
       {
-        "instance_id": "value",
-        "log_type": "value",
-        "lts_group_id": "value",
-        "lts_stream_id": "value"
+        "instance_id": "string",
+        "log_type": "audit_log",
+        "lts_group_id": "string",
+        "lts_stream_id": "string"
       }
     ]
   },

@@ -37,12 +37,10 @@ Successful response (HTTP 202) fields:
 ```text
   request_id
     string    Request ID.
-  central_network
-    string    -
   central_network.id
-    string    -
+    string    Instance ID.
   central_network.name
-    string    -
+    string    Instance name.
   central_network.description
     string    Resource description. Angle brackets (<>) are not allowed.
   central_network.created_at
@@ -50,109 +48,34 @@ Successful response (HTTP 202) fields:
   central_network.updated_at
     string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
   central_network.domain_id
-    string    -
+    string    ID of the account that the instance belongs to.
   central_network.state
-    string    -
+    string    Central network status.
+    - **AVAILABLE**
+    - **UPDATING**
+    - **FAILED**
+    - **CREATING**
+    - **DELETING**
+    - **DELETED**
+    - **RESTORING**
   central_network.enterprise_project_id
     string    ID of the enterprise project that the resource belongs to.
-  central_network.tags
-    array    Resource tags.
-  central_network.tags.key
-    string    -
-  central_network.tags.value
-    string    -
+  central_network.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  central_network.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
   central_network.default_plane_id
     string    ID of the default central network plane.
   central_network.auto_associate_route_enabled
     boolean    Whether to enable Default Route Table Association.
   central_network.auto_propagate_route_enabled
     boolean    Whether to enable Default Route Table Propagation.
-  central_network.connections
-    array    List of the enterprise router attachments on a central network.
-  central_network.connections.id
-    string    -
-  central_network.connections.plane_id
-    string    ID of the central network plane.
-  central_network.connections.global_connection_bandwidth_id
-    string    Global connection bandwidth ID.
-  central_network.connections.bandwidth_size
-    string    -
-  central_network.connections.connection_type
-    string    -
-  central_network.connections.index
-    integer    Multi-connection index code.
-  central_network.connections.connection_point_pair
-    array    Both ends of a central network connection. The length is fixed to an array of 2.
-  central_network.connections.connection_point_pair.id
-    string    -
-  central_network.connections.connection_point_pair.project_id
-    string    -
-  central_network.connections.connection_point_pair.region_id
-    string    -
-  central_network.connections.connection_point_pair.site_code
-    string    -
-  central_network.connections.connection_point_pair.instance_id
-    string    Instance ID at an end of a connection.
-  central_network.connections.connection_point_pair.parent_instance_id
-    string    Parent resource ID of the instance at an end of a connection.
-  central_network.connections.connection_point_pair.type
-    string    -
-  central_network.connections.state
-    string    -
-  central_network.er_instances
-    array    List of enterprise routers on a central network.
-  central_network.er_instances.id
-    string    -
-  central_network.er_instances.enterprise_router_id
-    string    Enterprise router ID.
-  central_network.er_instances.project_id
-    string    -
-  central_network.er_instances.region_id
-    string    -
-  central_network.er_instances.asn
-    integer    ASN of the network instance when BGP is used for routing.
-  central_network.er_instances.site_code
-    string    -
-  central_network.planes
-    array    List of central network planes.
-  central_network.planes.id
-    string    -
-  central_network.planes.name
-    string    -
-  central_network.planes.associate_er_tables
-    array    List of the enterprise routers on a central network.
-  central_network.planes.associate_er_tables.project_id
-    string    -
-  central_network.planes.associate_er_tables.region_id
-    string    -
-  central_network.planes.associate_er_tables.enterprise_router_id
-    string    Enterprise router ID.
-  central_network.planes.associate_er_tables.enterprise_router_table_id
-    string    ID of the enterprise router route table.
-  central_network.planes.custom_er_connections
-    array    Custom attachment on an enterprise router added to a central network.
-  central_network.planes.custom_er_connections.index
-    integer    Connection number.
-  central_network.planes.custom_er_connections.connection
-    string    -
-  central_network.planes.custom_er_connections.connection.project_id
-    string    -
-  central_network.planes.custom_er_connections.connection.region_id
-    string    -
-  central_network.planes.custom_er_connections.connection.enterprise_router_id
-    string    Enterprise router ID.
-  central_network.planes.custom_er_connections.connection.enterprise_router_table_id
-    string    ID of the enterprise router route table.
-  central_network.planes.exclude_er_connections
-    array    Whether to exclude the connections to enterprise routers on the central network.
-  central_network.planes.exclude_er_connections.enterprise_router_id
-    string    Enterprise router ID.
-  central_network.planes.exclude_er_connections.project_id
-    string    -
-  central_network.planes.exclude_er_connections.region_id
-    string    -
-  central_network.planes.is_full_mesh
-    boolean    Whether the full mesh is used.
+  central_network.planes.[N]
+    array<string>    Details of the central network plane.
+  central_network.er_instances.[N]
+    array<string>    List of enterprise routers on a central network.
+  central_network.connections.[N]
+    array<string>    List of the enterprise router attachments on a central network.
 ```
 
 ## Output Examples
@@ -162,94 +85,33 @@ Successful response (HTTP 202) fields:
 ```json
 {
   "central_network": {
-    "auto_associate_route_enabled": true,
-    "auto_propagate_route_enabled": true,
     "connections": [
-      {
-        "bandwidth_size": 20,
-        "connection_point_pair": [
-          {
-            "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-            "instance_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-            "parent_instance_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-            "project_id": "32f7402e18154ce5861c9989df956394",
-            "region_id": "region-abc",
-            "site_code": "site-abc",
-            "type": "ER"
-          }
-        ],
-        "connection_type": "ER-ER",
-        "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "index": 1,
-        "plane_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "state": "AVAILABLE"
-      }
+      {}
     ],
-    "created_at": "string",
-    "default_plane_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "description": "description",
-    "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-    "enterprise_project_id": "0c478f9e-73a4-4c45-b9bc-b2c3bfc0d4c0",
     "er_instances": [
-      {
-        "asn": 64512,
-        "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "project_id": "32f7402e18154ce5861c9989df956394",
-        "region_id": "region-abc",
-        "site_code": "site-abc"
-      }
+      {}
     ],
-    "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "name": "name",
     "planes": [
       {
         "associate_er_tables": [
-          {
-            "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-            "enterprise_router_table_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-            "project_id": "32f7402e18154ce5861c9989df956394",
-            "region_id": "region-abc"
-          }
+          {}
         ],
         "custom_er_connections": [
           {
             "connection": [
-              {
-                "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-                "enterprise_router_table_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-                "project_id": null,
-                "region_id": null
-              }
-            ],
-            "index": 1
+              {}
+            ]
           }
         ],
         "exclude_er_connections": [
           [
-            {
-              "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-              "project_id": "32f7402e18154ce5861c9989df956394",
-              "region_id": "region-abc"
-            }
+            {}
           ]
         ],
-        "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-        "is_full_mesh": true,
-        "name": "name"
+        "is_full_mesh": true
       }
-    ],
-    "state": "AVAILABLE",
-    "tags": [
-      {
-        "key": "key",
-        "value": "value"
-      }
-    ],
-    "updated_at": "string"
-  },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+    ]
+  }
 }
 ```
 

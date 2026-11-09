@@ -118,18 +118,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "apiVersion": "value",
+    "apiVersion": "string",
     "clusters": [
       {}
     ],
-    "kind": "value",
-    "name": "value",
-    "policyType": "value",
+    "kind": "string",
+    "name": "string",
+    "policyType": "string",
     "principal": {
       "ids": [
         {}
       ],
-      "type": "value"
+      "type": "user"
     }
   }
 }

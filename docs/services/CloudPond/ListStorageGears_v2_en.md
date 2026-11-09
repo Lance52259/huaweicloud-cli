@@ -22,10 +22,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --pay_mode.[N]
-    optional    array<string>    query    Billing mode
-  --period_num.[N]
-    optional    array<integer>    query    Purchase duration
+  --pay_mode
+    optional    array    query    Billing mode
+  --period_num
+    optional    array    query    Purchase duration
   --zone_code
     optional    string    query    Area code
 ```
@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "limit": 1,
     "marker": "value",
-    "pay_mode.[N]": [
+    "pay_mode": [
       "value1"
     ],
-    "period_num.[N]": [
+    "period_num": [
       "value1"
     ],
     "zone_code": "value"
@@ -78,38 +78,35 @@ hcloud CloudPond ListStorageGears/v2 --cli-profile=profileName --cli-jsonInput=r
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Number of records on the current page
+  storage_gears.[N].id
+    string    Storage tier ID.
+  storage_gears.[N].gear
+    integer    Storage tier, for example, 35 TB.
+  storage_gears.[N].storage_type
+    string    Storage type. SAS: high I/O; SSD: ultra-high I/O [VS_SMALL_CAP, VS_MEDIUM_CAP, VS_LARGE_CAP view storage](tag:cmcc)
+  storage_gears.[N].product_info.cloud_service_type
+    string    Cloud service type.
+  storage_gears.[N].product_info.resource_type
+    string    Resource type.
+  storage_gears.[N].product_info.resource_spec_code
+    string    Resource code.
+  storage_gears.[N].zone_code
+    string    Deployment area.
+  storage_gears.[N].sale_cycles.[N].pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  storage_gears.[N].sale_cycles.[N].period_type
+    string    Yearly/Monthly type.
+    - **year**
+  storage_gears.[N].sale_cycles.[N].period_num
+    integer    The number of sales cycles.
   page_info.next_marker
     string    Next page marker
-  storage_gears
-    array    List of supported storage tiers.
-  storage_gears.gear
-    integer    Storage tier, for example, 35 TB.
-  storage_gears.id
-    string    Storage tier ID.
-  storage_gears.product_info
-    string    -
-  storage_gears.product_info.cloud_service_type
-    string    Cloud service type.
-  storage_gears.product_info.resource_spec_code
-    string    Resource code.
-  storage_gears.product_info.resource_type
-    string    Resource type.
-  storage_gears.sale_cycles
-    array    -
-  storage_gears.sale_cycles.pay_mode
-    string    -
-  storage_gears.sale_cycles.period_num
-    integer    The number of sales cycles.
-  storage_gears.sale_cycles.period_type
-    string    -
-  storage_gears.storage_type
-    string    Storage type. SAS: high I/O; SSD: ultra-high I/O [VS_SMALL_CAP, VS_MEDIUM_CAP, VS_LARGE_CAP view storage](tag:cmcc)
-  storage_gears.zone_code
-    string    Deployment area.
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

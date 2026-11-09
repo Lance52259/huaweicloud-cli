@@ -134,22 +134,22 @@ hcloud AgentArts UpdateCoreCodeInterpreter --skeleton
     "observability": {
       "logs": {
         "enabled": true,
-        "group_id": "value",
-        "stream_id": "value"
+        "group_id": "xx-xx",
+        "stream_id": "end_user_lts_stream"
       },
       "metrics": {
         "enabled": true,
-        "instance_id": "value"
+        "instance_id": "xx-xx"
       },
       "tracing": {
         "enabled": true,
-        "service_group": "value"
+        "service_group": "app-user"
       }
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "environment",
+        "value": "production"
       }
     ]
   },

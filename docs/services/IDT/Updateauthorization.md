@@ -48,13 +48,13 @@ hcloud IDT Updateauthorization --skeleton
 ```json
 {
   "body": {
-    "entityId": "value",
-    "instanceId": "value",
+    "entityId": "string",
+    "instanceId": "string",
     "operationCodes": [
       {}
     ],
-    "principalId": "value",
-    "principalType": "value"
+    "principalId": "string",
+    "principalType": "ALL"
   },
   "path": {
     "appName": "value"

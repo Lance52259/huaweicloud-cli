@@ -21,8 +21,8 @@
     required    string    path    中心网络的ID。
   --domain_id
     required    string    path    账号ID。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
   --is_applied
     optional    boolean    query    是否被应用。
   --limit
@@ -34,10 +34,10 @@
     optional    string    query    指定排序是升序还是降序（asc为升序，desc为降序）。
   --sort_key
     optional    string    query    排序字段。
-  --state.[N]
-    optional    array<string>    query    根据状态查询，可查询多个状态。
-  --version.[N].version
-    optional    integer    body    版本标识符
+  --state
+    optional    array    query    根据状态查询，可查询多个状态。
+  --version
+    optional    array    query    根据版本查询，可查询多个版本。
 ```
 
 ## 请求示例
@@ -56,28 +56,26 @@ hcloud CC ListCentralNetworkPolicies/v3 --skeleton
 
 ```json
 {
-  "body": {
-    "version": [
-      {
-        "version": 1
-      }
-    ]
-  },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "is_applied": true,
-    "limit": 1,
-    "marker": "value",
-    "sort_dir": "value",
-    "sort_key": "value",
-    "state.[N]": [
-      "value1"
+    "is_applied": [
+      true
+    ],
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "sort_dir": "asc",
+    "sort_key": "id",
+    "state": [
+      "available"
+    ],
+    "version": [
+      1
     ]
   }
 }
@@ -95,6 +93,20 @@ hcloud CC ListCentralNetworkPolicies/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  central_network_policies.[N]
+    array<string>    中心网络策略详情。
+```
 
 ## 输出示例
 

@@ -91,13 +91,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "resource1"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -105,7 +105,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -113,7 +113,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -121,7 +121,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -129,7 +129,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]

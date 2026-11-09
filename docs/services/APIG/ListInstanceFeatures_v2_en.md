@@ -35,6 +35,23 @@ hcloud APIG ListInstanceFeatures/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  features.[N]
+    array<string>    Supported features:
+    - "resize_huge_flavor"
+    - "health_check_in_instance_etcd"
+    - "shubao_support_add_node"
+    - "upgrade_uninterrupted"
+    - "sm_cipher_type"
+    
+    Features not displayed in the list are not supported by the gateway.
+```
 
 ## Output Examples
 

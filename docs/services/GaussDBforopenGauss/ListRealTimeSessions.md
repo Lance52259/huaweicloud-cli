@@ -101,12 +101,12 @@ hcloud GaussDBforopenGauss ListRealTimeSessions --skeleton
 ```json
 {
   "body": {
-    "component_id": "value",
-    "node_id": "value",
+    "component_id": "52c25e148a4a48c293b66ca95565719cno14",
+    "node_id": "cn_5001",
     "query_info": {
-      "client_ip": "value",
-      "database_name": "value",
-      "user_name": "value"
+      "client_ip": "11.10.0.96",
+      "database_name": "db1",
+      "user_name": "user1"
     }
   },
   "path": {

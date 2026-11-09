@@ -65,22 +65,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "destination": {
-      "address": "value",
-      "address_type": 1,
-      "type": 1
+      "address": "string",
+      "address_type": 0,
+      "type": 0
     },
-    "duration": 1,
-    "max_packets": 1,
-    "name": "value",
+    "duration": 0,
+    "max_packets": 0,
+    "name": "string",
     "service": {
-      "dest_port": "value",
-      "protocol": 1,
-      "source_port": "value"
+      "dest_port": "string",
+      "protocol": 0,
+      "source_port": "string"
     },
     "source": {
-      "address": "value",
-      "address_type": 1,
-      "type": 1
+      "address": "string",
+      "address_type": 0,
+      "type": 0
     }
   },
   "path": {

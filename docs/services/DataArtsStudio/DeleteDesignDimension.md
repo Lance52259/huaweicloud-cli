@@ -48,7 +48,7 @@ hcloud DataArtsStudio DeleteDesignDimension --skeleton
 ```json
 {
   "body": {
-    "del_types": "value",
+    "del_types": "PHYSICAL_TABLE",
     "ids": [
       {}
     ]

@@ -109,24 +109,24 @@ hcloud Workspace UpdateUploadedApp --skeleton
   "body": {
     "app_file_store": {
       "bucket_store": {
-        "bucket_file_path": "value",
-        "bucket_name": "value"
+        "bucket_file_path": "app-file/xxxx.exe",
+        "bucket_name": "wks-appcenter-xxxx"
       },
-      "file_link": "value",
-      "store_type": "value"
+      "file_link": "https://host-addresss/xxxxx.jpg",
+      "store_type": "OBS"
     },
-    "app_icon_url": "value",
-    "authorization_type": "value",
-    "catalog_id": "value",
-    "description": "value",
-    "install_command": "value",
-    "install_info": "value",
-    "install_type": "value",
-    "name": "value",
-    "status": "value",
-    "support_os": "value",
-    "uninstall_command": "value",
-    "version": "value"
+    "app_icon_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8 /w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",
+    "authorization_type": "ALL_USER",
+    "catalog_id": "xxxx-xxx-xxxx",
+    "description": "xxx",
+    "install_command": "${FILE_PATH} /S",
+    "install_info": "xxxx-xxx-xxxx",
+    "install_type": "QUIET_INSTALL",
+    "name": "notepad++.exe",
+    "status": "NORMAL",
+    "support_os": "Windows",
+    "uninstall_command": "msiexec /uninstall ${FILE_PATH} /quiet",
+    "version": "v1.1.1"
   },
   "path": {
     "app_id": "value",

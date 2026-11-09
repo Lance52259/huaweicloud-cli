@@ -54,15 +54,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "id": "value",
-    "logic_operator": "value",
-    "min_match": 1,
-    "risk_level": 1,
-    "rule_content": "value",
-    "rule_desc": "value",
-    "rule_name": "value",
-    "rule_type": "value"
+    "category": "BUILT_IN",
+    "id": "string",
+    "logic_operator": "string",
+    "min_match": 0,
+    "risk_level": 0,
+    "rule_content": "string",
+    "rule_desc": "string",
+    "rule_name": "string",
+    "rule_type": "KEYWORD"
   },
   "path": {
     "project_id": "value"

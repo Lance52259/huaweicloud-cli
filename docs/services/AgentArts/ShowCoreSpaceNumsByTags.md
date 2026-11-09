@@ -146,13 +146,13 @@ hcloud AgentArts ShowCoreSpaceNumsByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -160,7 +160,7 @@ hcloud AgentArts ShowCoreSpaceNumsByTags --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -168,7 +168,7 @@ hcloud AgentArts ShowCoreSpaceNumsByTags --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -176,7 +176,7 @@ hcloud AgentArts ShowCoreSpaceNumsByTags --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

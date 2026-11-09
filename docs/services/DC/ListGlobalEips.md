@@ -19,14 +19,14 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --connect_gateway_id
     required    string    path    互联网关ID
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --global_eip_id.[N]
-    optional    array<string>    query    全局弹性IP的ID
-  --global_eip_segment_id.[N]
-    optional    array<string>    query    全局弹性IP(有掩码)的ID
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    显示字段列表
+  --global_eip_id
+    optional    array    query    全局弹性IP的ID
+  --global_eip_segment_id
+    optional    array    query    全局弹性IP(有掩码)的ID
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -37,12 +37,12 @@
     optional    integer    query    分页偏移量
   --page_reverse
     optional    boolean    query    分页参数
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
-  --status.[N]
-    optional    array<string>    query    根椐资源状态过滤实例
+  --status
+    optional    array    query    根椐资源状态过滤实例
 ```
 
 ## 请求示例
@@ -66,27 +66,29 @@ hcloud DC ListGlobalEips --skeleton
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "global_eip_id.[N]": [
+    "global_eip_id": [
       "value1"
     ],
-    "global_eip_segment_id.[N]": [
+    "global_eip_segment_id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "status.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "status": [
       "value1"
     ]
   }
@@ -108,40 +110,36 @@ hcloud DC ListGlobalEips --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  global_eips
-    array    全局弹性公网IP
-  global_eips.address_family
-    string    geip的地址簇
-  global_eips.cidr
-    string    geip的地址ip/mask
-  global_eips.created_time
-    string    geip绑定时间
-  global_eips.error_message
-    string    geip绑定失败的原因
-  global_eips.gcb_id
-    string    带宽包的id
-  global_eips.global_eip_id
+  request_id
+    string    请求ID
+  global_eips.[N].global_eip_id
     string    geip的id
-  global_eips.global_eip_segment_id
+  global_eips.[N].global_eip_segment_id
     string    网段geip的id
-  global_eips.ie_vtep_ip
-    string    CloudPond的集群vtepIp
-  global_eips.status
+  global_eips.[N].status
     string    geip的绑定状态
-  global_eips.type
+  global_eips.[N].type
     string    geip类型：IP_ADDRESS/IP_SEGMENT
-  page_info
-    string    -
+  global_eips.[N].error_message
+    string    geip绑定失败的原因
+  global_eips.[N].cidr
+    string    geip的地址ip/mask
+  global_eips.[N].address_family
+    string    geip的地址簇
+  global_eips.[N].ie_vtep_ip
+    string    CloudPond的集群vtepIp
+  global_eips.[N].created_time
+    string    geip绑定时间
+  global_eips.[N].gcb_id
+    string    带宽包的id
+  total_count
+    integer    总记录数。
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    请求ID
-  total_count
-    integer    总记录数。
 ```
 
 ## 输出示例

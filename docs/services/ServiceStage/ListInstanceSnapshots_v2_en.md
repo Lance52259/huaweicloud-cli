@@ -81,15 +81,13 @@ Successful response (HTTP 200) fields:
 ```text
   count
     integer    Number of snapshots.
-  snapshots
-    array    Snapshot list.
-  snapshots.create_time
+  snapshots.[N].create_time
     integer    Creation time.
-  snapshots.description
+  snapshots.[N].description
     string    Description.
-  snapshots.instance_id
+  snapshots.[N].instance_id
     string    Component instance ID.
-  snapshots.version
+  snapshots.[N].version
     string    Version number.
 ```
 

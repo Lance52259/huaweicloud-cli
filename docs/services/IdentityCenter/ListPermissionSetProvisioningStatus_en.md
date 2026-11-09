@@ -67,6 +67,22 @@ hcloud IdentityCenter ListPermissionSetProvisioningStatus --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_sets_provisioning_status.[N].created_date
+    integer    Date when a permission set was created.
+  permission_sets_provisioning_status.[N].request_id
+    string    Unique ID of a request.
+  permission_sets_provisioning_status.[N].status
+    string    Authorization status of a permission set.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

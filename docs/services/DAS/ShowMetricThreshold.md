@@ -40,7 +40,7 @@ hcloud DAS ShowMetricThreshold --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "metric_names": [
       {}
     ]

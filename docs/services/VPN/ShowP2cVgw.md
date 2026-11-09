@@ -36,44 +36,30 @@ hcloud VPN ShowP2cVgw --cli-profile=profileName --project_id=value --p2c_vgw_id=
 ```text
   p2c_vpn_gateway
     string    P2C VPN网关对象
-  p2c_vpn_gateway.admin_state_up
-    boolean    冻结状态
-  p2c_vpn_gateway.applied_at
-    string    生效时间
-  p2c_vpn_gateway.availability_zone_ids
-    array    可用区列表
+  p2c_vpn_gateway.id
+    string    P2C VPN网关ID
+  p2c_vpn_gateway.name
+    string    P2C VPN网关名称
+  p2c_vpn_gateway.status
+    string    P2C VPN网关状态
+  p2c_vpn_gateway.vpc_id
+    string    P2C VPN网关所连接的VPC的ID
   p2c_vpn_gateway.connect_subnet
     string    P2C VPN网关所使用的VPC子网ID
-  p2c_vpn_gateway.created_at
-    string    创建时间
-  p2c_vpn_gateway.current_connection_number
-    integer    当前建连的客户端连接数
+  p2c_vpn_gateway.flavor
+    string    P2C VPN网关的规格类型
+  p2c_vpn_gateway.availability_zone_ids.[N]
+    array<string>    可用区列表
   p2c_vpn_gateway.eip
     string    网关绑定的EIP信息
-  p2c_vpn_gateway.eip.bandwidth_billing_info
-    string    带宽订单信息
-  p2c_vpn_gateway.eip.bandwidth_id
-    string    功能说明：带宽ID
-  p2c_vpn_gateway.eip.bandwidth_name
-    string    带宽名称
-  p2c_vpn_gateway.eip.bandwidth_size
-    integer    带宽大小Mbit/s，flavor为Professional1时，取值不能大于300
-  p2c_vpn_gateway.eip.charge_mode
-    string    功能说明：按流量计费还是按带宽计费
-     取值范围：bandwidth，traffic
   p2c_vpn_gateway.eip.id
     string    功能说明：公网IP的唯一标识
-  p2c_vpn_gateway.eip.ip_address
-    string    功能说明: 公网IPv4地址
-  p2c_vpn_gateway.eip.ip_billing_info
-    string    功能说明：公网IP的订单信息
-    约束：包周期才会有订单信息，按需资源此字段为空
   p2c_vpn_gateway.eip.ip_version
     integer    功能说明: 公网IP版本号
      取值范围：4
-  p2c_vpn_gateway.eip.share_type
-    string    功能说明：类型
-     "WHOLE"为共享带宽，"PER"为独占带宽
+  p2c_vpn_gateway.eip.ip_billing_info
+    string    功能说明：公网IP的订单信息
+    约束：包周期才会有订单信息，按需资源此字段为空
   p2c_vpn_gateway.eip.type
     string    功能说明：EIP的类型
      取值范围：5_bgp（全动态BGP），5_sbgp（静态BGP）
@@ -94,36 +80,48 @@ hcloud VPN ShowP2cVgw --cli-profile=profileName --project_id=value --p2c_vgw_id=
      拉美-利马一：5_bgp
      拉美-圣地亚哥二： 5_bgp
     约束：必须是系统具体支持的类型。
-  p2c_vpn_gateway.enterprise_project_id
-    string    企业项目ID
-  p2c_vpn_gateway.flavor
-    string    P2C VPN网关的规格类型
-  p2c_vpn_gateway.frozen_effect
-    integer    冻结场景：0未冻结；1 冻结可删除；2冻结不可删除
-  p2c_vpn_gateway.id
-    string    P2C VPN网关ID
+  p2c_vpn_gateway.eip.ip_address
+    string    功能说明: 公网IPv4地址
+  p2c_vpn_gateway.eip.charge_mode
+    string    功能说明：按流量计费还是按带宽计费
+     取值范围：bandwidth，traffic
+  p2c_vpn_gateway.eip.bandwidth_id
+    string    功能说明：带宽ID
+  p2c_vpn_gateway.eip.bandwidth_size
+    integer    带宽大小Mbit/s，flavor为Professional1时，取值不能大于300
+  p2c_vpn_gateway.eip.bandwidth_name
+    string    带宽名称
+  p2c_vpn_gateway.eip.bandwidth_billing_info
+    string    带宽订单信息
+  p2c_vpn_gateway.eip.share_type
+    string    功能说明：类型
+     "WHOLE"为共享带宽，"PER"为独占带宽
   p2c_vpn_gateway.max_connection_number
     integer    配置的最大并发客户端连接数
-  p2c_vpn_gateway.name
-    string    P2C VPN网关名称
+  p2c_vpn_gateway.current_connection_number
+    integer    当前建连的客户端连接数
+  p2c_vpn_gateway.enterprise_project_id
+    string    企业项目ID
+  p2c_vpn_gateway.tags.[N].key
+    string    标签的key
+  p2c_vpn_gateway.tags.[N].value
+    string    标签的value
   p2c_vpn_gateway.order_id
     string    订单Id
-  p2c_vpn_gateway.status
-    string    P2C VPN网关状态
-  p2c_vpn_gateway.tags
-    array    标签
-  p2c_vpn_gateway.tags.key
-    string    标签的key
-  p2c_vpn_gateway.tags.value
-    string    标签的value
-  p2c_vpn_gateway.updated_at
-    string    更新时间
-  p2c_vpn_gateway.upgrade_info
-    string    升级信息
+  p2c_vpn_gateway.admin_state_up
+    boolean    冻结状态
+  p2c_vpn_gateway.frozen_effect
+    integer    冻结场景：0未冻结；1 冻结可删除；2冻结不可删除
   p2c_vpn_gateway.version
     string    网关版本
-  p2c_vpn_gateway.vpc_id
-    string    P2C VPN网关所连接的VPC的ID
+  p2c_vpn_gateway.upgrade_info
+    string    升级信息
+  p2c_vpn_gateway.created_at
+    string    创建时间
+  p2c_vpn_gateway.updated_at
+    string    更新时间
+  p2c_vpn_gateway.applied_at
+    string    生效时间
   request_id
     string    请求ID
 ```

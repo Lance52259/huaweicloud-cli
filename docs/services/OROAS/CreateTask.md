@@ -48,9 +48,9 @@ hcloud OROAS CreateTask --skeleton
 ```json
 {
   "body": {
-    "input_json": "value",
-    "input_url": "value",
-    "output_url": "value"
+    "input_json": {},
+    "input_url": "string",
+    "output_url": "string"
   },
   "path": {
     "project_id": "value",

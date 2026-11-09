@@ -32,6 +32,65 @@ hcloud CodeArtsRepo ListUserGpgKeys/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    记录id。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  emails_with_verified_status.{*}
+    boolean    **参数解释：**
+    解析到的邮箱列表以及是否生效。
+  fingerprint
+    string    **参数解释：**
+    主密/公钥的指纹格式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  key
+    string    **参数解释：**
+    gpg的公钥。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  description
+    string    **参数解释：**
+    描述。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  title
+    string    **参数解释：**
+    gpg_key的标题。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  primary_keyid
+    string    **参数解释：**
+    主密/公钥primary_key的id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  active
+    boolean    **参数解释：**
+    是否生效。
+  subkeys.[N].id
+    integer    **参数解释：**
+    子公钥subkey的id。
+  subkeys.[N].fingerprint
+    string    **参数解释：**
+    子公钥的指纹格式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  subkeys.[N].gpg_key_id
+    integer    **参数解释：**
+    gpg_key的id。
+  subkeys.[N].keyid
+    string    **参数解释：**
+    子密钥的id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

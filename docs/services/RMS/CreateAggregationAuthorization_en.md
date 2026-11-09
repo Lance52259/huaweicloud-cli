@@ -32,6 +32,16 @@ hcloud RMS CreateAggregationAuthorization --cli-profile=profileName --domain_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregation_authorization_urn
+    string    Specifies the authorization identifier of the resource aggregator account.
+  authorized_account_id
+    string    Specifies the ID of the authorized resource aggregator account.
+  created_at
+    string    Specifies the time when the resource aggregator account was authorized.
+```
 
 ## Output Examples
 

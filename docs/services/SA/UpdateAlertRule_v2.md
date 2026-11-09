@@ -97,7 +97,7 @@ hcloud SA UpdateAlertRule/v2 --skeleton
     "event_grouping": true,
     "query": "value",
     "query_type": "value",
-    "rule_name": "value",
+    "rule_name": "Rule name",
     "schedule": {
       "delay_interval": 1,
       "frequency_interval": 1,

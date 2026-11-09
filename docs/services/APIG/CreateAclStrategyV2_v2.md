@@ -55,10 +55,10 @@ hcloud APIG CreateAclStrategyV2/v2 --skeleton
 ```json
 {
   "body": {
-    "acl_name": "value",
-    "acl_type": "value",
-    "acl_value": "value",
-    "entity_type": "value"
+    "acl_name": "test001",
+    "acl_type": "PERMIT",
+    "acl_value": "192.168.1.5,192.168.10.1",
+    "entity_type": "IP"
   },
   "path": {
     "instance_id": "value",

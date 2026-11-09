@@ -93,14 +93,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "condition": {
-      "id": "value",
-      "logical_operator": "value",
+      "id": "",
+      "logical_operator": "contain",
       "match_contents": [
         {}
       ],
-      "match_field": "value",
-      "match_field_index": "value",
-      "value_list_res": "value"
+      "match_field": "url",
+      "match_field_index": "string",
+      "value_list_res": "55454"
     }
   },
   "path": {

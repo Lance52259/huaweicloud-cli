@@ -63,9 +63,9 @@ hcloud RFS CreateTemplateVersion --skeleton
 ```json
 {
   "body": {
-    "template_body": "value",
-    "template_uri": "value",
-    "version_description": "value"
+    "template_body": "string",
+    "template_uri": "string",
+    "version_description": "string"
   },
   "path": {
     "project_id": "value",

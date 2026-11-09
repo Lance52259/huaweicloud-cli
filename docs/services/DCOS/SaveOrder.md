@@ -136,87 +136,87 @@ hcloud DCOS SaveOrder --skeleton
 {
   "body": {
     "access_whitelist": {
-      "end_time": "value",
-      "reason": "value",
-      "reason_supplement": "value",
-      "room_code": "value",
-      "scope": "value",
-      "start_time": "value",
+      "end_time": "2025-05-13T00:00:00Z",
+      "reason": "设备上架/综合布线/设备运维/配件更换/其他",
+      "reason_supplement": "string",
+      "room_code": "string",
+      "scope": "room",
+      "start_time": "2025-05-13T00:00:00Z",
       "whitelist": [
         {
-          "certificate_no_last": "value",
-          "certificate_no_top": "value",
-          "country_code": "value",
-          "name": "value",
-          "phone": "value",
-          "remarks": "value",
-          "work_unit": "value"
+          "certificate_no_last": "4567",
+          "certificate_no_top": "123",
+          "country_code": "+86",
+          "name": "张三",
+          "phone": "13456788888",
+          "remarks": "董事长",
+          "work_unit": "好快的快递有限公司"
         }
       ]
     },
     "additional_attachments": [
       {
-        "file_id": "value",
-        "file_name": "value",
-        "file_type": "value",
-        "size": 1
+        "file_id": "string",
+        "file_name": "string",
+        "file_type": "string",
+        "size": 0
       }
     ],
-    "additional_content": "value",
-    "country_code": "value",
+    "additional_content": "补充说明示例：客观原因无法关机，请继续操作。",
+    "country_code": "+86",
     "delivery_info": {
       "assets": [
         {
-          "amount": 1,
-          "remarks": "value",
-          "type": "value"
+          "amount": 10,
+          "remarks": "风扇10个",
+          "type": "Accessories"
         }
       ],
       "contacts": [
         {
-          "certificate_no_last": "value",
-          "certificate_no_top": "value",
-          "country_code": "value",
-          "name": "value",
-          "phone": "value",
-          "remarks": "value",
-          "work_unit": "value"
+          "certificate_no_last": "4567",
+          "certificate_no_top": "123",
+          "country_code": "+86",
+          "name": "张三",
+          "phone": "13456788888",
+          "remarks": "董事长",
+          "work_unit": "好快的快递有限公司"
         }
       ],
-      "end_time": "value",
-      "room_code": "value",
-      "start_time": "value",
-      "type": "value"
+      "end_time": "string",
+      "room_code": "string",
+      "start_time": "string",
+      "type": "string"
     },
     "fields": [
       {
-        "field_code": "value",
-        "field_value": "value"
+        "field_code": "string",
+        "field_value": {}
       }
     ],
     "is_accept_terms": true,
-    "model_code": "value",
-    "number": "value",
+    "model_code": "model_code_verification",
+    "number": "SCR202501010101",
     "operation_attachments": [
       {
-        "file_id": "value",
-        "file_name": "value",
-        "file_type": "value",
-        "size": 1
+        "file_id": "string",
+        "file_name": "string",
+        "file_type": "string",
+        "size": 0
       }
     ],
     "operation_objects": [
       {
-        "port_or_slot": "value",
-        "rack_code": "value",
-        "room_code": "value",
-        "sn": "value",
-        "type": "value",
-        "u_position": "value"
+        "port_or_slot": "23456",
+        "rack_code": "rack_001",
+        "room_code": "dc_001",
+        "sn": "sn123456",
+        "type": "rack",
+        "u_position": "3"
       }
     ],
-    "phone": "value",
-    "title": "value"
+    "phone": 18888888888,
+    "title": "设备上下电-墨西哥XX机房"
   }
 }
 ```

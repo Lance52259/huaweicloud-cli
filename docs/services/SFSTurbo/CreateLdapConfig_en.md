@@ -56,15 +56,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backup_url": "value",
-    "base_dn": "value",
-    "filter_condition": "value",
-    "password": "value",
-    "schema": "value",
-    "search_timeout": 1,
-    "url": "value",
-    "user_dn": "value",
-    "vpc_id": "value"
+    "backup_url": "ldap://192.168.xx.xx:60000",
+    "base_dn": "dc=example,dc=com",
+    "filter_condition": "string",
+    "password": "pwdxxxxxx",
+    "schema": "string",
+    "search_timeout": 10,
+    "url": "ldap://192.168.xx.xx:60000",
+    "user_dn": "cn=admin,dc=example,dc=com",
+    "vpc_id": "26f6b565-xxxx-XXXX-xxxx-03f0bd975433"
   },
   "path": {
     "project_id": "value",

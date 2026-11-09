@@ -33,6 +33,18 @@ hcloud IdentityCenterStore CreateBearerToken --cli-profile=profileName --identit
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  creation_time
+    number    Creation time.
+  expiration_time
+    number    Expiration time.
+  token
+    string    Access token.
+  token_id
+    string    Globally unique ID of an access token.
+```
 
 ## Output Examples
 

@@ -42,7 +42,7 @@ hcloud DataArtsInsight SaveUserTagValue --skeleton
 ```json
 {
   "body": {
-    "user_id": "value",
+    "user_id": "string",
     "value": [
       {}
     ]

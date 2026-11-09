@@ -95,12 +95,12 @@ hcloud CodeArtsRepo UpdateRepositoryLabel/v4 --skeleton
 ```json
 {
   "body": {
-    "color": "value",
-    "description": "value",
-    "expires_at": "value",
-    "name": "value",
-    "new_name": "value",
-    "priority": 1
+    "color": "string",
+    "description": "string",
+    "expires_at": "string",
+    "name": "string",
+    "new_name": "string",
+    "priority": 0
   },
   "path": {
     "repository_id": 1
@@ -120,6 +120,64 @@ hcloud CodeArtsRepo UpdateRepositoryLabel/v4 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    标签ID。
+    **取值范围：**
+    1-2147483647
+  name
+    string    **参数解释：**
+    标签名。
+    **取值范围：**
+    不涉及。
+  color
+    string    **参数解释：**
+    标签颜色，以6位十六进制表示法给出，带有前导“#”符号（例如，#FFAABB）。
+    **取值范围：**
+    正则`^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$`
+  description
+    string    **参数解释：**
+    描述。
+    **取值范围：**
+    不涉及。
+  text_color
+    string    **参数解释：**
+    字体颜色，以6位十六进制表示法给出，带有前导“#”符号（例如，#FFAABB）。
+    **取值范围：**
+    正则`^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$`
+  expires_at
+    string    **参数解释：**
+    失效时间。
+    **取值范围：**
+    不涉及。
+  is_expired
+    boolean    **参数解释：**
+    是否失效。
+    **取值范围：**
+    不涉及。
+  open_merge_requests_count
+    integer    **参数解释：**
+    关联开启状态MR的数量。
+    **约束限制：**
+    MR仓库返回此字段。
+    **取值范围：**
+    0-2147483647
+  open_change_request_count
+    integer    **参数解释：**
+     关联开启状态CR的数量。
+     **约束限制：**
+     CR仓库返回此字段。
+     **取值范围：**
+     0-2147483647
+  priority
+    integer    **参数解释：**
+    优先级
+    **取值范围：**
+    不涉及
+```
 
 ## 输出示例
 

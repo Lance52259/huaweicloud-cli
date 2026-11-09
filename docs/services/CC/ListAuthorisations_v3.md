@@ -19,21 +19,21 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --cloud_connection_id.[N]
-    optional    array<string>    query    根据云连接的ID过滤列表。
-  --description.[N]
-    optional    array<string>    query    根据描述查询，可查询多个描述。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
-  --instance_id.[N]
-    optional    array<string>    query    根据实例ID过滤授权列表。
+  --cloud_connection_id
+    optional    array    query    根据云连接的ID过滤列表。
+  --description
+    optional    array    query    根据描述查询，可查询多个描述。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
+  --instance_id
+    optional    array    query    根据实例ID过滤授权列表。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --name.[N]
-    optional    array<string>    query    根据名称查询，可查询多个名称。
+  --name
+    optional    array    query    根据名称查询，可查询多个名称。
 ```
 
 ## 请求示例
@@ -53,25 +53,25 @@ hcloud CC ListAuthorisations/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "cloud_connection_id.[N]": [
+    "cloud_connection_id": [
+      "b3983675-4c10-46b0-b451-ab2280b025d5"
+    ],
+    "description": [
+      "name"
+    ],
+    "id": [
+      "b30ce6acbc8f02d36b43175b950b0fc3"
+    ],
+    "instance_id": [
       "value1"
     ],
-    "description.[N]": [
-      "value1"
-    ],
-    "id.[N]": [
-      "value1"
-    ],
-    "instance_id.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ]
   }
 }
@@ -89,6 +89,20 @@ hcloud CC ListAuthorisations/v3 --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  authorisations.[N]
+    array<string>    授权
+```
 
 ## 输出示例
 

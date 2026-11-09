@@ -34,6 +34,60 @@ hcloud CodeArtsRepo ShowRepositoryGeneralCommitRule/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  reject_unsigned_commits
+    boolean    **参数解释：**
+    是否拒绝未Signed-off-by签名的提交。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，拒绝未Signed-off-by签名的提交。
+    - false，允许未Signed-off-by签名的提交。
+    **默认取值：**
+    不涉及。
+  reject_not_signed_by_gpg
+    boolean    **参数解释：**
+    是否拒绝未GPG签名的提交。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，拒绝未GPG签名的提交。
+    - false，允许未GPG签名的提交。
+    **默认取值：**
+    不涉及。
+  deny_delete_tag
+    boolean    **参数解释：**
+    是否不允许删除Tags。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，不允许删除Tags。
+    - false，允许删除Tags。
+    **默认取值：**
+    不涉及。
+  prevent_secrets
+    boolean    **参数解释：**
+    是否阻止包含涉密文件的提交。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，阻止包含涉密文件的提交。
+    - false，允许包含涉密文件的提交。
+    **默认取值：**
+    不涉及。
+  deny_force_push
+    boolean    **参数解释：**
+    是否禁止强制推送。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，禁止强制推送。
+    - false，允许强制推送。
+    **默认取值：**
+    不涉及。
+```
 
 ## 输出示例
 

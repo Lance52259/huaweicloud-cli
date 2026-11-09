@@ -34,6 +34,28 @@ hcloud EC ShowEquipmentLanInfo --cli-profile=profileName --domain_id=value --equ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lan_interfaces.[N].interface_name
+    string    接口名字
+  lan_interfaces.[N].interface_type
+    string    接口类型
+  lan_interfaces.[N].vlan_id
+    integer    VlanID
+  lan_interfaces.[N].ip_address
+    string    IPv4地址
+  lan_interfaces.[N].dhcp
+    boolean    DHCP开关
+  lan_interfaces.[N].start_ip_address
+    string    DHCP地址池起始IP地址
+  lan_interfaces.[N].end_ip_address
+    string    DHCP地址池结束IP地址
+  lan_interfaces.[N].lease_time
+    integer    地址租期(分钟)
+  lan_interfaces.[N].post_to_cloud
+    boolean    发布到企业连接网络
+```
 
 ## 输出示例
 

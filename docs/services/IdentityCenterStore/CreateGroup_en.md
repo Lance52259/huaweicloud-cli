@@ -42,8 +42,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value"
+    "description": "string",
+    "display_name": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -63,6 +63,14 @@ hcloud IdentityCenterStore CreateGroup --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  group_id
+    string    Globally unique ID of an IAM Identity Center group in the identity source.
+  identity_store_id
+    string    Globally unique ID of an identity source.
+```
 
 ## Output Examples
 

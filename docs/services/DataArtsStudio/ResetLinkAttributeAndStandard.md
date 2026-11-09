@@ -56,12 +56,12 @@ hcloud DataArtsStudio ResetLinkAttributeAndStandard --skeleton
 ```json
 {
   "body": {
-    "biz_type": "value",
+    "biz_type": "TABLE_MODEL",
     "ids": [
       {}
     ],
-    "stand_row_id": "value",
-    "table_id": "value"
+    "stand_row_id": "string",
+    "table_id": "string"
   },
   "path": {
     "project_id": "value"

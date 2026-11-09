@@ -46,7 +46,7 @@ hcloud GaussDB ModifyNodePriority --skeleton
 ```json
 {
   "body": {
-    "priority": 1
+    "priority": 0
   },
   "path": {
     "instance_id": "value",

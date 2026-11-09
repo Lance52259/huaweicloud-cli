@@ -48,8 +48,8 @@ hcloud CCI createNamespace/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
@@ -57,7 +57,7 @@ hcloud CCI createNamespace/v2 --skeleton
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "finalizers": [

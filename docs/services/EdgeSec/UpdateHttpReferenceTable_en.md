@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value",
+    "description": "string",
+    "name": "string",
+    "type": "string",
     "values": [
       {}
     ]
@@ -73,20 +73,20 @@ hcloud EdgeSec UpdateHttpReferenceTable --cli-profile=profileName --cli-jsonInpu
 Successful response (HTTP 200) fields:
 
 ```text
-  description
-    string    Reference table description
   id
     string    ID of the referenced table
   name
     string    Reference table name
-  producer
-    integer    Source
-  timestamp
-    integer    Reference table timestamp
   type
     string    Reference table type
-  values
-    array    Value of the reference table
+  description
+    string    Reference table description
+  timestamp
+    integer    Reference table timestamp
+  values.[N]
+    array<string>    Value of the reference table
+  producer
+    integer    Source
 ```
 
 ## Output Examples

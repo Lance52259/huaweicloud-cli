@@ -34,8 +34,8 @@ hcloud VPN ListP2cVgwAvailabilityZones --cli-profile=profileName --project_id=va
 Successful response (HTTP 200) fields:
 
 ```text
-  availability_zones
-    array    Specifies the list of AZs.
+  availability_zones.[N]
+    array<string>    Specifies the name of an AZ.
   request_id
     string    Specifies a request ID.
 ```

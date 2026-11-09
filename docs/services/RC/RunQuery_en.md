@@ -33,12 +33,10 @@ hcloud RC RunQuery --cli-profile=profileName --expression=value
 Successful response (HTTP 200) fields:
 
 ```text
-  query_info
-    object    Query information
-  query_info.select_fields
-    array    ResourceQL query fields
-  results
-    array    ResourceQL query results
+  query_info.select_fields.[N]
+    array<string>    ResourceQL query fields
+  results.[N]
+    array<string>    ResourceQL query results
 ```
 
 ## Output Examples

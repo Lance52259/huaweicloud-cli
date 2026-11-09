@@ -72,6 +72,34 @@ hcloud CodeArtsRepo ListMergeRequestVersions/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**:
+    Diff primary key ID
+  head_commit_sha
+    string    **Definition**:
+    Head commit node
+  base_commit_sha
+    string    **Definition**:
+    Base commit node
+  start_commit_sha
+    string    **Definition**
+    Start commit node.
+  created_at
+    string    **Definition**:
+    Creation time
+  merge_request_id
+    integer    **Definition**:
+    MR primary key ID
+  state
+    string    **Definition**:
+    Status
+  real_size
+    string    **Definition**:
+    Diff size
+```
 
 ## Output Examples
 

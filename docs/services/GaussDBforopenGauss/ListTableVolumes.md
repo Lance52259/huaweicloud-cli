@@ -124,16 +124,16 @@ hcloud GaussDBforopenGauss ListTableVolumes --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "limit": 1,
-    "offset": 1,
+    "database_name": "db_tpcc",
+    "limit": 0,
+    "offset": 0,
     "schema_names": [
       {}
     ],
-    "sort_key": "value",
-    "sort_order": "value",
-    "table_name": "value",
-    "user_name": "value"
+    "sort_key": "table_name",
+    "sort_order": "asc",
+    "table_name": "Table_AAA",
+    "user_name": "admin"
   },
   "path": {
     "instance_id": "value",

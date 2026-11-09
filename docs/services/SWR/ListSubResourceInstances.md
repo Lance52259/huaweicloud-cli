@@ -52,7 +52,7 @@ hcloud SWR ListSubResourceInstances --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

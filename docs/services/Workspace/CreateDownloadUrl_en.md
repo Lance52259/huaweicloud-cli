@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "region": "value"
+    "region": "cn-north-7"
   },
   "path": {
     "package_id": "value",

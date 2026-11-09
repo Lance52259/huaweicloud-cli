@@ -32,6 +32,79 @@ hcloud CodeArtsRepo ShowGroupE2eSetting/v4 --cli-profile=profileName --group_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  e2e_policies.auto_extract
+    boolean    **参数解释：**
+    是否开启单号自动提取。
+    **取值范围：**
+    true：开启单号自动提取，false：未开启单号自动提取。
+  e2e_policies.prefix_symbol
+    string    **参数解释：**
+    自动提取时的单号前缀合集，英文逗号分隔。
+    **取值范围：**
+    单个前缀长度最多200个字符，最多允许配置10个前缀。
+  e2e_policies.separator
+    string    **参数解释：**
+    自动提取时的分隔符。
+  e2e_policies.suffix_symbol
+    string    **参数解释：**
+    自动提取时的单号后缀。
+  req.active
+    boolean    **参数解释：**
+    是否开启集成CodeArts Req
+    **取值范围：**
+    true：开启集成CodeArts Req，false：未开启集成CodeArts Req。
+  req.branches
+    string    **参数解释：**
+    应用排除状态和可关联类别限制的分支列表，该分支指代合并请求的目标分支，可支持多个分支用英文逗号拼接或者正则表达式，在项目层级和代码组层级只支持配置正则表达式。
+  req.branches_type
+    string    **参数解释：**
+    分支的类型，文本或者正则表达式。
+    **取值范围：**
+    plain代表文本，regex代表正则表达式。
+  req.project_type
+    string    **参数解释：**
+    关联的CodeArts Req项目类型。
+    **取值范围：**
+    scrum代表scrum类型项目，ipd代表IPD类型项目, xboard为看板类型项目。
+  req.categories
+    string    **参数解释：**
+    可关联类型列表，逗号分隔。
+  req.category_codes
+    string    **参数解释：**
+    可关联类型编码列表，逗号分隔。
+  req.exclude_statuses
+    string    **参数解释：**
+    排除状态列表，逗号分隔。
+  req.exclude_status_codes
+    string    **参数解释：**
+    排除状态编码列表，逗号分隔。
+  link.active
+    boolean    **参数解释：**
+    是否开启集成Link服务
+    **取值范围：**
+    true：开启集成Link服务，false：未开启集成Link服务。
+  link.url
+    string    **参数解释：**
+    Link服务的对接地址。
+  link.app_auth_type
+    string    **参数解释：**
+    Link服务的对接鉴权类型，ak_sk代表使用ak和sk来鉴权。
+  link.app_ak
+    string    **参数解释：**
+    Link服务的对接鉴权ak。
+  link.app_sk
+    string    **参数解释：**
+    Link服务的对接鉴权sk，作为返回值时若已配置则返回掩码，掩码格式为************。
+  link.categories
+    string    **参数解释：**
+    可关联类型列表，逗号分隔。
+  link.exclude_statuses
+    string    **参数解释：**
+    排除状态列表，逗号分隔。
+```
 
 ## 输出示例
 

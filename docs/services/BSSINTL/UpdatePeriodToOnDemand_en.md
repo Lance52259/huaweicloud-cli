@@ -54,7 +54,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "operation": "value",
+    "operation": "SET_UP",
     "resource_ids": [
       {}
     ]

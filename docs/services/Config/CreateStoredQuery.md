@@ -45,10 +45,10 @@ hcloud Config CreateStoredQuery --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "expression": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "expression": "string",
+    "name": "string",
+    "type": "account"
   },
   "path": {
     "domain_id": "value"
@@ -71,18 +71,18 @@ hcloud Config CreateStoredQuery --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  created
-    string    ResourceQL 创建时间
-  description
-    string    ResourceQL 描述
-  expression
-    string    ResourceQL 表达式
   id
     string    ResourceQL ID
   name
     string    ResourceQL 名字
   type
     string    自定义查询类型，枚举值为“account”和“aggregator”。若取值为“account”，表示单帐号的自定义查询语句；若取值为“aggregator”，表示聚合器的自定义查询语句。默认值为“account”。
+  description
+    string    ResourceQL 描述
+  expression
+    string    ResourceQL 表达式
+  created
+    string    ResourceQL 创建时间
   updated
     string    ResourceQL 更新时间
 ```

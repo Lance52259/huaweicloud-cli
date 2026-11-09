@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "buckets": [
       {
-        "asset_name": "value",
-        "bucket_name": "value",
-        "bucket_policy": "value",
-        "location": "value"
+        "asset_name": "string",
+        "bucket_name": "string",
+        "bucket_policy": "string",
+        "location": "string"
       }
     ]
   },

@@ -34,6 +34,44 @@ hcloud RC ShowResourceById --cli-profile=profileName --provider=value --resource
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    资源id
+  name
+    string    资源名称
+  provider
+    string    云服务名称
+  type
+    string    资源类型
+  region_id
+    string    区域id
+  project_id
+    string    Openstack中的项目id
+  project_name
+    string    Openstack中的项目名称
+  ep_id
+    string    企业项目id
+  ep_name
+    string    企业项目名称
+  checksum
+    string    资源详情校验码
+  created
+    string    资源创建时间
+  updated
+    string    资源更新时间
+  provisioning_state
+    string    资源操作状态
+  tags.{*}
+    string    资源Tag
+  properties.{*}
+    object    资源详细属性
+  group_id
+    string    资源组id
+  state
+    string    资源状态，保有中（Normal）/已删除(Deleted)
+```
 
 ## 输出示例
 

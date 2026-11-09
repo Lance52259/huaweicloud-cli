@@ -69,20 +69,18 @@ hcloud EdgeSec ShowDdosAttackLogs --cli-profile=profileName --cli-jsonInput=requ
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    攻击日志详情
-  items.attack_time
-    integer    ddos攻击时间
-  items.avg_bps
-    integer    攻击流量带宽平均值
-  items.avg_pps
-    integer    攻击流量带宽峰值
-  items.max_bps
-    integer    包转发率平均值
-  items.max_pps
-    integer    包转发率峰值
   total
     integer    攻击日志数量
+  items.[N].attack_time
+    integer    ddos攻击时间
+  items.[N].avg_bps
+    integer    攻击流量带宽平均值
+  items.[N].avg_pps
+    integer    攻击流量带宽峰值
+  items.[N].max_bps
+    integer    包转发率平均值
+  items.[N].max_pps
+    integer    包转发率峰值
 ```
 
 ## 输出示例

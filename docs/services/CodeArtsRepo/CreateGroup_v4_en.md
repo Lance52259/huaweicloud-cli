@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "parent_id": 1,
-    "visibility": "value"
+    "description": "string",
+    "name": "string",
+    "parent_id": 0,
+    "visibility": "public"
   },
   "path": {
     "project_id": "value"
@@ -67,6 +67,20 @@ hcloud CodeArtsRepo CreateGroup/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  description
+    string    Repository group description
+  full_name
+    string    Repository group full name
+  id
+    integer    Repository group ID
+  name
+    string    Error code
+  visibility
+    string    Visibility. The value can be private or public
+```
 
 ## Output Examples
 

@@ -93,8 +93,8 @@ hcloud DDS RestartInstance --skeleton
   "body": {
     "is_force": true,
     "is_serial": true,
-    "target_id": "value",
-    "target_type": "value"
+    "target_id": "string",
+    "target_type": "mongos"
   },
   "path": {
     "instance_id": "value",

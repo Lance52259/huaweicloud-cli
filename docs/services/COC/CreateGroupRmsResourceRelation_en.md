@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cmdb_resource_id_list": [
       {}
     ],
-    "group_id": "value"
+    "group_id": "group"
   }
 }
 ```

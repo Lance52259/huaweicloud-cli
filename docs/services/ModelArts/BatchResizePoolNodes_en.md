@@ -77,21 +77,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "nodes": [
       {
-        "batchUID": "value",
+        "batchUID": "string",
         "deleteNodeNames": [
           {}
         ]
       }
     ],
     "source": {
-      "creatingStep": "value",
-      "flavor": "value",
-      "nodePool": "value"
+      "creatingStep": {},
+      "flavor": "string",
+      "nodePool": "string"
     },
     "target": {
-      "creatingStep": "value",
-      "flavor": "value",
-      "nodePool": "value"
+      "creatingStep": {},
+      "flavor": "string",
+      "nodePool": "string"
     }
   },
   "path": {

@@ -160,6 +160,17 @@ hcloud VPC ShowVirsubnet/v3 --cli-profile=profileName --project_id=value --virsu
     **取值范围**：
     - 4：默认值，IPv4。
     - 6：IPv6，只有opt_name是“651”时，ip_version为6。
+  virsubnet.enable_network_address_usage_metrics
+    boolean    **参数解释**：
+    是否开启当前子网的IPv4地址使用量指标监控。
+    **取值范围**：
+    true：开启。
+    false：不开启。
+  virsubnet.available_ip_address_count
+    integer    **参数解释**：
+    子网内剩余可用的IPv4地址数量。
+    **取值范围**：
+    不涉及。
   virsubnet.created_at
     string    **参数解释**：
     子网的创建时间。
@@ -180,11 +191,13 @@ hcloud VPC ShowVirsubnet/v3 --cli-profile=profileName --project_id=value --virsu
 {
   "request_id": "string",
   "virsubnet": {
+    "available_ip_address_count": 0,
     "created_at": "string",
     "description": "string",
     "dns_nameservers": [
       "string"
     ],
+    "enable_network_address_usage_metrics": true,
     "extra_dhcp_opts": [
       {
         "ip_version": 0,

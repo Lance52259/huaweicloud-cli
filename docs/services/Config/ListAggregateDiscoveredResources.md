@@ -55,15 +55,15 @@ hcloud Config ListAggregateDiscoveredResources --skeleton
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value"
+      "account_id": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string"
     },
-    "provider": "value",
-    "resource_type": "value"
+    "provider": "string",
+    "resource_type": "string"
   },
   "path": {
     "domain_id": "value"
@@ -87,6 +87,26 @@ hcloud Config ListAggregateDiscoveredResources --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_identifiers.[N].resource_id
+    string    资源ID。
+  resource_identifiers.[N].resource_name
+    string    资源名称。
+  resource_identifiers.[N].provider
+    string    云服务类型。
+  resource_identifiers.[N].type
+    string    资源类型。
+  resource_identifiers.[N].source_account_id
+    string    源帐号ID。
+  resource_identifiers.[N].region_id
+    string    资源所属区域。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

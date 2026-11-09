@@ -75,27 +75,27 @@ hcloud eiHealth CreateCpiJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "ligands": [
       {
-        "count": 1,
+        "count": 0,
         "file": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "PRIVATE",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         }
       }
     ],
     "receptors": [
       {
-        "data": "value",
-        "fasta_count": 1,
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "fasta_count": 10,
+        "format": "FASTA",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       }
     ]
   },

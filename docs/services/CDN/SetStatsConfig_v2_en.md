@@ -94,9 +94,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "enable": true
       }
     },
-    "config_type": 1,
-    "resource_name": "value",
-    "resource_type": "value"
+    "config_type": 0,
+    "resource_name": "all",
+    "resource_type": "www.example.com"
   }
 }
 ```
@@ -116,16 +116,6 @@ hcloud CDN SetStatsConfig/v2 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## Common Error Codes
 

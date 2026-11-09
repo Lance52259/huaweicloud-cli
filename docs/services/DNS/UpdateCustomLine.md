@@ -42,11 +42,11 @@ hcloud DNS UpdateCustomLine --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ip_segments": [
       {}
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "line_id": "value"

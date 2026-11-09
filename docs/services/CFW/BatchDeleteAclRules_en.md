@@ -72,7 +72,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "object_id": "value",
+    "object_id": "string",
     "rule_ids": [
       {}
     ]

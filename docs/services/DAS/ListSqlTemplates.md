@@ -62,15 +62,15 @@ hcloud DAS ListSqlTemplates --skeleton
     "db_name_list": [
       {}
     ],
-    "end_at": 1,
-    "instance_id": "value",
-    "keyword": "value",
-    "node_id": "value",
-    "operation": "value",
-    "size": 1,
-    "sort": "value",
-    "sql_template_id": "value",
-    "start_at": 1
+    "end_at": 1641081599000,
+    "instance_id": "12345",
+    "keyword": "SELECT",
+    "node_id": "node-123",
+    "operation": "SELECT",
+    "size": 30,
+    "sort": "executeNum",
+    "sql_template_id": "12345",
+    "start_at": 1640995200000
   },
   "path": {
     "project_id": "value"

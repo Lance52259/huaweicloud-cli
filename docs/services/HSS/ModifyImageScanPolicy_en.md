@@ -71,18 +71,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enabled": true,
-    "rate_limit": 1,
+    "enabled": false,
+    "rate_limit": 0,
     "registry_info": [
       {
-        "registry_id": "value",
-        "registry_name": "value",
-        "registry_type": "value"
+        "registry_id": "id",
+        "registry_name": "name",
+        "registry_type": "Harbor"
       }
     ],
-    "scan_cycle": 1,
-    "scan_scope": 1,
-    "time_scope": 1
+    "scan_cycle": 3,
+    "scan_scope": 16777215,
+    "time_scope": 180
   },
   "path": {
     "project_id": "value"

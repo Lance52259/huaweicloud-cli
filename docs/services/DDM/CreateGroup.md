@@ -50,16 +50,16 @@ hcloud DDM CreateGroup --skeleton
 ```json
 {
   "body": {
-    "flavor_id": "value",
-    "flavor_ref": "value",
-    "name": "value",
+    "flavor_id": "243a21f1-2e34-4240-b0aa-53236badb84a",
+    "flavor_ref": "243a21f1-2e34-4240-b0aa-53236badb84a",
+    "name": "gourp-d3ds",
     "nodes": [
       {
-        "available_zone": "value",
-        "subnet_id": "value"
+        "available_zone": "cn-southwest-244a",
+        "subnet_id": "22774dc2-abe8-4435-85b1-c9b997518a5d"
       }
     ],
-    "type": "value"
+    "type": "rw"
   },
   "path": {
     "instance_id": "value",

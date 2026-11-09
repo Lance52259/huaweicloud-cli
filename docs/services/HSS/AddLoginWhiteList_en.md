@@ -66,10 +66,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "handle_event": true,
-    "login_ip": "value",
-    "login_user_name": "value",
-    "private_ip": "value",
-    "remarks": "value"
+    "login_ip": "127.0.0.1",
+    "login_user_name": "root",
+    "private_ip": "string",
+    "remarks": "remarks"
   },
   "path": {
     "project_id": "value"

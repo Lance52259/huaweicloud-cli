@@ -71,6 +71,24 @@ hcloud GaussDBforNoSQL ListDbUsers --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    Total number of records.
+  users.[N].databases.[N]
+    array<string>    All databases that the account has access permissions for.
+  users.[N].name
+    string    Account name.
+  users.[N].privilege
+    string    Account permissions.
+    - ReadOnly, indicating that the account has read-only permissions.
+    - ReadWrite, indicating that the account has read and write permissions.
+  users.[N].type
+    string    Account type.
+    - rwuser, indicating that the account is an administrator account.
+    - acluser, indicating that the account is a common account.
+```
 
 ## Output Examples
 
@@ -99,22 +117,6 @@ hcloud GaussDBforNoSQL ListDbUsers --cli-profile=profileName --cli-jsonInput=req
       "type": "acluser"
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

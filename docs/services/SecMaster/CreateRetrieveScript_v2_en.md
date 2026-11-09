@@ -62,12 +62,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
-    "script": "value",
-    "script_name": "value",
-    "table_id": "value"
+    "category": "ANALYSIS",
+    "description": "test description",
+    "directory": "Directory group.",
+    "script": "select status, count(*) as count from table group by status",
+    "script_name": "Script.",
+    "table_id": "00000000-0000-0000-0000-000000000000"
   },
   "path": {
     "project_id": "value",

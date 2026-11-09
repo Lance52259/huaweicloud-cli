@@ -74,7 +74,7 @@ hcloud HSS AssociateHostsGroup --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "test",
     "host_id_list": [
       {}
     ],

@@ -58,11 +58,11 @@ hcloud ROMA CheckLivedataApisV2 --skeleton
 ```json
 {
   "body": {
-    "ld_api_method": "value",
-    "ld_api_name": "value",
-    "ld_api_path": "value",
-    "roma_app_id": "value",
-    "type": "value"
+    "ld_api_method": "GET",
+    "ld_api_name": "string",
+    "ld_api_path": "string",
+    "roma_app_id": "string",
+    "type": "path"
   },
   "path": {
     "instance_id": "value",

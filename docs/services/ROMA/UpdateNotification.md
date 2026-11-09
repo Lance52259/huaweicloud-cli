@@ -44,8 +44,8 @@ hcloud ROMA UpdateNotification --skeleton
 ```json
 {
   "body": {
-    "status": 1,
-    "topic": "value"
+    "status": 0,
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

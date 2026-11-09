@@ -46,9 +46,9 @@ hcloud IoTEdge SetDeviceControlDefaultValues/v2 --skeleton
   "body": {
     "devices": [
       {
-        "device_id": "value",
-        "properties": "value",
-        "service_id": "value"
+        "device_id": "string",
+        "properties": "{ \"property1\": \"123456\", \"property2\": 1111 }",
+        "service_id": "string"
       }
     ]
   },

@@ -49,8 +49,8 @@ hcloud CDN UpdateRefer/v1 --skeleton
   "body": {
     "referer": {
       "include_empty": true,
-      "referer_list": "value",
-      "referer_type": 1
+      "referer_list": "string",
+      "referer_type": 0
     }
   },
   "path": {

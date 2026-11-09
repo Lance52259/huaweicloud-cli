@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "max_cu": 1,
-    "min_cu": 1
+    "description": "string",
+    "max_cu": 0,
+    "min_cu": 0
   },
   "path": {
     "elastic_resource_pool_name": "value",
@@ -67,6 +67,14 @@ hcloud DLI UpdateElasticResourcePool --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

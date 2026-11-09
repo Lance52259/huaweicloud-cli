@@ -52,13 +52,13 @@ hcloud IEF UpdateDevice --skeleton
       "attributes": {
         "{*}": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         }
       },
-      "description": "value"
+      "description": "string"
     }
   },
   "path": {

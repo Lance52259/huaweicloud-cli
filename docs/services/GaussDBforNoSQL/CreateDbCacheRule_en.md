@@ -144,22 +144,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dbcache_mapping_id": "value",
+    "dbcache_mapping_id": "string",
     "key_columns": [
       {}
     ],
-    "key_prefix": "value",
-    "key_separator": "value",
-    "name": "value",
-    "source_db_schema": "value",
-    "source_db_table": "value",
-    "storage_type": "value",
-    "target_database": "value",
-    "ttl": "value",
+    "key_prefix": "string",
+    "key_separator": "string",
+    "name": "string",
+    "source_db_schema": "string",
+    "source_db_table": "string",
+    "storage_type": "string",
+    "target_database": "string",
+    "ttl": "string",
     "value_columns": [
       {}
     ],
-    "value_separator": "value"
+    "value_separator": "string"
   },
   "path": {
     "project_id": "value"
@@ -179,6 +179,15 @@ hcloud GaussDBforNoSQL CreateDbCacheRule --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    **Definition**
+    ID of a memory acceleration rule
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

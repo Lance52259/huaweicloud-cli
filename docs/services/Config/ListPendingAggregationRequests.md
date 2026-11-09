@@ -65,6 +65,16 @@ hcloud Config ListPendingAggregationRequests --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  pending_aggregation_requests.[N].requester_account_id
+    string    请求聚合数据的帐号ID。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

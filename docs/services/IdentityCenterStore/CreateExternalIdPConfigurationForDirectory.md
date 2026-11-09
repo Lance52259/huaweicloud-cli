@@ -46,12 +46,12 @@ hcloud IdentityCenterStore CreateExternalIdPConfigurationForDirectory --skeleton
 ```json
 {
   "body": {
-    "idp_certificate": "value",
+    "idp_certificate": "string",
     "idp_saml_config": {
-      "entity_id": "value",
-      "login_url": "value"
+      "entity_id": "string",
+      "login_url": "string"
     },
-    "idp_saml_metadata": "value"
+    "idp_saml_metadata": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -71,6 +71,24 @@ hcloud IdentityCenterStore CreateExternalIdPConfigurationForDirectory --cli-prof
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  hws_sp_saml_config
+    string    服务提供商配置信息
+  hws_sp_saml_config.acs_url
+    string    服务提供商断言响应地址
+  hws_sp_saml_config.issuer
+    string    服务提供商签发者
+  hws_sp_saml_config.metadata
+    string    服务提供商元数据
+  idp_certificate_id
+    string    身份提供商证书全局唯一标识符（ID)
+  idp_certificate_ids.[N]
+    array<string>    身份提供商证书全局唯一标识符列表
+  idp_id
+    string    外部身份提供商的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

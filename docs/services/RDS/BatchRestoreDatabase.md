@@ -52,12 +52,12 @@ hcloud RDS BatchRestoreDatabase --skeleton
         "databases": [
           {
             "new_name": "value",
-            "old_name": "value"
+            "old_name": ""
           }
         ],
         "instance_id": "value",
         "is_fast_restore": true,
-        "restore_time": 1
+        "restore_time": ""
       }
     ]
   },

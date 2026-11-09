@@ -44,10 +44,10 @@ hcloud IDT SearchByNameEnDataModelManagement --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "entityNameEn": "value",
-      "holderType": "value"
+      "entityNameEn": "string",
+      "holderType": "INTERFACE"
     }
   },
   "path": {

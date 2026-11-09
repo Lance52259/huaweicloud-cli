@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --id
     required    string    path    Instance ID.
-  --bandwidth_package
-    required    object    body    -
   --bandwidth_package.bandwidth
     optional    integer    body    Bandwidth in the bandwidth package.
   --bandwidth_package.billing_mode
@@ -74,22 +72,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bandwidth_package": {
-      "bandwidth": 1,
-      "billing_mode": 1,
-      "description": "value",
-      "name": "value",
+      "bandwidth": 10,
+      "billing_mode": "5",
+      "description": "description",
+      "name": "name",
       "prepaid_options": {
         "is_auto_pay": true,
         "is_auto_renew": true,
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value"
+        "period_num": 0,
+        "period_type": "month",
+        "promotion_info": "string"
       }
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -106,6 +104,85 @@ hcloud CC UpdateBandwidthPackage/v3 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  bandwidth_package.id
+    string    Instance ID.
+  bandwidth_package.name
+    string    Instance name.
+  bandwidth_package.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  bandwidth_package.domain_id
+    string    ID of the account that the instance belongs to.
+  bandwidth_package.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  bandwidth_package.project_id
+    string    Project ID.
+  bandwidth_package.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  bandwidth_package.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  bandwidth_package.resource_id
+    string    ID of the resource that the bandwidth package is bound to.
+  bandwidth_package.resource_type
+    string    Type of the resource that the bandwidth package is bound to.
+    
+    **cloud_connection**: The bandwidth package is bound to a cloud connection.
+  bandwidth_package.local_area_id
+    string    Local geographic region. Cloud Connect is available in the following geographic regions:
+    - **Chinese-Mainland**: Chinese mainland
+    - **Asia-Pacific**: Asia Pacific
+    - **Africa**: Africa
+    - **Western-Latin-America**: Western Latin America
+    - **Eastern-Latin-America**: Eastern Latin America
+    - **Northern-Latin-America**: Northern Latin America
+  bandwidth_package.remote_area_id
+    string    Remote geographic region. Cloud Connect is available in the following geographic regions:
+    - **Chinese-Mainland**: Chinese mainland
+    - **Asia-Pacific**: Asia Pacific
+    - **Africa**: Africa
+    - **Western-Latin-America**: Western Latin America
+    - **Eastern-Latin-America**: Eastern Latin America
+    - **Northern-Latin-America**: Northern Latin America
+  bandwidth_package.spec_code
+    string    Specification code of the bandwidth package.
+  bandwidth_package.billing_mode
+    integer    Billing mode of the bandwidth package on the Chinese mainland website or the International website.
+    - **1**: yearly/monthly on the Chinese mainland website
+    - **2**: yearly/monthly on the International website
+    - **3**: pay-per-use on the Chinese mainland website
+    - **4**: pay-per-use on the International website
+    - **5**: 95th percentile bandwidth billing on the Chinese mainland website
+    - **6**: 95th percentile bandwidth billing on the International website
+    - **7**: daily 95th percentile bandwidth billing on the Chinese mainland website
+    - **8**: daily 95th percentile bandwidth billing on the International website
+  bandwidth_package.tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  bandwidth_package.tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  bandwidth_package.status
+    string    Status of the bandwidth package.
+    
+    **ACTIVE**: The bandwidth package is available.
+  bandwidth_package.admin_state_up
+    boolean    Administrative status of the bandwidth package.
+  bandwidth_package.order_id
+    string    Order ID of the bandwidth package.
+  bandwidth_package.product_id
+    string    Product ID of the bandwidth package.
+  bandwidth_package.charge_mode
+    string    Bandwidth billing option. The bandwidth is billed by capacity.
+  bandwidth_package.bandwidth
+    integer    Capacity specified for the bandwidth package.
+  bandwidth_package.interflow_mode
+    string    Bandwidth package applicability.
+    
+    - **Area**: geographic regions
+    - **Region**: cloud regions
+```
 
 ## Output Examples
 

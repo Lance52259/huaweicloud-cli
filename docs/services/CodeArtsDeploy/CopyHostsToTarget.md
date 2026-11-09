@@ -43,7 +43,7 @@ hcloud CodeArtsDeploy CopyHostsToTarget --skeleton
     "host_uuids": [
       {}
     ],
-    "target_group_id": "value"
+    "target_group_id": "ca1d16c68ecb426c83f9ba1a57ce55f6"
   },
   "path": {
     "group_id": "value"

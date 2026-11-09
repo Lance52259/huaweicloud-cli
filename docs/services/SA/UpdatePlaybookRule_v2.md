@@ -66,16 +66,16 @@ hcloud SA UpdatePlaybookRule/v2 --skeleton
           "data": [
             {}
           ],
-          "detail": "value",
-          "name": "value"
+          "detail": "Funcion : XXX",
+          "name": "logic1"
         }
       ],
-      "cron": "value",
-      "expression_type": "value",
-      "logics": "value",
-      "repeat_count": "value",
-      "repeat_range": "value",
-      "schedule_type": "value"
+      "cron": "*/5 * * * * ?",
+      "expression_type": "all",
+      "logics": "['logic1', 'and', ['logic2', 'or', 'logic3'], 'or', 'logic4']",
+      "repeat_count": 1,
+      "repeat_range": "2021-01-30T23:00:00Z+0800~2021-01-30T23:00:00Z+0800",
+      "schedule_type": "second"
     }
   },
   "path": {

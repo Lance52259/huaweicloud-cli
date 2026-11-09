@@ -38,6 +38,22 @@ hcloud CodeArtsRepo ListGroupDeployKeys/v4 --cli-profile=profileName --group_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Deployment key ID.
+  [N].title
+    string    **Definition:**
+    Deployment key title.
+  [N].fingerprint
+    string    **Definition:**
+    Deployment key fingerprint.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+```
 
 ## Output Examples
 

@@ -209,39 +209,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "effective_timezone": "value",
-    "end_date": "value",
-    "end_time": "value",
-    "mask_name": "value",
-    "mask_type": "value",
+    "effective_timezone": "GMT-08:00",
+    "end_date": "yyyy-MM-dd",
+    "end_time": "HH:mm:ss",
+    "mask_name": "mn_test",
+    "mask_type": "START_END_TIME",
     "metric_names": [
       {}
     ],
     "product_metrics": [
       {
-        "dimension_name": "value",
-        "metric_name": "value"
+        "dimension_name": "string",
+        "metric_name": "cpu_util"
       }
     ],
-    "product_name": "value",
+    "product_name": "string",
     "relation_ids": [
       {}
     ],
-    "relation_type": "value",
-    "resource_level": "value",
+    "relation_type": "ALARM_RULE",
+    "resource_level": "dimension",
     "resources": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "instance_id",
+            "value": "4270ff17-aba3-4138-89fa-820594c39755"
           }
         ],
-        "namespace": "value"
+        "namespace": "SYS.ECS"
       }
     ],
-    "start_date": "value",
-    "start_time": "value"
+    "start_date": "yyyy-MM-dd",
+    "start_time": "HH:mm:ss"
   },
   "path": {
     "notification_mask_id": "value",

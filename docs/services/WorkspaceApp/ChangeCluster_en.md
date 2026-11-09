@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cloud_storage_assignment_ids": [
       {}
     ],
-    "target_cluster_group_id": "value",
-    "target_project_config_id": "value"
+    "target_cluster_group_id": "",
+    "target_project_config_id": ""
   },
   "path": {
     "project_id": "value",

@@ -25,7 +25,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --tags.[N].key
     optional    string    body    Key. Each tag key can contain a maximum of 127 Unicode characters and cannot be left blank.
   --tags.[N].values.[N]
-    optional    array<string>    body    List of values. Each value can contain a maximum of 255 Unicode characters.
+    optional    array<string>    body    Value. Each value can contain a maximum of 255 Unicode characters. The character set is not verified.
   --without_any_tag
     optional    boolean    body    If this parameter is set to true, all resources without tags are queried.
 ```
@@ -49,13 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -81,6 +81,12 @@ hcloud Organizations ShowResourceInstancesCount --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

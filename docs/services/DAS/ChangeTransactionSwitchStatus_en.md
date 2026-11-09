@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "switch_status": "value"
+    "datastore_type": "MySQL",
+    "switch_status": "Enabled"
   },
   "path": {
     "instance_id": "value",

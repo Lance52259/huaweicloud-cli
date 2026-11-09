@@ -115,19 +115,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "host_id_list": [
           {}
         ],
-        "vul_id": "value"
+        "vul_id": "SUSE-SU-2022:2689-1"
       }
     ],
     "host_data_list": [
       {
-        "host_id": "value",
+        "host_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
         "vul_id_list": [
           {}
         ]
       }
     ],
-    "select_type": "value",
-    "type": "value"
+    "select_type": "all_vul",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

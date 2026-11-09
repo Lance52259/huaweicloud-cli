@@ -67,7 +67,7 @@ hcloud Image CreateImageVariationTask --skeleton
         "inference": {
           "image_nums": 1,
           "resolution": "value",
-          "seed": 1
+          "seed": 42
         }
       }
     },

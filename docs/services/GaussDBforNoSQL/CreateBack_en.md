@@ -65,14 +65,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "database_tables": [
       {
-        "database_name": "value",
+        "database_name": "string",
         "table_names": [
           {}
         ]
       }
     ],
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "instance_id": "value",
@@ -93,6 +93,14 @@ hcloud GaussDBforNoSQL CreateBack --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  backup_id
+    string    Backup ID.
+  job_id
+    string    Job ID.
+```
 
 ## Output Examples
 

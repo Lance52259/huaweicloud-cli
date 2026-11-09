@@ -42,8 +42,6 @@ hcloud DLI ShowCatalog --cli-profile=profileName --project_id=value --catalog_na
     boolean    是否成功。
   name
     string    DLI侧catalog映射名称。
-  parameters
-    object    -
   parameters.{*}
     string    -
   status

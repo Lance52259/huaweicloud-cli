@@ -46,8 +46,8 @@ hcloud DataArtsStudio ShowInstanceLog --skeleton
 ```json
 {
   "body": {
-    "bridge_id": "value",
-    "classification_id": "value"
+    "bridge_id": "string",
+    "classification_id": "string"
   },
   "path": {
     "instance_id": "value",

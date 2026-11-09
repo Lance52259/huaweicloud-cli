@@ -317,57 +317,57 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_action_begin_time": "value",
+    "alarm_action_begin_time": "string",
     "alarm_action_enabled": true,
-    "alarm_action_end_time": "value",
+    "alarm_action_end_time": "string",
     "alarm_actions": [
       {
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "alarm_description": "value",
+    "alarm_description": "string",
     "alarm_enabled": true,
-    "alarm_level": 1,
-    "alarm_name": "value",
-    "alarm_type": "value",
+    "alarm_level": 2,
+    "alarm_name": "alarm-lxy-rg-RDS",
+    "alarm_type": "MULTI_INSTANCE",
     "condition": {
-      "comparison_operator": "value",
+      "comparison_operator": "\u003e=",
       "count": 1,
-      "filter": "value",
-      "period": 1,
-      "suppress_duration": 1,
-      "unit": "value",
-      "value": 1
+      "filter": "average",
+      "period": 300,
+      "suppress_duration": 86400,
+      "unit": "%",
+      "value": 0
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": 0,
     "insufficientdata_actions": [
       {
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
     "metric": {
       "dimensions": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "instance_id",
+          "value": "33328f02-3814-422e-b688-bfdba93d4052"
         }
       ],
-      "metric_name": "value",
-      "namespace": "value",
-      "resource_group_id": "value"
+      "metric_name": "cpu_util",
+      "namespace": "SYS.RDS",
+      "resource_group_id": "rg1689839544034Me5WJgXrv"
     },
     "ok_actions": [
       {
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ]
   },

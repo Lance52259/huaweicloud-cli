@@ -66,15 +66,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "scheduler": {
-      "db_ids": "value",
-      "format": "value",
-      "frequency": "value",
-      "id": "value",
-      "mode": "value",
-      "notice": "value",
-      "start_time": "value",
-      "status": "value",
-      "topic_urn": "value"
+      "db_ids": "ytjeZgBBt8O6JSxIFIq",
+      "format": "ZIP",
+      "frequency": "string",
+      "id": "string",
+      "mode": "string",
+      "notice": "string",
+      "start_time": "string",
+      "status": "string",
+      "topic_urn": "string"
     }
   },
   "path": {

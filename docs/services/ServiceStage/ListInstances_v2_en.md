@@ -78,86 +78,74 @@ Successful response (HTTP 200) fields:
 ```text
   count
     integer    Number of instances.
-  instances
-    array    Instance list.
-  instances.application_id
-    string    Application ID.
-  instances.application_name
-    string    Application name.
-  instances.artifacts
-    string    -
-  instances.artifacts.{*}
-    object    -
-  instances.artifacts.{*}.auth
-    string    Authentication mode. Value: iam or none. Default value: iam.
-  instances.artifacts.{*}.properties
-    object    Property information.
-  instances.artifacts.{*}.properties.{*}
-    string    -
-  instances.artifacts.{*}.storage
-    string    Storage mode. Value: swr or obs.
-  instances.artifacts.{*}.type
-    string    Type. Value: package (VM-based deployment) or image (container-based deployment).
-  instances.artifacts.{*}.url
-    string    Software package or image address. For the image which is automatically generated using the component source code or software package, the format is "Component name:v${index}".
-  instances.artifacts.{*}.version
-    string    Version number.
-  instances.component_id
-    string    Component ID.
-  instances.component_name
-    string    Component name.
-  instances.create_time
-    integer    Creation time.
-  instances.creator
-    string    Creator.
-  instances.environment_id
-    string    Component environment ID.
-  instances.environment_name
-    string    Environment name.
-  instances.external_accesses
-    array    Access mode.
-  instances.external_accesses.address
-    string    Access address.
-  instances.external_accesses.create_time
-    integer    Creation time.
-  instances.external_accesses.forward_port
-    integer    Port for listening to an application component process.
-  instances.external_accesses.id
-    string    ID.
-  instances.external_accesses.protocol
-    string    -
-  instances.external_accesses.status
-    string    -
-  instances.external_accesses.type
-    string    -
-  instances.external_accesses.update_time
-    integer    Update time.
-  instances.id
+  instances.[N].id
     string    Component instance ID.
-  instances.name
+  instances.[N].application_id
+    string    Application ID.
+  instances.[N].application_name
+    string    Application name.
+  instances.[N].component_id
+    string    Component ID.
+  instances.[N].component_name
+    string    Component name.
+  instances.[N].name
     string    Component instance name.
-  instances.platform_type
+  instances.[N].environment_id
+    string    Component environment ID.
+  instances.[N].environment_name
+    string    Environment name.
+  instances.[N].platform_type
     string    Platform type. Value: cce or vmapp.
-  instances.status_detail
-    string    -
-  instances.status_detail.available_replica
-    integer    Number of normal instance replicas.
-  instances.status_detail.enterprise_project_id
-    string    Enterprise project ID.
-  instances.status_detail.fail_detail
-    string    -
-  instances.status_detail.last_job_id
-    string    Latest job ID.
-  instances.status_detail.last_job_status
-    string    last job status
-  instances.status_detail.replica
-    integer    Number of replicas.
-  instances.status_detail.status
-    string    -
-  instances.update_time
-    integer    Update time.
-  instances.version
+  instances.[N].version
     string    Component version.
+  instances.[N].external_accesses.[N].id
+    string    ID.
+  instances.[N].external_accesses.[N].protocol
+    string    Protocol.
+  instances.[N].external_accesses.[N].address
+    string    Access address.
+  instances.[N].external_accesses.[N].forward_port
+    integer    Port for listening to an application component process.
+  instances.[N].external_accesses.[N].type
+    string    Type.
+  instances.[N].external_accesses.[N].status
+    string    Status.
+  instances.[N].external_accesses.[N].create_time
+    integer    Creation time.
+  instances.[N].external_accesses.[N].update_time
+    integer    Update time.
+  instances.[N].artifacts.{*}.storage
+    string    Storage mode. Value: swr or obs.
+  instances.[N].artifacts.{*}.type
+    string    Type. Value: package (VM-based deployment) or image (container-based deployment).
+  instances.[N].artifacts.{*}.url
+    string    Software package or image address. For the image which is automatically generated using the component source code or software package, the format is "Component name:v${index}".
+  instances.[N].artifacts.{*}.auth
+    string    Authentication mode. Value: iam or none. Default value: iam.
+  instances.[N].artifacts.{*}.version
+    string    Version number.
+  instances.[N].artifacts.{*}.properties.{*}
+    string    Property information.
+  instances.[N].creator
+    string    Creator.
+  instances.[N].create_time
+    integer    Creation time.
+  instances.[N].update_time
+    integer    Update time.
+  instances.[N].status_detail.status
+    string    Instance status.
+  instances.[N].status_detail.available_replica
+    integer    Number of normal instance replicas.
+  instances.[N].status_detail.replica
+    integer    Number of replicas.
+  instances.[N].status_detail.fail_detail
+    string    Failure description. cluster_deleted,        // The cluster has been deleted.cluster_unavailable,    // The cluster is unavailable.cluster_inaccessible,   // The cluster cannot be accessed.namespace_deleted,      // The namespace has been deleted.namespace_unavailable,  // The namespace is unavailable.namespace_inaccessible, // The namespace cannot be accessed.resource_deleted,       // The resource has been deleted.
+  instances.[N].status_detail.last_job_id
+    string    Latest job ID.
+  instances.[N].status_detail.last_job_status
+    string    last job status
+  instances.[N].status_detail.enterprise_project_id
+    string    Enterprise project ID.
 ```
 
 ## Output Examples
@@ -213,6 +201,26 @@ Successful response (HTTP 200) fields:
       "version": "string"
     }
   ]
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

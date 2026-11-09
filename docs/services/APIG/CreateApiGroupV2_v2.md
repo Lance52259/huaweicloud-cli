@@ -57,10 +57,10 @@ hcloud APIG CreateApiGroupV2/v2 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "remark": "value",
-    "roma_app_id": "value",
-    "version": "value"
+    "name": "api_group_001",
+    "remark": "分组1",
+    "roma_app_id": "string",
+    "version": "string"
   },
   "path": {
     "instance_id": "value",

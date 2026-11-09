@@ -84,6 +84,112 @@ hcloud CodeArtsRepo ListGroupMembers/v4 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    Unique ID.
+  [N].source_id
+    integer    **Definition**
+    Resource ID.
+  [N].user_id
+    integer    **Definition**
+    User ID.
+  [N].user_from
+    string    **Definition**
+    User source.
+    **Range**
+    1–1,000 characters.
+  [N].role_id
+    string    **Definition**
+    Role ID.
+    **Range**
+    1–1,000 characters.
+  [N].role_name
+    string    **Definition**
+    Role name.
+    **Range**
+    1–1,000 characters.
+  [N].cn_role_name
+    string    **Definition**
+    Role name in Chinese.
+    **Range**
+    1–1,000 characters.
+  [N].req_role_id
+    string    **Definition**
+    Project role ID.
+    **Range**
+    1–1,000 characters.
+  [N].req_role_name
+    string    **Definition**
+    Project role name.
+    **Range**
+    1–1,000 characters.
+  [N].user_group_id
+    string    **Definition**
+    Member group ID.
+    **Range**
+    1–1,000 characters.
+  [N].group_name
+    string    **Definition**
+    Repository group name.
+    **Range**
+    1–1,000 characters.
+  [N].user_name
+    string    **Definition**
+    Username.
+    **Range**
+    1–1,000 characters.
+  [N].domain_id
+    string    **Definition**
+    Tenant ID.
+    **Range**
+    1–1,000 characters.
+  [N].domain_name
+    string    **Definition**
+    Tenant name.
+    **Range**
+    1–1,000 characters.
+  [N].nick_name
+    string    **Definition**
+    User alias.
+    **Range**
+    1–1,000 characters.
+  [N].is_group_creator
+    boolean    **Definition**
+    Whether the user is the creator of a repository group.
+  [N].is_project_admin
+    boolean    **Definition**
+    Whether the user is a project administrator.
+  [N].path
+    string    **Definition**
+    Path.
+    **Range**
+    1–1,000 characters.
+  [N].role_chinese_name
+    string    **Definition**
+    Role name in Chinese.
+    **Range**
+    1–1,000 characters.
+  [N].can_remove
+    boolean    **Definition**
+    Removable or not.
+  [N].access_level
+    integer    **Definition**
+    Role.
+  [N].service_license_status
+    integer    **Definition**
+    Service license status.
+  [N].iam_id
+    string    **Definition**
+    IAM ID of the user.
+    **Range**
+    1–1,000 characters.
+  [N].current_group_member
+    boolean    **Definition**
+    Whether the user is a member of the current repository group.
+```
 
 ## Output Examples
 

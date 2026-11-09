@@ -73,9 +73,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "console_area": "value",
-    "extend_params": "value",
-    "postpaid_name": "value"
+    "console_area": "hws",
+    "extend_params": {},
+    "postpaid_name": "CLOUD_WAF"
   },
   "path": {
     "project_id": "value"

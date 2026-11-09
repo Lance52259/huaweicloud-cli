@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "exceptions": [
       {
-        "message": "value",
-        "resource_id": "value"
+        "message": "string",
+        "resource_id": "string"
       }
     ]
   },

@@ -52,8 +52,8 @@ hcloud GA CreateTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },
@@ -76,6 +76,12 @@ hcloud GA CreateTags --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 204）字段：
+
+```text
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

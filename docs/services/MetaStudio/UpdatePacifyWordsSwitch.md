@@ -58,8 +58,8 @@ hcloud MetaStudio UpdatePacifyWordsSwitch --skeleton
 {
   "body": {
     "enable_pacify_words": true,
-    "language": "value",
-    "robot_id": "value"
+    "language": "zh_CN",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

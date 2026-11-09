@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_sign": "value",
-    "description": "value",
-    "name": "value",
-    "policy_id": "value"
+    "api_sign": "string",
+    "description": "AI application for content moderation",
+    "name": "My AI App",
+    "policy_id": "string"
   },
   "path": {
     "project_id": "value"

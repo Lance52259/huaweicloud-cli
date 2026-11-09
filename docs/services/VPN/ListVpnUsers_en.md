@@ -38,34 +38,30 @@ hcloud VPN ListVpnUsers --cli-profile=profileName --project_id=value --vpn_serve
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  users.[N].id
+    string    Specifies a user ID.
+  users.[N].name
+    string    Specifies a username.
+  users.[N].description
+    string    Specifies the user description.
+  users.[N].user_group_id
+    string    Specifies the ID of the user group to which a user belongs.
+  users.[N].user_group_name
+    string    Specifies the name of the user group to which a user belongs.
+  users.[N].created_at
+    string    Specifies the creation time.
+  users.[N].updated_at
+    string    Specifies the update time.
+  users.[N].static_ip
+    string    Specifies the static ip address.
   total_count
     integer    Indicates the total number of resources.
-  users
-    array    Specifies the user list information.
-  users.created_at
-    string    Specifies the creation time.
-  users.description
-    string    Specifies the user description.
-  users.id
-    string    Specifies a user ID.
-  users.name
-    string    Specifies a username.
-  users.static_ip
-    string    Specifies the static ip address.
-  users.updated_at
-    string    Specifies the update time.
-  users.user_group_id
-    string    Specifies the ID of the user group to which a user belongs.
-  users.user_group_name
-    string    Specifies the name of the user group to which a user belongs.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

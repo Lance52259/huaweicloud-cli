@@ -83,11 +83,11 @@ hcloud CodeArtsPipeline ShowPluginMetrics --skeleton
 ```json
 {
   "body": {
-    "display_name": "value",
-    "plugin_attribution": "value",
-    "plugin_name": "value",
-    "version": "value",
-    "version_attribution": "value"
+    "display_name": "string",
+    "plugin_attribution": "string",
+    "plugin_name": "string",
+    "version": "string",
+    "version_attribution": "string"
   },
   "path": {
     "domain_id": "value"

@@ -18,8 +18,8 @@
 ```text
   --domain_id
     required    string    path    租户账号ID
-  --enterprise_project_id.[N]
-    optional    array<string>    query    企业项目id
+  --enterprise_project_id
+    optional    array    query    企业项目id
   --limit
     optional    integer    query    分页查询时每页返回的记录数量
   --marker
@@ -46,7 +46,7 @@ hcloud EC ListIeg --skeleton
     "domain_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
     "limit": 1,
@@ -67,6 +67,70 @@ hcloud EC ListIeg --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  intelligent_enterprise_gateways.[N].id
+    string    智能企业网关ID
+  intelligent_enterprise_gateways.[N].project_id
+    string    项目ID
+  intelligent_enterprise_gateways.[N].domain_id
+    string    租户账号ID
+  intelligent_enterprise_gateways.[N].name
+    string    智能企业网关名字
+  intelligent_enterprise_gateways.[N].area_id
+    string    大区ID
+  intelligent_enterprise_gateways.[N].equipment_type
+    string    设备类型
+  intelligent_enterprise_gateways.[N].high_availability
+    string    高可用性
+  intelligent_enterprise_gateways.[N].frozen_effect
+    integer    冻结效果
+  intelligent_enterprise_gateways.[N].created_at
+    string    创建时间
+  intelligent_enterprise_gateways.[N].updated_at
+    string    更新时间
+  intelligent_enterprise_gateways.[N].status
+    string    状态
+  intelligent_enterprise_gateways.[N].bind_ecn
+    string    绑定的企业连接网络ID
+  intelligent_enterprise_gateways.[N].enterprise_project_id
+    string    企业项目ID
+  intelligent_enterprise_gateways.[N].order_id
+    string    包周期场景下购买的订单号，按需场景下为空
+  intelligent_enterprise_gateways.[N].product_id
+    string    包周期场景下购买的订单号，按需场景下为空
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].id
+    string    智能企业网关设备ID
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].ieg_id
+    string    智能企业网关ID
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].esn
+    string    esn
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].name
+    string    设备名字
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].type
+    string    设备类型
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].ha_type
+    string    高可用类型
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].version
+    string    设备软件版本
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].active_at
+    string    激活时间
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].go_live_at
+    string    上线时间
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].start_up_at
+    string    设备启动时间
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].cloud_access_status
+    string    VPN状态
+  intelligent_enterprise_gateways.[N].equipment_infos.[N].status
+    string    状态
+  page_info.next_marker
+    string    marker标识，请求此marker之后的数据
+  page_info.current_count
+    integer    当前数量
+  total_count
+    integer    智能企业网关数量
+```
 
 ## 输出示例
 

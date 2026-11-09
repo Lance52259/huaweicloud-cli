@@ -44,9 +44,9 @@ hcloud AS PutWarmPool --skeleton
 ```json
 {
   "body": {
-    "instance_init_wait_time": 1,
-    "max_capacity": 1,
-    "min_capacity": 1
+    "instance_init_wait_time": 0,
+    "max_capacity": 0,
+    "min_capacity": 0
   },
   "path": {
     "project_id": "value",

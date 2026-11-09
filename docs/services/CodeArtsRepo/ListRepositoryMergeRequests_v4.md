@@ -124,6 +124,284 @@ hcloud CodeArtsRepo ListRepositoryMergeRequests/v4 --cli-profile=profileName --c
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    合并请求ID。
+  [N].iid
+    integer    **参数解释：**
+    合并请求位于当前仓库序号。
+  [N].title
+    string    **参数解释：**
+    合并请求标题。
+  [N].source_branch
+    string    **参数解释：**
+    合并请求源分支。
+  [N].target_branch
+    string    **参数解释：**
+    合并请求目标分支。
+  [N].state
+    string    **参数解释：**
+    合并请求状态。
+  [N].created_at
+    string    **参数解释：**
+    合并请求创建时间。
+  [N].updated_at
+    string    **参数解释：**
+    合并请求更新时间。
+  [N].source_repository_id
+    integer    **参数解释：**
+    合并请求源仓库ID。
+  [N].review_mode
+    string    **参数解释：**
+    合并请求检视模式。
+  [N].author.id
+    integer    **参数解释：**
+    用户id。
+  [N].author.name
+    string    **参数解释：**
+    用户名称。
+  [N].author.username
+    string    **参数解释：**
+    用户名。
+  [N].author.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].author.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].author.avatar_url
+    string    用户头像url
+  [N].author.avatar_path
+    string    用户头像路径
+  [N].author.email
+    string    用户邮箱
+  [N].author.name_cn
+    string    用户中文名称
+  [N].author.web_url
+    string    用户个人首页
+  [N].author.nick_name
+    string    用户昵称
+  [N].author.tenant_name
+    string    租户名称
+  [N].author.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].closed_at
+    string    **参数解释：**
+    合并请求关闭时间。
+  [N].closed_by.id
+    integer    **参数解释：**
+    用户id。
+  [N].closed_by.name
+    string    **参数解释：**
+    用户名称。
+  [N].closed_by.username
+    string    **参数解释：**
+    用户名。
+  [N].closed_by.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].closed_by.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].closed_by.avatar_url
+    string    用户头像url
+  [N].closed_by.avatar_path
+    string    用户头像路径
+  [N].closed_by.email
+    string    用户邮箱
+  [N].closed_by.name_cn
+    string    用户中文名称
+  [N].closed_by.web_url
+    string    用户个人首页
+  [N].closed_by.nick_name
+    string    用户昵称
+  [N].closed_by.tenant_name
+    string    租户名称
+  [N].closed_by.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].merged_at
+    string    **参数解释：**
+    合并请求合并时间。
+  [N].merged_by.id
+    integer    **参数解释：**
+    用户id。
+  [N].merged_by.name
+    string    **参数解释：**
+    用户名称。
+  [N].merged_by.username
+    string    **参数解释：**
+    用户名。
+  [N].merged_by.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].merged_by.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].merged_by.avatar_url
+    string    用户头像url
+  [N].merged_by.avatar_path
+    string    用户头像路径
+  [N].merged_by.email
+    string    用户邮箱
+  [N].merged_by.name_cn
+    string    用户中文名称
+  [N].merged_by.web_url
+    string    用户个人首页
+  [N].merged_by.nick_name
+    string    用户昵称
+  [N].merged_by.tenant_name
+    string    租户名称
+  [N].merged_by.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].pipeline_status
+    string    **参数解释：**
+    合并请求流水线状态。
+  [N].codequality_status
+    string    **参数解释：**
+    合并请求代码质量状态。
+  [N].pipeline_status_with_code_quality
+    string    **参数解释：**
+    合并请求流水线状态。
+  [N].notes
+    integer    **参数解释：**
+    合并请求检视意见。
+  [N].source_repository.id
+    integer    仓库id
+  [N].source_repository.description
+    string    仓库描述信息
+  [N].source_repository.name
+    string    仓库名称
+  [N].source_repository.name_with_namespace
+    string    组织名/组织名.../仓库名
+  [N].source_repository.path
+    string    仓库路径
+  [N].source_repository.path_with_namespace
+    string    仓库完整路径
+  [N].source_repository.created_at
+    string    创建时间
+  [N].source_repository.updated_at
+    string    更新时间
+  [N].source_repository.archived
+    boolean    是否归档
+  [N].source_repository.is_kia
+    boolean    是否机密
+  [N].source_repository.ssh_url_to_repo
+    string    仓库ssh地址
+  [N].source_repository.http_url_to_repo
+    string    仓库http地址
+  [N].source_repository.web_url
+    string    仓库页面链接
+  [N].source_repository.readme_url
+    string    仓库readme文件链接
+  [N].source_repository.project_id
+    string    项目id
+  [N].source_repository.project_name
+    string    项目名称
+  [N].source_repository.develop_mode
+    string    仓库开发模式：normal、CR
+  [N].source_repository.moderation_result
+    boolean    审核状态
+  [N].target_repository.id
+    integer    仓库id
+  [N].target_repository.description
+    string    仓库描述信息
+  [N].target_repository.name
+    string    仓库名称
+  [N].target_repository.name_with_namespace
+    string    组织名/组织名.../仓库名
+  [N].target_repository.path
+    string    仓库路径
+  [N].target_repository.path_with_namespace
+    string    仓库完整路径
+  [N].target_repository.created_at
+    string    创建时间
+  [N].target_repository.updated_at
+    string    更新时间
+  [N].target_repository.archived
+    boolean    是否归档
+  [N].target_repository.is_kia
+    boolean    是否机密
+  [N].target_repository.ssh_url_to_repo
+    string    仓库ssh地址
+  [N].target_repository.http_url_to_repo
+    string    仓库http地址
+  [N].target_repository.web_url
+    string    仓库页面链接
+  [N].target_repository.readme_url
+    string    仓库readme文件链接
+  [N].target_repository.project_id
+    string    项目id
+  [N].target_repository.project_name
+    string    项目名称
+  [N].target_repository.develop_mode
+    string    仓库开发模式：normal、CR
+  [N].target_repository.moderation_result
+    boolean    审核状态
+  [N].web_url
+    string    **参数解释：**
+    合并请求URL地址。
+  [N].added_lines
+    integer    **参数解释：**
+    合并请求新增代码行数。
+  [N].removed_lines
+    integer    **参数解释：**
+    合并请求删除代码行数。
+  [N].merge_request_type
+    string    **参数解释：**
+    合并请求检视模式。
+  [N].source_git_url
+    string    **参数解释：**
+    合并请求git地址。
+  [N].labels.[N].{*}
+    object    -
+  [N].score
+    integer    **参数解释：**
+    合并请求分数。
+  [N].min_merged_score
+    integer    **参数解释：**
+    合并请求最小合入分数。
+  [N].source_product_id
+    string    **参数解释：**
+    合并请求源项目ID。
+  [N].target_product_id
+    string    **参数解释：**
+    合并请求目标项目ID。
+  [N].product_name
+    string    **参数解释：**
+    合并请求项目名。
+  [N].notes_count.notes_count
+    integer    检视意见总数
+  [N].notes_count.unresolved_notes_count
+    integer    未解决的检视意见数量
+  [N].notes_count.already_resolved_count
+    integer    已解决的检视意见数量
+  [N].notes_count.need_resolved_count
+    integer    需要解决的检视意见总数
+  [N].moderation_result
+    boolean    **参数解释：**
+    合并请求审核结果。
+  [N].moderation_time
+    integer    **参数解释：**
+    合并请求审核时间。
+  [N].moderation_status
+    integer    **参数解释：**
+    合并请求审核状态。
+```
 
 ## 输出示例
 

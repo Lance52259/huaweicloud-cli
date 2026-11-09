@@ -72,6 +72,287 @@ hcloud CodeArtsRepo ListMergeRequestSystemNotes/v4 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    Comment ID, which is not shared by the main comment and replies.
+  [N].type
+    string    **Definition**: 
+    Comment type.
+    **Range**:
+    - **DiscussionNote**: comment on the associated code line to be resolved
+    - **DiffNote**: general
+  [N].body
+    string    **Definition**
+    Comment content.
+  [N].author.id
+    integer    **Definition**
+    User ID.
+  [N].author.name
+    string    **Definition**
+    Username.
+  [N].author.username
+    string    **Definition**
+    Username.
+  [N].author.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].author.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].author.avatar_url
+    string    User profile picture URL
+  [N].author.avatar_path
+    string    User profile picture path
+  [N].author.email
+    string    User email
+  [N].author.name_cn
+    string    Username (CN)
+  [N].author.web_url
+    string    User homepage
+  [N].author.nick_name
+    string    User alias
+  [N].author.tenant_name
+    string    Tenant name
+  [N].author.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].created_at
+    string    **Definition**
+    Creation time.
+  [N].updated_at
+    string    **Definition**
+    Update time.
+  [N].system
+    boolean    **Definition**
+    Added by the system or not.
+  [N].noteable_id
+    integer    **Definition**
+    MR ID or issue ID.
+  [N].noteable_type
+    string    **Definition**:
+    Comment type
+    **Value range**:
+    - MergeRequest: review comments submitted in a merge request
+    - Commit: review comments submitted on a code page or commit record
+  [N].commit_id
+    string    **Definition**
+    Commit record ID. (The value of **commit_id** of the comment from the merge request is **null**. **commit_id** of the comment from the commit has a value.)
+    **Constraints**
+    N/A
+    **Range**
+    SHA-1 string that contains 40 characters.
+    **Default Value**
+    N/A
+  [N].resolvable
+    boolean    **Definition**
+    Whether need to be resolved.
+  [N].is_reply
+    boolean    **Definition**
+    Reply or not.
+  [N].resolved_by.id
+    integer    **Definition**
+    User ID.
+  [N].resolved_by.name
+    string    **Definition**
+    Username.
+  [N].resolved_by.username
+    string    **Definition**
+    Username.
+  [N].resolved_by.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].resolved_by.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].resolved_by.avatar_url
+    string    User profile picture URL
+  [N].resolved_by.avatar_path
+    string    User profile picture path
+  [N].resolved_by.email
+    string    User email
+  [N].resolved_by.name_cn
+    string    Username (CN)
+  [N].resolved_by.web_url
+    string    User homepage
+  [N].resolved_by.nick_name
+    string    User alias
+  [N].resolved_by.tenant_name
+    string    Tenant name
+  [N].resolved_by.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].noteable_iid
+    integer    **Definition**
+    MR IID or issue IID.
+  [N].discussion_id
+    string    **Definition**
+    Review comment ID, which is shared by the main comment and replies.
+  [N].repository
+    string    **Definition**
+    Repository path.
+  [N].diff_file
+    string    **Definition**
+    Name of the file that contains the associated code lines.
+  [N].diff
+    string    **Definition**
+    Code snippet associated with the lines of code.
+  [N].archived
+    boolean    **Definition**
+    Archived or not.
+  [N].review_categories
+    string    **Definition**
+    Comment type key.
+  [N].review_categories_cn
+    string    **Definition**
+    Comment type name (CN).
+  [N].review_categories_en
+    string    **Definition**
+    MR version information.
+  [N].review_modules
+    string    **Definition**
+    MR version information.
+  [N].severity
+    string    **Definition**
+    Severity key.
+  [N].severity_cn
+    string    **Definition**
+    Severity (CN).
+    **Constraints**
+    - Suggestion
+    - Minor
+    - Major
+    - Critical
+  [N].severity_en
+    string    **Definition**
+    Severity.
+  [N].file_path
+    string    **Definition**
+    File path (deprecated).
+  [N].line
+    string    **Definition**
+    Line number (deprecated).
+  [N].assignee.id
+    integer    **Definition**
+    User ID.
+  [N].assignee.name
+    string    **Definition**
+    Username.
+  [N].assignee.username
+    string    **Definition**
+    Username.
+  [N].assignee.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].assignee.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].assignee.avatar_url
+    string    User profile picture URL
+  [N].assignee.avatar_path
+    string    User profile picture path
+  [N].assignee.email
+    string    User email
+  [N].assignee.name_cn
+    string    Username (CN)
+  [N].assignee.web_url
+    string    User homepage
+  [N].assignee.nick_name
+    string    User alias
+  [N].assignee.tenant_name
+    string    Tenant name
+  [N].assignee.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].proposer.id
+    integer    **Definition**
+    User ID.
+  [N].proposer.name
+    string    **Definition**
+    Username.
+  [N].proposer.username
+    string    **Definition**
+    Username.
+  [N].proposer.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].proposer.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].proposer.avatar_url
+    string    User profile picture URL
+  [N].proposer.avatar_path
+    string    User profile picture path
+  [N].proposer.email
+    string    User email
+  [N].proposer.name_cn
+    string    Username (CN)
+  [N].proposer.web_url
+    string    User homepage
+  [N].proposer.nick_name
+    string    User alias
+  [N].proposer.tenant_name
+    string    Tenant name
+  [N].proposer.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].position.base_sha
+    string    **Definition**
+    Basic SHA value.
+  [N].position.start_sha
+    string    **Definition**
+    Start SHA value.
+  [N].position.head_sha
+    string    **Definition**
+    Latest SHA value.
+  [N].position.old_path
+    string    **Definition**
+    Old file path.
+  [N].position.new_path
+    string    **Definition**
+    New file path.
+  [N].position.position_type
+    string    **Definition**
+    File type.
+  [N].position.old_line
+    integer    **Definition**
+    Old file line No.
+  [N].position.new_line
+    integer    **Definition**
+    New file line No.
+  [N].resolved
+    boolean    **Definition**
+    Resolved or not.
+  [N].is_outdated
+    boolean    **Definition**
+    Expired or not.
+  [N].from_robot
+    boolean    **Definition**
+    Provided by the AI tool or not.
+  [N].moderation_result
+    boolean    **Definition**
+    Content approving result.
+  [N].moderation_time
+    integer    **Definition**
+    Content approving time.
+  [N].moderation_status
+    integer    **Definition**
+    Content approving status.
+```
 
 ## Output Examples
 

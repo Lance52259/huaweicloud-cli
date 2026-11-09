@@ -141,9 +141,9 @@ hcloud CodeArtsPipeline CreateAlertPolicy --skeleton
     "rules": [
       {
         "isEnabled": true,
-        "ruleType": "value",
-        "severity": "value",
-        "thresholdValue": 1
+        "ruleType": "CONCURRENCY",
+        "severity": "WARNING",
+        "thresholdValue": 10
       }
     ]
   },

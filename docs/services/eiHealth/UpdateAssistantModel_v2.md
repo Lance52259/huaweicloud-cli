@@ -111,11 +111,11 @@ hcloud eiHealth UpdateAssistantModel/v2 --skeleton
 {
   "body": {
     "chain_of_thought": true,
-    "description": "value",
+    "description": "model desc",
     "function_call": true,
-    "model_service_api": "value",
-    "name": "value",
-    "service_name": "value"
+    "model_service_api": "https://appstage.cloud.com/v1/xxx",
+    "name": "name_en",
+    "service_name": "deepseek"
   },
   "path": {
     "model_id": "value",

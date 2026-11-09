@@ -36,30 +36,72 @@ hcloud CodeArtsCheck ShowTasklog --cli-profile=profileName --project_id=value --
 成功响应（HTTP 200）字段：
 
 ```text
-  param_info.url
-    string    仓库地址
+  log_info
+    array    **参数解释：**
+    失败日志详情。
+  log_info.analysis
+    string    **参数解释：**
+    任务失败的简要原因。
+    **取值范围:**
+    不涉及。
+  log_info.display_name
+    string    **参数解释：**
+    检查日志页面所显示的子任务阶段名称。
+    **取值范围:**
+    不涉及。
+  log_info.faq
+    string    **参数解释：**
+    废弃字段。
+    **取值范围:**
+    不涉及。
+  log_info.level
+    string    **参数解释：**
+    废弃字段。
+    **取值范围:**
+    不涉及。
+  log_info.log
+    string    **参数解释：**
+    扫描日志内容。
+    **取值范围:**
+    不涉及。
+  param_info
+    string    **参数解释：**
+    任务基本信息。
   param_info.branch
-    string    仓库分支
-  param_info.language
-    string    仓库语言
-  param_info.exclude_dir
-    string    排除的目录
-  param_info.encode
-    string    编码格式
+    string    **参数解释：**
+    任务本次扫描的代码仓分支。
+    **取值范围:**
+    不涉及。
   param_info.compile_config
-    string    编译配置信息
+    string    **参数解释：**
+    任务的部分检查参数json格式信息。
+    **取值范围:**
+    不涉及。
+  param_info.encode
+    string    **参数解释：**
+    废弃字段。
+    **取值范围:**
+    不涉及。
+  param_info.exclude_dir
+    string    **参数解释：**
+    任务配置的排除目录信息。
+    **取值范围:**
+    不涉及。
+  param_info.language
+    string    **参数解释：**
+    任务本次扫描的规则语言。
+    **取值范围:**
+    不涉及。
   param_info.rule_template
-    string    g规则集名称
-  log_info.[N].display_name
-    string    日志标题
-  log_info.[N].log
-    string    日志内容
-  log_info.[N].level
-    string    日志级别
-  log_info.[N].analysis
-    string    日志分析
-  log_info.[N].faq
-    string    常见问题解答
+    string    **参数解释：**
+    废弃字段。
+    **取值范围:**
+    不涉及。
+  param_info.url
+    string    **参数解释：**
+    代码仓地址。
+    **取值范围:**
+    不涉及。
 ```
 
 ## 输出示例
@@ -67,7 +109,26 @@ hcloud CodeArtsCheck ShowTasklog --cli-profile=profileName --project_id=value --
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "log_info": [
+    {
+      "analysis": "{\\\"errorStep\\\":\\\"getErrorStage\\\",\\\"errorStage\\\":[\\\"execute\\\",\\\"sonarqube\\\",\\\"check\\\"],\\\"warning\\\":\\\"\\\",\\\"code\\\":\\\"CC.xxxxx.400\\\",\\\"message\\\":\\\"没有可检查文件\\\"}",
+      "display_name": "sonarqube",
+      "faq": "",
+      "level": "error",
+      "log": "[2022/01/07 16:57:16.321] + export SONAR_SCANNER_OPTS=-Xmx4096m\\n[2022/01/07 16:57:16.321] + SONAR_SCANNER_OPTS=-Xmx4096m\\n[2022/01/07 16:57:16.321] + cd ./code"
+    }
+  ],
+  "param_info": {
+    "branch": "master",
+    "compile_config": "",
+    "encode": "GBK",
+    "exclude_dir": "",
+    "language": "CSS",
+    "rule_template": "",
+    "url": "git@xxxxxxx/xxxxxx.git"
+  }
+}
 ```
 ### 错误响应示例（HTTP 400）
 

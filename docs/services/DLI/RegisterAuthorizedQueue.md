@@ -52,12 +52,12 @@ hcloud DLI RegisterAuthorizedQueue --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "grant",
     "privileges": [
       {}
     ],
-    "queue_name": "value",
-    "user_name": "value"
+    "queue_name": "queue1",
+    "user_name": "tenant1"
   },
   "path": {
     "project_id": "value"

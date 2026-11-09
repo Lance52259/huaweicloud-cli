@@ -239,7 +239,7 @@ hcloud HSS DownloadAssetFile --skeleton
     "export_headers": [
       {}
     ],
-    "search_param": "value"
+    "search_param": "string"
   },
   "path": {
     "project_id": "value"

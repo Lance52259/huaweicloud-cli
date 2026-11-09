@@ -65,6 +65,56 @@ hcloud APIG ShowDetailsOfDomainNameCertificateV2/v2 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  common_name
+    string    Certificate domain name.
+  country.[N]
+    array<string>    Country or region.
+  create_time
+    string    Creation time.
+  id
+    string    Certificate ID.
+  instance_id
+    string    Gateway ID.
+    
+    - If type is set to global, the default value is common.
+    - If type is set to instance, a gateway ID is displayed.
+  issuer.[N]
+    array<string>    Certificate issuer.
+  locality.[N]
+    array<string>    City.
+  name
+    string    Certificate name.
+  not_after
+    string    End time of the certificate validity period.
+  not_before
+    string    Start time of the certificate validity period.
+  organization.[N]
+    array<string>    Company or organization.
+  organizational_unit.[N]
+    array<string>    Department.
+  project_id
+    string    Project ID.
+  san.[N]
+    array<string>    Subject alternative names.
+  serial_number
+    string    Serial No.
+  signature_algorithm
+    string    Signature algorithm.
+  state.[N]
+    array<string>    State or province.
+  type
+    string    Certificate type. Options:
+    
+    - global: Global certificate.
+    - instance: Gateway certificate.
+  update_time
+    string    Update time.
+  version
+    integer    Certificate version.
+```
 
 ## Output Examples
 

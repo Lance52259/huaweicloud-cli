@@ -76,29 +76,29 @@ hcloud VPC CreatePort/v2 --skeleton
       "admin_state_up": true,
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
-      "device_owner": "value",
+      "device_owner": "string",
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "string",
+          "opt_value": "string"
         }
       ],
       "fixed_ips": [
         {
-          "ip_address": "value",
-          "subnet_id": "value"
+          "ip_address": "192.168.0.24",
+          "subnet_id": "string"
         }
       ],
-      "name": "value",
-      "network_id": "value",
+      "name": "string",
+      "network_id": "string",
       "security_groups": [
         {}
       ],
-      "tenant_id": "value"
+      "tenant_id": "string"
     }
   },
   "path": {

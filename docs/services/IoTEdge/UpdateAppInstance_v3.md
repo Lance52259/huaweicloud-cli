@@ -50,11 +50,11 @@ hcloud IoTEdge UpdateAppInstance/v3 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "app_version": "value",
-    "namespace": "value",
-    "rollback_version": "value",
-    "values": "value"
+    "action": "string",
+    "app_version": "string",
+    "namespace": "string",
+    "rollback_version": "string",
+    "values": {}
   },
   "path": {
     "app_instance_id": "value",

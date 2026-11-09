@@ -58,19 +58,19 @@ hcloud DAS CreateConnection --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "engine_type": "value",
-    "instance_id": "value",
+    "database_name": "test_db",
+    "engine_type": "mysql",
+    "instance_id": "17a73a23badb4c40b6ea48e7bfa5e83fin01",
     "is_save_password": true,
-    "network_type": "value",
+    "network_type": "rds",
     "node_ids": [
       {}
     ],
-    "password": "value",
-    "port": 1,
-    "remarks": "value",
+    "password": "password123",
+    "port": 3306,
+    "remarks": "test connection",
     "sql_record_flag": true,
-    "username": "value"
+    "username": "root"
   },
   "path": {
     "project_id": "value"

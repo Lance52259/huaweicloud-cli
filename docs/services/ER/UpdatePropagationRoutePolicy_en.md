@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "route_policy": {
-      "import_policy_id": "value"
+      "import_policy_id": "string"
     }
   },
   "path": {
@@ -69,6 +69,38 @@ hcloud ER UpdatePropagationRoutePolicy --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  propagation.id
+    string    Unique association ID
+  propagation.project_id
+    string    Project ID
+  propagation.er_id
+    string    Enterprise router ID
+  propagation.route_table_id
+    string    Unique ID of the route table
+  propagation.attachment_id
+    string    Unique ID of the attachment
+  propagation.resource_type
+    string    Attachment type
+  propagation.resource_id
+    string    Unique ID of the attachment
+  propagation.route_policy.import_policy_id
+    string    ID of the route policy that controls inbound traffic
+  propagation.state
+    string    Status
+  propagation.created_at
+    string    Time when the resource was created
+    UTC time
+    Format: YYYY-MM-DDTHH:MM:SS
+  propagation.updated_at
+    string    Time when the resource was updated
+    UTC time
+    Format: YYYY-MM-DDTHH:MM:SS
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

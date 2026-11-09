@@ -21,15 +21,15 @@
     required    string    path    云连接的ID。
   --domain_id
     required    string    path    账号ID。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --name.[N]
-    optional    array<string>    query    根据名称查询，可查询多个名称。
+  --name
+    optional    array    query    根据名称查询，可查询多个名称。
   --sort_dir
     optional    string    query    指定排序是升序还是降序（asc为升序，desc为降序）。
   --sort_key
@@ -53,20 +53,20 @@ hcloud CC ListCloudConnectionSegments/v3 --skeleton
 ```json
 {
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ],
-    "sort_dir": "value",
-    "sort_key": "value"
+    "sort_dir": "asc",
+    "sort_key": "id"
   }
 }
 ```
@@ -83,6 +83,20 @@ hcloud CC ListCloudConnectionSegments/v3 --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  segments.[N]
+    array<string>    云连接平面详情。
+```
 
 ## 输出示例
 

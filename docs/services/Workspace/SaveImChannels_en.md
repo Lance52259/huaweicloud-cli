@@ -46,13 +46,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "id": "value",
+    "id": "1234567890",
     "im_channels": [
       {
-        "client_id": "value",
-        "client_secret": "value",
+        "client_id": "cli_xxxxx",
+        "client_secret": "my_secret_key",
         "enabled": true,
-        "platform": "value",
+        "platform": "feishu",
         "platform_specific": {
           "{*}": "value"
         }

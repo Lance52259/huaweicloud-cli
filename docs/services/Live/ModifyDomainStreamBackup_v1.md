@@ -63,7 +63,7 @@ hcloud Live ModifyDomainStreamBackup/v1 --skeleton
 ```json
 {
   "body": {
-    "publish_domain": "value",
+    "publish_domain": "string",
     "stream_backup_enable": true
   },
   "path": {

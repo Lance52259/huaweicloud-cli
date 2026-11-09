@@ -52,14 +52,14 @@ hcloud APM SearchTransaction --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "end_time": "value",
-    "env_id": 1,
-    "page_no": 1,
-    "page_size": 1,
-    "region": "value",
-    "request_id": "value",
-    "start_time": "value"
+    "business_id": 0,
+    "end_time": "string",
+    "env_id": 0,
+    "page_no": 0,
+    "page_size": 0,
+    "region": "string",
+    "request_id": "string",
+    "start_time": "string"
   }
 }
 ```

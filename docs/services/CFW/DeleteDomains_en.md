@@ -84,7 +84,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_address_ids": [
       {}
     ],
-    "object_id": "value"
+    "object_id": "string"
   },
   "path": {
     "project_id": "value",

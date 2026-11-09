@@ -48,11 +48,11 @@ hcloud DSC AddRuleGroup --skeleton
 ```json
 {
   "body": {
-    "category": "value",
+    "category": "BUILT_IN",
     "default_status": true,
-    "group_desc": "value",
-    "group_name": "value",
-    "id": "value",
+    "group_desc": "string",
+    "group_name": "string",
+    "id": "string",
     "rule_ids": [
       {}
     ]

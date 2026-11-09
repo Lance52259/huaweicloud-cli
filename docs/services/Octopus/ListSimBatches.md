@@ -100,40 +100,38 @@ hcloud Octopus ListSimBatches --cli-profile=profileName --cli-jsonInput=request.
     string    -
   previous
     string    -
-  results
-    array    -
-  results.algorithm_image
-    string    关联算法镜像
-  results.algorithm_image_version
-    string    关联算法镜像版本
-  results.algorithm_name
-    string    关联算法名称
-  results.batch_config
-    string    关联batch配置
-  results.created_at
-    number    -
-  results.description
-    string    文本描述
-  results.designated_simulation_ids
-    array    用户指定重跑子任务ids
-  results.ended_at
-    number    任务结束时间
-  results.fail
-    integer    子任务失败数量
-  results.id
+  results.[N].url
+    string    -
+  results.[N].id
     integer    -
-  results.name
-    string    名称
-  results.passing_score
+  results.[N].created_at
+    number    -
+  results.[N].updated_at
+    number    -
+  results.[N].passing_score
     integer    融合评测通过分数
-  results.simulation_size
-    integer    子任务数量
-  results.started_at
+  results.[N].algorithm_name
+    string    关联算法名称
+  results.[N].algorithm_image
+    string    关联算法镜像
+  results.[N].algorithm_image_version
+    string    关联算法镜像版本
+  results.[N].started_at
     number    任务开始时间
-  results.status
-    object    任务状态
-    
-    * `0` - Success
+  results.[N].ended_at
+    number    任务结束时间
+  results.[N].success
+    integer    子任务成功数量
+  results.[N].fail
+    integer    子任务失败数量
+  results.[N].simulation_size
+    integer    子任务数量
+  results.[N].name
+    string    名称
+  results.[N].description
+    string    文本描述
+  results.[N].status
+    integer    * `0` - Success
     * `1` - Pending
     * `2` - Scheduling
     * `3` - Running
@@ -146,7 +144,6 @@ hcloud Octopus ListSimBatches --cli-profile=profileName --cli-jsonInput=request.
     * `11` - Cpu Not Enough
     * `12` - Mem Not Enough
     * `13` - Gpu Not Enough
-    * `14` - Init K8S Fail
     * `31` - Timeout
     * `32` - Unknown
     * `100` - Init
@@ -154,17 +151,12 @@ hcloud Octopus ListSimBatches --cli-profile=profileName --cli-jsonInput=request.
     * `102` - Task Lost
     * `103` - Task Interrupted
     * `104` - Queue
-    * `105` - Alg Img Not Found
-    * `106` - Eva Img Not Found
-    * `107` - Sim Img Not Found
-  results.success
-    integer    子任务成功数量
-  results.updated_at
-    number    -
-  results.url
-    string    -
-  results.user_id
+  results.[N].user_id
     string    用户id
+  results.[N].designated_simulation_ids.[N]
+    array<integer>    用户指定重跑子任务ids
+  results.[N].batch_config
+    string    关联batch配置
 ```
 
 ## 输出示例

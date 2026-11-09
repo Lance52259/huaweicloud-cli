@@ -42,7 +42,7 @@ hcloud SWR UpdateTrigger --skeleton
 ```json
 {
   "body": {
-    "enable": "value"
+    "enable": "string"
   },
   "path": {
     "namespace": "value",

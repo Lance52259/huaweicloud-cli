@@ -36,12 +36,10 @@ hcloud CC ListGcnTenantTags/v3 --cli-profile=profileName
 Successful response (HTTP 200) fields:
 
 ```text
-  tags
-    array    All tags.
-  tags.key
-    string    -
-  tags.values
-    array    List of values with the same key.
+  tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  tags.[N].values.[N]
+    array<string>    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
 ```
 
 ## Output Examples
@@ -49,16 +47,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "tags": [
-    {
-      "key": "key",
-      "values": [
-        "value"
-      ]
-    }
-  ]
-}
+"string"
 ```
 
 ## Common Error Codes

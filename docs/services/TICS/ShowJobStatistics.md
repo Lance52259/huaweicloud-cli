@@ -35,6 +35,20 @@ hcloud TICS ShowJobStatistics --cli-profile=profileName --project_id=value --lea
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  job_cnt
+    integer    作业数量统计
+  job_ins_cnt
+    integer    作业实例次数
+  job_ins_fail_cnt
+    integer    作业实例失败次数
+  job_ins_intercept_cnt
+    integer    作业实例拦截次数
+  job_ins_success_cnt
+    integer    作业实例成功次数
+```
 
 ## 输出示例
 

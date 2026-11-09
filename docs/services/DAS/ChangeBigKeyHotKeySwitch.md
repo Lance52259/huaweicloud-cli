@@ -44,8 +44,8 @@ hcloud DAS ChangeBigKeyHotKeySwitch --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "engine_type": "value"
+    "action": "enable",
+    "engine_type": "geminidb-redis"
   },
   "path": {
     "instance_id": "value",

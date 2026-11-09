@@ -97,41 +97,41 @@ hcloud SecMaster CreateReport/v1 --skeleton
 ```json
 {
   "body": {
-    "binding_wizard": "value",
-    "cc": "value",
-    "content": "value",
-    "frequency": "value",
-    "language": "value",
-    "layout_id": "value",
-    "notification_task": "value",
-    "report_file_type": "value",
-    "report_name": "value",
-    "report_period": "value",
+    "binding_wizard": "{\"binding_buttons\":[],\"boa_version\":\"v4\",\"create_time\":\"2025-08-11T16:27:11Z+0800\",\"creator_id\":\"\",\"creator_name\":\"\",\"description\":\"\",\"en_description\":\"\",\"en_name\":\"\",\"env_params\":{\"is_broadcast\":false,\"params_list\":[]},\"id\":\"24c09d64-8760-46bc-a888-fb496ae5641c\",\"is_binding\":false,\"is_default\":null,\"modifier_id\":\"b40b54b1f27a4224aa0c95ede5b5a46a\",\"modifier_name\":\"l00644738\",\"name\":\"baogao\",\"project_id\":\"15645222e8744afa985c93dab6341da6\",\"update_time\":\"2025-08-11T16:27:33Z+0800\",\"version\":\"25.8.0\",\"wizard_bg_setting\":{\"bgWidth\":2560,\"bgHeight\":1440,\"bgColor\":\"#ffffff\",\"bgImg\":\"\",\"bgPositionX\":\"center\",\"bgPositionY\":\"center\",\"bgPosition\":\"center center\",\"bgRepeat\":\"no-repeat\",\"bgSize\":\"cover\",\"overflow\":\"visible\",\"screenStretch\":\"origin\",\"useFlex\":false,\"padding\":{\"useAll\":true,\"all\":0,\"top\":0,\"left\":0,\"bottom\":0,\"right\":0}},\"wizard_json\":\"[{\\\"id\\\":\\\"\\\",\\\"elementId\\\":\\\"boa-element-table-uuid1754900847297\\\",\\\"elementType\\\":\\\"table\\\",\\\"elementName\\\":\\\"excel\\\",\\\"elementFixed\\\":false,\\\"elementStyle\\\":{\\\"size\\\":{\\\"width\\\":758,\\\"height\\\":240},\\\"position\\\":{\\\"x\\\":70,\\\"y\\\":73},\\\"overflow\\\":\\\"auto\\\",\\\"carousel\\\":{\\\"isSupportedCarousel\\\":false,\\\"timeBreak\\\":3},\\\"showPageMark\\\":false,\\\"headerColor\\\":\\\"default\\\",\\\"splitColor\\\":\\\"default\\\",\\\"oddColor\\\":\\\"default\\\",\\\"evenColor\\\":\\\"default\\\",\\\"fontColor\\\":\\\"default\\\",\\\"bodyColor\\\":\\\"default\\\",\\\"listViewInfo\\\":{\\\"id\\\":\\\"boa-grid-kit-init-id\\\",\\\"rowsDataUniqueKey\\\":\\\"id\\\",\\\"isSupportedPagination\\\":true,\\\"isSupportedTree\\\":false,\\\"pageSize\\\":{\\\"options\\\":[5,10,20,50,100],\\\"size\\\":5},\\\"pagination\\\":{\\\"total\\\":3,\\\"currentPage\\\":1,\\\"isBackendPagination\\\":true,\\\"isHideTotalNumber\\\":false,\\\"isHideLastPage\\\":false},\\\"isSupportedSearch\\\":false,\\\"isSupportedRefresh\\\":false,\\\"isSupportedPreference\\\":false,\\\"exportType\\\":null,\\\"rowSelection\\\":null},\\\"mode\\\":\\\"normal\\\"},\\\"elementData\\\":{\\\"dataGetter\\\":{\\\"eventEmit\\\":false,\\\"path\\\":\\\"\\\",\\\"type\\\":\\\"mock\\\",\\\"config\\\":{\\\"mock\\\":[{\\\"result\\\":{\\\"datarows\\\":[[\\\"col1data1\\\",\\\"col2data1\\\",\\\"col3data1\\\"],[\\\"col1data2\\\",\\\"col2data2\\\",\\\"col3data2\\\"],[\\\"col1data3\\\",\\\"col2data3\\\",\\\"col3data3\\\"]],\\\"labels\\\":[\\\"data_1\\\",\\\"data_2\\\",\\\"data_3\\\"]},\\\"status\\\":\\\"SUCCESS\\\"}]},\\\"autoUpdate\\\":false,\\\"updateInterval\\\":60000},\\\"dataTransformer\\\":{\\\"func\\\":\\\"/**\\\\n* @param sourceData\\\\n*/\\\\nfunction converter(sourceData) {\\\\n    return sourceData;\\\\n}\\\",\\\"isOverride\\\":false},\\\"dataMapper\\\":{\\\"colDefs\\\":[{\\\"headerName\\\":\\\"col1\\\",\\\"field\\\":\\\"data_1\\\",\\\"isEditable\\\":false,\\\"isCopyable\\\":false,\\\"sortable\\\":false},{\\\"headerName\\\":\\\"col2\\\",\\\"field\\\":\\\"data_2\\\",\\\"isEditable\\\":false,\\\"isCopyable\\\":false,\\\"sortable\\\":false},{\\\"headerName\\\":\\\"col3\\\",\\\"field\\\":\\\"data_3\\\",\\\"isEditable\\\":false,\\\"isCopyable\\\":false,\\\"sortable\\\":false}]}},\\\"elementInteract\\\":{\\\"beLinkaged\\\":{\\\"conditions\\\":[],\\\"finalConditon\\\":\\\"\\\",\\\"linkWay\\\":\\\"show\\\"},\\\"linkageOther\\\":{},\\\"jumpConfig\\\":{\\\"show\\\":false,\\\"jumpTarget\\\":\\\"\\\",\\\"jumpWay\\\":\\\"route\\\",\\\"params\\\":[],\\\"buttonName\\\":\\\"test\\\"}},\\\"displayShow\\\":true}]\",\"workspace_id\":\"8b0dd7e1-9601-44fa-a3ab-ab57df08c47a\"}",
+    "cc": "xx@xxx.com",
+    "content": "content",
+    "frequency": "daily",
+    "language": "zh-CN",
+    "layout_id": "aa7b6b904d794e228e6b65b19af4bcbd",
+    "notification_task": "b6940c3beee4413381be3f257ab6fb2d",
+    "report_file_type": "pdf",
+    "report_name": "report",
+    "report_period": "weekly",
     "report_range": {
-      "end": "value",
-      "start": "value"
+      "end": "1662900406226",
+      "start": "1662900406226"
     },
     "report_rule_infos": [
       {
         "end_time": {
-          "day": 1,
-          "month": 1,
-          "time": "value",
-          "week": 1
+          "day": -1,
+          "month": -1,
+          "time": "23:59:59",
+          "week": -1
         },
-        "rule": "value",
-        "rule_end": "value",
+        "rule": "59 59 23 1/1 * ?",
+        "rule_end": "23:59:59",
         "start_time": {
-          "day": 1,
-          "month": 1,
-          "time": "value",
-          "week": 1
+          "day": -1,
+          "month": -1,
+          "time": "23:59:59",
+          "week": -1
         }
       }
     ],
-    "timezone": "value",
-    "title": "value",
-    "to": "value"
+    "timezone": "Asia/Shanghai",
+    "title": "tittle",
+    "to": "xx@xxx.com"
   },
   "path": {
     "project_id": "value",

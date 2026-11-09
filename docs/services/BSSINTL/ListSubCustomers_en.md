@@ -56,16 +56,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_name": "value",
-    "associated_on_begin": "value",
-    "associated_on_end": "value",
-    "association_type": "value",
-    "customer": "value",
-    "customer_id": "value",
-    "indirect_partner_id": "value",
-    "label": "value",
-    "limit": 1,
-    "offset": 1
+    "account_name": "xxxxx",
+    "associated_on_begin": "2019-05-06T08:05:01Z",
+    "associated_on_end": "2019-05-06T08:05:01Z",
+    "association_type": "2",
+    "customer": "Cindy",
+    "customer_id": "4ar9fjg8ugfxxxxxxxx",
+    "indirect_partner_id": "si3fjg8ugfxxxxxxxx",
+    "label": "xxxx",
+    "limit": "10",
+    "offset": "0"
   }
 }
 ```

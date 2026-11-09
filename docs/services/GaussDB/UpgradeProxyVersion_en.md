@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "source_version": "value",
-    "target_version": "value"
+    "source_version": "2.23.12.000",
+    "target_version": "2.24.03.000"
   },
   "path": {
     "instance_id": "value",

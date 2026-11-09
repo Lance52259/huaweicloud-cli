@@ -57,11 +57,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "desktop_pool_disk_id": "value",
-    "desktop_pool_id": "value",
-    "handle_type": "value",
-    "new_size": 1,
-    "promotion_plan_id": "value"
+    "desktop_pool_disk_id": "string",
+    "desktop_pool_id": "string",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "new_size": 0,
+    "promotion_plan_id": "string"
   },
   "path": {
     "project_id": "value"

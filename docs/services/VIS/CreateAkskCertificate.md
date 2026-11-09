@@ -44,8 +44,8 @@ hcloud VIS CreateAkskCertificate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "this is for RTMP",
+    "name": "aksk_1"
   },
   "path": {
     "project_id": "value"

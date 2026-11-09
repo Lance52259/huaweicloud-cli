@@ -56,10 +56,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_auto_pay": true,
-    "is_auto_renew": true,
+    "is_auto_pay": "true",
+    "is_auto_renew": "true",
     "period_num": 1,
-    "period_type": "value"
+    "period_type": "year"
   },
   "path": {
     "instance_id": "value",

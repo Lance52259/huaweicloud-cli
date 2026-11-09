@@ -102,25 +102,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "affect_rows": 1,
-    "affect_symbol": "value",
-    "client_ips": "value",
-    "db_ids": "value",
-    "exception_ips": "value",
-    "execution_symbol": "value",
-    "execution_time": 1,
+    "action": "SELECT",
+    "affect_rows": 10,
+    "affect_symbol": "GREATER",
+    "client_ips": "1.1.1.1",
+    "db_ids": "ac2ed6dc2c6345af8ea9a53531b251b9in03",
+    "exception_ips": "",
+    "execution_symbol": "GREATER",
+    "execution_time": 10,
     "ignore_case": true,
-    "risk_level": "value",
-    "rule_name": "value",
+    "risk_level": "HIGH",
+    "rule_name": "string",
     "schemas": [
       {
-        "column": "value",
-        "schema": "value",
-        "table": "value"
+        "column": "testColumn",
+        "schema": "testDB",
+        "table": "testTable"
       }
     ],
-    "status": "value"
+    "status": "ON"
   },
   "path": {
     "id": "value",

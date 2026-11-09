@@ -77,13 +77,13 @@ hcloud VIAS UpdateVideoSource --skeleton
 ```json
 {
   "body": {
-    "latitude": "value",
-    "longitude": "value",
+    "latitude": "string",
+    "longitude": "string",
     "tag": [
       {}
     ],
-    "type_config": "value",
-    "video_source_name": "value"
+    "type_config": "string",
+    "video_source_name": "string"
   },
   "path": {
     "project_id": "value",

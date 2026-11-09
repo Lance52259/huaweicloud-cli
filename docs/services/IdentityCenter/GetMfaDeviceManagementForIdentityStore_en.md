@@ -32,6 +32,14 @@ hcloud IdentityCenter GetMfaDeviceManagementForIdentityStore --cli-profile=profi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  identity_store_id
+    string    Globally unique ID of the identity source associated with an IAM Identity Center instance.
+  user_permission
+    string    Actions allowed for users to perform operations on MFA devices
+```
 
 ## Output Examples
 

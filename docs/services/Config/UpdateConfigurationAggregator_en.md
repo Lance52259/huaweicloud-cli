@@ -25,7 +25,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --aggregator_type
     required    string    body    Specifies the resource aggregator type, which can be **ACCOUNT** or **ORGANIZATION**.
   --account_aggregation_sources.domain_ids.[N]
-    optional    array<string>    body    Specifies the account list.
+    optional    array<string>    body    Specifies domain IDs.
   --tags.[N].key
     optional    string    body    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
   --tags.[N].value
@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "aggregator_name": "value",
-    "aggregator_type": "value",
+    "aggregator_name": "string",
+    "aggregator_type": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -82,6 +82,28 @@ hcloud Config UpdateConfigurationAggregator --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregator_name
+    string    Specifies the resource aggregator name.
+  aggregator_id
+    string    Specifies the resource aggregator ID.
+  aggregator_urn
+    string    Specifies the resource aggregator identifier.
+  aggregator_type
+    string    Specifies the resource aggregator type.
+  account_aggregation_sources.domain_ids.[N]
+    array<string>    Specifies domain IDs.
+  updated_at
+    string    Specifies the time when the resource aggregator was updated.
+  created_at
+    string    Specifies the time when the resource aggregator was created.
+  tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+```
 
 ## Output Examples
 

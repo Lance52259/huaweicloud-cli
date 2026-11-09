@@ -69,19 +69,19 @@ hcloud SecMaster ListVulnerabilities/v1 --skeleton
           "data": [
             {}
           ],
-          "name": "value"
+          "name": "title"
         }
       ],
       "logics": [
         {}
       ]
     },
-    "from_date": "value",
-    "limit": 1,
-    "offset": 1,
-    "order": "value",
-    "sort_by": "value",
-    "to_date": "value"
+    "from_date": "2023-02-20T00:00:00.000Z",
+    "limit": 10,
+    "offset": 0,
+    "order": "DESC",
+    "sort_by": "create_time",
+    "to_date": "2023-02-27T23:59:59.999Z"
   },
   "path": {
     "project_id": "value",

@@ -34,19 +34,15 @@ Successful response (HTTP 200) fields:
 ```text
   is_success
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
-  quotas
-    string    -
-  quotas.resources
-    array    -
-  quotas.resources.max
+  quotas.resources.[N].max
     integer    Maximum Quota Value
-  quotas.resources.min
+  quotas.resources.[N].min
     integer    Minimum Quota Value
-  quotas.resources.quota
+  quotas.resources.[N].quota
     integer    Current Quota
-  quotas.resources.type
+  quotas.resources.[N].type
     string    -
-  quotas.resources.used
+  quotas.resources.[N].used
     integer    Used Quota
 ```
 

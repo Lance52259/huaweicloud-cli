@@ -226,45 +226,45 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
       "extendParam": {
-        "DockerLVMConfigOverride": "value",
+        "DockerLVMConfigOverride": "string",
         "alpha": {
-          "cce/NodeImageID": "value",
-          "cce/postInstall": "value",
-          "cce/preInstall": "value"
+          "cce/NodeImageID": "string",
+          "cce/postInstall": "string",
+          "cce/preInstall": "string"
         },
-        "maxPods": 1
+        "maxPods": 0
       },
       "login": {
         "removeSSHKey": true,
         "removeUserPassword": true,
-        "sshKey": "value",
+        "sshKey": "string",
         "userPassword": {
-          "password": "value",
-          "username": "value"
+          "password": "string",
+          "username": "string"
         }
       },
       "nodes": [
         {
-          "uid": "value"
+          "uid": "string"
         }
       ],
-      "os": "value",
+      "os": "string",
       "runtime": {
-        "name": "value",
-        "runtimeClass": "value"
+        "name": "docker",
+        "runtimeClass": "runc"
       },
       "serverConfig": {
         "rootVolume": {
-          "cmkID": "value"
+          "cmkID": "string"
         }
       }
     },
     "status": {
-      "jobID": "value"
+      "jobID": "string"
     }
   },
   "path": {

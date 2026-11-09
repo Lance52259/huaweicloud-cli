@@ -84,22 +84,22 @@ hcloud AOM CountEvents/v2 --skeleton
   "body": {
     "metadata_relation": [
       {
-        "key": "value",
-        "relation": "value",
+        "key": "string",
+        "relation": "AND",
         "value": [
           {}
         ]
       }
     ],
-    "search": "value",
+    "search": "string",
     "sort": {
-      "order": "value",
+      "order": "asc",
       "order_by": [
         {}
       ]
     },
-    "step": 1,
-    "time_range": "value"
+    "step": 0,
+    "time_range": "string"
   },
   "path": {
     "project_id": "value"

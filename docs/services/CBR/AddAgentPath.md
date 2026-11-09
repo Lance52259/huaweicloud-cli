@@ -52,7 +52,7 @@ hcloud CBR AddAgentPath --skeleton
         "exclude_path_name": [
           {}
         ],
-        "path_name": "value"
+        "path_name": "string"
       }
     ]
   },

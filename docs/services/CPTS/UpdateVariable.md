@@ -47,7 +47,7 @@ hcloud CPTS UpdateVariable --skeleton
 {
   "body": {
     "id": 1,
-    "name": "value",
+    "name": "varTest",
     "variable": [
       {}
     ],

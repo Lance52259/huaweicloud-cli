@@ -48,11 +48,11 @@ hcloud IoTEdge CreateAppInstance/v3 --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "app_version": "value",
-    "id": "value",
-    "namespace": "value",
-    "values": "value"
+    "app_id": "string",
+    "app_version": "string",
+    "id": "string",
+    "namespace": "string",
+    "values": {}
   },
   "path": {
     "cluster_id": "value",

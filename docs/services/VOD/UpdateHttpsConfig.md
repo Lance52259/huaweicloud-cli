@@ -56,15 +56,15 @@ hcloud VOD UpdateHttpsConfig --skeleton
 ```json
 {
   "body": {
-    "cert_id": "value",
-    "cert_name": "value",
-    "certificate": "value",
-    "domain": "value",
-    "force_redirect_https": 1,
-    "http2": 1,
-    "https_status": 1,
-    "private_key": "value",
-    "source": "value"
+    "cert_id": "string",
+    "cert_name": "string",
+    "certificate": "string",
+    "domain": "string",
+    "force_redirect_https": 0,
+    "http2": 0,
+    "https_status": 0,
+    "private_key": "string",
+    "source": "string"
   },
   "path": {
     "project_id": "value"

@@ -815,136 +815,136 @@ hcloud ProjectMan BatchUpdateIpdIssues --skeleton
   "body": {
     "attribute": {
       "analyse_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
       "assigned_cc": [
         {
-          "id": "value",
-          "name": "value",
-          "nick_name": "value"
+          "id": "a360371833bf4c558f796fd707b44daf",
+          "name": "这是用户名称",
+          "nick_name": "测试昵称"
         }
       ],
       "assignee": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "baseline": "value",
-      "business_domain": "value",
-      "category": "value",
+      "baseline": "baselined",
+      "business_domain": "software",
+      "category": "RR",
       "checking_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "close_type": "value",
+      "close_type": "问题转需求关闭",
       "custom_fields": [
         {
-          "code": "value",
-          "value": "value"
+          "code": "c7073388365101674496",
+          "value": 881467547473321987
         }
       ],
       "delivered_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "description": "value",
+      "description": "这是工作项的描述",
       "develop_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
       "doing_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "expect_delivery_time": "value",
-      "expected_repair_date": "value",
-      "feature_set": "value",
+      "expect_delivery_time": "1717920000000",
+      "expected_repair_date": 1732093400000,
+      "feature_set": 956584293264568320,
       "fixed_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "found_iteration": "value",
-      "found_pi": "value",
-      "function_scene": "value",
-      "ir2feature": "value",
-      "ir2rr": "value",
+      "found_iteration": 1067820589673181181,
+      "found_pi": 1067820589673181185,
+      "function_scene": "用户在弱网环境下快速加载页面",
+      "ir2feature": 956584293264568320,
+      "ir2rr": 956559072707911681,
       "labels": [
         {
           "category_types": [
             {}
           ],
-          "color": "value",
-          "id": "value",
-          "label_type": "value",
-          "title": "value"
+          "color": "#6DDEBB",
+          "id": 956308025419804673,
+          "label_type": "requirement",
+          "title": "红色标签"
         }
       ],
-      "link": "value",
-      "need_break": "value",
-      "no_break_reason": "value",
-      "parent_id": "value",
-      "plan_end_date": "value",
-      "plan_iteration": "value",
+      "link": "881467547473321986,881467547473321987",
+      "need_break": "yes",
+      "no_break_reason": "不需要分解",
+      "parent_id": 956239067176935424,
+      "plan_end_date": 1719136000000,
+      "plan_iteration": 1067820589673181185,
       "plan_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "plan_pi": "value",
-      "plan_start_date": "value",
-      "plan_test_end_date": "value",
-      "priority": "value",
+      "plan_pi": 956200745322848257,
+      "plan_start_date": "1716710400000",
+      "plan_test_end_date": "1717315200000",
+      "priority": "中",
       "processing_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "promised": "value",
-      "reason_analysis": "value",
+      "promised": true,
+      "reason_analysis": "代码未合入",
       "recipient": [
         {
-          "id": "value",
-          "name": "value",
-          "nick_name": "value"
+          "id": "a360371833bf4c558f796fd707b44daf",
+          "name": "这是用户名称",
+          "nick_name": "测试昵称"
         }
       ],
-      "related_network_security": "value",
-      "repair_solution": "value",
+      "related_network_security": "yes",
+      "repair_solution": "合入代码即可修复",
       "researchanddevelop_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "security_level": "value",
-      "severity": "value",
-      "status": "value",
+      "security_level": 1107549762994176003,
+      "severity": "严重",
+      "status": "Start",
       "submitted_by": [
         {
-          "id": "value",
-          "name": "value",
-          "nick_name": "value"
+          "id": "a360371833bf4c558f796fd707b44daf",
+          "name": "这是用户名称",
+          "nick_name": "测试昵称"
         }
       ],
-      "sys_activation_reason": "value",
-      "sys_no_develop_reason": "value",
-      "sys_no_repair_reason": "value",
-      "sys_return_reason": "value",
+      "sys_activation_reason": "问题复现",
+      "sys_no_develop_reason": "需求暂缓，等待市场反馈",
+      "sys_no_repair_reason": "非问题无需修复",
+      "sys_return_reason": "问题未修复，需要退回重新修改",
       "test_failures_times": 1,
       "test_owner": {
-        "id": "value",
-        "name": "value",
-        "nick_name": "value"
+        "id": "a360371833bf4c558f796fd707b44daf",
+        "name": "这是用户名称",
+        "nick_name": "测试昵称"
       },
-      "test_report": "value",
-      "val_feature": "value",
-      "workload": "value"
+      "test_report": "测试验证通过",
+      "val_feature": "提升用户体验的核心功能",
+      "workload": 20
     },
     "id": [
       {}

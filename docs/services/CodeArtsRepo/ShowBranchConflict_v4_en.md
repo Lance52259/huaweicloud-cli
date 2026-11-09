@@ -76,6 +76,20 @@ hcloud CodeArtsRepo ShowBranchConflict/v4 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  source_repository_id
+    integer    Source repository ID
+  target_repository_id
+    integer    Target repository ID
+  source_branch
+    string    Source branch
+  target_branch
+    string    Target branch
+  is_conflict
+    boolean    Whether conflicts exist
+```
 
 ## Output Examples
 

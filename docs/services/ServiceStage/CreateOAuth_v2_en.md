@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "code": "value",
-    "name": "value",
-    "state": "value"
+    "code": "string",
+    "name": "string",
+    "state": "string"
   },
   "path": {
     "project_id": "value",
@@ -75,28 +75,26 @@ hcloud ServiceStage CreateOAuth/v2 --cli-profile=profileName --cli-jsonInput=req
 Successful response (HTTP 200) fields:
 
 ```text
-  authorization
-    string    -
-  authorization.avartar
-    string    Repository Avatar.
-  authorization.create_time
-    integer    Creation time.
   authorization.name
     string    Authorization name.
-  authorization.repo_home
-    string    Repository homepage.
-  authorization.repo_host
-    string    Repository address.
   authorization.repo_type
     string    Repository type. Value: github, gitlab, bitbucket, or devcloud.
+  authorization.repo_host
+    string    Repository address.
+  authorization.repo_home
+    string    Repository homepage.
   authorization.repo_user
     string    Repository username.
-  authorization.status
-    integer    Status.
+  authorization.avartar
+    string    Repository Avatar.
   authorization.token_type
     string    Repository authorization type.
+  authorization.create_time
+    integer    Creation time.
   authorization.update_time
     integer    Update time.
+  authorization.status
+    integer    Status.
 ```
 
 ## Output Examples

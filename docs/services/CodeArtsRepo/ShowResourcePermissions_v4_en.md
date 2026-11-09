@@ -75,6 +75,56 @@ hcloud CodeArtsRepo ShowResourcePermissions/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].order
+    integer    **Definition**
+    Order ID.
+  [N].role_id
+    string    **Definition**
+    Role ID.
+    **Range**
+    1–1,000 characters.
+  [N].role_name
+    string    **Definition**
+    Role name.
+    **Range**
+    1–1,000 characters.
+  [N].role_name_cn
+    string    **Definition**
+    Role name in Chinese.
+    **Range**
+    1–1,000 characters.
+  [N].resource_permissions.{*}.permission_id
+    integer    **Definition**
+    Record ID.
+  [N].resource_permissions.{*}.action
+    string    **Definition**
+    Operation.
+    **Range**
+    1–1,000 characters.
+  [N].resource_permissions.{*}.display_name
+    string    **Definition**
+    Operation name.
+    **Range**
+    1–1,000 characters.
+  [N].resource_permissions.{*}.display_name_cn
+    string    **Definition**
+    Operation name in Chinese.
+    **Range**
+    1–1,000 characters.
+  [N].resource_permissions.{*}.enabled
+    boolean    **Definition**
+    Whether a role can perform operations on the permission point.
+    **Range**
+    Select **true** or **false**.
+  [N].resource_permissions.{*}.editable
+    boolean    **Definition**
+    Whether the role can edit the permission point.
+    **Range**
+    Select **true** or **false**.
+```
 
 ## Output Examples
 

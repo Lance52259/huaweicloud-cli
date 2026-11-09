@@ -38,6 +38,13 @@ hcloud CodeArtsRepo ListGroupWebhooks/v4 --cli-profile=profileName --group_id=1
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    **Definition**
+    Webhook data.
+```
 
 ## Output Examples
 

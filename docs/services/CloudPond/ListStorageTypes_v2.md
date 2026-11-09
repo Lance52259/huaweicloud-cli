@@ -71,24 +71,20 @@ hcloud CloudPond ListStorageTypes/v2 --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前页数量。
+  storage_types.[N].id
+    string    存储类型id，uuid
+  storage_types.[N].name
+    string    售卖存储类型
+  storage_types.[N].zone_code
+    string    地区编码，表示允许在这个国家购买部署
+  storage_types.[N].expand_capacity_step
+    integer    步长，为0时仅可购买gears中的容量
+  storage_types.[N].supported_capacities.[N]
+    array<integer>    固定购买容量，为空时直接按步长购买
   page_info.next_marker
     string    下一页标识。
-  storage_types
-    array    存储类型列表
-  storage_types.expand_capacity_step
-    integer    步长，为0时仅可购买gears中的容量
-  storage_types.id
-    string    存储类型id，uuid
-  storage_types.name
-    string    售卖存储类型
-  storage_types.supported_capacities
-    array    固定购买容量，为空时直接按步长购买
-  storage_types.zone_code
-    string    地区编码，表示允许在这个国家购买部署
+  page_info.current_count
+    integer    当前页数量。
 ```
 
 ## 输出示例

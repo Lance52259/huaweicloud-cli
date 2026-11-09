@@ -19,7 +19,7 @@
   --ip_group_id
     required    string    path    IP地址组ID。
   --ip_list.[N]
-    required    array<string>    body    IP地址组中的IP网段列表，一次最多支持删除20个条目。
+    required    array<string>    body    IP地址组中的IP网段，cidr格式。
 ```
 
 ## 请求示例
@@ -61,6 +61,12 @@ hcloud GA RemoveIpGroupIp --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

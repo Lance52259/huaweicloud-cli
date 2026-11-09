@@ -51,9 +51,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "vpc_igw": {
       "add_route": true,
       "enable_ipv6": true,
-      "name": "value",
-      "network_id": "value",
-      "vpc_id": "value"
+      "name": "ds",
+      "network_id": "33866d83-e3eb-4380-b58d-525a47031436",
+      "vpc_id": "33866d83-e3eb-4380-b58d-525a47031435"
     }
   },
   "path": {

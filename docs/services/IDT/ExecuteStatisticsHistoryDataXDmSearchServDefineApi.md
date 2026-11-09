@@ -72,27 +72,27 @@ hcloud IDT ExecuteStatisticsHistoryDataXDmSearchServDefineApi --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "endTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
       "startTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       }
     }
   },

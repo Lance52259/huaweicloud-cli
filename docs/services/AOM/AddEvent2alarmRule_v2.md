@@ -88,46 +88,46 @@ hcloud AOM AddEvent2alarmRule/v2 --skeleton
 ```json
 {
   "body": {
-    "action_rule": "value",
-    "alarm_type": "value",
-    "create_time": 1,
-    "description": "value",
+    "action_rule": 11111,
+    "alarm_type": "notification",
+    "create_time": 1667315736507,
+    "description": "",
     "enable": true,
     "event_names": [
       {}
     ],
-    "inhibit_rule": "value",
+    "inhibit_rule": "",
     "metadata": {
       "customField": [
         {}
       ]
     },
     "migrated": true,
-    "name": "value",
-    "resource_provider": "value",
-    "route_group_rule": "value",
+    "name": "scl_test_event1",
+    "resource_provider": "AOM",
+    "route_group_rule": "",
     "topics": [
       {
-        "display_name": "value",
-        "name": "value",
-        "push_policy": 1,
-        "status": 1,
-        "topic_urn": "value"
+        "display_name": "string",
+        "name": "string",
+        "push_policy": 0,
+        "status": 0,
+        "topic_urn": "string"
       }
     ],
     "trigger_policies": [
       {
-        "count": 1,
-        "id": 1,
-        "level": "value",
-        "name": "value",
-        "operator": "value",
-        "period": 1,
-        "trigger_type": "value"
+        "count": 99,
+        "id": 0,
+        "level": "",
+        "name": "",
+        "operator": "\u003e=",
+        "period": 300,
+        "trigger_type": "accumulative: 累计触发，immediately: 立即触发"
       }
     ],
-    "update_time": 1,
-    "user_id": "value"
+    "update_time": 0,
+    "user_id": "2a473356cca5487f8373be891bffc1cf"
   },
   "path": {
     "project_id": "value"

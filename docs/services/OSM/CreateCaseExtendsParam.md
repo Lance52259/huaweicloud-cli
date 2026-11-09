@@ -58,8 +58,8 @@ hcloud OSM CreateCaseExtendsParam --skeleton
     "extends_map": {
       "{*}": "value"
     },
-    "group_id": "value",
-    "message_id": "value"
+    "group_id": "string",
+    "message_id": "string"
   },
   "path": {
     "case_id": "value"

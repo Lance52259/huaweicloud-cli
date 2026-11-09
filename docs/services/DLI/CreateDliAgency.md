@@ -18,7 +18,7 @@
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --roles.[N]
-    required    array<string>    body    角色目前只支持，obs_adm、dis_adm、ctable_adm、vpc_netadm、smn_adm、te_admin
+    required    array<string>    body    角色列表
 ```
 
 ## 请求示例
@@ -60,6 +60,14 @@ hcloud DLI CreateDliAgency --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    执行请求是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+```
 
 ## 输出示例
 

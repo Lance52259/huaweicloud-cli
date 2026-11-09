@@ -77,8 +77,8 @@ hcloud CSS UpdateAiOpsSetting/v1 --skeleton
     "check_items": [
       {}
     ],
-    "check_type": "value",
-    "period": "value"
+    "check_type": "string",
+    "period": "string"
   },
   "path": {
     "cluster_id": "value",

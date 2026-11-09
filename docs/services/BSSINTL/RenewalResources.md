@@ -42,9 +42,9 @@ hcloud BSSINTL RenewalResources --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": 1,
-    "period_num": 1,
-    "period_type": 1,
+    "is_auto_pay": "1",
+    "period_num": "1",
+    "period_type": "2",
     "resource_ids": [
       {}
     ]

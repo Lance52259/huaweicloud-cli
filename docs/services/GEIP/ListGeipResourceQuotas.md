@@ -19,9 +19,10 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
-  --fields.[N]
-    optional    array<string>    query    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
   --limit
     optional    integer    query    每页条数
   --marker
@@ -30,8 +31,8 @@
     optional    integer    query    分页起始点
   --page_reverse
     optional    boolean    query    翻页方向
-  --type.[N]
-    optional    array<string>    query    -
+  --type
+    optional    array    query    根据类型过滤
 ```
 
 ## 请求示例
@@ -54,14 +55,14 @@ hcloud GEIP ListGeipResourceQuotas --skeleton
     "domain_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
     "offset": 1,
     "page_reverse": true,
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -80,6 +81,22 @@ hcloud GEIP ListGeipResourceQuotas --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  quotas
+    object    请求成功返回的配额列表
+  quotas.resources.[N].type
+    string    配额类型
+  quotas.resources.[N].used
+    integer    已使用配额
+  quotas.resources.[N].quota
+    integer    总配额数
+  quotas.resources.[N].min
+    integer    最小配额值
+```
 
 ## 输出示例
 

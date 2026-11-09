@@ -34,6 +34,30 @@ hcloud CodeArtsRepo RebuildRepositoryNavigation/v4 --cli-profile=profileName --r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Result identifier.
+    **Constraints**
+    N/A
+  message
+    string    **Definition**
+    Result message.
+    **Constraints**
+    N/A
+  duration
+    string    **Definition**
+    Time required for triggering a task (in milliseconds).
+    **Constraints**
+    N/A
+  size
+    integer    **Definition**
+    Size of the current code navigation index (in byte).
+    **Constraints**
+    N/A
+```
 
 ## Output Examples
 

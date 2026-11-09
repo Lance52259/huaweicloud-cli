@@ -117,44 +117,44 @@ hcloud MRS CreateAutoScalingPolicy/v2 --skeleton
   "body": {
     "auto_scaling_policy": {
       "auto_scaling_enable": true,
-      "max_capacity": 1,
-      "min_capacity": 1,
+      "max_capacity": 0,
+      "min_capacity": 0,
       "resources_plans": [
         {
           "effective_days": [
             {}
           ],
-          "end_time": "value",
-          "max_capacity": 1,
-          "min_capacity": 1,
-          "period_type": "value",
-          "start_time": "value"
+          "end_time": "21:00",
+          "max_capacity": 0,
+          "min_capacity": 3,
+          "period_type": "daily",
+          "start_time": "20:00"
         }
       ],
       "rules": [
         {
-          "adjustment_type": "value",
-          "cool_down_minutes": 1,
-          "description": "value",
-          "name": "value",
-          "scaling_adjustment": 1,
+          "adjustment_type": "scale_out",
+          "cool_down_minutes": 0,
+          "description": "for_xxx",
+          "name": "rule_xxx",
+          "scaling_adjustment": 0,
           "trigger": {
-            "comparison_operator": "value",
-            "evaluation_periods": 1,
-            "metric_name": "value",
-            "metric_value": "value"
+            "comparison_operator": "LT",
+            "evaluation_periods": 0,
+            "metric_name": "string",
+            "metric_value": 50
           }
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     },
-    "node_group_name": "value",
-    "resource_pool_name": "value"
+    "node_group_name": "task_node_default_group",
+    "resource_pool_name": "default"
   },
   "path": {
     "cluster_id": "value",

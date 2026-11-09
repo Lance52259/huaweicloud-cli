@@ -36,6 +36,25 @@ hcloud CodeArtsRepo ListTenantCmks/v4 --cli-profile=profileName --tenant_id=valu
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  [N].cmk_key_name
+    string    **参数解释：**
+    加密主密钥的名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].cmk_key_id
+    string    **参数解释：**
+    加密主密钥的id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].key_state
+    string    **参数解释：**
+    加密主密钥key的状态。
+    **取值范围：**
+    1表示待激活状态,2 表示启用状态,3 表示禁用状态,4 表示计划删除状态,5 表示等待导入状态。
+```
 
 ## 输出示例
 

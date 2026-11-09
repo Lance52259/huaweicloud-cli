@@ -53,10 +53,10 @@ hcloud EVS CinderAddVolumeMetadata --skeleton
 {
   "body": {
     "metadata": {
-      "__system__cmkid": "value",
-      "__system__encrypted": "value",
-      "full_clone": "value",
-      "hw:passthrough": "value"
+      "__system__cmkid": "string",
+      "__system__encrypted": "string",
+      "full_clone": "string",
+      "hw:passthrough": "string"
     }
   },
   "path": {

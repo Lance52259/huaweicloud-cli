@@ -27,16 +27,10 @@ A DRF ViewSet for BatchConfig.
     required    number    body    -
   --duration
     required    string    body    子任务最大运行时长
-  --evaluation_info
-    required    object    body    评测配置信息
-  --evaluation_info.config
-    required    object    body    内置评测配置信息
   --evaluation_info.config.id
     required    integer    body    项目id
   --evaluation_info.config.name
     required    string    body    项目名称
-  --evaluation_info.image
-    required    object    body    镜像信息
   --evaluation_info.image.id
     required    integer    body    项目id
   --evaluation_info.image.image_id
@@ -51,8 +45,6 @@ A DRF ViewSet for BatchConfig.
     required    string    body    名称
   --repeat_times
     required    integer    body    重复运行次数
-  --scenarios
-    required    object    body    场景信息
   --updated_at
     required    number    body    -
   --url
@@ -69,24 +61,18 @@ A DRF ViewSet for BatchConfig.
     optional    string    body    描述
   --evaluations.[N]
     optional    array<string>    body    关联评测管理项目
-  --msg_notify_method
-    optional    object    body    消息通知
   --msg_notify_method.mail.[N]
     optional    array<string>    body    消息通知邮箱
   --passing_score
     optional    integer    body    融合评测通过分数
   --priority
-    optional    integer    body    优先级,取值越大，优先级越高。
-    
-    * `120` - S
+    optional    integer    body    * `120` - S
     * `100` - A
     * `80` - B
     * `60` - C
     * `40` - D
   --record_mode
-    optional    integer    body    录制模式
-    
-    * `0` - 不录制
+    optional    integer    body    * `0` - 不录制
     * `1` - 录制
   --scenario_set_id
     optional    integer    body    景资源组ID
@@ -121,44 +107,44 @@ hcloud Octopus CreateSimBatchConfigs --skeleton
 ```json
 {
   "body": {
-    "algorithm": "value",
-    "algorithm_name": "value",
-    "batch_size": 1,
+    "algorithm": "string",
+    "algorithm_name": "string",
+    "batch_size": 0,
     "builtins_evaluation": true,
-    "created_at": 1,
-    "custom_evaluation_image": "value",
-    "custom_simulator_image_id": 1,
+    "created_at": 0,
+    "custom_evaluation_image": "string",
+    "custom_simulator_image_id": 0,
     "datahub": true,
-    "description": "value",
-    "duration": "value",
+    "description": "string",
+    "duration": "string",
     "evaluation_info": {
       "config": {
-        "id": 1,
-        "name": "value"
+        "id": 0,
+        "name": "string"
       },
       "image": {
-        "id": 1,
-        "image_id": 1,
-        "image_version": "value",
-        "name": "value"
+        "id": 0,
+        "image_id": 0,
+        "image_version": "string",
+        "name": "string"
       }
     },
     "evaluations": [
       {}
     ],
-    "id": 1,
+    "id": 0,
     "msg_notify_method": {
       "mail": [
         {}
       ]
     },
-    "name": "value",
-    "passing_score": 1,
-    "priority": 1,
-    "record_mode": 1,
-    "repeat_times": 1,
-    "scenario_set_id": 1,
-    "scenario_type": 1,
+    "name": "string",
+    "passing_score": 0,
+    "priority": {},
+    "record_mode": {},
+    "repeat_times": 0,
+    "scenario_set_id": 0,
+    "scenario_type": 0,
     "scenarios": {
       "generalization_ids": [
         {}
@@ -170,10 +156,10 @@ hcloud Octopus CreateSimBatchConfigs --skeleton
         {}
       ]
     },
-    "simulator_name": "value",
+    "simulator_name": "string",
     "triggerable": true,
-    "updated_at": 1,
-    "url": "value"
+    "updated_at": 0,
+    "url": "string"
   },
   "path": {
     "project_id": "value"
@@ -196,91 +182,77 @@ hcloud Octopus CreateSimBatchConfigs --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 201）字段：
 
 ```text
+  url
+    string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  scenarios.group_ids.[N]
+    array<integer>    场景库id信息
+  scenarios.generalization_ids.[N]
+    array<integer>    泛化任务id信息
+  scenarios.suit_ids.[N]
+    array<integer>    测试套件id信息
+  msg_notify_method.mail.[N]
+    array<string>    消息通知邮箱
   algorithm
     string    关联算法项目
   algorithm_name
     string    算法名称
-  batch_size
-    integer    任务数量
   builtins_evaluation
     boolean    是否使用内置评测
-  created_at
-    number    -
   custom_evaluation_image
     string    关联评测镜像
   custom_simulator_image_id
     integer    镜像管理中的仿真器镜像的版本id
-  datahub
-    boolean    是否使用datahub
-  description
-    string    描述
-  duration
-    string    子任务最大运行时长
-  evaluation_info
-    object    评测配置信息
-  evaluation_info.config
-    object    内置评测配置信息
-  evaluation_info.config.id
-    integer    项目id
-  evaluation_info.config.name
-    string    项目名称
-  evaluation_info.image
-    object    镜像信息
   evaluation_info.image.id
     integer    项目id
+  evaluation_info.image.name
+    string    项目名称
   evaluation_info.image.image_id
     integer    镜像id
   evaluation_info.image.image_version
     string    镜像版本
-  evaluation_info.image.name
+  evaluation_info.config.id
+    integer    项目id
+  evaluation_info.config.name
     string    项目名称
-  evaluations
-    array    关联评测管理项目
-  id
-    integer    -
-  msg_notify_method
-    object    消息通知
-  msg_notify_method.mail
-    array    消息通知邮箱
+  batch_size
+    integer    任务数量
+  duration
+    string    子任务最大运行时长
+  repeat_times
+    integer    重复运行次数
   name
     string    名称
-  passing_score
-    integer    融合评测通过分数
+  description
+    string    描述
+  simulator_name
+    string    仿真器名称,取值范围:A,B,C,D,E
+  record_mode
+    integer    * `0` - 不录制
+    * `1` - 录制
   priority
-    object    优先级,取值越大，优先级越高。
-    
-    * `120` - S
+    integer    * `120` - S
     * `100` - A
     * `80` - B
     * `60` - C
     * `40` - D
-  record_mode
-    object    录制模式
-    
-    * `0` - 不录制
-    * `1` - 录制
-  repeat_times
-    integer    重复运行次数
-  scenario_set_id
-    integer    景资源组ID
+  datahub
+    boolean    是否使用datahub
+  passing_score
+    integer    融合评测通过分数
   scenario_type
     integer    场景资源类型
-  scenarios
-    object    场景信息
-  scenarios.generalization_ids
-    array    泛化任务id信息
-  scenarios.group_ids
-    array    场景库id信息
-  scenarios.suit_ids
-    array    测试套件id信息
-  simulator_name
-    string    仿真器名称,取值范围:A,B,C,D,E
+  scenario_set_id
+    integer    景资源组ID
   triggerable
     boolean    是否可通过流水线功能触发
-  updated_at
-    number    -
-  url
-    string    -
+  evaluations.[N]
+    array<string>    关联评测管理项目
 ```
 
 ## 输出示例

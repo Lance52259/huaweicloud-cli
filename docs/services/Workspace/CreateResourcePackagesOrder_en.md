@@ -52,20 +52,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "extend_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": "string"
     },
     "resource_packages": [
       {
-        "desktop_resource_spec_code": "value",
-        "effective_time": "value",
-        "is_auto_renew": 1,
-        "resource_package_name": "value",
-        "resource_spec_code": "value"
+        "desktop_resource_spec_code": "string",
+        "effective_time": "string",
+        "is_auto_renew": 0,
+        "resource_package_name": "string",
+        "resource_spec_code": "string"
       }
     ],
-    "resource_size": 1
+    "resource_size": 0
   },
   "path": {
     "project_id": "value"

@@ -38,6 +38,26 @@ hcloud GaussDBforNoSQL ShowRedisPitrPolicy --cli-profile=profileName --project_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enabled
+    boolean    **Definition**
+    Whether PITR is enabled for a GeminiDB Redis instance
+    **Range**
+    - true: PITR is enabled for the instance.
+    - false: PITR is disabled for the instance.
+  interval
+    integer    **Definition**
+    Interval for backing up data. This parameter is returned only when restoring Redis data to a specified time point is enabled.
+    **Range**
+    N/A
+  keep_days
+    integer    **Definition**
+    Days to retain the generated backups. This parameter is returned only when restoring Redis data to a specified time point is enabled.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -48,14 +68,6 @@ hcloud GaussDBforNoSQL ShowRedisPitrPolicy --cli-profile=profileName --project_i
   "enabled": true,
   "interval": 20,
   "keep_days": 7
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

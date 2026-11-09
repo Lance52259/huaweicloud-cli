@@ -164,6 +164,68 @@ hcloud CodeArtsRepo ListRepositoryTemplates/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].repository_id
+    integer    **参数解释：**
+    仓库Id。
+  [N].name
+    string    **参数解释：**
+    模板仓标题。
+    **取值范围：**
+    字符串长度1-50。
+  [N].system
+    boolean    **参数解释：**
+    是否是系统模板。
+    **取值范围：**
+    - true，系统模板。
+    - false，个人模板。
+  [N].tags.[N]
+    array<string>    **参数解释：**
+    标签列表。
+    **取值范围：**
+    不涉及。
+  [N].description
+    string    **参数解释：**
+    仓库描述信息。
+    **取值范围：**
+    字符串长度0-2000。
+  [N].language
+    string    **参数解释：**
+    编程语言。
+    **取值范围：**
+    字符串长度0-32。
+  [N].repository_name
+    string    **参数解释：**
+    模板仓的仓库名称。
+    **取值范围：**
+    字符串长度0-255。
+  [N].brief_introduction
+    string    **参数解释：**
+    模板仓的简介。
+    **取值范围：**
+    字符串长度0-32。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+  [N].used_times
+    integer    **参数解释：**
+    模板仓被使用的次数。
+  [N].liked_times
+    integer    **参数解释：**
+    模板仓被点赞的次数。
+  [N].creator_name
+    string    **参数解释：**
+    作者。
+    **取值范围：**
+    字符串长度0-128。
+  [N].https_url
+    string    **参数解释：**
+    代码仓https协议的git地址。
+    **取值范围：**
+    字符串最大长度512。
+```
 
 ## 输出示例
 

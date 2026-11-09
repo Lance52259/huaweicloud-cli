@@ -87,14 +87,14 @@ hcloud DWS CreateDataSource --skeleton
 ```json
 {
   "body": {
-    "connect_info": "value",
-    "data_source_id": "value",
-    "data_source_name": "value",
-    "description": "value",
+    "connect_info": "string",
+    "data_source_id": "string",
+    "data_source_name": "string",
+    "description": "string",
     "reboot": true,
-    "type": "value",
-    "user_name": "value",
-    "user_pwd": "value"
+    "type": "string",
+    "user_name": "string",
+    "user_pwd": "string"
   },
   "path": {
     "cluster_id": "value",

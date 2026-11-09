@@ -56,9 +56,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "databases": [
           {}
         ],
-        "name": "value",
-        "password": "value",
-        "privilege": "value"
+        "name": "string",
+        "password": "string",
+        "privilege": "string"
       }
     ]
   },
@@ -81,6 +81,12 @@ hcloud GaussDBforNoSQL CreateDbUser --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Task ID.
+```
 
 ## Output Examples
 
@@ -89,22 +95,6 @@ hcloud GaussDBforNoSQL CreateDbUser --cli-profile=profileName --cli-jsonInput=re
 ```json
 {
   "job_id": "f85104b5-4a9c-4e0f-9505-fc5409d8f7ae"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -62,20 +62,20 @@ hcloud NAT CreatePrivateNat --skeleton
 {
   "body": {
     "gateway": {
-      "description": "value",
+      "description": "private-nat-gateway-description",
       "downlink_vpcs": [
         {
-          "ngport_ip_address": "value",
-          "virsubnet_id": "value"
+          "ngport_ip_address": "string",
+          "virsubnet_id": "53ffacfb-5892-4797-ad3b-4c5bae8e6ca8"
         }
       ],
-      "enterprise_project_id": "value",
-      "name": "value",
-      "spec": "value",
+      "enterprise_project_id": "0",
+      "name": "private-nat-gateway-name",
+      "spec": "Small",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

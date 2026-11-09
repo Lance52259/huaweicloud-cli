@@ -44,6 +44,12 @@ hcloud CodeArtsRepo ShowFileRaw/v4 --cli-profile=profileName --repository_id=1 -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

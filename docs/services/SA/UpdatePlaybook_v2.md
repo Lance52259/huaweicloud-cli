@@ -48,10 +48,10 @@ hcloud SA UpdatePlaybook/v2 --skeleton
 ```json
 {
   "body": {
-    "active_version_id": "value",
-    "description": "value",
+    "active_version_id": "active_version_id",
+    "description": "This my XXXX",
     "enabled": true,
-    "name": "value"
+    "name": "MyXXX"
   },
   "path": {
     "playbook_id": "value",

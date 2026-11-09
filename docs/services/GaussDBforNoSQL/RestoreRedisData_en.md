@@ -64,7 +64,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "recovery_info": {
-      "bucket_name": "value",
+      "bucket_name": "string",
       "files": [
         {}
       ]
@@ -89,6 +89,19 @@ hcloud GaussDBforNoSQL RestoreRedisData --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Explanation：**
+    Task ID.
+    **Constraints：**
+    N/A
+    **Values：**
+    N/A
+    **Default value：**
+    N/A
+```
 
 ## Output Examples
 
@@ -97,14 +110,6 @@ hcloud GaussDBforNoSQL RestoreRedisData --cli-profile=profileName --cli-jsonInpu
 ```json
 {
   "job_id": "f85104b5-4a9c-4e0f-9505-fc5409d8f7ae"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

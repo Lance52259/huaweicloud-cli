@@ -87,7 +87,7 @@ hcloud ELB ExportListener/v3 --skeleton
 {
   "body": {
     "template": {
-      "export_member": true,
+      "export_member": false,
       "listener_ids": [
         {}
       ],

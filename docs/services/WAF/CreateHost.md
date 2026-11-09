@@ -143,29 +143,29 @@ hcloud WAF CreateHost --skeleton
 ```json
 {
   "body": {
-    "certificateid": "value",
-    "certificatename": "value",
-    "description": "value",
+    "certificateid": "string",
+    "certificatename": "string",
+    "description": "string",
     "exclusive_ip": true,
     "forward_header_map": {
       "{*}": "value"
     },
-    "hostname": "value",
-    "lb_algorithm": "value",
-    "paid_type": "value",
-    "policyid": "value",
+    "hostname": "string",
+    "lb_algorithm": "ip_hash",
+    "paid_type": "prePaid",
+    "policyid": "string",
     "proxy": true,
     "server": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "front_protocol": "value",
-        "port": 1,
-        "type": "value",
-        "weight": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "front_protocol": "HTTP",
+        "port": 0,
+        "type": "ipv4",
+        "weight": 0
       }
     ],
-    "web_tag": "value"
+    "web_tag": "string"
   },
   "path": {
     "project_id": "value"

@@ -67,7 +67,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "node_list": [
       {}
     ],
-    "operate_type": "value"
+    "operate_type": "string"
   },
   "path": {
     "cluster_id": "value",

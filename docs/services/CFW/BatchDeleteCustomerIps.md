@@ -64,8 +64,8 @@ hcloud CFW BatchDeleteCustomerIps --skeleton
 ```json
 {
   "body": {
-    "action_type": 1,
-    "fw_instance_id": "value",
+    "action_type": 0,
+    "fw_instance_id": "string",
     "ips_ids": [
       {}
     ]

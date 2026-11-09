@@ -100,7 +100,7 @@ hcloud GaussDB UpdateTaurusNodeDataIp --skeleton
 ```json
 {
   "body": {
-    "internal_ip": "value"
+    "internal_ip": "string"
   },
   "path": {
     "instance_id": "value",

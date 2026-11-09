@@ -59,17 +59,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command_content": "value",
-    "command_type": "value",
-    "desktop_tag": "value",
-    "execution_timeout": 1,
-    "gray_count": 1,
+    "command_content": "string",
+    "command_type": "POWERSHELL",
+    "desktop_tag": "string",
+    "execution_timeout": 0,
+    "gray_count": 0,
     "gray_desktop_ids": [
       {}
     ],
-    "gray_fail_threshold": 1,
-    "post_finish": "value",
-    "pre_start": "value",
+    "gray_fail_threshold": 0,
+    "post_finish": "string",
+    "pre_start": "string",
     "script_ids": [
       {}
     ]

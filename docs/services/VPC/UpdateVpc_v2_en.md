@@ -72,14 +72,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vpc": {
-      "cidr": "value",
-      "description": "value",
+      "cidr": "string",
+      "description": "string",
       "enable_network_address_usage_metrics": true,
-      "name": "value",
+      "name": "string",
       "routes": [
         {
-          "destination": "value",
-          "nexthop": "value"
+          "destination": "string",
+          "nexthop": "string"
         }
       ]
     }

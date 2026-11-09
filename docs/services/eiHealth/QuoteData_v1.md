@@ -42,7 +42,7 @@ hcloud eiHealth QuoteData/v1 --skeleton
 ```json
 {
   "body": {
-    "quote_project_id": "value",
+    "quote_project_id": "string",
     "sub_paths": [
       {}
     ]

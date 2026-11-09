@@ -223,17 +223,17 @@ hcloud iDMEClassicAPI BatchUpdateDocument --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "id": "value",
-        "instance_id": "value",
-        "modifier": "value",
-        "organization_id": "value",
-        "parent_document_id": "value",
-        "template_id": "value",
-        "title": "value",
-        "wiki_id": "value"
+        "id": "string",
+        "instance_id": "string",
+        "modifier": "string",
+        "organization_id": "string",
+        "parent_document_id": "string",
+        "template_id": "string",
+        "title": "string",
+        "wiki_id": "string"
       }
     ]
   },

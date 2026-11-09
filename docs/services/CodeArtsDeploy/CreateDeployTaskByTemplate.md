@@ -60,24 +60,24 @@ hcloud CodeArtsDeploy CreateDeployTaskByTemplate --skeleton
   "body": {
     "configs": [
       {
-        "description": "value",
+        "description": "服务名称",
         "limits": [
           {
-            "name": "value"
+            "name": "string"
           }
         ],
-        "name": "value",
+        "name": "serviceName",
         "static_status": 1,
-        "task_id": "value",
-        "type": "value",
-        "value": "value"
+        "task_id": "6ea272d3a0004397adf2f702ceffc6c0",
+        "type": "text",
+        "value": "SpringBoot-Demo"
       }
     ],
-    "project_id": "value",
-    "project_name": "value",
-    "slave_cluster_id": "value",
-    "task_name": "value",
-    "template_id": "value"
+    "project_id": "6039d4480efc4dddb178abff98719913",
+    "project_name": "DeployTest",
+    "slave_cluster_id": "9fee11a3722749598cd8468311e082d9",
+    "task_name": "templateTest",
+    "template_id": "6efb0b24e2e9489eb0e53ee12904a19e"
   }
 }
 ```

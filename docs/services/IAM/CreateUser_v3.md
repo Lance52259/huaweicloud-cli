@@ -71,18 +71,18 @@ hcloud IAM CreateUser/v3 --skeleton
 {
   "body": {
     "user": {
-      "access_mode": "value",
-      "areacode": "value",
-      "description": "value",
-      "domain_id": "value",
-      "email": "value",
+      "access_mode": "default",
+      "areacode": "0086",
+      "description": "IAMDescription",
+      "domain_id": "d78cbac186b744899480f25bd022f468",
+      "email": "IAMEmail@huawei.com",
       "enabled": true,
-      "name": "value",
-      "password": "value",
-      "phone": "value",
-      "pwd_status": true,
-      "xuser_id": "value",
-      "xuser_type": "value"
+      "name": "IAMUser",
+      "password": "IAMPassword@",
+      "phone": "12345678910",
+      "pwd_status": false,
+      "xuser_id": "57e9bd87d4394fa380056250a7eb231b",
+      "xuser_type": "AGC"
     }
   }
 }

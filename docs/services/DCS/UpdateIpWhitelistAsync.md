@@ -55,10 +55,10 @@ hcloud DCS UpdateIpWhitelistAsync --skeleton
 {
   "body": {
     "enable_whitelist": true,
-    "instance_id": "value",
+    "instance_id": "5560df16-cebf-4473-95c4-d1b573c16e79",
     "whitelist": [
       {
-        "group_name": "value",
+        "group_name": "test001",
         "ip_list": [
           {}
         ]

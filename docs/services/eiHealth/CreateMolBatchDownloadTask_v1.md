@@ -56,10 +56,10 @@ hcloud eiHealth CreateMolBatchDownloadTask/v1 --skeleton
 ```json
 {
   "body": {
-    "format": "value",
-    "job_id": "value",
-    "job_result_url": "value",
-    "mode": "value",
+    "format": "pdb",
+    "job_id": "1296790078dbc",
+    "job_result_url": "ch-test:/job-results/docking/Molecule Docking-20230825-conformation-test-8f8a/result.json",
+    "mode": "MOL",
     "selected": [
       {}
     ]

@@ -43,9 +43,9 @@ hcloud RMS ShowAggregatePolicyStateComplianceSummary --skeleton
 ```json
 {
   "body": {
-    "account_id": "value",
-    "aggregator_id": "value",
-    "group_by_key": "value"
+    "account_id": "string",
+    "aggregator_id": "string",
+    "group_by_key": "string"
   },
   "path": {
     "domain_id": "value"
@@ -65,6 +65,20 @@ hcloud RMS ShowAggregatePolicyStateComplianceSummary --cli-profile=profileName -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  results.[N].resource_details.compliant_count
+    integer    合规数量
+  results.[N].resource_details.non_compliant_count
+    integer    不合规数量
+  results.[N].assignment_details.compliant_count
+    integer    合规数量
+  results.[N].assignment_details.non_compliant_count
+    integer    不合规数量
+  results.[N].group_name
+    string    分组名称
+```
 
 ## 输出示例
 

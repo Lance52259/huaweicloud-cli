@@ -30,6 +30,18 @@ hcloud Organizations ShowOrganizationalUnit --cli-profile=profileName --organiza
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  organizational_unit.id
+    string    Unique ID of an OU.
+  organizational_unit.urn
+    string    Uniform resource name of the OU.
+  organizational_unit.name
+    string    OU name.
+  organizational_unit.created_at
+    string    Time when the OU was created.
+```
 
 ## Output Examples
 

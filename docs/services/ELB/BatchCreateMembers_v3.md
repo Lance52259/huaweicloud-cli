@@ -103,12 +103,12 @@ hcloud ELB BatchCreateMembers/v3 --skeleton
   "body": {
     "members": [
       {
-        "address": "value",
-        "availability_zone": "value",
-        "name": "value",
-        "protocol_port": 1,
-        "subnet_cidr_id": "value",
-        "weight": 1
+        "address": "string",
+        "availability_zone": "string",
+        "name": "string",
+        "protocol_port": 0,
+        "subnet_cidr_id": "string",
+        "weight": 0
       }
     ]
   },

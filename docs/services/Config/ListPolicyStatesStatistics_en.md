@@ -30,6 +30,20 @@ hcloud Config ListPolicyStatesStatistics --cli-profile=profileName --domain_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].total_resource_count
+    integer    Specifies the total count of resources
+  value.[N].non_compliant_resource_count
+    integer    Specifies the count of noncompliance resources
+  value.[N].total_policy_count
+    integer    Specifies the total count of policy assignments
+  value.[N].non_compliant_policy_count
+    integer    Specifies the count of noncompliance policy assignments
+  value.[N].statistic_date
+    string    Specifies the statistic date
+```
 
 ## Output Examples
 

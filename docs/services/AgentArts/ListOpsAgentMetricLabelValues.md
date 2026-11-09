@@ -52,19 +52,19 @@ hcloud AgentArts ListOpsAgentMetricLabelValues --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": 1773104973000,
     "filter": [
       {
-        "label_name": "value",
-        "label_value": "value",
-        "operator": "value"
+        "label_name": "trace_id",
+        "label_value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+        "operator": "="
       }
     ],
-    "label_name": "value",
-    "metric_name": "value",
-    "resource_id": "value",
-    "resource_type": "value",
-    "start_time": "value"
+    "label_name": "tool_name",
+    "metric_name": "gen_ai_client_tool_call_total",
+    "resource_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "resource_type": "workflow",
+    "start_time": 1773104973000
   }
 }
 ```

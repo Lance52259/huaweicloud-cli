@@ -47,8 +47,8 @@ hcloud GaussDB ResizeStarRocksFlavor --skeleton
 ```json
 {
   "body": {
-    "be_flavor_id": "value",
-    "fe_flavor_id": "value"
+    "be_flavor_id": "string",
+    "fe_flavor_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -18,18 +18,18 @@
 ```text
   --domain_id
     required    string    path    帐号ID
-  --ep_id.[N]
-    optional    array<string>    query    企业项目ID列表
+  --ep_id
+    optional    array    query    企业项目ID列表
   --name
     optional    string    query    资源名称
-  --project_id.[N]
-    optional    array<string>    query    项目ID
-  --region_id.[N]
-    optional    array<string>    query    区域ID列表
-  --tags.[N]
-    optional    array<string>    query    标签列表
-  --type.[N]
-    optional    array<string>    query    资源类型（provider.type）
+  --project_id
+    optional    array    query    项目ID
+  --region_id
+    optional    array    query    区域ID列表
+  --tags
+    optional    array    query    标签列表
+  --type
+    optional    array    query    资源类型（provider.type）
 ```
 
 ## 请求示例
@@ -52,20 +52,20 @@ hcloud RMS CollectAllResourcesSummary --skeleton
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -84,6 +84,18 @@ hcloud RMS CollectAllResourcesSummary --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].provider
+    string    云服务名称
+  [N].types.[N].type
+    string    资源类型名称
+  [N].types.[N].regions.[N].region_id
+    string    区域id
+  [N].types.[N].regions.[N].count
+    integer    该资源类型在当前区域的数量
+```
 
 ## 输出示例
 

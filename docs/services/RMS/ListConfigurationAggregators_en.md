@@ -65,6 +65,28 @@ hcloud RMS ListConfigurationAggregators --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configuration_aggregators.[N].aggregator_name
+    string    Specifies the resource aggregator name.
+  configuration_aggregators.[N].aggregator_id
+    string    Specifies the resource aggregator ID.
+  configuration_aggregators.[N].aggregator_urn
+    string    Specifies the resource aggregator identifier.
+  configuration_aggregators.[N].aggregator_type
+    string    Specifies the resource aggregator type.
+  configuration_aggregators.[N].account_aggregation_sources.domain_ids.[N]
+    array<string>    Specifies domain IDs.
+  configuration_aggregators.[N].updated_at
+    string    Specifies the time when the resource aggregator was updated.
+  configuration_aggregators.[N].created_at
+    string    Specifies the time when the resource aggregator was created.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

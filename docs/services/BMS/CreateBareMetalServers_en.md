@@ -153,99 +153,99 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "server": {
-      "adminPass": "value",
-      "availability_zone": "value",
-      "count": 1,
+      "adminPass": "string",
+      "availability_zone": "string",
+      "count": 0,
       "data_volumes": [
         {
-          "cluster_id": "value",
-          "cluster_type": "value",
+          "cluster_id": "string",
+          "cluster_type": "DSS",
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+            "__system__encrypted": "0"
           },
           "shareable": true,
-          "size": 1,
-          "volumetype": "value"
+          "size": 0,
+          "volumetype": "GPSSD"
         }
       ],
       "extendparam": {
-        "chargingMode": "value",
-        "enterprise_project_id": "value",
-        "isAutoPay": "value",
-        "isAutoRenew": "value",
-        "periodNum": 1,
-        "periodType": "value",
-        "regionID": "value"
+        "chargingMode": "prePaid",
+        "enterprise_project_id": "string",
+        "isAutoPay": "string",
+        "isAutoRenew": "string",
+        "periodNum": 0,
+        "periodType": "month",
+        "regionID": "string"
       },
-      "flavorRef": "value",
-      "imageRef": "value",
-      "key_name": "value",
+      "flavorRef": "string",
+      "imageRef": "string",
+      "key_name": "string",
       "metadata": {
-        "BYOL": "value",
-        "admin_pass": "value",
-        "agency_name": "value",
-        "op_svc_userid": "value"
+        "BYOL": "string",
+        "admin_pass": "string",
+        "agency_name": "string",
+        "op_svc_userid": "string"
       },
       "metadata_options": {
-        "http_endpoint": "value",
-        "http_tokens": "value"
+        "http_endpoint": "enabled",
+        "http_tokens": "optional"
       },
-      "name": "value",
+      "name": "string",
       "nics": [
         {
           "allowed_address_pairs": [
             {
-              "ip_address": "value",
-              "mac_address": "value"
+              "ip_address": "string",
+              "mac_address": "string"
             }
           ],
-          "ip_address": "value",
-          "subnet_id": "value"
+          "ip_address": "string",
+          "subnet_id": "string"
         }
       ],
       "publicip": {
         "eip": {
           "bandwidth": {
-            "chargemode": "value",
-            "id": "value",
-            "name": "value",
-            "sharetype": "value",
-            "size": 1
+            "chargemode": "traffic",
+            "id": "string",
+            "name": "string",
+            "sharetype": "PER",
+            "size": 0
           },
           "extendparam": {
-            "chargingMode": "value"
+            "chargingMode": "prePaid"
           },
-          "iptype": "value"
+          "iptype": "5_bgp"
         },
-        "id": "value"
+        "id": "string"
       },
       "root_volume": {
-        "cluster_id": "value",
-        "cluster_type": "value",
+        "cluster_id": "string",
+        "cluster_type": "DSS",
         "metadata": {
-          "__system__cmkid": "value",
-          "__system__encrypted": "value"
+          "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+          "__system__encrypted": "0"
         },
-        "size": 1,
-        "volumetype": "value"
+        "size": 0,
+        "volumetype": "GPSSD"
       },
       "schedulerHints": {
-        "dec_baremetal": "value"
+        "dec_baremetal": "share"
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
       "server_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "user_data": "value",
-      "vpcid": "value"
+      "user_data": "string",
+      "vpcid": "string"
     }
   },
   "path": {

@@ -54,12 +54,12 @@ hcloud RDS StartInstanceSingleToHaAction --skeleton
   "body": {
     "single_to_ha": {
       "ad_domain_info": {
-        "domain_admin_account_name": "value",
-        "domain_admin_pwd": "value"
+        "domain_admin_account_name": "Administrator",
+        "domain_admin_pwd": "password@123"
       },
-      "az_code_new_node": "value",
-      "dsspool_id": "value",
-      "is_auto_pay": true
+      "az_code_new_node": "az1",
+      "dsspool_id": "f5f84ed7-6f19-4bd4-99d7-b450ad6cc4df",
+      "is_auto_pay": "true"
     }
   },
   "path": {

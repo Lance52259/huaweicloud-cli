@@ -44,7 +44,7 @@ hcloud MetaStudio CreateInstructionLibrary --skeleton
 ```json
 {
   "body": {
-    "name": "value"
+    "name": "酒店控制指令集"
   },
   "path": {
     "project_id": "value"

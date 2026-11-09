@@ -44,10 +44,10 @@ hcloud ProjectMan UpdateProjectModule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "module_name": "value",
+    "description": "模块描述",
+    "module_name": "模块demo",
     "owner": {
-      "user_id": "value"
+      "user_id": "09d75cde5180d4481f91c018e89cb8e2"
     }
   },
   "path": {

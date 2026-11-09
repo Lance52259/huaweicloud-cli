@@ -34,6 +34,30 @@ hcloud CodeArtsRepo ShowRepositoryNavigationLanguage/v4 --cli-profile=profileNam
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    结果标识。
+    **约束限制：**
+    不涉及。
+  message
+    string    **参数解释：**
+    结果消息。
+    **约束限制：**
+    不涉及。
+  language_list.[N].name
+    string    **参数解释：**
+    语言名称。
+    **约束限制：**
+    不涉及。
+  language_list.[N].extension_list.[N]
+    array<string>    **参数解释：**
+    文件后缀名。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

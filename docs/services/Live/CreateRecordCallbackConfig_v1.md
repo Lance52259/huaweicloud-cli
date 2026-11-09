@@ -48,14 +48,14 @@ hcloud Live CreateRecordCallbackConfig/v1 --skeleton
 ```json
 {
   "body": {
-    "app": "value",
-    "key": "value",
-    "notify_callback_url": "value",
+    "app": "string",
+    "key": "string",
+    "notify_callback_url": "string",
     "notify_event_subscription": [
       {}
     ],
-    "publish_domain": "value",
-    "sign_type": "value"
+    "publish_domain": "string",
+    "sign_type": "MD5"
   },
   "path": {
     "project_id": "value"

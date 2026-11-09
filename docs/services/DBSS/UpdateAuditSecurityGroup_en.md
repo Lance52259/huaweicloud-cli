@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
+    "instance_id": "062212d8-8e30-4783-9671-43f3f1f3bb1e",
     "securitygroup_ids": [
       {}
     ]

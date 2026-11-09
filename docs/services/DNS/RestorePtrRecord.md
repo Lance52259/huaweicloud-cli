@@ -40,7 +40,7 @@ hcloud DNS RestorePtrRecord --skeleton
 ```json
 {
   "body": {
-    "ptrdname": "value"
+    "ptrdname": {}
   },
   "path": {
     "floatingip_id": "value",

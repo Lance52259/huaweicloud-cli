@@ -83,10 +83,10 @@ hcloud IAMAccessAnalyzer CreateArchiveRule --skeleton
             {}
           ]
         },
-        "key": "value"
+        "key": "resource"
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "analyzer_id": "value"
@@ -106,6 +106,14 @@ hcloud IAMAccessAnalyzer CreateArchiveRule --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    string    存档规则的唯一标识符。
+  urn
+    string    存档规则的唯一资源标识符。
+```
 
 ## 输出示例
 

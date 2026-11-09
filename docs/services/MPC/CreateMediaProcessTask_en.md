@@ -76,18 +76,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "project_id": "value"

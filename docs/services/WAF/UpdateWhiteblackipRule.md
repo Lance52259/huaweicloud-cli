@@ -119,14 +119,14 @@ hcloud WAF UpdateWhiteblackipRule --skeleton
 ```json
 {
   "body": {
-    "addr": "value",
-    "description": "value",
-    "ip_group_id": "value",
-    "name": "value",
-    "start": 1,
-    "terminal": 1,
-    "time_mode": "value",
-    "white": 1
+    "addr": "string",
+    "description": "string",
+    "ip_group_id": "string",
+    "name": "string",
+    "start": 0,
+    "terminal": 0,
+    "time_mode": "permanent",
+    "white": 0
   },
   "path": {
     "policy_id": "value",

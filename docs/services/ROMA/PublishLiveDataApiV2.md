@@ -76,19 +76,19 @@ hcloud ROMA PublishLiveDataApiV2 --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "authorizer_id": "value",
-    "backend_timeout": 1,
+    "auth_type": "string",
+    "authorizer_id": "string",
+    "backend_timeout": 0,
     "cors": true,
     "deploy_front_api": true,
-    "env_id": "value",
-    "group_id": "value",
-    "ld_api_id": "value",
-    "method": "value",
-    "path": "value",
-    "protocol": "value",
-    "retry_count": "value",
-    "roma_app_id": "value"
+    "env_id": "string",
+    "group_id": "string",
+    "ld_api_id": "bd42841c20184da6bbf457c6d8a06e37",
+    "method": "string",
+    "path": "string",
+    "protocol": "HTTPS",
+    "retry_count": "1",
+    "roma_app_id": "string"
   },
   "path": {
     "instance_id": "value",

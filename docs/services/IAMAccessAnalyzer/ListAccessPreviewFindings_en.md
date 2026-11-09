@@ -87,11 +87,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             {}
           ]
         },
-        "key": "value"
+        "key": "resource"
       }
     ],
-    "limit": 1,
-    "marker": "value"
+    "limit": 0,
+    "marker": "string"
   },
   "path": {
     "access_preview_id": "value",
@@ -112,6 +112,75 @@ hcloud IAMAccessAnalyzer ListAccessPreviewFindings --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  findings.[N].action.[N]
+    array<string>    Operations that allow external principals to use
+  findings.[N].change_type
+    string    Finding change.
+    - **unchanged**: no change
+    - **new**: new content
+    - **changed**: content updated
+  findings.[N].condition.[N].key
+    string    Identifier or name of a condition key
+  findings.[N].condition.[N].value
+    string    Value of the condition key
+  findings.[N].created_at
+    string    Time when the findings were generated for an access preview
+  findings.[N].existing_finding_id
+    string    Unique identifier of a finding
+  findings.[N].existing_finding_status
+    string    Finding status.
+    - **active**
+    - **archived**
+    - **resolved**
+  findings.[N].id
+    string    Unique identifier of a finding
+  findings.[N].is_public
+    boolean    Whether the policy that generates findings allows public access to resources
+  findings.[N].principal
+    string    An external principal that accesses resources in a zone of trust.
+  findings.[N].principal.identifier
+    string    Identifier of a principal.
+  findings.[N].principal.type
+    string    Type of a principal.
+    - **all_principal**: all principals
+    - **account**
+    - **all_user_in_account**: all users in an account
+    - **all_agency_in_account**: all agencies in an account
+    - **all_identity_provider_in_account**: all identity providers in an account
+    - **specific_user**: specific user
+    - **specific_agency**: specific agency
+    - **specific_group**: specific user group
+    - **specific_identity_provider**: specific identity provider
+  findings.[N].resource
+    string    Unique identifier of a resource
+  findings.[N].resource_owner_account
+    string    ID of the account that owns resources
+  findings.[N].resource_type
+    string    Resource type.
+    - **iam:agency**: IAM agency
+    - **iam:user**: IAM user
+    - **kms:cmk**: DEW shared key
+    - **obs:bucket**: OBS bucket
+    - **swr:repo**: SWR image repository
+    - **cbr:backup**: CBR backup
+    - **ims:image**: IMS image
+  findings.[N].sources.[N]
+    array<string>    Source of findings.
+    - **bucket_acl**: bucket ACL
+    - **bucket_policy**: bucket policy
+  findings.[N].status
+    string    Status after the change.
+    - **active**
+    - **archived**
+    - **resolved**
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

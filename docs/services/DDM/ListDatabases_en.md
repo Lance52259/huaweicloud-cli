@@ -35,6 +35,35 @@ hcloud DDM ListDatabases --cli-profile=profileName --project_id=value --instance
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  databases.[N].created
+    integer    Time when the schema is created.
+  databases.[N].name
+    string    Schema name.
+  databases.[N].shard_mode
+    string    Sharding mode of the schema. The value can be: 
+    
+    - cluster: indicates that the schema is in sharded mode.
+    - single: indicates that the schema is in unsharded mode.
+  databases.[N].shard_number
+    integer    Number of shards in the same working mode.
+  databases.[N].shard_unit
+    integer    Number of shards per RDS instance This parameter is optional.
+  databases.[N].status
+    string    Schema status.
+  databases.[N].used_rds.[N].error_msg
+    string    Response message. This parameter is not returned if no abnormality occurs.
+  databases.[N].used_rds.[N].id
+    string    Node ID of the associated RDS instance
+  databases.[N].used_rds.[N].name
+    string    Name of the associated RDS instance.
+  databases.[N].used_rds.[N].status
+    string    Status of the associated RDS instance.
+  total
+    integer    Total number of records
+```
 
 ## Output Examples
 

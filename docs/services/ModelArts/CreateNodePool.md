@@ -241,116 +241,116 @@ hcloud ModelArts CreateNodePool --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "os": {
           "modelarts/auto": {
-            "renew": "value"
+            "renew": "string"
           },
           "modelarts/billing": {
-            "mode": "value"
+            "mode": "string"
           },
           "modelarts/order": {
-            "id": "value"
+            "id": "string"
           },
           "modelarts/period": {
-            "num": "value",
-            "type": "value"
+            "num": "string",
+            "type": "string"
           },
           "modelarts/promotion": {
-            "info": "value"
+            "info": "string"
           },
           "modelarts/service": {
             "console": {
-              "url": "value"
+              "url": "string"
             }
           }
         }
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "resources": {
         "azs": [
           {
-            "az": "value",
+            "az": "az1",
             "count": 1
           }
         ],
-        "count": 1,
+        "count": 0,
         "creatingStep": {
-          "step": 1,
-          "type": "value"
+          "step": 0,
+          "type": "string"
         },
         "dataVolumes": [
           {
-            "count": 1,
+            "count": 0,
             "extendParams": {
-              "volumeGroup": "value"
+              "volumeGroup": "string"
             },
-            "size": "value",
-            "volumeType": "value"
+            "size": "string",
+            "volumeType": "string"
           }
         ],
         "extendParams": {
-          "XParameterPlaneSubnet": "value",
-          "dockerBaseSize": "value",
-          "labelPolicyOnExistingNodes": "value",
-          "nodePoolName": "value",
-          "postInstall": "value",
-          "runtime": "value",
-          "tagPolicyOnExistingNodes": "value",
-          "taintPolicyOnExistingNodes": "value"
+          "XParameterPlaneSubnet": "string",
+          "dockerBaseSize": "string",
+          "labelPolicyOnExistingNodes": "string",
+          "nodePoolName": "string",
+          "postInstall": "string",
+          "runtime": "string",
+          "tagPolicyOnExistingNodes": "string",
+          "taintPolicyOnExistingNodes": "string"
         },
-        "flavor": "value",
+        "flavor": "string",
         "labels": {
           "{*}": "value"
         },
-        "maxCount": 1,
+        "maxCount": 0,
         "network": {
           "securityGroups": [
             {}
           ],
-          "subnet": "value",
-          "vpc": "value"
+          "subnet": "string",
+          "vpc": "string"
         },
-        "nodePool": "value",
+        "nodePool": "string",
         "os": {
-          "autoMatch": "value",
-          "imageId": "value",
-          "imageType": "value",
-          "name": "value"
+          "autoMatch": "string",
+          "imageId": "string",
+          "imageType": "string",
+          "name": "string"
         },
         "rootVolume": {
-          "size": "value",
-          "volumeType": "value"
+          "size": "string",
+          "volumeType": "string"
         },
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ],
         "taints": [
           {
-            "effect": "value",
-            "key": "value",
-            "value": "value"
+            "effect": "string",
+            "key": "string",
+            "value": "string"
           }
         ],
         "volumeGroupConfigs": [
           {
-            "dockerThinPool": 1,
+            "dockerThinPool": 0,
             "lvmConfig": {
-              "lvType": "value",
-              "path": "value"
+              "lvType": "string",
+              "path": "string"
             },
             "types": [
               {}
             ],
-            "volumeGroup": "value"
+            "volumeGroup": "string"
           }
         ]
       }

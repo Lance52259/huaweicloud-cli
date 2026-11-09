@@ -34,6 +34,18 @@ hcloud DDM SwitchSsl --cli-profile=profileName --project_id=value --instance_id=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  [N].job_id
+    string    **Parameter Explanation**:
+    
+    workflow ID.
+    
+    **Parameter Range**:
+    
+    Not applicable.
+```
 
 ## Output Examples
 

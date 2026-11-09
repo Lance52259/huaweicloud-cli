@@ -33,6 +33,54 @@ hcloud RGC ListManagedAccountsForParent --cli-profile=profileName --managed_orga
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  managed_accounts.[N].landing_zone_version
+    string    Landing zone version of an enrolled account.
+  managed_accounts.[N].manage_account_id
+    string    Management account ID.
+  managed_accounts.[N].account_id
+    string    ID of an enrolled account.
+  managed_accounts.[N].account_name
+    string    Name of an enrolled account.
+  managed_accounts.[N].account_type
+    string    Type of an enrolled account.
+  managed_accounts.[N].owner
+    string    Source where an enrolled account was created. It can be CUSTOM or RGC.
+  managed_accounts.[N].state
+    string    Status of an enrolled account.
+  managed_accounts.[N].message
+    string    Description of the error status.
+  managed_accounts.[N].parent_organizational_unit_id
+    string    ID of a registered parent OU.
+  managed_accounts.[N].parent_organizational_unit_name
+    string    Name of a registered parent OU.
+  managed_accounts.[N].identity_store_user_name
+    string    Name of an IAM Identity Center user.
+  managed_accounts.[N].blueprint_product_id
+    string    Template ID.
+  managed_accounts.[N].blueprint_product_version
+    string    Template version.
+  managed_accounts.[N].blueprint_status
+    string    Template deployment status. It can be failed, completed, or processing.
+  managed_accounts.[N].is_blueprint_has_multi_account_resource
+    boolean    Whether the template contains multi-account resources.
+  managed_accounts.[N].regions.[N].region
+    string    Region name.
+  managed_accounts.[N].regions.[N].region_status
+    string    Region status. It can be available or unavailable.
+  managed_accounts.[N].created_at
+    string    Time when an enrolled account was created.
+  managed_accounts.[N].updated_at
+    string    Time when an enrolled account was updated.
+  page_info
+    string    Number of records displayed on the current page.
+  page_info.next_marker
+    string    Used in the marker request parameter to get the next part of the output. Repeat this operation until the response element comes back as null. If present, more output is available than that included in the current response.
+  page_info.current_count
+    integer    Number of records displayed on the current page.
+```
 
 ## Output Examples
 

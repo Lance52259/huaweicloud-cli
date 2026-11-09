@@ -134,16 +134,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "recordsets": [
       {
-        "description": "value",
-        "line": "value",
-        "name": "value",
+        "description": "string",
+        "line": "string",
+        "name": "string",
         "records": [
           {}
         ],
-        "status": "value",
-        "ttl": 1,
-        "type": "value",
-        "weight": 1
+        "status": "string",
+        "ttl": 0,
+        "type": "string",
+        "weight": 0
       }
     ]
   },

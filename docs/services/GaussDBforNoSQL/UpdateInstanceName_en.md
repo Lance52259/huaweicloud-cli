@@ -36,14 +36,6 @@ hcloud GaussDBforNoSQL UpdateInstanceName --cli-profile=profileName --project_id
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

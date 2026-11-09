@@ -56,15 +56,15 @@ hcloud DDM MigrateLogicDb --skeleton
   "body": {
     "data_nodes": [
       {
-        "id": "value",
-        "password": "value",
-        "user": "value"
+        "id": "string",
+        "password": "string",
+        "user": "string"
       }
     ],
     "is_exclusive": true,
-    "new_shard_number": "value",
-    "switch_route_begin_time": "value",
-    "switch_route_end_time": "value"
+    "new_shard_number": "string",
+    "switch_route_begin_time": "string",
+    "switch_route_end_time": "string"
   },
   "path": {
     "db_name": "value",

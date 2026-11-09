@@ -34,6 +34,28 @@ hcloud IdentityCenter ListCatalogApplications --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  applications.[N].application_id
+    string    应用程序Id,以app-为前缀
+  applications.[N].display
+    string    应用程序显示信息
+  applications.[N].display.description
+    string    应用程序描述
+  applications.[N].display.display_name
+    string    应用程序显示名称
+  applications.[N].display.icon
+    string    应用程序图标
+  applications.[N].application_type
+    string    应用程序类型
+  page_info
+    string    分页信息
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

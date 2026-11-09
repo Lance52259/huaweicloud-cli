@@ -47,8 +47,8 @@ hcloud IoTDA UntagDevice --skeleton
 ```json
 {
   "body": {
-    "resource_id": "value",
-    "resource_type": "value",
+    "resource_id": "d4922d8a",
+    "resource_type": "device",
     "tag_keys": [
       {}
     ]

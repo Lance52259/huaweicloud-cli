@@ -34,6 +34,30 @@ hcloud CodeArtsRepo RebuildRepositoryNavigation/v4 --cli-profile=profileName --r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    结果标识。
+    **约束限制：**
+    不涉及。
+  message
+    string    **参数解释：**
+    结果消息。
+    **约束限制：**
+    不涉及。
+  duration
+    string    **参数解释：**
+    触发任务耗时（毫秒）。
+    **约束限制：**
+    不涉及。
+  size
+    integer    **参数解释：**
+    当前代码导航索引大小（字节）。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

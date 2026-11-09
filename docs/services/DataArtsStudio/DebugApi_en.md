@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "",
     "paras": {
-      "page_num": "value",
-      "page_size": "value"
+      "page_num": "1",
+      "page_size": "10"
     }
   },
   "path": {

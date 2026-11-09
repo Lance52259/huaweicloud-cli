@@ -47,7 +47,7 @@ hcloud eiHealth GeneratePocketFile/v1 --skeleton
     "center": [
       {}
     ],
-    "padding": 1,
+    "padding": 6,
     "size": [
       {}
     ]

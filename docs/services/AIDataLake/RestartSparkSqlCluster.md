@@ -44,6 +44,13 @@ hcloud AIDataLake RestartSparkSqlCluster --cli-profile=profileName --endpoint_na
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  operation_id
+    string    **参数解释**：重启操作ID，用于标识本次重启操作。
+    **取值范围**：只能由英文字母、数字及中划线组成，且长度为1~64个字符。
+```
 
 ## 输出示例
 

@@ -60,22 +60,22 @@ hcloud GaussDBforNoSQL CreateDbCacheRule --skeleton
 ```json
 {
   "body": {
-    "dbcache_mapping_id": "value",
+    "dbcache_mapping_id": "string",
     "key_columns": [
       {}
     ],
-    "key_prefix": "value",
-    "key_separator": "value",
-    "name": "value",
-    "source_db_schema": "value",
-    "source_db_table": "value",
-    "storage_type": "value",
-    "target_database": "value",
-    "ttl": "value",
+    "key_prefix": "string",
+    "key_separator": "string",
+    "name": "string",
+    "source_db_schema": "string",
+    "source_db_table": "string",
+    "storage_type": "string",
+    "target_database": "string",
+    "ttl": "string",
     "value_columns": [
       {}
     ],
-    "value_separator": "value"
+    "value_separator": "string"
   },
   "path": {
     "project_id": "value"

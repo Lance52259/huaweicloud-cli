@@ -230,127 +230,127 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "this is a test eventstreaming",
+    "name": "test-eventstreaming",
     "option": {
       "batch_window": {
-        "count": 1,
-        "interval": 1,
-        "time": 1
+        "count": 500,
+        "interval": 0,
+        "time": 10
       },
-      "thread_num": 1
+      "thread_num": 3
     },
     "rule_config": {
-      "filter": "value",
+      "filter": {},
       "transform": {
-        "template": "value",
-        "type": "value",
-        "value": "value"
+        "template": "{\"contant_boolean\": ${contant_boolean},\"contant_string\": \"${contant_string!\\\"default\\\"}\",\"varaible_string\": \"${contant_boolean}\",\"varaible_json_object\": ${varaible_json_object!\"null\"}}",
+        "type": "VARIABLE",
+        "value": "{\"contant_boolean\": true,\"contant_string\": \"constant\",\"varaible_string\": \"$.data.string\",\"varaible_json_object\": \"$.data.object\"}"
       }
     },
     "sink": {
-      "name": "value",
+      "name": "HC.FunctionGraph",
       "sink_fg": {
-        "agency": "value",
-        "invoke_type": "value",
-        "urn": "value"
+        "agency": "string",
+        "invoke_type": "SYNC/ASYNC",
+        "urn": "String"
       },
       "sink_kafka": {
-        "connectionId": "value",
+        "connectionId": "string",
         "keyTransform": [
           {
-            "template": "value",
-            "type": "value",
-            "value": "value"
+            "template": "{\"contant_boolean\": ${contant_boolean},\"contant_string\": \"${contant_string!\\\"default\\\"}\",\"varaible_string\": \"${contant_boolean}\",\"varaible_json_object\": ${varaible_json_object!\"null\"}}",
+            "type": "VARIABLE",
+            "value": "{\"contant_boolean\": true,\"contant_string\": \"constant\",\"varaible_string\": \"$.data.string\",\"varaible_json_object\": \"$.data.object\"}"
           }
         ],
-        "topic": "value"
+        "topic": "string"
       },
       "sink_obs": {
-        "access_key": "value",
-        "obs_bucket": "value",
-        "obs_path": "value",
-        "secret_key": "value",
-        "time_format": "value"
+        "access_key": "string",
+        "obs_bucket": "string",
+        "obs_path": "string",
+        "secret_key": "string",
+        "time_format": "yyyy"
       }
     },
     "source": {
-      "name": "value",
+      "name": "HC.DMS_ROCKETMQ",
       "source_community_rocketmq": {
-        "access_key": "value",
-        "addr": "value",
-        "consume_timeout": 1,
-        "consumer_batch_max_size": 1,
-        "consumer_thread_nums": 1,
+        "access_key": "string",
+        "addr": "10.10.10.10:8100",
+        "consume_timeout": 0,
+        "consumer_batch_max_size": 0,
+        "consumer_thread_nums": 0,
         "enable_acl": true,
-        "group": "value",
-        "instance_id": "value",
-        "instance_name": "value",
-        "max_reconsume_times": 1,
-        "message_type": "value",
-        "secret_key": "value",
+        "group": "group-test",
+        "instance_id": "instance-id-test",
+        "instance_name": "instance-name-test",
+        "max_reconsume_times": 0,
+        "message_type": "normal",
+        "secret_key": "string",
         "ssl_enable": true,
-        "subnet_id": "value",
-        "suspend_current_queue_time_millis": 1,
-        "tag": "value",
-        "topic": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "suspend_current_queue_time_millis": 0,
+        "tag": "string",
+        "topic": "topic-test",
+        "vpc_id": "string"
       },
       "source_dms_rocketmq": {
-        "access_key": "value",
-        "consume_timeout": 1,
-        "consumer_batch_max_size": 1,
-        "consumer_thread_nums": 1,
+        "access_key": "string",
+        "consume_timeout": 0,
+        "consumer_batch_max_size": 0,
+        "consumer_thread_nums": 0,
         "enable_acl": true,
-        "engine_version": "value",
-        "group": "value",
-        "instance_id": "value",
-        "instance_name": "value",
-        "max_reconsume_times": 1,
-        "message_type": "value",
-        "secret_key": "value",
+        "engine_version": "4.x",
+        "group": "group-test",
+        "instance_id": "instance-id-test",
+        "instance_name": "instance-name-test",
+        "max_reconsume_times": 0,
+        "message_type": "NORMAL",
+        "secret_key": "string",
         "ssl_enable": true,
-        "suspend_current_queue_time_millis": 1,
-        "tag": "value",
-        "topic": "value"
+        "suspend_current_queue_time_millis": 0,
+        "tag": "string",
+        "topic": "topic-test"
       },
       "source_kafka": {
-        "addr": "value",
+        "addr": "10.10.10.10:8100",
         "enable_sasl_ssl": true,
-        "group": "value",
-        "instance_id": "value",
-        "instance_name": "value",
-        "password": "value",
-        "sasl_mechanism": "value",
-        "security_protocol": "value",
-        "seek_to": "value",
-        "ssl_certificate_pwd": "value",
-        "ssl_certificate_url": "value",
-        "topic": "value",
-        "user_name": "value"
+        "group": "group-test",
+        "instance_id": "instance-id-test",
+        "instance_name": "instance-name-test",
+        "password": "",
+        "sasl_mechanism": "PLAIN",
+        "security_protocol": "PLAINTEXT",
+        "seek_to": "earliest",
+        "ssl_certificate_pwd": "string",
+        "ssl_certificate_url": "https://domain/kafka-certs.zip",
+        "topic": "topic-test",
+        "user_name": ""
       },
       "source_mobile_rocketmq": {
-        "access_key": "value",
-        "addr": "value",
-        "addr_type": "value",
+        "access_key": "string",
+        "addr": "string",
+        "addr_type": "PUBLIC",
         "authentication_required": true,
-        "consume_timeout": 1,
-        "consumer_batch_max_size": 1,
-        "consumer_max_wait": 1,
-        "consumer_thread_nums": 1,
-        "group_id": "value",
-        "instance_id": "value",
-        "max_reconsumer_times": 1,
-        "message_model": "value",
-        "message_type": "value",
+        "consume_timeout": 0,
+        "consumer_batch_max_size": 0,
+        "consumer_max_wait": 0,
+        "consumer_thread_nums": 0,
+        "group_id": "string",
+        "instance_id": "string",
+        "max_reconsumer_times": 0,
+        "message_model": "CLUSTERING",
+        "message_type": "NORMAL",
         "msg_trace_switch": true,
-        "sdk_url": "value",
-        "secret_key": "value",
-        "subnet_id": "value",
-        "suspend_time": 1,
-        "tag": "value",
-        "topic": "value",
-        "vpc_id": "value"
+        "sdk_url": "string",
+        "secret_key": "string",
+        "subnet_id": "string",
+        "suspend_time": 0,
+        "tag": "string",
+        "topic": "string",
+        "vpc_id": "string"
       }
     }
   },

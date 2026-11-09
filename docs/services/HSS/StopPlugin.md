@@ -78,7 +78,7 @@ hcloud HSS StopPlugin --skeleton
       {}
     ],
     "operate_all": true,
-    "plugin_code": "value"
+    "plugin_code": "string"
   },
   "path": {
     "project_id": "value"

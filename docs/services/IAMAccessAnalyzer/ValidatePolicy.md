@@ -54,9 +54,9 @@ hcloud IAMAccessAnalyzer ValidatePolicy --skeleton
 ```json
 {
   "body": {
-    "policy_document": "value",
-    "policy_type": "value",
-    "validate_policy_resource_type": "value"
+    "policy_document": "string",
+    "policy_type": "identity_policy",
+    "validate_policy_resource_type": "iam:agency"
   },
   "query": {
     "limit": 1,
@@ -77,6 +77,48 @@ hcloud IAMAccessAnalyzer ValidatePolicy --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  findings.[N].finding_details
+    string    一条本地化消息提供了如何解决该问题的指导。
+  findings.[N].finding_type
+    string    影响级别。
+    - security_warning 安全：策略存在安全风险，可能是允许访问的权限过于宽松等导致。
+    - error 错误：存在策略无法运行的错误，如语法错误、参数错误等。存在错误的情况下策略无法创建。
+    - warning 警告：存在策略无法运行的警告，如参数取值类型不匹配等。存在警告的情况下策略可以创建。
+    - suggestion 建议：不影响策略运行，但策略可能不能达到预期的效果。如存在空数组、空对象条件等。
+  findings.[N].issue_code
+    string    问题码提供了与此校验结果关联的问题的标识符。
+  findings.[N].learn_more_link
+    string    指向与此校验结果关联的相关文档的链接。
+  findings.[N].locations.[N].path.[N].index
+    integer    数组中的索引，从0开始。
+  findings.[N].locations.[N].path.[N].key
+    string    对象中的键。
+  findings.[N].locations.[N].path.[N].substring.start
+    integer    子字符串的起始索引，从0开始。0表示第一个字符。
+  findings.[N].locations.[N].path.[N].substring.length
+    integer    子字符串的长度。
+  findings.[N].locations.[N].path.[N].value
+    string    与对象中给定键关联的值。
+  findings.[N].locations.[N].span.start.line
+    integer    位置的行号，从1开始。
+  findings.[N].locations.[N].span.start.column
+    integer    位置的列号，从0开始。
+  findings.[N].locations.[N].span.start.offset
+    integer    策略中与位置对应的偏移量，从0开始。
+  findings.[N].locations.[N].span.end.line
+    integer    位置的行号，从1开始。
+  findings.[N].locations.[N].span.end.column
+    integer    位置的列号，从0开始。
+  findings.[N].locations.[N].span.end.offset
+    integer    策略中与位置对应的偏移量，从0开始。
+  page_info.current_count
+    integer    当前页中的项数。
+  page_info.next_marker
+    string    如果存在更多可用的输出，那么该值表示可用输出比当前响应中包含的更多。在后续调用此操作时，您可以在标记请求参数中使用此值，以获取输出的下一部分。您应该重复这个过程，直到next_marker返回为null。
+```
 
 ## 输出示例
 

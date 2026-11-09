@@ -60,9 +60,9 @@ hcloud GaussDBforopenGauss ResumePluginExtensions --skeleton
     "db_list": [
       {}
     ],
-    "extension_action": "value",
-    "extension_name": "value",
-    "plugin_name": "value"
+    "extension_action": "on",
+    "extension_name": "postgis-raster",
+    "plugin_name": "postgis"
   },
   "path": {
     "instance_id": "value",

@@ -80,46 +80,40 @@ hcloud ServiceStage ShowComponentRecords/v3 --cli-profile=profileName --cli-json
 ```text
   count
     integer    -
-  records
-    array    -
-  records.begin_time
+  records.[N].begin_time
     string    -
-  records.current_used
-    boolean    -
-  records.deploy_type
+  records.[N].end_time
     string    -
-  records.description
+  records.[N].description
     object    -
-  records.end_time
+  records.[N].instance_id
     string    -
-  records.instance_id
+  records.[N].version
     string    -
-  records.jobs
-    array    -
-  records.jobs.deploy_type
+  records.[N].current_used
+    boolean    -
+  records.[N].status
     string    -
-  records.jobs.job_id
+  records.[N].deploy_type
     string    -
-  records.jobs.job_info
-    string    -
-  records.jobs.job_info.deploy_type
-    string    -
-  records.jobs.job_info.first_batch_replica
+  records.[N].jobs.[N].sequence
     integer    -
-  records.jobs.job_info.first_batch_weight
-    integer    -
-  records.jobs.job_info.remaining_batch
-    integer    -
-  records.jobs.job_info.replica
-    integer    -
-  records.jobs.job_info.source_url
+  records.[N].jobs.[N].deploy_type
+    string    -
+  records.[N].jobs.[N].job_id
+    string    -
+  records.[N].jobs.[N].job_info.deploy_type
+    string    -
+  records.[N].jobs.[N].job_info.source_url
     string    组件来源的url
-  records.jobs.sequence
+  records.[N].jobs.[N].job_info.first_batch_weight
     integer    -
-  records.status
-    string    -
-  records.version
-    string    -
+  records.[N].jobs.[N].job_info.first_batch_replica
+    integer    -
+  records.[N].jobs.[N].job_info.replica
+    integer    -
+  records.[N].jobs.[N].job_info.remaining_batch
+    integer    -
 ```
 
 ## 输出示例

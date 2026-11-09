@@ -92,7 +92,7 @@ hcloud WAF UpdatePolicyRuleStatus --skeleton
 ```json
 {
   "body": {
-    "status": 1
+    "status": 0
   },
   "path": {
     "policy_id": "value",

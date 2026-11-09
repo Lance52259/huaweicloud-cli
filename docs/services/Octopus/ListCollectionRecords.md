@@ -85,44 +85,38 @@ hcloud Octopus ListCollectionRecords --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
-  payload
-    string    -
-  payload.list
-    array    返回的列表信息
-  payload.list.create_at
-    integer    导入任务创建时间，UTC标准时间毫秒时间戳
-  payload.list.data_source
-    string    导入数据路径
-  payload.list.dcl_id
-    string    导入任务id
-  payload.list.id
+  payload.list.[N].id
     string    导入id
-  payload.list.project_id
-    string    项目id
-  payload.list.source_type
-    string    传输方式
-  payload.list.status
-    string    导入任务状态
-  payload.list.update_at
-    integer    导入任务更新时间，UTC标准时间毫秒时间戳
-  payload.list.user_id
+  payload.list.[N].user_id
     string    用户id
-  payload.list.user_name
+  payload.list.[N].user_name
     string    用户名称
-  payload.list.workspace_id
+  payload.list.[N].project_id
+    string    项目id
+  payload.list.[N].dcl_id
+    string    导入任务id
+  payload.list.[N].status
+    string    导入任务状态
+  payload.list.[N].create_at
+    integer    导入任务创建时间，UTC标准时间毫秒时间戳
+  payload.list.[N].update_at
+    integer    导入任务更新时间，UTC标准时间毫秒时间戳
+  payload.list.[N].data_source
+    string    导入数据路径
+  payload.list.[N].source_type
+    string    传输方式
+  payload.list.[N].workspace_id
     string    工作空间id
   payload.page_info
     string    分页信息
-  payload.page_info.limit
-    integer    返回个数上限
   payload.page_info.offset
     integer    查询偏移量
+  payload.page_info.limit
+    integer    返回个数上限
   payload.page_info.total
     integer    资源总数
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例
@@ -130,33 +124,7 @@ hcloud Octopus ListCollectionRecords --cli-profile=profileName --cli-jsonInput=r
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "meta_info": {
-    "current_time": "string"
-  },
-  "payload": {
-    "list": [
-      {
-        "create_at": 0,
-        "data_source": "string",
-        "dcl_id": "string",
-        "id": "string",
-        "project_id": "string",
-        "source_type": "(OBS)对象存储",
-        "status": "WAITING_IMPORT(数据待传输)",
-        "update_at": 0,
-        "user_id": "string",
-        "user_name": "string",
-        "workspace_id": "string"
-      }
-    ],
-    "page_info": {
-      "limit": 0,
-      "offset": 0,
-      "total": 0
-    }
-  }
-}
+"string"
 ```
 
 ## 常见错误码

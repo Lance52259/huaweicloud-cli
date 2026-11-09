@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "corpId": "value",
-    "spId": "value",
-    "subscriberId": "value",
-    "subscriberKey": "value",
-    "url": "value"
+    "corpId": "string",
+    "spId": "string",
+    "subscriberId": "string",
+    "subscriberKey": "string",
+    "url": "string"
   }
 }
 ```

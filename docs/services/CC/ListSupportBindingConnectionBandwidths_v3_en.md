@@ -27,8 +27,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **GEIP**: global EIP
     - **GCN**: central network
     - **GSN**: site network
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project IDs.
+  --enterprise_project_id
+    optional    array    query    Enterprise project IDs.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
@@ -71,16 +71,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "binding_service": "value",
-    "enterprise_project_id.[N]": [
-      "value1"
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
     ],
-    "limit": 1,
+    "limit": 10,
     "local_area": "value",
-    "marker": "value",
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "remote_area": "value"
   }
 }
@@ -98,6 +98,20 @@ hcloud CC ListSupportBindingConnectionBandwidths/v3 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  globalconnection_bandwidths.[N]
+    array<string>    Details about a global connection bandwidth.
+```
 
 ## Output Examples
 

@@ -32,6 +32,24 @@ hcloud IdentityCenter DescribeApplicationProvider --cli-profile=profileName --ap
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_provider_urn
+    string    Application provider URN.
+  display_data
+    string    Display information of an application provider.
+  display_data.description
+    string    Description of an application provider.
+  display_data.display_name
+    string    Display name of an application provider.
+  display_data.icon_url
+    string    Icon of an application provider.
+  federation_protocol
+    string    Supported protocols.
+  application_provider_id
+    string    Application provider ID.
+```
 
 ## Output Examples
 

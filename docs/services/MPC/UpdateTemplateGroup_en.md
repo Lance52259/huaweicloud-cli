@@ -267,45 +267,45 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "audio": {
-      "bitrate": 1,
-      "channels": 1,
-      "codec": 1,
-      "output_policy": "value",
-      "sample_rate": 1
+      "bitrate": 0,
+      "channels": 0,
+      "codec": 0,
+      "output_policy": "transcode",
+      "sample_rate": 0
     },
     "common": {
       "PVC": true,
-      "PVC_strength": "value",
-      "PVC_version": "value",
+      "PVC_strength": "string",
+      "PVC_version": "string",
       "QDS": true,
-      "dash_interval": 1,
-      "hls_interval": 1,
-      "pack_type": 1
+      "dash_interval": 0,
+      "hls_interval": 0,
+      "pack_type": 0
     },
-    "group_id": "value",
-    "name": "value",
+    "group_id": "string",
+    "name": "string",
     "video_common": {
       "GOP_structure": true,
-      "aspect_ratio": 1,
-      "bframes_count": 1,
-      "black_cut": 1,
-      "codec": 1,
-      "frame_rate": 1,
-      "level": 1,
-      "max_iframes_interval": 1,
-      "output_policy": "value",
-      "preset": 1,
-      "profile": 1,
-      "ref_frames_count": 1,
-      "sr_factor": "value",
+      "aspect_ratio": 0,
+      "bframes_count": 0,
+      "black_cut": 0,
+      "codec": 0,
+      "frame_rate": 0,
+      "level": 0,
+      "max_iframes_interval": 0,
+      "output_policy": "transcode",
+      "preset": 0,
+      "profile": 0,
+      "ref_frames_count": 0,
+      "sr_factor": "string",
       "sync_timestamp": true
     },
     "videos": [
       {
-        "bitrate": 1,
-        "height": 1,
-        "stream_name": "value",
-        "width": 1
+        "bitrate": 0,
+        "height": 0,
+        "stream_name": "string",
+        "width": 0
       }
     ]
   },

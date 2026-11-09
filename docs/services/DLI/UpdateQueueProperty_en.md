@@ -19,8 +19,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --queue_name
     required    string    path    name of the queue
-  --properties
-    optional    object    body    Properties that would be updated.
   --properties.computeEngine.maxInstance
     optional    integer    body    The maximum number of spark driver that can be launched in the queue.
   --properties.computeEngine.maxPrefetchInstance
@@ -54,18 +52,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "properties": {
       "computeEngine": {
-        "maxInstance": 1,
+        "maxInstance": 2,
         "maxPrefetchInstance": 1,
         "spark": {
-          "nativeEnabled": "value"
+          "nativeEnabled": "true"
         }
       },
       "job": {
-        "maxConcurrent": 1,
-        "saveJobResultToJobBucket": "value"
+        "maxConcurrent": 32,
+        "saveJobResultToJobBucket": "string"
       },
       "network": {
-        "cidrInVpc": "value"
+        "cidrInVpc": "string"
       }
     }
   },

@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "new_password": "value",
-    "old_password": "value"
+    "new_password": "string",
+    "old_password": "string"
   },
   "path": {
     "project_id": "value",

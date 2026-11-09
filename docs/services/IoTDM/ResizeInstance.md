@@ -52,12 +52,12 @@ hcloud IoTDM ResizeInstance --skeleton
 ```json
 {
   "body": {
-    "delay": true,
+    "delay": "false",
     "flavor": {
       "size": 1,
-      "type": "value"
+      "type": "iotda.standard.s1"
     },
-    "is_auto_pay": true
+    "is_auto_pay": "true"
   },
   "path": {
     "instance_id": "value",

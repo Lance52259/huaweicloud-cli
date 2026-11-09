@@ -142,59 +142,59 @@ hcloud MetaStudio UpdateRobot --skeleton
 ```json
 {
   "body": {
-    "app_type": 1,
+    "app_type": 0,
     "enable_question_audit": true,
     "huawei_ei_cbs": {
-      "app_id": "value",
-      "cbs_project_id": "value",
-      "enable_hot_words": true,
-      "region": 1,
-      "sis_project_id": "value",
-      "sis_region": 1
+      "app_id": "e1f95ecf",
+      "cbs_project_id": "string",
+      "enable_hot_words": false,
+      "region": 0,
+      "sis_project_id": "string",
+      "sis_region": 0
     },
     "iflytek_aiui_config": {
-      "api_secret": "value",
-      "app_id": "value",
-      "app_key": "value",
+      "api_secret": "xxxxxxxxxx",
+      "app_id": "e1f95ecf",
+      "app_key": "xxxxxxxxxx",
       "is_production": true
     },
     "iflytek_spark": {
-      "api_secret": "value",
-      "app_id": "value",
-      "app_key": "value",
+      "api_secret": "xxxxxxxxxx",
+      "app_id": "e1f95ecf",
+      "app_key": "xxxxxxxxxx",
       "is_production": true
     },
-    "language": "value",
+    "language": "zh_CN",
     "mobvoi_config": {
-      "app_key": "value",
-      "app_secret": "value",
-      "enable_hot_words": true,
-      "role_id": "value",
-      "sis_project_id": "value",
-      "sis_region": 1
+      "app_key": "xxxxxxxxxx",
+      "app_secret": "xxxxxxxxxx",
+      "enable_hot_words": false,
+      "role_id": "xxxxxxxxxx",
+      "sis_project_id": "string",
+      "sis_region": 0
     },
-    "name": "value",
-    "robot_type": "value",
-    "room_id": "value",
-    "tail_silence_time": 1,
+    "name": "展厅应用",
+    "robot_type": "CHAT",
+    "room_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "tail_silence_time": 500,
     "third_party_model_config": {
-      "app_id": "value",
-      "app_key": "value",
-      "asr_account": "value",
-      "asr_secret": "value",
-      "asr_type": "value",
+      "app_id": "e1f95ecf",
+      "app_key": "xxxxxxxxxx",
+      "asr_account": "xxxxxxxxxx",
+      "asr_secret": "xxxxxxxxxx",
+      "asr_type": "EI_SIS",
       "chat_rounds": 1,
-      "enable_hot_words": true,
+      "enable_hot_words": false,
       "is_stream": true,
-      "llm_url": "value",
-      "sis_project_id": "value",
-      "sis_region": 1
+      "llm_url": "https://xxx.xxx.xxx",
+      "sis_project_id": "string",
+      "sis_region": 0
     },
     "wise_brain_config": {
-      "enable_hot_words": true,
-      "role_id": "value",
-      "sis_project_id": "value",
-      "sis_region": 1
+      "enable_hot_words": false,
+      "role_id": "xxxxxxxxxx",
+      "sis_project_id": "string",
+      "sis_region": 0
     }
   },
   "path": {

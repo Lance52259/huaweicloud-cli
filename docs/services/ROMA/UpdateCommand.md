@@ -46,8 +46,8 @@ hcloud ROMA UpdateCommand --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "command_id": 1,

@@ -33,6 +33,14 @@ hcloud MRS ShowTagQuota/v2 --cli-profile=profileName --project_id=value --cluste
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  available_quota
+    integer    可使用配额大小
+  total_quota
+    integer    总配额大小
+```
 
 ## Output Examples
 

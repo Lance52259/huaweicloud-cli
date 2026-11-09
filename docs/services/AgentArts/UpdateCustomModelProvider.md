@@ -139,33 +139,33 @@ hcloud AgentArts UpdateCustomModelProvider --skeleton
 ```json
 {
   "body": {
-    "base_url": "value",
+    "base_url": "string",
     "credential_configuration": {
       "provider_configuration": {
         "credential_provider": {
           "api_key_credential_provider": {
-            "credential_location": "value",
-            "credential_parameter_name": "value",
-            "credential_prefix": "value",
-            "provider_name": "value"
+            "credential_location": "header",
+            "credential_parameter_name": "string",
+            "credential_prefix": "string",
+            "provider_name": "string"
           },
           "iam_credential_provider": {
-            "provider_name": "value"
+            "provider_name": "string"
           }
         },
-        "credential_provider_type": "value"
+        "credential_provider_type": "iam"
       }
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "network_configuration": {
-      "network_mode": "value",
+      "network_mode": "public",
       "vpc_config": {
         "security_group_ids": [
           {}
         ],
-        "subnet_id": "value",
-        "vpc_id": "value"
+        "subnet_id": "string",
+        "vpc_id": "string"
       }
     },
     "tags": [

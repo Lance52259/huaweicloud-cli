@@ -70,9 +70,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "email": "value",
-    "ttl": 1
+    "description": "string",
+    "email": "string",
+    "ttl": 0
   },
   "path": {
     "zone_id": "value"

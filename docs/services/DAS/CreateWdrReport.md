@@ -46,10 +46,10 @@ hcloud DAS CreateWdrReport --skeleton
 ```json
 {
   "body": {
-    "end_snapshot_id": 1,
-    "node_id": "value",
-    "start_snapshot_id": 1,
-    "time_zone": "value"
+    "end_snapshot_id": 12346,
+    "node_id": "node-123",
+    "start_snapshot_id": 12345,
+    "time_zone": "Asia/Shanghai"
   },
   "path": {
     "connection_id": "value",

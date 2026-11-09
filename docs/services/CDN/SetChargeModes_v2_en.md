@@ -66,21 +66,21 @@ Successful response (HTTP 200) fields:
     **Range**
     - **flux**: traffic
     - **bw**: bandwidth
-  create_time
-    integer    **Definition**
-    Creation time.
-    **Range**
-    N/A
-  effective_time
-    integer    **Definition**
-    Effective time of the option.
-    **Range**
-    N/A
   product_type
     string    **Definition**
     Acceleration type.
     **Range**
     **base**: basic acceleration
+  effective_time
+    integer    **Definition**
+    Effective time of the option.
+    **Range**
+    N/A
+  create_time
+    integer    **Definition**
+    Creation time.
+    **Range**
+    N/A
   service_area
     string    **Definition**
     Area for the option.
@@ -108,16 +108,6 @@ Successful response (HTTP 200) fields:
   "product_type": "base",
   "service_area": "mainland_china",
   "status": "upcoming"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

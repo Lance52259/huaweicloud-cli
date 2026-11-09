@@ -50,10 +50,10 @@ hcloud MPC NotifySmnTopicConfig --skeleton
   "body": {
     "notifications": [
       {
-        "event_name": "value",
-        "msg_type": 1,
-        "status": "value",
-        "topic": "value"
+        "event_name": "string",
+        "msg_type": 0,
+        "status": "on",
+        "topic": "string"
       }
     ]
   },

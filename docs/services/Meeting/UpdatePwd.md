@@ -51,9 +51,9 @@ hcloud Meeting UpdatePwd --skeleton
 ```json
 {
   "body": {
-    "account": "value",
-    "newPwd": "value",
-    "oldPwd": "value"
+    "account": "3h1j64307qup927xd96xx90lv329er7809v0521l5071377nxr951n43q59t1e0s",
+    "newPwd": "Huawei123",
+    "oldPwd": "Qdjtufjwr4$4"
   }
 }
 ```

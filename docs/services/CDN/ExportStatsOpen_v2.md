@@ -133,17 +133,17 @@ hcloud CDN ExportStatsOpen/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "country": "value",
-    "domain_name": "value",
-    "end_time": 1,
-    "group_by": "value",
-    "service_area": "value",
-    "start_time": 1,
-    "stat_type": "value"
+    "action": "export_m5",
+    "country": "cn",
+    "domain_name": "all",
+    "end_time": 1632844800000,
+    "group_by": "string",
+    "service_area": "string",
+    "start_time": 1632758400000,
+    "stat_type": "flux"
   },
   "query": {
-    "enterprise_project_id": "value"
+    "enterprise_project_id": "all"
   }
 }
 ```
@@ -163,16 +163,6 @@ hcloud CDN ExportStatsOpen/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## 输出示例
 
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## 常见错误码
 

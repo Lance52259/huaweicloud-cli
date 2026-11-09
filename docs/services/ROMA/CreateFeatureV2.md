@@ -46,9 +46,9 @@ hcloud ROMA CreateFeatureV2 --skeleton
 ```json
 {
   "body": {
-    "config": "value",
+    "config": "string",
     "enable": true,
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

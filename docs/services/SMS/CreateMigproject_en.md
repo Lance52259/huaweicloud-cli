@@ -61,17 +61,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project": "value",
+    "description": "string",
+    "enterprise_project": "string",
     "exist_server": true,
     "isdefault": true,
-    "name": "value",
-    "region": "value",
-    "speed_limit": 1,
+    "name": "string",
+    "region": "string",
+    "speed_limit": 0,
     "start_network_check": true,
     "start_target_server": true,
     "syncing": true,
-    "type": "value",
+    "type": "MIGRATE_BLOCK",
     "use_public_ip": true
   }
 }

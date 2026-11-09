@@ -63,10 +63,10 @@ hcloud SecMaster BatchCreateDatapanelObjects/v1 --skeleton
       {}
     ],
     "format_version": 1,
-    "id": "value",
-    "name": "value",
+    "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+    "name": "MyDemo",
     "trigger_flag": true,
-    "type": "value"
+    "type": "this is a demo"
   },
   "path": {
     "dataclass": "value",

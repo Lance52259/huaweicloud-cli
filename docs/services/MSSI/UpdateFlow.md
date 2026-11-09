@@ -112,36 +112,36 @@ hcloud MSSI UpdateFlow --skeleton
 ```json
 {
   "body": {
-    "apic_id": "value",
-    "apic_release_status": "value",
-    "apig_url": "value",
+    "apic_id": "297e5dcc7c885182017c885186e20012",
+    "apic_release_status": "released",
+    "apig_url": "URL",
     "connectors": [
       {}
     ],
     "connectors_latest": [
       {}
     ],
-    "creatd_time": "value",
-    "description": "value",
-    "dev_status": "value",
-    "domain_id": "value",
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
-    "extend_configs": "value",
-    "flow_source_type": "value",
-    "functions": "value",
-    "graph": "value",
-    "his_transfer_status": "value",
-    "icon": "value",
-    "id": "value",
-    "installed_connector": "value",
-    "is_valid": true,
-    "label": "value",
-    "name": "value",
-    "notice_status": "value",
-    "project_id": "value",
-    "schemaVersion": "value",
-    "status": "value",
+    "creatd_time": "string",
+    "description": "每天通过电子邮件给我发送天气预报",
+    "dev_status": "草稿",
+    "domain_id": "domainId001",
+    "enterprise_project_id": "string",
+    "enterprise_project_name": "string",
+    "extend_configs": {},
+    "flow_source_type": "string",
+    "functions": {},
+    "graph": "flowGraph in json",
+    "his_transfer_status": "string",
+    "icon": "theme/default/images/embed-connector/default.svg",
+    "id": "297e5dcc7c885182017c885186e20000",
+    "installed_connector": "297e5dcc7c885182017c885186222000,297e5dcc7c885182333c885186e20000",
+    "is_valid": false,
+    "label": "string",
+    "name": "每天给我发送天气预报",
+    "notice_status": "string",
+    "project_id": "projectId001",
+    "schemaVersion": "1.0",
+    "status": "URL",
     "steps": [
       {
         "{*}": "value"
@@ -149,18 +149,18 @@ hcloud MSSI UpdateFlow --skeleton
     ],
     "tags": [
       {
-        "tagKey": "value",
-        "tagValue": "value"
+        "tagKey": "string",
+        "tagValue": "string"
       }
     ],
-    "template_id": "value",
-    "template_name": "value",
-    "test_result": "value",
-    "type": "value",
-    "updated_time": "value",
-    "user_id": "value",
-    "version": "value",
-    "webhook": "value"
+    "template_id": "297e5dcc7c885182017c885186e20012",
+    "template_name": "模板名称",
+    "test_result": "success",
+    "type": "api流",
+    "updated_time": "string",
+    "user_id": "userId001",
+    "version": "1.0",
+    "webhook": "URL"
   },
   "path": {
     "flow_id": "value",

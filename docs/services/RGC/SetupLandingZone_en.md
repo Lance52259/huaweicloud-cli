@@ -80,47 +80,47 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "baseline_version": "value",
+    "baseline_version": "string",
     "cloud_trail_type": true,
     "deny_ungoverned_regions": true,
-    "home_region": "value",
-    "identity_center_status": "value",
-    "identity_store_email": "value",
-    "kms_key_id": "value",
+    "home_region": "string",
+    "identity_center_status": "ENABLE",
+    "identity_store_email": "string",
+    "kms_key_id": "string",
     "logging_configuration": {
       "access_logging_bucket": {
         "enable_multi_az": true,
-        "retention_days": 1
+        "retention_days": 0
       },
       "logging_bucket": {
         "enable_multi_az": true,
-        "retention_days": 1
+        "retention_days": 0
       },
-      "logging_bucket_name": "value"
+      "logging_bucket_name": "string"
     },
     "organization_structure": [
       {
         "accounts": [
           {
-            "account_email": "value",
-            "account_id": "value",
-            "account_name": "value",
-            "account_type": "value",
-            "phone": "value"
+            "account_email": "string",
+            "account_id": "string",
+            "account_name": "string",
+            "account_type": "LOGGING",
+            "phone": "string"
           }
         ],
-        "organizational_unit_name": "value",
-        "organizational_unit_type": "value"
+        "organizational_unit_name": "string",
+        "organizational_unit_type": "CORE"
       }
     ],
-    "organization_structure_type": "value",
+    "organization_structure_type": "STANDARD",
     "region_configuration_list": [
       {
-        "region": "value",
-        "region_configuration_status": "value"
+        "region": "string",
+        "region_configuration_status": "ENABLED"
       }
     ],
-    "setup_landing_zone_action_type": "value"
+    "setup_landing_zone_action_type": "CREATE"
   }
 }
 ```

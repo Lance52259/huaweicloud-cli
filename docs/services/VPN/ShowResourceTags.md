@@ -36,11 +36,9 @@ hcloud VPN ShowResourceTags --cli-profile=profileName --project_id=value --resou
 成功响应（HTTP 200）字段：
 
 ```text
-  tags
-    array    资源标签
-  tags.key
+  tags.[N].key
     string    标签的key
-  tags.value
+  tags.[N].value
     string    标签的value
 ```
 

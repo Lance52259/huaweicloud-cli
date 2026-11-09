@@ -52,10 +52,10 @@ hcloud ROMA UpdateMqsInstanceTopic --skeleton
   "body": {
     "topics": [
       {
-        "description": "value",
-        "name": "value",
-        "retention_time": 1,
-        "sensitive_word": "value",
+        "description": "string",
+        "name": "string",
+        "retention_time": 0,
+        "sensitive_word": "string",
         "sync_message_flush": true,
         "sync_replication": true
       }

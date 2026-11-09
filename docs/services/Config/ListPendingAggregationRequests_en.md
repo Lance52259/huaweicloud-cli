@@ -65,6 +65,16 @@ hcloud Config ListPendingAggregationRequests --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  pending_aggregation_requests.[N].requester_account_id
+    string    Specifies the ID of the account that requests aggregated data.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --resource_id
-    required    string    path    -
+    required    string    path    全域公网带宽的ID
   --tags.[N].key
     required    string    body    - 功能说明：标签名称
     - 约束：
@@ -61,14 +61,14 @@ hcloud GEIP BatchCreateInternetBandwidthTags --skeleton
   "body": {
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

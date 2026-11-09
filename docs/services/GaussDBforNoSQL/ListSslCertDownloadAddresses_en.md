@@ -39,6 +39,20 @@ hcloud GaussDBforNoSQL ListSslCertDownloadAddresses --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  certs.[N].category
+    string    **Explanation:**
+    Certificate type.
+    **Values:**
+    - international: international certificate.
+  certs.[N].download_link
+    string    **Explanation:**
+    Certificate download link.
+    **Values:**
+    N/A
+```
 
 ## Output Examples
 

@@ -44,9 +44,9 @@ hcloud ROMA CreateProductTemplate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "status": 1
+    "description": "string",
+    "name": "string",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

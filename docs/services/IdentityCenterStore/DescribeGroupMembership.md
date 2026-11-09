@@ -33,6 +33,20 @@ hcloud IdentityCenterStore DescribeGroupMembership --cli-profile=profileName --i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  member_id
+    string    包含组成员标识符的对象
+  member_id.user_id
+    string    身份源中IdentityCenter用户的全局唯一标识符（ID）
+  membership_id
+    string    身份源中用户和组关联关系的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

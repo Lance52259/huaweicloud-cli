@@ -33,6 +33,22 @@ hcloud APIG CreateAppCodeAutoV2/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  app_code
+    string    AppCode value.
+    
+    
+    
+    It can contain 64 to 180 characters, starting with a letter, digit, plus sign (+), or slash (/). Only letters, digits, and the following special characters are allowed: +_!@#$%-/=
+  app_id
+    string    App ID.
+  create_time
+    string    Creation time.
+  id
+    string    ID.
+```
 
 ## Output Examples
 

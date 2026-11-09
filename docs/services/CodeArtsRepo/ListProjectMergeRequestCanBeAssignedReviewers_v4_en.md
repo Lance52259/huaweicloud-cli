@@ -35,6 +35,12 @@ hcloud CodeArtsRepo ListProjectMergeRequestCanBeAssignedReviewers/v4 --cli-profi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    User information
+```
 
 ## Output Examples
 

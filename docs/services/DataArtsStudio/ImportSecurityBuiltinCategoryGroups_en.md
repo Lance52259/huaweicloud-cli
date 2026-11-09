@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rule_secrecy_level_list": [
       {
-        "builtin_rule_id": "value",
-        "secrecy_level": "value"
+        "builtin_rule_id": "string",
+        "secrecy_level": "string"
       }
     ]
   },

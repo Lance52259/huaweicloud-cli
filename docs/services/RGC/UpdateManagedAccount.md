@@ -49,13 +49,13 @@ hcloud RGC UpdateManagedAccount --skeleton
 {
   "body": {
     "blueprint": {
-      "blueprint_product_id": "value",
-      "blueprint_product_version": "value",
+      "blueprint_product_id": "string",
+      "blueprint_product_version": "string",
       "is_blueprint_has_multi_account_resource": true,
-      "variables": "value"
+      "variables": "string"
     },
-    "parent_organizational_unit_id": "value",
-    "parent_organizational_unit_name": "value"
+    "parent_organizational_unit_id": "string",
+    "parent_organizational_unit_name": "string"
   },
   "path": {
     "managed_account_id": "value"
@@ -75,6 +75,12 @@ hcloud RGC UpdateManagedAccount --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  operation_id
+    string    创建账号、纳管账号、注册OU的操作ID。
+```
 
 ## 输出示例
 

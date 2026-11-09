@@ -86,12 +86,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "log_configs": [
       {
-        "enable": true,
-        "name": "value",
-        "type": "value"
+        "enable": false,
+        "name": "audit",
+        "type": "system-addon"
       }
     ],
-    "ttl_in_days": 1
+    "ttl_in_days": 7
   },
   "path": {
     "cluster_id": "value",

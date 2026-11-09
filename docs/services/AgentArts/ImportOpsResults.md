@@ -133,9 +133,9 @@ hcloud AgentArts ImportOpsResults --skeleton
 ```json
 {
   "body": {
-    "dataset_description": "value",
-    "dataset_id": "value",
-    "dataset_name": "value",
+    "dataset_description": "从合成任务导入的数据",
+    "dataset_id": "target_dataset_uuid",
+    "dataset_name": "新建评测集",
     "ids": [
       {}
     ],
@@ -143,13 +143,13 @@ hcloud AgentArts ImportOpsResults --skeleton
     "overwrite": true,
     "schema_mapping": [
       {
-        "source": "value",
-        "target": "value",
-        "type": "value"
+        "source": "field_0",
+        "target": "input",
+        "type": "string"
       }
     ],
-    "task_id": "value",
-    "type": "value"
+    "task_id": "string",
+    "type": "evaluation-task"
   }
 }
 ```

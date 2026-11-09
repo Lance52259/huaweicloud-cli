@@ -61,6 +61,66 @@ hcloud DDM CompareParameterGroups --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  parameters.[N].name
+    string    **Parameter Explanation**：
+    
+    Parameter name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  parameters.[N].source_value
+    string    **Parameter Explanation**：
+    
+    Source parameter value.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  parameters.[N].target_value
+    string    **Parameter Explanation**：
+    
+    Target parameter value.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  source_id
+    string    **Parameter Explanation**：
+    
+    Source parameter group ID.
+    
+    **Parameter Range**：
+    
+    It can only consist of English letters and numbers, and its length is 36 characters.
+  source_name
+    string    **Parameter Explanation**：
+    
+    Source parameter group name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  target_id
+    string    **Parameter Explanation**：
+    
+    Target parameter group ID.
+    
+    **Parameter Range**：
+    
+    It can only consist of English letters and numbers, and its length is 36 characters.
+  target_name
+    string    **Parameter Explanation**：
+    
+    Name of the target parameter group.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

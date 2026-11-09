@@ -26,41 +26,13 @@
     required    string    path    vgw_id
   --dry_run
     optional    boolean    body    是否dry run模式执行
-  --vgw_routetable
-    optional    object    body    -
   --vgw_routetable.add_routes.[N]
-    optional    object    body    需要添加的路由
-  --vgw_routetable.add_routes.[N].description
-    optional    string    body    路由描述
-  --vgw_routetable.add_routes.[N].destination
-    optional    string    body    路由子网
-  --vgw_routetable.add_routes.[N].nexthop
-    optional    string    body    下一跳id
-  --vgw_routetable.add_routes.[N].type
-    optional    string    body    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - vpc: 虚拟私有云
-    - vgw: 虚拟网关
+    optional    array<string>    body    需要添加的路由
   --vgw_routetable.del_routes.[N]
-    optional    object    body    需要删除的路由
-  --vgw_routetable.del_routes.[N].destination
-    optional    string    body    路由子网
-  --vgw_routetable.del_routes.[N].nexthop
-    optional    string    body    下一跳id
-  --vgw_routetable.del_routes.[N].type
-    optional    string    body    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - vpc: 虚拟私有云
-    - vgw: 虚拟网关
+    optional    array<string>    body    需要删除的路由
   --vgw_routetable.update_routes.[N]
-    optional    object    body    需要更新的路
+    optional    array<string>    body    需要更新的路
     **仅更新该条路由的附加信息，不执行交换机的路由更新操作。当前支持更新：路由描述-description信息**
-  --vgw_routetable.update_routes.[N].description
-    optional    string    body    路由描述
-  --vgw_routetable.update_routes.[N].destination
-    optional    string    body    路由子网
-  --vgw_routetable.update_routes.[N].nexthop
-    optional    string    body    下一跳id
 ```
 
 ## 请求示例
@@ -83,26 +55,13 @@ hcloud DC UpdateVgwRouteTable --skeleton
     "dry_run": true,
     "vgw_routetable": {
       "add_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "del_routes": [
-        {
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "update_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value"
-        }
+        {}
       ]
     }
   },
@@ -130,38 +89,8 @@ hcloud DC UpdateVgwRouteTable --cli-profile=profileName --cli-jsonInput=request.
 ```text
   request_id
     string    请求id
-  vgw_routetable
-    array    虚拟网关路由表
-  vgw_routetable.type
-    string    -
-  vgw_routetable.address_family
-    string    -
-  vgw_routetable.description
-    string    路由描述
-  vgw_routetable.destination
-    string    路由子网
-  vgw_routetable.gateway_id
-    string    网关id
-  vgw_routetable.id
-    string    路由id
-  vgw_routetable.nexthop
-    string    下一跳id
-  vgw_routetable.obtain_mode
-    string    路由类型:
-    - customized: 默认路由
-    - specific: 自定义路由
-    - bgp: 动态路由
-  vgw_routetable.status
-    string    路由状态:
-    - ACTIVE: 下发正常
-    - ERROR: 下发失败
-    - PENDING_CREATE: 待下发
-  vgw_routetable.tenant_id
-    string    租户id
-  vgw_routetable.type
-    string    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - gdgw: 全域接入网关
+  vgw_routetable.[N]
+    array<string>    路由明细
 ```
 
 ## 输出示例

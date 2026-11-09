@@ -65,8 +65,8 @@ hcloud Image CreateVideoObjectMaskingTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "outcome_name": "value",
-          "pass_through": "value",
+          "outcome_name": "test_blur",
+          "pass_through": 1,
           "scene_type": "value"
         }
       }

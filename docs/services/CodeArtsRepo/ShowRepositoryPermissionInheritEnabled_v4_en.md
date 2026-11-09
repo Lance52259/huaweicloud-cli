@@ -34,6 +34,18 @@ hcloud CodeArtsRepo ShowRepositoryPermissionInheritEnabled/v4 --cli-profile=prof
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  inherit_parent_permission
+    boolean    **Definition**
+    Permission inheritance settings.
+    **Constraints**
+    N/A.
+    **Range**
+    - true, the upper-layer permission configuration is used. If the upper-layer is a repository group, the repository group permission configuration is used. If the upper-layer is a project, the project permission configuration is used.
+    - false, the repository permission configuration is used.
+```
 
 ## Output Examples
 

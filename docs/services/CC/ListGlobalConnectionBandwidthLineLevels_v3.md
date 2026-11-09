@@ -19,10 +19,10 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
-  --levels.[N]
-    optional    array<string>    query    带宽等级信息：
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
+  --levels
+    optional    array    query    带宽等级信息：
     - Pt: 铂金
     - Ag: 银
   --limit
@@ -53,18 +53,18 @@ hcloud CC ListGlobalConnectionBandwidthLineLevels/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
+    ],
+    "levels": [
       "value1"
     ],
-    "levels.[N]": [
-      "value1"
-    ],
-    "limit": 1,
+    "limit": 10,
     "local_area": "value",
-    "marker": "value",
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "remote_area": "value"
   }
 }
@@ -82,6 +82,20 @@ hcloud CC ListGlobalConnectionBandwidthLineLevels/v3 --cli-profile=profileName -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  line_levels.[N]
+    array<string>    线路分级列表响应体。
+```
 
 ## 输出示例
 

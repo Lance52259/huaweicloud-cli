@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "permission_id": "value",
+    "permission_id": "string",
     "replace": true
   },
   "path": {

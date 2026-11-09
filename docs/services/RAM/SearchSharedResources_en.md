@@ -55,18 +55,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "principal": "value",
+    "limit": 0,
+    "marker": "string",
+    "principal": "string",
     "resource_ids": [
       {}
     ],
-    "resource_owner": "value",
-    "resource_region": "value",
+    "resource_owner": "self",
+    "resource_region": "string",
     "resource_share_ids": [
       {}
     ],
-    "resource_type": "value",
+    "resource_type": "string",
     "resource_urns": [
       {}
     ]
@@ -86,6 +86,28 @@ hcloud RAM SearchSharedResources --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  shared_resources.[N].resource_urn
+    string    Uniform resource name of the resource.
+  shared_resources.[N].created_at
+    string    Time when the resource was associated with the resource share.
+  shared_resources.[N].updated_at
+    string    Time when the resource share was last updated.
+  shared_resources.[N].resource_type
+    string    Resource type.
+  shared_resources.[N].resource_share_id
+    string    ID of the resource share associated with the resource.
+  shared_resources.[N].status
+    string    Status of the association.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

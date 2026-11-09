@@ -18,13 +18,42 @@
   --task_id
     required    string    path    任务ID
   --[N].if_use
-    optional    string    body    任务语言和规则集的关系是否启用，1是启用，0是未启用
+    required    string    body    **参数解释：**
+    是否启用。
+    **约束限制:**
+    不涉及。
+    **取值范围：**
+    - 0：不启用。
+    - 1：启用。
+    **默认取值：**
+    不涉及。
   --[N].language
-    optional    string    body    规则集语言
+    required    string    body    **参数解释：**
+    检查语言，支持的语言请关注服务更新特性文档。
+    **约束限制:**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --[N].rule_set_id
-    optional    string    body    规则集ID,通过调用ListTaskRuleset接口，根据响应参数中的template_id获得
+    required    string    body    **参数解释：**
+    规则集ID。
+    **约束限制:**
+    长度为[1~32]个字符。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --[N].status
-    optional    string    body    新/老数据表示，默认1
+    required    string    body    **参数解释：**
+    新/老数据。
+    **约束限制:**
+    不涉及。
+    **取值范围：**
+    1
+    **默认取值：**
+    不涉及。
 ```
 
 ## 请求示例
@@ -44,10 +73,10 @@ hcloud CodeArtsCheck UpdateTaskRuleset --skeleton
 ```json
 {
   "body": {
-    "if_use": "value",
-    "language": "value",
-    "rule_set_id": "value",
-    "status": "value"
+    "if_use": "1",
+    "language": "cpp",
+    "rule_set_id": "7be4cf0bec9d4bfd8d07077c77329884",
+    "status": "1"
   },
   "path": {
     "task_id": "value"

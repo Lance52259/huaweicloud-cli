@@ -131,20 +131,20 @@ hcloud AgentArts UpdateCoreSpace --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "memory_extract_enabled": true,
-    "memory_extract_idle_seconds": 1,
-    "memory_extract_max_messages": 1,
-    "memory_extract_max_tokens": 1,
+    "memory_extract_idle_seconds": 0,
+    "memory_extract_max_messages": 0,
+    "memory_extract_max_tokens": 0,
     "memory_strategies_builtin": [
       {}
     ],
-    "message_ttl_hours": 1,
-    "name": "value",
+    "message_ttl_hours": 0,
+    "name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -64,18 +64,18 @@ hcloud DataArtsStudio CreateTemplate --skeleton
 ```json
 {
   "body": {
-    "abnormal_table_template": "value",
-    "description": "value",
+    "abnormal_table_template": "select ${Output_Columns} from ${Schema_Table1}",
+    "description": "this is a test template",
     "dimension_id": 1,
-    "directory_id": 1,
-    "id": "value",
-    "name": "value",
-    "origin_name": "value",
-    "publish": true,
-    "result_description": "value",
-    "sql_info": "value",
+    "directory_id": 0,
+    "id": "925419155023364097",
+    "name": "ruleTemplate1",
+    "origin_name": "ruleTemplate1",
+    "publish": false,
+    "result_description": "参考字段名 : ${1}, 一致行数 : ${2}, 不一致行数 : ${3}, 总行数 : ${4}",
+    "sql_info": "select ${Column1},ifnull(a,0),ifnull(b-a,0),ifnull(b,0),ifnull(a/b, 1) from  (select (select count(1) from ${Schema_Table1} where ${Column1} in (select ${Column2} from ${Schema_Table2})) a,(select count(1) from ${Schema_Table1}) b)",
     "status": 1,
-    "user_define_version_name": "value",
+    "user_define_version_name": "V1.0",
     "version_num": 1
   },
   "path": {

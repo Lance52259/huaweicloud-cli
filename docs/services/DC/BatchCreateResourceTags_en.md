@@ -54,16 +54,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

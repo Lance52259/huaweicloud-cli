@@ -71,12 +71,12 @@ hcloud SecMaster SearchCompliancePackages/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "state": 1,
-    "type": 1
+    "description": "操作系统配置基线的描述",
+    "limit": 10,
+    "name": "操作系统配置基线",
+    "offset": 10,
+    "state": "操作系统配置基线的描述",
+    "type": "操作系统配置基线的描述"
   },
   "path": {
     "project_id": "value",

@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_ids": [
       {}
     ],
-    "restore_time": "value"
+    "restore_time": "2023-06-25T11:35:40+0800"
   },
   "path": {
     "project_id": "value"

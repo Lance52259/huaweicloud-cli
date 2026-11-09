@@ -32,6 +32,12 @@ hcloud IAM ShowAccessKeyLastUsedV5/v5 --cli-profile=profileName --access_key_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  access_key_last_used.last_used_at
+    string    访问密钥的最后使用时间。若不存在则表示从未使用过。
+```
 
 ## 输出示例
 

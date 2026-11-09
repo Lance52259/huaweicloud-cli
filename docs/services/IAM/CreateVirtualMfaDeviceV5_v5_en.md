@@ -32,6 +32,14 @@ hcloud IAM CreateVirtualMfaDeviceV5/v5 --cli-profile=profileName --user_id=value
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  virtual_mfa_device.serial_number
+    string    Serial number of a virtual MFA device.
+  virtual_mfa_device.base32_string_seed
+    string    Key information, which a third-party system can use to generate an image verification code.
+```
 
 ## Output Examples
 

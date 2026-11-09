@@ -348,7 +348,7 @@ hcloud CAE CreateComponentWithConfiguration --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
+    "api_version": "v1",
     "configurations": [
       {
         "data": {
@@ -360,24 +360,24 @@ hcloud CAE CreateComponentWithConfiguration --skeleton
           "spec": {
             "advanced": {
               "disable_scaledown": true,
-              "scaledown_rate": 1,
-              "scaledown_stabilization_seconds": 1,
-              "scaleup_rate": 1,
-              "scaleup_stabilization_seconds": 1
+              "scaledown_rate": 0,
+              "scaledown_stabilization_seconds": 0,
+              "scaleup_rate": 0,
+              "scaleup_stabilization_seconds": 0
             },
             "cloud_storage_log_paths": [
               {
-                "dir_path": "value",
-                "file_name_pattern": "value"
+                "dir_path": "string",
+                "file_name_pattern": "string"
               }
             ],
-            "config_center_addr": "value",
-            "cse_id": "value",
+            "config_center_addr": "string",
+            "cse_id": "string",
             "envs": {
               "{*}": "value"
             },
-            "instrumentation": "value",
-            "ip": "value",
+            "instrumentation": "string",
+            "ip": "string",
             "items": [
               {
                 "access_control": {
@@ -391,37 +391,37 @@ hcloud CAE CreateComponentWithConfiguration --skeleton
                 "domain_names": [
                   {}
                 ],
-                "elb_id": "value",
+                "elb_id": "string",
                 "metadata": {
                   "annotations": {
                     "{*}": "value"
                   }
                 },
-                "operator": "value",
+                "operator": "string",
                 "ports": [
                   {
-                    "certificate": "value",
-                    "default_certificate": "value",
-                    "elb_id": "value",
-                    "operator": "value",
+                    "certificate": "string",
+                    "default_certificate": "string",
+                    "elb_id": "string",
+                    "operator": "string",
                     "paths": [
                       {
-                        "hostname": "value",
-                        "path": "value",
-                        "url_match_mode": "value"
+                        "hostname": "string",
+                        "path": "string",
+                        "url_match_mode": "STARTS_WITH"
                       }
                     ],
-                    "policy": "value",
-                    "port": 1,
-                    "protocol": "value",
-                    "target_port": 1,
-                    "uid": "value"
+                    "policy": "tls-1-2-strict",
+                    "port": 0,
+                    "protocol": "TCP",
+                    "target_port": 0,
+                    "uid": "string"
                   }
                 ],
-                "private_ip": "value",
-                "public_ip": "value",
-                "type": "value",
-                "uid": "value"
+                "private_ip": "string",
+                "public_ip": "string",
+                "type": "ClusterIP",
+                "uid": "string"
               }
             ],
             "livenessProbe": {
@@ -430,30 +430,30 @@ hcloud CAE CreateComponentWithConfiguration --skeleton
                   {}
                 ]
               },
-              "failureThreshold": 1,
+              "failureThreshold": 0,
               "httpGet": {
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "path": "string",
+                "port": 0,
+                "scheme": "HTTP"
               },
-              "initialDelaySeconds": 1,
-              "periodSeconds": 1,
-              "successThreshold": 1,
+              "initialDelaySeconds": 0,
+              "periodSeconds": 0,
+              "successThreshold": 0,
               "tcpSocket": {
-                "port": 1
+                "port": 0
               },
-              "timeoutSeconds": 1
+              "timeoutSeconds": 0
             },
             "log_paths": [
               {}
             ],
-            "max_replica_count": 1,
+            "max_replica_count": 0,
             "metrics": [
               {}
             ],
-            "min_replica_count": 1,
-            "path": "value",
-            "port": 1,
+            "min_replica_count": 0,
+            "path": "string",
+            "port": 0,
             "postStart": {
               "exec": {
                 "command": [
@@ -468,123 +468,123 @@ hcloud CAE CreateComponentWithConfiguration --skeleton
                 ]
               }
             },
-            "rds_address": "value",
-            "rds_db_name": "value",
-            "rds_id": "value",
-            "rds_password": "value",
-            "rds_port": "value",
-            "rds_username": "value",
+            "rds_address": "string",
+            "rds_db_name": "string",
+            "rds_id": "string",
+            "rds_password": "string",
+            "rds_port": "string",
+            "rds_username": "string",
             "readinessProbe": {
               "exec": {
                 "command": [
                   {}
                 ]
               },
-              "failureThreshold": 1,
+              "failureThreshold": 0,
               "httpGet": {
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "path": "string",
+                "port": 0,
+                "scheme": "HTTP"
               },
-              "initialDelaySeconds": 1,
-              "periodSeconds": 1,
-              "successThreshold": 1,
+              "initialDelaySeconds": 0,
+              "periodSeconds": 0,
+              "successThreshold": 0,
               "tcpSocket": {
-                "port": 1
+                "port": 0
               },
-              "timeoutSeconds": 1
+              "timeoutSeconds": 0
             },
-            "scale_strategy": "value",
-            "service_center_addr": "value",
+            "scale_strategy": "metric",
+            "service_center_addr": "string",
             "startupProbe": {
               "exec": {
                 "command": [
                   {}
                 ]
               },
-              "failureThreshold": 1,
+              "failureThreshold": 0,
               "httpGet": {
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "path": "string",
+                "port": 0,
+                "scheme": "HTTP"
               },
-              "initialDelaySeconds": 1,
-              "periodSeconds": 1,
-              "successThreshold": 1,
+              "initialDelaySeconds": 0,
+              "periodSeconds": 0,
+              "successThreshold": 0,
               "tcpSocket": {
-                "port": 1
+                "port": 0
               },
-              "timeoutSeconds": 1
+              "timeoutSeconds": 0
             },
             "triggers": [
               {
                 "metadata": {
-                  "period_type": "value",
+                  "period_type": "day",
                   "schedulers": [
                     {
-                      "cron": "value",
-                      "target_replica": 1
+                      "cron": "string",
+                      "target_replica": 0
                     }
                   ],
-                  "type": "value",
-                  "value": "value"
+                  "type": "string",
+                  "value": "string"
                 },
-                "type": "value"
+                "type": "cpu"
               }
             ],
             "volumes": [
               {
                 "mount_info": [
                   {
-                    "access_mode": "value",
-                    "path": "value",
-                    "sub_path": "value"
+                    "access_mode": "ReadWriteMany",
+                    "path": "string",
+                    "sub_path": "string"
                   }
                 ],
-                "resource_name": "value",
-                "resource_sub_type": "value",
-                "resource_type": "value",
-                "umask": "value",
-                "volume_id": "value"
+                "resource_name": "string",
+                "resource_sub_type": "object_bucket",
+                "resource_type": "obs",
+                "umask": "string",
+                "volume_id": "string"
               }
             ]
           }
         },
-        "type": "value"
+        "type": "rds"
       }
     ],
-    "kind": "value",
+    "kind": "Component",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "build": {
         "archive": {
-          "artifact_namespace": "value"
+          "artifact_namespace": "string"
         },
         "parameters": {
           "{*}": "value"
         }
       },
-      "image_url": "value",
-      "replica": 1,
+      "image_url": "string",
+      "replica": 0,
       "resource_limit": {
-        "cpu_limit": "value",
-        "memory_limit": "value"
+        "cpu_limit": "500m",
+        "memory_limit": "1Gi"
       },
-      "runtime": "value",
+      "runtime": "Docker",
       "source": {
         "code": {
-          "auth_name": "value",
-          "branch": "value",
-          "namespace": "value"
+          "auth_name": "string",
+          "branch": "string",
+          "namespace": "string"
         },
-        "sub_type": "value",
-        "type": "value",
-        "url": "value"
+        "sub_type": "BinObs",
+        "type": "image",
+        "url": "string"
       }
     }
   },

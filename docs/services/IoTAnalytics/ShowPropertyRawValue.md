@@ -54,12 +54,12 @@ hcloud IoTAnalytics ShowPropertyRawValue --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
+    "limit": 0,
     "property_filter": [
       {
-        "operator": "value",
-        "property_name": "value",
-        "value": "value"
+        "operator": "string",
+        "property_name": "string",
+        "value": {}
       }
     ],
     "property_names": [
@@ -69,8 +69,8 @@ hcloud IoTAnalytics ShowPropertyRawValue --skeleton
       "{*}": "value"
     },
     "time_span": {
-      "from": "value",
-      "to": "value"
+      "from": "string",
+      "to": "string"
     }
   },
   "path": {

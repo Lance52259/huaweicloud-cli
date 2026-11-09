@@ -72,16 +72,16 @@ hcloud GaussDB ModifyGaussMySqlProxyRouteMode --skeleton
 ```json
 {
   "body": {
-    "master_weight": 1,
-    "new_node_auto_add_status": "value",
-    "new_node_weight": 1,
+    "master_weight": 0,
+    "new_node_auto_add_status": "string",
+    "new_node_weight": 0,
     "readonly_nodes": [
       {
-        "id": "value",
-        "weight": 1
+        "id": "string",
+        "weight": 0
       }
     ],
-    "route_mode": 1
+    "route_mode": 0
   },
   "path": {
     "instance_id": "value",

@@ -37,6 +37,12 @@ hcloud DDM DeleteInstance --cli-profile=profileName --project_id=value --instanc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    DDM instance ID.
+```
 
 ## Output Examples
 

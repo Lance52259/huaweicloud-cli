@@ -94,35 +94,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_object": {
-      "account_scope": "value",
+      "account_scope": "Account name list. Use commas (,) to separate multiple account names. If all accounts are used, set the parameter to **ALL**.",
       "block_age": {
-        "block_ageing": "value",
+        "block_ageing": "1752225706000",
         "is_block_ageing": true
       },
-      "block_target": "value",
+      "block_target": "192.168.1.1",
       "defense_policy_list": [
         {
-          "defense_connection_id": "value",
-          "defense_connection_name": "value",
-          "defense_connection_region_id": "value",
-          "defense_connection_region_name": "value",
-          "defense_type": "value",
-          "target_enterprise_id": "value",
-          "target_enterprise_name": "value",
-          "target_project_id": "value",
-          "target_project_name": "value"
+          "defense_connection_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+          "defense_connection_name": "WAF",
+          "defense_connection_region_id": "regionId",
+          "defense_connection_region_name": "string",
+          "defense_type": "WAF",
+          "target_enterprise_id": "blocked/unblocked",
+          "target_enterprise_name": "string",
+          "target_project_id": "string",
+          "target_project_name": "string"
         }
       ],
-      "description": "value",
-      "eps_scope": "value",
-      "labels": "value",
-      "policy_category": "value",
-      "policy_direction": "value",
+      "description": "description",
+      "eps_scope": "Enterprise project ID list. Use commas (,) to separate multiple enterprise project IDs. If all enterprise projects are used, set the parameter to **ALL**.",
+      "labels": "Blacklist-based blocking.",
+      "policy_category": "WHITE",
+      "policy_direction": "**INGRESS**: inbound. **EGRESS**: outbound. **DEFAULT**: default",
       "policy_type": {
-        "policy_type": "value"
+        "policy_type": "Source Ip"
       },
-      "region_id": "value",
-      "region_scope": "value",
+      "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+      "region_scope": "Region ID list. Use commas (,) to separate multiple region IDs. **CURRENT**: current region. **ALL**: all regions.",
       "retry_list": [
         {}
       ]

@@ -47,11 +47,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cert_file": "value",
-    "cert_key_file": "value",
-    "cert_name": "value",
-    "domain_id": "value",
-    "op_type": 1
+    "cert_file": "string",
+    "cert_key_file": "string",
+    "cert_name": "cert",
+    "domain_id": "81c8xxxxxxxxxxxxxxxx11c9",
+    "op_type": 0
   },
   "path": {
     "project_id": "value"

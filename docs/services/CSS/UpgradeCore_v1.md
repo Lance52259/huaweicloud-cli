@@ -58,12 +58,12 @@ hcloud CSS UpgradeCore/v1 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
-    "batch_size": 1,
+    "agency": "css-test-agency",
+    "batch_size": 0,
     "cluster_load_check": true,
     "indices_backup_check": true,
-    "target_image_id": "value",
-    "upgrade_type": "value"
+    "target_image_id": "{target_image_id}",
+    "upgrade_type": "same"
   },
   "path": {
     "cluster_id": "value",

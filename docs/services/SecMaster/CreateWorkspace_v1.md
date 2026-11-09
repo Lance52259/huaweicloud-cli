@@ -56,20 +56,20 @@ hcloud SecMaster CreateWorkspace/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
+    "description": "description of workspace",
+    "enterprise_project_id": "enterprise_project_id",
+    "enterprise_project_name": "enterprise_project_name",
     "is_view": true,
-    "name": "value",
-    "project_name": "value",
-    "region_id": "value",
+    "name": "workspaceName",
+    "project_name": "cn-north-4",
+    "region_id": "cn-north-4",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "tag_key",
+        "value": "tag_value"
       }
     ],
-    "view_bind_id": "value"
+    "view_bind_id": "362*******************cv651"
   },
   "path": {
     "project_id": "value"

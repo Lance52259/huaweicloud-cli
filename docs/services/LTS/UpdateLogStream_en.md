@@ -31,6 +31,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     Maximum length：36
   --ttl_in_days
     required    integer    body    Log storage duration (days).
+  --hot_cold_separation
+    optional    boolean    body    -
+  --hot_storage_days
+    optional    integer    body    -
   --tags.[N].key
     optional    string    body    Label key
   --tags.[N].value
@@ -56,6 +60,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
+    "hot_cold_separation": true,
+    "hot_storage_days": 1,
     "tags": [
       {
         "key": "value",

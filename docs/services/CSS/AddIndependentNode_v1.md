@@ -30,7 +30,7 @@
     - 如果路径参数type取值为“ess-master”即新增独立master节点，节点个数必须为大于等于三且小于等于10的奇数。
     - 如果路径参数type取值为“ess-client”即新增独立client节点，节点个数要求大于等于1小于等于32。
   --is_auto_pay
-    optional    integer    body    是否自动支付。下单订购后，是否自动从客户的华为云账户中支付，而不需要客户手动去进行支付。
+    optional    integer    body    -
   --type.volume_size
     optional    integer    body    **参数解释**：
     节点存储大小。
@@ -66,12 +66,12 @@ hcloud CSS AddIndependentNode/v1 --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": 1,
+    "is_auto_pay": 0,
     "type": {
-      "flavor_ref": "value",
-      "node_size": 1,
-      "volume_size": 1,
-      "volume_type": "value"
+      "flavor_ref": "string",
+      "node_size": 0,
+      "volume_size": 0,
+      "volume_type": "string"
     }
   },
   "path": {

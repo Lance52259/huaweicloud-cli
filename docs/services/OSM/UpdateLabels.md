@@ -53,8 +53,8 @@ hcloud OSM UpdateLabels --skeleton
 ```json
 {
   "body": {
-    "color": "value",
-    "name": "value"
+    "color": "string",
+    "name": "string"
   },
   "path": {
     "label_id": 1

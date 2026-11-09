@@ -60,10 +60,10 @@ hcloud ECS BatchCreateServerUnifiedTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]

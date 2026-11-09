@@ -50,16 +50,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "flavor_id": "value",
-    "flavor_ref": "value",
-    "name": "value",
+    "flavor_id": "243a21f1-2e34-4240-b0aa-53236badb84a",
+    "flavor_ref": "243a21f1-2e34-4240-b0aa-53236badb84a",
+    "name": "gourp-d3ds",
     "nodes": [
       {
-        "available_zone": "value",
-        "subnet_id": "value"
+        "available_zone": "cn-southwest-244a",
+        "subnet_id": "22774dc2-abe8-4435-85b1-c9b997518a5d"
       }
     ],
-    "type": "value"
+    "type": "rw"
   },
   "path": {
     "instance_id": "value",
@@ -80,6 +80,18 @@ hcloud DDM CreateGroup --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  group_id
+    string    Group ID. This parameter is returned only when pay-per-use instances are created.
+  instance_id
+    string    DDM Instance ID.
+  job_id
+    string    Task ID. This parameter is returned only when pay-per-use instances are created.
+  order_id
+    string    Order ID. This parameter is returned only when yearly/monthly DB instances are created.
+```
 
 ## Output Examples
 

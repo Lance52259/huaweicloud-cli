@@ -1,6 +1,6 @@
 # ListOpsAgentObservation
 
-查询应用列表接口
+查询智能体列表
 
 - 云服务：AgentArts（AgentArts）
 - 接口版本：v1

@@ -77,18 +77,18 @@ hcloud IEF ListResourceByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "console": true,
-    "limit": "value",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,20 +96,20 @@ hcloud IEF ListResourceByTags --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "sorted": {
-      "key": "value",
+      "key": "string",
       "reverse": true
     },
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -117,7 +117,7 @@ hcloud IEF ListResourceByTags --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

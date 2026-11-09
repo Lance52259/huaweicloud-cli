@@ -17,16 +17,12 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --condition_expression
-    required    string    body    条件表达式
   --domain_id
     required    string    body    domainId
   --frequency.type
     required    string    body    时间类型。
   --notification_frequency
     required    integer    body    通知频率,单位(分钟)
-  --sql_alarm_level
-    required    string    body    告警级别
   --sql_alarm_rule_name
     required    string    body    SQL告警名称
   --sql_requests.[N].log_group_id
@@ -38,6 +34,30 @@
   --alarm_action_rule_name
     optional    string    body    告警行动规则名称
     >alarm_action_rule_name和notification_save_rule可以选填一个，如果都填，优先选择alarm_action_rule_name
+  --condition_expression
+    optional    string    body    条件表达式
+  --condition_expressions.[N].alarm_level
+    optional    string    body    **参数解释：**
+    触发的告警级别。
+    **约束限制：**
+    不支持纯数字，不支持以数字开头的。
+    **取值范围：**
+    - Info：提示
+    - Minor：次要
+    - Major：重要
+    - Critical：紧急
+    **默认取值：**
+    不涉及。
+  --condition_expressions.[N].condition_expression
+    optional    string    body    **参数解释：**
+    触发告警的条件表达式。
+    **约束限制：**
+    - 不支持纯数字。
+    - 不支持以数字开头的。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --enterprise_project_id
     optional    string    body    **参数解释：**
     企业项目id信息。
@@ -60,6 +80,8 @@
     optional    boolean    body    是否管道符sql查询
   --recovery_policy
     optional    integer    body    恢复策略周期;默认为3
+  --sql_alarm_level
+    optional    string    body    告警级别
   --sql_alarm_rule_description
     optional    string    body    SQL告警信息描述
   --sql_requests.[N].custom_date.end
@@ -171,6 +193,12 @@ hcloud LTS CreateSqlAlarmRule --skeleton
   "body": {
     "alarm_action_rule_name": "value",
     "condition_expression": "value",
+    "condition_expressions": [
+      {
+        "alarm_level": "value",
+        "condition_expression": "value"
+      }
+    ],
     "domain_id": "value",
     "enterprise_project_id": "value",
     "frequency": {
@@ -207,8 +235,8 @@ hcloud LTS CreateSqlAlarmRule --skeleton
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "",
+        "value": ""
       }
     ],
     "trigger_condition_count": 1,

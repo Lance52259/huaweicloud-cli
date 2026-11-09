@@ -109,12 +109,12 @@ hcloud IAM CreateOIDCProviderV5/v5 --skeleton
     "client_ids": [
       {}
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "thumbprints": [
       {}
     ],
-    "url": "value"
+    "url": "string"
   }
 }
 ```
@@ -134,48 +134,24 @@ hcloud IAM CreateOIDCProviderV5/v5 --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 201）字段：
 
 ```text
-  oidc_provider
-    object    **参数解释**：
-    OIDC 提供商。
-    
-    **取值范围**：
-    不涉及。
-  oidc_provider.client_ids
-    array    **参数解释**：
-    客户端 ID 列表。
-    
-    **取值范围**：
-    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
-  oidc_provider.created_at
-    string    **参数解释**：
-    提供商创建时间。
-    
-    **取值范围**：
-    不涉及
-  oidc_provider.description
-    string    **参数解释**：
-    身份提供商描述。
-    
-    **取值范围**：
-    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
-  oidc_provider.name
-    string    **参数解释**：
-    OIDC 身份提供商的名称。
-    
-    **取值范围**：
-    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
   oidc_provider.provider_id
     string    **参数解释**：
     OIDC 身份提供商的 ID。
     
     **取值范围**：
     字符串长度在 1 到 64 之间，并且只能包含：字母、数字、中划线（-）。
-  oidc_provider.thumbprints
-    array    **参数解释**：
-    OIDC 身份提供商的服务器证书指纹列表。
+  oidc_provider.name
+    string    **参数解释**：
+    OIDC 身份提供商的名称。
     
     **取值范围**：
-    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
+    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
+  oidc_provider.description
+    string    **参数解释**：
+    身份提供商描述。
+    
+    **取值范围**：
+    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
   oidc_provider.url
     string    **参数解释**：
     OIDC 身份提供商的 URL。
@@ -188,6 +164,24 @@ hcloud IAM CreateOIDCProviderV5/v5 --cli-profile=profileName --cli-jsonInput=req
     
     **取值范围**：
     字符串长度在 16 到 1500 之间，并且只能包含：字母、数字、字符"/"、"="、"_"、":"、"-"。
+  oidc_provider.client_ids.[N]
+    array<string>    **参数解释**：
+    客户端 ID 列表。
+    
+    **取值范围**：
+    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
+  oidc_provider.thumbprints.[N]
+    array<string>    **参数解释**：
+    OIDC 身份提供商的服务器证书指纹列表。
+    
+    **取值范围**：
+    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
+  oidc_provider.created_at
+    string    **参数解释**：
+    提供商创建时间。
+    
+    **取值范围**：
+    不涉及
 ```
 
 ## 输出示例

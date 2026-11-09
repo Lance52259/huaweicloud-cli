@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "delay": true,
-    "flavor_ref": "value",
-    "instance_id": "value"
+    "flavor_ref": "string",
+    "instance_id": "string"
   },
   "path": {
     "instance_id": "value",

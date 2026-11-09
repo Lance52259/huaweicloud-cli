@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "country": "value",
-    "emailAddr": "value",
-    "smsNumber": "value"
+    "country": "chinaPR",
+    "emailAddr": "email@huawei.com",
+    "smsNumber": "+86173****9092"
   },
   "path": {
     "account": "value"

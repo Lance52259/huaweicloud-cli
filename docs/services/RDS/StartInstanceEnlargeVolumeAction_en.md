@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enlarge_volume": {
-      "is_auto_pay": true,
-      "size": 1
+      "is_auto_pay": "true",
+      "size": 400
     }
   },
   "path": {

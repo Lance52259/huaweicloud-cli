@@ -43,8 +43,8 @@ hcloud IAM UpdateServiceSpecificCredentialV5/v5 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "status": "value"
+    "description": "string",
+    "status": "active"
   },
   "path": {
     "credential_id": "value",

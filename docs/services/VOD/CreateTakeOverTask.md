@@ -68,16 +68,16 @@ hcloud VOD CreateTakeOverTask --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "host_type": 1,
-    "object": "value",
-    "output_bucket": "value",
-    "output_path": "value",
+    "bucket": "string",
+    "host_type": 0,
+    "object": "string",
+    "output_bucket": "string",
+    "output_path": "string",
     "suffix": [
       {}
     ],
-    "template_group_name": "value",
-    "workflow_name": "value"
+    "template_group_name": "string",
+    "workflow_name": "string"
   },
   "path": {
     "project_id": "value"

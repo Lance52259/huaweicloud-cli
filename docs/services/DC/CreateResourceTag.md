@@ -50,7 +50,7 @@ hcloud DC CreateResourceTag --skeleton
 {
   "body": {
     "tag": {
-      "key": "value",
+      "key": "key",
       "value": "value"
     }
   },

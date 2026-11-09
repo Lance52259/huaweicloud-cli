@@ -165,25 +165,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "alias_target": {
-      "resource_domain_name": "value",
-      "resource_type": "value"
+      "resource_domain_name": "string",
+      "resource_type": "string"
     },
-    "description": "value",
-    "line": "value",
-    "name": "value",
+    "description": "string",
+    "line": "string",
+    "name": "string",
     "records": [
       {}
     ],
-    "status": "value",
+    "status": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1,
-    "type": "value",
-    "weight": 1
+    "ttl": 0,
+    "type": "string",
+    "weight": 0
   },
   "path": {
     "zone_id": "value"

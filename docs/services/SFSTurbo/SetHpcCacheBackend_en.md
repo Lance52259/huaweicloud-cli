@@ -51,15 +51,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "update_hpc_cache": {
-      "action": "value",
+      "action": "string",
       "data": {
-        "ck_time": 1,
-        "gc_time": 1,
+        "ck_time": 0,
+        "gc_time": 0,
         "nas": [
           {
-            "name": "value",
-            "type": "value",
-            "url": "value"
+            "name": "string",
+            "type": "string",
+            "url": "string"
           }
         ]
       }

@@ -62,14 +62,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "records": [
       {
-        "data": "value",
-        "explicit_hash_key": "value",
-        "partition_id": "value",
-        "partition_key": "value"
+        "data": "ZGF0YQ==",
+        "explicit_hash_key": "string",
+        "partition_id": "shardId-0000000000",
+        "partition_key": "string"
       }
     ],
-    "stream_id": "value",
-    "stream_name": "value"
+    "stream_id": "string",
+    "stream_name": "string"
   },
   "path": {
     "project_id": "value"

@@ -32,6 +32,20 @@ hcloud IAM CreateGroupV5/v5 --cli-profile=profileName --group_name=value
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  group.group_id
+    string    用户组ID。
+  group.group_name
+    string    用户组名，长度为1到128个字符，可包含中文、英文、数字、空格、"_"、"-"、"{"和"}"的字符串。
+  group.created_at
+    string    用户组创建时间。
+  group.urn
+    string    统一资源名称。
+  group.description
+    string    用户组描述信息，长度为0到255字符，不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\\"、"$"、"^"和"*"的字符串。
+```
 
 ## 输出示例
 

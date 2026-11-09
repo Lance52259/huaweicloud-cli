@@ -57,10 +57,10 @@ hcloud AOM UpdateNotificationTemplate/v2 --skeleton
 ```json
 {
   "body": {
-    "desc": "value",
-    "locale": "value",
-    "name": "value",
-    "templates": "value"
+    "desc": "string",
+    "locale": "string",
+    "name": "string",
+    "templates": "string"
   },
   "path": {
     "project_id": "value"

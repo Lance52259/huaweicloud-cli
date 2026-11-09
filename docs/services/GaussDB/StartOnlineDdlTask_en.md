@@ -121,10 +121,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "ddl_info": [
           {
-            "sql": "value"
+            "sql": "Alter table test_tb add name varchar(11)"
           }
         ],
-        "schema": "value"
+        "schema": "testdb"
       }
     ]
   },

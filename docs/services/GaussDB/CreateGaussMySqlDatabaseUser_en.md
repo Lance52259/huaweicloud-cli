@@ -59,18 +59,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "users": [
       {
-        "comment": "value",
+        "comment": "string",
         "databases": [
           {
-            "name": "value",
+            "name": "string",
             "readonly": true
           }
         ],
         "hosts": [
           {}
         ],
-        "name": "value",
-        "password": "value"
+        "name": "string",
+        "password": "string"
       }
     ]
   },

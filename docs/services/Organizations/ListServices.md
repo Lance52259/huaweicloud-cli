@@ -30,6 +30,12 @@ hcloud Organizations ListServices --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  services.[N]
+    array<string>    The service principal name of the service.
+```
 
 ## 输出示例
 

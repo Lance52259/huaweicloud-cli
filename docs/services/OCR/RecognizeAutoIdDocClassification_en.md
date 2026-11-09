@@ -69,8 +69,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "alarm": true,
-    "data": "value",
-    "url": "value"
+    "data": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

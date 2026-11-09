@@ -53,12 +53,12 @@ hcloud AgentArts CreateCoreIngress --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enable_public_network": true,
-    "name": "value",
+    "description": "test create policy",
+    "enable_public_network": false,
+    "name": "test-ingress",
     "vpc": {
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "subnet_id": "subnet-d4e5f6",
+      "vpc_id": "vpc-a1b2c3"
     }
   }
 }

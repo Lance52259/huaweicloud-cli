@@ -90,37 +90,37 @@ hcloud CloudTable CreateCloudTableCluster --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "cn-north-7c",
     "cluster_info": {
       "cluster_instance_info": [
         {
-          "flavor": "value",
-          "flavor_type": "value",
-          "instance_num": 1,
-          "instance_type": "value",
-          "volume_size": 1,
-          "volume_type": "value"
+          "flavor": "",
+          "flavor_type": "string",
+          "instance_num": "",
+          "instance_type": "",
+          "volume_size": "",
+          "volume_type": ""
         }
       ],
       "feature_map": {
         "{*}": "value"
       }
     },
-    "cluster_name": "value",
+    "cluster_name": "cloudtable-zym-doris-202305306",
     "datastore": {
-      "type": "value",
-      "version": "value"
+      "type": "hbase",
+      "version": "1.0.6"
     },
-    "dbuser": "value",
-    "dbuserpwd": "value",
-    "enterprise_project_id": "value",
+    "dbuser": "admin",
+    "dbuserpwd": "Huawei@123",
+    "enterprise_project_id": 0,
     "nics": [
       {
-        "net_id": "value",
-        "security_group_id": "value"
+        "net_id": "47a5bb30-450a-4300-8949-f1e1b049305c",
+        "security_group_id": "0151bc62-4016-46af-af5e-cab8d9e66382"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "0c950906-8caf-4c08-862a-8abe3947b3cf"
   },
   "path": {
     "project_id": "value"

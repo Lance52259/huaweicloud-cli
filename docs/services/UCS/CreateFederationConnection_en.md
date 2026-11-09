@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "projectID": "value",
-    "subnetID": "value",
-    "vpcID": "value"
+    "projectID": "string",
+    "subnetID": "string",
+    "vpcID": "string"
   },
   "path": {
     "clustergroupid": "value"

@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "client_ca_certificate": {
-      "content": "value",
-      "name": "value"
+      "content": "-----BEGIN CERTIFICATE-----\nXXXXXXXXXXXXXXXXXXXXXXXXXXX\n-----END CERTIFICATE-----",
+      "name": "client_ca_8sux3d"
     }
   },
   "path": {
@@ -71,8 +71,6 @@ hcloud VPN ImportClientCa --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 201) fields:
 
 ```text
-  client_ca_certificate
-    object    Specifies the client ca certificate.
   client_ca_certificate.id
     string    ID
   request_id

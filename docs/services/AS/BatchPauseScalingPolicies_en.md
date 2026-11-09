@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "delete_alarm": "value",
-    "force_delete": "value",
+    "action": "pause",
+    "delete_alarm": "string",
+    "force_delete": "no",
     "scaling_policy_id": [
       {}
     ]

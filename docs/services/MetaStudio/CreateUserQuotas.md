@@ -61,16 +61,16 @@ hcloud MetaStudio CreateUserQuotas --skeleton
 {
   "body": {
     "quota": {
-      "modeling_count_2d_model": 1,
-      "modeling_count_2d_model_flexus": 1,
-      "video_time_2d_model": 1,
-      "video_time_flexus_2d_model": 1,
-      "voice_clone_advance": 1,
-      "voice_clone_basic": 1,
-      "voice_clone_flexus": 1,
-      "voice_clone_middle": 1
+      "modeling_count_2d_model": 100,
+      "modeling_count_2d_model_flexus": 100,
+      "video_time_2d_model": 100,
+      "video_time_flexus_2d_model": 100,
+      "voice_clone_advance": 100,
+      "voice_clone_basic": 100,
+      "voice_clone_flexus": 100,
+      "voice_clone_middle": 100
     },
-    "user_id": "value"
+    "user_id": "8f061fa9fc75442e9d9f8a4626b03cce"
   },
   "path": {
     "project_id": "value"

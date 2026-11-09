@@ -99,19 +99,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "country": "value",
-    "deptCode": "value",
-    "desc": "value",
-    "email": "value",
-    "englishName": "value",
-    "hidePhone": true,
-    "name": "value",
-    "phone": "value",
-    "signature": "value",
-    "sortLevel": 1,
-    "status": 1,
-    "title": "value",
-    "vmrId": "value"
+    "country": "chinaPR",
+    "deptCode": "1",
+    "desc": "note information",
+    "email": "email@huawei.com",
+    "englishName": "english name",
+    "hidePhone": false,
+    "name": "name-info",
+    "phone": "+8618911112222",
+    "signature": "string",
+    "sortLevel": 10000,
+    "status": 0,
+    "title": "manager",
+    "vmrId": "912992631"
   },
   "path": {
     "account": "value"

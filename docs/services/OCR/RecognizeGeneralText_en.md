@@ -132,13 +132,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "character_mode": true,
     "detect_direction": true,
-    "image": "value",
-    "language": "value",
-    "pdf_page_number": 1,
+    "image": "string",
+    "language": "string",
+    "pdf_page_number": 0,
     "quick_mode": true,
     "return_markdown_result": true,
     "single_orientation_mode": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

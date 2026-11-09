@@ -96,15 +96,15 @@ hcloud KooMessage CreateAimSendTask --skeleton
 {
   "body": {
     "resolve_task": {
-      "aim_code_type": "value",
-      "domain": "value",
-      "expiration_time": 1,
-      "generation_type": "value",
+      "aim_code_type": "group",
+      "domain": "km2n.cn",
+      "expiration_time": 7,
+      "generation_type": "string",
       "params": [
         {
-          "cust_flag": "value",
-          "custom_short_code": "value",
-          "custom_url": "value",
+          "cust_flag": "130****0001",
+          "custom_short_code": "abc12",
+          "custom_url": "https://www.xxxx.com",
           "dync_params": {
             "{*}": "value"
           },
@@ -113,16 +113,16 @@ hcloud KooMessage CreateAimSendTask --skeleton
           ]
         }
       ],
-      "resolve_times": 1,
-      "tpl_id": "value"
+      "resolve_times": 10000,
+      "tpl_id": "600000000"
     },
     "sms_channel": {
-      "channel_number": "value",
-      "sms_app_name": "value",
-      "sms_sign": "value",
-      "sms_tpl_id": "value"
+      "channel_number": "600000000",
+      "sms_app_name": "APaas",
+      "sms_sign": "华为云",
+      "sms_tpl_id": "6000002"
     },
-    "task_name": "value"
+    "task_name": "短信发送"
   }
 }
 ```

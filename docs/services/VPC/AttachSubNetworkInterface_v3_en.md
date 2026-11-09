@@ -68,7 +68,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dry_run": true,
     "sub_network_interface": {
-      "parent_id": "value",
+      "parent_id": "string",
       "security_enabled": true,
       "security_groups": [
         {}

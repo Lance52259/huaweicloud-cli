@@ -46,12 +46,12 @@ hcloud CloudIDE CreateApply --skeleton
 ```json
 {
   "body": {
-    "email": "value",
-    "invitation_code": "value",
-    "name": "value",
-    "organization": "value",
-    "phone_number": "value",
-    "region": "value"
+    "email": "xxx@codeartssnap.com",
+    "invitation_code": "gouliguojiashengsiyi",
+    "name": "xxx",
+    "organization": "huawei",
+    "phone_number": "13666666666",
+    "region": "北京"
   }
 }
 ```

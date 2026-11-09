@@ -111,13 +111,13 @@ hcloud AgentArts ListOpsModelTuningTasksByTags --skeleton
     "": "value",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]

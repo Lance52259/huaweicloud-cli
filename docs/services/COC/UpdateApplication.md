@@ -43,9 +43,9 @@ hcloud COC UpdateApplication --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "text",
     "is_collection": true,
-    "name": "value"
+    "name": "name"
   },
   "path": {
     "id": "value"

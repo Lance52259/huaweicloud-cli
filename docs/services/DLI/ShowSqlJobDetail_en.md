@@ -31,6 +31,50 @@ hcloud DLI ShowSqlJobDetail --cli-profile=profileName --project_id=value --job_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  compress
+    string    Compression mode specified in the export job.
+  data_path
+    string    Path to imported or exported files.
+  data_type
+    string    Type of data to be imported or exported. Currently, only CSV is supported.
+  database_name
+    string    Name of the database where the target table resides. **database_name** is valid only for jobs of the IMPORT and EXPORT types.
+  date_format
+    string    Date format of the table specified in the import job.
+  delimiter
+    string    User-defined data delimiter set in the import job.
+  duration
+    integer    Job running duration (unit: millisecond).
+  escape_char
+    string    User-defined escape character set in the import job.
+  export_mode
+    string    Specified export mode during data export and query result saving.
+  is_success
+    boolean    Whether the request is executed. Value **true** indicates that the request is successfully executed.
+  job_id
+    string    Job ID
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  owner
+    string    User who submits a job.
+  quote_char
+    string    User-defined quotation character set in the import job.
+  start_time
+    integer    Time when a job is started. The timestamp is expressed in milliseconds.
+  table_name
+    string    Name of the target table. **table_name** is valid only for jobs of the IMPORT and EXPORT types.
+  tags.[N].key
+    string    Key
+  tags.[N].value
+    string    Value
+  timestamp_format
+    string    Time format specified in the import job.
+  with_column_header
+    boolean    In an import job, whether the data to be imported contains the column name.
+```
 
 ## Output Examples
 

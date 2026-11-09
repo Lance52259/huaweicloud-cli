@@ -72,6 +72,47 @@ hcloud GaussDBforNoSQL ListLtsConfigs --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_lts_configs.[N].instance.actions.[N]
+    array<string>    The action being performed by the instance.
+  instance_lts_configs.[N].instance.datastore.type
+    string    Database engine.
+  instance_lts_configs.[N].instance.datastore.version
+    string    Database version number.
+  instance_lts_configs.[N].instance.enterprise_project_id
+    string    Enterprise project ID.
+  instance_lts_configs.[N].instance.id
+    string    ID of an instance.
+  instance_lts_configs.[N].instance.mode
+    string    The instance type.
+    - The value is Cluster, indicating the type of the GeminiDB cluster instance.
+  instance_lts_configs.[N].instance.name
+    string    The instance name.
+  instance_lts_configs.[N].instance.status
+    string    Instance status.
+    Value:
+    - normal: indicates that the instance is normal.
+    - abnormal: indicates the instance is abnormal.
+    - creating: creating an instance.
+    - frozen: indicates that the instance is frozen.
+    - data_disk_full: indicates that the instance disk is full.
+    - createfail: fails to create an instance.
+    - enlargefail: indicates that expanding nodes in instances fails.
+  instance_lts_configs.[N].instance.supported_log_types.[N]
+    array<string>    Log type. slow_log indicates the slow log and audit_log indicates the audit log.
+  instance_lts_configs.[N].lts_configs.[N].enabled
+    boolean    Indicates whether the associated LTS log flow is enabled. true indicates that the LTS log flow is enabled. false indicates that the LTS log flow is not enabled.
+  instance_lts_configs.[N].lts_configs.[N].log_type
+    string    Log type. slow_log Indicates the slow log.
+  instance_lts_configs.[N].lts_configs.[N].lts_group_id
+    string    ID of the associated LTS log group. If enabled is false, it indicates the ID of the last associated LTS log group.
+  instance_lts_configs.[N].lts_configs.[N].lts_stream_id
+    string    ID of the associated LTS log flow. If enabled is false, it indicates the ID of the last associated LTS log flow.
+  total_count
+    integer    Total number of instance records.
+```
 
 ## Output Examples
 
@@ -110,14 +151,6 @@ hcloud GaussDBforNoSQL ListLtsConfigs --cli-profile=profileName --cli-jsonInput=
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -47,10 +47,10 @@ hcloud CTS CheckObsBuckets --skeleton
   "body": {
     "buckets": [
       {
-        "bucket_location": "value",
-        "bucket_name": "value",
+        "bucket_location": "string",
+        "bucket_name": "string",
         "is_support_trace_files_encryption": true,
-        "kms_id": "value"
+        "kms_id": "string"
       }
     ]
   },

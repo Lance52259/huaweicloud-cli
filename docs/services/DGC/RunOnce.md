@@ -48,9 +48,9 @@ hcloud DGC RunOnce --skeleton
   "body": {
     "jobParams": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "type": "procedure",
+        "value": "string"
       }
     ]
   },

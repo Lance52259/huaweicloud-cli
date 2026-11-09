@@ -55,11 +55,11 @@ hcloud GaussDB CreateStarRocksDataReplication --skeleton
 ```json
 {
   "body": {
-    "source_database": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
-    "target_database": "value",
-    "task_name": "value"
+    "source_database": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
+    "target_database": "string",
+    "task_name": "string"
   },
   "path": {
     "instance_id": "value",

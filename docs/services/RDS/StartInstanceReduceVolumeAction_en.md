@@ -56,10 +56,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "reduce_volume": {
-      "iops": 1,
-      "is_delay": true,
-      "size": 1,
-      "throughput": 1
+      "iops": 3000,
+      "is_delay": "true",
+      "size": 100,
+      "throughput": 125
     }
   },
   "path": {

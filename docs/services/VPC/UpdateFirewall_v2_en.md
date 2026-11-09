@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "firewall": {
       "admin_state_up": true,
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "subnets": {
-        "id": "value",
-        "vpc_id": "value"
+        "id": "string",
+        "vpc_id": "string"
       }
     }
   },

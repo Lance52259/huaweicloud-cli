@@ -50,8 +50,8 @@ hcloud GaussDB UpdateClickHouseDatabaseUserPassword --skeleton
 ```json
 {
   "body": {
-    "password": "value",
-    "user_name": "value"
+    "password": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

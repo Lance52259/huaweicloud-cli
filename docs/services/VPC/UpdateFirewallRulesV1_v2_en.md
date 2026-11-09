@@ -160,52 +160,52 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "egress_firewall_policy": {
         "firewall_rules": [
           {
-            "action": "value",
-            "description": "value",
-            "destination_address_group_id": "value",
-            "destination_ip_address": "value",
-            "destination_multiport": "value",
-            "destination_port": "value",
+            "action": "string",
+            "description": "string",
+            "destination_address_group_id": "string",
+            "destination_ip_address": "string",
+            "destination_multiport": "string",
+            "destination_port": "string",
             "enabled": true,
-            "id": "value",
-            "ip_version": 1,
-            "name": "value",
-            "operate_type": "value",
-            "protocol": "value",
-            "source_address_group_id": "value",
-            "source_ip_address": "value",
-            "source_multiport": "value",
-            "source_port": "value"
+            "id": "string",
+            "ip_version": 0,
+            "name": "string",
+            "operate_type": "add",
+            "protocol": "string",
+            "source_address_group_id": "string",
+            "source_ip_address": "string",
+            "source_multiport": "string",
+            "source_port": "string"
           }
         ],
-        "id": "value",
-        "insert_after": "value",
-        "insert_before": "value"
+        "id": "string",
+        "insert_after": "string",
+        "insert_before": "string"
       },
       "ingress_firewall_policy": {
         "firewall_rules": [
           {
-            "action": "value",
-            "description": "value",
-            "destination_address_group_id": "value",
-            "destination_ip_address": "value",
-            "destination_multiport": "value",
-            "destination_port": "value",
+            "action": "string",
+            "description": "string",
+            "destination_address_group_id": "string",
+            "destination_ip_address": "string",
+            "destination_multiport": "string",
+            "destination_port": "string",
             "enabled": true,
-            "id": "value",
-            "ip_version": 1,
-            "name": "value",
-            "operate_type": "value",
-            "protocol": "value",
-            "source_address_group_id": "value",
-            "source_ip_address": "value",
-            "source_multiport": "value",
-            "source_port": "value"
+            "id": "string",
+            "ip_version": 0,
+            "name": "string",
+            "operate_type": "add",
+            "protocol": "string",
+            "source_address_group_id": "string",
+            "source_ip_address": "string",
+            "source_multiport": "string",
+            "source_port": "string"
           }
         ],
-        "id": "value",
-        "insert_after": "value",
-        "insert_before": "value"
+        "id": "string",
+        "insert_after": "string",
+        "insert_before": "string"
       }
     }
   },

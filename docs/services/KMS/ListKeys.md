@@ -68,12 +68,12 @@ hcloud KMS ListKeys --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "key_spec": "value",
-    "key_state": "value",
-    "limit": "value",
-    "marker": "value",
-    "sequence": "value"
+    "enterprise_project_id": "string",
+    "key_spec": "AES_256",
+    "key_state": "string",
+    "limit": "string",
+    "marker": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

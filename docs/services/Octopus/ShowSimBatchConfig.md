@@ -34,91 +34,77 @@ hcloud Octopus ShowSimBatchConfig --cli-profile=profileName --project_id=value -
 成功响应（HTTP 200）字段：
 
 ```text
+  url
+    string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  scenarios.group_ids.[N]
+    array<integer>    场景库id信息
+  scenarios.generalization_ids.[N]
+    array<integer>    泛化任务id信息
+  scenarios.suit_ids.[N]
+    array<integer>    测试套件id信息
+  msg_notify_method.mail.[N]
+    array<string>    消息通知邮箱
   algorithm
     string    关联算法项目
   algorithm_name
     string    算法名称
-  batch_size
-    integer    任务数量
   builtins_evaluation
     boolean    是否使用内置评测
-  created_at
-    number    -
   custom_evaluation_image
     string    关联评测镜像
   custom_simulator_image_id
     integer    镜像管理中的仿真器镜像的版本id
-  datahub
-    boolean    是否使用datahub
-  description
-    string    描述
-  duration
-    string    子任务最大运行时长
-  evaluation_info
-    object    评测配置信息
-  evaluation_info.config
-    object    内置评测配置信息
-  evaluation_info.config.id
-    integer    项目id
-  evaluation_info.config.name
-    string    项目名称
-  evaluation_info.image
-    object    镜像信息
   evaluation_info.image.id
     integer    项目id
+  evaluation_info.image.name
+    string    项目名称
   evaluation_info.image.image_id
     integer    镜像id
   evaluation_info.image.image_version
     string    镜像版本
-  evaluation_info.image.name
+  evaluation_info.config.id
+    integer    项目id
+  evaluation_info.config.name
     string    项目名称
-  evaluations
-    array    关联评测管理项目
-  id
-    integer    -
-  msg_notify_method
-    object    消息通知
-  msg_notify_method.mail
-    array    消息通知邮箱
+  batch_size
+    integer    任务数量
+  duration
+    string    子任务最大运行时长
+  repeat_times
+    integer    重复运行次数
   name
     string    名称
-  passing_score
-    integer    融合评测通过分数
+  description
+    string    描述
+  simulator_name
+    string    仿真器名称,取值范围:A,B,C,D,E
+  record_mode
+    integer    * `0` - 不录制
+    * `1` - 录制
   priority
-    object    优先级,取值越大，优先级越高。
-    
-    * `120` - S
+    integer    * `120` - S
     * `100` - A
     * `80` - B
     * `60` - C
     * `40` - D
-  record_mode
-    object    录制模式
-    
-    * `0` - 不录制
-    * `1` - 录制
-  repeat_times
-    integer    重复运行次数
-  scenario_set_id
-    integer    景资源组ID
+  datahub
+    boolean    是否使用datahub
+  passing_score
+    integer    融合评测通过分数
   scenario_type
     integer    场景资源类型
-  scenarios
-    object    场景信息
-  scenarios.generalization_ids
-    array    泛化任务id信息
-  scenarios.group_ids
-    array    场景库id信息
-  scenarios.suit_ids
-    array    测试套件id信息
-  simulator_name
-    string    仿真器名称,取值范围:A,B,C,D,E
+  scenario_set_id
+    integer    景资源组ID
   triggerable
     boolean    是否可通过流水线功能触发
-  updated_at
-    number    -
-  url
-    string    -
+  evaluations.[N]
+    array<string>    关联评测管理项目
 ```
 
 ## 输出示例

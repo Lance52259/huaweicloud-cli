@@ -28,6 +28,20 @@ hcloud Organizations ListQuotas --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.resources.[N].type
+    string    Quota type. It can be account, organizational_unit, or policy.
+  quotas.resources.[N].quota
+    integer    Number of quotas.
+  quotas.resources.[N].min
+    integer    Minimum quota.
+  quotas.resources.[N].max
+    integer    Maximum quota.
+  quotas.resources.[N].used
+    integer    Used quantity.
+```
 
 ## Output Examples
 

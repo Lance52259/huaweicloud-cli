@@ -42,7 +42,7 @@ hcloud IoTEdge UpdateModuleShadow/v2 --skeleton
 ```json
 {
   "body": {
-    "properties": "value"
+    "properties": {}
   },
   "path": {
     "edge_node_id": "value",

@@ -43,11 +43,11 @@ hcloud BCC ChangeResourcesLevel --skeleton
 ```json
 {
   "body": {
-    "change_type": "value",
+    "change_type": "change",
     "resource_ids": [
       {}
     ],
-    "resource_level_id": "value"
+    "resource_level_id": "string"
   },
   "path": {
     "domain_id": "value"

@@ -66,22 +66,22 @@ hcloud KooPhone CreateInstance --skeleton
 ```json
 {
   "body": {
-    "bandSize": 1,
-    "bandSkuId": "value",
+    "bandSize": 4,
+    "bandSkuId": "kp.bandwidth",
     "chargeParam": {
       "chargingMode": 1,
       "isAutoPay": 1,
       "isAutoRenew": 1,
       "periodNum": 1,
-      "periodType": 1
+      "periodType": 2
     },
     "count": 1,
-    "instanceNamePrefix": "value",
-    "instanceSkuId": "value",
-    "network": "value",
-    "nodeGroupId": "value",
-    "os": "value",
-    "regionId": "value"
+    "instanceNamePrefix": "koophone",
+    "instanceSkuId": "kp.professional.2xlarge.128g.2",
+    "network": "EIP",
+    "nodeGroupId": 2035265848488689665,
+    "os": "AOSP11",
+    "regionId": "cn-north-7"
   }
 }
 ```

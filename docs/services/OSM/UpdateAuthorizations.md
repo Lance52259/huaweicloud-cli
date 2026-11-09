@@ -55,8 +55,8 @@ hcloud OSM UpdateAuthorizations --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "reject_reason": "value"
+    "group_id": "string",
+    "reject_reason": "string"
   },
   "path": {
     "authorization_id": "value"

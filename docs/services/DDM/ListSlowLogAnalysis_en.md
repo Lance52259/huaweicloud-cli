@@ -157,6 +157,90 @@ hcloud DDM ListSlowLogAnalysis --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_log_list.[N].avg_rows_examined
+    number    **Parameter Explanation**：
+    
+    Average number of inspection lines.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].avg_time
+    number    **Parameter Explanation**：
+    
+    Average time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].cost_time_sum
+    number    **Parameter Explanation**：
+    
+    Total duration.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].database
+    string    **Parameter Explanation**：
+    
+    Database.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].execute_times
+    number    **Parameter Explanation**：
+    
+    Execution time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].max_rows_examined
+    number    **Parameter Explanation**：
+    
+    Maximum number of check rows.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].max_time
+    number    **Parameter Explanation**：
+    
+    Maximum time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].query_sample
+    string    **Parameter Explanation**：
+    
+    Example.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  slow_log_list.[N].rows_examined_sum
+    number    **Parameter Explanation**：
+    
+    Total number of inspection lines.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  total
+    integer    **Parameter Explanation**：
+    
+    Pagination parameters: Number of records per page.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

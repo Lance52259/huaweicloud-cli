@@ -55,9 +55,9 @@ hcloud GaussDBforopenGauss InstallKernelPlugin --skeleton
 ```json
 {
   "body": {
-    "plugin_name": "value",
-    "sha_256": "value",
-    "url": "value"
+    "plugin_name": "postgis",
+    "sha_256": "string",
+    "url": "string"
   },
   "path": {
     "instance_id": "value",

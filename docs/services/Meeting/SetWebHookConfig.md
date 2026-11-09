@@ -47,11 +47,11 @@ hcloud Meeting SetWebHookConfig --skeleton
 ```json
 {
   "body": {
-    "corpId": "value",
-    "spId": "value",
-    "subscriberId": "value",
-    "subscriberKey": "value",
-    "url": "value"
+    "corpId": "string",
+    "spId": "string",
+    "subscriberId": "string",
+    "subscriberKey": "string",
+    "url": "string"
   }
 }
 ```

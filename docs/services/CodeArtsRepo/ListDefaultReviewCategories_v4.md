@@ -27,6 +27,28 @@ hcloud CodeArtsRepo ListDefaultReviewCategories/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  codehub_default_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  codehub_default_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  codehub_default_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+  hicode_default_categories.[N].key
+    string    **参数解释：**
+    检视意见分类key。
+  hicode_default_categories.[N].name_zh
+    string    **参数解释：**
+    检视意见分类中文名。
+  hicode_default_categories.[N].name_en
+    string    **参数解释：**
+    检视意见分类英文名。
+```
 
 ## 输出示例
 

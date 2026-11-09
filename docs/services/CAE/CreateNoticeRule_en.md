@@ -81,16 +81,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "string",
+    "kind": "string",
     "spec": {
       "enable": true,
-      "event_name": "value",
-      "name": "value",
+      "event_name": "Scheduled",
+      "name": "string",
       "notification": {
-        "endpoint": "value",
-        "protocol": "value",
-        "template": "value"
+        "endpoint": "string",
+        "protocol": "email",
+        "template": "ZH"
       },
       "scope": {
         "applications": [
@@ -102,13 +102,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "environments": [
           {}
         ],
-        "type": "value"
+        "type": "environments"
       },
       "trigger_policy": {
-        "count": 1,
-        "operator": "value",
-        "period": 1,
-        "trigger_type": "value"
+        "count": 0,
+        "operator": "\u003e",
+        "period": 300,
+        "trigger_type": "accumulative"
       }
     }
   },

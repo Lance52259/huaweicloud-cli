@@ -55,9 +55,9 @@ hcloud ModelArts ValidateAuthorization --skeleton
   "body": {
     "requests": [
       {
-        "action": "value",
-        "action_id": "value",
-        "resource": "value",
+        "action": "string",
+        "action_id": "string",
+        "resource": "string",
         "service_attributes": {
           "{*}": "value"
         }

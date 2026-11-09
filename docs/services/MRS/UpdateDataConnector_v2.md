@@ -48,9 +48,9 @@ hcloud MRS UpdateDataConnector/v2 --skeleton
 {
   "body": {
     "data_connector": {
-      "connector_name": "value",
-      "source_info": "value",
-      "source_type": "value"
+      "connector_name": "string",
+      "source_info": "{\"db_name\":\"default\",\"user_name\":\"mrs\",\"password\":\"******\",\"rds_instance_id\":\"3aa55f1cb4c3491686936130f21e9f16in01\"}",
+      "source_type": "RDS_MYSQL"
     }
   },
   "path": {

@@ -51,8 +51,8 @@ hcloud IoTDA UpdateOtaModule --skeleton
 ```json
 {
   "body": {
-    "alias_name": "value",
-    "description": "value"
+    "alias_name": "微控制单元",
+    "description": "微控制单元固件模块"
   },
   "path": {
     "module_id": "value",

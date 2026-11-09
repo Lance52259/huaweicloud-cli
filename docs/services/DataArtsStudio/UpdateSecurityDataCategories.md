@@ -44,8 +44,8 @@ hcloud DataArtsStudio UpdateSecurityDataCategories --skeleton
 ```json
 {
   "body": {
-    "category_name": "value",
-    "description": "value"
+    "category_name": "string",
+    "description": "string"
   },
   "path": {
     "id": "value",

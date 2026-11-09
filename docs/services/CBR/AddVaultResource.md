@@ -65,14 +65,14 @@ hcloud CBR AddVaultResource --skeleton
           ],
           "include_volumes": [
             {
-              "id": "value",
-              "os_version": "value"
+              "id": "string",
+              "os_version": "string"
             }
           ]
         },
-        "id": "value",
-        "name": "value",
-        "type": "value"
+        "id": "string",
+        "name": "string",
+        "type": "string"
       }
     ]
   },

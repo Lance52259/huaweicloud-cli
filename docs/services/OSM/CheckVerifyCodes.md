@@ -59,12 +59,12 @@ hcloud OSM CheckVerifyCodes --skeleton
 ```json
 {
   "body": {
-    "area_code": "value",
-    "contact_value": "value",
-    "contact_way": 1,
-    "customer_id": "value",
-    "verify_code": "value",
-    "x_customer_id": "value"
+    "area_code": "string",
+    "contact_value": "string",
+    "contact_way": 0,
+    "customer_id": "string",
+    "verify_code": "string",
+    "x_customer_id": "string"
   }
 }
 ```

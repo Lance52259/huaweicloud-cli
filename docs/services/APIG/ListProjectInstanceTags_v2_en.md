@@ -29,6 +29,20 @@ hcloud APIG ListProjectInstanceTags/v2 --cli-profile=profileName --project_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Key.
+    
+    Include UTF-8 letters, digits, spaces, or special characters (_.:=+-@).
+    
+    Do not start with \_sys\_ because it is a system label.
+  tags.[N].values.[N]
+    array<string>    Value.
+              
+    You can enter letters, digits, and spaces or other special characters (_.:/=+-@) in UTF-8 format.
+```
 
 ## Output Examples
 

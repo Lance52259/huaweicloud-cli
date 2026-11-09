@@ -84,6 +84,14 @@ hcloud GaussDBforNoSQL ListNosqlTaskList --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  schedules.[N]
+    array<string>    Task details.
+  total_count
+    string    Total number of records.
+```
 
 ## Output Examples
 

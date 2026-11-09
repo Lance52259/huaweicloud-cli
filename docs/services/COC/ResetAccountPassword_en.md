@@ -57,13 +57,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "accounts_password_change_status": [
       {}
     ],
-    "instance_type": "value",
-    "resource_provider": "value",
-    "resource_type": "value",
+    "instance_type": "linux",
+    "resource_provider": "ecs",
+    "resource_type": "cloudservers",
     "resources_id": [
       {}
     ],
-    "vendor": "value"
+    "vendor": "HuaweiCloud"
   }
 }
 ```

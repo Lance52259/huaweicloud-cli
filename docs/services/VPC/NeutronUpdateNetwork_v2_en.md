@@ -50,7 +50,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "network": {
       "admin_state_up": true,
-      "name": "value",
+      "name": "string",
       "port_security_enabled": true
     }
   },

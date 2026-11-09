@@ -152,89 +152,89 @@ hcloud IDT SaveXdmSearchColumnEntity --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "attrDesc": "value",
-        "attrName": "value",
+        "attrDesc": "string",
+        "attrName": "string",
         "attrType": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         },
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "datamodelVersionId": "value",
-        "description": "value",
-        "displayUsage": true,
-        "dmVersionName": "value",
+        "creator": "string",
+        "datamodelVersionId": "string",
+        "description": "string",
+        "displayUsage": false,
+        "dmVersionName": "string",
         "holderType": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         },
-        "id": 1,
-        "indexName": "value",
+        "id": 0,
+        "indexName": "string",
         "indexType": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         },
-        "isExtendAttr": true,
-        "kiaguid": "value",
+        "isExtendAttr": false,
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "matchType": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         },
-        "modifier": "value",
-        "name": "value",
+        "modifier": "string",
+        "name": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
+        "rdmExtensionType": "string",
         "searchServDefineVersion": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "searchUsage": true,
-        "securityLevel": "value",
+        "searchUsage": false,
+        "securityLevel": "string",
         "segMothod": [
           {
-            "cnName": "value",
-            "code": "value",
-            "enName": "value"
+            "cnName": "string",
+            "code": "string",
+            "enName": "string"
           }
         ],
         "segOption": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         },
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "treeId": "value"
+        "treeId": "string"
       }
     ]
   },

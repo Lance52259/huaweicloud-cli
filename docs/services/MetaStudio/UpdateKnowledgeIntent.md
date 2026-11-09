@@ -48,8 +48,8 @@ hcloud MetaStudio UpdateKnowledgeIntent --skeleton
 ```json
 {
   "body": {
-    "answer": "value",
-    "name": "value"
+    "answer": "我是云笙",
+    "name": "你是谁"
   },
   "path": {
     "intent_id": "value",

@@ -49,11 +49,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "permission_set_id": "value",
-    "principal_id": "value",
-    "principal_type": "value",
-    "target_id": "value",
-    "target_type": "value"
+    "permission_set_id": "string",
+    "principal_id": "string",
+    "principal_type": "USER",
+    "target_id": "string",
+    "target_type": "ACCOUNT"
   },
   "path": {
     "instance_id": "value"
@@ -73,6 +73,30 @@ hcloud IdentityCenter CreateAccountAssignment --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_assignment_creation_status
+    string    Execution status of a permission set operation.
+  account_assignment_creation_status.created_date
+    integer    Creation date.
+  account_assignment_creation_status.failure_reason
+    string    Failure cause.
+  account_assignment_creation_status.permission_set_id
+    string    Unique ID of a permission set.
+  account_assignment_creation_status.principal_id
+    string    Unique ID of a principal (for example, a user or group) in IAM Identity Center.
+  account_assignment_creation_status.principal_type
+    string    Principal type of an operation.
+  account_assignment_creation_status.request_id
+    string    Unique ID of a request.
+  account_assignment_creation_status.status
+    string    Authorization status of a permission set.
+  account_assignment_creation_status.target_id
+    string    Unique ID of a target principal.
+  account_assignment_creation_status.target_type
+    string    Principal type.
+```
 
 ## Output Examples
 

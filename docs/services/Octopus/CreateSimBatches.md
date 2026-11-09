@@ -44,10 +44,10 @@ hcloud Octopus CreateSimBatches --skeleton
 ```json
 {
   "body": {
-    "algorithm_image": "value",
-    "batch_config": "value",
-    "description": "value",
-    "name": "value"
+    "algorithm_image": "string",
+    "batch_config": "string",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"
@@ -70,44 +70,44 @@ hcloud Octopus CreateSimBatches --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 201）字段：
 
 ```text
+  url
+    string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  passing_score
+    integer    融合评测通过分数
+  algorithm_name
+    string    关联算法名称
   algorithm_image
     string    关联算法镜像
   algorithm_image_version
     string    关联算法镜像版本
-  algorithm_name
-    string    关联算法名称
-  batch_config
-    string    关联batch配置
-  created_at
-    number    -
-  description
-    string    文本描述
-  designated_simulation_ids
-    array    用户指定重跑子任务ids
-  ended_at
-    number    任务结束时间
-  fail
-    integer    子任务失败数量
-  id
-    integer    -
-  name
-    string    名称
-  passing_score
-    integer    融合评测通过分数
-  simulation_size
-    integer    子任务数量
   started_at
     number    任务开始时间
-  status
-    integer    任务状态
+  ended_at
+    number    任务结束时间
   success
     integer    子任务成功数量
-  updated_at
-    number    -
-  url
-    string    -
+  fail
+    integer    子任务失败数量
+  simulation_size
+    integer    子任务数量
+  status
+    integer    任务状态
+  name
+    string    名称
+  description
+    string    文本描述
   user_id
     string    用户id
+  designated_simulation_ids.[N]
+    array<integer>    用户指定重跑子任务ids
+  batch_config
+    string    关联batch配置
 ```
 
 ## 输出示例

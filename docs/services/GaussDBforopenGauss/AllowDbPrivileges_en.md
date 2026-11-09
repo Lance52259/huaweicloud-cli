@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "db_name": "value",
+    "db_name": "string",
     "users": [
       {
-        "name": "value",
+        "name": "string",
         "readonly": true,
-        "schema_name": "value"
+        "schema_name": "string"
       }
     ]
   },

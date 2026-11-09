@@ -18,13 +18,53 @@
   --task_id
     required    string    path    任务ID
   --access_token
-    optional    string    body    该任务对应临时仓库有权限的用户token
+    optional    string    body    **参数解释：**
+    废弃参数。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --git_branch
-    optional    string    body    该任务对应的临时仓库分支
+    optional    string    body    **参数解释：**
+    废弃参数。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --git_url
-    optional    string    body    该任务对应的临时仓库地址
+    optional    string    body    **参数解释：**
+    废弃参数。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  --ref
+    optional    string    body    **参数解释：**
+    代码仓拉取MR代码的方式，推荐在检查阶段拉取MR代码失败时使用此参数进行拉取方式的指定。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - pull：以pull/xx/xx方式进行拉取。
+    - merge_request：以merge_request/xx/xx方式进行拉取。
+    **默认取值：**
+    后台自动识别代码仓类型以进行MR代码的拉取。
+    gitee仓：以pull/xx/xx方式进行拉取。
+    非gitee仓：以merge_request/xx/xx方式进行拉取。
   --username
-    optional    string    body    该任务对应临时仓库有权限的用户名
+    optional    string    body    **参数解释：**
+    废弃参数。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
 ```
 
 ## 请求示例
@@ -44,10 +84,11 @@ hcloud CodeArtsCheck RunTask --skeleton
 ```json
 {
   "body": {
-    "access_token": "value",
-    "git_branch": "value",
-    "git_url": "value",
-    "username": "value"
+    "access_token": "test",
+    "git_branch": "test",
+    "git_url": "test",
+    "ref": "value",
+    "username": "test"
   },
   "path": {
     "task_id": "value"
@@ -67,12 +108,6 @@ hcloud CodeArtsCheck RunTask --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  exec_id
-    string    执行id
-```
 
 ## 输出示例
 

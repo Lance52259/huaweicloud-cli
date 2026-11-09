@@ -84,51 +84,51 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "connection_id": "value",
-    "connection_name": "value",
-    "data_source_type": "value",
-    "job_id": "value",
-    "node_name": "value",
+    "cluster_id": "string",
+    "connection_id": "string",
+    "connection_name": "string",
+    "data_source_type": "string",
+    "job_id": "string",
+    "node_name": "string",
     "table_lineage": {
       "column_lineages": [
         {
           "input_columns": [
             {
-              "column": "value",
-              "database": "value",
-              "schema": "value",
-              "table": "value"
+              "column": "string",
+              "database": "string",
+              "schema": "string",
+              "table": "string"
             }
           ],
           "output_columns": [
             {
-              "column": "value",
-              "database": "value",
-              "schema": "value",
-              "table": "value"
+              "column": "string",
+              "database": "string",
+              "schema": "string",
+              "table": "string"
             }
           ]
         }
       ],
       "input_tables": [
         {
-          "catalog": "value",
-          "database": "value",
-          "schema": "value",
-          "table": "value"
+          "catalog": "string",
+          "database": "string",
+          "schema": "string",
+          "table": "string"
         }
       ],
       "output_tables": [
         {
-          "catalog": "value",
-          "database": "value",
-          "schema": "value",
-          "table": "value"
+          "catalog": "string",
+          "database": "string",
+          "schema": "string",
+          "table": "string"
         }
       ]
     },
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -43,7 +43,7 @@ hcloud IdentityCenter DetachManagedRoleFromPermissionSet --skeleton
 ```json
 {
   "body": {
-    "managed_role_id": "value"
+    "managed_role_id": "string"
   },
   "path": {
     "instance_id": "value",

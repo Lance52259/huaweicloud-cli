@@ -51,8 +51,8 @@ hcloud VPC UpdateSecurityGroup/v3 --skeleton
   "body": {
     "dry_run": true,
     "security_group": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

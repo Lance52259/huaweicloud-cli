@@ -32,6 +32,16 @@ hcloud GA ListAllPops --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  pops.[N].id
+    string    接入点ID。
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

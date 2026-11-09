@@ -66,7 +66,7 @@ hcloud VPC AttachSubNetworkInterface/v3 --skeleton
   "body": {
     "dry_run": true,
     "sub_network_interface": {
-      "parent_id": "value",
+      "parent_id": "string",
       "security_enabled": true,
       "security_groups": [
         {}

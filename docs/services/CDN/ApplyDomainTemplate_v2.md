@@ -46,6 +46,59 @@ hcloud CDN ApplyDomainTemplate/v2 --cli-profile=profileName --tml_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    **参数解释：**
+    操作ID
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  status
+    string    **参数解释：**
+    应用模板状态（任务粒度）
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - success: 应用模板成功
+    - fail: 应用模板失败
+    
+    **默认取值：**
+    不涉及
+  detail.[N].status
+    string    **参数解释：**
+    应用模板状态（域名粒度）
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - success: 应用模板成功
+    - fail: 应用模板失败
+    
+    **默认取值：**
+    不涉及
+  detail.[N].domain_name
+    string    **参数解释：**
+    域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  detail.[N].error_msg
+    string    **参数解释：**
+    错误信息
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+```
 
 ## 输出示例
 
@@ -61,16 +114,6 @@ hcloud CDN ApplyDomainTemplate/v2 --cli-profile=profileName --tml_id=value
   ],
   "id": "example********************tmli",
   "status": "success"
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

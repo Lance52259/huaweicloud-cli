@@ -55,16 +55,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "bandwidth_policy": [
       {
-        "end": "value",
-        "max_bandwidth": 1,
-        "start": "value"
+        "end": "23:59",
+        "max_bandwidth": 5242880,
+        "start": "00:00"
       }
     ],
-    "group_id": "value",
+    "group_id": "bb8bccfd-9e50-4b94-8e83-c717b697128e",
     "ids": [
       {}
     ],
-    "task_priority": "value"
+    "task_priority": "HIGH"
   },
   "path": {
     "project_id": "value"

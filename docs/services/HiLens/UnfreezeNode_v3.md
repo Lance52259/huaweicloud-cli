@@ -44,9 +44,9 @@ hcloud HiLens UnfreezeNode/v3 --skeleton
 ```json
 {
   "body": {
-    "cpu_order_id": "value",
-    "npu_gpu_order_id": "value",
-    "order_id": "value"
+    "cpu_order_id": "string",
+    "npu_gpu_order_id": "string",
+    "order_id": "string"
   },
   "path": {
     "node_id": "value",

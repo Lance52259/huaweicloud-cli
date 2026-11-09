@@ -197,50 +197,50 @@ hcloud VOD CreateAssetByFileUpload --skeleton
 ```json
 {
   "body": {
-    "auto_encrypt": 1,
-    "auto_preheat": "value",
-    "auto_publish": 1,
-    "category_id": 1,
-    "cover_md5": "value",
-    "cover_type": "value",
-    "description": "value",
+    "auto_encrypt": 0,
+    "auto_preheat": "integer",
+    "auto_publish": "integer",
+    "category_id": "integer",
+    "cover_md5": "string",
+    "cover_type": "JPG",
+    "description": "string",
     "review": {
-      "interval": 1,
-      "politics": 1,
-      "porn": 1,
-      "template_id": "value",
-      "terrorism": 1
+      "interval": 0,
+      "politics": 0,
+      "porn": 0,
+      "template_id": "string",
+      "terrorism": 0
     },
     "subtitles": [
       {
-        "description": "value",
-        "id": 1,
-        "language": "value",
-        "md5": "value",
-        "name": "value",
-        "type": "value"
+        "description": "string",
+        "id": 0,
+        "language": "CN",
+        "md5": "string",
+        "name": "string",
+        "type": "SRT"
       }
     ],
-    "tags": "value",
-    "template_group_name": "value",
+    "tags": "string",
+    "template_group_name": "string",
     "thumbnail": {
-      "aspect_ratio": 1,
-      "cover_position": 1,
+      "aspect_ratio": 0,
+      "cover_position": 0,
       "dots": [
         {}
       ],
-      "format": 1,
-      "max_length": 1,
-      "quantity": 1,
-      "quantity_time": 1,
-      "time": 1,
-      "type": "value"
+      "format": 0,
+      "max_length": 0,
+      "quantity": 0,
+      "quantity_time": 0,
+      "time": 0,
+      "type": "time"
     },
-    "title": "value",
-    "video_md5": "value",
-    "video_name": "value",
-    "video_type": "value",
-    "workflow_name": "value"
+    "title": "string",
+    "video_md5": "string",
+    "video_name": "string",
+    "video_type": "string",
+    "workflow_name": "string"
   },
   "path": {
     "project_id": "value"

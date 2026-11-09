@@ -56,9 +56,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "router": {
-      "router_id": "value",
-      "router_region": "value",
-      "status": "value"
+      "router_id": "string",
+      "router_region": "string",
+      "status": "string"
     }
   },
   "path": {

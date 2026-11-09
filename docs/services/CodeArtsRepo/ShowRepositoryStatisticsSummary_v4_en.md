@@ -34,6 +34,38 @@ hcloud CodeArtsRepo ShowRepositoryStatisticsSummary/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  branches_count
+    integer    **Definition:**
+    Number of branches.
+    **Value range:**
+    N/A.
+  commits_count
+    integer    **Definition:**
+    Commits.
+    **Value range:**
+    N/A.
+  members_count
+    integer    **Definition:**
+    Number of members.
+  tags_count
+    integer    **Definition:**
+    Number of tags.
+    **Value range:**
+    N/A.
+  merge_request_count
+    integer    **Definition:**
+    Number of merge requests.
+    **Value range:**
+    N/A.
+  note_count
+    integer    **Definition:**
+    Number of remarks.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

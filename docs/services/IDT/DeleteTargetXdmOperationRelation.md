@@ -48,12 +48,12 @@ hcloud IDT DeleteTargetXdmOperationRelation --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "latestOnly": true,
-      "modifier": "value",
-      "sourceId": 1,
-      "targetType": "value"
+      "modifier": "string",
+      "sourceId": 0,
+      "targetType": "string"
     }
   },
   "path": {

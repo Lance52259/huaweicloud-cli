@@ -18,17 +18,13 @@ A DRF ViewSet for algorithm.
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --category
-    required    string    body    算法类型
-    
-    * `code` - Code
+    required    string    body    * `code` - Code
     * `artifact` - Artifact
     * `image` - Image
   --image_repo_id
     required    integer    body    镜像id
   --name
     required    string    body    名称
-  --run
-    required    object    body    -
   --run.command
     required    string    body    运行命令
   --run.cpu
@@ -37,12 +33,8 @@ A DRF ViewSet for algorithm.
     required    integer    body    gpu配额
   --run.memory
     required    integer    body    内存配额
-  --build
-    optional    object    body    -
   --build.run_workspace
     optional    string    body    运行目录
-  --compilation
-    optional    object    body    -
   --compilation.artifact_paths.[N]
     optional    array<string>    body    编译产物列表，须在挂载路径下
   --compilation.compile_command
@@ -91,35 +83,35 @@ hcloud Octopus CreateSimAlgorithms --skeleton
 {
   "body": {
     "build": {
-      "run_workspace": "value"
+      "run_workspace": "string"
     },
-    "category": "value",
+    "category": {},
     "compilation": {
       "artifact_paths": [
         {}
       ],
-      "compile_command": "value",
-      "compile_workspace": "value",
-      "git_branch": "value",
-      "git_sha1": "value",
-      "git_url": "value"
+      "compile_command": "string",
+      "compile_workspace": "string",
+      "git_branch": "string",
+      "git_sha1": "string",
+      "git_url": "string"
     },
-    "created_at": 1,
-    "description": "value",
-    "id": 1,
-    "image_repo_id": 1,
-    "mount_dir": "value",
-    "name": "value",
+    "created_at": 0,
+    "description": "string",
+    "id": 0,
+    "image_repo_id": 0,
+    "mount_dir": "string",
+    "name": "string",
     "run": {
-      "command": "value",
-      "cpu": 1,
-      "gpu": 1,
-      "keyword": "value",
-      "memory": 1,
-      "pkg_log_dir": "value"
+      "command": "string",
+      "cpu": 0,
+      "gpu": 0,
+      "keyword": "string",
+      "memory": 0,
+      "pkg_log_dir": "string"
     },
-    "updated_at": 1,
-    "url": "value"
+    "updated_at": 0,
+    "url": "string"
   },
   "path": {
     "project_id": "value"
@@ -142,60 +134,52 @@ hcloud Octopus CreateSimAlgorithms --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 201）字段：
 
 ```text
-  build
-    object    -
-  build.run_workspace
-    string    运行目录
-  category
-    object    算法类型
-    
-    * `code` - Code
-    * `artifact` - Artifact
-    * `image` - Image
-  compilation
-    object    -
-  compilation.artifact_paths
-    array    编译产物列表，须在挂载路径下
-  compilation.compile_command
-    string    编译命令
-  compilation.compile_workspace
-    string    编译目录，须在挂载路径下
+  url
+    string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  compilation.git_url
+    string    代码仓库地址
   compilation.git_branch
     string    代码分支
   compilation.git_sha1
     string    commit id
-  compilation.git_url
-    string    代码仓库地址
-  created_at
-    number    -
-  description
-    string    描述
-  id
-    integer    -
-  image_repo_id
-    integer    镜像id
-  mount_dir
-    string    挂载目录，需绝对路径
-  name
-    string    名称
-  run
-    object    -
+  compilation.compile_command
+    string    编译命令
+  compilation.compile_workspace
+    string    编译目录，须在挂载路径下
+  compilation.artifact_paths.[N]
+    array<string>    编译产物列表，须在挂载路径下
+  build.run_workspace
+    string    运行目录
   run.command
     string    运行命令
-  run.cpu
-    number    cpu配额
-  run.gpu
-    integer    gpu配额
   run.keyword
     string    算法关键字
+  run.cpu
+    number    cpu配额
   run.memory
     integer    内存配额
+  run.gpu
+    integer    gpu配额
   run.pkg_log_dir
     string    日志目录打包路径
-  updated_at
-    number    -
-  url
-    string    -
+  name
+    string    名称
+  description
+    string    描述
+  category
+    string    * `code` - Code
+    * `artifact` - Artifact
+    * `image` - Image
+  mount_dir
+    string    挂载目录，需绝对路径
+  image_repo_id
+    integer    镜像id
 ```
 
 ## 输出示例

@@ -67,21 +67,21 @@ hcloud RES CreateResScene --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "datasource_id": "value",
+    "category": "string",
+    "datasource_id": "string",
     "ds_config": {
-      "category_type": "value",
-      "time_interval": 1
+      "category_type": "string",
+      "time_interval": 0
     },
-    "scene_name": "value",
-    "service_type": "value",
+    "scene_name": "string",
+    "service_type": "string",
     "specs_config": {
-      "nearline": "value",
-      "offline": "value",
-      "online_tps": 1,
-      "rank": "value"
+      "nearline": "string",
+      "offline": "string",
+      "online_tps": 0,
+      "rank": "string"
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value",

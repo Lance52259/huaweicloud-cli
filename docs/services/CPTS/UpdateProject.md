@@ -50,11 +50,11 @@ hcloud CPTS UpdateProject --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "external_params": "value",
+    "description": "description",
+    "external_params": {},
     "id": 1,
-    "name": "value",
-    "source": 1,
+    "name": "ProjectTest",
+    "source": 0,
     "variables_no_file": [
       {}
     ]

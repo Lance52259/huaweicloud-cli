@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "public_ip": "value",
-    "public_ip_id": "value"
+    "public_ip": "string",
+    "public_ip_id": "string"
   },
   "path": {
     "instance_id": "value",

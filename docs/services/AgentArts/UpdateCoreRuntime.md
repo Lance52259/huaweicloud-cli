@@ -203,54 +203,54 @@ hcloud AgentArts UpdateCoreRuntime --skeleton
       "commands": [
         {}
       ],
-      "swr_instance_id": "value",
-      "url": "value"
+      "swr_instance_id": "a8f6b2e1-2222-2222-2222-123456789012",
+      "url": "swr.cn-north-7.myhuaweicloud.com/agentrun/ai-assistant:v1.0.0"
     },
-    "description": "value",
+    "description": "新增对话历史功能，优化响应速度",
     "environment_variables": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "execution_agency_name": "value",
+    "execution_agency_name": "default-agency",
     "invoke_config": {
-      "port": 1,
-      "protocol": "value"
+      "port": 8080,
+      "protocol": "HTTP"
     },
     "observability": {
       "logs": {
         "enabled": true,
-        "group_id": "value",
-        "project_id": "value",
-        "stream_id": "value"
+        "group_id": "xx-xx",
+        "project_id": "end_user_lts_project",
+        "stream_id": "end_user_lts_stream"
       },
       "metrics": {
         "enabled": true,
-        "instance_id": "value"
+        "instance_id": "xx-xx"
       },
       "tracing": {
         "enabled": true,
-        "service_group": "value"
+        "service_group": "app-user"
       }
     },
     "storage_config": {
       "sfs_turbo": [
         {
-          "mount_path": "value",
-          "read_only": true,
-          "sfs_path": "value",
-          "sfs_turbo_id": "value"
+          "mount_path": "/mnt/kb",
+          "read_only": false,
+          "sfs_path": "/shared/knowledge_base",
+          "sfs_turbo_id": "a8f6b2e1-1111-1111-1111-123456789012"
         }
       ]
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "version": "value"
+    "version": "v1"
   },
   "path": {
     "runtime_id": "value"

@@ -71,24 +71,24 @@ hcloud MetaStudio CreateProduct --skeleton
   "body": {
     "asset_list": [
       {
-        "asset_id": "value",
-        "asset_type": "value",
-        "order": 1
+        "asset_id": "string",
+        "asset_type": "IMAGE",
+        "order": 0
       }
     ],
     "auto_active": true,
     "cover": {
-      "asset_id": "value"
+      "asset_id": "string"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "tags": [
       {}
     ],
     "text_list": [
       {
-        "text": "value",
-        "title": "value"
+        "text": "string",
+        "title": "string"
       }
     ]
   },

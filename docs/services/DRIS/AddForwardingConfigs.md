@@ -103,27 +103,27 @@ hcloud DRIS AddForwardingConfigs --skeleton
         "brokers": [
           {}
         ],
-        "password": "value",
-        "topic_prefix": "value",
+        "password": "1234567890",
+        "topic_prefix": "prefix",
         "user_topics": [
           {}
         ],
-        "username": "value"
+        "username": "1234567890"
       },
       "mrs_kafka_config": {
         "authentication": true,
         "brokers": [
           {}
         ],
-        "keytab_content": "value",
-        "krb5_content": "value",
+        "keytab_content": "415644sdxkuhuhsqhahsx",
+        "krb5_content": "415644sdxkuhuhsqhahsx",
         "user_topics": [
           {}
         ],
-        "username": "value"
+        "username": "1234567890"
       }
     },
-    "forwarding_type": "value"
+    "forwarding_type": "kafka"
   },
   "path": {
     "project_id": "value"

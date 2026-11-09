@@ -48,11 +48,11 @@ hcloud eiHealth CreateImage/v1 --skeleton
 ```json
 {
   "body": {
-    "chip_type": "value",
-    "description": "value",
-    "name": "value",
-    "tag": "value",
-    "type": "value"
+    "chip_type": "X86",
+    "description": "this is a demo image",
+    "name": "demo-image",
+    "tag": "v1.0",
+    "type": "APP"
   },
   "path": {
     "eihealth_project_id": "value",

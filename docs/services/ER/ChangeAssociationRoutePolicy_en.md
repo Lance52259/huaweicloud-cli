@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "route_policy": {
-      "export_policy_id": "value"
+      "export_policy_id": "string"
     }
   },
   "path": {
@@ -69,6 +69,34 @@ hcloud ER ChangeAssociationRoutePolicy --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  association.id
+    string    Unique association ID
+  association.route_table_id
+    string    Unique ID of the route table
+  association.attachment_id
+    string    Unique ID of the attachment
+  association.resource_type
+    string    Attachment type
+  association.resource_id
+    string    Unique ID of the attachment
+  association.state
+    string    Status
+  association.created_at
+    string    Time when the resource was created
+    UTC time
+    Format: YYYY-MM-DDTHH:MM:SS
+  association.updated_at
+    string    Time when the resource was updated
+    UTC time
+    Format: YYYY-MM-DDTHH:MM:SS
+  association.route_policy.export_policy_id
+    string    ID of the route policy that controls outbound traffic
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

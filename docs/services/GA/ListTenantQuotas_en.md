@@ -29,6 +29,18 @@ hcloud GA ListTenantQuotas --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.resources.[N].type
+    string    The quota ID.
+  quotas.resources.[N].min
+    integer    The minimum quota threshold.
+  quotas.resources.[N].max
+    integer    The maximum quota threshold.
+  quotas.resources.[N].quota
+    integer    The quota.
+```
 
 ## Output Examples
 

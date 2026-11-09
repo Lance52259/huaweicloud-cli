@@ -69,32 +69,28 @@ hcloud EdgeSec ShowHttpIpGroups --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    详细的IP地址组信息
-  items.description
-    string    IP地址组备注
-  items.id
-    string    IP地址组id
-  items.ips
-    string    IP地址/地址段
-  items.name
-    string    IP地址组名称
-  items.rules
-    array    使用IP地址组的策略和规则列表
-  items.rules.policy_id
-    string    策略id
-  items.rules.policy_name
-    string    策略名称
-  items.rules.rule_id
-    string    策略下的规则id
-  items.rules.rule_name
-    string    策略下的规则名称
-  items.size
-    string    IP地址/地址段大小
-  items.timestamp
-    integer    创建IP地址组的时间
   total
     integer    全部IP地址组的数量
+  items.[N].id
+    string    IP地址组id
+  items.[N].name
+    string    IP地址组名称
+  items.[N].ips
+    string    IP地址/地址段
+  items.[N].size
+    string    IP地址/地址段大小
+  items.[N].description
+    string    IP地址组备注
+  items.[N].timestamp
+    integer    创建IP地址组的时间
+  items.[N].rules.[N].rule_id
+    string    策略下的规则id
+  items.[N].rules.[N].rule_name
+    string    策略下的规则名称
+  items.[N].rules.[N].policy_id
+    string    策略id
+  items.[N].rules.[N].policy_name
+    string    策略名称
 ```
 
 ## 输出示例

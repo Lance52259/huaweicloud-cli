@@ -42,9 +42,9 @@ hcloud IDT ShowRootXdmPolicySet --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1
+      "id": 0
     }
   },
   "path": {

@@ -71,8 +71,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "convert_unicode": true,
-    "image": "value",
-    "url": "value"
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

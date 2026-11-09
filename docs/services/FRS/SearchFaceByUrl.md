@@ -64,8 +64,8 @@ hcloud FRS SearchFaceByUrl --skeleton
 ```json
 {
   "body": {
-    "filter": "value",
-    "image_url": "value",
+    "filter": "string",
+    "image_url": "string",
     "return_fields": [
       {}
     ],
@@ -74,8 +74,8 @@ hcloud FRS SearchFaceByUrl --skeleton
         "{*}": "value"
       }
     ],
-    "threshold": 1,
-    "top_n": 1
+    "threshold": 0,
+    "top_n": 0
   },
   "path": {
     "face_set_name": "value",

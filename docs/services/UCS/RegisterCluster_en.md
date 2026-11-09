@@ -70,8 +70,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
@@ -79,19 +79,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "uid": "value"
+      "name": "string",
+      "uid": "string"
     },
     "spec": {
-      "category": "value",
-      "city": "value",
-      "clusterGroupID": "value",
-      "country": "value",
-      "manageType": "value",
-      "projectID": "value",
-      "provider": "value",
-      "region": "value",
-      "type": "value"
+      "category": "string",
+      "city": "string",
+      "clusterGroupID": "string",
+      "country": "string",
+      "manageType": "string",
+      "projectID": "string",
+      "provider": "string",
+      "region": "string",
+      "type": "string"
     }
   }
 }

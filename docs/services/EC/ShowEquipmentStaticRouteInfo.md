@@ -34,6 +34,22 @@ hcloud EC ShowEquipmentStaticRouteInfo --cli-profile=profileName --domain_id=val
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  static_routes.[N].prefix
+    string    目标网络
+  static_routes.[N].next_hop
+    string    下一跳地址
+  static_routes.[N].interface_name
+    string    接口名字
+  static_routes.[N].priority
+    integer    优先级
+  static_routes.[N].track_nqa
+    boolean    自动检测
+  static_routes.[N].post_to_cloud
+    boolean    发布到企业连接网络
+```
 
 ## 输出示例
 

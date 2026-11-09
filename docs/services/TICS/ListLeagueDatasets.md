@@ -70,6 +70,46 @@ hcloud TICS ListLeagueDatasets --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].column_list.[N].column_name
+    string    字段名称
+  lists.[N].column_list.[N].comments
+    string    备注信息
+  lists.[N].column_list.[N].data_id
+    string    数据集id
+  lists.[N].column_list.[N].data_type
+    string    字段类型
+  lists.[N].column_list.[N].fl_label_type
+    string    学习数据集标签类型，UNIQUE_ID.唯一标识,FEATURE.特征,LABEL.标签,FILTER.过滤字段
+  lists.[N].column_list.[N].is_discrete
+    boolean    是否离散
+  lists.[N].column_list.[N].length
+    integer    长度
+  lists.[N].column_list.[N].privacy_policy
+    string    隐私策略，HASH.哈希处理，MASK.掩码，NONE.不处理
+  lists.[N].column_list.[N].privacy_policy_ext
+    string    隐私策略描述
+  lists.[N].column_list.[N].sacle
+    integer    精度
+  lists.[N].column_list.[N].sql_col_privacy_type
+    string    分析数据集字段隐私类别，NON_SENSITIVE.非敏感，SENSITIVE.敏感，UNIQUE_ID.唯一主键
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].data_type
+    string    数据类型，DWS.DWS类型数据集，LOCAL_CSV.本地文件类型数集据，MRS.HIVE类型数据集，MYSQL.MySql类型数据集，ORACLE.Oracle类型数据集，RDS.RDS类型数据集
+  lists.[N].description
+    string    描述
+  lists.[N].id
+    string    数据集id
+  lists.[N].name
+    string    数据集名称
+  lists.[N].partner_domain_name
+    string    参与方租户名称
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

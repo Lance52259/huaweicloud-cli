@@ -160,44 +160,44 @@ hcloud WAF CreateCcRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value",
+      "category": "captcha",
       "detail": {
         "response": {
-          "content": "value",
-          "content_type": "value"
+          "content": "string",
+          "content_type": "application/json"
         }
       }
     },
-    "cc_priority": 1,
+    "cc_priority": 0,
     "conditions": [
       {
-        "category": "value",
+        "category": "url",
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "string",
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
+    "description": "string",
     "domain_aggregation": true,
-    "limit_num": 1,
-    "limit_period": 1,
-    "lock_time": 1,
-    "mode": 1,
-    "name": "value",
-    "priority": 1,
+    "limit_num": 0,
+    "limit_period": 0,
+    "lock_time": 0,
+    "mode": 0,
+    "name": "string",
+    "priority": 0,
     "region_aggregation": true,
     "tag_condition": {
-      "category": "value",
+      "category": "string",
       "contents": [
         {}
       ]
     },
-    "tag_index": "value",
-    "tag_type": "value",
-    "unlock_num": 1
+    "tag_index": "string",
+    "tag_type": "ip",
+    "unlock_num": 0
   },
   "path": {
     "policy_id": "value",

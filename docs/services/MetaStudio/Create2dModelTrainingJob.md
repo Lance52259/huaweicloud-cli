@@ -102,30 +102,30 @@ hcloud MetaStudio Create2dModelTrainingJob --skeleton
 ```json
 {
   "body": {
-    "action_video_multipart_count": 1,
-    "audio_source_type": "value",
-    "batch_name": "value",
-    "command_message": "value",
-    "contact": "value",
+    "action_video_multipart_count": 0,
+    "audio_source_type": "VIDEO",
+    "batch_name": "第一批",
+    "command_message": "UPDATE_VIDEO",
+    "contact": "13775652635",
     "is_background_replacement": true,
     "is_fast_flexus": true,
     "is_flexus": true,
     "is_live_copy": true,
     "is_ondemand_resource": true,
     "is_only_human_model": true,
-    "model_version": "value",
-    "name": "value",
+    "model_version": "V3.2",
+    "name": "华为云笙",
     "supported_service": [
       {}
     ],
     "tags": [
       {}
     ],
-    "video_multipart_count": 1,
+    "video_multipart_count": 0,
     "voice_properties": {
-      "job_tag": "value",
-      "language": "value",
-      "sex": "value"
+      "job_tag": "ECOMMERCE",
+      "language": "CN",
+      "sex": "FEMALE"
     }
   },
   "path": {

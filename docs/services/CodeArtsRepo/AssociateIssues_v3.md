@@ -42,12 +42,12 @@ hcloud CodeArtsRepo AssociateIssues/v3 --skeleton
 ```json
 {
   "body": {
-    "branch": "value",
-    "project_id": "value",
+    "branch": "string",
+    "project_id": "string",
     "related_id": [
       {}
     ],
-    "repo_id": "value"
+    "repo_id": "string"
   }
 }
 ```

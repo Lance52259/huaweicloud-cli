@@ -29,6 +29,89 @@ hcloud CodeArtsRepo ListProjectProtectedTags/v4 --cli-profile=profileName --proj
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    Unique ID of the protected branch
+  [N].source
+    string    **Definition**:
+    Source
+    **Value range**:
+    1–1,000 characters.
+  [N].project_id
+    string    **Definition**:
+    Project ID
+    **Value range**:
+    1–1,000 characters.
+  [N].updated_at
+    string    **Definition**:
+    Update time
+    **Value range**:
+    1–1,000 characters.
+  [N].name
+    string    **Definition**:
+    Protected branch name
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].action
+    string    **Definition**:
+    Action
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].enable
+    boolean    **Definition**:
+    Enabled or not
+  [N].actions.[N].levels
+    string    **Definition**:
+    Permission point
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].level_names
+    string    **Definition**:
+    Permission name
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].users.[N]
+    array<object>    User information
+  [N].actions.[N].user_teams.[N].id
+    integer    **Definition:**
+    User group ID.
+    **Value range:**
+    1–2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **Definition:**
+    User group name.
+    **Value range:**
+    N/A.
+  [N].actions.[N].roles.[N].id
+    integer    **Definition**:
+    Unique role ID
+  [N].actions.[N].roles.[N].name
+    string    **Definition**:
+    Role name
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].roles.[N].related_role_id
+    string    **Definition**:
+    Role ID
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].roles.[N].chinese_name
+    string    **Definition**:
+    Role name (CN)
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].addition_switchers.[N].name
+    string    **Definition**:
+    Name of the forced operation
+    **Value range**:
+    1–1,000 characters.
+  [N].actions.[N].addition_switchers.[N].enable
+    boolean    **Definition**:
+    Whether to force open this operation.
+```
 
 ## Output Examples
 

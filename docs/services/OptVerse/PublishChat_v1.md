@@ -77,9 +77,9 @@ hcloud OptVerse PublishChat/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "name": "string",
+    "type": "optverse"
   },
   "path": {
     "chat_id": "value",

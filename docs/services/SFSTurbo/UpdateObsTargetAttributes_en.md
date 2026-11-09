@@ -57,10 +57,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "attributes": {
-      "dir_mode": 1,
-      "file_mode": 1,
-      "gid": 1,
-      "uid": 1
+      "dir_mode": 0,
+      "file_mode": 0,
+      "gid": 0,
+      "uid": 0
     }
   },
   "path": {

@@ -47,9 +47,9 @@ hcloud IdentityCenter UpdatePermissionSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "relay_state": "value",
-    "session_duration": "value"
+    "description": "string",
+    "relay_state": "string",
+    "session_duration": "string"
   },
   "path": {
     "instance_id": "value",

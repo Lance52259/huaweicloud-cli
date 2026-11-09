@@ -55,7 +55,7 @@ hcloud DNS BatchTransferPublicZonesTask --skeleton
 ```json
 {
   "body": {
-    "target_user": "value",
+    "target_user": "string",
     "zone_names": [
       {}
     ]

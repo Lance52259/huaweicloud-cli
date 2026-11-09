@@ -80,6 +80,12 @@ hcloud CodeArtsRepo ShowDiffLines/v4 --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  text
+    string    文本信息
+```
 
 ## 输出示例
 

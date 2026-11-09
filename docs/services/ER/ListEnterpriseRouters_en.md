@@ -17,10 +17,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Enterprise project ID
-  --id.[N]
-    optional    array<string>    query    Query by resource ID. Multiple resources can be queried at a time.
+  --enterprise_project_id
+    optional    array    query    Enterprise project ID
+  --id
+    optional    array    query    Query by resource ID. Multiple resources can be queried at a time.
   --limit
     optional    integer    query    Number of records on each page.
     Value range: 0 to 2000
@@ -29,14 +29,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     This parameter must be used together with limit.
   --owned_by_self
     optional    boolean    query    Filter whether the resource belongs to the current tenant; when the value is true, only check the resources belonging to the current tenant, excluding shared resources; when it is false, check the current tenant and the resources shared to the tenant;
-  --resource_id.[N]
-    optional    array<string>    query    Attachment resource IDs
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
-  --sort_key.[N]
-    optional    array<string>    query    Sort by ID, name, or state. By default, ID is used.
-  --state.[N]
-    optional    array<string>    query    Enterprise router status
+  --resource_id
+    optional    array    query    Attachment resource IDs
+  --sort_dir
+    optional    array    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
+  --sort_key
+    optional    array    query    Sort by ID, name, or state. By default, ID is used.
+  --state
+    optional    array    query    Enterprise router status
 ```
 
 ## Examples
@@ -59,25 +59,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "owned_by_self": true,
-    "resource_id.[N]": [
+    "resource_id": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -96,6 +96,54 @@ hcloud ER ListEnterpriseRouters --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].id
+    string    Enterprise router ID
+  instances.[N].name
+    string    Enterprise router name
+  instances.[N].description
+    string    Supplementary information about an enterprise router
+  instances.[N].state
+    string    Running status
+  instances.[N].tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  instances.[N].tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  instances.[N].charge_mode
+    string    Billing mode: Pay-per-use
+  instances.[N].created_at
+    string    Creation time
+  instances.[N].updated_at
+    string    Update time
+  instances.[N].enterprise_project_id
+    string    Enterprise project ID
+  instances.[N].project_id
+    string    Project ID
+  instances.[N].asn
+    integer    Enterprise router BGP ASN
+  instances.[N].enable_default_propagation
+    boolean    Whether to enable the Default Route Table Propagation function. The default value is false, indicating that the function is disabled.
+  instances.[N].enable_default_association
+    boolean    Whether to enable the Default Route Table Association function. The default value is false, indicating that the function is disabled.
+  instances.[N].default_propagation_route_table_id
+    string    Default propagation route table ID
+  instances.[N].default_association_route_table_id
+    string    Default association route table ID
+  instances.[N].availability_zone_ids.[N]
+    array<string>    AZs where the enterprise router is located
+  instances.[N].auto_accept_shared_attachments
+    boolean    Whether to automatically accept shared attachments. The default value is false, indicating that the function is disabled.
+  instances.[N].domain_id
+    string    domain id
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

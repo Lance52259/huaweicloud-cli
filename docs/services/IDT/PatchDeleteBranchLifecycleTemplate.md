@@ -46,15 +46,15 @@ hcloud IDT PatchDeleteBranchLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "masterIds": [
         {
-          "masterId": 1,
-          "version": "value"
+          "masterId": 0,
+          "version": "string"
         }
       ],
-      "modifier": "value"
+      "modifier": "string"
     }
   },
   "path": {

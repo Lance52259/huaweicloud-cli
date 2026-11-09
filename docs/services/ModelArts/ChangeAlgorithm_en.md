@@ -139,52 +139,52 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "auto_search": {
         "algo_configs": [
           {
-            "name": "value",
+            "name": "string",
             "params": [
               {
-                "key": "value",
-                "type": "value",
-                "value": "value"
+                "key": "string",
+                "type": "string",
+                "value": "string"
               }
             ]
           }
         ],
         "reward_attrs": [
           {
-            "mode": "value",
-            "name": "value",
-            "regex": "value"
+            "mode": "string",
+            "name": "string",
+            "regex": "string"
           }
         ],
         "search_params": [
           {
-            "discrete_points_num": "value",
+            "discrete_points_num": "string",
             "discrete_values": [
               {}
             ],
-            "lower_bound": "value",
-            "name": "value",
-            "param_type": "value",
-            "upper_bound": "value"
+            "lower_bound": "string",
+            "name": "string",
+            "param_type": "string",
+            "upper_bound": "string"
           }
         ],
-        "skip_search_params": "value"
+        "skip_search_params": "string"
       }
     },
     "job_config": {
-      "boot_file": "value",
-      "code_dir": "value",
-      "command": "value",
+      "boot_file": "string",
+      "code_dir": "string",
+      "command": "string",
       "engine": {
-        "engine_id": "value",
-        "engine_name": "value",
-        "engine_version": "value",
-        "image_url": "value"
+        "engine_id": "string",
+        "engine_name": "string",
+        "engine_version": "string",
+        "image_url": "string"
       },
       "inputs": [
         {
-          "description": "value",
-          "name": "value",
+          "description": "string",
+          "name": "string",
           "remote_constraints": [
             {
               "attributes": [
@@ -192,15 +192,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                   "{*}": "value"
                 }
               ],
-              "data_type": "value"
+              "data_type": "string"
             }
           ]
         }
       ],
       "outputs": [
         {
-          "description": "value",
-          "name": "value"
+          "description": "string",
+          "name": "string"
         }
       ],
       "parameters": [
@@ -209,34 +209,34 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "editable": true,
             "required": true,
             "sensitive": true,
-            "type": "value",
+            "type": "string",
             "valid_range": [
               {}
             ],
-            "valid_type": "value"
+            "valid_type": "string"
           },
-          "description": "value",
+          "description": "string",
           "i18n_description": {
-            "description": "value",
-            "language": "value"
+            "description": "string",
+            "language": "string"
           },
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
       "parameters_customization": true
     },
     "metadata": {
-      "ai_project": "value",
-      "description": "value",
-      "id": 1,
-      "name": "value",
-      "workspace_id": "value"
+      "ai_project": "string",
+      "description": "string",
+      "id": 0,
+      "name": "string",
+      "workspace_id": "string"
     },
     "resource_requirements": [
       {
-        "key": "value",
-        "operator": "value",
+        "key": "string",
+        "operator": "string",
         "values": [
           {}
         ]

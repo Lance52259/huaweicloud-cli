@@ -62,9 +62,9 @@ hcloud MetaStudio CreateAudioRecordConfig --skeleton
 ```json
 {
   "body": {
-    "enable_audio_record": true,
-    "obs_bucket_name": "value",
-    "obs_endpoint": "value"
+    "enable_audio_record": false,
+    "obs_bucket_name": "Intelligent_Interaction_audio_record",
+    "obs_endpoint": "obs.cn-north-4.myhuaweicloud.com"
   },
   "path": {
     "project_id": "value"

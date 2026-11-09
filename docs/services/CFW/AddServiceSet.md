@@ -46,9 +46,9 @@ hcloud CFW AddServiceSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "object_id": "value"
+    "description": "this is a service set",
+    "name": "MyServiceSet",
+    "object_id": "789b00b6-9013-4245-9c41-6227e60f8a3f"
   },
   "path": {
     "project_id": "value"

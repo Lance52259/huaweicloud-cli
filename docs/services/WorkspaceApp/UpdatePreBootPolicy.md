@@ -47,8 +47,8 @@ hcloud WorkspaceApp UpdatePreBootPolicy --skeleton
     "ids": [
       {}
     ],
-    "is_pre_boot": true,
-    "pre_launch_policy": 1
+    "is_pre_boot": false,
+    "pre_launch_policy": 0
   },
   "path": {
     "app_group_id": "value",

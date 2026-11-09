@@ -58,7 +58,7 @@ hcloud HSS SwitchAppWhitelistPolicyHost --skeleton
         "host_id_list": [
           {}
         ],
-        "policy_id": "value"
+        "policy_id": "string"
       }
     ]
   },

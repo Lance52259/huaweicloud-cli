@@ -712,294 +712,294 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "configs": {
       "access_area_filter": [
         {
-          "area": "value",
-          "content_type": "value",
-          "content_value": "value",
-          "exception_ip": "value",
-          "type": "value"
+          "area": "CN_IN,AF",
+          "content_type": "file_directory",
+          "content_value": "/test/folder01,/test/folder02",
+          "exception_ip": "0.0.0.0",
+          "type": "black"
         }
       ],
       "browser_cache_rules": [
         {
-          "cache_type": "value",
+          "cache_type": "ttl",
           "condition": {
-            "match_type": "value",
-            "match_value": "value",
-            "priority": 1
+            "match_type": "full_path",
+            "match_value": "/test/*.jpg",
+            "priority": 10
           },
-          "ttl": 1,
-          "ttl_unit": "value"
+          "ttl": 20,
+          "ttl_unit": "h"
         }
       ],
-      "business_type": "value",
+      "business_type": "web",
       "cache_rules": [
         {
-          "follow_origin": "value",
-          "force_cache": "value",
-          "match_type": "value",
-          "match_value": "value",
-          "priority": 1,
-          "ttl": 1,
-          "ttl_unit": "value",
-          "url_parameter_type": "value",
-          "url_parameter_value": "value"
+          "follow_origin": "string",
+          "force_cache": "string",
+          "match_type": "string",
+          "match_value": "string",
+          "priority": 0,
+          "ttl": 0,
+          "ttl_unit": "string",
+          "url_parameter_type": "string",
+          "url_parameter_value": "string"
         }
       ],
       "cache_url_parameter_filter": {
-        "type": "value",
-        "value": "value"
+        "type": "del_params",
+        "value": "key1;key2"
       },
       "client_cert": {
-        "hosts": "value",
-        "status": "value",
-        "trusted_cert": "value"
+        "hosts": "string",
+        "status": "string",
+        "trusted_cert": "string"
       },
       "compress": {
-        "compress_max_length": 1,
-        "compress_min_length": 1,
-        "file_type": "value",
-        "status": "value",
-        "type": "value"
+        "compress_max_length": 0,
+        "compress_min_length": 0,
+        "file_type": "string",
+        "status": "string",
+        "type": "string"
       },
       "error_code_cache": [
         {
-          "code": 1,
-          "ttl": 1
+          "code": 403,
+          "ttl": 60
         }
       ],
       "error_code_redirect_rules": [
         {
-          "error_code": 1,
-          "execution_mode": "value",
-          "target_code": 1,
-          "target_link": "value"
+          "error_code": 400,
+          "execution_mode": "redirect",
+          "target_code": 301,
+          "target_link": "https://www.example.com/error.html"
         }
       ],
       "flexible_origin": [
         {
           "back_sources": [
             {
-              "http_port": 1,
-              "https_port": 1,
-              "ip_or_domain": "value",
-              "obs_bucket_type": "value",
-              "sources_type": "value"
+              "http_port": 0,
+              "https_port": 0,
+              "ip_or_domain": "string",
+              "obs_bucket_type": "string",
+              "sources_type": "string"
             }
           ],
-          "match_pattern": "value",
-          "match_type": "value",
+          "match_pattern": "string",
+          "match_type": "file_path",
           "priority": 1
         }
       ],
       "flow_limit_strategy": [
         {
-          "alarm_percent_threshold": 1,
-          "ban_time": 1,
-          "item_type": "value",
-          "limit_value": 1,
-          "strategy_type": "value"
+          "alarm_percent_threshold": 0,
+          "ban_time": 0,
+          "item_type": "string",
+          "limit_value": 0,
+          "strategy_type": "string"
         }
       ],
       "force_redirect": {
-        "redirect_code": 1,
-        "status": "value",
-        "type": "value"
+        "redirect_code": 0,
+        "status": "string",
+        "type": "string"
       },
       "hsts": {
-        "include_subdomains": "value",
-        "max_age": 1,
-        "status": "value"
+        "include_subdomains": "on",
+        "max_age": 50,
+        "status": "on"
       },
       "http_response_header": [
         {
-          "action": "value",
-          "name": "value",
-          "value": "value"
+          "action": "string",
+          "name": "string",
+          "value": "string"
         }
       ],
       "https": {
-        "certificate_name": "value",
-        "certificate_source": 1,
-        "certificate_type": "value",
-        "certificate_value": "value",
+        "certificate_name": "string",
+        "certificate_source": 0,
+        "certificate_type": "string",
+        "certificate_value": "string",
         "certificates": [
           {
-            "certificate_name": "value",
-            "certificate_source": 1,
-            "certificate_type": "value",
-            "certificate_value": "value",
-            "enc_certificate_value": "value",
-            "enc_private_key": "value",
-            "private_key": "value",
-            "scm_certificate_id": "value"
+            "certificate_name": "string",
+            "certificate_source": 0,
+            "certificate_type": "string",
+            "certificate_value": "string",
+            "enc_certificate_value": "string",
+            "enc_private_key": "string",
+            "private_key": "string",
+            "scm_certificate_id": "string"
           }
         ],
-        "enc_certificate_value": "value",
-        "enc_private_key": "value",
-        "http2_status": "value",
-        "https_status": "value",
-        "ocsp_stapling_status": "value",
-        "private_key": "value",
-        "scm_certificate_id": "value",
-        "tls_version": "value"
+        "enc_certificate_value": "string",
+        "enc_private_key": "string",
+        "http2_status": "string",
+        "https_status": "string",
+        "ocsp_stapling_status": "string",
+        "private_key": "string",
+        "scm_certificate_id": "string",
+        "tls_version": "string"
       },
       "https_tls_version": {
-        "cipher_suite": "value",
-        "cipher_suite_group": "value",
-        "tls_version": "value"
+        "cipher_suite": "string",
+        "cipher_suite_group": "string",
+        "tls_version": "string"
       },
       "ip_filter": {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
       "ip_frequency_limit": {
-        "qps": 1,
-        "status": "value"
+        "qps": 50,
+        "status": "on"
       },
-      "ipv6_accelerate": 1,
-      "origin_follow302_status": "value",
-      "origin_protocol": "value",
-      "origin_range_status": "value",
-      "origin_receive_timeout": 1,
+      "ipv6_accelerate": 0,
+      "origin_follow302_status": "string",
+      "origin_protocol": "string",
+      "origin_range_status": "string",
+      "origin_receive_timeout": 0,
       "origin_request_header": [
         {
-          "action": "value",
-          "name": "value",
+          "action": "set",
+          "name": "header",
           "value": "value"
         }
       ],
       "origin_request_url_rewrite": [
         {
-          "match_type": "value",
+          "match_type": "all",
           "priority": 1,
-          "source_url": "value",
-          "target_url": "value"
+          "source_url": "string",
+          "target_url": "string"
         }
       ],
       "quic": {
-        "status": "value"
+        "status": "on"
       },
       "referer": {
         "include_empty": true,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       },
-      "remark": "value",
+      "remark": "test",
       "remote_auth": {
         "remote_auth_rules": {
           "add_custom_args_rules": [
             {
-              "key": "value",
-              "type": "value",
-              "value": "value"
+              "key": "string",
+              "type": "string",
+              "value": "string"
             }
           ],
           "add_custom_headers_rules": [
             {
-              "key": "value",
-              "type": "value",
-              "value": "value"
+              "key": "string",
+              "type": "string",
+              "value": "string"
             }
           ],
-          "auth_failed_status": "value",
-          "auth_server": "value",
-          "auth_success_status": "value",
-          "file_type_setting": "value",
-          "request_method": "value",
-          "reserve_args": "value",
-          "reserve_args_setting": "value",
-          "reserve_headers": "value",
-          "reserve_headers_setting": "value",
-          "response_status": "value",
-          "specified_file_type": "value",
-          "timeout": 1,
-          "timeout_action": "value"
+          "auth_failed_status": "string",
+          "auth_server": "string",
+          "auth_success_status": "string",
+          "file_type_setting": "string",
+          "request_method": "string",
+          "reserve_args": "string",
+          "reserve_args_setting": "string",
+          "reserve_headers": "string",
+          "reserve_headers_setting": "string",
+          "response_status": "string",
+          "specified_file_type": "string",
+          "timeout": 0,
+          "timeout_action": "string"
         },
-        "remote_authentication": "value"
+        "remote_authentication": "string"
       },
       "request_limit_rules": [
         {
-          "limit_rate_after": 1,
-          "limit_rate_value": 1,
-          "limit_time": "value",
-          "match_type": "value",
-          "match_value": "value",
-          "priority": 1,
-          "status": "value",
-          "type": "value"
+          "limit_rate_after": 1024,
+          "limit_rate_value": 50,
+          "limit_time": "1211-2400,2200-2400",
+          "match_type": "all",
+          "match_value": "/test",
+          "priority": 50,
+          "status": "on",
+          "type": "size"
         }
       ],
       "request_url_rewrite": [
         {
           "condition": {
-            "match_type": "value",
-            "match_value": "value",
-            "priority": 1
+            "match_type": "full_path",
+            "match_value": "/test/*.jpg",
+            "priority": 10
           },
-          "execution_mode": "value",
-          "redirect_host": "value",
-          "redirect_status_code": 1,
-          "redirect_url": "value"
+          "execution_mode": "redirect",
+          "redirect_host": "http://www.example.com",
+          "redirect_status_code": 301,
+          "redirect_url": "/test/index.html"
         }
       ],
-      "service_area": "value",
-      "slice_etag_status": "value",
+      "service_area": "mainland_china",
+      "slice_etag_status": "string",
       "sni": {
-        "server_name": "value",
-        "status": "value"
+        "server_name": "test.example.com",
+        "status": "on"
       },
       "sources": [
         {
-          "bucket_access_key": "value",
-          "bucket_name": "value",
-          "bucket_region": "value",
-          "bucket_secret_key": "value",
-          "host_name": "value",
-          "http_port": 1,
-          "https_port": 1,
-          "obs_bucket_type": "value",
-          "obs_web_hosting_status": "value",
-          "origin_addr": "value",
-          "origin_type": "value",
-          "priority": 1,
-          "weight": 1
+          "bucket_access_key": "string",
+          "bucket_name": "string",
+          "bucket_region": "string",
+          "bucket_secret_key": "string",
+          "host_name": "string",
+          "http_port": 0,
+          "https_port": 0,
+          "obs_bucket_type": "string",
+          "obs_web_hosting_status": "string",
+          "origin_addr": "192.168.1.1",
+          "origin_type": "ipaddr",
+          "priority": 70,
+          "weight": 50
         }
       ],
       "url_auth": {
-        "backup_key": "value",
-        "expire_time": 1,
+        "backup_key": "string",
+        "expire_time": 0,
         "inherit_config": {
-          "inherit_time_type": "value",
-          "inherit_type": "value",
-          "status": "value"
+          "inherit_time_type": "string",
+          "inherit_type": "string",
+          "status": "string"
         },
-        "key": "value",
-        "match_rule": "value",
-        "match_type": "value",
-        "sign_arg": "value",
-        "sign_method": "value",
-        "status": "value",
-        "time_arg": "value",
-        "time_format": "value",
-        "type": "value"
+        "key": "string",
+        "match_rule": "string",
+        "match_type": "string",
+        "sign_arg": "string",
+        "sign_method": "string",
+        "status": "string",
+        "time_arg": "string",
+        "time_format": "string",
+        "type": "string"
       },
       "user_agent_filter": {
         "include_empty": true,
-        "type": "value",
+        "type": "string",
         "ua_list": [
           {}
         ],
-        "value": "value"
+        "value": "string"
       },
       "video_seek": {
         "enable_flv_by_time_seek": true,
         "enable_video_seek": true,
-        "end_parameter": "value",
-        "start_parameter": "value"
+        "end_parameter": "string",
+        "start_parameter": "string"
       },
       "websocket": {
-        "status": "value",
-        "timeout": 1
+        "status": "string",
+        "timeout": 0
       }
     }
   },

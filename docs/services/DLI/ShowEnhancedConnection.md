@@ -34,17 +34,15 @@ hcloud DLI ShowEnhancedConnection --cli-profile=profileName --project_id=value -
 成功响应（HTTP 200）字段：
 
 ```text
-  available_queue_info
-    array    各个队列创建对等连接的信息。
-  available_queue_info.err_msg
+  available_queue_info.[N].err_msg
     string    状态为失败时的详细报错信息。
-  available_queue_info.name
+  available_queue_info.[N].name
     string    队列名称。
-  available_queue_info.peer_id
+  available_queue_info.[N].peer_id
     string    对等连接ID。
-  available_queue_info.status
+  available_queue_info.[N].status
     string    连接状态。CREATING：跨源连接正在创建中；ACTIVE：跨源连接创建成功，与目的地址连接正常；FAILED：跨源连接创建失败。
-  available_queue_info.update_time
+  available_queue_info.[N].update_time
     integer    更新时间。
   create_time
     integer    创建连接的时间。为UTC的时间戳。
@@ -52,23 +50,19 @@ hcloud DLI ShowEnhancedConnection --cli-profile=profileName --project_id=value -
     string    对应服务的子网网络标识。
   dest_vpc_id
     string    对应服务的虚拟私有云标识。
-  elastic_resource_pools
-    array    各个弹性资源池创建对等连接的信息。
-  elastic_resource_pools.err_msg
+  elastic_resource_pools.[N].err_msg
     string    状态为失败时的详细报错信息。
-  elastic_resource_pools.name
+  elastic_resource_pools.[N].name
     string    队列名称。
-  elastic_resource_pools.peer_id
+  elastic_resource_pools.[N].peer_id
     string    对等连接ID。
-  elastic_resource_pools.status
+  elastic_resource_pools.[N].status
     string    连接状态。CREATING：跨源连接正在创建中；ACTIVE：跨源连接创建成功，与目的地址连接正常；FAILED：跨源连接创建失败。
-  elastic_resource_pools.update_time
+  elastic_resource_pools.[N].update_time
     integer    更新时间。
-  hosts
-    array    用户自定义主机信息。
-  hosts.ip
+  hosts.[N].ip
     string    主机对应的IPv4地址。
-  hosts.name
+  hosts.[N].name
     string    自定义主机名称。长度128，数字字母下划线("_")横杠("-")句点(".")组成，字母开头。
   id
     string    连接ID，用于标识跨源连接的UUID。

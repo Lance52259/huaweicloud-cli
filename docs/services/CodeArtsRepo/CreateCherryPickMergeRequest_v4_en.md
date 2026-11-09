@@ -50,8 +50,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch": "value",
-    "message": "value",
+    "branch": "string",
+    "message": "string",
     "with_new_merge_request": true
   },
   "path": {
@@ -73,6 +73,16 @@ hcloud CodeArtsRepo CreateCherryPickMergeRequest/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  state
+    string    Cherry pick result
+  title
+    string    Cherry pick title
+  cherry_pick_branch_name
+    string    Cherry pick temporary branch name.
+```
 
 ## Output Examples
 

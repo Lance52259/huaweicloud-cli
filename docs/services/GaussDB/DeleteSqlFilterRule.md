@@ -53,13 +53,13 @@ hcloud GaussDB DeleteSqlFilterRule --skeleton
   "body": {
     "sql_filter_rules": [
       {
-        "node_id": "value",
+        "node_id": "c01a5645eb2c4fb6a9373542f5366e50no07",
         "rules": [
           {
             "patterns": [
               {}
             ],
-            "sql_type": "value"
+            "sql_type": "SELECT"
           }
         ]
       }

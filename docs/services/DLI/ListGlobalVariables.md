@@ -38,25 +38,23 @@ hcloud DLI ListGlobalVariables --cli-profile=profileName --project_id=value
 ```text
   count
     integer    全局变量总数
-  global_vars
-    array    全局变量
-  global_vars.create_time
+  global_vars.[N].create_time
     integer    创建时间。为UTC的时间戳。
-  global_vars.id
+  global_vars.[N].id
     integer    全局变量ID
-  global_vars.is_sensitive
+  global_vars.[N].is_sensitive
     boolean    是否为敏感变量
-  global_vars.project_id
+  global_vars.[N].project_id
     string    项目ID
-  global_vars.update_time
+  global_vars.[N].update_time
     integer    更新时间。为UTC的时间戳。
-  global_vars.user_id
+  global_vars.[N].user_id
     string    用户ID
-  global_vars.user_name
+  global_vars.[N].user_name
     string    用户名称
-  global_vars.var_name
+  global_vars.[N].var_name
     string    变量名称
-  global_vars.var_value
+  global_vars.[N].var_value
     string    变量的值
   is_success
     boolean    请求执行是否成功。“true”表示请求执行成功。

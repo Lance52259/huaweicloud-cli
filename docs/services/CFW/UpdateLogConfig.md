@@ -58,15 +58,15 @@ hcloud CFW UpdateLogConfig --skeleton
 ```json
 {
   "body": {
-    "fw_instance_id": "value",
-    "lts_access_log_stream_enable": 1,
-    "lts_access_log_stream_id": "value",
-    "lts_attack_log_stream_enable": 1,
-    "lts_attack_log_stream_id": "value",
-    "lts_enable": 1,
-    "lts_flow_log_stream_enable": 1,
-    "lts_flow_log_stream_id": "value",
-    "lts_log_group_id": "value"
+    "fw_instance_id": "string",
+    "lts_access_log_stream_enable": 0,
+    "lts_access_log_stream_id": "string",
+    "lts_attack_log_stream_enable": 0,
+    "lts_attack_log_stream_id": "string",
+    "lts_enable": 0,
+    "lts_flow_log_stream_enable": 0,
+    "lts_flow_log_stream_id": "string",
+    "lts_log_group_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -31,6 +31,16 @@ hcloud GaussDBforNoSQL ShowBackupPolicy --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  backup_policy.keep_days
+    integer    Number of days to retain the generated backup files.
+  backup_policy.period
+    string    Backup cycle configuration. Data will be automatically backed up on the selected days every week.
+  backup_policy.start_time
+    string    Backup time window. Automated backups will be triggered during the backup time window.
+```
 
 ## Output Examples
 
@@ -43,14 +53,6 @@ hcloud GaussDBforNoSQL ShowBackupPolicy --cli-profile=profileName --project_id=v
     "period": "1,2,4,5,6",
     "start_time": "19:00-20:00"
   }
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

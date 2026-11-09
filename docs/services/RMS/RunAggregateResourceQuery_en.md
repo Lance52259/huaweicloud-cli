@@ -34,6 +34,14 @@ hcloud RMS RunAggregateResourceQuery --cli-profile=profileName --aggregator_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  query_info.select_fields.[N]
+    array<string>    Specifies the field name.
+  results.[N]
+    array<object>    Specifies the ResourceQL query result.
+```
 
 ## Output Examples
 

@@ -107,10 +107,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "extendParam": {
-      "decMasterFlavor": "value",
-      "isAutoPay": "value"
+      "decMasterFlavor": "string",
+      "isAutoPay": "string"
     },
-    "flavorResize": "value",
+    "flavorResize": "string",
     "skippedTasks": [
       {}
     ]

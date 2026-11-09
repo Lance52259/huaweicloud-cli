@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "id": 1,
-    "name": "value",
+    "name": "varTest",
     "variable": [
       {}
     ],

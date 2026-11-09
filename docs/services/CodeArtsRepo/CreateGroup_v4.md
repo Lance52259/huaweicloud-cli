@@ -44,10 +44,10 @@ hcloud CodeArtsRepo CreateGroup/v4 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "parent_id": 1,
-    "visibility": "value"
+    "description": "string",
+    "name": "string",
+    "parent_id": 0,
+    "visibility": "public"
   },
   "path": {
     "project_id": "value"
@@ -67,6 +67,20 @@ hcloud CodeArtsRepo CreateGroup/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  description
+    string    代码组描述信息
+  full_name
+    string    代码组全名
+  id
+    integer    代码组id
+  name
+    string    错误码
+  visibility
+    string    可见性, private public
+```
 
 ## 输出示例
 

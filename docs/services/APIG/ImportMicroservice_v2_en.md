@@ -52,8 +52,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Timeout allowed for APIG to request the backend service. You can set the maximum timeout using the backend_timeout configuration item. The maximum value is 600,000, and the default value is 5000.
     
     Unit: ms.
-  --cce_info
-    optional    object    body    -
   --cce_info.app_name
     optional    string    body    App name. Start with a letter, and include only letters, digits, periods (.), hyphens (-), and underscores (_). (1 to 64 characters)
   --cce_info.cluster_id
@@ -81,8 +79,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - deployment
     - statefulset
     - daemonset
-  --cce_service_info
-    optional    object    body    -
   --cce_service_info.cluster_id
     optional    string    body    CCE cluster ID.
   --cce_service_info.namespace
@@ -95,8 +91,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Whether CORS is supported. By default, it is not supported.
     - true: Supported.
     - false: Not supported.
-  --cse_info
-    optional    object    body    -
   --cse_info.engine_id
     optional    string    body    Microservice engine ID.
   --cse_info.service_id
@@ -154,66 +148,66 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "apis": [
       {
-        "match_mode": "value",
-        "name": "value",
-        "req_method": "value",
-        "req_uri": "value"
+        "match_mode": "NORMAL",
+        "name": "api_name",
+        "req_method": "GET",
+        "req_uri": "/test"
       }
     ],
-    "auth_type": "value",
-    "backend_timeout": 1,
+    "auth_type": "IAM",
+    "backend_timeout": 3000,
     "cce_info": {
-      "app_name": "value",
-      "cluster_id": "value",
-      "label_key": "value",
+      "app_name": "name",
+      "cluster_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+      "label_key": "app",
       "label_value": "value",
       "labels": [
         {
-          "label_name": "value",
-          "label_value": "value"
+          "label_name": "clusterid",
+          "label_value": "c429700c-5dc4-482a-9c0e-99f6c0635113"
         }
       ],
-      "namespace": "value",
-      "port": 1,
-      "version": "value",
-      "workload_type": "value"
+      "namespace": "default",
+      "port": 80,
+      "version": "v1",
+      "workload_type": "deployment"
     },
     "cce_service_info": {
-      "cluster_id": "value",
-      "namespace": "value",
-      "port": 1,
-      "service_name": "value"
+      "cluster_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+      "namespace": "default",
+      "port": 80,
+      "service_name": "name"
     },
-    "cors": true,
+    "cors": false,
     "cse_info": {
-      "engine_id": "value",
-      "service_id": "value",
-      "version": "value"
+      "engine_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+      "service_id": "92919f98fba80c2df13cc285c983946c90e635ff",
+      "version": "1.0.0"
     },
     "group_info": {
-      "app_id": "value",
-      "group_id": "value",
-      "group_name": "value"
+      "app_id": "9d075537ff314a5e8e5c98bf29549b89",
+      "group_id": "9d075537ff314a5e8e5c98bf29549b89",
+      "group_name": "api_group_001"
     },
     "nacos_info": {
-      "cluster_name": "value",
-      "group_name": "value",
-      "namespace": "value",
+      "cluster_name": "string",
+      "group_name": "string",
+      "namespace": "e525eafa-f7d7-4029-83d9-008937f9d468",
       "server_config": [
         {
-          "grpc_port": 1,
-          "ip_address": "value",
-          "port": 1
+          "grpc_port": 0,
+          "ip_address": "127.0.0.1",
+          "port": 0
         }
       ],
-      "service_name": "value",
+      "service_name": "string",
       "user_info": {
-        "password": "value",
-        "user_name": "value"
+        "password": "string",
+        "user_name": "string"
       }
     },
-    "protocol": "value",
-    "service_type": "value"
+    "protocol": "HTTPS",
+    "service_type": "CSE"
   },
   "path": {
     "instance_id": "value",
@@ -234,6 +228,27 @@ hcloud APIG ImportMicroservice/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  api_group_id
+    string    API group ID.
+  apis.[N].id
+    string    API ID.
+  apis.[N].match_mode
+    string    API matching mode.
+    - SWA: Prefix match.
+    - NORMAL: Exact match.
+    Default value: SWA
+  apis.[N].name
+    string    API name.
+  apis.[N].req_method
+    string    Request method.
+  apis.[N].req_uri
+    string    Request path.
+  vpc_channel_id
+    string    VPC channel ID.
+```
 
 ## Output Examples
 

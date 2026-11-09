@@ -54,7 +54,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "chk_feature_id": 1,
         "enabled": 1,
-        "feature_configure": "value",
+        "feature_configure": "/guiserver/rule/create;/guiserver/rule/update",
         "protective_action": 1
       }
     ]

@@ -33,8 +33,8 @@ A DRF ViewSet for BatchConfig.
     optional    integer    query    评测id
   --evaluation_name
     optional    string    query    评测名称
-  --evaluations.[N]
-    optional    array<integer>    query    -
+  --evaluations
+    optional    array    query    -
   --generalization_id
     optional    integer    query    泛化任务id
   --group_id
@@ -85,7 +85,7 @@ hcloud Octopus ListSimBatchConfigs --skeleton
     "description": "value",
     "evaluation_id": 1,
     "evaluation_name": "value",
-    "evaluations.[N]": [
+    "evaluations": [
       "value1"
     ],
     "generalization_id": 1,
@@ -123,93 +123,77 @@ hcloud Octopus ListSimBatchConfigs --cli-profile=profileName --cli-jsonInput=req
     string    -
   previous
     string    -
-  results
-    array    -
-  results.algorithm
-    string    关联算法项目
-  results.algorithm_name
-    string    算法名称
-  results.batch_size
-    integer    任务数量
-  results.builtins_evaluation
-    boolean    是否使用内置评测
-  results.created_at
-    number    -
-  results.custom_evaluation_image
-    string    关联评测镜像
-  results.custom_simulator_image_id
-    integer    镜像管理中的仿真器镜像的版本id
-  results.datahub
-    boolean    是否使用datahub
-  results.description
-    string    描述
-  results.duration
-    string    子任务最大运行时长
-  results.evaluation_info
-    object    评测配置信息
-  results.evaluation_info.config
-    object    内置评测配置信息
-  results.evaluation_info.config.id
-    integer    项目id
-  results.evaluation_info.config.name
-    string    项目名称
-  results.evaluation_info.image
-    object    镜像信息
-  results.evaluation_info.image.id
-    integer    项目id
-  results.evaluation_info.image.image_id
-    integer    镜像id
-  results.evaluation_info.image.image_version
-    string    镜像版本
-  results.evaluation_info.image.name
-    string    项目名称
-  results.evaluations
-    array    关联评测管理项目
-  results.id
+  results.[N].url
+    string    -
+  results.[N].id
     integer    -
-  results.msg_notify_method
-    object    消息通知
-  results.msg_notify_method.mail
-    array    消息通知邮箱
-  results.name
+  results.[N].created_at
+    number    -
+  results.[N].updated_at
+    number    -
+  results.[N].scenarios.group_ids.[N]
+    array<integer>    场景库id信息
+  results.[N].scenarios.generalization_ids.[N]
+    array<integer>    泛化任务id信息
+  results.[N].scenarios.suit_ids.[N]
+    array<integer>    测试套件id信息
+  results.[N].msg_notify_method.mail.[N]
+    array<string>    消息通知邮箱
+  results.[N].algorithm
+    string    关联算法项目
+  results.[N].algorithm_name
+    string    算法名称
+  results.[N].builtins_evaluation
+    boolean    是否使用内置评测
+  results.[N].custom_evaluation_image
+    string    关联评测镜像
+  results.[N].custom_simulator_image_id
+    integer    镜像管理中的仿真器镜像的版本id
+  results.[N].evaluation_info.image.id
+    integer    项目id
+  results.[N].evaluation_info.image.name
+    string    项目名称
+  results.[N].evaluation_info.image.image_id
+    integer    镜像id
+  results.[N].evaluation_info.image.image_version
+    string    镜像版本
+  results.[N].evaluation_info.config.id
+    integer    项目id
+  results.[N].evaluation_info.config.name
+    string    项目名称
+  results.[N].batch_size
+    integer    任务数量
+  results.[N].duration
+    string    子任务最大运行时长
+  results.[N].repeat_times
+    integer    重复运行次数
+  results.[N].name
     string    名称
-  results.passing_score
-    integer    融合评测通过分数
-  results.priority
-    object    优先级,取值越大，优先级越高。
-    
-    * `120` - S
+  results.[N].description
+    string    描述
+  results.[N].simulator_name
+    string    仿真器名称,取值范围:A,B,C,D,E
+  results.[N].record_mode
+    integer    * `0` - 不录制
+    * `1` - 录制
+  results.[N].priority
+    integer    * `120` - S
     * `100` - A
     * `80` - B
     * `60` - C
     * `40` - D
-  results.record_mode
-    object    录制模式
-    
-    * `0` - 不录制
-    * `1` - 录制
-  results.repeat_times
-    integer    重复运行次数
-  results.scenario_set_id
-    integer    景资源组ID
-  results.scenario_type
+  results.[N].datahub
+    boolean    是否使用datahub
+  results.[N].passing_score
+    integer    融合评测通过分数
+  results.[N].scenario_type
     integer    场景资源类型
-  results.scenarios
-    object    场景信息
-  results.scenarios.generalization_ids
-    array    泛化任务id信息
-  results.scenarios.group_ids
-    array    场景库id信息
-  results.scenarios.suit_ids
-    array    测试套件id信息
-  results.simulator_name
-    string    仿真器名称,取值范围:A,B,C,D,E
-  results.triggerable
+  results.[N].scenario_set_id
+    integer    景资源组ID
+  results.[N].triggerable
     boolean    是否可通过流水线功能触发
-  results.updated_at
-    number    -
-  results.url
-    string    -
+  results.[N].evaluations.[N]
+    array<string>    关联评测管理项目
 ```
 
 ## 输出示例

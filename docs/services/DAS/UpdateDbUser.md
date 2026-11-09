@@ -47,8 +47,8 @@ hcloud DAS UpdateDbUser --skeleton
 ```json
 {
   "body": {
-    "db_user_password": "value",
-    "db_username": "value"
+    "db_user_password": "string",
+    "db_username": "string"
   },
   "path": {
     "db_user_id": "value",

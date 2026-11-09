@@ -43,8 +43,8 @@ hcloud EC AddEcnWithIeg --skeleton
 ```json
 {
   "body": {
-    "ieg_id": "value",
-    "region_id": "value"
+    "ieg_id": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+    "region_id": "cn-north-4"
   },
   "path": {
     "domain_id": "value",
@@ -68,10 +68,6 @@ hcloud EC AddEcnWithIeg --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  created_at
-    string    创建时间
-  health_status
-    string    健康状态
   id
     string    企业连接网络绑定智能企业网关ID
   ieg_id
@@ -80,6 +76,10 @@ hcloud EC AddEcnWithIeg --cli-profile=profileName --cli-jsonInput=request.json
     string    区域ID
   status
     string    状态
+  health_status
+    string    健康状态
+  created_at
+    string    创建时间
 ```
 
 ## 输出示例

@@ -62,6 +62,26 @@ hcloud IdentityCenterPortalAPI ListAccountAgencies --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  agency_list.[N].account_id
+    string    Globally unique account ID assigned to a user.
+  agency_list.[N].agency_name
+    string    Name of the agency or trust agency assigned to a user.
+  agency_list.[N].permission_set_name
+    string    Name of a permission set.
+  agency_list.[N].agency_urn
+    string    Uniform Resource Name (URN) of an agency or trust agency.
+  agency_list.[N].description
+    string    Description.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of records returned on this page.
+```
 
 ## Output Examples
 

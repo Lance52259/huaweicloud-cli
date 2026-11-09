@@ -57,7 +57,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "actionType": "value"
+    "actionType": "string"
   },
   "path": {
     "name": "value",

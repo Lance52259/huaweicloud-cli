@@ -53,11 +53,11 @@ hcloud VPCEP BatchAddEndpointServicePermissions --skeleton
 ```json
 {
   "body": {
-    "permission_type": "value",
+    "permission_type": "domainId",
     "permissions": [
       {
-        "description": "value",
-        "permission": "value"
+        "description": "string",
+        "permission": "string"
       }
     ]
   },

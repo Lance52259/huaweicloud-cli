@@ -29,6 +29,38 @@ hcloud GA ShowLogtank --cli-profile=profileName --logtank_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  logtank.id
+    string    云日志ID。
+  logtank.domain_id
+    string    租户ID。
+  logtank.project_id
+    string    项目ID。
+  logtank.resource_type
+    string    云日志的资源类型。
+    取值范围：
+    LISTENER：监听器
+  logtank.resource_id
+    string    开启云日志的资源ID。
+  logtank.log_group_id
+    string    云日志组ID。
+  logtank.log_stream_id
+    string    云日志流ID。
+  logtank.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  logtank.created_at
+    string    创建时间。
+  logtank.updated_at
+    string    更新时间。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

@@ -47,7 +47,7 @@ hcloud CFW BatchDeleteAddressItems --skeleton
     "address_item_ids": [
       {}
     ],
-    "set_id": "value"
+    "set_id": "string"
   },
   "path": {
     "project_id": "value"

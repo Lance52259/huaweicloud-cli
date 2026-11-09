@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "status": "value",
-    "vault_id": "value"
+    "status": "accepted",
+    "vault_id": "string"
   },
   "path": {
     "image_id": "value",

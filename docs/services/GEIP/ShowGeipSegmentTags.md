@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --resource_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP的ID
 ```
 
 ## 请求示例
@@ -32,6 +32,32 @@ hcloud GEIP ShowGeipSegmentTags --cli-profile=profileName --X-Apig-AppCode=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  tags.[N].key
+    string    - 功能说明：标签名称
+    - 约束：
+      - 创建的预定义标签如果与已有的预定义标签完全相同，则会覆盖已有的预定义标签；若只有“键”相同，“值”不同，则为新创建的预定义标签。
+      - 键的长度最大36字符，由英文字母、数字、下划线、中划线、中文字符组成。
+      - 单个资源最多可以添加20个标签。
+  tags.[N].value
+    string    - 功能说明：标签值
+    - 约束：
+      - 值的长度最大43字符，由英文字母、数字、下划线、点、中划线、中文字符组成。
+  sys_tags.[N].key
+    string    - 功能说明：标签名称
+    - 约束：
+      - 创建的预定义标签如果与已有的预定义标签完全相同，则会覆盖已有的预定义标签；若只有“键”相同，“值”不同，则为新创建的预定义标签。
+      - 键的长度最大36字符，由英文字母、数字、下划线、中划线、中文字符组成。
+      - 单个资源最多可以添加20个标签。
+  sys_tags.[N].value
+    string    - 功能说明：标签值
+    - 约束：
+      - 值的长度最大43字符，由英文字母、数字、下划线、点、中划线、中文字符组成。
+```
 
 ## 输出示例
 

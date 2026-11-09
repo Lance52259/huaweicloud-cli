@@ -22,10 +22,10 @@
     optional    integer    query    每页的数量
   --marker
     optional    string    query    分页标识
-  --pay_mode.[N]
-    optional    array<string>    query    付费模式
-  --period_num.[N]
-    optional    array<integer>    query    购买时长
+  --pay_mode
+    optional    array    query    付费模式
+  --period_num
+    optional    array    query    购买时长
   --zone_code
     optional    string    query    地区编码
 ```
@@ -52,10 +52,10 @@ hcloud CloudPond ListStorageGears/v2 --skeleton
   "query": {
     "limit": 1,
     "marker": "value",
-    "pay_mode.[N]": [
+    "pay_mode": [
       "value1"
     ],
-    "period_num.[N]": [
+    "period_num": [
       "value1"
     ],
     "zone_code": "value"
@@ -78,38 +78,35 @@ hcloud CloudPond ListStorageGears/v2 --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前页数量。
+  storage_gears.[N].id
+    string    存储档位ID
+  storage_gears.[N].gear
+    integer    存储阶梯值, 如：35TB
+  storage_gears.[N].storage_type
+    string    存储类型. SAS:高IO,SSD:超高IO [VS_SMALL_CAP,VS_MEDIUM_CAP,VS_LARGE_CAP 视图存储](tag:cmcc)
+  storage_gears.[N].product_info.cloud_service_type
+    string    云服务类型
+  storage_gears.[N].product_info.resource_type
+    string    资源类型
+  storage_gears.[N].product_info.resource_spec_code
+    string    资源编码
+  storage_gears.[N].zone_code
+    string    部署地区
+  storage_gears.[N].sale_cycles.[N].pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  storage_gears.[N].sale_cycles.[N].period_type
+    string    包周期类型
+    - year：包年
+  storage_gears.[N].sale_cycles.[N].period_num
+    integer    周期数量
   page_info.next_marker
     string    下一页标识。
-  storage_gears
-    array    支持的存储档位列表
-  storage_gears.gear
-    integer    存储阶梯值, 如：35TB
-  storage_gears.id
-    string    存储档位ID
-  storage_gears.product_info
-    string    -
-  storage_gears.product_info.cloud_service_type
-    string    云服务类型
-  storage_gears.product_info.resource_spec_code
-    string    资源编码
-  storage_gears.product_info.resource_type
-    string    资源类型
-  storage_gears.sale_cycles
-    array    -
-  storage_gears.sale_cycles.pay_mode
-    string    -
-  storage_gears.sale_cycles.period_num
-    integer    周期数量
-  storage_gears.sale_cycles.period_type
-    string    -
-  storage_gears.storage_type
-    string    存储类型. SAS:高IO,SSD:超高IO [VS_SMALL_CAP,VS_MEDIUM_CAP,VS_LARGE_CAP 视图存储](tag:cmcc)
-  storage_gears.zone_code
-    string    部署地区
+  page_info.current_count
+    integer    当前页数量。
 ```
 
 ## 输出示例

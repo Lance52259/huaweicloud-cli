@@ -48,7 +48,7 @@ hcloud eiHealth CopyData/v1 --skeleton
     "sub_paths": [
       {}
     ],
-    "target_folder": "value"
+    "target_folder": "target/"
   },
   "path": {
     "eihealth_project_id": "value",

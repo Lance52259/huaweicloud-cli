@@ -264,32 +264,32 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cicd_id": "value",
+    "cicd_id": "abc",
     "iac_scan_info": {
-      "configuration_mode": "value",
-      "path": "value"
+      "configuration_mode": "local_directory",
+      "path": "abc"
     },
-    "image_name": "value",
+    "image_name": "busybox",
     "image_scan_info": {
-      "image_name": "value",
-      "image_version": "value",
+      "image_name": "abc",
+      "image_version": "abc",
       "is_blocking": true,
-      "login_password": "value",
-      "login_user_name": "value",
-      "namespace": "value",
-      "pipeline_type": "value",
-      "repository_address": "value",
-      "scan_type": "value"
+      "login_password": "abc123",
+      "login_user_name": "user",
+      "namespace": "namespacexx",
+      "pipeline_type": "jenkins",
+      "repository_address": "myharbor",
+      "scan_type": "local_image"
     },
-    "image_version": "value",
+    "image_version": "v2",
     "is_blocking": true,
     "is_iac_scan": true,
     "is_image_scan": true,
-    "login_password": "value",
-    "login_user_name": "value",
-    "namespace": "value",
-    "repository_address": "value",
-    "scan_type": "value"
+    "login_password": "abc123",
+    "login_user_name": "user",
+    "namespace": "organization",
+    "repository_address": "myharbor",
+    "scan_type": "local_image"
   },
   "path": {
     "project_id": "value"

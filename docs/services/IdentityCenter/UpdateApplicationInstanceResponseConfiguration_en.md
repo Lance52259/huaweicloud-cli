@@ -22,12 +22,16 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Application instance ID. Its prefix is **app-ins-**.
   --instance_id
     required    string    path    Globally unique ID of an IAM Identity Center instance.
+  --response_config
+    required    string    body    Application attribute configuration.
   --response_config.ttl
     required    string    body    Session expiration time.
   --response_config.properties.{*}.source.[N]
     optional    array<string>    body    Attribute mapping value.
   --response_config.relay_state
     optional    string    body    Relay state.
+  --response_config.subject
+    optional    string    body    Subject attribute mapping configuration.
   --response_config.subject.source.[N]
     optional    array<string>    body    Attribute mapping value.
 ```
@@ -57,13 +61,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           ]
         }
       },
-      "relay_state": "value",
+      "relay_state": "string",
       "subject": {
         "source": [
           {}
         ]
       },
-      "ttl": "value"
+      "ttl": "string"
     }
   },
   "path": {

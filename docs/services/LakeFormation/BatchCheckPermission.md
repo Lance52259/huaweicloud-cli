@@ -75,26 +75,26 @@ hcloud LakeFormation BatchCheckPermission --skeleton
   "body": {
     "access_request": [
       {
-        "action": "value",
+        "action": "ALTER",
         "principal": [
           {
-            "principal_name": "value",
-            "principal_source": "value",
-            "principal_type": "value"
+            "principal_name": "user1",
+            "principal_source": "IAM",
+            "principal_type": "USER"
           }
         ],
         "resource": {
-          "catalog": "value",
-          "column": "value",
+          "catalog": "catalog1",
+          "column": "c1",
           "columns": [
             {}
           ],
-          "database": "value",
-          "dataset": "value",
-          "function": "value",
-          "resource_type": "value",
-          "table": "value",
-          "uri": "value"
+          "database": "db1",
+          "dataset": "dataset1",
+          "function": "func1",
+          "resource_type": "CATALOG",
+          "table": "tb1",
+          "uri": "string"
         }
       }
     ]

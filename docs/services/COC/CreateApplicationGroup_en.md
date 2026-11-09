@@ -57,27 +57,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "application_id": "value",
-    "component_id": "value",
-    "name": "value",
-    "region_id": "value",
-    "related_domain_id": "value",
+    "application_id": "string",
+    "component_id": "id",
+    "name": "name",
+    "region_id": "region",
+    "related_domain_id": "domainId",
     "relation_configurations": [
       {
         "parameters": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       }
     ],
-    "sync_mode": "value",
+    "sync_mode": "string",
     "sync_rules": [
       {
-        "ep_id": "value",
-        "rule_tags": "value"
+        "ep_id": "string",
+        "rule_tags": "string"
       }
     ],
-    "vendor": "value"
+    "vendor": "RMS"
   }
 }
 ```

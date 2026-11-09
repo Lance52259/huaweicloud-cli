@@ -64,7 +64,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "subnet_id_list": [
           {}
         ],
-        "vpc_id": "value"
+        "vpc_id": "VpcId"
       }
     ]
   },

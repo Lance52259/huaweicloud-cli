@@ -34,6 +34,12 @@ hcloud GA AddIpGroupIp --cli-profile=profileName --ip_group_id=value --ip_list.[
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

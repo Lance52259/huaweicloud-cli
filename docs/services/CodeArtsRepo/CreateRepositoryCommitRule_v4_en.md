@@ -185,23 +185,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "allowed_binary_file_name_regex": "value",
+    "allowed_binary_file_name_regex": "string",
     "allowed_modify_binary": true,
-    "author_email_regex": "value",
-    "author_regex": "value",
+    "author_email_regex": "string",
+    "author_regex": "string",
     "binary_gate_enabled": true,
-    "branch_name": "value",
-    "commit_message_negative_regex": "value",
-    "commit_message_regex": "value",
-    "effective_date": "value",
-    "max_file_size": 1,
-    "name": "value",
+    "branch_name": "string",
+    "commit_message_negative_regex": "string",
+    "commit_message_regex": "string",
+    "effective_date": "string",
+    "max_file_size": 0,
+    "name": "string",
     "privileged_user_ids": [
       {}
     ],
-    "prohibited_file_name_regex": "value",
+    "prohibited_file_name_regex": "string",
     "skip_rule_check": true,
-    "skip_rule_end_date": "value"
+    "skip_rule_end_date": "string"
   },
   "path": {
     "repository_id": 1
@@ -221,6 +221,144 @@ hcloud CodeArtsRepo CreateRepositoryCommitRule/v4 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition:**
+    Primary key ID.
+    **Value range:**
+    N/A.
+  repository_id
+    integer    **Definition:**
+    Repository ID.
+    **Value range:**
+    N/A.
+  commit_message_regex
+    string    **Definition:**
+    Commit message match.
+  commit_message_negative_regex
+    string    **Definition:**
+    Commit message negative match.
+  prohibited_file_name_regex
+    string    **Definition:**
+    File name that cannot be submitted.
+  author_email_regex
+    string    **Definition:**
+    Committer's email address.
+  max_file_size
+    integer    **Definition:**
+    Maximum size of a single file, in MB.
+  allowed_max_file_size
+    integer    **Definition:**
+    Maximum size of a single file, in MB.
+  effective_date
+    string    **Definition:**
+    Rule effective time.
+  binary_gate_enabled
+    boolean    **Definition:**
+    Whether to forbid new binary files (invalid for privileged users).
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - **true**: Binary files cannot be added.
+    - **false**: Binary files can be added.
+  privileged_users.[N].id
+    integer    **Definition:**
+    User ID.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].username
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: activated
+    - blocked: disabled
+  privileged_users.[N].service_license_status
+    integer    **Definition:**
+    Service-level permission status. **0**: Disabled; **1**: Enabled.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].name_cn
+    string    **Definition:**
+    Username in Chinese.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].nick_name
+    string    **Definition:**
+    User alias.
+    **Constraints:**
+    N/A.
+  privileged_users.[N].tenant_name
+    string    **Definition:**
+    Tenant name.
+    **Constraints:**
+    N/A.
+  allowed_modify_binary
+    boolean    **Definition:**
+    Whether to allow changes to binary files (privileged users excepted).
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - **true**: Binary files can be modified.
+    - **false**: Binary files cannot be modified.
+  allowed_binary_file_name_regex
+    string    **Definition:**
+    Binary file whitelist (that can be imported to the database).
+  author_regex
+    string    **Definition:**
+    Committer.
+  updated_at
+    string    **Definition:**
+    Update time.
+  name
+    string    **Definition:**
+    Rule name.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  branch_name
+    string    **Definition:**
+    Branch rule.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  created_at
+    string    **Definition:**
+    Creation time.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  skip_rule_check
+    boolean    **Definition**:
+    Rule detection is skipped.
+    **Constraints**:
+    This parameter is available only for the CR repository.
+  skip_rule_end_date
+    string    **Definition**:
+    Expiration time of rule skipping, for example, 2025-8-19.
+    **Constraints**:
+    This parameter is available only for the CR repository.
+```
 
 ## Output Examples
 

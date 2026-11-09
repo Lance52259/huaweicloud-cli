@@ -42,6 +42,12 @@ hcloud CodeArtsRepo ShowFileContent/v4 --cli-profile=profileName --repository_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    File list.
+```
 
 ## Output Examples
 

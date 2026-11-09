@@ -56,8 +56,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "custom_num_tags": {
       "{*}": {
-        "from": 1,
-        "to": 1
+        "from": 0,
+        "to": 0
       }
     },
     "custom_tags": {
@@ -66,7 +66,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       ]
     },
     "force": true,
-    "item_id": "value"
+    "item_id": "string"
   },
   "path": {
     "project_id": "value",

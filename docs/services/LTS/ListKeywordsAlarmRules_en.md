@@ -69,6 +69,38 @@ Successful response (HTTP 200) fields:
     array    Keyword Details
   keywords_alarm_rules.keywords_requests.condition
     string    -
+  keywords_alarm_rules.keywords_requests.conditions
+    array    -
+  keywords_alarm_rules.keywords_requests.conditions.alarm_level
+    string    **Parameter description:**
+    Alarm level.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - Info
+    - Minor
+    - Major
+    - Critical
+    **Default value:**
+    N/A.
+  keywords_alarm_rules.keywords_requests.conditions.condition
+    string    **Parameter description:**
+    Trigger condition. An alarm is triggered when this condition is met.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  keywords_alarm_rules.keywords_requests.conditions.number
+    integer    **Parameter description:**
+    Number of matches. An alarm is triggered when the number of logs returned by the keyword search reaches the specified number.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
   keywords_alarm_rules.keywords_requests.custom_date
     string    -
   keywords_alarm_rules.keywords_requests.custom_date.end
@@ -79,6 +111,8 @@ Successful response (HTTP 200) fields:
     integer    -
   keywords_alarm_rules.keywords_requests.custom_date.start_unit
     string    -
+  keywords_alarm_rules.keywords_requests.eps_id
+    string    -
   keywords_alarm_rules.keywords_requests.is_time_range_relative
     boolean    -
   keywords_alarm_rules.keywords_requests.keywords
@@ -87,9 +121,13 @@ Successful response (HTTP 200) fields:
     string    -
   keywords_alarm_rules.keywords_requests.log_group_name
     string    -
+  keywords_alarm_rules.keywords_requests.log_group_name_alias
+    string    -
   keywords_alarm_rules.keywords_requests.log_stream_id
     string    -
   keywords_alarm_rules.keywords_requests.log_stream_name
+    string    -
+  keywords_alarm_rules.keywords_requests.log_stream_name_alias
     string    -
   keywords_alarm_rules.keywords_requests.number
     integer    -
@@ -97,6 +135,18 @@ Successful response (HTTP 200) fields:
     integer    -
   keywords_alarm_rules.keywords_requests.search_time_range_unit
     string    -
+  keywords_alarm_rules.keywords_requests.time_range
+    string    -
+  keywords_alarm_rules.keywords_requests.time_range.end_time
+    integer    Search end time (UTC, in ms).
+  keywords_alarm_rules.keywords_requests.time_range.end_time_lt
+    boolean    Indicates whether to include the search end time. The default value is false.
+  keywords_alarm_rules.keywords_requests.time_range.sql_time_zone
+    string    Time zone information. The default value is UTC.
+  keywords_alarm_rules.keywords_requests.time_range.start_time
+    integer    Search start time (UTC, in ms).
+  keywords_alarm_rules.keywords_requests.time_range.start_time_gt
+    boolean    Indicates whether to include the start time. The default value is false.
   keywords_alarm_rules.notification_frequency
     integer    Notification frequency, in minutes.
   keywords_alarm_rules.projectId
@@ -148,21 +198,38 @@ Successful response (HTTP 200) fields:
       "keywords_requests": [
         {
           "condition": "string",
+          "conditions": [
+            {
+              "alarm_level": "CRITICAL",
+              "condition": "cpu_usage \u003e 80",
+              "number": 5
+            }
+          ],
           "custom_date": {
             "end": 0,
             "end_unit": "string",
             "start": 0,
             "start_unit": "string"
           },
+          "eps_id": "string",
           "is_time_range_relative": true,
           "keywords": "string",
           "log_group_id": "string",
           "log_group_name": "string",
+          "log_group_name_alias": "string",
           "log_stream_id": "string",
           "log_stream_name": "string",
+          "log_stream_name_alias": "string",
           "number": 0,
           "search_time_range": 0,
-          "search_time_range_unit": "string"
+          "search_time_range_unit": "string",
+          "time_range": {
+            "end_time": 0,
+            "end_time_lt": true,
+            "sql_time_zone": "string",
+            "start_time": 0,
+            "start_time_gt": true
+          }
         }
       ],
       "notification_frequency": 0,

@@ -102,9 +102,9 @@ hcloud RDS UpdateBackupUsageAlarmConfig --skeleton
 ```json
 {
   "body": {
-    "alarm_enabled": "value",
-    "increment_percent": 1,
-    "threshold_percent": 1
+    "alarm_enabled": "ON",
+    "increment_percent": 10,
+    "threshold_percent": 90
   },
   "path": {
     "project_id": "value"

@@ -48,11 +48,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name": "value",
     "region_id": "value",
     "site_code": "value"
@@ -72,6 +72,36 @@ hcloud CC ListBandwidthPackageSites/v3 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  bandwidth_package_sites.[N].id
+    string    Instance ID.
+  bandwidth_package_sites.[N].site_code
+    string    Site code.
+  bandwidth_package_sites.[N].region_id
+    string    Region ID.
+  bandwidth_package_sites.[N].site_type
+    string    Site type. The default type is region.
+  bandwidth_package_sites.[N].name_cn
+    string    Instance name.
+  bandwidth_package_sites.[N].name_en
+    string    Instance name.
+  bandwidth_package_sites.[N].description
+    string    Description. Angle brackets (<>) are not allowed.
+  bandwidth_package_sites.[N].created_at
+    string    Creation time. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  bandwidth_package_sites.[N].updated_at
+    string    Update time. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+```
 
 ## Output Examples
 

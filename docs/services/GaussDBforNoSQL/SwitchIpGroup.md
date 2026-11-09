@@ -49,11 +49,11 @@ hcloud GaussDBforNoSQL SwitchIpGroup --skeleton
     "enabled": true,
     "ip_groups": [
       {
-        "description": "value",
-        "ip": "value"
+        "description": "some description",
+        "ip": "123.123.123.0/24"
       }
     ],
-    "type": "value"
+    "type": "blackList"
   },
   "path": {
     "instance_id": "value",

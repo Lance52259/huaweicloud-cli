@@ -124,10 +124,10 @@ hcloud iDMEClassicAPI CollectHistoryData --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "endTime": "value",
-      "startTime": "value"
+      "endTime": "2023-12-02T03:03:07.695+0000",
+      "startTime": "2023-12-02T03:03:07.695+0000"
     }
   },
   "path": {

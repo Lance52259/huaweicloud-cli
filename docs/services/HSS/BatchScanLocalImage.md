@@ -78,24 +78,24 @@ hcloud HSS BatchScanLocalImage --skeleton
 ```json
 {
   "body": {
-    "end_latest_scan_time": 1,
-    "end_latest_update_time": 1,
+    "end_latest_scan_time": 0,
+    "end_latest_update_time": 0,
     "image_info_list": [
       {
-        "image_digest": "value",
-        "image_id": "value",
-        "image_name": "value",
-        "image_version": "value"
+        "image_digest": "",
+        "image_id": "",
+        "image_name": "",
+        "image_version": ""
       }
     ],
-    "image_name": "value",
-    "image_size": 1,
-    "image_version": "value",
-    "local_image_type": "value",
+    "image_name": "string",
+    "image_size": 0,
+    "image_version": "string",
+    "local_image_type": "string",
     "operate_all": true,
-    "scan_status": "value",
-    "start_latest_scan_time": 1,
-    "start_latest_update_time": 1
+    "scan_status": "string",
+    "start_latest_scan_time": 0,
+    "start_latest_update_time": 0
   },
   "path": {
     "project_id": "value"

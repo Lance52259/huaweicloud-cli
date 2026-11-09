@@ -119,8 +119,8 @@ hcloud GaussDB UpdateProxyPrivateDnsName --skeleton
 ```json
 {
   "body": {
-    "new_dns_name": "value",
-    "vpc_id": "value"
+    "new_dns_name": "string",
+    "vpc_id": "string"
   },
   "path": {
     "instance_id": "value",

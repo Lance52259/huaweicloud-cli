@@ -36,27 +36,25 @@ Successful response (HTTP 200) fields:
 ```text
   request_id
     string    Specifies the request ID.
-  vif_peer_detection
-    string    -
-  vif_peer_detection.domain_id
-    string    Specifies the account ID.
-  vif_peer_detection.end_time
-    string    Specifies when the detection was ended.
   vif_peer_detection.id
     string    Specifies the ID of the connectivity detection task for the virtual interface peer.
-  vif_peer_detection.loss_ratio
-    integer    Specifies the packet loss rate.
+  vif_peer_detection.vif_peer_id
+    string    Specifies the ID of the virtual interface peer.
   vif_peer_detection.project_id
     string    Specifies the tenant ID.
+  vif_peer_detection.domain_id
+    string    Specifies the account ID.
   vif_peer_detection.start_time
     string    Specifies when the detection was started.
+  vif_peer_detection.end_time
+    string    Specifies when the detection was ended.
   vif_peer_detection.status
     string    Specifies the detection status. The value can be:
     - **processing**: The detection is in progress.
     - **complete**: The detection is complete.
     - **error**: The detection exits unexpectedly.
-  vif_peer_detection.vif_peer_id
-    string    Specifies the ID of the virtual interface peer.
+  vif_peer_detection.loss_ratio
+    integer    Specifies the packet loss rate.
 ```
 
 ## Output Examples

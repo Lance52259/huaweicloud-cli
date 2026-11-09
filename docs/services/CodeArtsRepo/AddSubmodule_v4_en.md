@@ -61,11 +61,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch_name": "value",
-    "commit_message": "value",
-    "file_path": "value",
-    "subrepo_branch": "value",
-    "subrepo_id": "value"
+    "branch_name": "string",
+    "commit_message": "string",
+    "file_path": "string",
+    "subrepo_branch": "string",
+    "subrepo_id": "string"
   },
   "path": {
     "repository_id": 1
@@ -85,6 +85,16 @@ hcloud CodeArtsRepo AddSubmodule/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    **Definition**
+    Successful creation commit ID.
+  status
+    string    **Definition**
+    Creation return status.
+```
 
 ## Output Examples
 

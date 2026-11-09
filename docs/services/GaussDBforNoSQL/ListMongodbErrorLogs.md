@@ -58,15 +58,15 @@ hcloud GaussDBforNoSQL ListMongodbErrorLogs --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "node_id": "value",
-    "severity": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "node_id": "string",
+    "severity": "Warning",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

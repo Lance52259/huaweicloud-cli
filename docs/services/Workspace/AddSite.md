@@ -52,15 +52,15 @@ hcloud Workspace AddSite --skeleton
     "site_configs": [
       {
         "access_config": {
-          "access_mode": "value",
-          "dedicated_cidrs": "value"
+          "access_mode": "INTERNET",
+          "dedicated_cidrs": "192.168.0.0/24;10.0.0.0/16"
         },
-        "availability_zone": "value",
+        "availability_zone": "string",
         "network_config": {
           "subnet_ids": [
             {}
           ],
-          "vpc_id": "value"
+          "vpc_id": "string"
         }
       }
     ]

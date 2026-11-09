@@ -38,24 +38,24 @@ hcloud VPN ShowVpnAccessPolicy --cli-profile=profileName --project_id=value --po
 ```text
   access_policy
     string    VPN访问策略请求体对象
-  access_policy.created_at
-    string    创建时间
-  access_policy.description
-    string    访问策略描述
-  access_policy.dest_ip_cidrs
-    array    目的IP网段列表
   access_policy.id
     string    访问策略ID
   access_policy.name
     string    访问策略名称
   access_policy.type
     string    访问策略类型
-  access_policy.updated_at
-    string    更新时间
   access_policy.user_group_id
     string    关联用户组ID
   access_policy.user_group_name
     string    关联用户组名称
+  access_policy.description
+    string    访问策略描述
+  access_policy.dest_ip_cidrs.[N]
+    array<string>    目的IP网段列表
+  access_policy.created_at
+    string    创建时间
+  access_policy.updated_at
+    string    更新时间
   request_id
     string    请求ID
 ```

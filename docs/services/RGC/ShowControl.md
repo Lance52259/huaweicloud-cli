@@ -29,6 +29,42 @@ hcloud RGC ShowControl --cli-profile=profileName --control_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identifier
+    string    控制策略ID。
+  implementation
+    string    策略类别。
+  guidance
+    string    实施建议。
+  resource.[N]
+    array<string>    治理资源。
+  service
+    string    控制策略所属服务。
+  behavior
+    string    控制策略类型。包括主动性控制策略Proactive、检测性控制策略Detective、预防性控制策略Preventive。
+  control_objective
+    string    控制策略目标。
+  framework.[N]
+    array<string>    治理策略来自的框架。
+  artifacts.[N].content.en
+    string    英文策略内容。
+  artifacts.[N].content.ch
+    string    中文策略内容。
+  artifacts.[N].type
+    string    策略类型。
+  aliases.[N]
+    array<string>    控制策略别名。
+  owner
+    string    控制策略来源。
+  severity
+    string    控制策略严重性。
+  version
+    string    控制策略版本。
+  release_date
+    string    控制策略发布时间。
+```
 
 ## 输出示例
 

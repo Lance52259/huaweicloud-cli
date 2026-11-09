@@ -19,8 +19,8 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -56,14 +56,14 @@ hcloud CC ListGlobalConnectionBandwidthSites/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name_cn": "value",
     "name_en": "value",
     "site_code": "value",
@@ -84,6 +84,20 @@ hcloud CC ListGlobalConnectionBandwidthSites/v3 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  site_infos.[N]
+    array<string>    站点信息。
+```
 
 ## 输出示例
 

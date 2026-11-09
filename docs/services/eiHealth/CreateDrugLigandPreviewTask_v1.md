@@ -52,15 +52,15 @@ hcloud eiHealth CreateDrugLigandPreviewTask/v1 --skeleton
 ```json
 {
   "body": {
-    "count_limit": 1,
+    "count_limit": 0,
     "generate_3d": true,
     "ligand_file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "preview_count": 1
+    "preview_count": 0
   },
   "path": {
     "eihealth_project_id": "value",

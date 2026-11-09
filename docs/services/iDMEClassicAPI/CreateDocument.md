@@ -294,20 +294,20 @@ hcloud iDMEClassicAPI CreateDocument --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "create_user_id": "value",
-      "document_id": "value",
-      "id": "value",
-      "instance_id": "value",
-      "model_name": "value",
-      "modifier": "value",
-      "organization_id": "value",
-      "parent_document_id": "value",
-      "template_id": "value",
-      "title": "value",
-      "type": "value",
-      "wiki_id": "value"
+      "create_user_id": "string",
+      "document_id": "string",
+      "id": "string",
+      "instance_id": "string",
+      "model_name": "string",
+      "modifier": "string",
+      "organization_id": "string",
+      "parent_document_id": "string",
+      "template_id": "string",
+      "title": "string",
+      "type": "string",
+      "wiki_id": "string"
     }
   },
   "path": {

@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "package_ids": [
       {}
     ],
-    "startup_mode": 1
+    "startup_mode": 0
   },
   "path": {
     "project_id": "value"

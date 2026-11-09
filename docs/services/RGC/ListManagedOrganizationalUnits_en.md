@@ -33,6 +33,18 @@ hcloud RGC ListManagedOrganizationalUnits --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  managed_organizational_units.[N]
+    array<string>    Information about a registered OU.
+  page_info
+    string    Number of records displayed on the current page.
+  page_info.next_marker
+    string    Used in the marker request parameter to get the next part of the output. Repeat this operation until the response element comes back as null. If present, more output is available than that included in the current response.
+  page_info.current_count
+    integer    Number of records displayed on the current page.
+```
 
 ## Output Examples
 

@@ -28,6 +28,20 @@ hcloud Organizations ShowOrganization --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  organization.id
+    string    Unique ID of an organization.
+  organization.urn
+    string    Uniform resource name of the organization.
+  organization.management_account_id
+    string    Unique ID of the organization's management account.
+  organization.management_account_name
+    string    Name of the organization's management account.
+  organization.created_at
+    string    Time when the organization was created.
+```
 
 ## Output Examples
 

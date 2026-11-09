@@ -46,11 +46,11 @@ hcloud CodeArtsBuild UpdateJobGroup --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
-    "id": "value",
-    "name": "value",
-    "parent_id": "value",
-    "project_id": "value"
+    "group_id": "61cd2b1179a74c54853ca1da822dfe21",
+    "id": "66936fb8ea74472dbe7b05a46a50e62c",
+    "name": "测试分组",
+    "parent_id": "b13c933bbc6f4d09a98ef09e4cc07e17",
+    "project_id": "923785f9674548259144259077bc6a98"
   },
   "path": {
     "project_id": "value"

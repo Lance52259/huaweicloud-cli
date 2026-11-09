@@ -90,6 +90,37 @@ hcloud CodeArtsRepo ListRepositoryWebhookLogs/v4 --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Webhook log ID.
+  [N].web_hook_id
+    integer    **Definition:**
+    Webhook ID.
+  [N].trigger
+    string    **Definition:**
+    Trigger type.
+  [N].url
+    string    **Definition:**
+    Request address.
+  [N].response_status
+    string    **Definition:**
+    Response status. The default value is the response code. If the Webhook address does not return a response or other exceptions occur, internal error is recorded.
+  [N].execution_duration
+    number    **Definition:**
+    Response duration, in seconds.
+  [N].uuid
+    string    **Definition:**
+    Each time the Webhook sends a message, the request body contains the **uuid** field. The value here is the **uuid** field of the record.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+  [N].updated_at
+    string    **Definition:**
+    Update time.
+```
 
 ## Output Examples
 

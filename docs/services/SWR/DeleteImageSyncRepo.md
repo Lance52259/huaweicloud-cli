@@ -42,8 +42,8 @@ hcloud SWR DeleteImageSyncRepo --skeleton
 ```json
 {
   "body": {
-    "remoteNamespace": "value",
-    "remoteRegionId": "value"
+    "remoteNamespace": "string",
+    "remoteRegionId": "string"
   },
   "path": {
     "namespace": "value",

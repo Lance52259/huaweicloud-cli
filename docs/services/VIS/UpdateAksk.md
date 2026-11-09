@@ -46,8 +46,8 @@ hcloud VIS UpdateAksk --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "access_key": "value",

@@ -48,7 +48,7 @@ hcloud IoTDA CheckCertificate --skeleton
 ```json
 {
   "body": {
-    "verify_content": "value"
+    "verify_content": "string"
   },
   "path": {
     "certificate_id": "value",

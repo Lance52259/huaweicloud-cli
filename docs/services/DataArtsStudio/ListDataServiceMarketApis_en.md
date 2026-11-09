@@ -64,18 +64,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asc_or_desc": "value",
-    "auth_type": "value",
-    "is_authorized": true,
-    "is_hot_recently": true,
-    "is_owner": true,
-    "is_release_recently": true,
-    "is_update_recently": true,
-    "limit": 1,
-    "market_sort_type": "value",
-    "offset": 1,
-    "success_and_failure_rate": true,
-    "visibility": "value"
+    "asc_or_desc": "asc",
+    "auth_type": "APP",
+    "is_authorized": false,
+    "is_hot_recently": false,
+    "is_owner": false,
+    "is_release_recently": false,
+    "is_update_recently": false,
+    "limit": 12,
+    "market_sort_type": "updateTime",
+    "offset": 0,
+    "success_and_failure_rate": false,
+    "visibility": "WORKSPACE"
   },
   "path": {
     "project_id": "value"

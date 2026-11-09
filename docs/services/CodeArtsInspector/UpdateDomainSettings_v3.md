@@ -50,15 +50,15 @@ hcloud CodeArtsInspector UpdateDomainSettings/v3 --skeleton
 ```json
 {
   "body": {
-    "domain_id": "value",
+    "domain_id": "2ec0993b8572455aacf14b6f9288b167",
     "http_headers": {
       "{*}": "value"
     },
-    "login_cookies": "value",
-    "login_password": "value",
-    "login_url": "value",
-    "login_username": "value",
-    "verify_url": "value"
+    "login_cookies": "string",
+    "login_password": "string",
+    "login_url": "string",
+    "login_username": "string",
+    "verify_url": "string"
   },
   "path": {
     "project_id": "value"

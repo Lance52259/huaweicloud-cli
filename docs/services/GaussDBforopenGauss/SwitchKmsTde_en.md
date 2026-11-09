@@ -82,9 +82,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "kms_project_name": "value",
-    "kms_tde_key_id": "value",
-    "kms_tde_status": "value"
+    "kms_project_name": "cn-southwest-244",
+    "kms_tde_key_id": "ca0da073-20a4-451d-812d-67f35d4d91f1",
+    "kms_tde_status": "on"
   },
   "path": {
     "instance_id": "value",

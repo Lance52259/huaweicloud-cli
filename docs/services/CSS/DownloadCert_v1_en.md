@@ -32,8 +32,8 @@ hcloud CSS DownloadCert/v1 --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  file
-    string    File stream
+  
+        -
 ```
 
 ## Output Examples

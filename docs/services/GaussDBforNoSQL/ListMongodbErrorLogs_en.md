@@ -58,15 +58,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "node_id": "value",
-    "severity": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "node_id": "string",
+    "severity": "Warning",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",
@@ -87,6 +87,23 @@ hcloud GaussDBforNoSQL ListMongodbErrorLogs --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  error_logs.[N].line_num
+    string    Serial number of a log line
+  error_logs.[N].log_time
+    string    Log generation time (UTC time).
+    The format is yyyy-mm-ddThh:mm:ssZ. Where T refers to the beginning of a time; Z indicates the time zone offset. For example, the Beijing time offset is +0800.
+  error_logs.[N].node_id
+    string    ID of a node.
+  error_logs.[N].node_name
+    string    Node name.
+  error_logs.[N].raw_message
+    string    Description information.
+  error_logs.[N].severity
+    string    Log level.
+```
 
 ## Output Examples
 
@@ -104,14 +121,6 @@ hcloud GaussDBforNoSQL ListMongodbErrorLogs --cli-profile=profileName --cli-json
       "severity": "Warning"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

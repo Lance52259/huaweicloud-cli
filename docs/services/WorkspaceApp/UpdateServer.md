@@ -49,9 +49,9 @@ hcloud WorkspaceApp UpdateServer --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "XXX公司 软件开发应用服务器组",
     "maintain_status": true,
-    "name": "value"
+    "name": "流程开发应用服务器组"
   },
   "path": {
     "project_id": "value",

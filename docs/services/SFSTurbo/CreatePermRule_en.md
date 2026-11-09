@@ -58,9 +58,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rules": [
       {
-        "ip_cidr": "value",
-        "rw_type": "value",
-        "user_type": "value"
+        "ip_cidr": "string",
+        "rw_type": "string",
+        "user_type": "string"
       }
     ]
   },

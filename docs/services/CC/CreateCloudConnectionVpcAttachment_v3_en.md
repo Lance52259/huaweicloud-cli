@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --vpc_attachment
-    required    object    body    -
   --vpc_attachment.cloud_connection_region_id
     required    string    body    Region ID of the cloud connection.
   --vpc_attachment.cloud_connection_site_code
@@ -56,18 +54,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vpc_attachment": {
-      "cloud_connection_region_id": "value",
-      "cloud_connection_site_code": "value",
-      "description": "value",
-      "name": "value",
-      "vpc_id": "value",
-      "vpc_project_id": "value",
-      "vpc_virsubnet_id": "value"
+      "cloud_connection_region_id": "region-abc",
+      "cloud_connection_site_code": "site-abc",
+      "description": "description",
+      "name": "name",
+      "vpc_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "vpc_project_id": "32f7402e18154ce5861c9989df956394",
+      "vpc_virsubnet_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -84,6 +82,44 @@ hcloud CC CreateCloudConnectionVpcAttachment/v3 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  vpc_attachment.id
+    string    Instance ID.
+  vpc_attachment.name
+    string    Instance name.
+  vpc_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  vpc_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  vpc_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  vpc_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  vpc_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  vpc_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  vpc_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  vpc_attachment.vpc_id
+    string    VPC ID.
+  vpc_attachment.vpc_project_id
+    string    Project ID of the VPC.
+  vpc_attachment.vpc_virsubnet_id
+    string    VPC subnet ID.
+  vpc_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

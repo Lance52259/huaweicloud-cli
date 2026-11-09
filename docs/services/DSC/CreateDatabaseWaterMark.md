@@ -50,9 +50,9 @@ hcloud DSC CreateDatabaseWaterMark --skeleton
   "body": {
     "columns": [
       {
-        "name": "value",
+        "name": "string",
         "primary_key": true,
-        "type": "value"
+        "type": "INTEGER"
       }
     ],
     "data": [
@@ -60,8 +60,8 @@ hcloud DSC CreateDatabaseWaterMark --skeleton
         "{*}": "value"
       }
     ],
-    "watermark_content": "value",
-    "watermark_key": "value"
+    "watermark_content": "string",
+    "watermark_key": "string"
   },
   "path": {
     "project_id": "value"

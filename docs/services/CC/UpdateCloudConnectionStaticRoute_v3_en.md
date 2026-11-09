@@ -22,8 +22,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --id
     required    string    path    Instance ID.
-  --static_route
-    required    object    body    -
   --static_route.description
     optional    string    body    Resource description. Angle brackets (<>) are not allowed.
 ```
@@ -46,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "static_route": {
-      "description": "value"
+      "description": "description"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value",
-    "id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -69,6 +67,40 @@ hcloud CC UpdateCloudConnectionStaticRoute/v3 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  static_route.id
+    string    Instance ID.
+  static_route.domain_id
+    string    ID of the account that the instance belongs to.
+  static_route.cloud_connection_id
+    string    Cloud connection ID.
+  static_route.segment_id
+    string    Cloud connection segment ID.
+  static_route.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  static_route.state
+    string    Cloud connection static route status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  static_route.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.destination
+    string    Destination.
+  static_route.attachments.[N]
+    array<string>    The next hop attachments.
+  static_route.is_blackhole
+    boolean    Whether the route is a blackhole route. The default value is **false**.
+```
 
 ## Output Examples
 

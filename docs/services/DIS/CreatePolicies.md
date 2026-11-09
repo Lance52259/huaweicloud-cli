@@ -55,10 +55,10 @@ hcloud DIS CreatePolicies --skeleton
 ```json
 {
   "body": {
-    "action_type": "value",
-    "effect": "value",
-    "principal_name": "value",
-    "stream_id": "value"
+    "action_type": "putRecords",
+    "effect": "accept",
+    "principal_name": "principalName",
+    "stream_id": "string"
   },
   "path": {
     "project_id": "value",

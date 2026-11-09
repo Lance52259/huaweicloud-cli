@@ -65,7 +65,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_name": "value",
+    "group_name": "test",
     "host_id_list": [
       {}
     ]

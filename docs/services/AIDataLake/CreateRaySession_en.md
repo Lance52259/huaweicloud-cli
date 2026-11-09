@@ -30,10 +30,20 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-47 characters, combination of Chinese characters, letters, numbers, hyphens, periods, and spaces。
     **Default Value**: N/A.
+  --name
+    required    string    body    **Parameter Description**: JobName.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-47 characters, combination of English letters, numbers and hyphens.
+    **Default Value**: N/A.
   --description
     optional    string    body    **Parameter Description**: Description information。
     **Constraints**: N/A.
     **Value Range**: 0-1024 characters。
+    **Default Value**: N/A.
+  --description
+    optional    string    body    **Parameter Description**: Description information.
+    **Constraints**: N/A.
+    **Value Range**: 0~1024。
     **Default Value**: N/A.
 ```
 
@@ -54,9 +64,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "endpoint_name": "value",
-    "name": "value"
+    "description": {},
+    "endpoint_name": "string",
+    "name": {}
   },
   "path": {
     "workspace_id": "value"
@@ -76,9 +86,86 @@ hcloud AIDataLake CreateRaySession --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  session_id
+    string    **Parameter Description**: Session ID。
+    **Value Range**: Length is 1-36 characters, combination of English letters, numbers and hyphens。
+  secret_name
+    string    **Parameter Description**: Pod-agency Secret name, used for mounting federation identity credentials. Returns empty string in non-AIHub federation authentication scenarios.
+    **Constraints**: N/A.
+    **Value Range**: Length does not exceed 256 characters, returns empty string when empty.
+    **Default Value**: Empty string。
+  ray_grpc_server_port
+    string    **Parameter Description**: Ray cluster GRPC connection port number。
+    **Constraints**: N/A.
+    **Value Range**: Length does not exceed 5 characters, returns empty string when empty。
+    **Default Value**: Empty string。
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "ray_grpc_server_port": "10001",
+  "secret_name": "pod_agency_myAgency_001234_20260717120000",
+  "session_id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## Common Error Codes
 

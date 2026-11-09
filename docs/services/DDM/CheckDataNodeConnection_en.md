@@ -120,10 +120,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "infos": [
       {
-        "endpoint": "value",
-        "password": "value",
-        "rds_instance_id": "value",
-        "username": "value"
+        "endpoint": "endpoint",
+        "password": "password",
+        "rds_instance_id": "rds_instance_id",
+        "username": "username"
       }
     ]
   },
@@ -146,6 +146,42 @@ hcloud DDM CheckDataNodeConnection --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  rds_check_infos.[N].error_code
+    string    **Parameter Explanation**：
+    
+    Error code.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  rds_check_infos.[N].error_message
+    string    **Parameter Explanation**：
+    
+    Error message.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  rds_check_infos.[N].rds_instance_id
+    string    **Parameter Explanation**：
+    
+    RDS instance ID, this parameter is the unique identifier of the instance.
+    
+    **Parameter Range**：
+    
+    Must consist of English letters and digits, with a suffix of in09, and a length of 36 characters.
+  rds_check_infos.[N].success
+    string    **Parameter Explanation**：
+    
+    Whether successful.
+    
+    **Parameter Range**：
+    
+    False or true.
+```
 
 ## Output Examples
 

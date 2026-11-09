@@ -138,26 +138,26 @@ hcloud IoTAnalytics CreateDatasource --skeleton
   "body": {
     "content": {
       "api_content": {
-        "name": "value"
+        "name": "string"
       },
       "dcs_content": {
-        "dcs_type": "value",
-        "endpoint_service_id": "value",
-        "endpoint_service_name": "value",
-        "password": "value",
-        "port": 1
+        "dcs_type": "string",
+        "endpoint_service_id": "string",
+        "endpoint_service_name": "string",
+        "password": "string",
+        "port": 0
       },
       "dis_content": {
-        "ak": "value",
-        "project_id": "value",
-        "sk": "value",
-        "stream_name": "value"
+        "ak": "string",
+        "project_id": "string",
+        "sk": "string",
+        "stream_name": "string"
       },
       "edge_content": {
-        "iotda_instance_id": "value",
+        "iotda_instance_id": "string",
         "rules": [
           {
-            "app_id": "value",
+            "app_id": "string",
             "products": [
               {}
             ]
@@ -165,19 +165,19 @@ hcloud IoTAnalytics CreateDatasource --skeleton
         ]
       },
       "function_graph_content": {
-        "ak": "value",
-        "final_url": "value",
-        "function_name": "value",
-        "orig_url": "value",
-        "project_id": "value",
-        "sk": "value",
-        "verify_body": "value"
+        "ak": "string",
+        "final_url": "string",
+        "function_name": "string",
+        "orig_url": "string",
+        "project_id": "string",
+        "sk": "string",
+        "verify_body": "string"
       },
       "iotda_content": {
-        "iotda_instance_id": "value",
+        "iotda_instance_id": "string",
         "rules": [
           {
-            "app_id": "value",
+            "app_id": "string",
             "products": [
               {}
             ]
@@ -187,55 +187,55 @@ hcloud IoTAnalytics CreateDatasource --skeleton
       "kafka_content": {
         "auth_info": {
           "sasl_plain_auth_info": {
-            "password": "value",
-            "username": "value"
+            "password": "string",
+            "username": "string"
           },
-          "security_protocol": "value"
+          "security_protocol": "string"
         },
         "broker_infos": [
           {
-            "ip": "value",
-            "port": 1
+            "ip": "string",
+            "port": 0
           }
         ],
-        "connection_type": "value",
-        "instance_id": "value",
+        "connection_type": "string",
+        "instance_id": "string",
         "vpcep_infos": [
           {
-            "kafka_broker_ip": "value",
-            "vpcep_client_port": 1,
-            "vpcep_service_id": "value",
-            "vpcep_service_name": "value"
+            "kafka_broker_ip": "string",
+            "vpcep_client_port": 0,
+            "vpcep_service_id": "string",
+            "vpcep_service_name": "string"
           }
         ]
       },
       "model_arts_content": {
-        "access_address": "value",
-        "ak": "value",
-        "project_id": "value",
-        "service_name": "value",
-        "sk": "value",
-        "verify_body": "value"
+        "access_address": "string",
+        "ak": "string",
+        "project_id": "string",
+        "service_name": "string",
+        "sk": "string",
+        "verify_body": "string"
       },
       "node_content": {
-        "site_id": "value",
+        "site_id": "string",
         "sqllist": [
           {}
         ]
       },
       "obs_content": {
-        "ak": "value",
-        "bucket_name": "value",
-        "sk": "value"
+        "ak": "string",
+        "bucket_name": "string",
+        "sk": "string"
       },
       "smn_content": {
-        "ak": "value",
-        "project_id": "value",
-        "sk": "value"
+        "ak": "string",
+        "project_id": "string",
+        "sk": "string"
       }
     },
-    "name": "value",
-    "type": "value"
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

@@ -36,11 +36,9 @@ Successful response (HTTP 200) fields:
 ```text
   enabled
     boolean    true: enabled. false: disabled.
-  ip_groups
-    array    List of IP addresses or network segments in an IP address group.
-  ip_groups.description
+  ip_groups.[N].description
     string    Remarks. The value contains a maximum of 255 characters.
-  ip_groups.ip
+  ip_groups.[N].ip
     string    IP address or network segment. IPv4 and IPv6 are supported.
   type
     string    Type option. The options are as follows: - whiteList: indicates the whitelist. Only the specified IP address or network segment can be accessed. - blackList: indicates the blacklist. The specified IP address or network segment cannot be accessed.
@@ -51,16 +49,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "enabled": true,
-  "ip_groups": [
-    {
-      "description": "some description",
-      "ip": "123.123.123.0/24"
-    }
-  ],
-  "type": "blackList"
-}
+"string"
 ```
 
 ## Common Error Codes

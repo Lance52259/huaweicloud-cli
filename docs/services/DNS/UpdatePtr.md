@@ -42,11 +42,11 @@ hcloud DNS UpdatePtr --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "ptrdnames": [
       {}
     ],
-    "ttl": 1
+    "ttl": 0
   },
   "path": {
     "ptr_id": "value"

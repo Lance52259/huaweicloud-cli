@@ -78,24 +78,24 @@ hcloud BSS ListCustomerselfResourceRecordDetails --skeleton
 ```json
 {
   "body": {
-    "bill_cycle_begin": "value",
-    "bill_cycle_end": "value",
+    "bill_cycle_begin": "2023-08-10T00:00:00Z",
+    "bill_cycle_end": "2023-08-10T00:00:00Z",
     "bill_type": 1,
     "charge_mode": 1,
-    "cloud_service_type": "value",
-    "cycle": "value",
-    "enterprise_project_id": "value",
-    "include_zero_record": true,
-    "limit": 1,
-    "method": "value",
-    "offset": 1,
-    "payer_account_id": "value",
-    "query_type": "value",
-    "region": "value",
-    "res_instance_id": "value",
-    "resource_type": "value",
+    "cloud_service_type": "hws.service.type.obs",
+    "cycle": "2018-12",
+    "enterprise_project_id": "6fbcf2f3-3164-4d32-9a3e-a8886dc38c24",
+    "include_zero_record": "true",
+    "limit": 10,
+    "method": "string",
+    "offset": 0,
+    "payer_account_id": "string",
+    "query_type": "BILLCYCLE",
+    "region": "cn-north-1",
+    "res_instance_id": "76cac05dba2a4e92967f2eb85c3bea7f",
+    "resource_type": "hws.resource.type.vm",
     "statistic_type": 1,
-    "sub_customer_id": "value"
+    "sub_customer_id": "string"
   }
 }
 ```

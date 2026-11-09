@@ -79,38 +79,38 @@ hcloud CCI createNamespacedService/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "spec": {
       "ports": [
         {
-          "name": "value",
-          "port": 1,
-          "protocol": "value",
-          "targetPort": 1
+          "name": "string",
+          "port": 0,
+          "protocol": "SCTP",
+          "targetPort": 0
         }
       ],
       "selector": {
         "{*}": "value"
       },
-      "sessionAffinity": "value",
+      "sessionAffinity": "ClientIP",
       "sessionAffinityConfig": {
         "clientIP": {
-          "timeoutSeconds": 1
+          "timeoutSeconds": 0
         }
       },
-      "type": "value"
+      "type": "LoadBalancer"
     }
   }
 }

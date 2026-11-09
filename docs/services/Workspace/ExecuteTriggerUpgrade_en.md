@@ -50,14 +50,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "desktop_sids": [
       {}
     ],
-    "extra_params": "value",
-    "is_force_execute": 1,
-    "is_notify": 1,
-    "target_version": "value"
+    "extra_params": "string",
+    "is_force_execute": 0,
+    "is_notify": 0,
+    "target_version": "string"
   },
   "path": {
     "project_id": "value"

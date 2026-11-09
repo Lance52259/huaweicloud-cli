@@ -71,17 +71,17 @@ hcloud VOD UpdateWatermarkTemplate --skeleton
 ```json
 {
   "body": {
-    "dx": "value",
-    "dy": "value",
-    "height": "value",
-    "id": "value",
-    "image_process": "value",
-    "name": "value",
-    "position": "value",
-    "timeline_duration": "value",
-    "timeline_start": "value",
-    "watermark_type": "value",
-    "width": "value"
+    "dx": "string",
+    "dy": "string",
+    "height": "string",
+    "id": "string",
+    "image_process": "ORIGINAL",
+    "name": "string",
+    "position": "TOPRIGHT",
+    "timeline_duration": "string",
+    "timeline_start": "string",
+    "watermark_type": "IMAGE",
+    "width": "string"
   },
   "path": {
     "project_id": "value"

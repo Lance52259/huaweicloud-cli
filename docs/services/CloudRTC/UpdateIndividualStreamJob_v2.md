@@ -48,7 +48,7 @@ hcloud CloudRTC UpdateIndividualStreamJob/v2 --skeleton
 {
   "body": {
     "record_param": {
-      "record_rule_id": "value"
+      "record_rule_id": "string"
     }
   },
   "path": {

@@ -52,15 +52,15 @@ hcloud DataArtsStudio ListSecurityRoleActions --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
+    "cluster_id": "string",
     "column_names": [
       {}
     ],
     "database_names": [
       {}
     ],
-    "datasource_type": "value",
-    "parent_permission_set_id": "value",
+    "datasource_type": "HIVE",
+    "parent_permission_set_id": "string",
     "schemas": [
       {}
     ],

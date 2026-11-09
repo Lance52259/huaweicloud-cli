@@ -62,6 +62,30 @@ hcloud CodeArtsPipeline ShowPipleineStatus --cli-profile=profileName --pipeline_
     array    流水线执行情况
   states.children
     array    子任务运行信息(对任务来说是空的)
+  states.children.children
+    array    子任务运行信息(对任务来说是空的)
+  states.children.detail_url
+    string    任务运行记录跳转链接
+  states.children.elapsed_time
+    string    运行耗时
+  states.children.end_time
+    string    执行结束时间
+  states.children.error_code
+    string    错误码
+  states.children.error_msg
+    string    错误信息
+  states.children.id
+    string    阶段或任务标识
+  states.children.name
+    string    阶段或任务名称
+  states.children.outcome
+    string    运行结果。取值及含义：success：成功；error：失败；aborted：终止
+  states.children.start_time
+    string    执行开始时间
+  states.children.status
+    string    运行状态。取值和含义：waiting：等待;running：执行中;verifying：待审核；suspending：挂起;completed：完成
+  states.children.type
+    string    类别(阶段/任务)
   states.detail_url
     string    任务运行记录跳转链接
   states.elapsed_time

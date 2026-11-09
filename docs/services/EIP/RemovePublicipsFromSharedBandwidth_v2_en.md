@@ -49,14 +49,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bandwidth": {
-      "charge_mode": "value",
+      "charge_mode": "bandwidth",
       "publicip_info": [
         {
-          "publicip_id": "value",
-          "publicip_type": "value"
+          "publicip_id": "string",
+          "publicip_type": "string"
         }
       ],
-      "size": 1
+      "size": 0
     }
   },
   "path": {

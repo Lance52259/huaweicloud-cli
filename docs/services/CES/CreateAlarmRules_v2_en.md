@@ -425,64 +425,64 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "alarm_template_id": "value",
-    "description": "value",
-    "effective_timezone": "value",
+    "alarm_template_id": "string",
+    "description": "hello world",
+    "effective_timezone": "GMT-08:00",
     "enabled": true,
-    "enterprise_project_id": "value",
-    "name": "value",
-    "namespace": "value",
-    "notification_begin_time": "value",
+    "enterprise_project_id": "a9d919b7-0456-4bb8-b470-6a23b64f4f7e",
+    "name": "alarm1",
+    "namespace": "string",
+    "notification_begin_time": "00:00",
     "notification_enabled": true,
-    "notification_end_time": "value",
+    "notification_end_time": "23:59",
     "ok_notifications": [
       {
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
     "policies": [
       {
-        "comparison_operator": "value",
-        "count": 1,
-        "dimension_name": "value",
-        "filter": "value",
+        "comparison_operator": "\u003e=",
+        "count": 5,
+        "dimension_name": "instance_id,disk",
+        "filter": "sum",
         "hierarchical_value": {
-          "critical": 1,
-          "info": 1,
-          "major": 1,
-          "minor": 1
+          "critical": 12,
+          "info": 4,
+          "major": 10,
+          "minor": 8
         },
-        "level": 1,
-        "metric_name": "value",
-        "namespace": "value",
-        "period": 1,
-        "suppress_duration": 1,
-        "unit": "value",
-        "value": 1
+        "level": 0,
+        "metric_name": "cpu_util",
+        "namespace": "SYS.ECS",
+        "period": 0,
+        "suppress_duration": 0,
+        "unit": "%",
+        "value": 0
       }
     ],
-    "product_name": "value",
-    "resource_group_id": "value",
-    "resource_level": "value",
+    "product_name": "string",
+    "resource_group_id": "rg0123456789xxxx",
+    "resource_level": "product",
     "resources": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ],
-    "type": "value"
+    "type": "EVENT.SYS"
   },
   "path": {
     "project_id": "value"

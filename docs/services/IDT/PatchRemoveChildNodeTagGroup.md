@@ -44,12 +44,12 @@ hcloud IDT PatchRemoveChildNodeTagGroup --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "childList": [
         {}
       ],
-      "parentId": 1
+      "parentId": 0
     }
   },
   "path": {

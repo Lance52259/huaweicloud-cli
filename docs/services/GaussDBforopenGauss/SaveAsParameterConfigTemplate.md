@@ -44,8 +44,10 @@ hcloud GaussDBforopenGauss SaveAsParameterConfigTemplate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": 8.21,
+    "name": {
+      "failed_login_attempts": "paramTemplate-1015"
+    }
   },
   "path": {
     "config_id": "value",

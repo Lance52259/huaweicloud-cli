@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_tag": "value",
-    "override": true,
-    "source_tag": "value"
+    "destination_tag": "v2.0",
+    "override": false,
+    "source_tag": "v1.0"
   },
   "path": {
     "namespace": "value",

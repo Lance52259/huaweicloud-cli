@@ -60,6 +60,32 @@ hcloud DLI ShowFlinkMetric --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求是否成功
+  message
+    string    消息内容。
+  metrics.jobs.[N].job_id
+    integer    作业ID。
+  metrics.jobs.[N].metrics.sinks.[N].corrupted_records
+    integer    脏数据记录数。
+  metrics.jobs.[N].metrics.sinks.[N].name
+    string    输入流或输出流名称。
+  metrics.jobs.[N].metrics.sinks.[N].records
+    integer    总记录数。
+  metrics.jobs.[N].metrics.sources.[N].corrupted_records
+    integer    脏数据记录数。
+  metrics.jobs.[N].metrics.sources.[N].name
+    string    输入流或输出流名称。
+  metrics.jobs.[N].metrics.sources.[N].records
+    integer    总记录数。
+  metrics.jobs.[N].metrics.total_read_rate
+    number    总输入速率
+  metrics.jobs.[N].metrics.total_write_rate
+    number    总输出速率
+```
 
 ## 输出示例
 

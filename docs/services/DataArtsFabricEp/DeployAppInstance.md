@@ -17,16 +17,14 @@
 ```text
   --workspace_id
     required    string    path    Workspace的ID
-  --AppInstanceInput
-    required    object    body    -
   --endpoint_id
     required    string    body    endpoint空间id
   --name
     required    string    body    一个App Instance的名称，只能包含中文、字母、数字、下划线、中划线、点、空格
+  --source
+    required    string    body    App信息
   --source.id
     required    string    body    一种资源ID，32~36位的英文、数字、短横组合
-  --config.model_instance_config.resource
-    optional    object    body    -
   --config.model_instance_config.resource.max
     optional    integer    body    最大数，最小值为1，最大值为1000。
   --config.model_instance_config.resource.min
@@ -73,32 +71,31 @@ hcloud DataArtsFabricEp DeployAppInstance --skeleton
 ```json
 {
   "body": {
-    "AppInstanceInput": "value",
     "config": {
       "model_instance_config": {
         "resource": {
-          "max": 1,
-          "min": 1,
-          "spec_code": "value"
+          "max": 0,
+          "min": 0,
+          "spec_code": "string"
         }
       },
       "pgsql_instance_config": {
-        "coordinator_pod_label": "value",
-        "coordinator_port": 1,
-        "coordinator_resource_spec": "value",
-        "runtime_param": "value",
-        "worker_pod_label": "value",
-        "worker_resource_spec": "value"
+        "coordinator_pod_label": "string",
+        "coordinator_port": 0,
+        "coordinator_resource_spec": "string",
+        "runtime_param": "",
+        "worker_pod_label": "string",
+        "worker_resource_spec": "string"
       }
     },
-    "description": "value",
-    "endpoint_id": "value",
-    "name": "value",
+    "description": "description",
+    "endpoint_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+    "name": "serviceInstanceName1",
     "source": {
-      "id": "value",
-      "version_id": "value"
+      "id": "0b5633ba2b904511ad514346f4d23d4b",
+      "version_id": "0b5633ba2b904511ad514346f4d23d4b"
     },
-    "visibility": "value"
+    "visibility": "string"
   },
   "path": {
     "workspace_id": "value"
@@ -122,7 +119,7 @@ hcloud DataArtsFabricEp DeployAppInstance --cli-profile=profileName --cli-jsonIn
 
 ```text
   id
-    string    -
+    string    实例Id
 ```
 
 ## 输出示例
@@ -132,6 +129,60 @@ hcloud DataArtsFabricEp DeployAppInstance --cli-profile=profileName --cli-jsonIn
 ```json
 {
   "id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

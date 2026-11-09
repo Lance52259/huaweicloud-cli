@@ -60,23 +60,23 @@ hcloud Workspace ListRemoteProviderModels --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "base_url": "value",
+    "api_key": "sk-xxxxxxxxxxxxxxxxxxxx",
+    "base_url": "https://api-ap-southeast-1.modelarts-maas.com/v2",
     "custom_config": {
-      "auth_header": "value",
-      "auth_prefix": "value",
+      "auth_header": "Authorization",
+      "auth_prefix": "Bearer",
       "headers": {
         "{*}": "value"
       },
-      "model_id_field": "value",
-      "model_list_api": "value",
-      "model_name_field": "value"
+      "model_id_field": "id",
+      "model_list_api": "https://api-ap-southeast-1.modelarts-maas.com/v2/models",
+      "model_name_field": "id"
     },
-    "id": "value",
-    "limit": 1,
-    "offset": 1,
-    "provider_id": "value",
-    "provider_type": "value"
+    "id": "185482637293647",
+    "limit": 0,
+    "offset": 0,
+    "provider_id": "provider-uuid-001",
+    "provider_type": "hw_maas"
   }
 }
 ```

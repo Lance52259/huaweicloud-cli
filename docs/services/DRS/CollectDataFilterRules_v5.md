@@ -48,10 +48,10 @@ hcloud DRS CollectDataFilterRules/v5 --skeleton
 ```json
 {
   "body": {
-    "filter_type": "value",
-    "is_all_rules": true,
-    "limit": 1,
-    "offset": 1
+    "filter_type": "common,config",
+    "is_all_rules": "true,false",
+    "limit": 0,
+    "offset": 0
   },
   "path": {
     "job_id": "value",

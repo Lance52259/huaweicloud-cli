@@ -49,6 +49,46 @@ hcloud GaussDBforNoSQL ShowRedisHotKeys --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    **Definition**
+    Total number.
+    **Range**
+    N/A
+  keys.[N].command
+    string    **Definition**
+    Hot key command.
+    **Range**
+    N/A
+  keys.[N].db_id
+    integer    **Definition**
+    Database where a hot key is located.
+    **Range**
+    N/A
+  keys.[N].name
+    string    **Definition**
+    Hot key name.
+    **Range**
+    N/A
+  keys.[N].qps
+    integer    **Definition**
+    Hot key QPS.
+    **Range**
+    N/A
+  keys.[N].type
+    string    **Definition**
+    Hot key type.
+    **Range**
+    - string
+    - hash
+    - list
+    - zset
+    - set
+    - exhash
+    - stream
+```
 
 ## Output Examples
 
@@ -66,22 +106,6 @@ hcloud GaussDBforNoSQL ShowRedisHotKeys --cli-profile=profileName --project_id=v
       "type": "String"
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

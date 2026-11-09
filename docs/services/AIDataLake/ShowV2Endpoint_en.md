@@ -40,91 +40,30 @@ hcloud AIDataLake ShowV2Endpoint --cli-profile=profileName --endpoint_id=value -
 Successful response (HTTP 200) fields:
 
 ```text
-  capacity
-    string    **Parameter Description**: Compute resource capacity configuration.
-  capacity.maximum_capacity
-    integer    **Parameter Description**: Resource count.
-    **Constraints**: N/A.
-    **Value Range**: 1~10000。
-    **Default Value**: N/A.
-  capacity.minimum_capacity
-    integer    **Parameter Description**: Minimum resource count.
-    **Constraints**: N/A.
-    **Value Range**: 0-10000, less than or equal to maximum_capacity。
-    **Default Value**: N/A.
-  capacity.spec_code
-    string    **Parameter Description**: Resource specification.
-    **Constraints**: Update Endpoint, this parameter cannot be changed, required for reserved resource and hybrid mode endpoints.
-    **Value Range**: Length is 1-64 characters.
-    **Default Value**: N/A.
-  capacity.type
-    string    **Parameter Description**: Resource type.
-    **Constraints**: N/A.
-    **Value Range**: 
-      - CPU: CPU resource.
-      - GPU: GPU resource.
-      - NPU: NPU resource.
-    **Default Value**: N/A.
-  capacity.use_ondemand_resource
-    boolean    **Parameter Description**: Whether capacity uses elastic resources.
-    **Constraints**: Update Endpoint, this parameter cannot be changed.
-    **Value Range**: 
-      - true: Uses elastic resources.
-      - false: Does not use elastic resources.
-    **Default Value**: false。
-  compute_id
-    string    -
-  create_time
-    string    -
-  creator
-    string    **Parameter Description**: Resource owner information.
-  creator.domain_id
-    string    **Parameter Description**: Tenant ID.
-    **Value Range**: Length is 1-64 characters.
-  creator.domain_name
-    string    **Parameter Description**: Tenant name.
-    **Value Range**: Length is 1-64 characters.
-  creator.user_id
-    string    **Parameter Description**: User ID.
-    **Value Range**: Length is 1-64 characters.
-  creator.user_name
-    string    **Parameter Description**: User name.
-    **Value Range**: Length is 1-64 characters.
-  credential
-    string    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
-  credential.agency_name
-    string    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
-    **Constraints**: N/A.
-    **Value Range**: Length is 1-64 characters.
-    **Default Value**: N/A.
-  description
-    string    **Parameter Description**: Resource description information.
-    **Value Range**: Length is 0-1000 characters, supports Chinese characters, English letters, numbers and special characters.
-  display_name
-    string    **Parameter Description**: Endpoint display name.
-    **Value Range**: Length is 1-63 characters, supports lowercase letters, numbers, hyphens, and Chinese characters.
-  engine
-    object    **Parameter Description**: Engine configuration.
-  error
-    string    **Parameter Description**: Text message content returned on failure, including error code and error description.
-  error.error_code
-    string    **Parameter Description**: Error code when status is failed.
-    **Value Range**: Length is0~36characters.
-  error.error_msg
-    string    **Parameter Description**: Error when status is failed message.
-    **Value Range**: Length is 0-1024 characters.
   id
     string    **Parameter Description**: Endpoint ID.
     **Value Range**: Length is 1-36 characters, combination of English letters, numbers and hyphens.
+  id
+    string    **Parameter Description**: Endpoint ID.
+    **Value Range**: Length is 1-64 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
   name
     string    **Parameter Description**: Endpoint name.
     **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
-  resource_type
-    string    **Parameter Description**: Resource usage mode.
-    **Value Range**: 
-      - RESERVED: Reserved resources.
-      - ONDEMAND: On-demand elastic.
-      - HYBRID: Hybrid mode.
+  name
+    string    **Parameter Description**: Endpoint name.
+    **Value Range**: Length is 1-63 characters, following RFC 1035 specification, supports lowercase letters, numbers, hyphens, must start with a letter and end with a letter or number.
+  display_name
+    string    **Parameter Description**: Endpoint display name.
+    **Value Range**: Length is 1-63 characters, supports lowercase letters, numbers, hyphens, and Chinese characters.
+  display_name
+    string    **Parameter Description**: Endpoint display name.
+    **Value Range**: Length is 1-63 characters, supports letters, numbers, hyphens, and Chinese characters.
+  description
+    string    **Parameter Description**: Resource description information.
+    **Value Range**: Length is 0-1000 characters, supports Chinese characters, English letters, numbers and special characters.
+  description
+    string    **Parameter Description**: Resource description information.
+    **Value Range**: Does not allow exclamation marks, less-than signs, greater-than signs, equals signs, ampersand signs, double quotes, or single quotes. Character length is0~1000characters.
   status
     string    **Parameter Description**: Endpoint status.
     **Constraints**: N/A.
@@ -141,20 +80,139 @@ Successful response (HTTP 200) fields:
       - TRIAL_ENDED: Trial ended.
       - ON_DEMAND_FROZEN: On-demand frozen.
     **Default Value**: N/A.
-  tags
-    array    **Parameter Description**: Resource tag list.
-  tags.key
+  status
+    string    **Parameter Description**: Endpoint status.
+    **Value Range**: 
+      - CREATING: Creating.
+      - RUNNING: Running.
+      - CREATE_FAILED: Creation failed.
+      - DELETING: Deleting.
+      - DELETED: Deleted.
+      - UPDATING: Updating.
+      - UPDATE_FAILED: Update failed.
+      - DELETE_FAILED: Deletion failed.
+      - FROZEN：Frozen.
+      - TRIAL_ENDED: Trial ended.
+      - ON_DEMAND_FROZEN: On-demand frozen.
+  engine
+    object    **Parameter Description**: Engine configuration.
+  capacity
+    string    **Parameter Description**: Compute resource capacity configuration.
+  capacity.[N].type
+    string    **Parameter Description**: Resource type.
+    **Constraints**: N/A.
+    **Value Range**: 
+      - CPU: CPU resource.
+      - GPU: GPU resource.
+      - NPU: NPU resource.
+    **Default Value**: N/A.
+  capacity.[N].maximum_capacity
+    integer    **Parameter Description**: Resource count.
+    **Constraints**: N/A.
+    **Value Range**: 1~10000。
+    **Default Value**: N/A.
+  capacity.[N].minimum_capacity
+    integer    **Parameter Description**: Minimum resource count.
+    **Constraints**: N/A.
+    **Value Range**: 0-10000, less than or equal to maximum_capacity。
+    **Default Value**: N/A.
+  capacity.[N].spec_code
+    string    **Parameter Description**: Resource specification.
+    **Constraints**: Update Endpoint, this parameter cannot be changed, required for reserved resource and hybrid mode endpoints.
+    **Value Range**: Length is 1-64 characters.
+    **Default Value**: N/A.
+  capacity.[N].use_ondemand_resource
+    boolean    **Parameter Description**: Whether capacity uses elastic resources.
+    **Constraints**: Update Endpoint, this parameter cannot be changed.
+    **Value Range**: 
+      - true: Uses elastic resources.
+      - false: Does not use elastic resources.
+    **Default Value**: false。
+  resource_type
+    string    **Parameter Description**: Resource usage mode.
+    **Value Range**: 
+      - RESERVED: Reserved resources.
+      - ONDEMAND: On-demand elastic.
+      - HYBRID: Hybrid mode.
+  resource_type
+    string    **Parameter Description**: Resource usage mode.
+    **Constraints**: N/A.
+    **Value Range**: 
+      - RESERVED: Reserved resources.
+      - ONDEMAND: On-demand elastic.
+      - HYBRID: Hybrid mode.
+    **Default Value**: N/A.
+  create_time
+    string    -
+  create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  update_time
+    string    -
+  update_time
+    string    **Parameter Description**: Resource update time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
+  compute_id
+    string    -
+  compute_id
+    string    **Parameter Description**: Compute resource ID.
+    **Value Range**: Length is 36 characters, combination of English letters, numbers and hyphens.
+  credential
+    string    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
+  credential.agency_name
+    string    **Parameter Description**: Endpoint-level user agency name, used for endpoint storage configuration permission authentication, and as the default agency when running jobs.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-64 characters.
+    **Default Value**: N/A.
+  creator
+    string    **Parameter Description**: Resource owner information.
+  creator.domain_name
+    string    **Parameter Description**: Tenant name.
+    **Value Range**: Length is 1-64 characters.
+  creator.domain_id
+    string    **Parameter Description**: Tenant ID.
+    **Value Range**: Length is 1-64 characters.
+  creator.user_name
+    string    **Parameter Description**: User name.
+    **Value Range**: Length is 1-64 characters.
+  creator.user_id
+    string    **Parameter Description**: User ID.
+    **Value Range**: Length is 1-64 characters.
+  tags.[N].key
     string    **Parameter Description**: Resource tag key.
     **Constraints**: N/A.
     **Value Range**: Length 1-128 characters, multilingual letters, spaces, numbers, underscores, dots, colons, slashes, equals signs, plus signs, minus signs, @Symbol combination.
     **Default Value**: N/A.
-  tags.value
+  tags.[N].value
     string    **Parameter Description**: Resource tag value.
     **Constraints**: N/A.
     **Value Range**: Length 0-255 characters, multilingual letters, spaces, numbers, underscores, dots, colons, slashes, equals signs, plus signs, minus signs, @Symbol combination.
     **Default Value**: N/A.
-  update_time
-    string    -
+  error
+    string    **Parameter Description**: Text message content returned on failure, including error code and error description.
+  error.error_code
+    string    **Parameter Description**: Error code when status is failed.
+    **Value Range**: Length is0~36characters.
+  error.error_msg
+    string    **Parameter Description**: Error when status is failed message.
+    **Value Range**: Length is 0-1024 characters.
+  prometheus_config
+    string    **Parameter Description**: AOM access configuration.
+    **Constraints**: N/A.
+    **Value Range**: N/A.
+    **Default Value**: N/A.
+  prometheus_config.enable
+    boolean    **Parameter Description**: Whether to connect to AOM.
+    **Constraints**: N/A.
+    **Value Range**: 
+      - true: Connect to AOM.
+      - false: Do not connect to AOM.
+    **Default Value**: false。
+  prometheus_config.aom_prometheus_id
+    string    **Parameter Description**: AOM Prometheus instance ID.
+    **Constraints**: N/A.
+    **Value Range**: Length is 0-256 characters, supports English letters, numbers, hyphens and underscores.
+    **Default Value**: N/A.
   lts_config
     string    **Parameter Description**: LTS (Cloud Log Service) configuration.
   lts_config.enable
@@ -174,23 +232,6 @@ Successful response (HTTP 200) fields:
     **Constraints**: Needs to be configured when enable is true.
     **Value Range**: Length is 1-36 characters, supports English letters, numbers and hyphens.
     **Default Value**: N/A.
-  prometheus_config
-    string    **Parameter Description**: AOM access configuration.
-    **Constraints**: N/A.
-    **Value Range**: N/A.
-    **Default Value**: N/A.
-  prometheus_config.aom_prometheus_id
-    string    **Parameter Description**: AOM Prometheus instance ID.
-    **Constraints**: N/A.
-    **Value Range**: Length is 0-256 characters, supports English letters, numbers, hyphens and underscores.
-    **Default Value**: N/A.
-  prometheus_config.enable
-    boolean    **Parameter Description**: Whether to connect to AOM.
-    **Constraints**: N/A.
-    **Value Range**: 
-      - true: Connect to AOM.
-      - false: Do not connect to AOM.
-    **Default Value**: false。
 ```
 
 ## Output Examples
@@ -199,17 +240,9 @@ Successful response (HTTP 200) fields:
 
 ```json
 {
-  "capacity": [
-    {
-      "maximum_capacity": 1000,
-      "minimum_capacity": 0,
-      "spec_code": "xxx",
-      "type": "CPU",
-      "use_ondemand_resource": true
-    }
-  ],
-  "compute_id": "03141229-84cd-4b1b-9733-dd124320c125",
-  "create_time": "2025-01-10T03:37:12.000+00:00",
+  "capacity": {},
+  "compute_id": {},
+  "create_time": {},
   "creator": {
     "domain_id": "string",
     "domain_name": "string",
@@ -219,33 +252,78 @@ Successful response (HTTP 200) fields:
   "credential": {
     "agency_name": ""
   },
-  "description": "This is a test resource",
-  "display_name": "endpoint1",
+  "description": {},
+  "display_name": {},
   "engine": {},
   "error": {
     "error_code": "string",
     "error_msg": "string"
   },
-  "id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+  "id": {},
   "lts_config": {
     "enable": true,
     "lts_group_id": "log-group-001",
     "lts_stream_id": "log-stream-001"
   },
-  "name": "endpoint1",
+  "name": {},
   "prometheus_config": {
     "aom_prometheus_id": "prometheus-001",
     "enable": false
   },
-  "resource_type": "RESERVED",
-  "status": "string",
+  "resource_type": {},
+  "status": {},
   "tags": [
     {
       "key": "key1",
       "value": "value1"
     }
   ],
-  "update_time": "2025-01-10T03:37:12.000+00:00"
+  "update_time": {}
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

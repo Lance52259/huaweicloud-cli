@@ -29,6 +29,24 @@ hcloud APIG ListAvailableZonesV2/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  available_zones.[N].code
+    string    AZ code.
+  available_zones.[N].id
+    string    Error message.
+  available_zones.[N].local_name.en_us
+    string    AZ name.
+  available_zones.[N].local_name.zh_cn
+    string    AZ name.
+  available_zones.[N].name
+    string    AZ name.
+  available_zones.[N].port
+    string    AZ port.
+  available_zones.[N].specs.{*}
+    boolean    Gateway editions available in the AZ.
+```
 
 ## Output Examples
 

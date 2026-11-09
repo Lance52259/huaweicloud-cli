@@ -53,10 +53,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "note_type": "value",
-    "type": "value",
-    "war_room_id": "value"
+    "content": "Comment test.",
+    "note_type": "note",
+    "type": "textMessage",
+    "war_room_id": "123"
   },
   "path": {
     "project_id": "value",

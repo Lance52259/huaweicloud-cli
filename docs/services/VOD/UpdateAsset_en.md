@@ -89,23 +89,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "cover_id": 1,
-    "cover_md5": "value",
-    "cover_type": "value",
+    "asset_id": "string",
+    "cover_id": 0,
+    "cover_md5": "string",
+    "cover_type": "JPG",
     "subtitles": [
       {
-        "description": "value",
-        "id": 1,
-        "language": "value",
-        "md5": "value",
-        "name": "value",
-        "type": "value"
+        "description": "string",
+        "id": 0,
+        "language": "CN",
+        "md5": "string",
+        "name": "string",
+        "type": "SRT"
       }
     ],
-    "video_md5": "value",
-    "video_name": "value",
-    "video_type": "value"
+    "video_md5": "string",
+    "video_name": "string",
+    "video_type": "MP4"
   },
   "path": {
     "project_id": "value"

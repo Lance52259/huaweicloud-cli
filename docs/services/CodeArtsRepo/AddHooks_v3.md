@@ -49,9 +49,9 @@ hcloud CodeArtsRepo AddHooks/v3 --skeleton
     "hook_events": [
       {}
     ],
-    "hook_url": "value",
-    "service": "value",
-    "token": "value"
+    "hook_url": "string",
+    "service": "string",
+    "token": "string"
   },
   "path": {
     "group_name": "value",

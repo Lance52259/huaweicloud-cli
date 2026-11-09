@@ -232,152 +232,152 @@ hcloud DataArtsStudio CreateApi --skeleton
 ```json
 {
   "body": {
-    "api_type": "value",
-    "auth_type": "value",
+    "api_type": "API_SPECIFIC_TYPE_CONFIGURATION",
+    "auth_type": "APP",
     "backend_config": {
       "backend_paras": [
         {
-          "backend_para_name": "value",
-          "name": "value",
-          "position": "value"
+          "backend_para_name": "string",
+          "name": "string",
+          "position": "REQUEST_PARAMETER_POSITION_PATH"
         }
       ],
       "constant_paras": [
         {
-          "description": "value",
-          "name": "value",
-          "position": "value",
-          "type": "value",
-          "value": "value"
+          "description": "string",
+          "name": "string",
+          "position": "REQUEST_PARAMETER_POSITION_PATH",
+          "type": "REQUEST_PARAMETER_TYPE_NUMBER",
+          "value": "string"
         }
       ],
-      "host": "value",
-      "path": "value",
-      "protocol": "value",
-      "timeout": 1,
-      "type": "value"
+      "host": "string",
+      "path": "string",
+      "protocol": "PROTOCOL_TYPE_HTTP",
+      "timeout": 0,
+      "type": "REQUEST_TYPE_POST"
     },
-    "body": "value",
-    "catalog_id": "value",
+    "body": "string",
+    "catalog_id": "string",
     "data_mask_paras": [
       {
-        "algorithm_name": "value",
-        "algorithm_parameters": "value",
-        "algorithm_type": "value",
-        "column_name": "value",
-        "en_name": "value",
-        "failure_policy": "value"
+        "algorithm_name": "string",
+        "algorithm_parameters": "string",
+        "algorithm_type": "string",
+        "column_name": "string",
+        "en_name": "string",
+        "failure_policy": "SKIP"
       }
     ],
     "data_mask_switch": true,
     "datasource_config": {
-      "access_mode": "value",
-      "access_type": "value",
+      "access_mode": "SQL",
+      "access_type": "SCRIPT",
       "backend_paras": [
         {
-          "condition": "value",
-          "mapping": "value",
-          "name": "value"
+          "condition": "CONDITION_TYPE_EQ",
+          "mapping": "string",
+          "name": "string"
         }
       ],
-      "connection_id": "value",
-      "connection_name": "value",
-      "database": "value",
-      "datatable": "value",
+      "connection_id": "string",
+      "connection_name": "string",
+      "database": "string",
+      "datatable": "string",
       "order_paras": [
         {
-          "description": "value",
-          "field": "value",
-          "name": "value",
+          "description": "string",
+          "field": "string",
+          "name": "string",
           "optional": true,
-          "order": 1,
-          "sort": "value"
+          "order": 0,
+          "sort": "ASC"
         }
       ],
-      "pagination": "value",
-      "queue": "value",
+      "pagination": "DEFAULT",
+      "queue": "string",
       "response_paras": [
         {
-          "description": "value",
-          "example_value": "value",
-          "field": "value",
-          "name": "value",
-          "type": "value"
+          "description": "string",
+          "example_value": "string",
+          "field": "string",
+          "name": "string",
+          "type": "REQUEST_PARAMETER_TYPE_NUMBER"
         }
       ],
-      "sql": "value",
-      "table_id": "value",
-      "total_size_sql": "value",
-      "type": "value"
+      "sql": "string",
+      "table_id": "string",
+      "total_size_sql": "string",
+      "type": "MYSQL"
     },
     "datasource_config_list": [
       {
-        "access_mode": "value",
-        "access_type": "value",
+        "access_mode": "SQL",
+        "access_type": "SCRIPT",
         "backend_paras": [
           {
-            "condition": "value",
-            "mapping": "value",
-            "name": "value"
+            "condition": "CONDITION_TYPE_EQ",
+            "mapping": "string",
+            "name": "string"
           }
         ],
-        "connection_id": "value",
-        "connection_name": "value",
-        "database": "value",
-        "datatable": "value",
+        "connection_id": "string",
+        "connection_name": "string",
+        "database": "string",
+        "datatable": "string",
         "order_paras": [
           {
-            "description": "value",
-            "field": "value",
-            "name": "value",
+            "description": "string",
+            "field": "string",
+            "name": "string",
             "optional": true,
-            "order": 1,
-            "sort": "value"
+            "order": 0,
+            "sort": "ASC"
           }
         ],
-        "pagination": "value",
-        "queue": "value",
+        "pagination": "DEFAULT",
+        "queue": "string",
         "response_paras": [
           {
-            "description": "value",
-            "example_value": "value",
-            "field": "value",
-            "name": "value",
-            "type": "value"
+            "description": "string",
+            "example_value": "string",
+            "field": "string",
+            "name": "string",
+            "type": "REQUEST_PARAMETER_TYPE_NUMBER"
           }
         ],
-        "sql": "value",
-        "table_id": "value",
-        "total_size_sql": "value",
-        "type": "value"
+        "sql": "string",
+        "table_id": "string",
+        "total_size_sql": "string",
+        "type": "MYSQL"
       }
     ],
-    "description": "value",
-    "groovy_content": "value",
+    "description": "string",
+    "groovy_content": "string",
     "log_flag": true,
-    "manager": "value",
-    "name": "value",
-    "path": "value",
-    "protocol": "value",
-    "publish_type": "value",
+    "manager": "string",
+    "name": "string",
+    "path": "string",
+    "protocol": "PROTOCOL_TYPE_HTTP",
+    "publish_type": "PUBLISH_TYPE_PUBLIC",
     "request_paras": [
       {
-        "default_value": "value",
-        "description": "value",
-        "example_value": "value",
-        "name": "value",
+        "default_value": "string",
+        "description": "string",
+        "example_value": "string",
+        "name": "string",
         "necessary": true,
-        "position": "value",
+        "position": "REQUEST_PARAMETER_POSITION_PATH",
         "support_null": true,
-        "type": "value"
+        "type": "REQUEST_PARAMETER_TYPE_NUMBER"
       }
     ],
-    "request_type": "value",
-    "retention_period": 1,
+    "request_type": "REQUEST_TYPE_POST",
+    "retention_period": 0,
     "tags": [
       {}
     ],
-    "visibility": "value"
+    "visibility": "WORKSPACE"
   },
   "path": {
     "project_id": "value"

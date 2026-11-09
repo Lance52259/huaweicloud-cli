@@ -70,9 +70,162 @@ hcloud DataArtsFabric ListJobVersions --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    符合条件的job Version总数
+  versions.[N]
+    array<string>    Job详情信息
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "total": 0,
+  "versions": [
+    {
+      "cap_white_list": [
+        "0b5633ba2b904511ad514346f4d23d4b"
+      ],
+      "config": {
+        "max_concurrent_runs": 0,
+        "max_retries": 0,
+        "python_job_config": {
+          "main_arguments": [
+            "string"
+          ],
+          "main_file_name": "dir/demo.py",
+          "python_packages": [
+            "string"
+          ],
+          "resource_spec": "string",
+          "user_log_path": "obs://python-job/log/job1.log",
+          "working_dir": "obs://python-job/"
+        },
+        "queue": true,
+        "ray_job_config": {
+          "entrypoint": "string",
+          "entrypoint_memory": 0,
+          "entrypoint_num_cpus": 0,
+          "entrypoint_num_gpus": 0,
+          "entrypoint_resources": {},
+          "metadata": {},
+          "runtime_env": {
+            "conda": {},
+            "config": "string",
+            "container": {},
+            "env_vars": {
+              "{*}": "string"
+            },
+            "nsight": "string",
+            "pip": [
+              "string"
+            ],
+            "py_modules": [
+              "string"
+            ],
+            "worker_process_setup_hook": "string",
+            "working_dir": "string"
+          },
+          "submission_id": "string"
+        },
+        "spark_job_config": {
+          "driver_resource_spec": "string",
+          "enable_dynamic_allocation": true,
+          "executor_resource_spec": "string",
+          "main_arguments": [
+            "string"
+          ],
+          "main_class": "string",
+          "main_file_path": "obs://spark-job/demo.py",
+          "max_num_executors": 0,
+          "metastore_catalog_id": "catalog1",
+          "metastore_id": {},
+          "min_num_executors": 0,
+          "num_executors": 0,
+          "spark_conf": "string",
+          "user_log_path": "obs://spark-job/log/job1.log"
+        },
+        "timeout_seconds": 0
+      },
+      "create_time": "2023-05-30T12:24:30.401Z",
+      "create_user": {
+        "domain_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "domain_name": "string",
+        "user_id": "0b5633ba2b904511ad514346f4d23d4b",
+        "user_name": "string"
+      },
+      "dependence_framework": [
+        {
+          "name": "python",
+          "version_name": 36
+        }
+      ],
+      "description": "description",
+      "id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b7",
+      "name": "name"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

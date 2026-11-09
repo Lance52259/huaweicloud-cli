@@ -56,13 +56,13 @@ hcloud Workspace BatchInstallApps --skeleton
     "app_ids": [
       {}
     ],
-    "assign_scope": "value",
+    "assign_scope": "ALL_USER",
     "users": [
       {
-        "account": "value",
-        "account_type": "value",
-        "domain": "value",
-        "platform_type": "value"
+        "account": "zhangsan******@test.com",
+        "account_type": "SIMPLE",
+        "domain": "siv.**.huawei.com",
+        "platform_type": "AD"
       }
     ]
   },

@@ -141,11 +141,11 @@ hcloud iDMEClassicAPI DeleteLatestVersion --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "masterId": "value",
-      "modifier": "value",
-      "version": "value"
+      "masterId": "602425926667476992",
+      "modifier": "test1",
+      "version": "A"
     }
   },
   "path": {

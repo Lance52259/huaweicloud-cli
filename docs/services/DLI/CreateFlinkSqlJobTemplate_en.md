@@ -48,14 +48,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desc": "value",
-    "job_type": "value",
-    "name": "value",
-    "sql_body": "value",
+    "desc": "Template description.",
+    "job_type": "flink_sql_job",
+    "name": "simple_stream_sql",
+    "sql_body": "select * from source_table",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -77,6 +77,24 @@ hcloud DLI CreateFlinkSqlJobTemplate --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Message content.
+  template.create_time
+    integer    Time when the template was created.
+  template.desc
+    string    Template description.
+  template.job_type
+    string    Template type.
+  template.name
+    string    Template name.
+  template.template_id
+    integer    Template ID.
+```
 
 ## Output Examples
 

@@ -31,6 +31,22 @@ hcloud RGC ListOperation --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  operation_id
+    string    Operation ID.
+  percentage_complete
+    integer    Percentage of completion.
+  status
+    string    Status
+  percentage_details.[N].percentage_name
+    string    Progress name.
+  percentage_details.[N].percentage_status
+    string    Progress of creating and enrolling accounts and registering OUs.
+  message
+    string    Error message displayed when creating an account, registering an OU, or enrolling an account.
+```
 
 ## Output Examples
 

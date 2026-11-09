@@ -48,7 +48,7 @@ hcloud ProjectMan UpdateMembesRoleV4 --skeleton
 ```json
 {
   "body": {
-    "role_id": 1,
+    "role_id": 7,
     "user_ids": [
       {}
     ]

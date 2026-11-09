@@ -35,6 +35,38 @@ hcloud DDM ListAvailableRdsList --cli-profile=profileName --project_id=value --i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].azCode
+    string    AZ
+  instances.[N].engineName
+    string    Engine name of the DB instance.
+  instances.[N].engineSoftwareVersion
+    string    Engine version of the DB instance.
+  instances.[N].id
+    string    DB instance ID.
+  instances.[N].mode
+    string    DB instance type (primary/standby or single-node).
+  instances.[N].name
+    string    DB instance name.
+  instances.[N].port
+    integer    Port for connecting to the DB instance.
+  instances.[N].privateIp
+    string    Private IP address for connecting to the DB instance.
+  instances.[N].projectId
+    string    Project ID of the tenant whom the DB instance belongs to in a region.
+  instances.[N].status
+    string    DB instance status.
+  instances.[N].timeZone
+    string    Time zone.
+  limit
+    integer    Number of records displayed on each page.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Total collections.
+```
 
 ## Output Examples
 

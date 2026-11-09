@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "desc": "value",
-    "name": "value",
-    "sql_body": "value"
+    "desc": "Example template description.",
+    "name": "simple_stream_sql",
+    "sql_body": "select * from source_table"
   },
   "path": {
     "project_id": "value",
@@ -67,6 +67,14 @@ hcloud DLI UpdateFlinkSqlJobTemplate --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

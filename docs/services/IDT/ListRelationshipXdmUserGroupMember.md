@@ -60,11 +60,11 @@ hcloud IDT ListRelationshipXdmUserGroupMember --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "latestOnly": true,
-      "objectId": 1,
-      "role": "value"
+      "objectId": 0,
+      "role": "string"
     }
   },
   "path": {

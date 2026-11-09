@@ -46,9 +46,9 @@ hcloud IEF CreateEdgeGroupCert --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "group_id": "value",

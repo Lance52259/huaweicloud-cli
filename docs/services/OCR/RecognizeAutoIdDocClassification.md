@@ -69,8 +69,8 @@ hcloud OCR RecognizeAutoIdDocClassification --skeleton
 {
   "body": {
     "alarm": true,
-    "data": "value",
-    "url": "value"
+    "data": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

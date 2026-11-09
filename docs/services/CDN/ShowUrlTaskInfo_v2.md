@@ -75,6 +75,32 @@ hcloud CDN ShowUrlTaskInfo/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    查询结果总数。
+  count
+    integer    当前页查询到的总数。
+  result.[N].id
+    integer    url id。
+  result.[N].url
+    string    url具体值。
+  result.[N].status
+    string    url状态，状态类型：processing：处理中；succeed：完成；failed：失败；waiting：等待；refreshing：刷新中; preheating : 预热中。
+  result.[N].type
+    string    任务类型，REFRESH：刷新任务；PREHEATING：预热任务。
+  result.[N].task_id
+    integer    任务id。
+  result.[N].modify_time
+    integer    修改时间戳（毫秒）。
+  result.[N].create_time
+    integer    创建时间戳（毫秒）。
+  result.[N].file_type
+    string    文件类型，directory：目录，或file：文件。
+  result.[N].mode
+    string    目录刷新方式，all：刷新目录下全部资源；detect_modify_refresh：刷新目录下已变更的资源，默认值为all。
+```
 
 ## 输出示例
 

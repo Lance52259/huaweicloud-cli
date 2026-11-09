@@ -27,6 +27,24 @@ hcloud RGC ListDriftDetails --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  drift_details.[N].managed_account_id
+    string    Management account ID.
+  drift_details.[N].drift_type
+    string    Drift type.
+  drift_details.[N].drift_target_id
+    string    ID of an enrolled account or registered OU where drift occurs.
+  drift_details.[N].drift_target_type
+    string    Type of the entity in the drift state. It can be accounts, OUs, or policies.
+  drift_details.[N].drift_message
+    string    Drift.
+  drift_details.[N].parent_organizational_unit_id
+    string    ID of a registered parent OU.
+  drift_details.[N].solve_solution
+    string    Method for repairing drift.
+```
 
 ## Output Examples
 

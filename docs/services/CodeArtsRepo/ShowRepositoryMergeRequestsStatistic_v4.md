@@ -45,6 +45,40 @@ hcloud CodeArtsRepo ShowRepositoryMergeRequestsStatistic/v4 --cli-profile=profil
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    合并请求ID
+  [N].iid
+    integer    合并请求序号
+  [N].title
+    string    合并请求标题
+  [N].state
+    string    合并请求状态
+  [N].commits_count
+    integer    合并请求提交数
+  [N].changed_files_count
+    string    合并请求文件变数
+  [N].notes_count.notes_count
+    integer    检视意见总数
+  [N].notes_count.unresolved_notes_count
+    integer    未解决的检视意见数量
+  [N].notes_count.already_resolved_count
+    integer    已解决的检视意见数量
+  [N].notes_count.need_resolved_count
+    integer    需要解决的检视意见总数
+  [N].changed_lines_count.added_lines
+    integer    合并请求新增代码行数
+  [N].changed_lines_count.removed_lines
+    integer    合并请求删除代码行数
+  [N].merge_error
+    string    合并请求合入异常信息
+  [N].json_merge_error
+    object    合并请求合入异常信息
+  [N].votes
+    integer    合并请求评分数
+```
 
 ## 输出示例
 

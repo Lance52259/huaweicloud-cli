@@ -70,24 +70,24 @@ hcloud BSS ListOnDemandResourceRatings --skeleton
 ```json
 {
   "body": {
-    "inquiry_precision": 1,
+    "inquiry_precision": 0,
     "product_infos": [
       {
-        "available_zone": "value",
-        "cloud_service_type": "value",
-        "id": "value",
-        "region": "value",
-        "resource_size": 1,
-        "resource_spec": "value",
-        "resource_type": "value",
-        "size_measure_id": 1,
+        "available_zone": "xxxxx",
+        "cloud_service_type": "hws.service.type.obs",
+        "id": "xxxxx",
+        "region": "cn-north-1",
+        "resource_size": 0,
+        "resource_spec": "xxxxx",
+        "resource_type": "hws.resource.type.vm",
+        "size_measure_id": 14,
         "subscription_num": 1,
-        "usage_factor": "value",
-        "usage_measure_id": 1,
-        "usage_value": 1
+        "usage_factor": "xxxxx",
+        "usage_measure_id": 0,
+        "usage_value": 5
       }
     ],
-    "project_id": "value"
+    "project_id": "xxxxx"
   }
 }
 ```

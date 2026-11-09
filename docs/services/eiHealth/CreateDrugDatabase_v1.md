@@ -55,14 +55,14 @@ hcloud eiHealth CreateDrugDatabase/v1 --skeleton
     "columns": [
       {}
     ],
-    "css_id": "value",
-    "description": "value",
+    "css_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+    "description": "database description",
     "file": {
-      "eihealth_project_id": "value",
-      "source": "value",
-      "url": "value"
+      "eihealth_project_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+      "source": "public",
+      "url": "project:/test/url.csv"
     },
-    "name": "value",
+    "name": "database_name",
     "shareable": true
   },
   "path": {

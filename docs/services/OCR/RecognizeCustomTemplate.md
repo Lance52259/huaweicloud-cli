@@ -76,11 +76,11 @@ hcloud OCR RecognizeCustomTemplate --skeleton
 ```json
 {
   "body": {
-    "classifier_id": "value",
+    "classifier_id": "string",
     "classifier_mode": true,
-    "image": "value",
-    "template_id": "value",
-    "url": "value"
+    "image": "string",
+    "template_id": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

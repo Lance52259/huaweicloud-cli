@@ -45,10 +45,10 @@ hcloud CSG CreateGateWay --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "platform": "value",
-    "type": "value",
-    "version": "value"
+    "name": "string",
+    "platform": "string",
+    "type": "string",
+    "version": "string"
   },
   "path": {
     "project_id": "value"
@@ -68,6 +68,12 @@ hcloud CSG CreateGateWay --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  requestId
+    string    requestId
+```
 
 ## 输出示例
 

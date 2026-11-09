@@ -35,6 +35,38 @@ hcloud DLI ListJobAuthInfos --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  auth_infos.[N].auth_info_name
+    string    用户安全集群的登录用户名
+  auth_infos.[N].certificate_location
+    string    用户安全集群的证书路径，目前只支持OBS路径，cer类型文件
+  auth_infos.[N].create_time
+    integer    创建时间戳
+  auth_infos.[N].datasource_type
+    string    数据源类型，目前支持CSS,KRB,passwd,Kafka_SSL
+  auth_infos.[N].keystore_location
+    string    keystore配置文件obs路径
+  auth_infos.[N].keytab
+    string    keytab配置文件obs路径
+  auth_infos.[N].krb5_conf
+    string    krb5配置文件obs路径
+  auth_infos.[N].owner
+    string    所属用户名
+  auth_infos.[N].truststore_location
+    string    truststore配置文件obs路径
+  auth_infos.[N].update_time
+    integer    更新时间戳
+  auth_infos.[N].user_name
+    string    用户安全集群的登录密码
+  count
+    integer    认证信息个数
+  is_success
+    boolean    是否成功
+  message
+    string    请求消息
+```
 
 ## 输出示例
 

@@ -44,8 +44,8 @@ hcloud IoTEdge CreateReinstallCmd/v2 --skeleton
 ```json
 {
   "body": {
-    "device_secret": "value",
-    "verify_code": "value"
+    "device_secret": "3b935a250c50dc2c6d481d048cefdc3c",
+    "verify_code": "1a7ffc5c-d89c-44dd-8265-b1653d951ce0"
   },
   "path": {
     "edge_node_id": "value",

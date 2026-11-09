@@ -77,15 +77,15 @@ hcloud MetaStudio CreateLivePlatform --skeleton
 {
   "body": {
     "auth_config": {
-      "key": "value"
+      "key": "string"
     },
     "callback_config": [
       {
-        "api_type": "value",
-        "url": "value"
+        "api_type": "PRODUCT_QUERY",
+        "url": "string"
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "project_id": "value"

@@ -31,6 +31,12 @@ hcloud DDM RebuildConfig --cli-profile=profileName --project_id=value --instance
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

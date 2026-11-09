@@ -102,11 +102,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --policy_ids.[N]
     optional    array<string>    body    **Definition**
-    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policies.
-    Each element is the ID of a preset policy. The value can contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-). At least one character must be contained.
+    Preset policy.
     
     **Constraints**
-    The array can contain a maximum of 20 elements.
+    The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policy.
+    The value contains 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-), and must contain at least one character.
     
     **Range**
     N/A
@@ -132,15 +132,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_session_name": "value",
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "id_token": "value",
-    "policy": "value",
+    "agency_session_name": "string",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "id_token": "string",
+    "policy": "string",
     "policy_ids": [
       {}
     ],
-    "provider_urn": "value"
+    "provider_urn": "string"
   }
 }
 ```
@@ -157,6 +157,82 @@ hcloud STS AssumeAgencyWithOIDC --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  source_identity
+    string    **Definition**:
+    Identity declared in the OIDC token returned by the identity provider.
+    
+    **Constraints**:
+    N/A.
+  assumed_agency
+    string    **Definition**:
+    Trust agency session information.
+    
+    **Range**:
+    N/A
+  assumed_agency.urn
+    string    **Definition**:
+    URN of the trust agency session.
+    
+    **Range**:
+    N/A.
+  assumed_agency.id
+    string    **Definition**:
+    Unique identifier of a trust agency session, including the trust agency ID and trust agency session name.
+    
+    **Range**:
+    N/A.
+  credentials
+    string    **Definition**:
+    Generated temporary security credentials.
+    
+    **Constraints**:
+    N/A.
+  credentials.access_key_id
+    string    **Definition**:
+    AK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.expiration
+    string    **Definition**:
+    Expiration time of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.secret_access_key
+    string    **Definition**:
+    SK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.security_token
+    string    **Definition**:
+    **security_token** of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  audience
+    string    **Definition**:
+    Expected audience of the OIDC token (also called client ID), which is usually the client identifier distributed to an application.
+    
+    **Constraints**:
+    N/A.
+  provider
+    string    **Definition**:
+    Identity provider URN.
+    
+    **Range**:
+    N/A.
+  subject_from_id_token
+    string    **Definition**:
+    Unique user identifier returned by an identity provider, that is, the value of **sub** (subject) in the OIDC token.
+    
+    **Range**:
+    N/A.
+```
 
 ## Output Examples
 

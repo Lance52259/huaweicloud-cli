@@ -68,6 +68,22 @@ hcloud Config ListRemediationExceptions --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].resource_id
+    string    资源ID。
+  value.[N].message
+    string    加入合规规则修正例外的原因。
+  value.[N].joined_at
+    string    加入合规规则修正例外的时间。
+  value.[N].created_by
+    string    合规规则修正例外的创建者。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

@@ -42,7 +42,7 @@ hcloud CloudTable RebootCloudTableCluster --skeleton
 ```json
 {
   "body": {
-    "restart": "value"
+    "restart": {}
   },
   "path": {
     "cluster_id": "value",

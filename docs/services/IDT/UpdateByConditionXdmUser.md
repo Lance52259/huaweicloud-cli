@@ -162,13 +162,13 @@ hcloud IDT UpdateByConditionXdmUser --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "condition": {
         "conditions": [
           {
-            "conditionName": "value",
-            "conditionValue": "value",
+            "conditionName": "string",
+            "conditionValue": "string",
             "conditionValues": [
               {}
             ],
@@ -176,17 +176,17 @@ hcloud IDT UpdateByConditionXdmUser --skeleton
               {}
             ],
             "ignoreStr": true,
-            "joinTableAlias": "value",
-            "joiner": "value",
-            "operator": "value",
-            "preCondition": "value"
+            "joinTableAlias": "string",
+            "joiner": "string",
+            "operator": "string",
+            "preCondition": "string"
           }
         ],
         "decrypt": true,
-        "entityType": "value",
+        "entityType": "string",
         "filter": {
-          "conditionName": "value",
-          "conditionValue": "value",
+          "conditionName": "string",
+          "conditionValue": "string",
           "conditionValues": [
             {}
           ],
@@ -194,67 +194,67 @@ hcloud IDT UpdateByConditionXdmUser --skeleton
             {}
           ],
           "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value",
-          "preCondition": "value"
+          "joinTableAlias": "string",
+          "joiner": "string",
+          "operator": "string",
+          "preCondition": "string"
         },
         "isNeedTotal": true,
         "isPresentAll": true,
         "needPresentDetail": [
           {}
         ],
-        "orderBy": "value",
-        "orderByTableAlias": "value",
-        "publicData": "value",
-        "sort": "value",
+        "orderBy": "string",
+        "orderByTableAlias": "string",
+        "publicData": "EXCLUDE_PUBLIC_DATA",
+        "sort": "string",
         "sorts": [
           {
-            "orderBy": "value",
-            "sort": "value",
-            "sortInfo": "value",
-            "sortInfoOrderBy": "value"
+            "orderBy": "string",
+            "sort": "string",
+            "sortInfo": "string",
+            "sortInfoOrderBy": "string"
           }
         ]
       },
       "updateDTO": {
-        "account": "value",
+        "account": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "disableFlag": true,
-        "email": "value",
-        "fullName": "value",
-        "id": 1,
+        "creator": "string",
+        "disableFlag": false,
+        "email": "string",
+        "fullName": "string",
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "name": "value",
+        "modifier": "string",
+        "name": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
-        "userId": "value",
+        "rdmExtensionType": "string",
+        "userId": "string",
         "userType": {
-          "cnName": "value",
-          "code": "value",
-          "enName": "value"
+          "cnName": "string",
+          "code": "string",
+          "enName": "string"
         }
       }
     }

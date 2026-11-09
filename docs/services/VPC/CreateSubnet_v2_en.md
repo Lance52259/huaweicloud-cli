@@ -105,9 +105,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "subnet": {
-      "availability_zone": "value",
-      "cidr": "value",
-      "description": "value",
+      "availability_zone": "string",
+      "cidr": "string",
+      "description": "string",
       "dhcp_enable": true,
       "dnsList": [
         {}
@@ -115,19 +115,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "enable_network_address_usage_metrics": true,
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "ntp",
+          "opt_value": "string"
         }
       ],
-      "gateway_ip": "value",
+      "gateway_ip": "string",
       "ipv6_enable": true,
-      "name": "value",
-      "primary_dns": "value",
-      "secondary_dns": "value",
+      "name": "string",
+      "primary_dns": "string",
+      "secondary_dns": "string",
       "tags": [
         {}
       ],
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

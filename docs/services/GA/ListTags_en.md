@@ -35,6 +35,18 @@ hcloud GA ListTags --cli-profile=profileName --resource_type=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    The tag key.
+  tags.[N].values.[N]
+    array<string>    The tag value.
+  total_count
+    integer    Specifies the total number of resources.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

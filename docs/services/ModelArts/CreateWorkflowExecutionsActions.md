@@ -94,19 +94,19 @@ hcloud ModelArts CreateWorkflowExecutionsActions --skeleton
 ```json
 {
   "body": {
-    "action_name": "value",
+    "action_name": "stop",
     "data_requirements": [
       {
         "conditions": [
           {
-            "attribute": "value",
-            "operator": "value",
-            "value": "value"
+            "attribute": "string",
+            "operator": "string",
+            "value": {}
           }
         ],
         "delay": true,
-        "name": "value",
-        "type": "value",
+        "name": "eval_dataset",
+        "type": "dataset",
         "used_steps": [
           {}
         ],
@@ -120,20 +120,20 @@ hcloud ModelArts CreateWorkflowExecutionsActions --skeleton
         "constraint": {
           "{*}": "value"
         },
-        "default": "value",
+        "default": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
         "delay": true,
-        "description": "value",
+        "description": "该参数为一个算法的ID",
         "enum": [
           {}
         ],
-        "example": "value",
-        "format": "value",
-        "name": "value",
-        "type": "value",
+        "example": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
+        "format": "string",
+        "name": "training_algo_id",
+        "type": "str",
         "used_steps": [
           {}
         ],
-        "value": "value"
+        "value": "c5cbaab2-c54b-453d-a898-5583eda0a8e5"
       }
     ],
     "policies": {

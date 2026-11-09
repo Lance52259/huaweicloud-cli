@@ -94,45 +94,45 @@ hcloud IDT PatchCreateXdmTeamAndTeamRoleRelation --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "disableFlag": true,
-        "id": 1,
+        "creator": "string",
+        "disableFlag": false,
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "rdmExtensionType": "value",
+        "modifier": "string",
+        "rdmExtensionType": "string",
         "team": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
         "teamRole": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       }
     ]

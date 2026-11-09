@@ -47,6 +47,75 @@ hcloud GaussDBforNoSQL ListInstanceSessions --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  node_sessions.[N].node_id
+    string    **Definition**
+    Node ID
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].addr
+    string    **Definition**
+    IP address and port of a client
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].age
+    string    **Definition**
+    Connection duration (seconds)
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].cmd
+    string    **Definition**
+    Last executed command
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].db
+    string    **Definition**
+    ID of a database that is being used by a client
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].fd
+    string    **Definition**
+    File descriptor for sockets
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].id
+    string    **Definition**
+    Session ID
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].idle
+    string    **Definition**
+    Idle duration (seconds)
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].multi
+    string    **Definition**
+    Number of commands executed in a transaction
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].name
+    string    **Definition**
+    Connection name
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].psub
+    string    **Definition**
+    Number of subscribed modes
+    **Range**
+    N/A
+  node_sessions.[N].sessions.[N].sub
+    string    **Definition**
+    Number of subscribed channels
+    **Range**
+    N/A
+  node_sessions.[N].total_count
+    integer    **Definition**
+    Total number of sessions
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -94,22 +163,6 @@ hcloud GaussDBforNoSQL ListInstanceSessions --cli-profile=profileName --project_
       "total_count": 1
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

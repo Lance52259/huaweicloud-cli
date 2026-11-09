@@ -97,20 +97,20 @@ hcloud DevStar ListTemplatesV2 --skeleton
       {}
     ],
     "has_notices": true,
-    "is_static": 1,
-    "keyword": "value",
-    "label": "value",
-    "limit": 1,
+    "is_static": 0,
+    "keyword": "string",
+    "label": "string",
+    "limit": 0,
     "my_templates": true,
-    "offset": 1,
+    "offset": 0,
     "platform_source": [
       {}
     ],
     "productshorts": [
       {}
     ],
-    "sort_by": "value",
-    "status": 1,
+    "sort_by": "string",
+    "status": 0,
     "status_array": [
       {}
     ],

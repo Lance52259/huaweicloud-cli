@@ -20,8 +20,6 @@
     required    string    path    账号ID。
   --id
     required    string    path    实例ID。
-  --authorisation
-    required    object    body    -
   --authorisation.description
     optional    string    body    实例描述。不支持 <>。
   --authorisation.name
@@ -46,13 +44,13 @@ hcloud CC UpdateAuthorisation/v3 --skeleton
 {
   "body": {
     "authorisation": {
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -69,6 +67,40 @@ hcloud CC UpdateAuthorisation/v3 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  authorisation.id
+    string    实例ID。
+  authorisation.name
+    string    实例名称。
+  authorisation.description
+    string    实例描述。不支持 <>。
+  authorisation.instance_id
+    string    网络实例（VPC，VGW）的ID。
+  authorisation.project_id
+    string    实例所属项目ID。
+  authorisation.region_id
+    string    RegionID。
+  authorisation.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  authorisation.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  authorisation.domain_id
+    string    实例所属账号ID。
+  authorisation.cloud_connection_id
+    string    云连接实例ID。
+  authorisation.status
+    string    授权的状态。
+  authorisation.instance_type
+    string    授权实例的类型。
+  authorisation.cloud_connection_domain_id
+    string    被授权云连接实例所属的账户ID。
+  authorisation.is_loaded_by_cloud_connection
+    boolean    是否已经被云连接加载。
+```
 
 ## 输出示例
 

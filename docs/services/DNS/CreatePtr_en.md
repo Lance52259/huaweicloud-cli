@@ -61,22 +61,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
     "ptrdnames": [
       {}
     ],
     "publicip": {
-      "id": "value",
-      "region": "value"
+      "id": "string",
+      "region": "string"
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1
+    "ttl": 0
   }
 }
 ```

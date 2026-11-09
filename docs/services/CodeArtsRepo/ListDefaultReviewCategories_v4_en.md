@@ -27,6 +27,28 @@ hcloud CodeArtsRepo ListDefaultReviewCategories/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  codehub_default_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  codehub_default_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  codehub_default_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+  hicode_default_categories.[N].key
+    string    **Definition**
+    Review comment type key.
+  hicode_default_categories.[N].name_zh
+    string    **Definition**
+    Review comment type (CN).
+  hicode_default_categories.[N].name_en
+    string    **Definition**
+    Review comment type.
+```
 
 ## Output Examples
 

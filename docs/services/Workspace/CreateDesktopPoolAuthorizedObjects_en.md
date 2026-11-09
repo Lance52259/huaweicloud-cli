@@ -60,15 +60,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "ADD",
     "objects": [
       {
-        "created_at": "value",
-        "domain": "value",
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value",
-        "user_group": "value"
+        "created_at": "string",
+        "domain": "string",
+        "object_id": "string",
+        "object_name": "string",
+        "object_type": "USER",
+        "user_group": "string"
       }
     ]
   },

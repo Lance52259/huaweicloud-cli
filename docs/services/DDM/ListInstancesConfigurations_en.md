@@ -77,6 +77,34 @@ hcloud DDM ListInstancesConfigurations --cli-profile=profileName --project_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  entities.[N].instance_id
+    string    **Parameter Explanation**：
+    
+    Instance ID, this parameter serves as the unique identifier for the instance.
+    
+    **Parameter Range**：
+    
+    It can only consist of English letters and numbers, with the suffix "in09" and a total length of 36 characters.
+  entities.[N].instance_name
+    string    **Parameter Explanation**：
+    
+    Instance name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  total
+    integer    **Parameter Explanation**：
+    
+    Pagination parameters: Number of records per page.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

@@ -42,7 +42,7 @@ hcloud CodeArtsRepo CreateMergeRequestDiscussionNote/v3 --skeleton
 ```json
 {
   "body": {
-    "body": "value"
+    "body": "string"
   },
   "path": {
     "discussion_id": "value",

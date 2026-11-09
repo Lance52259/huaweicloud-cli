@@ -54,8 +54,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         }
       }
     },
-    "description": "value",
-    "template_name": "value"
+    "description": "string",
+    "template_name": "string"
   },
   "path": {
     "project_id": "value"

@@ -66,25 +66,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charge_mode": "value",
-    "description": "value",
+    "charge_mode": "postPaid",
+    "description": "string",
     "enable_intranet_access": true,
-    "encrypt_type": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "obs_bucket_name": "value",
-    "obs_enc_kms_key_id": "value",
+    "encrypt_type": "gm",
+    "enterprise_project_id": "string",
+    "name": "string",
+    "obs_bucket_name": "string",
+    "obs_enc_kms_key_id": "string",
     "obs_encrypt": true,
-    "project_id": "value",
+    "project_id": "string",
     "resource_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "spec": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "spec": "swr.ee.basic",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

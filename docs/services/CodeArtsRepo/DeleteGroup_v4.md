@@ -34,6 +34,12 @@ hcloud CodeArtsRepo DeleteGroup/v4 --cli-profile=profileName --project_id=value 
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  
+    string    删除结果
+```
 
 ## 输出示例
 

@@ -20,7 +20,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --mc_switch
     required    boolean    body    Whether to enable message notifications.
   --smn_topic_urns.[N]
-    required    array<string>    body    -
+    required    array<string>    body    URN list of SMN topics configured for message notifications.
 ```
 
 ## Examples
@@ -40,7 +40,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "analyzer_id": "value",
+    "analyzer_id": "string",
     "mc_switch": true,
     "smn_topic_urns": [
       {}
@@ -61,6 +61,14 @@ hcloud IAMAccessAnalyzer CreateNotificationSetting --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    string    Unique identifier of the message notification configuration.
+  urn
+    string    Unique resource identifier of the message notification configuration.
+```
 
 ## Output Examples
 

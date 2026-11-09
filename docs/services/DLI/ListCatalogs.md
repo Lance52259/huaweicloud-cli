@@ -36,19 +36,15 @@ hcloud DLI ListCatalogs --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  catalogs
-    array    项目下所有catalog信息
-  catalogs.create_time
+  catalogs.[N].create_time
     integer    创建时间
-  catalogs.description
+  catalogs.[N].description
     string    描述
-  catalogs.name
+  catalogs.[N].name
     string    DLI侧catalog映射名称。
-  catalogs.parameters
-    object    属性中包含type和externalCatalog
-  catalogs.parameters.{*}
-    string    -
-  catalogs.status
+  catalogs.[N].parameters.{*}
+    string    属性中包含type和externalCatalog
+  catalogs.[N].status
     string    catalog状态。CREATING：catalog创建中；ACTIVE：catalog可使用；FAILED：catalog创建失败。
   is_success
     boolean    是否成功

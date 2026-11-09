@@ -142,36 +142,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "build_command_risk_level": "value",
-    "build_command_risk_name": "value",
+    "build_command_risk_level": "string",
+    "build_command_risk_name": "string",
     "build_command_rule_id_list": [
       {}
     ],
-    "cicd_name": "value",
-    "end_latest_scan_time": 1,
-    "end_latest_update_time": 1,
-    "export_size": 1,
+    "cicd_name": "string",
+    "end_latest_scan_time": 0,
+    "end_latest_update_time": 0,
+    "export_size": 0,
     "has_malicious_file": true,
     "has_unsafe_setting": true,
     "has_vul": true,
-    "image_id": "value",
+    "image_id": "string",
     "image_id_list": [
       {}
     ],
-    "image_name": "value",
-    "image_size": 1,
-    "image_type": "value",
-    "image_version": "value",
-    "instance_name": "value",
+    "image_name": "string",
+    "image_size": 0,
+    "image_type": "string",
+    "image_version": "string",
+    "instance_name": "string",
     "latest_version": true,
-    "namespace": "value",
+    "namespace": "string",
     "operate_all": true,
     "risky": true,
-    "scan_status": "value",
-    "security_report_type": "value",
-    "severity_level": "value",
-    "start_latest_scan_time": 1,
-    "start_latest_update_time": 1
+    "scan_status": "string",
+    "security_report_type": "string",
+    "severity_level": "string",
+    "start_latest_scan_time": 0,
+    "start_latest_update_time": 0
   },
   "path": {
     "project_id": "value"

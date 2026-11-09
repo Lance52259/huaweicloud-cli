@@ -33,6 +33,28 @@ hcloud APIG ShowAsyncTaskResult/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  task_id
+    string    Task ID.
+  task_result
+    string    Task result. A string can be converted into a JSON object.
+    If task_type is set to import_api, the fields include group_id, success (array), failure (array), swagger (structure), and ignore (array).
+      - success (array): contains four fields: id (ID of a successfully imported API), method (API request method), path (API request path), and action (update or create).
+      - failure (array): contains four fields: method (API request method), path (API request path), error_code (import error code), and error_msg (import error message).
+      - swagger (structure): contains two fields: id (swagger file ID) and result (import result).
+      - ignore (array): contains two elements: method (API request method) and path (API request path).
+    If task_type is set to export_api, the fields include file_type and content.
+  task_status
+    string    Asynchronous task status.
+    - waiting: The asynchronous task is waiting to be processed.
+    - processing: The asynchronous task is being processed.
+    - succeeded: The asynchronous task is complete.
+    - failed: The asynchronous task failed.
+  task_type
+    string    Task type. Options: import_api and export_api. Both types of tasks are asynchronous.
+```
 
 ## Output Examples
 

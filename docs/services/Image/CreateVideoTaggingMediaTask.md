@@ -75,14 +75,14 @@ hcloud Image CreateVideoTaggingMediaTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "language": "value",
-          "use_celebrity": "value",
-          "use_landmark": "value",
-          "use_logo": "value",
-          "use_ocr": "value",
-          "use_sis": "value",
-          "use_tagging": "value",
-          "video_title": "value"
+          "language": "zh",
+          "use_celebrity": true,
+          "use_landmark": true,
+          "use_logo": true,
+          "use_ocr": true,
+          "use_sis": true,
+          "use_tagging": true,
+          "video_title": " "
         }
       }
     },

@@ -136,7 +136,7 @@ hcloud CSS ListAiOps/v1 --cli-profile=profileName --cli-jsonInput=request.json
     - 200：已开启。
     - 300：已发送。
   aiops_list.[N].create_time
-    string    **参数解释**：
+    integer    **参数解释**：
     集群风险检测任务创建时间。
     **取值范围**：
     格式：Unix时间戳格式。

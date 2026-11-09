@@ -50,13 +50,13 @@ hcloud DAS ListInstanceMultiNodesSingleMetric --skeleton
 ```json
 {
   "body": {
-    "end_at": 1,
+    "end_at": 1736403967049,
     "instance_infos": [
       {
-        "datastore_type": "value",
+        "datastore_type": "mysql",
         "node_infos": [
           {
-            "instance_id": "value",
+            "instance_id": "5c59fa7d6f09456b947f32922f9aeda1in01",
             "node_ids": [
               {}
             ]
@@ -64,8 +64,8 @@ hcloud DAS ListInstanceMultiNodesSingleMetric --skeleton
         ]
       }
     ],
-    "metric_name": "value",
-    "start_at": 1
+    "metric_name": "mem_usage",
+    "start_at": 1736402167049
   },
   "path": {
     "project_id": "value"

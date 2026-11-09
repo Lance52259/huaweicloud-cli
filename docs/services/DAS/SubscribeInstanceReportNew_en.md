@@ -52,13 +52,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "endpoint": "value",
-    "level": "value",
-    "protocol": "value",
-    "service_uri": "value",
-    "topic": "value",
-    "topic_urn": "value"
+    "bucket_name": "obs-xxx",
+    "endpoint": "user@example.com",
+    "level": "warning",
+    "protocol": "email",
+    "service_uri": "http://xxx.com/service",
+    "topic": "topic-xxx",
+    "topic_urn": "urn:smn:cn-north-1:xxx:topic-xxx"
   },
   "path": {
     "instance_id": "value",

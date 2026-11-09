@@ -57,13 +57,13 @@ hcloud EG CreateChannel --skeleton
 {
   "body": {
     "cross_account": true,
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
+    "description": "first channel",
+    "enterprise_project_id": "string",
+    "name": "channel",
     "policy": {
       "{*}": {
-        "Action": "value",
-        "Effect": "value",
+        "Action": "string",
+        "Effect": "string",
         "Principal": {
           "{*}": {
             "IAM": [
@@ -71,8 +71,8 @@ hcloud EG CreateChannel --skeleton
             ]
           }
         },
-        "Resource": "value",
-        "Sid": "value"
+        "Resource": "string",
+        "Sid": "string"
       }
     }
   },

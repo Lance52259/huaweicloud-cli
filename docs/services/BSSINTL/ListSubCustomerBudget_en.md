@@ -41,7 +41,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "customer_ids": [
       {}
     ],
-    "indirect_partner_id": "value"
+    "indirect_partner_id": "dc*******78797a"
   }
 }
 ```

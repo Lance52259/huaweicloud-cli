@@ -98,42 +98,42 @@ hcloud DataArtsStudio CreateTask --skeleton
 ```json
 {
   "body": {
-    "create_time": "value",
-    "data_source_type": "value",
-    "data_source_workspace_id": "value",
-    "description": "value",
-    "dir_id": "value",
-    "duty_person": "value",
-    "end_time": "value",
-    "id": "value",
-    "last_run_time": "value",
-    "name": "value",
-    "next_run_time": "value",
+    "create_time": "string",
+    "data_source_type": "string",
+    "data_source_workspace_id": "string",
+    "description": "string",
+    "dir_id": "string",
+    "duty_person": "string",
+    "end_time": "string",
+    "id": "string",
+    "last_run_time": "string",
+    "name": "string",
+    "next_run_time": "string",
     "parameter_config": [
       {
-        "description": "value",
-        "task_id": "value",
-        "type": "value"
+        "description": "string",
+        "task_id": "string",
+        "type": "string"
       }
     ],
-    "path": "value",
-    "project_id": "value",
+    "path": "string",
+    "project_id": "string",
     "schedule_config": {
-      "cron_expression": "value",
-      "enabled": 1,
-      "end_time": "value",
-      "interval": "value",
-      "job_id": 1,
-      "max_time_out": 1,
-      "schedule_type": "value",
-      "start_time": "value"
+      "cron_expression": "string",
+      "enabled": 0,
+      "end_time": "string",
+      "interval": "string",
+      "job_id": 0,
+      "max_time_out": 0,
+      "schedule_type": "string",
+      "start_time": "string"
     },
-    "start_time": "value",
-    "task_config": "value",
-    "update_time": "value",
-    "update_type": "value",
-    "user_id": "value",
-    "user_name": "value"
+    "start_time": "string",
+    "task_config": {},
+    "update_time": "string",
+    "update_type": "string",
+    "user_id": "string",
+    "user_name": "string"
   },
   "path": {
     "project_id": "value"

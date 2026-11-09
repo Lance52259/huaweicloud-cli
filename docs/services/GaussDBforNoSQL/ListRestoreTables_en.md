@@ -69,6 +69,14 @@ hcloud GaussDBforNoSQL ListRestoreTables --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  table_names.[N]
+    array<string>    List of data table names.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -80,14 +88,6 @@ hcloud GaussDBforNoSQL ListRestoreTables --cli-profile=profileName --cli-jsonInp
     "tb01"
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

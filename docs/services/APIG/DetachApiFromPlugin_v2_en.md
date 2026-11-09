@@ -48,7 +48,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "api_ids": [
       {}
     ],
-    "env_id": "value"
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID"
   },
   "path": {
     "instance_id": "value",

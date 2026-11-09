@@ -38,6 +38,15 @@ hcloud GaussDBforNoSQL DeleteDbCacheMapping --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    Task ID
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

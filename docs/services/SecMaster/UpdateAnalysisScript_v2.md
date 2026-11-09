@@ -72,24 +72,24 @@ hcloud SecMaster UpdateAnalysisScript/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "directory": "value",
+    "description": "test description",
+    "directory": "目录分组",
     "owner": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "retrieve_table_id": "value",
-    "script": "value",
-    "script_name": "value",
+    "retrieve_table_id": "00000000-0000-0000-0000-000000000000",
+    "script": "select status, count(*) as count from table group by status",
+    "script_name": "脚本",
     "script_params": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "script_type": "value"
+    "script_type": "RETRIEVE_SQL"
   },
   "path": {
     "analysis_script_id": "value",

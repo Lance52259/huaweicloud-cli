@@ -50,11 +50,11 @@ hcloud Workspace ExportAppUserAccessData --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "sort_field": "value",
-    "sort_type": "value",
-    "start_time": "value",
-    "username": "value"
+    "end_time": "2022-05-11T11:45:42Z",
+    "sort_field": "access_failed_count",
+    "sort_type": "DESC",
+    "start_time": "2022-05-11T11:45:42Z",
+    "username": "xxx"
   },
   "path": {
     "project_id": "value"

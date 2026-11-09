@@ -34,6 +34,31 @@ hcloud CC ListCentralNetworkPolicyChangeSet/v3 --cli-profile=profileName --centr
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  central_network_policy_change_set.[N].operation_id
+    string    Operation on a central network.
+    
+    - **CreateCentralNetworkPlane**: Add a central network plane.
+    - **DeleteCentralNetworkPlane**: Remove a central network plane.
+    - **UpdateCentralNetworkPlane**: Update a central network plane.
+    - **CreateCentralNetworkErInstance**: Add an enterprise router as an attachment on a central network.
+    - **DeleteCentralNetworkErInstance**: Remove an enterprise router from a central network.
+    - **CreateCentralNetworkErConnection**: Create a connection between enterprise routers on a central network.
+    - **DeleteCentralNetworkErConnection**: Delete a connection between enterprise routers from a central network.
+    - **CreateCentralNetworkErTable**: Add an enterprise router route table as an attachment on a central network.
+    - **DeleteCentralNetworkErTable**: Remove an enterprise router route table from a central network.
+    - **SwitchCentralNetworkErTable**: Change an enterprise router route table on a central network.
+```
 
 ## Output Examples
 

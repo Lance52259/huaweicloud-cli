@@ -143,11 +143,9 @@ Successful response (HTTP 200) fields:
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  tags
-    array    Job label.
-  tags.key
+  tags.[N].key
     string    Key
-  tags.value
+  tags.[N].value
     string    Value
   user_conf
     string    Parameter explanation: SQL configuration parameter information JSON string Example: { \ "type \": \ "struct \", \ "fields \": "[ { \ "name \": \ "name \", \ "type \": \ "string \", \ "nullitable \": true, \ "metadata \": { } }, { \ "name \": \ "age \", \ "type \": \ "integer \", \ "nullitable \": true, \ "metadata \": { } ]"

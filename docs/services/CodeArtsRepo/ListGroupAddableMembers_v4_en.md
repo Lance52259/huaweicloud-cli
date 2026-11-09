@@ -76,6 +76,60 @@ hcloud CodeArtsRepo ListGroupAddableMembers/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].iam_id
+    string    **Definition**
+    IAM ID of the user.
+    **Range**
+    1–1,000 characters.
+  [N].user_id
+    string    **Definition**
+    User ID.
+    **Range**
+    1–1,000 characters.
+  [N].name
+    string    **Definition**
+    Username.
+    **Range**
+    1–1,000 characters.
+  [N].nick_name
+    string    **Definition**
+    User alias.
+    **Range**
+    1–1,000 characters.
+  [N].domain_name
+    string    **Definition**
+    Tenant name.
+    **Range**
+    1–1,000 characters.
+  [N].domain_id
+    string    **Definition**
+    Tenant ID.
+    **Range**
+    1–1,000 characters.
+  [N].repo_role_id
+    string    **Definition**
+    Role ID.
+    **Range**
+    1–1,000 characters.
+  [N].req_role_id
+    string    **Definition**
+    Project role ID.
+    **Range**
+    1–1,000 characters.
+  [N].repo_role_name
+    string    **Definition**
+    Role name.
+    **Range**
+    1–1,000 characters.
+  [N].req_role_name
+    string    **Definition**
+    Project role name.
+    **Range**
+    1–1,000 characters.
+```
 
 ## Output Examples
 

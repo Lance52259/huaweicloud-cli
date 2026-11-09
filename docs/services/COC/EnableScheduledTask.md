@@ -47,10 +47,10 @@ hcloud COC EnableScheduledTask --skeleton
   "body": {
     "ticket_infos": [
       {
-        "scope_id": "value",
-        "target_id": "value",
-        "ticket_id": "value",
-        "ticket_type": "value"
+        "scope_id": "cn-north-7",
+        "target_id": "64db3cb747c26529355eb32f",
+        "ticket_id": "CM202405221739540119523656",
+        "ticket_type": "CHANGE"
       }
     ]
   },

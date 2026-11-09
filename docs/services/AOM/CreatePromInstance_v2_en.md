@@ -63,19 +63,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "aggr_prometheus_info": [
       {
-        "id": "value",
-        "name": "value",
-        "project_id": "value",
+        "id": "string",
+        "name": "string",
+        "project_id": "string",
         "prometheusIds": [
           {}
         ]
       }
     ],
-    "enterprise_project_id": "value",
-    "project_id": "value",
-    "prom_name": "value",
-    "prom_type": "value",
-    "prom_version": "value"
+    "enterprise_project_id": "string",
+    "project_id": "string",
+    "prom_name": "string",
+    "prom_type": "string",
+    "prom_version": "string"
   },
   "path": {
     "project_id": "value"

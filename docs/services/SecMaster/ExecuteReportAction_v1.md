@@ -75,24 +75,24 @@ hcloud SecMaster ExecuteReportAction/v1 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "email_cc": "value",
-    "email_content": "value",
-    "email_title": "value",
-    "email_to": "value",
+    "action": "download",
+    "email_cc": "xx@xxx.com",
+    "email_content": "content",
+    "email_title": "tittle",
+    "email_to": "xx@xxx.com",
     "page_config": {
-      "height": 1,
+      "height": 3344,
       "margin": {
-        "bottom": 1,
-        "left": 1,
-        "right": 1,
-        "top": 1
+        "bottom": 50,
+        "left": 50,
+        "right": 50,
+        "top": 50
       },
-      "width": 1
+      "width": 500
     },
-    "report_content": "value",
-    "report_file_type": "value",
-    "report_page": "value"
+    "report_content": "123",
+    "report_file_type": "jpg",
+    "report_page": "AAAAA"
   },
   "path": {
     "project_id": "value",

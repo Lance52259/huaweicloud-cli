@@ -757,28 +757,28 @@ hcloud MetaStudio UpdateDigitalAsset --skeleton
 ```json
 {
   "body": {
-    "asset_description": "value",
+    "asset_description": "云笙的模型资产。",
     "asset_extra_meta": {
       "audio_meta": {
-        "audio_bit_rate": 1,
-        "audio_channels": 1,
-        "audio_codec": "value",
-        "duration": 1,
+        "audio_bit_rate": 0,
+        "audio_channels": 0,
+        "audio_codec": "string",
+        "duration": 0,
         "error_info": {
-          "error_code": "value",
-          "error_msg": "value"
+          "error_code": "string",
+          "error_msg": "string"
         },
-        "sample": 1
+        "sample": 0
       },
       "human_model_2d_meta": {
         "action_tag_map": [
           {
-            "action_duration": 1,
-            "action_name_en": "value",
-            "action_name_zh": "value",
-            "catalog": "value",
-            "file_name": "value",
-            "tag": "value"
+            "action_duration": 2.3,
+            "action_name_en": "Raise lest hand",
+            "action_name_zh": "伸左手",
+            "catalog": "节奏动作",
+            "file_name": "a.jpg",
+            "tag": "semantic_3_ref"
           }
         ],
         "device_names": [
@@ -789,86 +789,86 @@ hcloud MetaStudio UpdateDigitalAsset --skeleton
         "is_live_copy": true,
         "is_real_background": true,
         "is_with_action_library": true,
-        "model_resolution": "value",
-        "model_version": "value",
+        "model_resolution": "1080P",
+        "model_version": "V3",
         "support_live": true,
-        "voice_asset_id": "value"
+        "voice_asset_id": "8cb2f48a2cb006154794741933421100"
       },
       "image_meta": {
-        "codec": "value",
-        "duration": 1,
+        "codec": "string",
+        "duration": 0,
         "error_info": {
-          "error_code": "value",
-          "error_msg": "value"
+          "error_code": "string",
+          "error_msg": "string"
         },
-        "frame_rate": "value",
-        "height": 1,
-        "mode": "value",
-        "size": 1,
-        "width": 1
+        "frame_rate": "string",
+        "height": 0,
+        "mode": "Horizontal",
+        "size": 0,
+        "width": 0
       },
       "material_meta": {
         "components": [
           {
-            "component_desc": "value",
-            "component_name": "value",
-            "component_type": "value"
+            "component_desc": "string",
+            "component_name": "string",
+            "component_type": "CLOTHES"
           }
         ]
       },
       "ppt_meta": {
         "auto_analysis": true,
         "error_info": {
-          "error_code": "value",
-          "error_msg": "value"
+          "error_code": "string",
+          "error_msg": "string"
         },
-        "page_count": 1,
+        "page_count": 10,
         "pages": [
           {
-            "file_id": "value",
-            "page_content": "value",
+            "file_id": "5c1ec6ad-812c-4bd5-be9c-fbac369d5a65",
+            "page_content": "今天介绍一个自然现象。",
             "page_no": 1
           }
         ],
-        "ppt_analysis_status": "value"
+        "ppt_analysis_status": "SUCCEEDED"
       },
       "video_meta": {
-        "audio_bit_rate": 1,
-        "audio_channels": 1,
-        "audio_codec": "value",
-        "duration": 1,
+        "audio_bit_rate": 0,
+        "audio_channels": 0,
+        "audio_codec": "string",
+        "duration": 0,
         "error_info": {
-          "error_code": "value",
-          "error_msg": "value"
+          "error_code": "string",
+          "error_msg": "string"
         },
-        "frame_rate": "value",
-        "height": 1,
-        "mode": "value",
-        "sample": 1,
-        "video_bit_rate": 1,
-        "video_codec": "value",
-        "video_transcoding_status": "value",
-        "width": 1
+        "frame_rate": "string",
+        "height": 0,
+        "mode": "Horizontal",
+        "sample": 0,
+        "video_bit_rate": 0,
+        "video_codec": "string",
+        "video_transcoding_status": "SUCCEEDED",
+        "width": 0
       },
       "voice_model_meta": {
-        "age": "value",
+        "age": "MIDDLE",
         "external_voice_meta": {
-          "provider": "value"
+          "provider": "XIMALAYA"
         },
-        "is_enhance_rhythm": true,
+        "is_enhance_rhythm": false,
         "is_flexus": true,
         "is_realtime_voice": true,
-        "is_support_thai_auto_split": true,
+        "is_support_thai_auto_split": false,
         "is_support_vc_process": true,
-        "language": "value",
+        "language": "UNKNOW",
         "languages": [
           {}
         ],
-        "model_type": "value",
+        "model_type": "COMMON",
         "order": 1,
-        "sex": "value",
-        "speed_ratio": 1,
-        "style": "value",
+        "sex": "MALE",
+        "speed_ratio": 0,
+        "style": "string",
         "voice_capability": {
           "conversion_rate": 1,
           "conversion_rate_en": 1,
@@ -884,17 +884,17 @@ hcloud MetaStudio UpdateDigitalAsset --skeleton
           "is_support_voice_cache": true,
           "is_support_word": true
         },
-        "volume_ratio": 1
+        "volume_ratio": 0
       }
     },
-    "asset_name": "value",
+    "asset_name": "yunsheng",
     "asset_order": 1,
-    "asset_state": "value",
-    "asset_type": "value",
+    "asset_state": "ACTIVED",
+    "asset_type": "HUMAN_MODEL_2D",
     "auto_operation_config": [
       {
-        "operation": "value",
-        "operation_time": "value"
+        "operation": "BLOCK",
+        "operation_time": "string"
       }
     ],
     "review_config": {
@@ -904,17 +904,17 @@ hcloud MetaStudio UpdateDigitalAsset --skeleton
       "allowed_project_ids": [
         {}
       ],
-      "expire_time": "value",
-      "shared_type": "value"
+      "expire_time": "string",
+      "shared_type": "PRIVATE"
     },
     "supported_service": [
       {}
     ],
     "system_properties": [
       {
-        "action": "value",
-        "key": "value",
-        "value": "value"
+        "action": "ADD",
+        "key": "STYLE_ID",
+        "value": "UE"
       }
     ],
     "tags": [

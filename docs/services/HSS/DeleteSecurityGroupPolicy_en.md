@@ -56,9 +56,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policies": [
       {
-        "namespace": "value",
-        "policy_id": "value",
-        "policy_name": "value"
+        "namespace": "string",
+        "policy_id": "string",
+        "policy_name": "string"
       }
     ]
   },

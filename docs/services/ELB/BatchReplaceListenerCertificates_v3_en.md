@@ -54,8 +54,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "listener_ids": [
       {}
     ],
-    "source_certificate_id": "value",
-    "target_certificate_id": "value"
+    "source_certificate_id": "string",
+    "target_certificate_id": "string"
   },
   "path": {
     "project_id": "value"

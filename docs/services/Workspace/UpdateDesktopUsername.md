@@ -47,10 +47,10 @@ hcloud Workspace UpdateDesktopUsername --skeleton
 {
   "body": {
     "is_reboot": true,
-    "new_user_domain": "value",
-    "new_username": "value",
-    "old_user_domain": "value",
-    "old_username": "value"
+    "new_user_domain": "string",
+    "new_username": "user02",
+    "old_user_domain": "string",
+    "old_username": "user01"
   },
   "path": {
     "project_id": "value"

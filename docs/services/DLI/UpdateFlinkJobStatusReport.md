@@ -54,16 +54,16 @@ hcloud DLI UpdateFlinkJobStatusReport --skeleton
   "body": {
     "jobs": [
       {
-        "create_time": 1,
-        "exceptions": "value",
-        "job_id": 1,
-        "metrics": "value",
-        "plan": "value",
-        "status": "value"
+        "create_time": "1591104868201",
+        "exceptions": "string",
+        "job_id": 99270,
+        "metrics": "string",
+        "plan": "string",
+        "status": "job_submit_fail"
       }
     ],
-    "message_id": "value",
-    "msg_confirm_topic": "value"
+    "message_id": "string",
+    "msg_confirm_topic": "string"
   },
   "path": {
     "project_id": "value"
@@ -83,6 +83,14 @@ hcloud DLI UpdateFlinkJobStatusReport --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    执行请求是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+```
 
 ## 输出示例
 

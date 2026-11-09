@@ -302,29 +302,29 @@ hcloud WAF BatchCreateIgnoreRule --skeleton
       "contents": [
         {}
       ],
-      "index": "value"
+      "index": "string"
     },
     "conditions": [
       {
-        "category": "value",
-        "check_all_indexes_logic": 1,
+        "category": "url",
+        "check_all_indexes_logic": 0,
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "len_equal",
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
+    "description": "string",
     "domain": [
       {}
     ],
-    "mode": 1,
+    "mode": 0,
     "policy_ids": [
       {}
     ],
-    "rule": "value"
+    "rule": "string"
   },
   "path": {
     "project_id": "value"

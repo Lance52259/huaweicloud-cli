@@ -53,9 +53,9 @@ hcloud OSM SendVerifyCodes --skeleton
 ```json
 {
   "body": {
-    "area_code": "value",
-    "contact_value": "value",
-    "contact_way": 1
+    "area_code": "string",
+    "contact_value": "string",
+    "contact_way": 0
   }
 }
 ```

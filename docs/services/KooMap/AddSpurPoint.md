@@ -53,14 +53,14 @@ hcloud KooMap AddSpurPoint --skeleton
 ```json
 {
   "body": {
-    "accuracy": "value",
-    "height": "value",
-    "imageCode": "value",
-    "latitude": "value",
-    "longitude": "value",
-    "pointHeight": "value",
-    "pointWidth": "value",
-    "taskId": "value"
+    "accuracy": "string",
+    "height": "string",
+    "imageCode": "string",
+    "latitude": "string",
+    "longitude": "string",
+    "pointHeight": "string",
+    "pointWidth": "string",
+    "taskId": "string"
   }
 }
 ```

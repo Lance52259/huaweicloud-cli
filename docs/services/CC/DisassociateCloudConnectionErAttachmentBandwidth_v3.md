@@ -34,6 +34,54 @@ hcloud CC DisassociateCloudConnectionErAttachmentBandwidth/v3 --cli-profile=prof
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  er_attachment.id
+    string    实例ID。
+  er_attachment.name
+    string    实例名称。
+  er_attachment.description
+    string    实例描述。不支持 <>。
+  er_attachment.domain_id
+    string    实例所属账号ID。
+  er_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  er_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  er_attachment.cloud_connection_id
+    string    云连接实例ID。
+  er_attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  er_attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  er_attachment.er_id
+    string    ER实例的ID。
+  er_attachment.er_route_table_id
+    string    ER路由表的ID。
+  er_attachment.er_project_id
+    string    ER的项目ID。
+  er_attachment.er_region_id
+    string    ER的regionID。
+  er_attachment.er_site_code
+    string    ER的站点编码。
+  er_attachment.er_attachment_id
+    string    ER的连接ID。
+  er_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  er_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  er_attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

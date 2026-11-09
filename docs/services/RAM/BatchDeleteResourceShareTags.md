@@ -45,8 +45,8 @@ hcloud RAM BatchDeleteResourceShareTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

@@ -44,10 +44,10 @@ hcloud IDT ShowByEntityNumberTypeDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
-      "entityNumber": "value"
+      "entityNumber": "string"
     }
   },
   "path": {

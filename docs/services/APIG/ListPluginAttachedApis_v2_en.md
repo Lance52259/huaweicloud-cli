@@ -92,6 +92,71 @@ hcloud APIG ListPluginAttachedApis/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N].api_id
+    string    API ID.
+  apis.[N].api_name
+    string    API name.
+    
+    
+    Enter 3 to 255 characters, starting with a letter or digit. Only letters, digits, and these special characters are allowed: -_./:()
+  apis.[N].attached_time
+    string    Binding time.
+  apis.[N].auth_type
+    string    API authentication mode.
+    - NONE
+    - APP
+    - IAM
+    - AUTHORIZER
+  apis.[N].env_id
+    string    ID of the environment for binding to the API.
+  apis.[N].env_name
+    string    Name of the environment for binding to the API.
+  apis.[N].group_id
+    string    ID of the API group to which the API belongs.
+  apis.[N].group_name
+    string    Name of the API group to which the API belongs.
+  apis.[N].match_mode
+    string    API matching mode.
+    - SWA: Prefix match.
+    - NORMAL: Exact match.
+    
+    Default value: NORMAL
+  apis.[N].plugin_attach_id
+    string    Plug-in binding record ID.
+  apis.[N].publish_id
+    string    Publishing record ID.
+  apis.[N].remark
+    string    API description.
+  apis.[N].req_method
+    string    Request method.
+  apis.[N].req_protocol
+    string    API request protocol.
+    - HTTP
+    - HTTPS
+    - BOTH: Both HTTP and HTTPS are supported.
+  apis.[N].req_uri
+    string    Request address, which can contain request parameters enclosed with braces ({}). For example, /getUserInfo/{userId}. Special characters, such as asterisks (*), slashes (/), percent signs (%), hyphens (-), underscores (_), and periods (.), are allowed. It can contain a maximum of 512 characters and must comply with URI specifications.
+    
+    
+    Environment variables are supported. Each must start with a letter and can consist of 3 to 32 characters. Only letters, digits, hyphens (-), and underscores (_) are allowed.
+    
+    > The address must comply with the URI specifications.
+  apis.[N].roma_app_id
+    string    Integration application ID for ROMA instances. This parameter can be left blank.
+  apis.[N].tags.[N]
+    array<string>    Tags bound to the API. The default quota is 10. You can contact technical support to adjust the quota.
+  apis.[N].type
+    integer    API type.
+    - 1: Public API.
+    - 2: Private API.
+```
 
 ## Output Examples
 

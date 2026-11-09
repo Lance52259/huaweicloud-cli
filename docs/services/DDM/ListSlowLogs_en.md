@@ -77,6 +77,30 @@ hcloud DDM ListSlowLogs --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_log_list.[N].database
+    string    Name of the schema where the slow SQL statement is executed.
+  slow_log_list.[N].host
+    string    Client IP address. This IP address may involve personal data. Anonymizing the IP address data is recommended.
+  slow_log_list.[N].log_time
+    string    Time when the slow SQL statement starts to be executed. The format is yyyy-mm-ddThh:mm:ssZ.
+  slow_log_list.[N].node_id
+    string    Node ID.
+  slow_log_list.[N].query_sample
+    string    Syntax for executing the slow SQL statement.
+  slow_log_list.[N].rows_examined
+    string    Number of rows affected by the SQL statements that take a long time to execute.
+  slow_log_list.[N].shards
+    string    Names of physical shards in the schema.
+  slow_log_list.[N].time
+    string    Time for a SQL statement to execute, accurate to milliseconds.
+  slow_log_list.[N].users
+    string    Username of the DDM account for executing the slow SQL statement.
+  total_record
+    integer    Number of slow query logs.
+```
 
 ## Output Examples
 

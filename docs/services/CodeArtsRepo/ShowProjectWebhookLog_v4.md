@@ -35,6 +35,49 @@ hcloud CodeArtsRepo ShowProjectWebhookLog/v4 --cli-profile=profileName --project
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    Webhook 日志id。
+  web_hook_id
+    integer    **参数解释：**
+    Webhook id。
+  trigger
+    string    **参数解释：**
+    触发类型。
+  url
+    string    **参数解释：**
+    请求地址。
+  response_status
+    string    **参数解释：**
+    响应状态，默认是响应码，如果webhook地址未返回或者其他异常情况，则记录为internal error
+  execution_duration
+    number    **参数解释：**
+    响应耗时，单位是秒
+  uuid
+    string    **参数解释：**
+    Webhook每次发送消息的时候，会在请求体中带上uuid字段，此处为该记录的uuid字段
+  created_at
+    string    **参数解释：**
+    创建时间。
+  updated_at
+    string    **参数解释：**
+    更新时间。
+  request_headers
+    object    **参数解释：**
+    请求头，此处会将敏感信息如传递的token隐藏
+  request_data
+    object    **参数解释：**
+    请求体，此处会将用户邮箱隐藏
+  response_headers
+    object    **参数解释：**
+    响应头
+  response_body
+    object    **参数解释：**
+    响应体
+```
 
 ## 输出示例
 

@@ -36,6 +36,22 @@ hcloud IAMAccessAnalyzer CheckNoNewAccess --cli-profile=profileName --existing_p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  message
+    string    Whether the updated policy allows new access
+  check_result
+    string    Findings generated for the new access.
+    - **pass**: There are no new access permissions.
+    - **fail**: New access permissions are added.
+  reasons.[N].description
+    string    Description of the inference on the check findings
+  reasons.[N].statement_id
+    string    SID of the new permission statement
+  reasons.[N].statement_index
+    integer    Index of the new permission statement, starting from 0
+```
 
 ## Output Examples
 

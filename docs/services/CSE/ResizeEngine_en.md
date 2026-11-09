@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "flavor": "value",
+    "flavor": "string",
     "inputs": {
       "{*}": "value"
     }

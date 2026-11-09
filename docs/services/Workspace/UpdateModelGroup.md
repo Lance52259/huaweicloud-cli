@@ -44,9 +44,9 @@ hcloud Workspace UpdateModelGroup --skeleton
 ```json
 {
   "body": {
-    "default_model_id": "value",
-    "description": "value",
-    "name": "value",
+    "default_model_id": "model-uuid-002",
+    "description": "更新后的描述",
+    "name": "文本摘要模型组（已更新）",
     "priority": 1
   },
   "path": {

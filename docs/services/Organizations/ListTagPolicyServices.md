@@ -30,6 +30,16 @@ hcloud Organizations ListTagPolicyServices --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  services.[N].service_name
+    string    服务名称。
+  services.[N].resource_types.[N]
+    array<string>    资源类型。
+  services.[N].support_all
+    boolean    resource_type是否支持全量选择，即*
+```
 
 ## 输出示例
 

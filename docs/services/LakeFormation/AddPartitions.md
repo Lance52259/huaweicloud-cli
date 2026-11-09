@@ -99,8 +99,8 @@ hcloud LakeFormation AddPartitions --skeleton
     "if_not_exist": true,
     "partitions": [
       {
-        "create_time": "value",
-        "last_access_time": "value",
+        "create_time": "string",
+        "last_access_time": "string",
         "parameters": {
           "{*}": "value"
         },
@@ -113,25 +113,25 @@ hcloud LakeFormation AddPartitions --skeleton
           ],
           "columns": [
             {
-              "column_name": "value",
-              "column_type": "value",
-              "comment": "value"
+              "column_name": "c1",
+              "column_type": "string",
+              "comment": "string"
             }
           ],
           "compressed": true,
-          "input_format": "value",
-          "location": "value",
-          "number_of_buckets": 1,
-          "output_format": "value",
+          "input_format": "string",
+          "location": "string",
+          "number_of_buckets": 0,
+          "output_format": "string",
           "parameters": {
             "{*}": "value"
           },
           "serde_info": {
-            "name": "value",
+            "name": "string",
             "parameters": {
               "{*}": "value"
             },
-            "serialization_library": "value"
+            "serialization_library": "string"
           },
           "skewed_info": {
             "skewed_column_names": [
@@ -146,8 +146,8 @@ hcloud LakeFormation AddPartitions --skeleton
           },
           "sort_columns": [
             {
-              "column": "value",
-              "sort_order": 1
+              "column": "string",
+              "sort_order": 0
             }
           ],
           "stored_as_sub_directories": true

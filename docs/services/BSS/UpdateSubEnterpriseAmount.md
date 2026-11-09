@@ -45,11 +45,11 @@ hcloud BSS UpdateSubEnterpriseAmount --skeleton
 ```json
 {
   "body": {
-    "amount": "value",
-    "balance_type": "value",
-    "customer_id": "value",
-    "expire_time": "value",
-    "trans_id": "value"
+    "amount": "100",
+    "balance_type": "BALANCE_TYPE_DEBIT",
+    "customer_id": "06a29ceaae80d2400fc0c01027684d40",
+    "expire_time": "2020-05-28T14:45:38Z",
+    "trans_id": "2020042401"
   }
 }
 ```

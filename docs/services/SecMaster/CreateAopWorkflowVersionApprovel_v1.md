@@ -69,8 +69,8 @@ hcloud SecMaster CreateAopWorkflowVersionApprovel/v1 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "result": "value"
+    "content": "string",
+    "result": "PASS"
   },
   "path": {
     "project_id": "value",

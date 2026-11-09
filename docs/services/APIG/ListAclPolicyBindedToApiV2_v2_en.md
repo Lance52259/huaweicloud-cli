@@ -79,6 +79,37 @@ hcloud APIG ListAclPolicyBindedToApiV2/v2 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  acls.[N].acl_id
+    string    Access control policy ID.
+  acls.[N].acl_name
+    string    Access control policy name.
+  acls.[N].acl_type
+    string    Access control type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  acls.[N].acl_value
+    string    Access control objects.
+  acls.[N].bind_id
+    string    Binding record ID.
+  acls.[N].bind_time
+    string    Binding time.
+  acls.[N].entity_type
+    string    Object type.
+    - IP: IP address
+    - DOMAIN: Account name
+    - DOMAIN_ID: Account ID
+  acls.[N].env_id
+    string    Effective environment ID.
+  acls.[N].env_name
+    string    Effective environment name.
+```
 
 ## Output Examples
 

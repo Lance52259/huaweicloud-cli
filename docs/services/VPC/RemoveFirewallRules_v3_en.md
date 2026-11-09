@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "firewall": {
       "egress_rules": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
       "ingress_rules": [
         {
-          "id": "value"
+          "id": "string"
         }
       ]
     }

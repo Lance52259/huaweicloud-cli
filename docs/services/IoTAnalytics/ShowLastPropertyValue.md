@@ -50,9 +50,9 @@ hcloud IoTAnalytics ShowLastPropertyValue --skeleton
   "body": {
     "property_filter": [
       {
-        "operator": "value",
-        "property_name": "value",
-        "value": "value"
+        "operator": "string",
+        "property_name": "string",
+        "value": {}
       }
     ],
     "property_names": [

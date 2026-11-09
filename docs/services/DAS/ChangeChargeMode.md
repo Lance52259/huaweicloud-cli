@@ -44,7 +44,7 @@ hcloud DAS ChangeChargeMode --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
+    "datastore_type": "mysql",
     "instance_id_list": [
       {}
     ],

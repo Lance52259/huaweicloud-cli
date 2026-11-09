@@ -54,7 +54,7 @@ hcloud WAF BatchUpdateAiGuardRuleStatus --skeleton
     "rule_ids": [
       {}
     ],
-    "status": "value",
+    "status": "enable",
     "template_ids": [
       {}
     ]

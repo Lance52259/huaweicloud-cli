@@ -62,9 +62,9 @@ hcloud FRS AddFacesByUrl --skeleton
 ```json
 {
   "body": {
-    "external_fields": "value",
-    "external_image_id": "value",
-    "image_url": "value",
+    "external_fields": {},
+    "external_image_id": "string",
+    "image_url": "string",
     "single": true
   },
   "path": {

@@ -35,6 +35,18 @@ hcloud DDM ShrinkInstanceNodes --cli-profile=profileName --project_id=value --in
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instanceId
+    string    DDM instance ID.
+  instanceName
+    string    DDM instance name, this parameter is returned only when a pay-per-use instance are changed.
+  jobId
+    string    Task ID, this parameter is returned only when a pay-per-use instance is changed.
+  orderId
+    string    Order ID, this parameter is returned only when a yearly/monthly instance is changed."
+```
 
 ## Output Examples
 

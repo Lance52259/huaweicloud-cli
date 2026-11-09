@@ -35,6 +35,16 @@ hcloud DC ListProjectTags --cli-profile=profileName --project_id=value --resourc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

@@ -63,29 +63,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "create_time": 1,
-    "desc": "value",
+    "create_time": 0,
+    "desc": "string",
     "match": [
       {
-        "key": "value",
-        "operate": "value",
+        "key": "string",
+        "operate": "EQUALS",
         "value": [
           {}
         ]
       }
     ],
     "mute_config": {
-      "ends_at": 1,
+      "ends_at": 0,
       "scope": [
         {}
       ],
-      "starts_at": 1,
-      "type": "value"
+      "starts_at": 0,
+      "type": "FIXED"
     },
-    "name": "value",
-    "timezone": "value",
-    "update_time": 1,
-    "user_id": "value"
+    "name": "string",
+    "timezone": "string",
+    "update_time": 0,
+    "user_id": "string"
   },
   "path": {
     "project_id": "value"

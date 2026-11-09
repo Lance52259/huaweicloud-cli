@@ -99,14 +99,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "filter": {
       "conditions": [
         {
-          "condition": "value",
-          "value": "value"
+          "condition": "string",
+          "value": "string"
         }
       ],
-      "relation": "value"
+      "relation": "string"
     },
     "update_info": {
-      "key": "value",
+      "key": "string",
       "values": [
         {}
       ]

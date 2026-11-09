@@ -69,13 +69,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dry_run": true,
+    "dry_run": false,
     "volumeAttachment": {
-      "count": 1,
-      "device": "value",
-      "hw:passthrough": "value",
-      "volumeId": "value",
-      "volume_type": "value"
+      "count": 0,
+      "device": "/dev/sda",
+      "hw:passthrough": "string",
+      "volumeId": "a26887c6-c47b-4654-abb5-dfadf7d3f803",
+      "volume_type": "string"
     }
   },
   "path": {

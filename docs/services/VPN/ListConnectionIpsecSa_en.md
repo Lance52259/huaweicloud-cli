@@ -34,26 +34,24 @@ hcloud VPN ListConnectionIpsecSa --cli-profile=profileName --project_id=value --
 Successful response (HTTP 200) fields:
 
 ```text
+  sa_infos.[N].id
+    string    ID
+  sa_infos.[N].source_ip_cidr
+    string    Source IP CIDR
+  sa_infos.[N].dest_ip_cidr
+    string    Destination IP CIDR
+  sa_infos.[N].packets_sent
+    number    Packets Sent
+  sa_infos.[N].packets_recv
+    number    Packets Received
+  sa_infos.[N].traffic_sent
+    number    Traffic Sent (Byte)
+  sa_infos.[N].traffic_recv
+    number    Traffic Received (Byte)
+  sa_infos.[N].collected_at
+    string    Data Collection Time
   request_id
     string    request ID
-  sa_infos
-    array    -
-  sa_infos.collected_at
-    string    Data Collection Time
-  sa_infos.dest_ip_cidr
-    string    Destination IP CIDR
-  sa_infos.id
-    string    ID
-  sa_infos.packets_recv
-    number    Packets Received
-  sa_infos.packets_sent
-    number    Packets Sent
-  sa_infos.source_ip_cidr
-    string    Source IP CIDR
-  sa_infos.traffic_recv
-    number    Traffic Received (Byte)
-  sa_infos.traffic_sent
-    number    Traffic Sent (Byte)
 ```
 
 ## Output Examples

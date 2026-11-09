@@ -38,6 +38,13 @@ hcloud CodeArtsRepo ListGroupWebhooks/v4 --cli-profile=profileName --group_id=1
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    **参数解释：**
+    Webhook数据。
+```
 
 ## 输出示例
 

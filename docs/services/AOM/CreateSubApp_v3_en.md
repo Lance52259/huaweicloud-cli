@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "model_id": "value",
-    "model_type": "value",
-    "name": "value"
+    "description": "string",
+    "display_name": "string",
+    "model_id": "string",
+    "model_type": "APPLICATION",
+    "name": "string"
   }
 }
 ```

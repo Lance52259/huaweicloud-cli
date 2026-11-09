@@ -32,6 +32,40 @@ hcloud IAM GetPolicyV5/v5 --cli-profile=profileName --policy_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy.policy_type
+    string    Identity policy type. The value can be custom or system-defined.
+  policy.policy_name
+    string    Identity policy name. The value contains 1 to 128 characters, including only letters, digits, and the following special characters: _+=.@-
+  policy.policy_id
+    string    Identity policy ID. The value contains 1 to 64 characters, including only letters, digits, and hyphens (-).
+  policy.urn
+    string    Uniform resource name.
+  policy.path
+    string    Resource path, which is an empty string by default. It consists of multiple character strings. Each character string must end with a slash (/) and can only contain letters, digits, and the following special characters: .,+@=_-, for example, **foo/bar/**.
+  policy.default_version_id
+    string    Default version number.
+  policy.attachment_count
+    integer    Number of entities to which an identity policy is attached.
+  policy.description
+    string    **Definition**:
+    Identity policy description.
+    
+    **Constraints**:
+    N/A
+    
+    **Range**:
+    The value contains 0 to 1,000 characters.
+    
+    **Default Value**:
+    N/A
+  policy.created_at
+    string    Time when an identity policy was created.
+  policy.updated_at
+    string    Time when the default version of an identity policy was last updated.
+```
 
 ## Output Examples
 

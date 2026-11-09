@@ -29,6 +29,11 @@
     required    string    body    终端节点所在的VPC的ID。
   --description
     optional    string    body    描述字段，支持中英文字母、数字等字符，不支持“<”或“>”字符。
+  --edition
+    optional    string    body    终端节点的商用类型。
+    - profession：专业版
+    - basic：基础版
+    不传时默认为基础版。
   --enable_dns
     optional    boolean    body    是否创建域名。
      - true：创建域名
@@ -107,38 +112,39 @@ hcloud VPCEP CreateEndpoint --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
+    "edition": "profession",
     "enable_dns": true,
     "enable_whitelist": true,
-    "endpoint_service_id": "value",
-    "ip_version": "value",
-    "ipv6_address": "value",
-    "policy_document": "value",
+    "endpoint_service_id": "string",
+    "ip_version": "ipv4",
+    "ipv6_address": "string",
+    "policy_document": {},
     "policy_statement": [
       {
         "Action": [
           {}
         ],
-        "Condition": "value",
-        "Effect": "value",
+        "Condition": {},
+        "Effect": "Allow",
         "Resource": [
           {}
         ],
-        "Sid": "value"
+        "Sid": "string"
       }
     ],
-    "port_ip": "value",
+    "port_ip": "string",
     "routetables": [
       {}
     ],
-    "subnet_id": "value",
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value",
+    "vpc_id": "string",
     "whitelist": [
       {}
     ]

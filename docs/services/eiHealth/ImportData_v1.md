@@ -47,11 +47,11 @@ hcloud eiHealth ImportData/v1 --skeleton
 {
   "body": {
     "overwrite": true,
-    "source_project_id": "value",
+    "source_project_id": "string",
     "sub_paths": [
       {}
     ],
-    "target_folder": "value"
+    "target_folder": "test/"
   },
   "path": {
     "eihealth_project_id": "value",

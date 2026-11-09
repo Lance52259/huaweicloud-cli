@@ -100,11 +100,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "external_service_port": 1,
-    "nat_gateway_id": "value",
-    "node_id": "value",
-    "public_ip_id": "value"
+    "action": "BIND",
+    "external_service_port": 3333,
+    "nat_gateway_id": "7c914319-2a44-4b43-b121-40d066c5e04d",
+    "node_id": "7c914319-2a44-4b43-b121-40d066c5e04dno14",
+    "public_ip_id": "7c914319-2a44-4b43-b121-40d066c5e04d"
   },
   "path": {
     "instance_id": "value",

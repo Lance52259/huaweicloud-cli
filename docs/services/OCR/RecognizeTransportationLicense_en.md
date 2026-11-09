@@ -76,10 +76,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_adjusted_image": true,
     "return_image_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -44,10 +44,10 @@ hcloud IDT ShowXDmPrincipalRelationOperationHistoryXdmPrincipalRelationOperation
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
-      "id": 1
+      "id": 0
     }
   },
   "path": {

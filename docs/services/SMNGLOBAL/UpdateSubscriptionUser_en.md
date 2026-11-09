@@ -48,8 +48,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "group": [
       {}
     ],
-    "name": "value",
-    "verification_code": "value"
+    "name": "SubscriptionUserName",
+    "verification_code": "string"
   },
   "path": {
     "domain_id": "value",

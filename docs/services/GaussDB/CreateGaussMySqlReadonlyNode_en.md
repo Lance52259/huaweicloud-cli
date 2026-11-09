@@ -75,8 +75,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "availability_zones": [
       {}
     ],
-    "charge_mode": "value",
-    "is_auto_pay": "value",
+    "charge_mode": "prePaid",
+    "is_auto_pay": "string",
     "priorities": [
       {}
     ]

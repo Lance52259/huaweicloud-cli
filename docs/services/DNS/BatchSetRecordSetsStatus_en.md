@@ -59,7 +59,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "recordset_ids": [
       {}
     ],
-    "status": "value"
+    "status": "string"
   }
 }
 ```

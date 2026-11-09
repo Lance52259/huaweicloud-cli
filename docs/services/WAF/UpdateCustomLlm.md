@@ -57,12 +57,12 @@ hcloud WAF UpdateCustomLlm --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "description": "value",
-    "model_name": "value",
-    "name": "value",
-    "protocol": "value",
-    "url": "value"
+    "api_key": "string",
+    "description": "string",
+    "model_name": "string",
+    "name": "string",
+    "protocol": "string",
+    "url": "string"
   },
   "path": {
     "llmId": "value",

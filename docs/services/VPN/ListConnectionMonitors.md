@@ -17,8 +17,8 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --enterprise_project_id.[N]
-    optional    array<string>    query    企业项目id
+  --enterprise_project_id
+    optional    array    query    企业项目id
   --vpn_connection_id
     optional    string    query    VPN连接Id
 ```
@@ -43,7 +43,7 @@ hcloud VPN ListConnectionMonitors --skeleton
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
     "vpn_connection_id": "value"
@@ -66,22 +66,20 @@ hcloud VPN ListConnectionMonitors --cli-profile=profileName --cli-jsonInput=requ
 成功响应（HTTP 200）字段：
 
 ```text
-  connection_monitors
-    array    VPN连接监控列表
-  connection_monitors.destination_ip
-    string    VPN连接监控的目的地址
-  connection_monitors.id
+  connection_monitors.[N].id
     string    VPN连接监控ID
-  connection_monitors.proto_type
-    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
-  connection_monitors.source_ip
-    string    VPN连接监控的源地址
-  connection_monitors.status
+  connection_monitors.[N].status
     string    VPN连接监控状态
-  connection_monitors.type
-    string    监控类型，取值范围：gateway
-  connection_monitors.vpn_connection_id
+  connection_monitors.[N].vpn_connection_id
     string    VPN连接监控对应的VPN连接ID
+  connection_monitors.[N].type
+    string    监控类型，取值范围：gateway
+  connection_monitors.[N].source_ip
+    string    VPN连接监控的源地址
+  connection_monitors.[N].destination_ip
+    string    VPN连接监控的目的地址
+  connection_monitors.[N].proto_type
+    string    预留字段，nqa使用的协议类型，目前使用默认值ICMP
   request_id
     string    请求id
 ```

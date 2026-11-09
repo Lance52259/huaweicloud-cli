@@ -65,7 +65,7 @@ hcloud CCE UpdateNode/v3 --skeleton
 {
   "body": {
     "metadata": {
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

@@ -74,18 +74,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "spec": {
       "accessModes": [
@@ -102,8 +102,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "selector": {
         "matchExpressions": [
           {
-            "key": "value",
-            "operator": "value",
+            "key": "string",
+            "operator": "string",
             "values": [
               {}
             ]
@@ -113,9 +113,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "{*}": "value"
         }
       },
-      "storageClassName": "value",
-      "volumeMode": "value",
-      "volumeName": "value"
+      "storageClassName": "string",
+      "volumeMode": "string",
+      "volumeName": "string"
     }
   }
 }

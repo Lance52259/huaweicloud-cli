@@ -176,23 +176,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "start",
     "availability_zone_list": [
       {}
     ],
     "elb_virsubnet_ids": [
       {}
     ],
-    "ipv6_vip_address": "value",
-    "ipv6_vip_virsubnet_id": "value",
-    "l4_flavor_id": "value",
-    "l7_flavor_id": "value",
+    "ipv6_vip_address": "string",
+    "ipv6_vip_virsubnet_id": "string",
+    "l4_flavor_id": "string",
+    "l7_flavor_id": "string",
     "prepaid_options": {
       "auto_pay": true,
-      "cloud_service_console_url": "value",
-      "period_num": 1,
-      "period_type": "value",
-      "promotion_info": "value",
+      "cloud_service_console_url": "string",
+      "period_num": 0,
+      "period_type": "month",
+      "promotion_info": "string",
       "resource_package_type": [
         {}
       ]

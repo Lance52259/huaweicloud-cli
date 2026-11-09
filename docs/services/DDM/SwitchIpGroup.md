@@ -165,15 +165,15 @@ hcloud DDM SwitchIpGroup --skeleton
 {
   "body": {
     "enable_ip_group": true,
-    "group_id": "value",
+    "group_id": "string",
     "ip_list": [
       {
-        "description": "value",
-        "ip": "value"
+        "description": "弹性负载均衡描述test",
+        "ip": "10.10.0.235"
       }
     ],
-    "name": "value",
-    "type": "value"
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "group_id": "value",

@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "enabled_event_type_names": [
       {}
     ],
-    "notice_type": "value",
-    "param_config": "value",
-    "send_switch": "value",
-    "use_project_notice": "value"
+    "notice_type": "message",
+    "param_config": "param_example",
+    "send_switch": true,
+    "use_project_notice": false
   },
   "path": {
     "job_id": "value"

@@ -17,8 +17,8 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --name.[N]
-    optional    array<string>    query    根据云储存网关名称查询（精确）
+  --name
+    optional    array    query    根据云储存网关名称查询（精确）
 ```
 
 ## 请求示例
@@ -41,7 +41,7 @@ hcloud CSG ListGateWays --skeleton
     "project_id": "value"
   },
   "query": {
-    "name.[N]": [
+    "name": [
       "value1"
     ]
   }
@@ -60,6 +60,42 @@ hcloud CSG ListGateWays --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  requestId
+    string    requestId
+  total
+    integer    云储存网关总数
+  gateways.[N].id
+    string    云储存网关ID
+  gateways.[N].domainId
+    string    云储存网关所属domainId
+  gateways.[N].projectId
+    string    云储存网关所属账号ID
+  gateways.[N].name
+    string    云储存网关名称
+  gateways.[N].type
+    string    云储存网关类型，如：FILE
+  gateways.[N].platform
+    string    云储存网关所属平台
+  gateways.[N].ip
+    string    云储存网关IP
+  gateways.[N].status
+    string    云储存网关的部署状态
+  gateways.[N].version
+    string    云储存网关的版本
+  gateways.[N].ntp
+    string    云储存网关的NTP地址
+  gateways.[N].dns
+    string    云储存网关的DNS地址
+  gateways.[N].createTime
+    string    云储存网关创建时间
+  gateways.[N].updateTime
+    string    云储存网关更新时间
+  gateways.[N].cacheDisk
+    string    云储存网关的缓存盘名称
+```
 
 ## 输出示例
 

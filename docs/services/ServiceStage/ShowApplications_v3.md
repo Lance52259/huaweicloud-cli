@@ -72,34 +72,30 @@ hcloud ServiceStage ShowApplications/v3 --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  applications
-    array    应用列表。
-  applications.component_count
-    integer    组件个数。
-  applications.create_time
-    integer    创建时间。
-  applications.creator
-    string    创建人。
-  applications.description
-    string    应用描述。
-  applications.enterprise_project_id
-    string    企业项目ID。
-  applications.id
-    string    应用ID。
-  applications.labels
-    array    应用标签。
-  applications.labels.key
-    string    标签名称。
-  applications.labels.value
-    string    标签值。
-  applications.name
-    string    应用名称。
-  applications.project_id
-    string    项目ID。
-  applications.update_time
-    integer    修改时间。
   count
     integer    应用数量。
+  applications.[N].id
+    string    应用ID。
+  applications.[N].name
+    string    应用名称。
+  applications.[N].component_count
+    integer    组件个数。
+  applications.[N].creator
+    string    创建人。
+  applications.[N].project_id
+    string    项目ID。
+  applications.[N].enterprise_project_id
+    string    企业项目ID。
+  applications.[N].create_time
+    integer    创建时间。
+  applications.[N].update_time
+    integer    修改时间。
+  applications.[N].description
+    string    应用描述。
+  applications.[N].labels.[N].key
+    string    标签名称。
+  applications.[N].labels.[N].value
+    string    标签值。
 ```
 
 ## 输出示例
@@ -128,6 +124,16 @@ hcloud ServiceStage ShowApplications/v3 --cli-profile=profileName --cli-jsonInpu
     }
   ],
   "count": 10
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

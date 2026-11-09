@@ -75,8 +75,8 @@ hcloud Image CreateImageToVideoTask --skeleton
         "inference": {
           "image_config": {
             "animation_duration": 1,
-            "bgm_url": "value",
-            "fps": 1,
+            "bgm_url": "https://iva-test-ml.obs.cn-north-7.ulanqab.huawei.com/bgm/ChristmasHolidays.mp3",
+            "fps": 25,
             "gif_compress": 1,
             "image_durations": [
               {}
@@ -84,7 +84,7 @@ hcloud Image CreateImageToVideoTask --skeleton
             "resolution": [
               {}
             ],
-            "to_gif": 1
+            "to_gif": 0
           }
         }
       }

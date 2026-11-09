@@ -34,6 +34,18 @@ hcloud Organizations ShowEffectivePolicies --cli-profile=profileName --entity_id
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  last_updated_at
+    string    有效策略最后更新时间。
+  policy_content
+    string    有效策略文本内容。
+  policy_type
+    string    策略类型的名称。tag_policy标签策略。
+  entity_id
+    string    根、组织单元或账号的唯一标识符（ID）。
+```
 
 ## 输出示例
 

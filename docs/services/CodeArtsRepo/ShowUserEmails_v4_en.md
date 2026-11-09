@@ -27,6 +27,49 @@ hcloud CodeArtsRepo ShowUserEmails/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    User ID.
+  name
+    string    **Definition**
+    Username.
+    **Range**
+    1–1,000 characters.
+  username
+    string    **Definition**
+    Long user ID.
+    **Range**
+    1–1,000 characters.
+  state
+    string    **Definition**:
+    User status. active: active user; blocked: locked user
+  created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+  updated_at
+    string    **Definition**
+    Update time.
+    **Range**
+    1–1,000 characters.
+  last_activity_on
+    string    **Definition**
+    Last active time.
+    **Range**
+    1–1,000 characters.
+  commit_email
+    string    **Definition**
+    Commit email.
+    **Range**
+    1–1,000 characters.
+  is_default
+    boolean    **Definition**: 
+    Default email or not.
+```
 
 ## Output Examples
 

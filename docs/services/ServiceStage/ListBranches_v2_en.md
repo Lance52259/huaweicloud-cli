@@ -35,6 +35,12 @@ hcloud ServiceStage ListBranches/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  branches.[N]
+    array<string>    Project branch.
+```
 
 ## Output Examples
 

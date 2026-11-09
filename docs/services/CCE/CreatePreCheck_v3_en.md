@@ -116,24 +116,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
-      "clusterID": "value",
-      "clusterVersion": "value",
+      "clusterID": "string",
+      "clusterVersion": "string",
       "skippedCheckItemList": [
         {
-          "name": "value",
+          "name": "string",
           "resourceSelector": {
-            "key": "value",
-            "operator": "value",
+            "key": "node.uid",
+            "operator": "In",
             "values": [
               {}
             ]
           }
         }
       ],
-      "targetVersion": "value"
+      "targetVersion": "string"
     }
   },
   "path": {

@@ -58,10 +58,10 @@ hcloud IDT ShowAllVersionsXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "masterId": 1,
-      "version": "value"
+      "masterId": 0,
+      "version": "string"
     }
   },
   "path": {

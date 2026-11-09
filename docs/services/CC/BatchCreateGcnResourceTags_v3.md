@@ -47,19 +47,19 @@ hcloud CC BatchCreateGcnResourceTags/v3 --skeleton
   "body": {
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
   },
   "path": {
-    "central_network_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   }
 }
 ```

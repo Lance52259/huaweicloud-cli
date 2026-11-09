@@ -34,6 +34,20 @@ hcloud CDN ShowIpInfo/v2 --cli-profile=profileName --ips=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  cdn_ips.[N].ip
+    string    需查询的IP地址。
+  cdn_ips.[N].belongs
+    boolean    是否是华为云CDN节点。（true:是华为云CDN节点，false:不是华为云CDN节点）
+  cdn_ips.[N].region
+    string    IP归属地省份。（Unknown:表示未知归属地）
+  cdn_ips.[N].isp
+    string    运营商名称。如果IP归属地未知，该字段返回null。
+  cdn_ips.[N].platform
+    string    平台。如果IP归属地未知，该字段返回null。
+```
 
 ## 输出示例
 

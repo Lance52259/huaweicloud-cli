@@ -42,8 +42,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "object_path": "value",
+    "bucket_name": "bucketA",
+    "object_path": "my_apps/test.tar",
     "server_ids": [
       {}
     ]

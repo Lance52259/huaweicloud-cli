@@ -72,21 +72,21 @@ hcloud DataArtsStudio ChangeCatalog --skeleton
 ```json
 {
   "body": {
-    "bizmetric_num": 1,
-    "children_num": 1,
-    "create_by": "value",
-    "create_time": "value",
-    "description": "value",
-    "guid": "value",
-    "id": "value",
-    "name": "value",
-    "next_id": "value",
-    "owner": "value",
-    "parent_id": "value",
-    "prev_id": "value",
-    "qualified_id": "value",
-    "update_by": "value",
-    "update_time": "value"
+    "bizmetric_num": 0,
+    "children_num": 0,
+    "create_by": "string",
+    "create_time": "string",
+    "description": "string",
+    "guid": "string",
+    "id": "string",
+    "name": "string",
+    "next_id": "string",
+    "owner": "string",
+    "parent_id": "string",
+    "prev_id": "string",
+    "qualified_id": "string",
+    "update_by": "string",
+    "update_time": "string"
   },
   "path": {
     "project_id": "value"

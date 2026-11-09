@@ -57,11 +57,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bssParam": {
-      "cloudServiceConsoleURL": "value",
-      "isAutoPay": "value"
+      "cloudServiceConsoleURL": "string",
+      "isAutoPay": "false"
     },
     "os-extend": {
-      "new_size": 1
+      "new_size": 0
     }
   },
   "path": {

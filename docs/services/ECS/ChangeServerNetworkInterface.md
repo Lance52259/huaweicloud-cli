@@ -54,9 +54,9 @@ hcloud ECS ChangeServerNetworkInterface --skeleton
 ```json
 {
   "body": {
-    "ip_address": "value",
-    "ipv6_address": "value",
-    "subnet_id": "value"
+    "ip_address": "192.168.1.159",
+    "ipv6_address": "2001:db8:a583:578:192:168:1:159",
+    "subnet_id": "7bf939cc-167f-49d5-a933-9cca504210ab"
   },
   "path": {
     "port_id": "value",

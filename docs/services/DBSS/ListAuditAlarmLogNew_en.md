@@ -86,12 +86,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "risk": [
       {}
     ],
-    "size": 1,
+    "size": 100,
     "status": "value",
     "time": {
       "end_time": "value",
       "start_time": "value",
-      "time_range": "value"
+      "time_range": "DAY"
     },
     "type": "value"
   },

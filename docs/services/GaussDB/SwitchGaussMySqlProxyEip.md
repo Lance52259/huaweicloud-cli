@@ -55,9 +55,9 @@ hcloud GaussDB SwitchGaussMySqlProxyEip --skeleton
 ```json
 {
   "body": {
-    "bind": "value",
-    "public_ip": "value",
-    "public_ip_id": "value"
+    "bind": "string",
+    "public_ip": "string",
+    "public_ip_id": "string"
   },
   "path": {
     "instance_id": "value",

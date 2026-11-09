@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "force_disconnect": true
+    "force_disconnect": false
   },
   "path": {
     "bridge_id": "value",

@@ -43,7 +43,7 @@ hcloud RAM AssociateResourceSharePermission --skeleton
 ```json
 {
   "body": {
-    "permission_id": "value",
+    "permission_id": "string",
     "replace": true
   },
   "path": {

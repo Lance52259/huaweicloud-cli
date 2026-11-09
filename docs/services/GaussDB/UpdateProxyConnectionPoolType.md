@@ -46,7 +46,7 @@ hcloud GaussDB UpdateProxyConnectionPoolType --skeleton
 ```json
 {
   "body": {
-    "connection_pool_type": "value"
+    "connection_pool_type": "SESSION"
   },
   "path": {
     "instance_id": "value",

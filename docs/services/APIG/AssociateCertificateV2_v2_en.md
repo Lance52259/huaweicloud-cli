@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cert_content": "value",
-    "name": "value",
-    "private_key": "value"
+    "cert_content": "example",
+    "name": "test_ssl",
+    "private_key": "example"
   },
   "path": {
     "domain_id": "value",
@@ -75,6 +75,48 @@ hcloud APIG AssociateCertificateV2/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    string    Domain ID.
+  ingress_http_port
+    integer    Inbound HTTP port bound to the domain name. -1 indicates that no port is available and the protocol is not supported. In this case, you can use the default port 80. Other valid ports must be included in the HTTP inbound ports of the gateway. The value ranges from 1024 to 49151. 
+    
+    When creating a domain name, if this parameter is not set, the default port 80 is used. If this parameter is set, https_port must be set. If both http_port and https_port need to use the default port, leave both parameters blank. 
+    
+    If this parameter is not specified when you modify the domain name, the port number remains unchanged.
+  ingress_https_port
+    integer    Inbound HTTPS port bound to the domain name. -1 indicates that no port is available and the protocol is not supported. In this case, you can use the default port 443. Other valid ports must be included in the HTTPS inbound ports of the gateway. The value ranges from 1024 to 49151. 
+    
+    When creating a domain name, if this parameter is not set, the default port 443 is used. If this parameter is set, http_port must be set. If both http_port and https_port need to use the default port, leave both parameters blank. 
+    
+    If this parameter is not specified when you modify the domain name, the port number remains unchanged.
+  is_http_redirect_to_https
+    boolean    Whether to enable HTTP redirection to HTTPS. The value false means disable and true means enable. The default value is false.
+  min_ssl_version
+    string    Minimum SSL version supported.
+  status
+    integer    CNAME resolution status.
+    - 1: not resolved
+    - 2: resolving
+    - 3: resolved
+    - 4: resolution failed
+  url_domain
+    string    Custom domain name.
+  verified_client_certificate_enabled
+    boolean    Whether to enable client certificate verification. This parameter is available only when a certificate is bound. It is enabled by default if trusted_root_ca exists, and disabled if trusted_root_ca does not exist.
+  api_group_id
+    string    API group ID.
+  api_group_name
+    string    API group name.
+  instance_id
+    string    Gateway ID.
+  ssl_id
+    string    Certificate ID.
+  ssl_name
+    string    Certificate name.
+```
 
 ## Output Examples
 

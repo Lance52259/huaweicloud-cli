@@ -44,9 +44,9 @@ hcloud DAS UpdateInstanceConfig --skeleton
 ```json
 {
   "body": {
-    "config_type": "value",
-    "config_value": "value",
-    "engine_type": "value"
+    "config_type": "metaLockWaitThreshold",
+    "config_value": 2222,
+    "engine_type": "mysql"
   },
   "path": {
     "instance_id": "value",

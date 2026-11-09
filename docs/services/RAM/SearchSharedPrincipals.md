@@ -49,16 +49,16 @@ hcloud RAM SearchSharedPrincipals --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "principals": [
       {}
     ],
-    "resource_owner": "value",
+    "resource_owner": "self",
     "resource_share_ids": [
       {}
     ],
-    "resource_urn": "value"
+    "resource_urn": "string"
   }
 }
 ```
@@ -75,6 +75,24 @@ hcloud RAM SearchSharedPrincipals --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  shared_principals.[N].resource_share_id
+    string    资源使用者绑定的资源共享实例的ID。
+  shared_principals.[N].id
+    string    资源使用者的账号ID或URN。
+  shared_principals.[N].created_at
+    string    资源使用者与资源共享实例关联的时间。
+  shared_principals.[N].updated_at
+    string    最后一次更新资源共享实例的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

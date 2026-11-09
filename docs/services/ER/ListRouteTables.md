@@ -29,12 +29,12 @@
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序或降序排列，默认为asc,降序为desc
-  --sort_key.[N]
-    optional    array<string>    query    按关键字排序，默认按照id排序，可选值:id|name|state
-  --state.[N]
-    optional    array<string>    query    状态
+  --sort_dir
+    optional    array    query    返回结果按照升序或降序排列，默认为asc,降序为desc
+  --sort_key
+    optional    array    query    按关键字排序，默认按照id排序，可选值:id|name|state
+  --state
+    optional    array    query    状态
 ```
 
 ## 请求示例
@@ -60,15 +60,15 @@ hcloud ER ListRouteTables --skeleton
   "query": {
     "is_default_association_table": true,
     "is_default_propagation_table": true,
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -87,6 +87,36 @@ hcloud ER ListRouteTables --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  route_tables.[N].id
+    string    路由表的id
+  route_tables.[N].name
+    string    路由表名字
+  route_tables.[N].description
+    string    描述信息
+  route_tables.[N].is_default_association
+    boolean    是否为默认关联的路由表
+  route_tables.[N].is_default_propagation
+    boolean    是否为默认传递路由表
+  route_tables.[N].state
+    string    路由表状态，支持的状态有pending | available | deleting | deleted | failed
+  route_tables.[N].tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  route_tables.[N].tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  route_tables.[N].created_at
+    string    创建时间
+  route_tables.[N].updated_at
+    string    更新时间
+  request_id
+    string    请求ID
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+```
 
 ## 输出示例
 

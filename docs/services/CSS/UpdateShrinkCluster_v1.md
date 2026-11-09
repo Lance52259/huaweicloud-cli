@@ -60,13 +60,13 @@ hcloud CSS UpdateShrinkCluster/v1 --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "cluster_load_check": true,
-    "operation_type": "value",
+    "operation_type": "string",
     "shrink": [
       {
         "reducedNodeNum": 1,
-        "type": "value"
+        "type": "string"
       }
     ]
   },

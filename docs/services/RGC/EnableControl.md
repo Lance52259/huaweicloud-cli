@@ -42,14 +42,14 @@ hcloud RGC EnableControl --skeleton
 ```json
 {
   "body": {
-    "identifier": "value",
+    "identifier": "string",
     "parameters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": {}
       }
     ],
-    "target_identifier": "value"
+    "target_identifier": "string"
   }
 }
 ```
@@ -66,6 +66,12 @@ hcloud RGC EnableControl --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  control_operate_request_id
+    string    控制策略的操作ID。
+```
 
 ## 输出示例
 

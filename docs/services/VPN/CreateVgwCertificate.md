@@ -19,6 +19,8 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vgw_id
     required    string    path    VPN网关实例ID
+  --certificate
+    required    string    body    证书
   --certificate.certificate
     required    string    body    证书内容，国密证书时为签名证书内容
   --certificate.certificate_chain
@@ -51,12 +53,12 @@ hcloud VPN CreateVgwCertificate --skeleton
 {
   "body": {
     "certificate": {
-      "certificate": "value",
-      "certificate_chain": "value",
-      "enc_certificate": "value",
-      "enc_private_key": "value",
-      "name": "value",
-      "private_key": "value"
+      "certificate": "string",
+      "certificate_chain": "string",
+      "enc_certificate": "string",
+      "enc_private_key": "string",
+      "name": "string",
+      "private_key": "string"
     }
   },
   "path": {
@@ -83,36 +85,36 @@ hcloud VPN CreateVgwCertificate --cli-profile=profileName --cli-jsonInput=reques
 ```text
   certificate
     string    证书
-  certificate.certificate_chain_expire_time
-    string    CA证书过期时间
-  certificate.certificate_chain_serial_number
-    string    CA证书序列号
-  certificate.certificate_chain_subject
-    string    CA证书主题
-  certificate.certificate_expire_time
-    string    证书过期时间，国密证书时为签名证书过期时间
+  certificate.id
+    string    VPN网关证书ID
+  certificate.name
+    string    VPN网关证书名称
+  certificate.vgw_id
+    string    VPN网关ID
+  certificate.issuer
+    string    证书颁发者，国密证书时为签名证书颁发者
+  certificate.signature_algorithm
+    string    证书签名算法，国密证书时为签名证书签名算法
   certificate.certificate_serial_number
     string    证书序列号，国密证书时为签名证书序列号
   certificate.certificate_subject
     string    证书主题，国密证书时为签名证书主题
-  certificate.created_at
-    string    创建时间
-  certificate.enc_certificate_expire_time
-    string    国密证书的加密证书过期时间
+  certificate.certificate_expire_time
+    string    证书过期时间，国密证书时为签名证书过期时间
+  certificate.certificate_chain_serial_number
+    string    CA证书序列号
+  certificate.certificate_chain_subject
+    string    CA证书主题
+  certificate.certificate_chain_expire_time
+    string    CA证书过期时间
   certificate.enc_certificate_serial_number
     string    国密证书的加密证书序列号，
   certificate.enc_certificate_subject
     string    国密证书的加密证书主题
-  certificate.id
-    string    VPN网关证书ID
-  certificate.issuer
-    string    证书颁发者，国密证书时为签名证书颁发者
-  certificate.name
-    string    VPN网关证书名称
-  certificate.signature_algorithm
-    string    证书签名算法，国密证书时为签名证书签名算法
-  certificate.vgw_id
-    string    VPN网关ID
+  certificate.enc_certificate_expire_time
+    string    国密证书的加密证书过期时间
+  certificate.created_at
+    string    创建时间
   request_id
     string    请求id
 ```

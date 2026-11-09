@@ -50,8 +50,8 @@ hcloud CPH PushFile --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "obs://obs-bucket-name/obs-file-path/file.tar",
     "phone_ids": [
       {}
     ],

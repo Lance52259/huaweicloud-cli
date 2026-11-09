@@ -52,15 +52,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_ids": [
       {}
     ],
-    "name": "value",
-    "organization_id": "value",
+    "name": "name-test",
+    "organization_id": "organizationalId",
     "organization_unit_ids": [
       {}
     ],
     "resource_types": [
       {}
     ],
-    "view_type": "value"
+    "view_type": "organizational"
   },
   "path": {
     "id": "value"

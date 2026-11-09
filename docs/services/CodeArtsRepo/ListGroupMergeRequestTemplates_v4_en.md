@@ -75,76 +75,8 @@ hcloud CodeArtsRepo ListGroupMergeRequestTemplates/v4 --cli-profile=profileName 
 Successful response (HTTP 200) fields:
 
 ```text
-  auto_extract_mr_title
-    integer    **Definition**
-    Auto extract MR title.
-    0: not extract
-    1: extract commit message
-    2: extract the E2E ticket title
-  created_at
-    string    **Definition**
-    Creation time.
-  creator
-    string    -
-  creator.id
-    integer    **Definition**
-    User ID.
-  creator.name
-    string    **Definition**
-    Username.
-  creator.username
-    string    **Definition**
-    Username.
-  creator.avatar_path
-    string    User profile picture path
-  creator.avatar_url
-    string    User profile picture URL
-  creator.email
-    string    User email
-  creator.error_message
-    string    **Definition**
-    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
-  creator.name_cn
-    string    Username (CN)
-  creator.nick_name
-    string    User alias
-  creator.service_license_status
-    integer    Service-level permission status. 0: disabled; 1: enabled
-  creator.state
-    string    **Definition**:
-    User status
-    **Value range**:
-    - active: available account
-    - blocked: locked user
-    - error: The user is not found
-  creator.tenant_name
-    string    Tenant name
-  creator.web_url
-    string    User homepage
-  description
-    string    **Definition**
-    Description.
-  id
-    integer    **Definition**
-    Primary key ID of an MR template.
-  is_default
-    boolean    **Definition**
-    Whether to set as the default template.
-  is_wip
-    boolean    **Definition**
-    Whether to add [WIP] to the title.
-  merge_request_title
-    string    **Definition**
-    MR title. (This parameter is valid when the MR title is not auto extracted.)
-  template_name
-    string    **Definition**
-    Template name.
-  updated_at
-    string    **Definition**
-    Update time.
-  group_id
-    integer    **Definition**:
-    Repository group ID
+  [N]
+    array<object>    Response body of the repository merge request template
 ```
 
 ## Output Examples

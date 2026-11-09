@@ -65,16 +65,16 @@ hcloud WorkspaceApp SendAuthorizationMail --skeleton
   "body": {
     "records": [
       {
-        "account": "value",
-        "account_auth_name": "value",
-        "account_auth_type": "value",
-        "app_group_id": "value",
-        "app_group_name": "value",
-        "error_msg": "value",
-        "id": "value",
-        "mail_send_result": "value",
-        "mail_send_type": "value",
-        "send_at": "value"
+        "account": "zhangsan*",
+        "account_auth_name": "zhangsan*",
+        "account_auth_type": "USER",
+        "app_group_id": "1",
+        "app_group_name": "流程开发应用组",
+        "error_msg": "error:",
+        "id": "1",
+        "mail_send_result": "SUEECESS",
+        "mail_send_type": "1",
+        "send_at": "2022-03-07T10:40:43.858Z"
       }
     ]
   },

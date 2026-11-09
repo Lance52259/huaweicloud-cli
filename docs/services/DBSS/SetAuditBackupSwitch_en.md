@@ -72,12 +72,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
-    "bucket_root_path": "value",
-    "cycle": "value",
-    "mode": "value",
-    "status": 1,
-    "trigger_time": "value"
+    "bucket_name": "cbh-ynf",
+    "bucket_root_path": "/test",
+    "cycle": "PER_HOUR",
+    "mode": "AUTO",
+    "status": 0,
+    "trigger_time": "2025-08-05 09:52:41"
   },
   "path": {
     "domain_id": "value",

@@ -72,30 +72,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "event": "value",
+    "event": "catalog_search_click_entity",
     "params": [
       {
         "filter": {
-          "attribute": "value",
-          "condition": "value",
-          "operator": "value",
+          "attribute": "base.DataAsset.sourceType",
+          "condition": "OR",
+          "operator": "IN",
           "value": [
             {}
           ]
         },
-        "guid": "value",
+        "guid": "8050ccb6-14bc-48ea-8984-7dc661e9a2a9",
         "guid_list": [
           {}
         ],
-        "metadata_type_name": "value",
-        "model_id": "value",
-        "property_name": "value",
-        "property_value": "value",
-        "query": "value",
-        "source_trace_id": "value",
-        "super_type_names": "value",
-        "trace_id": "value",
-        "type_name": "value",
+        "metadata_type_name": "string",
+        "model_id": "string",
+        "property_name": "string",
+        "property_value": "string",
+        "query": "test",
+        "source_trace_id": "string",
+        "super_type_names": "string",
+        "trace_id": "string",
+        "type_name": "string",
         "workspace_ids": [
           {}
         ]

@@ -38,36 +38,32 @@ hcloud VPN ListVpnAccessPolicies --cli-profile=profileName --project_id=value --
 成功响应（HTTP 200）字段：
 
 ```text
-  access_policies
-    array    访问资源策略信息
-  access_policies.created_at
-    string    创建时间
-  access_policies.description
-    string    访问策略描述
-  access_policies.dest_ip_cidrs
-    array    目的IP网段列表
-  access_policies.id
+  access_policies.[N].id
     string    访问策略ID
-  access_policies.name
+  access_policies.[N].name
     string    访问策略名称
-  access_policies.type
+  access_policies.[N].type
     string    访问策略类型
-  access_policies.updated_at
-    string    更新时间
-  access_policies.user_group_id
+  access_policies.[N].user_group_id
     string    关联用户组ID
-  access_policies.user_group_name
+  access_policies.[N].user_group_name
     string    关联用户组名称
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  request_id
-    string    请求ID
+  access_policies.[N].description
+    string    访问策略描述
+  access_policies.[N].dest_ip_cidrs.[N]
+    array<string>    目的IP网段列表
+  access_policies.[N].created_at
+    string    创建时间
+  access_policies.[N].updated_at
+    string    更新时间
   total_count
     integer    总数
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

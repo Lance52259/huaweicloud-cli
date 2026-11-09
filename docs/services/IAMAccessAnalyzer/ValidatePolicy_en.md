@@ -54,9 +54,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "policy_document": "value",
-    "policy_type": "value",
-    "validate_policy_resource_type": "value"
+    "policy_document": "string",
+    "policy_type": "identity_policy",
+    "validate_policy_resource_type": "iam:agency"
   },
   "query": {
     "limit": 1,
@@ -77,6 +77,48 @@ hcloud IAMAccessAnalyzer ValidatePolicy --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  findings.[N].finding_details
+    string    A localized message that explains the finding and provides guidance on how to address it.
+  findings.[N].finding_type
+    string    Impact level.
+    - **security_warning**: There are security risks, which may be caused by overly permissive access.
+    - **error**: There are errors that prevent the policy from functioning, such as syntax errors or invalid parameters. If an error occurs, the policy cannot be created.
+    - **warning**: There are warnings that prevent the policy from functioning, such as a mismatch between a parameter type and a value. The policy can still be created even if there is a warning.
+    - **suggestion**: There are suggestions for the policy to achieve expected results. For example, suggestions are given when there are empty arrays or empty objects.
+  findings.[N].issue_code
+    string    Provides an identifier of the issue associated with the validation check findings
+  findings.[N].learn_more_link
+    string    Links to related documents associated with the validation check findings
+  findings.[N].locations.[N].path.[N].index
+    integer    Index in a JSON array, starting from 0
+  findings.[N].locations.[N].path.[N].key
+    string    Key in a JSON object
+  findings.[N].locations.[N].path.[N].substring.start
+    integer    Start index of the substring, starting from 0. The value 0 indicates the first character
+  findings.[N].locations.[N].path.[N].substring.length
+    integer    Length of the substring
+  findings.[N].locations.[N].path.[N].value
+    string    Value associated with a given key in a JSON object
+  findings.[N].locations.[N].span.start.line
+    integer    Line of the position, starting from 1
+  findings.[N].locations.[N].span.start.column
+    integer    Column of the position, starting from 0
+  findings.[N].locations.[N].span.start.offset
+    integer    Offset within the policy that corresponds to the position, starting from 0
+  findings.[N].locations.[N].span.end.line
+    integer    Line of the position, starting from 1
+  findings.[N].locations.[N].span.end.column
+    integer    Column of the position, starting from 0
+  findings.[N].locations.[N].span.end.offset
+    integer    Offset within the policy that corresponds to the position, starting from 0
+  page_info.current_count
+    integer    Number of items on the current page
+  page_info.next_marker
+    string    If present, it indicates that the available output is more than the output contained in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this operation until the next_marker response returns null.
+```
 
 ## Output Examples
 

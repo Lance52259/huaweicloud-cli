@@ -46,10 +46,10 @@ hcloud eiHealth RunDrugLigandToSmilesConversion/v1 --skeleton
 ```json
 {
   "body": {
-    "data": "value",
-    "format": "value",
-    "source": "value",
-    "url": "value"
+    "data": "raw_data",
+    "format": "PDB",
+    "source": "EXTRANET",
+    "url": "https://files.rcsb.org/download/1TQN.pdb"
   },
   "path": {
     "eihealth_project_id": "value",

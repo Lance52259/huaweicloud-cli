@@ -65,19 +65,19 @@ hcloud CodeArtsInspector UpdatePurchaseOrder/v2 --skeleton
 ```json
 {
   "body": {
-    "change_mode": 1,
-    "cloud_service_type": "value",
+    "change_mode": 0,
+    "cloud_service_type": "string",
     "is_auto_pay": 1,
     "product_info": {
-      "cloud_service_type": "value",
-      "product_id": "value",
-      "resouce_size_measure_id": 1,
+      "cloud_service_type": "hws.service.type.webscan",
+      "product_id": "00301-197022-0--0",
+      "resouce_size_measure_id": 14,
       "resource_size": 1,
-      "resource_speccode": "value",
-      "resource_type": "value"
+      "resource_speccode": "vss.domain.enterprise",
+      "resource_type": "hws.resource.type.vss.domain"
     },
-    "project_id": "value",
-    "resource_id": "value"
+    "project_id": "string",
+    "resource_id": "string"
   },
   "path": {
     "project_id": "value",

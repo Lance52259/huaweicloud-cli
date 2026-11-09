@@ -53,19 +53,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_type": "value",
+    "instance_type": "linux",
     "password_change_result": [
       {
-        "account_name": "value",
-        "detail": "value",
-        "plan_id": "value",
-        "resource_id": "value",
-        "status_code": "value"
+        "account_name": "root",
+        "detail": "{\"errCode\": \"DBS.200824\",\"externalMessage\": \"The database account does not exist.\"}",
+        "plan_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+        "resource_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+        "status_code": "200"
       }
     ],
-    "resource_provider": "value",
-    "resource_type": "value",
-    "vendor": "value"
+    "resource_provider": "ecs",
+    "resource_type": "cloudservers",
+    "vendor": "HuaweiCloud"
   }
 }
 ```

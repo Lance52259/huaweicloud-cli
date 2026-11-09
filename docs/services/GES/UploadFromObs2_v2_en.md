@@ -46,13 +46,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "encryption": {
       "enable": true,
-      "master_key_id": "value"
+      "master_key_id": "string"
     },
-    "metadata_path": "value",
-    "name": "value"
+    "metadata_path": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

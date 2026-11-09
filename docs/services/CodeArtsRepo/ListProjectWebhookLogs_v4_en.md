@@ -89,6 +89,13 @@ hcloud CodeArtsRepo ListProjectWebhookLogs/v4 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    **Definition:**
+    Webhook execution log data, including the repository information.
+```
 
 ## Output Examples
 

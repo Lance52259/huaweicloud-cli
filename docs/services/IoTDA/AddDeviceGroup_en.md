@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "description": "value",
-    "dynamic_group_rule": "value",
-    "group_type": "value",
-    "name": "value",
-    "super_group_id": "value"
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "description": "GroupA",
+    "dynamic_group_rule": "device_id = 'testDeviceId' and node_id = 'testNodeId'",
+    "group_type": "STATIC",
+    "name": "GroupA",
+    "super_group_id": "04ed32dc1b0025b52fe3c01a27c2b0a8"
   },
   "path": {
     "project_id": "value"

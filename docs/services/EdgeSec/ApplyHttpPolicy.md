@@ -41,7 +41,7 @@ hcloud EdgeSec ApplyHttpPolicy --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "hosts": [
       {}
     ]
@@ -67,82 +67,70 @@ hcloud EdgeSec ApplyHttpPolicy --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  action
-    string    -
+  id
+    string    防护策略id
+  name
+    string    防护策略名
+  level
+    integer    防护等级
+  full_detection
+    boolean    精准防护中的检测模式
   action.category
     string    防护等级
   action.followed_action_id
     string    攻击惩罚规则ID
-  bind_host
-    array    防护域名的信息
-  bind_host.hostname
-    string    域名
-  bind_host.id
-    string    域名ID
-  extend
-    object    扩展字段
-  extend.{*}
-    string    -
-  full_detection
-    boolean    精准防护中的检测模式
-  id
-    string    防护策略id
-  level
-    integer    防护等级
-  name
-    string    防护策略名
-  options
-    string    -
-  options.anticrawler
-    boolean    脚本反爬虫规则是否开启
-  options.antileakage
-    boolean    防敏感信息泄露规则是否开启
-  options.antitamper
-    boolean    网页防篡改规则是否开启
-  options.bot_enable
-    boolean    所有反爬虫是否开启
-  options.cc
-    boolean    cc规则是否开启
+  robot_action.category
+    string    防护等级
+  robot_action.followed_action_id
+    string    攻击惩罚规则ID
+  options.webattack
+    boolean    基础防护是否开启
   options.common
     boolean    常规检测是否开启
+  options.bot_enable
+    boolean    所有反爬虫是否开启
   options.crawler
     boolean    特征反爬虫是否开启
   options.crawler_engine
     boolean    搜索engine是否开启
-  options.crawler_other
-    boolean    其他爬虫是否开启
   options.crawler_scanner
     boolean    扫描器是否开启
   options.crawler_script
     boolean    脚本反爬虫是否开启
+  options.crawler_other
+    boolean    其他爬虫是否开启
+  options.webshell
+    boolean    Webshell检测是否开启
+  options.cc
+    boolean    cc规则是否开启
   options.custom
     boolean    精准防护是否开启
   options.followed_action
     boolean    攻击惩罚是否开启
+  options.whiteblackip
+    boolean    黑白名单防护是否开启
   options.geoip
     boolean    地理位置规则是否开启
   options.ignore
     boolean    误报屏蔽是否开启
   options.privacy
     boolean    隐私屏蔽是否开启
+  options.antitamper
+    boolean    网页防篡改规则是否开启
+  options.antileakage
+    boolean    防敏感信息泄露规则是否开启
+  options.anticrawler
+    boolean    脚本反爬虫规则是否开启
   options.third_bot_river
     boolean    三方BOT是否开启
-  options.webattack
-    boolean    基础防护是否开启
-  options.webshell
-    boolean    Webshell检测是否开启
-  options.whiteblackip
-    boolean    黑白名单防护是否开启
-  robot_action
-    string    -
-  robot_action.category
-    string    防护等级
-  robot_action.followed_action_id
-    string    攻击惩罚规则ID
-  third_bot_options
-    object    三方BOT操作
+  bind_host.[N].id
+    string    域名ID
+  bind_host.[N].hostname
+    string    域名
+  extend.{*}
+    string    扩展字段
   third_bot_options.{*}
-    object    -
+    object    三方BOT操作
   wap_managed_ruleset_id
     string    web基础防护托管规则集id
 ```

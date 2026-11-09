@@ -70,10 +70,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "efs_id": "value",
-    "mount_path": "value",
-    "uri": "value"
+    "category": "OBSFS",
+    "efs_id": "string",
+    "mount_path": "dynamic mount path in notebook, must in sub dir of /data/",
+    "uri": "obs://modelarts/notebook/"
   },
   "path": {
     "instance_id": "value",

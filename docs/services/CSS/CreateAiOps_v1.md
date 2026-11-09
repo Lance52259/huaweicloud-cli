@@ -101,15 +101,15 @@ hcloud CSS CreateAiOps/v1 --skeleton
 {
   "body": {
     "alarm": {
-      "level": "value",
-      "smn_topic": "value"
+      "level": "ES-Test-new",
+      "smn_topic": "ES-Test-new"
     },
     "check_items": [
       {}
     ],
-    "check_type": "value",
-    "description": "value",
-    "name": "value"
+    "check_type": "ES-Test-new",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "cluster_id": "value",

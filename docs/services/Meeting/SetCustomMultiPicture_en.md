@@ -78,32 +78,32 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "imageType": "value",
-    "manualSet": 1,
+    "imageType": "string",
+    "manualSet": 0,
     "multiPicSaveOnly": true,
     "picLayoutInfo": {
       "subPicLayoutInfoList": [
         {
-          "id": 1,
-          "left": 1,
-          "top": 1,
-          "xSize": 1,
-          "ySize": 1
+          "id": 0,
+          "left": 0,
+          "top": 0,
+          "xSize": 0,
+          "ySize": 0
         }
       ],
-      "x": 1,
-      "y": 1
+      "x": 0,
+      "y": 0
     },
     "subscriberInPics": [
       {
-        "index": 1,
-        "isAssistStream": 1,
+        "index": 0,
+        "isAssistStream": 0,
         "subscriber": [
           {}
         ]
       }
     ],
-    "switchTime": 1
+    "switchTime": 0
   },
   "query": {
     "conferenceID": "value"

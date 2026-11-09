@@ -19,8 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --direct_connect_id
     required    string    path    Specifies the connection ID.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -66,92 +66,44 @@ hcloud DC ShowDirectConnect --cli-profile=profileName --cli-jsonInput=request.js
 Successful response (HTTP 200) fields:
 
 ```text
-  direct_connect
-    string    -
-  direct_connect.admin_state_up
-    boolean    Specifies the administrative status, which can be **true** or **false**.
-  direct_connect.apply_time
-    string    Specifies when the connection was requested. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
-  direct_connect.auto_renew
-    integer    Specifies whether to automatically renew a yearly/monthly subscription. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.bandwidth
-    integer    Specifies the connection bandwidth in Mbit/s.
-  direct_connect.building_line_product_id
-    string    Specifies the product ID of the line resource used in the equipment room. This parameter is used in line sales scenarios. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.change_mode
-    integer    Specifies the status of a renewal change. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.charge_mode
-    string    Specifies the billing mode, which can be **prepayment**, **bandwidth**, or **traffic**.
-  direct_connect.create_time
-    string    Specifies when the connection was created. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
-  direct_connect.description
-    string    Provides supplementary information about the connection.
-  direct_connect.device_id
-    string    Specifies the ID of the device connected to the connection.
-  direct_connect.email
-    string    Specifies the customer email information. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.enterprise_project_id
-    string    Specifies the ID of the enterprise project that the connection belongs to.
-  direct_connect.hosting_id
-    string    Specifies the ID of the operations connection on which the hosted connection is created.
+  request_id
+    string    Specifies the request ID.
   direct_connect.id
     string    Specifies the connection ID.
-  direct_connect.ies_id
-    string    Specifies the ID of a CloudPond site. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.lag_id
-    string    Specifies the ID of the LAG that the connection belongs to.
-  direct_connect.last_building_line_product_id
-    string    Specifies the product ID of the line resource used in the equipment room before the change. This parameter is used in line sales scenarios and used to save the last record when the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.last_onestop_product_id
-    string    Specifies the product ID of a full-service connection before the change. This parameter is used in line sales scenarios and used to save the last record when the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.locales
-    string    -
-  direct_connect.locales.en_us
-    string    Specifies the region name in English.
-  direct_connect.locales.zh_cn
-    string    Specifies the region name in Chinese.
-  direct_connect.location
-    string    Specifies information about the Direct Connect location.
-  direct_connect.modified_bandwidth
-    integer    Specifies the new bandwidth after the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.tenant_id
+    string    Specifies the ID of the project that the instance belongs to.
   direct_connect.name
     string    Specifies the connection name.
-  direct_connect.onestop_product_id
-    string    Specifies the product ID of a full-service connection. This parameter is used in line sales scenarios. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.onestopdc_status
-    string    Specifies the status of a full-service connection. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.order_id
-    string    Specifies the connection order ID, which is used to support duration-based billing and identify user orders.
-  direct_connect.peer_location
-    string    Specifies the location of the on-premises facility at the other end of the connection, specific to the street or data center name.
-  direct_connect.peer_port_type
-    string    Specifies the peer port type.
-  direct_connect.peer_provider
-    string    Specifies the carrier connected to the connection.
-  direct_connect.period_num
-    integer    Specifies the required service duration of a yearly/monthly connection.
-  direct_connect.period_type
-    integer    Specifies whether a connection in a specified order is billed by year or month.
+  direct_connect.description
+    string    Provides supplementary information about the connection.
   direct_connect.port_type
     string    Specifies the type of the port used by the connection. The value can be **1G**, **10G**, **40G**, or **100G**.
-  direct_connect.product_id
-    string    Specifies the product ID corresponding to the connection's order, which is used to custom billing policies such as duration-based packages.
+  direct_connect.bandwidth
+    integer    Specifies the connection bandwidth in Mbit/s.
+  direct_connect.location
+    string    Specifies information about the Direct Connect location.
+  direct_connect.peer_location
+    string    Specifies the location of the on-premises facility at the other end of the connection, specific to the street or data center name.
+  direct_connect.device_id
+    string    Specifies the ID of the device connected to the connection.
+  direct_connect.type
+    string    Specifies the type of a connection.
+    
+    - **standard**: a standard connection
+    - **hosting**: an operations connection
+    - [**onestop_standard**: a standard full-service connection](tag:hws)
+    - [**onestop_hosted**: an operations full-service connection](tag:hws)
+    - **hosted**: a hosted connection
+  direct_connect.hosting_id
+    string    Specifies the ID of the operations connection on which the hosted connection is created.
+  direct_connect.charge_mode
+    string    Specifies the billing mode, which can be **prepayment**, **bandwidth**, or **traffic**.
   direct_connect.provider
     string    Specifies the line carrier of a connection. [It can be China Telecom, China Unicom, China Mobile, or any other carrier that provides the lines.](tag:hws,hws_hk)
-  direct_connect.provider_status
-    string    Specifies the status of the carrier's leased line. The status can be **ACTIVE** or **DOWN**.
-  direct_connect.public_border_group
-    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.ratio_95peak
-    integer    Specifies the percentage of the minimum bandwidth for 95th percentile billing. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.reason
-    string    Displays error information if the status of a line is **Error**. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.signed_agreement_status
-    string    Specifies the signing status of the Direct Connect Disclaimers.
-  direct_connect.signed_agreement_time
-    string    Specifies when the line agreement was signed. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
-  direct_connect.spec_code
-    string    Specifies the product specifications corresponding to the connection's order, which is used to custom billing policies such as duration-based packages.
+  direct_connect.admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  direct_connect.vlan
+    integer    Specifies the VLAN allocated to the hosted connection.
   direct_connect.status
     string    Specifies the resource status. The options are as follows:
     
@@ -167,30 +119,72 @@ Successful response (HTTP 200) fields:
     - **PAID**: The order for the connection has been paid.
     - **PENDING_SURVEY**: A site survey is required for the connection.
     - **LEASED_LINE_DELIVERY**: The carrier is delivering the leased line.
-  direct_connect.support_feature
-    array    Lists the features supported by the connection. [(This parameter is not supported currently.)](tag:dt)
-  direct_connect.tags
-    array    Specifies the tags.
-  direct_connect.tags.key
-    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
-  direct_connect.tags.value
-    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
-  direct_connect.tenant_id
-    string    -
-  direct_connect.type
-    string    Specifies the type of a connection.
-    
-    - **standard**: a standard connection
-    - **hosting**: an operations connection
-    - [**onestop_standard**: a standard full-service connection](tag:hws)
-    - [**onestop_hosted**: an operations full-service connection](tag:hws)
-    - **hosted**: a hosted connection
+  direct_connect.apply_time
+    string    Specifies when the connection was requested. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  direct_connect.create_time
+    string    Specifies when the connection was created. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  direct_connect.provider_status
+    string    Specifies the status of the carrier's leased line. The status can be **ACTIVE** or **DOWN**.
+  direct_connect.peer_port_type
+    string    Specifies the peer port type.
+  direct_connect.peer_provider
+    string    Specifies the carrier connected to the connection.
+  direct_connect.order_id
+    string    Specifies the connection order ID, which is used to support duration-based billing and identify user orders.
+  direct_connect.product_id
+    string    Specifies the product ID corresponding to the connection's order, which is used to custom billing policies such as duration-based packages.
+  direct_connect.spec_code
+    string    Specifies the product specifications corresponding to the connection's order, which is used to custom billing policies such as duration-based packages.
+  direct_connect.period_type
+    integer    Specifies whether a connection in a specified order is billed by year or month.
+  direct_connect.period_num
+    integer    Specifies the required service duration of a yearly/monthly connection.
   direct_connect.vgw_type
     string    Specifies the gateway type required by a direct connection.
-  direct_connect.vlan
-    integer    Specifies the VLAN allocated to the hosted connection.
-  request_id
-    string    Specifies the request ID.
+  direct_connect.lag_id
+    string    Specifies the ID of the LAG that the connection belongs to.
+  direct_connect.signed_agreement_status
+    string    Specifies the signing status of the Direct Connect Disclaimers.
+  direct_connect.signed_agreement_time
+    string    Specifies when the line agreement was signed. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  direct_connect.enterprise_project_id
+    string    Specifies the ID of the enterprise project that the connection belongs to.
+  direct_connect.tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  direct_connect.tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  direct_connect.locales.en_us
+    string    Specifies the region name in English.
+  direct_connect.locales.zh_cn
+    string    Specifies the region name in Chinese.
+  direct_connect.support_feature.[N]
+    array<string>    Lists the features supported by the connection. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.ies_id
+    string    Specifies the ID of a CloudPond site. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.reason
+    string    Displays error information if the status of a line is **Error**. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.email
+    string    Specifies the customer email information. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.onestop_product_id
+    string    Specifies the product ID of a full-service connection. This parameter is used in line sales scenarios. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.building_line_product_id
+    string    Specifies the product ID of the line resource used in the equipment room. This parameter is used in line sales scenarios. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.last_onestop_product_id
+    string    Specifies the product ID of a full-service connection before the change. This parameter is used in line sales scenarios and used to save the last record when the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.last_building_line_product_id
+    string    Specifies the product ID of the line resource used in the equipment room before the change. This parameter is used in line sales scenarios and used to save the last record when the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.modified_bandwidth
+    integer    Specifies the new bandwidth after the line bandwidth is changed. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.change_mode
+    integer    Specifies the status of a renewal change. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.onestopdc_status
+    string    Specifies the status of a full-service connection. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.public_border_group
+    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.auto_renew
+    integer    Specifies whether to automatically renew a yearly/monthly subscription. [(This parameter is not supported currently.)](tag:dt)
+  direct_connect.ratio_95peak
+    integer    Specifies the percentage of the minimum bandwidth for 95th percentile billing. [(This parameter is not supported currently.)](tag:dt)
 ```
 
 ## Output Examples

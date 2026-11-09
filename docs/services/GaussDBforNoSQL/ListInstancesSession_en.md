@@ -70,29 +70,27 @@ hcloud GaussDBforNoSQL ListInstancesSession --cli-profile=profileName --cli-json
 Successful response (HTTP 200) fields:
 
 ```text
-  sessions
-    array    Specifies the instance session details list.
-  sessions.addr
+  sessions.[N].addr
     string    IP address and port number of the client.
-  sessions.age
+  sessions.[N].age
     string    Connected duration in seconds.
-  sessions.cmd
+  sessions.[N].cmd
     string    Indicates the last command executed.
-  sessions.db
+  sessions.[N].db
     string    ID of the database being used by the client.
-  sessions.fd
+  sessions.[N].fd
     string    The file descriptor used by the socket.
-  sessions.id
+  sessions.[N].id
     string    Session ID.
-  sessions.idle
+  sessions.[N].idle
     string    Idle duration in seconds.
-  sessions.multi
+  sessions.[N].multi
     string    Number of commands executed in a transaction.
-  sessions.name
+  sessions.[N].name
     string    Connection name.
-  sessions.psub
+  sessions.[N].psub
     string    Number of subscribed patterns.
-  sessions.sub
+  sessions.[N].sub
     string    Number of subscribed channels.
   total_count
     integer    Total number of sessions that meet the query conditions.
@@ -103,24 +101,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "sessions": [
-    {
-      "addr": "127.0.0.1:8080",
-      "age": 8888581,
-      "cmd": "get",
-      "db": 0,
-      "fd": 1311,
-      "id": 254487,
-      "idle": 8888581,
-      "multi": -1,
-      "name": "cli",
-      "psub": 0,
-      "sub": 0
-    }
-  ],
-  "total_count": 1
-}
+"string"
 ```
 
 ## Common Error Codes

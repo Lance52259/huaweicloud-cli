@@ -58,8 +58,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "batch_ids": [
       {}
     ],
-    "data_object": "value",
-    "trigger_flag": true
+    "data_object": {
+      "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+      "title": "Example title."
+    },
+    "trigger_flag": false
   },
   "path": {
     "data_object_id": "value",

@@ -57,20 +57,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "helmReleaseSpec": "value",
+    "helmReleaseSpec": {},
     "kustomizationSpec": {
-      "interval": "value",
-      "path": "value",
+      "interval": "string",
+      "path": "string",
       "prune": true,
       "sourceRef": {
-        "kind": "value",
-        "name": "value"
+        "kind": "string",
+        "name": "string"
       },
-      "targetNamespace": "value",
-      "timeout": "value"
+      "targetNamespace": "string",
+      "timeout": "string"
     },
-    "name": "value",
-    "namespace": "value"
+    "name": "string",
+    "namespace": "string"
   },
   "path": {
     "configsetid": "value"

@@ -75,8 +75,8 @@ hcloud DWS UpdateQueueBaseInfo --skeleton
 {
   "body": {
     "workload_queue": {
-      "short_query_concurrency_num": "value",
-      "short_query_optimize": "value"
+      "short_query_concurrency_num": "string",
+      "short_query_optimize": "string"
     }
   },
   "path": {

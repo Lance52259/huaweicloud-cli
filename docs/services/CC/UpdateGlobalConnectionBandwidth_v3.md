@@ -20,8 +20,6 @@
     required    string    path    账号ID。
   --id
     required    string    path    实例ID。
-  --globalconnection_bandwidth
-    required    object    body    -
   --globalconnection_bandwidth.binding_service
     optional    string    body    功能说明：绑定的服务类型。实例类型：
     - CC: 云连接
@@ -69,18 +67,18 @@ hcloud CC UpdateGlobalConnectionBandwidth/v3 --skeleton
 {
   "body": {
     "globalconnection_bandwidth": {
-      "binding_service": "value",
-      "charge_mode": "value",
-      "description": "value",
-      "name": "value",
-      "size": 1,
-      "sla_level": "value",
-      "spec_code_id": "value"
+      "binding_service": "CC",
+      "charge_mode": "bwd",
+      "description": "description",
+      "name": "name",
+      "size": 100,
+      "sla_level": "Au",
+      "spec_code_id": "80cabd02-7b8c-402b-9e5f-22c268562bc9"
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -97,6 +95,94 @@ hcloud CC UpdateGlobalConnectionBandwidth/v3 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  globalconnection_bandwidth.id
+    string    实例ID。
+  globalconnection_bandwidth.name
+    string    实例名称。
+  globalconnection_bandwidth.description
+    string    实例描述。不支持 <>。
+  globalconnection_bandwidth.domain_id
+    string    实例所属账号ID。
+  globalconnection_bandwidth.bordercross
+    boolean    全域互联带宽跨境属性。
+  globalconnection_bandwidth.type
+    string    功能说明：描述带宽类型，对应地理区间的城域、区域、大区、跨区四级：
+    - TrsArea: 跨区带宽
+    - Area: 大区带宽
+    - SubArea: 区域带宽
+    - Region: 城域带宽
+  globalconnection_bandwidth.binding_service
+    string    功能说明：绑定的服务类型。实例类型：
+    - CC: 云连接
+    - GEIP: 全域弹性公网IP
+    - GCN: 中心网络
+    - GSN: 分支网络
+    - ALL: 所有实例类型
+  globalconnection_bandwidth.enterprise_project_id
+    string    实例所属企业项目ID。
+  globalconnection_bandwidth.charge_mode
+    string    功能说明：描述计费类型，描述可选计费类型。默认开放按带宽计费，传统95计费租户白名单控制。
+    取值范围：
+        bwd: 按带宽计费
+        95: 按传统型95计费
+        95avr: 按传统型日95计费
+  globalconnection_bandwidth.size
+    integer    功能说明：全域互联带宽实例中的带宽值大小，单位Mbit/s。
+    取值范围：2-300Mbit/s
+  globalconnection_bandwidth.sla_level
+    string    功能说明：描述网络等级，从高到低分为铂金、金、银。默认金，其余租户白名单控制。
+    - Pt: 铂金
+    - Au: 金
+    - Ag: 银
+  globalconnection_bandwidth.local_area
+    string    功能说明：本端接入点的中英文名。通过HEADER里面的x-language控制，默认英文，zh-cn返回中文。
+  globalconnection_bandwidth.remote_area
+    string    功能说明：远端接入点的中英文名。通过HEADER里面的x-language控制，默认英文，zh-cn返回中文。
+  globalconnection_bandwidth.local_site_code
+    string    功能说明：本端接入点的编码。
+  globalconnection_bandwidth.remote_site_code
+    string    功能说明：远端接入点的编码。
+  globalconnection_bandwidth.admin_state
+    string    功能说明: 全域互联带宽状态。
+    取值范围：
+        NORMAL-正常
+        FREEZED-冻结状态
+  globalconnection_bandwidth.frozen
+    boolean    功能说明: 全域互联带宽是否冻结。
+    取值范围：
+        true-冻结
+        false-非冻结
+  globalconnection_bandwidth.spec_code_id
+    string    功能说明：线路规格编码UUID。
+  globalconnection_bandwidth.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  globalconnection_bandwidth.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  globalconnection_bandwidth.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  globalconnection_bandwidth.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  globalconnection_bandwidth.directional_connections.[N]
+    array<string>    有向连接
+  globalconnection_bandwidth.enable_share
+    boolean    功能说明: 全域互联带宽是否支持绑定多实例。
+    取值范围：
+        true-支持
+        false-不支持
+  globalconnection_bandwidth.instances.[N].id
+    string    绑定实例ID。
+  globalconnection_bandwidth.instances.[N].type
+    string    绑定实例类型。
+  globalconnection_bandwidth.instances.[N].region_id
+    string    绑定实例的region信息，global服务默认取值"global"。
+  globalconnection_bandwidth.instances.[N].project_id
+    string    绑定实例的project id信息。
+```
 
 ## 输出示例
 

@@ -47,9 +47,9 @@ hcloud ELB CreateWhitelist/v2 --skeleton
   "body": {
     "whitelist": {
       "enable_whitelist": true,
-      "listener_id": "value",
-      "tenant_id": "value",
-      "whitelist": "value"
+      "listener_id": "string",
+      "tenant_id": "string",
+      "whitelist": "string"
     }
   },
   "path": {

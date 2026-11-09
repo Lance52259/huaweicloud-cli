@@ -72,6 +72,26 @@ hcloud APIG ListCustomIngressPorts/v2 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  ingress_port_infos.[N].ingress_port
+    integer    Inbound port number. The value ranges from 1024 to 49151.
+  ingress_port_infos.[N].ingress_port_id
+    string    Inbound port ID.
+  ingress_port_infos.[N].protocol
+    string    Custom inbound port protocol. 
+    - HTTP: The inbound port uses HTTP. 
+    - HTTPS: The inbound port uses HTTPS.
+  ingress_port_infos.[N].status
+    string    The status of the custom inbound port. 
+    - normal: The inbound port is normal. 
+    - abnormal: The inbound port is abnormal and cannot be used.
+```
 
 ## Output Examples
 

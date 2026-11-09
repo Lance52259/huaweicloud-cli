@@ -43,7 +43,7 @@ hcloud IdentityCenter DetachManagedPolicyFromPermissionSet --skeleton
 ```json
 {
   "body": {
-    "managed_policy_id": "value"
+    "managed_policy_id": "string"
   },
   "path": {
     "instance_id": "value",

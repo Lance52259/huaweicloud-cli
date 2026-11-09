@@ -252,30 +252,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policies": [
       {
-        "comparison_operator": "value",
-        "count": 1,
-        "dimension_name": "value",
+        "comparison_operator": "\u003e=",
+        "count": 5,
+        "dimension_name": "instance_id,disk",
         "extra_info": {
-          "custom_proc_name": "value",
-          "metric_prefix": "value",
-          "metric_type": "value",
-          "origin_metric_name": "value"
+          "custom_proc_name": "string",
+          "metric_prefix": "string",
+          "metric_type": "string",
+          "origin_metric_name": "string"
         },
-        "filter": "value",
+        "filter": "sum",
         "hierarchical_value": {
-          "critical": 1,
-          "info": 1,
-          "major": 1,
-          "minor": 1
+          "critical": 12,
+          "info": 4,
+          "major": 10,
+          "minor": 8
         },
-        "level": 1,
-        "metric_name": "value",
-        "namespace": "value",
-        "period": 1,
-        "suppress_duration": 1,
-        "type": "value",
-        "unit": "value",
-        "value": 1
+        "level": 0,
+        "metric_name": "cpu_util",
+        "namespace": "SYS.ECS",
+        "period": 0,
+        "suppress_duration": 0,
+        "type": "string",
+        "unit": "%",
+        "value": 0
       }
     ]
   },

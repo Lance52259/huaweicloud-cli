@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "agency": {
-      "description": "value",
-      "duration": "value",
-      "trust_domain_id": "value",
-      "trust_domain_name": "value"
+      "description": "IAMDescription",
+      "duration": "FOREVER",
+      "trust_domain_id": "35d7706cedbc49a18df0783d00269c20",
+      "trust_domain_name": "IAMDomainB"
     }
   },
   "path": {

@@ -62,9 +62,9 @@ hcloud WAF UpdateLtsInfoConfig --skeleton
   "body": {
     "enabled": true,
     "ltsIdInfo": {
-      "ltsAccessStreamID": "value",
-      "ltsAttackStreamID": "value",
-      "ltsGroupId": "value"
+      "ltsAccessStreamID": "string",
+      "ltsAttackStreamID": "string",
+      "ltsGroupId": "string"
     }
   },
   "path": {

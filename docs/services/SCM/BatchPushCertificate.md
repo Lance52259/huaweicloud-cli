@@ -44,7 +44,7 @@ hcloud SCM BatchPushCertificate --skeleton
     "target_projects": [
       {}
     ],
-    "target_service": "value"
+    "target_service": "string"
   },
   "path": {
     "certificate_id": "value"

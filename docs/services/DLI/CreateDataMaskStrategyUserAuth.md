@@ -42,7 +42,7 @@ hcloud DLI CreateDataMaskStrategyUserAuth --skeleton
   "body": {
     "white_list": [
       {
-        "strategy_id": "value",
+        "strategy_id": "string",
         "user_ids": [
           {}
         ]

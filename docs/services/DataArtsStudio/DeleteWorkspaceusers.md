@@ -40,7 +40,7 @@ hcloud DataArtsStudio DeleteWorkspaceusers --skeleton
 ```json
 {
   "body": {
-    "user_ids": "value"
+    "user_ids": {}
   },
   "path": {
     "project_id": "value",

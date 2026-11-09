@@ -32,6 +32,13 @@ hcloud CodeArtsRepo ShowGroupPermissionInheritEnabled/v4 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_inherit_enabled
+    boolean    **Definition**
+    Whether to enable the project permission configuration function.
+```
 
 ## Output Examples
 

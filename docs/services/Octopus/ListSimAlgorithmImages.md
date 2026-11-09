@@ -106,25 +106,21 @@ hcloud Octopus ListSimAlgorithmImages --cli-profile=profileName --cli-jsonInput=
     string    -
   previous
     string    -
-  results
-    array    -
-  results.algorithm
-    string    算法
-  results.created_at
-    number    -
-  results.id
-    integer    -
-  results.type
-    object    镜像类型
-    
-    * `build` - Build
-    * `upload` - Upload
-  results.updated_at
-    number    -
-  results.url
+  results.[N].url
     string    -
-  results.version
+  results.[N].id
+    integer    -
+  results.[N].created_at
+    number    -
+  results.[N].updated_at
+    number    -
+  results.[N].type
+    string    * `build` - Build
+    * `upload` - Upload
+  results.[N].version
     string    镜像版本
+  results.[N].algorithm
+    string    算法
 ```
 
 ## 输出示例

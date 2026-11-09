@@ -71,17 +71,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "custom_answers_id": "value",
-    "custom_answers_name": "value",
-    "name": "value",
-    "not_supported_language_action": "value",
-    "status": "value",
+    "custom_answers_id": "string",
+    "custom_answers_name": "string",
+    "name": "string",
+    "not_supported_language_action": "pass",
+    "status": "enable",
     "supported_language_labels": [
       {}
     ],
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "policy_id": "value",

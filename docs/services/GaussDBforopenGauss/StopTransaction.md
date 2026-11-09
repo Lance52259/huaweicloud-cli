@@ -76,8 +76,8 @@ hcloud GaussDBforopenGauss StopTransaction --skeleton
 ```json
 {
   "body": {
-    "component_id": "value",
-    "node_id": "value",
+    "component_id": "dn_6001",
+    "node_id": "42cbf784585e419d9eb33c005f4ced94no14",
     "session_ids": [
       {}
     ]

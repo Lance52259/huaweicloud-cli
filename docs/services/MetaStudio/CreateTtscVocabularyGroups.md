@@ -44,7 +44,7 @@ hcloud MetaStudio CreateTtscVocabularyGroups --skeleton
 ```json
 {
   "body": {
-    "group_name": "value"
+    "group_name": "string"
   },
   "path": {
     "project_id": "value"

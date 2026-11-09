@@ -32,7 +32,7 @@
   --tags.[N].key
     optional    string    body    匹配的标签键。
   --tags.[N].values.[N]
-    optional    array<string>    body    匹配的标签值列表。
+    optional    array<string>    body    匹配的标签值。
 ```
 
 ## 请求示例
@@ -54,13 +54,13 @@ hcloud GA ListResourcesByTag --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "name"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -89,6 +89,26 @@ hcloud GA ListResourcesByTag --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID。
+  resources.[N].resource_name
+    string    资源名称。
+  resources.[N].tags.[N].key
+    string    标签键，取值范围：
+    - key不能为空，长度1~128个字符（中文也可以输入128个字符）。
+    - 可用 UTF-8 格式表示的字母（包含中文）、数字和空格，以及以下字符_ . : = + - @。
+    - _sys_开头属于系统标签，租户不能输入。
+  resources.[N].tags.[N].value
+    string    标签值，取值范围：
+    - 长度0~255个字符（中文也可以输入255个字符）。
+    - 可用 UTF-8 格式表示的字母（包含中文）、数字和空格，以及以下字符_ . : / = + - @。
+    - 资源标签值可以为空（empty or null）。
+  total_count
+    integer    资源总数量。
+```
 
 ## 输出示例
 

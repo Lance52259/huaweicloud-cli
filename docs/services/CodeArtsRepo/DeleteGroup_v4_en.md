@@ -34,6 +34,12 @@ hcloud CodeArtsRepo DeleteGroup/v4 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  
+    string    Deletion result.
+```
 
 ## Output Examples
 

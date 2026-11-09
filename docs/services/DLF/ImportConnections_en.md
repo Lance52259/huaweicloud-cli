@@ -48,13 +48,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "params": [
       {
-        "connectionType": "value",
-        "name": "value",
-        "params": "value"
+        "connectionType": "DWS",
+        "name": "string",
+        "params": {}
       }
     ],
-    "path": "value",
-    "sameNamePolicy": "value"
+    "path": "string",
+    "sameNamePolicy": "SKIP"
   },
   "path": {
     "project_id": "value"

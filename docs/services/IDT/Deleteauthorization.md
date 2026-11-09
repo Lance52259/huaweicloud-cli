@@ -46,10 +46,10 @@ hcloud IDT Deleteauthorization --skeleton
 ```json
 {
   "body": {
-    "entityId": "value",
-    "instanceId": "value",
-    "principalId": "value",
-    "principalType": "value"
+    "entityId": "string",
+    "instanceId": "string",
+    "principalId": "string",
+    "principalType": "ALL"
   },
   "path": {
     "appName": "value"

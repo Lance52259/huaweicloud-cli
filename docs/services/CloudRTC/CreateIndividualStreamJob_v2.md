@@ -85,14 +85,14 @@ hcloud CloudRTC CreateIndividualStreamJob/v2 --skeleton
 {
   "body": {
     "is_record_audio": true,
-    "max_idle_time": 1,
+    "max_idle_time": 0,
     "record_param": {
-      "record_rule_id": "value"
+      "record_rule_id": "string"
     },
-    "room_id": "value",
-    "select_stream_type": "value",
-    "user_id": "value",
-    "video_type": "value"
+    "room_id": "string",
+    "select_stream_type": "LD",
+    "user_id": "string",
+    "video_type": "CAMERASTREAM"
   },
   "path": {
     "app_id": "value"

@@ -30,6 +30,12 @@ hcloud IAM ShowUserLastLoginV5/v5 --cli-profile=profileName --user_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  user_last_login.last_login_at
+    string    IAM用户最后登录时间。若为null，则表示从未登录过。
+```
 
 ## 输出示例
 

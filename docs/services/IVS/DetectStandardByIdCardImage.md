@@ -64,14 +64,14 @@ hcloud IVS DetectStandardByIdCardImage --skeleton
         {
           "crop": true,
           "detail": true,
-          "face_image": "value",
-          "idcard_image1": "value",
-          "idcard_image2": "value"
+          "face_image": "string",
+          "idcard_image1": "string",
+          "idcard_image2": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

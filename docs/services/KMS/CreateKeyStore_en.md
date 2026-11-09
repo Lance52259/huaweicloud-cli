@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "hsm_ca_cert": "value",
-    "hsm_cluster_id": "value",
-    "keystore_alias": "value",
-    "keystore_type": "value"
+    "cluster_id": "string",
+    "hsm_ca_cert": "string",
+    "hsm_cluster_id": "string",
+    "keystore_alias": "string",
+    "keystore_type": "DEFAULT"
   },
   "path": {
     "project_id": "value"

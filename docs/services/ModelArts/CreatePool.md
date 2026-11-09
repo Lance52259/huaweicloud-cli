@@ -39,6 +39,22 @@
     **约束限制**：不涉及。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
+    optional    string    body    **参数解释**：资源池的调度算法。
+    **约束限制**：不涉及。
+    **取值范围**：可选值如下：
+    - FIFO：先进先出，默认值
+    - Range：遍历调度
+    - Step: 阶梯轮询
+    - Rank: 分级调度
+    **默认取值**：FIFO。
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    optional    string    body    **参数解释**：资源池的调度策略配置。
+    **约束限制**：仅当调度策略为Step或Rank时生效。
+    **取值范围**：Json字符串，自行配置，示例如下：
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
+    **默认取值**：不涉及。
   --metadata.annotations.os.modelarts/auto.pay
     optional    string    body    **参数解释**：是否自动付费，仅在用户购买包周期资源时生效。
     **约束限制**：不涉及。
@@ -189,80 +205,89 @@ hcloud ModelArts CreatePool --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v2",
+    "kind": "Pool",
     "metadata": {
       "annotations": {
         "os": {
+          "modelarts": {
+            "pool/scheduler": {
+              "queue": {
+                "strategy": {
+                  "config": "string"
+                }
+              }
+            }
+          },
           "modelarts/auto": {
-            "pay": "value",
-            "renew": "value"
+            "pay": "string",
+            "renew": "string"
           },
           "modelarts/billing": {
-            "mode": "value"
+            "mode": "string"
           },
-          "modelarts/description": "value",
+          "modelarts/description": "测试用资源池",
           "modelarts/order": {
-            "id": "value"
+            "id": "string"
           },
           "modelarts/period": {
-            "num": "value",
-            "type": "value"
+            "num": "string",
+            "type": "string"
           },
           "modelarts/promotion": {
-            "info": "value"
+            "info": "string"
           },
           "modelarts/service": {
             "console": {
-              "url": "value"
+              "url": "string"
             }
           }
         }
       },
       "labels": {
         "os": {
-          "modelarts/name": "value",
+          "modelarts/name": "pool-01",
           "modelarts/node": {
-            "prefix": "value"
+            "prefix": "string"
           },
           "modelarts/workspace": {
-            "id": "value"
+            "id": "ccd05d1a553b4e188ea878e7dcb65e47"
           }
         }
       }
     },
     "spec": {
       "driver": {
-        "gpuVersion": "value",
-        "npuVersion": "value",
-        "updateStrategy": "value"
+        "gpuVersion": "string",
+        "npuVersion": "string",
+        "updateStrategy": "string"
       },
       "jobFlavors": [
         {}
       ],
       "network": {
-        "name": "value"
+        "name": "string"
       },
       "resources": [
         {
-          "count": 1,
+          "count": 0,
           "extendParams": {
-            "dockerBaseSize": "value"
+            "dockerBaseSize": "string"
           },
-          "flavor": "value",
-          "maxCount": 1,
+          "flavor": "string",
+          "maxCount": 0,
           "os": {
-            "autoMatch": "value",
-            "imageId": "value",
-            "imageType": "value",
-            "name": "value"
+            "autoMatch": "string",
+            "imageId": "string",
+            "imageType": "string",
+            "name": "string"
           }
         }
       ],
       "scope": [
         {}
       ],
-      "type": "value"
+      "type": "Dedicate"
     }
   },
   "path": {
@@ -418,8 +443,13 @@ hcloud ModelArts CreatePool --cli-profile=profileName --cli-jsonInput=request.js
     **默认取值**：不涉及。
   metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
     string    **参数解释**：资源池调度队列的策略，用于定义任务调度的规则。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
+    **取值范围**：枚举：FIFO、Range、Step、Rank。
+  metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    string    **参数解释**：资源池的调度策略配置。
+    **约束限制**：仅当调度策略为Step或Rank时生效。
+    **取值范围**：Json字符串，自行配置，示例如下：
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
     **默认取值**：不涉及。
   metadata.annotations.os.modelarts.pool/subpools.count
     string    **参数解释**：资源池包含的逻辑子池的数量。
@@ -700,6 +730,7 @@ hcloud ModelArts CreatePool --cli-profile=profileName --cli-jsonInput=request.js
   "metadata": {
     "annotations": {
       "os.modelarts.pool/scheduler.queue.strategy": "string",
+      "os.modelarts.pool/scheduler.queue.strategy.config": "string",
       "os.modelarts.pool/scope.external.dependency.train": "string",
       "os.modelarts.pool/subpools.count": "string",
       "os.modelarts/auto.renew": "string",

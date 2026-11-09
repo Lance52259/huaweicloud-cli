@@ -84,7 +84,7 @@ hcloud CFW DeleteDomains --skeleton
     "domain_address_ids": [
       {}
     ],
-    "object_id": "value"
+    "object_id": "string"
   },
   "path": {
     "project_id": "value",

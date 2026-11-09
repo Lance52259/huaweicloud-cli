@@ -44,7 +44,7 @@ hcloud ROMA CreateApiAclBindingV2 --skeleton
 ```json
 {
   "body": {
-    "acl_id": "value",
+    "acl_id": "206bb985d8a04ec09f13c3e51ef77095",
     "publish_ids": [
       {}
     ]

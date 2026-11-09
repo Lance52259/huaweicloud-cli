@@ -52,10 +52,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "api_id": "value",
-    "env_id": "value",
-    "remark": "value"
+    "action": "online",
+    "api_id": "57e7248244ee457cb0ddb64b012f4cbe",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
+    "remark": "Publish to the production environment"
   },
   "path": {
     "instance_id": "value",
@@ -76,6 +76,24 @@ hcloud APIG CreateOrDeletePublishRecordForApiV2/v2 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  api_id
+    string    API ID.
+  api_name
+    string    API name.
+  env_id
+    string    ID of the environment in which the API has been published.
+  publish_id
+    string    Publication record ID.
+  publish_time
+    string    Publication time.
+  remark
+    string    Description about the publication.
+  version_id
+    string    API version currently in use.
+```
 
 ## Output Examples
 

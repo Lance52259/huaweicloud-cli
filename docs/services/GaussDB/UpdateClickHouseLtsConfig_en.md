@@ -51,10 +51,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "log_configs": [
       {
-        "instance_id": "value",
-        "log_type": "value",
-        "lts_group_id": "value",
-        "lts_stream_id": "value"
+        "instance_id": "string",
+        "log_type": "string",
+        "lts_group_id": "string",
+        "lts_stream_id": "string"
       }
     ]
   },

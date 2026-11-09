@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "domains": [
       {
-        "domain": "value",
+        "domain": "apigtest.example.com",
         "instance_ids": [
           {}
         ],
-        "verified_client_certificate_enabled": true
+        "verified_client_certificate_enabled": false
       }
     ]
   },

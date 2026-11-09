@@ -75,11 +75,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "enabled": true,
+    "enabled": false,
     "host_id_list": [
       {}
     ],
-    "white_ip": "value"
+    "white_ip": "xxx"
   },
   "path": {
     "project_id": "value"

@@ -136,19 +136,19 @@ hcloud DWR CreateStore/v1 --skeleton
       {}
     ],
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "string",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "string"
     },
-    "description": "value",
+    "description": "string",
     "flavor": {
-      "cu": "value",
-      "num": 1
+      "cu": "string",
+      "num": 0
     },
-    "region": "value",
-    "store_name": "value"
+    "region": "string",
+    "store_name": "string"
   }
 }
 ```

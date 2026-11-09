@@ -21,8 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
@@ -51,17 +51,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir": "value",
-    "sort_key": "value"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "sort_dir": "asc",
+    "sort_key": "id"
   }
 }
 ```
@@ -78,6 +78,20 @@ hcloud CC ListCloudConnectionAttachments/v3 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  attachments.[N]
+    array<string>    Cloud connection attachment details.
+```
 
 ## Output Examples
 

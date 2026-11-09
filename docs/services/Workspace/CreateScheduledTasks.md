@@ -101,33 +101,33 @@ hcloud Workspace CreateScheduledTasks --skeleton
   "body": {
     "apply_objects": [
       {
-        "object_id": "value",
-        "object_name": "value",
-        "object_type": "value"
+        "object_id": "2b31e-d520xxxx-xxebedb6-e57xxxxxx",
+        "object_name": "测试桌面",
+        "object_type": "DESKTOP"
       }
     ],
-    "date_list": "value",
+    "date_list": "1,2,28,L",
     "day_interval": 1,
-    "description": "value",
-    "expire_time": "value",
-    "extra_params": "value",
-    "force_execute": true,
-    "gray_count": 1,
+    "description": "一个描述",
+    "expire_time": "2022-12-31 09:00:00",
+    "extra_params": "{ \"notify_message\": \"测试\" }",
+    "force_execute": false,
+    "gray_count": 0,
     "gray_desktop_ids": [
       {}
     ],
-    "gray_fail_threshold": 1,
-    "life_cycle_exec_period": 1,
-    "life_cycle_type": "value",
-    "month_list": "value",
-    "scheduled_date": "value",
-    "scheduled_time": "value",
-    "scheduled_type": "value",
-    "task_name": "value",
-    "task_type": "value",
-    "time_zone": "value",
-    "wait_time": 1,
-    "week_list": "value"
+    "gray_fail_threshold": 0,
+    "life_cycle_exec_period": 1440,
+    "life_cycle_type": "string",
+    "month_list": "1,3,12",
+    "scheduled_date": "2022-12-23",
+    "scheduled_time": "09:00:00",
+    "scheduled_type": "FIXED_TIME",
+    "task_name": "测试任务",
+    "task_type": "START",
+    "time_zone": "Asia/Shanghai",
+    "wait_time": 0,
+    "week_list": "1,2,7"
   },
   "path": {
     "project_id": "value"

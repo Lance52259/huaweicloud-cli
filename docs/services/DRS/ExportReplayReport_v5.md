@@ -65,12 +65,12 @@ hcloud DRS ExportReplayReport/v5 --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
+    "end_time": "string",
     "field_names": [
       {}
     ],
-    "file_type": "value",
-    "start_time": "value"
+    "file_type": "string",
+    "start_time": "string"
   },
   "path": {
     "job_id": "value",

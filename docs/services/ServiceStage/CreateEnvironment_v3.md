@@ -53,17 +53,17 @@ hcloud ServiceStage CreateEnvironment/v3 --skeleton
 ```json
 {
   "body": {
-    "deploy_mode": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "deploy_mode": "container",
+    "description": "string",
+    "enterprise_project_id": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "name": "value",
-    "vpc_id": "value"
+    "name": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -86,32 +86,30 @@ hcloud ServiceStage CreateEnvironment/v3 --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    integer    创建时间。
-  creator
-    string    创建者
-  deploy_mode
-    string    环境类型
+  id
+    string    环境id
+  project_id
+    string    -
+  name
+    string    环境名称
   description
     string    环境描述
   enterprise_project_id
     string    企业项目id
-  id
-    string    环境id
-  labels
-    array    -
-  labels.key
-    string    -
-  labels.value
-    string    -
-  name
-    string    环境名称
-  project_id
-    string    -
-  update_time
-    integer    更新时间。
   vpc_id
     string    虚拟私有云id
+  creator
+    string    创建者
+  create_time
+    integer    创建时间。
+  update_time
+    integer    更新时间。
+  deploy_mode
+    string    环境类型
+  labels.[N].key
+    string    -
+  labels.[N].value
+    string    -
 ```
 
 ## 输出示例
@@ -136,6 +134,26 @@ hcloud ServiceStage CreateEnvironment/v3 --cli-profile=profileName --cli-jsonInp
   "project_id": "string",
   "update_time": 0,
   "vpc_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

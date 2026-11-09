@@ -106,25 +106,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account": "value",
-    "country": "value",
-    "deptCode": "value",
-    "desc": "value",
-    "email": "value",
-    "englishName": "value",
+    "account": "huaweiaccount123",
+    "country": "chinaPR",
+    "deptCode": "1",
+    "desc": "note information",
+    "email": "string",
+    "englishName": "english name",
     "function": {
-      "enableRoom": true
+      "enableRoom": false
     },
-    "hidePhone": true,
-    "name": "value",
-    "phone": "value",
-    "pwd": "value",
-    "sendNotify": "value",
-    "signature": "value",
-    "sortLevel": 1,
-    "status": 1,
-    "thirdAccount": "value",
-    "title": "value"
+    "hidePhone": false,
+    "name": "name-info",
+    "phone": "+8618911112222",
+    "pwd": "pwd!@#$123456",
+    "sendNotify": "0",
+    "signature": "signature information",
+    "sortLevel": 10000,
+    "status": 0,
+    "thirdAccount": "thirdAccount",
+    "title": "manager"
   }
 }
 ```

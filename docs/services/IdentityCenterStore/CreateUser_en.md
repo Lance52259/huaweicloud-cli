@@ -27,6 +27,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    body    Email address type.
   --emails.[N].value
     required    string    body    Email address.
+  --name
+    required    string    body    User's name.
   --name.family_name
     required    string    body    Family name of a user.
   --name.given_name
@@ -53,6 +55,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Address type.
   --emails.[N].verification_status
     optional    string    body    Verification status of an email address.
+  --enterprise
+    optional    string    body    User work information.
   --enterprise.cost_center
     optional    string    body    Cost Center.
   --enterprise.department
@@ -61,6 +65,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Division.
   --enterprise.employee_number
     optional    string    body    Employee ID.
+  --enterprise.manager
+    optional    string    body    Manager.
   --enterprise.manager.value
     optional    string    body    Manager information.
   --enterprise.organization
@@ -114,59 +120,59 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "addresses": [
       {
-        "country": "value",
-        "formatted": "value",
-        "locality": "value",
-        "postal_code": "value",
+        "country": "string",
+        "formatted": "string",
+        "locality": "string",
+        "postal_code": "string",
         "primary": true,
-        "region": "value",
-        "street_address": "value",
-        "type": "value"
+        "region": "string",
+        "street_address": "string",
+        "type": "string"
       }
     ],
-    "display_name": "value",
+    "display_name": "string",
     "emails": [
       {
         "primary": true,
-        "type": "value",
-        "value": "value",
-        "verification_status": "value"
+        "type": "string",
+        "value": "string",
+        "verification_status": "NOT_VERIFIED"
       }
     ],
     "enterprise": {
-      "cost_center": "value",
-      "department": "value",
-      "division": "value",
-      "employee_number": "value",
+      "cost_center": "string",
+      "department": "string",
+      "division": "string",
+      "employee_number": "string",
       "manager": {
-        "value": "value"
+        "value": "string"
       },
-      "organization": "value"
+      "organization": "string"
     },
-    "locale": "value",
+    "locale": "string",
     "name": {
-      "family_name": "value",
-      "formatted": "value",
-      "given_name": "value",
-      "honorific_prefix": "value",
-      "honorific_suffix": "value",
-      "middle_name": "value"
+      "family_name": "string",
+      "formatted": "string",
+      "given_name": "string",
+      "honorific_prefix": "string",
+      "honorific_suffix": "string",
+      "middle_name": "string"
     },
-    "nickname": "value",
-    "password_mode": "value",
+    "nickname": "string",
+    "password_mode": "EMAIL",
     "phone_numbers": [
       {
         "primary": true,
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       }
     ],
-    "preferred_language": "value",
-    "profile_url": "value",
-    "timezone": "value",
-    "title": "value",
-    "user_name": "value",
-    "user_type": "value"
+    "preferred_language": "string",
+    "profile_url": "string",
+    "timezone": "string",
+    "title": "string",
+    "user_name": "string",
+    "user_type": "string"
   },
   "path": {
     "identity_store_id": "value"
@@ -186,6 +192,16 @@ hcloud IdentityCenterStore CreateUser --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  user_id
+    string    Globally unique ID of an IAM Identity Center user in the identity source.
+  password
+    string    One-time password used for password initialization.
+```
 
 ## Output Examples
 

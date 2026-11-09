@@ -67,6 +67,34 @@ hcloud TICS ListInstanceHistory --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].end_time
+    string    结束时间
+  lists.[N].ext
+    string    参数等额外信息
+  lists.[N].id
+    string    实例id
+  lists.[N].is_single_predict
+    boolean    单方还是双方预测
+  lists.[N].job_instance_type
+    string    作业类型，HFL.横向联邦，SQL.联邦分析，VFL_EVALUATE.联邦评估，VFL_FEATURE_SELECTION.特征选择，VFL_ID_TRUNCATION.Id截断，VFL_PREDICT.联邦预测，VFL_SAMPLE_ALIGNMENT.样本对齐，VFL_TRAIN.联邦训练
+  lists.[N].job_name
+    string    作业名称
+  lists.[N].job_partner
+    string    参与方信息
+  lists.[N].result_ext
+    string    参数等额外信息
+  lists.[N].round_id
+    integer    作业执行总轮数
+  lists.[N].start_time
+    string    开始时间
+  lists.[N].status
+    string    作业、任务状态，作业任务状态，NEW.新建,SUBMITING.提交中,ACCEPTED.已接收,DEPLOYING.部署中,RUNNING.运行中,SUCCEEDED.成功,FAILED.失败,TERMINATED.中止,TERMINATING.中止中,PENDING.等待中
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

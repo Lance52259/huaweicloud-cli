@@ -103,7 +103,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policy": {
       "enabled": true,
-      "name": "value",
+      "name": "string",
       "operation_definition": {
         "advanced_retention_rules": {
           "monthly_retention_rules": {
@@ -113,8 +113,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "days_of_week": [
               {}
             ],
-            "retention_duration_periods": 1,
-            "retention_type": "value",
+            "retention_duration_periods": 100,
+            "retention_type": "WEEKLY",
             "retention_weeks": [
               {}
             ]
@@ -123,7 +123,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "days_of_week": [
               {}
             ],
-            "retention_duration_periods": 1
+            "retention_duration_periods": 100
           },
           "yearly_retention_rules": {
             "days_of_month": [
@@ -132,36 +132,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "days_of_week": [
               {}
             ],
-            "retention_duration_periods": 1,
+            "retention_duration_periods": 100,
             "retention_months": [
               {}
             ],
-            "retention_type": "value",
+            "retention_type": "WEEKLY",
             "retention_weeks": [
               {}
             ]
           }
         },
-        "cross_account_urn": "value",
-        "day_backups": 1,
-        "destination_project_id": "value",
-        "destination_region": "value",
+        "cross_account_urn": "string",
+        "day_backups": 0,
+        "destination_project_id": "string",
+        "destination_region": "string",
         "enable_acceleration": true,
-        "full_backup_interval": 1,
-        "max_backups": 1,
-        "month_backups": 1,
-        "retention_duration_days": 1,
-        "timezone": "value",
-        "week_backups": 1,
-        "year_backups": 1
+        "full_backup_interval": 0,
+        "max_backups": 0,
+        "month_backups": 0,
+        "retention_duration_days": 0,
+        "timezone": "string",
+        "week_backups": 0,
+        "year_backups": 0
       },
-      "operation_type": "value",
+      "operation_type": "backup",
       "trigger": {
         "properties": {
           "pattern": [
             {}
           ],
-          "start_window_minutes": 1
+          "start_window_minutes": 0
         }
       }
     }

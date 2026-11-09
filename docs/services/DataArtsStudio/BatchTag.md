@@ -44,13 +44,13 @@ hcloud DataArtsStudio BatchTag --skeleton
 ```json
 {
   "body": {
-    "add_type": "value",
+    "add_type": "string",
     "guids": [
       {}
     ],
     "recommendations": [
       {
-        "name": "value"
+        "name": "string"
       }
     ]
   },

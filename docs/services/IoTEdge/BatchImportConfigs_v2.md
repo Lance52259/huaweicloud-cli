@@ -50,10 +50,10 @@ hcloud IoTEdge BatchImportConfigs/v2 --skeleton
   "body": {
     "configs": [
       {
-        "description": "value",
-        "id": "value",
-        "name": "value",
-        "value": "value"
+        "description": "这是一个配置项",
+        "id": "config1",
+        "name": "配置项1",
+        "value": "配置项详情1"
       }
     ]
   },

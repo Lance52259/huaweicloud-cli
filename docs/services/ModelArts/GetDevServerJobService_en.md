@@ -85,7 +85,7 @@ Successful response (HTTP 200) fields:
   ],
   "model": {
     "name": "DeepSeek-R1",
-    "quant_type": "w8a8",
+    "quant_type": "w8A8",
     "url": "https://models-jl.obs.cn-north-7.ulanqab.huawei.com/DeepSeek-R1-w8a8-vllm-fusion"
   },
   "name": "k8s_SERVICE_DEPLOY",

@@ -74,18 +74,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "healthmonitor": {
       "admin_state_up": true,
-      "delay": 1,
-      "domain_name": "value",
-      "expected_codes": "value",
-      "http_method": "value",
-      "max_retries": 1,
-      "monitor_port": 1,
-      "name": "value",
-      "pool_id": "value",
-      "tenant_id": "value",
-      "timeout": 1,
-      "type": "value",
-      "url_path": "value"
+      "delay": 0,
+      "domain_name": "string",
+      "expected_codes": "string",
+      "http_method": "string",
+      "max_retries": 0,
+      "monitor_port": 0,
+      "name": "string",
+      "pool_id": "string",
+      "tenant_id": "string",
+      "timeout": 0,
+      "type": "TCP",
+      "url_path": "string"
     }
   },
   "path": {

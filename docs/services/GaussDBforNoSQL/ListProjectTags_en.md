@@ -37,6 +37,22 @@ hcloud GaussDBforNoSQL ListProjectTags --cli-profile=profileName --project_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key. The tag key must be specified and can include a maximum of 36 Unicode characters.
+    The key is case-sensitive and can contain digits, uppercase letters, lowercase letters, underscores (_), and hyphens (-).
+  tags.[N].type
+    string    Tag type:
+    - user: user-defined tag
+    - system: system tag
+  tags.[N].values.[N]
+    array<string>    Tag values. The value can include a maximum of 43 Unicode characters and can also be an empty string.
+    The value is case-sensitive and can contain digits, uppercase letters, lowercase letters, underscores (_), periods (.), and hyphens (-).
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -63,22 +79,6 @@ hcloud GaussDBforNoSQL ListProjectTags --cli-profile=profileName --project_id=va
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

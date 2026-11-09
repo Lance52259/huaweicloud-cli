@@ -34,11 +34,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --cluster_load_check
     optional    boolean    body    Whether to check cluster load, with values ranging from true or false. Validation is enabled by default.
   --is_auto_pay
-    optional    integer    body    Whether to enable automatic payment from your Huawei Cloud account. This parameter takes effect only for yearly/monthly clusters.
-    
-    - **1**: Yes. (Discounts and coupons are automatically selected. The fee will be automatically deducted from your Huawei Cloud account.) If the automatic payment fails, an unpaid order will be generated, and you need to manually complete the payment. (During manual payment, you can still modify the discounts and coupons that were automatically selected.)
-    
-    - **0**: No. (The customer needs to manually pay for the bill. Discounts and coupons can be used.) The default value is **0**.
+    optional    integer    body    -
   --need_check_cluster_status
     optional    boolean    body    Whether to check the cluster status, with values ranging from true or false. Validation is enabled by default.
   --need_check_replica
@@ -69,11 +65,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cluster_load_check": true,
-    "is_auto_pay": 1,
+    "is_auto_pay": 0,
     "need_check_cluster_status": true,
-    "need_check_replica": true,
-    "new_flavor_id": "value",
-    "operation_type": "value"
+    "need_check_replica": false,
+    "new_flavor_id": "35b060a4-f152-48ce-8773-36559ceb81f2",
+    "operation_type": "string"
   },
   "path": {
     "cluster_id": "value",

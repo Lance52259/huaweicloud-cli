@@ -54,19 +54,17 @@ Successful response (HTTP 200) fields:
     **Parameter Range**：
     
      Greater than or equal to 0.
-  related_data_nodes
-    array    related data nodes
-  related_data_nodes.data_volume_size
+  related_data_nodes.[N].data_volume_size
     number    data volume size
-  related_data_nodes.engine_name
+  related_data_nodes.[N].engine_name
     string    engine name。
-  related_data_nodes.instance_id
+  related_data_nodes.[N].instance_id
     string    DN instance id
-  related_data_nodes.instance_name
+  related_data_nodes.[N].instance_name
     string    DN instance name。
-  related_data_nodes.instance_status
+  related_data_nodes.[N].instance_status
     string    DN instance status。
-  related_data_nodes.version
+  related_data_nodes.[N].version
     string    version
   total
     integer    **Parameter Explanation**：
@@ -83,22 +81,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "latest_restorable_time": "string",
-  "limit": 10,
-  "offset": 1,
-  "related_data_nodes": [
-    {
-      "data_volume_size": 0,
-      "engine_name": "string",
-      "instance_id": "string",
-      "instance_name": "string",
-      "instance_status": "string",
-      "version": "string"
-    }
-  ],
-  "total": 11
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

@@ -73,10 +73,10 @@ hcloud OCR RecognizeMacaoIdCard --skeleton
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_portrait_image": true,
-    "side": "value",
-    "url": "value"
+    "side": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -45,8 +45,8 @@ hcloud Workspace AddDesktopSubResources --skeleton
     "desktop_ids": [
       {}
     ],
-    "order_id": "value",
-    "sub_resource_sku": "value"
+    "order_id": "string",
+    "sub_resource_sku": "string"
   },
   "path": {
     "project_id": "value"

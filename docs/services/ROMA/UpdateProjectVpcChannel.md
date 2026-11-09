@@ -152,60 +152,60 @@ hcloud ROMA UpdateProjectVpcChannel --skeleton
 {
   "body": {
     "balance_strategy": 1,
-    "dict_code": "value",
+    "dict_code": "string",
     "instance_ids": [
       {}
     ],
     "member_groups": [
       {
-        "dict_code": "value",
-        "member_group_name": "value",
-        "member_group_remark": "value",
-        "member_group_weight": 1,
+        "dict_code": "string",
+        "member_group_name": "string",
+        "member_group_remark": "string",
+        "member_group_weight": 0,
         "microservice_labels": [
           {
-            "label_name": "value",
-            "label_value": "value"
+            "label_name": "clusterid",
+            "label_value": "c429700c-5dc4-482a-9c0e-99f6c0635113"
           }
         ],
-        "microservice_port": 1,
-        "microservice_version": "value"
+        "microservice_port": 80,
+        "microservice_version": "string"
       }
     ],
-    "member_type": "value",
+    "member_type": "ip",
     "members": [
       {}
     ],
     "microservice_info": {
       "cce_info": {
-        "app_name": "value",
-        "cluster_id": "value",
-        "label_key": "value",
-        "label_value": "value",
-        "namespace": "value",
-        "workload_type": "value"
+        "app_name": "default",
+        "cluster_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+        "label_key": "default",
+        "label_value": "default",
+        "namespace": "default",
+        "workload_type": "deployment"
       },
       "cse_info": {
-        "engine_id": "value",
-        "service_id": "value"
+        "engine_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+        "service_id": "92919f98fba80c2df13cc285c983946c90e635ff"
       },
-      "service_type": "value"
+      "service_type": "CSE"
     },
-    "name": "value",
-    "port": 1,
-    "type": 1,
+    "name": "string",
+    "port": 0,
+    "type": 2,
     "vpc_health_config": {
       "enable_client_ssl": true,
-      "http_code": "value",
-      "method": "value",
-      "path": "value",
-      "port": 1,
-      "protocol": "value",
+      "http_code": "string",
+      "method": "GET",
+      "path": "string",
+      "port": 0,
+      "protocol": "TCP",
       "status": 1,
-      "threshold_abnormal": 1,
-      "threshold_normal": 1,
-      "time_interval": 1,
-      "timeout": 1
+      "threshold_abnormal": 0,
+      "threshold_normal": 0,
+      "time_interval": 0,
+      "timeout": 0
     }
   },
   "path": {

@@ -55,7 +55,7 @@ hcloud GaussDBforopenGauss ExecuteCrossCloudDisasterRecoveryFailover --skeleton
 ```json
 {
   "body": {
-    "disaster_type": "value",
+    "disaster_type": "stream",
     "is_support_restore": true
   },
   "path": {

@@ -87,23 +87,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "{*}": "value"
           }
         },
-        "command_param": "value",
-        "description": "value",
-        "execute_path": "value",
+        "command_param": "",
+        "description": "Google Chrome",
+        "execute_path": "C:\\Program Files\\7-Zip\\7zFM.exe",
         "icon_index": 1,
-        "icon_path": "value",
-        "icon_uri": "value",
+        "icon_path": "C:\\Program Files\\7-Zip\\7zFM.exe",
+        "icon_uri": "https://localhost/workspace/apss/a31adf13df14fsdf1.png",
         "is_pre_boot": true,
-        "name": "value",
-        "pre_launch_policy": 1,
-        "publisher": "value",
-        "sandbox_enable": true,
+        "name": "Chrome",
+        "pre_launch_policy": 0,
+        "publisher": "Google Chrome",
+        "sandbox_enable": false,
         "source_image_ids": [
           {}
         ],
-        "source_type": 1,
-        "version": "value",
-        "work_path": "value"
+        "source_type": 2,
+        "version": "99.0.4844.51",
+        "work_path": "C:\\Program Files\\7-Zip"
       }
     ]
   },

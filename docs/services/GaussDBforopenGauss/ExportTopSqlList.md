@@ -195,15 +195,15 @@ hcloud GaussDBforopenGauss ExportTopSqlList --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
-    "end_time": 1,
-    "end_time_utc": "value",
-    "instance_id": "value",
+    "db_name": "postgres",
+    "end_time": 1699241325310,
+    "end_time_utc": "2025-09-01T01:47:55+0000",
+    "instance_id": "4a0d8bce30f84a73adebb1dea294ab9cin14",
     "multi_queries": [
       {
-        "condition": "value",
+        "condition": "AND",
         "is_fuzzy": true,
-        "name": "value",
+        "name": "query",
         "values": [
           {}
         ]
@@ -212,12 +212,12 @@ hcloud GaussDBforopenGauss ExportTopSqlList --skeleton
     "node_ids": [
       {}
     ],
-    "sql_id": "value",
-    "sql_text": "value",
-    "start_time": 1,
-    "start_time_utc": "value",
-    "support_system": true,
-    "user_name": "value"
+    "sql_id": "2252773343",
+    "sql_text": "select pg_sleep(5)",
+    "start_time": 1699195882188,
+    "start_time_utc": "2025-09-01T01:47:55+0000",
+    "support_system": false,
+    "user_name": "rdsAdmin"
   },
   "path": {
     "instance_id": "value",

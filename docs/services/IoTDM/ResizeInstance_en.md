@@ -51,12 +51,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "delay": true,
+    "delay": "false",
     "flavor": {
       "size": 1,
-      "type": "value"
+      "type": "iotda.standard.s1"
     },
-    "is_auto_pay": true
+    "is_auto_pay": "true"
   },
   "path": {
     "instance_id": "value",

@@ -128,11 +128,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "target_version": "value",
-    "upgrade_action": "value",
-    "upgrade_az": "value",
-    "upgrade_shard_num": 1,
-    "upgrade_type": "value"
+    "target_version": "string",
+    "upgrade_action": "string",
+    "upgrade_az": "string",
+    "upgrade_shard_num": 0,
+    "upgrade_type": "string"
   },
   "path": {
     "instance_id": "value",

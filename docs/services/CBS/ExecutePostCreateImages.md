@@ -49,10 +49,10 @@ hcloud CBS ExecutePostCreateImages --skeleton
 ```json
 {
   "body": {
-    "file": "value",
-    "name": "value",
-    "resolution_type": 1,
-    "type": 1
+    "file": "string",
+    "name": "string",
+    "resolution_type": 0,
+    "type": 0
   },
   "path": {
     "project_id": "value"

@@ -50,9 +50,9 @@ hcloud MetaStudio SetTenantNoticeConfiguration --skeleton
 ```json
 {
   "body": {
-    "properties": "value",
-    "send_msg": true,
-    "type": "value"
+    "properties": "",
+    "send_msg": false,
+    "type": "RESOURCE_EXPIRE"
   },
   "path": {
     "project_id": "value"

@@ -34,6 +34,26 @@ hcloud Organizations ListDelegatedAdministrators --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  delegated_administrators.[N].delegation_enabled_at
+    string    Date when the account was designated as a delegated administrator.
+  delegated_administrators.[N].account_id
+    string    Unique ID of an account.
+  delegated_administrators.[N].account_urn
+    string    Uniform resource name of the account.
+  delegated_administrators.[N].join_method
+    string    How an account joined an organization.
+  delegated_administrators.[N].joined_at
+    string    Date when an account became a part of an organization.
+  delegated_administrators.[N].account_name
+    string    Account name.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

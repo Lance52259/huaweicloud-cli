@@ -47,7 +47,7 @@ hcloud SecMaster EnableDataclassType/v1 --skeleton
 ```json
 {
   "body": {
-    "enable": true,
+    "enable": false,
     "ids": [
       {}
     ]

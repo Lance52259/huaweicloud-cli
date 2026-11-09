@@ -200,108 +200,108 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "auto_start": true,
-    "clonevm_template_id": "value",
+    "clonevm_template_id": "string",
     "exist_server": true,
     "is_need_consistency_check": true,
-    "migration_ip": "value",
-    "name": "value",
+    "migration_ip": "string",
+    "name": "string",
     "need_migration_test": true,
-    "os_type": "value",
-    "over_speed_threshold": 1,
-    "priority": 1,
-    "project_id": "value",
-    "project_name": "value",
-    "region_id": "value",
-    "region_name": "value",
+    "os_type": "WINDOWS",
+    "over_speed_threshold": 50,
+    "priority": 0,
+    "project_id": "string",
+    "project_name": "string",
+    "region_id": "string",
+    "region_name": "string",
     "source_server": {
-      "id": "value"
+      "id": "dcdbe339-b02d-4578-95a1-9c9c547dxxxx"
     },
-    "speed_limit": 1,
+    "speed_limit": 100,
     "start_network_check": true,
     "start_target_server": true,
     "syncing": true,
     "target_server": {
       "btrfs_list": [
         {
-          "data_profile": "value",
-          "default_subvol_mountpath": "value",
-          "default_subvol_name": "value",
-          "default_subvolid": "value",
-          "device": "value",
-          "g_vol_used_size": 1,
-          "global_reserve1": "value",
-          "label": "value",
-          "metadata_profile": "value",
-          "name": "value",
-          "nodesize": 1,
-          "sectorsize": 1,
-          "size": 1,
+          "data_profile": "string",
+          "default_subvol_mountpath": "string",
+          "default_subvol_name": "string",
+          "default_subvolid": "string",
+          "device": "string",
+          "g_vol_used_size": 0,
+          "global_reserve1": "string",
+          "label": "string",
+          "metadata_profile": "string",
+          "name": "/dev/vdb1",
+          "nodesize": 0,
+          "sectorsize": 0,
+          "size": 0,
           "subvolumn": [
             {
-              "is_snapshot": "value",
-              "parent_id": "value",
-              "subvol_id": "value",
-              "subvol_mount_path": "value",
-              "subvol_name": "value",
-              "uuid": "value"
+              "is_snapshot": "string",
+              "parent_id": "string",
+              "subvol_id": "string",
+              "subvol_mount_path": "string",
+              "subvol_name": "string",
+              "uuid": "string"
             }
           ],
-          "system_profile": "value",
-          "uuid": "value"
+          "system_profile": "string",
+          "uuid": "string"
         }
       ],
       "disks": [
         {
-          "device_use": "value",
-          "disk_id": "value",
-          "name": "value",
+          "device_use": "OS",
+          "disk_id": "string",
+          "name": "Disk 0",
           "physical_volumes": [
             {
-              "device_use": "value",
-              "file_system": "value",
+              "device_use": "BOOT",
+              "file_system": "NTFS",
               "index": 1,
-              "inode_size": 1,
-              "mount_point": "value",
-              "name": "value",
-              "size": 1,
-              "used_size": 1,
-              "uuid": "value"
+              "inode_size": 0,
+              "mount_point": "null",
+              "name": "(Reserved)",
+              "size": 0,
+              "used_size": 0,
+              "uuid": "\\\\?\\Volume{f03444e4-7874-11e5-80b3-806e6f6e6963}\\"
             }
           ],
-          "size": 1,
-          "used_size": 1
+          "size": 0,
+          "used_size": 0
         }
       ],
-      "name": "value",
-      "vm_id": "value",
+      "name": "string",
+      "vm_id": "string",
       "volume_groups": [
         {
-          "components": "value",
-          "free_size": 1,
+          "components": "/dev/vdd",
+          "free_size": 0,
           "logical_volumes": [
             {
-              "block_count": 1,
-              "block_size": 1,
-              "device_use": "value",
-              "file_system": "value",
-              "free_size": 1,
-              "inode_nums": 1,
-              "inode_size": 1,
-              "mount_point": "value",
-              "name": "value",
-              "size": 1,
-              "used_size": 1
+              "block_count": 0,
+              "block_size": 0,
+              "device_use": "string",
+              "file_system": "ext4",
+              "free_size": 0,
+              "inode_nums": 0,
+              "inode_size": 128,
+              "mount_point": "/mnt/data1",
+              "name": "/dev/mapper/l1170-lvg",
+              "size": 0,
+              "used_size": 0
             }
           ],
-          "name": "value",
-          "size": 1
+          "name": "l1170",
+          "size": 0
         }
       ]
     },
-    "type": "value",
+    "type": "MIGRATE_FILE",
     "use_ipv6": true,
     "use_public_ip": true,
-    "vm_template_id": "value"
+    "vm_template_id": "string"
   }
 }
 ```

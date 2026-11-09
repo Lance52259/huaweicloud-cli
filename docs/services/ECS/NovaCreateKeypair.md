@@ -65,10 +65,10 @@ hcloud ECS NovaCreateKeypair --skeleton
 {
   "body": {
     "keypair": {
-      "name": "value",
-      "public_key": "value",
-      "type": "value",
-      "user_id": "value"
+      "name": "test",
+      "public_key": "ssh-rsaAAAAB3NzaC1yc2EAAAADAQABAAABAQDWNgTxQYeBzK9LYy4IakX7IsIl5j5zqR6BU2GJaEg3",
+      "type": "ssh",
+      "user_id": "62e37fbbbd6242739996b0792df66666"
     }
   },
   "path": {

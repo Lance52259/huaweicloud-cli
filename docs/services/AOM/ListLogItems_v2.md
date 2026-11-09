@@ -80,23 +80,23 @@ hcloud AOM ListLogItems/v2 --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "endTime": 1,
-    "hideSyslog": 1,
+    "category": "string",
+    "endTime": 0,
+    "hideSyslog": 0,
     "isDesc": true,
-    "keyWord": "value",
-    "lineNum": "value",
-    "pageSize/size": "value",
+    "keyWord": "string",
+    "lineNum": "string",
+    "pageSize/size": "string",
     "searchKey": {
-      "appName": "value",
-      "clusterId": "value",
-      "hostIP": "value",
-      "nameSpace": "value",
-      "pathFile": "value",
-      "podName": "value"
+      "appName": "string",
+      "clusterId": "string",
+      "hostIP": "string",
+      "nameSpace": "string",
+      "pathFile": "string",
+      "podName": "string"
     },
-    "startTime": 1,
-    "type": "value"
+    "startTime": 0,
+    "type": "string"
   },
   "path": {
     "project_id": "value"

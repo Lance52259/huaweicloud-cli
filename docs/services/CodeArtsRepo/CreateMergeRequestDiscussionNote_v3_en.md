@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "body": "value"
+    "body": "string"
   },
   "path": {
     "discussion_id": "value",

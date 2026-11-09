@@ -59,15 +59,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "eip",
     "spec": {
       "egress": {
-        "bandwidth_size": 1,
+        "bandwidth_size": 0,
         "enabled": true
       },
       "ingress": {
-        "bandwidth_size": 1,
+        "bandwidth_size": 0,
         "enabled": true
       }
     }

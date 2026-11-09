@@ -79,26 +79,26 @@ hcloud Live CreateFlows/v1 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "region": "value",
+    "name": "testflow",
+    "region": "cn-north-5",
     "sources": [
       {
         "cidr_whitelist": [
           {}
         ],
         "decryption": {
-          "algorithm": "value",
-          "key_type": "value",
-          "passphrase": "value"
+          "algorithm": "aes128",
+          "key_type": "speke",
+          "passphrase": "string"
         },
-        "description": "value",
-        "health_status": "value",
+        "description": "",
+        "health_status": "CONNECTED",
         "min_latency": 1,
-        "name": "value",
-        "protocol": "value",
-        "source_listener_address": "value",
-        "source_listener_port": 1,
-        "stream_id": "value"
+        "name": "",
+        "protocol": "srt-caller",
+        "source_listener_address": "",
+        "source_listener_port": 5000,
+        "stream_id": ""
       }
     ]
   },

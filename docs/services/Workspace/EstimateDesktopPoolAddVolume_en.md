@@ -65,15 +65,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "desktop_pool_disk_id": "value",
-    "desktop_pool_id": "value",
-    "handle_type": "value",
-    "iops": 1,
-    "kms_id": "value",
-    "promotion_plan_id": "value",
-    "throughput": 1,
-    "volume_size": 1,
-    "volume_type": "value"
+    "desktop_pool_disk_id": "string",
+    "desktop_pool_id": "string",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "iops": 0,
+    "kms_id": "string",
+    "promotion_plan_id": "string",
+    "throughput": 0,
+    "volume_size": 0,
+    "volume_type": "string"
   },
   "path": {
     "project_id": "value"

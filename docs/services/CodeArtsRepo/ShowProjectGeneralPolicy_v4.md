@@ -29,6 +29,44 @@ hcloud CodeArtsRepo ShowProjectGeneralPolicy/v4 --cli-profile=profileName --proj
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  disable_fork
+    boolean    **参数解释：**
+    是否禁用fork。
+  forbidden_developer_create_branch
+    boolean    **参数解释：**
+    是否禁止开发者创建分支。
+  forbidden_developer_create_tag
+    boolean    **参数解释：**
+    是否禁用开发者创建tag。
+  forbidden_committer_create_branch
+    boolean    **参数解释：**
+    禁止开发者创建标签。
+  branch_name_regex
+    string    **参数解释：**
+    分支名称正则表达式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  tag_name_regex
+    string    **参数解释：**
+    标签名正则表达式。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  generate_pre_merge_ref
+    boolean    **参数解释：**
+    生成合并请求预合并。
+  forbidden_gitlab_access
+    boolean    **参数解释：**
+    是否禁止repo访问。
+  rebase_disable_trigger_webhook
+    boolean    **参数解释：**
+    MR rebase是否禁止触发webhook事件。
+  open_gpg_verified
+    boolean    **参数解释：**
+    是否开启gpg公钥验证。
+```
 
 ## 输出示例
 

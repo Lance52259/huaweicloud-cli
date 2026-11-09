@@ -34,12 +34,10 @@ hcloud VPN ListProjectTags --cli-profile=profileName --project_id=value --resour
 Successful response (HTTP 200) fields:
 
 ```text
-  tags
-    array    Specifies the tag of resource.
-  tags.key
+  tags.[N].key
     string    Specifies the key of tag.
-  tags.values
-    array    Specifies the value of tag.
+  tags.[N].values.[N]
+    array<string>    Specifies the value of tag.
 ```
 
 ## Output Examples

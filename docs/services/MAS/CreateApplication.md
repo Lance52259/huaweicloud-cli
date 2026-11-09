@@ -44,9 +44,9 @@ hcloud MAS CreateApplication --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "user_name": "value"
+    "description": "string",
+    "name": "string",
+    "user_name": "string"
   },
   "path": {
     "instance_id": "value",

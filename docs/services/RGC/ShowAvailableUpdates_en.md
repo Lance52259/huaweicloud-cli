@@ -27,6 +27,20 @@ hcloud RGC ShowAvailableUpdates --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  baseline_update_available
+    boolean    Whether the current landing zone version is the latest.
+  control_update_available
+    boolean    Controls if a new governance policy is enabled for the current account.
+  landing_zone_update_available
+    boolean    Whether the landing zone can be updated.
+  service_landing_zone_version
+    string    Latest version of the landing zone.
+  user_landing_zone_version
+    string    Current version of the landing zone.
+```
 
 ## Output Examples
 

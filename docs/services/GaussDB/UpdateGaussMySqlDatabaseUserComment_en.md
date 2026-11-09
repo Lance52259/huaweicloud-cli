@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "users": [
       {
-        "comment": "value",
-        "host": "value",
-        "name": "value"
+        "comment": "string",
+        "host": "string",
+        "name": "string"
       }
     ]
   },

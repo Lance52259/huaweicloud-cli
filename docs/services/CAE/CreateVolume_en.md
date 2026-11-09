@@ -61,18 +61,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Volume",
     "spec": {
-      "resource_sub_type": "value",
-      "resource_type": "value",
+      "resource_sub_type": "object_bucket",
+      "resource_type": "string",
       "resources": [
         {}
       ],
       "resources_credentials": [
         {
-          "access": "value",
-          "secret": "value"
+          "access": "string",
+          "secret": "string"
         }
       ]
     }

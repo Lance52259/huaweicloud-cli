@@ -56,16 +56,16 @@ hcloud KooMap StartNavi --skeleton
   "body": {
     "payload": {
       "from": {
-        "x": "value",
-        "y": "value",
-        "z": "value"
+        "x": "string",
+        "y": "string",
+        "z": "string"
       },
       "to": {
-        "x": "value",
-        "y": "value",
-        "z": "value"
+        "x": "string",
+        "y": "string",
+        "z": "string"
       },
-      "utm": "value"
+      "utm": "string"
     }
   }
 }

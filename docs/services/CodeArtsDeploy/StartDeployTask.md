@@ -45,8 +45,8 @@ hcloud CodeArtsDeploy StartDeployTask --skeleton
     "params": [
       {}
     ],
-    "record_id": "value",
-    "trigger_source": "value"
+    "record_id": "5bf0a54f36b04ddda7b94470fee39307",
+    "trigger_source": 0
   },
   "path": {
     "task_id": "value"

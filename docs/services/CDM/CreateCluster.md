@@ -84,45 +84,45 @@ hcloud CDM CreateCluster --skeleton
 ```json
 {
   "body": {
-    "auto_remind": true,
+    "auto_remind": false,
     "cluster": {
       "datastore": {
-        "type": "value",
-        "version": "value"
+        "type": "string",
+        "version": "string"
       },
       "extended_properties": {
-        "resourceId": "value",
-        "trial": "value",
-        "workSpaceId": "value"
+        "resourceId": "string",
+        "trial": "string",
+        "workSpaceId": "string"
       },
       "instances": [
         {
-          "availability_zone": "value",
-          "flavorRef": "value",
+          "availability_zone": "cn-north-1b",
+          "flavorRef": "a79fd5ae-1833-448a-88e8-3ea2b913e1f6",
           "nics": [
             {
-              "net-id": "value",
-              "securityGroupId": "value"
+              "net-id": "2d120298-6130-44d4-a438-454912fff901",
+              "securityGroupId": "c37852d2-2d12-41cb-af47-65c80e995c80"
             }
           ],
-          "type": "value"
+          "type": "cdm"
         }
       ],
-      "isAutoOff": true,
-      "isScheduleBootOff": true,
-      "name": "value",
-      "scheduleBootTime": "value",
-      "scheduleOffTime": "value",
+      "isAutoOff": false,
+      "isScheduleBootOff": false,
+      "name": "cdm-ab82",
+      "scheduleBootTime": "",
+      "scheduleOffTime": "",
       "sys_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "_sys_enterprise_project_id",
+          "value": "1ce45885-4033-40d2-bdde-d4dbaceb387d"
         }
       ],
-      "vpcId": "value"
+      "vpcId": "67c06084-2212-4242-bcd4-d2144c2385a9"
     },
-    "email": "value",
-    "phone_num": "value"
+    "email": "123@huawei.com",
+    "phone_num": "138xxxx8888"
   },
   "path": {
     "project_id": "value"

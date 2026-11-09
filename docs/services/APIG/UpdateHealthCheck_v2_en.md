@@ -21,8 +21,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
   --vpc_channel_id
     required    string    path    VPC channel ID.
-  --VpcHealthConfig
-    required    object    body    -
   --protocol
     required    string    body    Protocol for performing health checks on backend servers in the VPC channel.
     - TCP
@@ -75,18 +73,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "VpcHealthConfig": "value",
     "enable_client_ssl": true,
-    "http_code": "value",
-    "method": "value",
-    "path": "value",
-    "port": 1,
-    "protocol": "value",
+    "http_code": "string",
+    "method": "GET",
+    "path": "string",
+    "port": 0,
+    "protocol": "TCP",
     "status": 1,
-    "threshold_abnormal": 1,
-    "threshold_normal": 1,
-    "time_interval": 1,
-    "timeout": 1
+    "threshold_abnormal": 0,
+    "threshold_normal": 0,
+    "time_interval": 0,
+    "timeout": 0
   },
   "path": {
     "instance_id": "value",
@@ -108,6 +105,49 @@ hcloud APIG UpdateHealthCheck/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enable_client_ssl
+    boolean    Indicates whether to enable two-way authentication. If this function is enabled, the certificate specified in the backend_client_certificate configuration item of the instance is used.
+  http_code
+    string    Response codes for determining a successful HTTP response. The value can be any integer within 100–599 in one of the following formats:
+    - Multiple values, for example, 200,201,202
+    - Range, for example, 200-299
+    - Multiple values and ranges, for example, 201,202,210-299.
+    This parameter is required if protocol is set to http.
+  method
+    string    Request method for health checks.
+  path
+    string    Destination path for health checks. This parameter is required if protocol is set to http or https.
+  port
+    integer    Destination port for health checks. If this parameter is not specified or set to 0, the host port of the VPC channel is used. 
+    
+    If this parameter is set to a non-zero value, the corresponding port is used for health checks.
+  protocol
+    string    Protocol for performing health checks on backend servers in the VPC channel.
+    - TCP
+    - HTTP
+    - HTTPS
+  status
+    integer    Health check result.
+      - 1: available
+      - 2: unavailable
+  threshold_abnormal
+    integer    Unhealthy threshold, which refers to the number of consecutive failed checks required for a backend server to be considered unhealthy.
+  threshold_normal
+    integer    Healthy threshold. It refers to the number of consecutive successful checks required for a backend server to be considered healthy.
+  time_interval
+    integer    Interval between consecutive checks. Unit: s. The value must be greater than the value of timeout.
+  timeout
+    integer    Timeout for determining whether a health check fails. Unit: s. The value must be less than the value of time_interval.
+  create_time
+    string    Creation time.
+  id
+    string    Health check ID.
+  vpc_channel_id
+    string    VPC channel ID.
+```
 
 ## Output Examples
 

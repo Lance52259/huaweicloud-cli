@@ -58,18 +58,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "caller": "value",
-    "description": "value",
-    "enable_readme": 1,
-    "gitignore_id": "value",
-    "group_id": 1,
-    "import_members": 1,
-    "import_url": "value",
-    "license_id": 1,
-    "name": "value",
-    "project_uuid": "value",
-    "template_id": "value",
-    "visibility_level": 1
+    "caller": "string",
+    "description": "string",
+    "enable_readme": 0,
+    "gitignore_id": "string",
+    "group_id": 0,
+    "import_members": 0,
+    "import_url": "string",
+    "license_id": 0,
+    "name": "string",
+    "project_uuid": "string",
+    "template_id": "string",
+    "visibility_level": 0
   }
 }
 ```

@@ -29,6 +29,16 @@ hcloud GaussDBforNoSQL ShowQuotas --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.resources.[N].quota
+    integer    Indicates the existing quota. If the parameter is set to 0, it indicates that no limit is set for resources.
+  quotas.resources.[N].type
+    string    Indicates the quota resource type. Only the instance type is supported.
+  quotas.resources.[N].used
+    integer    Indicates the number of the used instances.
+```
 
 ## Output Examples
 
@@ -45,14 +55,6 @@ hcloud GaussDBforNoSQL ShowQuotas --cli-profile=profileName --project_id=value
       }
     ]
   }
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

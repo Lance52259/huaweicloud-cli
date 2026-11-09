@@ -86,6 +86,52 @@ hcloud AIDataLake ShowAuraSqlStatementResult --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    **参数解释**：SQL执行结果，可见下方响应示例。
+    **取值范围**：
+    ## StatementResponse
+    - **status**（Integer）：请求整体执行状态。
+      - 0：成功。
+      - -1：失败。
+      - 1： 执行中。
+      - 2：执行完成但无结果集。
+      - 3：排队等待中。
+      - 4：语句未正常执行。
+    - **session_id**（String，UUID）：当前执行会话唯一标识。
+    - **statement_id**（String，UUID）：本次语句执行唯一标识。
+    - **results**（Array of StatementResult objects）：每条SQL执行结果。
+    ---
+    ## StatementResult
+    - **status**（String）：SQL执行状态。
+      - PGRES_TUPLES_OK：查询成功并含结果集。
+      - PGRES_COMMAND_OK：查询成功并含结果集。
+      - PGRES_FATAL_ERROR：执行失败。
+    - **statement_id**（String）：语句ID。
+    - **num_rows**（Integer）：查询结果总行数。
+    - **row_count**（Integer）：当前页实际返回行数。
+    - **page_no**（Integer）：当前页码。
+    - **page_count**（Integer）：总页数。
+    - **err_code**（String）：错误码，0表示无错误，其他数值参见错误信息。
+    - **sql_state**（String）：SQL状态码。
+    - **message**（String）：执行信息或错误详情。
+    - **result_set**（Object，type: StatementResultSet）：仅查询成功时含有效数据，否则为空结构。
+    ---
+    ## StatementResultSet
+    - **columns**（Array of RowType objects）：列元数据列表。
+    - **rows**（Array of String arrays）：实际数据行，每行顺序与columns对应。
+    ---
+    ## RowType
+    - **name**（String）：列名。
+    - **table_id**（Integer）：表的ID。
+    - **column_id**（Integer）：列的ID。
+    - **format**（Integer）：格式。
+    - **type**（Integer）：PG类型OID。
+    - **size**（Integer）：大小。
+    - **type_mod**（Integer）：typemod。
+```
 
 ## 输出示例
 
@@ -141,6 +187,57 @@ hcloud AIDataLake ShowAuraSqlStatementResult --cli-profile=profileName --cli-jso
   "session_id": "6399466e-8908-4c9d-8399-48479c8b06f7",
   "statement_id": "49131d25-1824-4f29-860c-832bdd19dfd3",
   "status": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

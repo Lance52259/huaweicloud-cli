@@ -65,21 +65,21 @@ hcloud VPC CreateClouddcnSubnet/v3 --skeleton
 {
   "body": {
     "clouddcn_subnet": {
-      "availability_zone": "value",
-      "cidr": "value",
-      "description": "value",
+      "availability_zone": "string",
+      "cidr": "string",
+      "description": "string",
       "dns_nameservers": [
         {}
       ],
-      "gateway_ip": "value",
-      "name": "value",
+      "gateway_ip": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

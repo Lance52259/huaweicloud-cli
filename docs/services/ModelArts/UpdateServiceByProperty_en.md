@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "changed_property": "value",
+    "changed_property": "instance_count",
     "configs": [
       {
-        "changed_value": "value",
-        "model_id": "value"
+        "changed_value": 45,
+        "model_id": "eb6a4a8c-5713-4a27-b8ed-c7e694499af5"
       }
     ]
   },

@@ -80,87 +80,89 @@ hcloud ServiceStage ListInstances/v2 --cli-profile=profileName --cli-jsonInput=r
 ```text
   count
     integer    实例总数。
-  instances
-    array    实例列表。
-  instances.application_id
-    string    应用ID。
-  instances.application_name
-    string    应用名称。
-  instances.artifacts
-    string    -
-  instances.artifacts.{*}
-    object    -
-  instances.artifacts.{*}.auth
-    string    认证方式，支持iam和none，默认为iam。
-  instances.artifacts.{*}.properties
-    object    属性。
-  instances.artifacts.{*}.properties.{*}
-    string    -
-  instances.artifacts.{*}.storage
-    string    存储方式，支持swr、obs。
-  instances.artifacts.{*}.type
-    string    类别，虚机部署为package，容器部署为image。
-  instances.artifacts.{*}.url
-    string    软件包/镜像地址。对于需要使用组件的源码或者软件包自动生成的镜像，格式为“组件名:v${index}”
-  instances.artifacts.{*}.version
-    string    版本号。
-  instances.component_id
-    string    组件ID。
-  instances.component_name
-    string    组件名称。
-  instances.create_time
-    integer    创建时间。
-  instances.creator
-    string    创建人。
-  instances.environment_id
-    string    应用组件环境ID。
-  instances.environment_name
-    string    环境名称。
-  instances.external_accesses
-    array    访问方式。
-  instances.external_accesses.address
-    string    访问地址。
-  instances.external_accesses.create_time
-    integer    创建时间。
-  instances.external_accesses.forward_port
-    integer    应用组件进程监听端口
-  instances.external_accesses.id
-    string    ID。
-  instances.external_accesses.protocol
-    string    -
-  instances.external_accesses.status
-    string    -
-  instances.external_accesses.type
-    string    -
-  instances.external_accesses.update_time
-    integer    修改时间。
-  instances.id
+  instances.[N].id
     string    应用组件实例ID。
-  instances.name
+  instances.[N].application_id
+    string    应用ID。
+  instances.[N].application_name
+    string    应用名称。
+  instances.[N].component_id
+    string    组件ID。
+  instances.[N].component_name
+    string    组件名称。
+  instances.[N].name
     string    应用组件实例名称。
-  instances.platform_type
+  instances.[N].environment_id
+    string    应用组件环境ID。
+  instances.[N].environment_name
+    string    环境名称。
+  instances.[N].platform_type
     string    运行平台类型。
     应用可以在不同的平台上运行，可选用的平台的类型有以下几种：cce、vmapp。
-  instances.status_detail
-    string    -
-  instances.status_detail.available_replica
-    integer    正常实例副本数。
-  instances.status_detail.enterprise_project_id
-    string    企业项目ID。
-  instances.status_detail.fail_detail
-    string    -
-  instances.status_detail.last_job_id
-    string    最近Job ID。
-  instances.status_detail.last_job_status
-    string    最近Job的状态
-  instances.status_detail.replica
-    integer    实例副本数。
-  instances.status_detail.status
-    string    -
-  instances.update_time
-    integer    修改时间。
-  instances.version
+  instances.[N].version
     string    应用组件版本号。
+  instances.[N].external_accesses.[N].id
+    string    ID。
+  instances.[N].external_accesses.[N].protocol
+    string    协议。
+  instances.[N].external_accesses.[N].address
+    string    访问地址。
+  instances.[N].external_accesses.[N].forward_port
+    integer    应用组件进程监听端口
+  instances.[N].external_accesses.[N].type
+    string    类型。
+  instances.[N].external_accesses.[N].status
+    string    状态。
+  instances.[N].external_accesses.[N].create_time
+    integer    创建时间。
+  instances.[N].external_accesses.[N].update_time
+    integer    修改时间。
+  instances.[N].artifacts.{*}.storage
+    string    存储方式，支持swr、obs。
+  instances.[N].artifacts.{*}.type
+    string    类别，虚机部署为package，容器部署为image。
+  instances.[N].artifacts.{*}.url
+    string    软件包/镜像地址。对于需要使用组件的源码或者软件包自动生成的镜像，格式为“组件名:v${index}”
+  instances.[N].artifacts.{*}.auth
+    string    认证方式，支持iam和none，默认为iam。
+  instances.[N].artifacts.{*}.version
+    string    版本号。
+  instances.[N].artifacts.{*}.properties.{*}
+    string    属性。
+  instances.[N].creator
+    string    创建人。
+  instances.[N].create_time
+    integer    创建时间。
+  instances.[N].update_time
+    integer    修改时间。
+  instances.[N].status_detail.status
+    string    实例状态。
+  instances.[N].status_detail.available_replica
+    integer    正常实例副本数。
+  instances.[N].status_detail.replica
+    integer    实例副本数。
+  instances.[N].status_detail.fail_detail
+    string    失败描述。
+    
+    cluster_deleted,        // 集群被删除
+    
+    cluster_unavailable,    // 集群不可用
+    
+    cluster_inaccessible,   // 集群无法访问
+    
+    namespace_deleted,      // 命名空间被删除
+    
+    namespace_unavailable,  // 命名空间不可用
+    
+    namespace_inaccessible, // 命名空间无法访问
+    
+    resource_deleted,       // 资源已删除
+  instances.[N].status_detail.last_job_id
+    string    最近Job ID。
+  instances.[N].status_detail.last_job_status
+    string    最近Job的状态
+  instances.[N].status_detail.enterprise_project_id
+    string    企业项目ID。
 ```
 
 ## 输出示例
@@ -216,6 +218,26 @@ hcloud ServiceStage ListInstances/v2 --cli-profile=profileName --cli-jsonInput=r
       "version": "string"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

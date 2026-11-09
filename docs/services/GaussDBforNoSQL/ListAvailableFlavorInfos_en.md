@@ -42,6 +42,38 @@ hcloud GaussDBforNoSQL ListAvailableFlavorInfos --cli-profile=profileName --proj
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  current_flavor.az_status.{*}
+    string    AZ status
+  current_flavor.ram
+    string    Memory size in GB
+  current_flavor.region_status
+    string    Region status.
+    This parameter has been deprecated and does not take effect. Ignore and do not use it.
+  current_flavor.spec_code
+    string    Specification code
+  current_flavor.vcpus
+    string    Number of CPUs
+  instance_id
+    string    Instance ID
+  instance_name
+    string    Instance name
+  optional_flavors.list.[N].az_status.{*}
+    string    AZ status
+  optional_flavors.list.[N].ram
+    string    Memory size in GB
+  optional_flavors.list.[N].region_status
+    string    Region status.
+    This parameter has been deprecated and does not take effect. Ignore and do not use it.
+  optional_flavors.list.[N].spec_code
+    string    Specification code
+  optional_flavors.list.[N].vcpus
+    string    Number of CPUs
+  optional_flavors.total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 
@@ -112,22 +144,6 @@ hcloud GaussDBforNoSQL ListAvailableFlavorInfos --cli-profile=profileName --proj
     ],
     "total_count": 4
   }
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

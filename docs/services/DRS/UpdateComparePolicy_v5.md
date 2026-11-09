@@ -74,16 +74,16 @@ hcloud DRS UpdateComparePolicy/v5 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "begin_time": "value",
-    "compare_policy": "value",
+    "action": "string",
+    "begin_time": "00:00:00",
+    "compare_policy": "normal",
     "compare_type": [
       {}
     ],
-    "conflict_strategy": "value",
-    "end_time": "value",
-    "interval_hour": 1,
-    "period": "value"
+    "conflict_strategy": "cover",
+    "end_time": "04:00:00",
+    "interval_hour": 0,
+    "period": "* * 1,2,3,4,5,6,7"
   },
   "path": {
     "job_id": "value",

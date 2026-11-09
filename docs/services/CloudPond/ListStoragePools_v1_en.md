@@ -25,12 +25,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order. The options are as follows:
+  --sort_dir
+    optional    array    query    Sorting order. The options are as follows:
     - desc: descending order
     - asc: ascending order
-  --sort_key.[N]
-    optional    array<string>    query    Pagination identifier
+  --sort_key
+    optional    array    query    Pagination identifier
 ```
 
 ## Examples
@@ -56,10 +56,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "edge_site_id": "value",
     "limit": 1,
     "marker": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -78,6 +78,89 @@ hcloud CloudPond ListStoragePools/v1 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  storage_pools.[N].id
+    string    Storage pool ID
+  storage_pools.[N].name
+    string    Storage pool name
+  storage_pools.[N].edge_site_id
+    string    Edge site ID
+  storage_pools.[N].storage_type
+    string    Storage type.
+    - **SAS**: High I/O
+    - **SSD**: Ultra-high I/O
+    - **SAS_SD**: High I/O (software-defined)
+    - **SSD_SD**: Ultra-high I/O (software-defined)
+    - **SAS_ARM**: High I/O (Kunpeng)
+    - **SSD_ARM**: Ultra-high I/O (Kunpeng)
+    - **VS_SMALL_CAP**: Edge object storage (small-capacity)](tag:hws)
+    - **VS_MEDIUM_CAP**: Edge object storage (medium-capacity)](tag:hws)
+    - **VS_LARGE_CAP**: Edge object storage (large-capacity)](tag:hws)
+    - **CBR_STANDARD_SMALL_CAP**: Cloud Backup and Recovery (basic edition) (small-capacity)
+    - **CBR_STANDARD_MEDIUM_CAP**: Cloud Backup and Recovery (basic edition) (medium-capacity)
+    - **CBR_STANDARD_LARGE_CAP**: Cloud Backup and Recovery (basic edition) (large-capacity)
+    - **CBR_PROFESSIONAL_SMALL_CAP**: Cloud Backup and Recovery (professional edition) (small-capacity)
+    - **CBR_PROFESSIONAL_MEDIUM_CAP**: Cloud Backup and Recovery (professional edition) (medium-capacity)
+    - **CBR_PROFESSIONAL_LARGE_CAP**: Cloud Backup and Recovery (professional edition) (large-capacity)
+  storage_pools.[N].status
+    string    Storage pool statuses:
+    - **CREATING**: creating
+    - **AVAILABLE**: available
+    - **EXPANDING**: being expanded
+    - **PENDING_PAYMENT**: Pending payment
+    - **FROZEN**: frozen
+  storage_pools.[N].assigned_size
+    integer    Storage pool size
+    Purchased storage capacity
+  storage_pools.[N].resource_spec_code
+    string    Resource specifications code
+  storage_pools.[N].product_info.cloud_service_type
+    string    Cloud service type.
+  storage_pools.[N].product_info.resource_type
+    string    Resource type.
+  storage_pools.[N].product_info.resource_spec_code
+    string    Resource code
+  storage_pools.[N].capacity
+    integer    Total capacity
+  storage_pools.[N].market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  storage_pools.[N].market_options.prepaid_options.order_id
+    string    Order ID
+  storage_pools.[N].market_options.prepaid_options.product_id
+    string    Product ID
+  storage_pools.[N].market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  storage_pools.[N].market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  storage_pools.[N].market_options.strategies.[N].scene
+    string    Resource operations status:
+    - **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  storage_pools.[N].market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
+  storage_pools.[N].created_at
+    string    Time when the storage pool was created
+  storage_pools.[N].updated_at
+    string    Time when the storage pool was updated
+  storage_pools.[N].effected_at
+    string    Time when the storage pool was effect
+  page_info.next_marker
+    string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
+```
 
 ## Output Examples
 

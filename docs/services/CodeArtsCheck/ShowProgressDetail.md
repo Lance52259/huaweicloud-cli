@@ -29,16 +29,6 @@ hcloud CodeArtsCheck ShowProgressDetail --cli-profile=profileName --task_id=valu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  task_status
-    integer    任务状态,0表示检查中，1表示检查失败，2表示检查成功，3表示任务中止
-  progress.ratio
-    string    进度百分比
-  progress.info
-    string    中文信息
-```
 
 ## 输出示例
 

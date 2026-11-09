@@ -34,19 +34,15 @@ hcloud DLI ShowQuota --cli-profile=profileName --project_id=value
 ```text
   is_success
     boolean    是否成功
-  quotas
-    string    -
-  quotas.resources
-    array    -
-  quotas.resources.max
+  quotas.resources.[N].max
     integer    配额的最大值
-  quotas.resources.min
+  quotas.resources.[N].min
     integer    配额的最小值
-  quotas.resources.quota
+  quotas.resources.[N].quota
     integer    目前的配额
-  quotas.resources.type
+  quotas.resources.[N].type
     string    -
-  quotas.resources.used
+  quotas.resources.[N].used
     integer    已用的配额
 ```
 

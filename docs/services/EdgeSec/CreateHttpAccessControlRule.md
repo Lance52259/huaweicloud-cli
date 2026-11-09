@@ -87,43 +87,43 @@ hcloud EdgeSec CreateHttpAccessControlRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value",
+      "category": "string",
       "detail": {
-        "redirect_url": "value",
+        "redirect_url": "string",
         "response": {
-          "content": "value",
-          "content_type": "value"
+          "content": "string",
+          "content_type": "string"
         }
       },
-      "followed_action_id": "value"
+      "followed_action_id": "string"
     },
     "conditions": [
       {
-        "category": "value",
-        "check_all_indexes_logic": 1,
+        "category": "string",
+        "check_all_indexes_logic": 0,
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "size": 1,
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "string",
+        "size": 0,
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
-    "name": "value",
-    "period_type": "value",
-    "priority": 1,
-    "start": 1,
-    "terminal": 1,
-    "time_mode": "value",
+    "description": "string",
+    "name": "string",
+    "period_type": "day",
+    "priority": 0,
+    "start": 0,
+    "terminal": 0,
+    "time_mode": "permanent",
     "time_range": [
       {
-        "end": 1,
-        "st": 1
+        "end": 0,
+        "st": 0
       }
     ],
-    "time_zone": "value"
+    "time_zone": "string"
   },
   "path": {
     "policy_id": "value"
@@ -146,45 +146,6 @@ hcloud EdgeSec CreateHttpAccessControlRule --cli-profile=profileName --cli-jsonI
 成功响应（HTTP 200）字段：
 
 ```text
-  action
-    string    -
-  action.category
-    string    操作类型。 
-     - “block”：拦截。 
-     - “pass”：放行。 
-     - “log”：仅记录
-  action.detail
-    string    -
-  action.detail.redirect_url
-    string    返回页面重定向的url
-  action.detail.response
-    string    -
-  action.detail.response.content
-    string    内容
-  action.detail.response.content_type
-    string    内容类型
-  action.followed_action_id
-    string    攻击惩罚规则id，只有当category参数值为block时才可配置该参数
-  conditions
-    array    命中条件
-  conditions.category
-    string    字段类型。可选值为：url、custom_asn、custom_geoip、robot、user-agent、ip、params、cookie、referer、header、method、request_line、request、response_code、response_length、response_time、response_header、response_body
-  conditions.check_all_indexes_logic
-    integer    1.所有子字段/2.任意子字段
-  conditions.contents
-    array    内容列表
-  conditions.index
-    string    子字段：
-     - 字段类型为url、custom_asn、custom_geoip、robot、user-agent、referer、request_line、method、request、response_code、response_length、response_time、response_body时，不需要传index参数  
-     - 字段类型为params、cookie、header、response_header并且子字段为自定义时，index的值为自定义子字段
-  conditions.logic_operation
-    string    处理逻辑
-  conditions.size
-    integer    若防护规则涉及阈值，即使用该字段
-  conditions.value_list_id
-    string    引用表id
-  description
-    string    规则描述
   id
     string    规则id
   name
@@ -193,20 +154,51 @@ hcloud EdgeSec CreateHttpAccessControlRule --cli-profile=profileName --cli-jsonI
     string    规则所在策略id
   policy_name
     string    规则所在策略名称
-  priority
-    integer    优先级
-  producer
-    integer    创建来源
-  start
-    integer    生效时间
-  status
-    integer    规则开关状态
-  terminal
-    integer    失效时间
-  time
-    boolean    是否设定生效时间
   timestamp
     integer    创建规则时间戳
+  description
+    string    规则描述
+  status
+    integer    规则开关状态
+  time
+    boolean    是否设定生效时间
+  start
+    integer    生效时间
+  terminal
+    integer    失效时间
+  priority
+    integer    优先级
+  conditions.[N].category
+    string    字段类型。可选值为：url、custom_asn、custom_geoip、robot、user-agent、ip、params、cookie、referer、header、method、request_line、request、response_code、response_length、response_time、response_header、response_body
+  conditions.[N].index
+    string    子字段：
+     - 字段类型为url、custom_asn、custom_geoip、robot、user-agent、referer、request_line、method、request、response_code、response_length、response_time、response_body时，不需要传index参数  
+     - 字段类型为params、cookie、header、response_header并且子字段为自定义时，index的值为自定义子字段
+  conditions.[N].contents.[N]
+    array<string>    内容列表
+  conditions.[N].logic_operation
+    string    处理逻辑
+  conditions.[N].value_list_id
+    string    引用表id
+  conditions.[N].size
+    integer    若防护规则涉及阈值，即使用该字段
+  conditions.[N].check_all_indexes_logic
+    integer    1.所有子字段/2.任意子字段
+  action.category
+    string    操作类型。 
+     - “block”：拦截。 
+     - “pass”：放行。 
+     - “log”：仅记录
+  action.followed_action_id
+    string    攻击惩罚规则id，只有当category参数值为block时才可配置该参数
+  action.detail.redirect_url
+    string    返回页面重定向的url
+  action.detail.response.content_type
+    string    内容类型
+  action.detail.response.content
+    string    内容
+  producer
+    integer    创建来源
 ```
 
 ## 输出示例

@@ -19,9 +19,9 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip_segment_id
-    required    string    path    -
+    required    string    path    全域弹性公网IP段的ID
 ```
 
 ## 请求示例
@@ -34,6 +34,19 @@ hcloud GEIP DisassociateGeipSegmentInstance --cli-profile=profileName --X-Apig-A
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  job_id
+    string    本次请求的job id
+  global_eip_segment
+    string    全域弹性公网IP段信息
+  global_eip_segment.id
+    string    全域弹性公网IP段的ID
+  global_eip_segment.name
+    string    - 功能说明：全域弹性公网IP段名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+```
 
 ## 输出示例
 

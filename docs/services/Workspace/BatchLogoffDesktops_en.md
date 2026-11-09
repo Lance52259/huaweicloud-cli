@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "message": "value"
+    "message": "string"
   },
   "path": {
     "project_id": "value"

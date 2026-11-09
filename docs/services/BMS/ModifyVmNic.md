@@ -47,14 +47,14 @@ hcloud BMS ModifyVmNic --skeleton
 {
   "body": {
     "nic": {
-      "device_owner": "value",
+      "device_owner": "string",
       "ip_addresses": [
         {}
       ],
       "reverse_binding": [
         {}
       ],
-      "subnet_id": "value"
+      "subnet_id": "string"
     }
   },
   "path": {

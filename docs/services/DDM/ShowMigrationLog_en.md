@@ -123,6 +123,44 @@ hcloud DDM ShowMigrationLog --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  cur_page
+    integer    **Parameter Explanation**：
+    
+    Current page.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  per_page
+    integer    **Parameter Explanation**：
+    
+    Number of items per page.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  task_logs.[N].created_time
+    number    create at
+  task_logs.[N].ddm_instance_id
+    string    DDMinstance id
+  task_logs.[N].level
+    string    level
+  task_logs.[N].message
+    string    message
+  task_logs.[N].task_id
+    string    task id
+  total
+    integer    **Parameter Explanation**：
+    
+    Total quantity.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

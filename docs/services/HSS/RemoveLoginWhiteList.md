@@ -65,9 +65,9 @@ hcloud HSS RemoveLoginWhiteList --skeleton
   "body": {
     "data_list": [
       {
-        "login_ip": "value",
-        "login_user_name": "value",
-        "private_ip": "value"
+        "login_ip": "127.0.0.1",
+        "login_user_name": "root",
+        "private_ip": "string"
       }
     ],
     "delete_all": true

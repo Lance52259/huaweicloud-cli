@@ -42,9 +42,9 @@ hcloud APM ListEnvMonitorItem --skeleton
 ```json
 {
   "body": {
-    "env_id": 1,
-    "page": 1,
-    "page_size": 1
+    "env_id": 0,
+    "page": 0,
+    "page_size": 0
   }
 }
 ```

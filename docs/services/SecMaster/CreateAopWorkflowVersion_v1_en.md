@@ -128,14 +128,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aop_type": "value",
-    "description": "value",
-    "input": "value",
-    "name": "value",
-    "output": "value",
-    "taskconfig": "value",
-    "taskflow": "value",
-    "taskflow_type": "value"
+    "aop_type": "string",
+    "description": "MyXXX",
+    "input": "string",
+    "name": "string",
+    "output": "string",
+    "taskconfig": "string",
+    "taskflow": "string",
+    "taskflow_type": "string"
   },
   "path": {
     "project_id": "value",

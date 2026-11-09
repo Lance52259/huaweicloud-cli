@@ -71,50 +71,46 @@ hcloud EdgeSec ShowHttpBlockTrustIpRules --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    防护规则列表
-  items.addr
-    string    ip地址/地址段
-  items.description
-    string    规则描述
-  items.followed_action_id
-    string    攻击惩罚规则id
-  items.id
+  total
+    integer    策略下防护规则数量
+  items.[N].id
     string    规则id
-  items.ip_group
-    string    -
-  items.ip_group.create_time
-    integer    ip地址组创建时间戳
-  items.ip_group.description
-    string    ip地址组描述
-  items.ip_group.id
-    string    ip地址组id
-  items.ip_group.ips
-    array    ip地址/地址段列表
-  items.ip_group.name
-    string    ip地址组名称
-  items.ip_group.size
-    integer    ip地址/地址段大小
-  items.name
+  items.[N].name
     string    规则名称
-  items.policy_id
+  items.[N].policy_id
     string    规则所在策略id
-  items.policy_name
+  items.[N].policy_name
     string    规则所在策略名称
-  items.status
+  items.[N].timestamp
+    integer    创建规则时间戳
+  items.[N].description
+    string    规则描述
+  items.[N].status
     integer    规则开关：
     - 0：关闭
     - 1：开启
-  items.timestamp
-    integer    创建规则时间戳
-  items.white
+  items.[N].addr
+    string    ip地址/地址段
+  items.[N].white
     integer    - 0：拦截
     - 1：放行
     - 2：仅记录
+  items.[N].followed_action_id
+    string    攻击惩罚规则id
+  items.[N].ip_group.id
+    string    ip地址组id
+  items.[N].ip_group.name
+    string    ip地址组名称
+  items.[N].ip_group.ips.[N]
+    array<string>    ip地址/地址段列表
+  items.[N].ip_group.size
+    integer    ip地址/地址段大小
+  items.[N].ip_group.description
+    string    ip地址组描述
+  items.[N].ip_group.create_time
+    integer    ip地址组创建时间戳
   size
     integer    防护规则下IP/IP段数量
-  total
-    integer    策略下防护规则数量
 ```
 
 ## 输出示例

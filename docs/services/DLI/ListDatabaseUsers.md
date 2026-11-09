@@ -40,13 +40,11 @@ hcloud DLI ListDatabaseUsers --cli-profile=profileName --project_id=value --data
     boolean    执行请求是否成功。“true”表示请求执行成功。
   message
     string    系统提示信息，执行成功时，信息可能为空。
-  privileges
-    array    权限信息。
-  privileges.is_admin
+  privileges.[N].is_admin
     boolean    判断用户是否为管理员。
-  privileges.privileges
-    array    该用户在数据库上的权限。
-  privileges.user_name
+  privileges.[N].privileges.[N]
+    array<string>    该用户在数据库上的权限。
+  privileges.[N].user_name
     string    用户名称，即该用户在当前数据库上有权限。
 ```
 

@@ -663,60 +663,60 @@ hcloud iDMEClassicAPI ShowLogicalDeleteByConditionUsingPost --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "condition": {
-        "characterSet": "value",
+        "characterSet": "string",
         "conditions": [
           {
-            "conditionName": "value",
+            "conditionName": "attrName",
             "conditionValue": "value",
             "conditionValues": [
               {}
             ],
-            "ignoreStr": true,
-            "joinTableAlias": "value",
-            "joiner": "value",
-            "operator": "value"
+            "ignoreStr": false,
+            "joinTableAlias": "aliasName",
+            "joiner": "and",
+            "operator": "="
           }
         ],
-        "decrypt": true,
-        "entityType": "value",
+        "decrypt": false,
+        "entityType": "ENTITY",
         "filter": {
-          "conditionName": "value",
+          "conditionName": "attrName",
           "conditionValue": "value",
           "conditionValues": [
             {}
           ],
-          "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value"
+          "ignoreStr": false,
+          "joinTableAlias": "aliasName",
+          "joiner": "and",
+          "operator": "="
         },
         "isNeedTotal": true,
         "isPresentAll": true,
         "needPresentDetail": [
           {}
         ],
-        "orderBy": "value",
-        "orderByTableAlias": "value",
-        "publicData": "value",
-        "sort": "value",
+        "orderBy": "attrName",
+        "orderByTableAlias": "attrAliasName",
+        "publicData": "INCLUDE_PUBLIC_DATA",
+        "sort": "ASC",
         "sorts": [
           {
             "characterSet": {
-              "cnName": "value",
-              "code": "value",
-              "enName": "value"
+              "cnName": "GBK",
+              "code": "GBK",
+              "enName": "GBK"
             },
-            "orderBy": "value",
-            "sort": "value",
-            "sortInfo": "value",
-            "sortInfoOrderBy": "value"
+            "orderBy": "attrName",
+            "sort": "ASC",
+            "sortInfo": "attrName",
+            "sortInfoOrderBy": "attrName"
           }
         ]
       },
-      "modifier": "value"
+      "modifier": "test1"
     }
   },
   "path": {

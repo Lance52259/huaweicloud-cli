@@ -52,8 +52,8 @@ hcloud MetaStudio CreateShortJob --skeleton
 ```json
 {
   "body": {
-    "job_type": "value",
-    "language": "value"
+    "job_type": "VOICE_ASSESS",
+    "language": "CN"
   },
   "path": {
     "project_id": "value"

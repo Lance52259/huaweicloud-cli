@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "target_id": "value",
-    "target_type": "value"
+    "target_id": "string",
+    "target_type": "ACCOUNT"
   },
   "path": {
     "instance_id": "value",
@@ -67,6 +67,24 @@ hcloud IdentityCenter ProvisionPermissionSet --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_set_provisioning_status
+    string    Authorization details about a permission set.
+  permission_set_provisioning_status.account_id
+    string    Unique ID of a specified account.
+  permission_set_provisioning_status.created_date
+    string    Date when a permission set was created.
+  permission_set_provisioning_status.failure_reason
+    string    Failure cause.
+  permission_set_provisioning_status.permission_set_id
+    string    Unique ID of a permission set.
+  permission_set_provisioning_status.request_id
+    string    Unique ID of a request.
+  permission_set_provisioning_status.status
+    string    Authorization status of a permission set.
+```
 
 ## Output Examples
 

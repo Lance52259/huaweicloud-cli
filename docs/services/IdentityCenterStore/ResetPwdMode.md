@@ -42,7 +42,7 @@ hcloud IdentityCenterStore ResetPwdMode --skeleton
 ```json
 {
   "body": {
-    "mode": "value"
+    "mode": "EMAIL"
   },
   "path": {
     "identity_store_id": "value",
@@ -63,6 +63,12 @@ hcloud IdentityCenterStore ResetPwdMode --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  password
+    string    密码
+```
 
 ## 输出示例
 

@@ -44,13 +44,13 @@ hcloud SDRS AddProtectedInstanceNic --skeleton
 ```json
 {
   "body": {
-    "ip_address": "value",
+    "ip_address": "string",
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
-    "subnet_id": "value"
+    "subnet_id": "string"
   },
   "path": {
     "project_id": "value",

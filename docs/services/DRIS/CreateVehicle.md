@@ -134,20 +134,20 @@ hcloud DRIS CreateVehicle --skeleton
 ```json
 {
   "body": {
-    "access_type": "value",
-    "brand": "value",
-    "color": "value",
-    "description": "value",
-    "fuel_type": "value",
-    "imei": "value",
-    "model": "value",
-    "obu_id": "value",
-    "plate_color": "value",
-    "plate_no": "value",
-    "secret": "value",
-    "style": "value",
-    "vehicle_id": "value",
-    "vin": "value"
+    "access_type": "string",
+    "brand": "string",
+    "color": "string",
+    "description": "string",
+    "fuel_type": "string",
+    "imei": "string",
+    "model": "string",
+    "obu_id": "string",
+    "plate_color": "string",
+    "plate_no": "string",
+    "secret": "3b935a250c50dc2c6d481d048cefdc3c",
+    "style": "string",
+    "vehicle_id": "string",
+    "vin": "string"
   },
   "path": {
     "project_id": "value"

@@ -31,6 +31,14 @@ hcloud GaussDBforNoSQL ShowSlowLogDesensitization --cli-profile=profileName --pr
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  desensitization_status
+    string    Desensitization status of slow query logs. The value can be:
+     - on: Desensitization is enabled.
+     - off: Desensitization is disabled.
+```
 
 ## Output Examples
 
@@ -39,22 +47,6 @@ hcloud GaussDBforNoSQL ShowSlowLogDesensitization --cli-profile=profileName --pr
 ```json
 {
   "desensitization_status": "on"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

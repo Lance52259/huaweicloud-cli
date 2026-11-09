@@ -33,6 +33,16 @@ hcloud APIG CreatePostPayResizeOrder/v2 --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    Gateway ID.
+  job_id
+    string    Task ID.
+  message
+    string    Gateway scale-out information.
+```
 
 ## Output Examples
 

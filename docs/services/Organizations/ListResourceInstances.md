@@ -31,7 +31,7 @@
   --tags.[N].key
     optional    string    body    键。最大长度127个unicode字符。 key不能为空。
   --tags.[N].values.[N]
-    optional    array<string>    body    值列表。每个值最大长度255个unicode字符。
+    optional    array<string>    body    值。每个值最大长度255个unicode字符。不校验字符集。
   --without_any_tag
     optional    boolean    body    不包含任意一个标签，该字段为true时查询所有不带标签的资源。
 ```
@@ -55,13 +55,13 @@ hcloud Organizations ListResourceInstances --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -91,6 +91,20 @@ hcloud Organizations ListResourceInstances --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源Id。
+  resources.[N].resource_name
+    string    资源名称。
+  resources.[N].tags.[N].key
+    string    键。取值范围为policy , organizational-unit, account。
+  resources.[N].tags.[N].value
+    string    值。每个值最大长度255个unicode字符。
+  total_count
+    integer    总记录数。
+```
 
 ## 输出示例
 

@@ -60,18 +60,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "db_list": "value",
-    "end_at": 1,
-    "instance_id": "value",
-    "keyword": "value",
-    "node_id": "value",
-    "operation_list": "value",
-    "sql_template_ids": "value",
-    "start_at": 1,
-    "status_list": "value",
-    "thread_id_list": "value",
-    "trx_id_list": "value",
-    "user_list": "value"
+    "db_list": "test_db",
+    "end_at": 1641081599000,
+    "instance_id": "12345",
+    "keyword": "SELECT",
+    "node_id": "node-123",
+    "operation_list": "SELECT",
+    "sql_template_ids": "12345",
+    "start_at": 1640995200000,
+    "status_list": "success",
+    "thread_id_list": "123",
+    "trx_id_list": "456",
+    "user_list": "root"
   },
   "path": {
     "project_id": "value"

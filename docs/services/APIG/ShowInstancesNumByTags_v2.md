@@ -65,13 +65,13 @@ hcloud APIG ShowInstancesNumByTags/v2 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "apig-test"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -79,13 +79,13 @@ hcloud APIG ShowInstancesNumByTags/v2 --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value"

@@ -48,9 +48,12 @@ hcloud FunctionGraph CreateCallbackWorkflow --skeleton
 ```json
 {
   "body": {
-    "error": "value",
-    "output": "value",
-    "result": "value"
+    "error": "aaaa",
+    "output": {
+      "message": "success",
+      "result": 200
+    },
+    "result": "success"
   },
   "path": {
     "project_id": "value",

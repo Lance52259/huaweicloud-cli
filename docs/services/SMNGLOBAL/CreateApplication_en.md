@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "package_name": "value",
-    "remark": "value"
+    "name": "smn_app_test",
+    "package_name": "com.smn.test",
+    "remark": "string"
   },
   "path": {
     "domain_id": "value"

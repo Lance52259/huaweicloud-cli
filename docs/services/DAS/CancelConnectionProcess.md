@@ -46,9 +46,9 @@ hcloud DAS CancelConnectionProcess --skeleton
 ```json
 {
   "body": {
-    "kill_all": true,
-    "node_id": "value",
-    "node_role": "value",
+    "kill_all": false,
+    "node_id": "node-123",
+    "node_role": "master",
     "process_ids": [
       {}
     ]

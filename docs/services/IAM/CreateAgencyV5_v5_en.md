@@ -100,11 +100,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "description": "value",
-    "max_session_duration": 1,
-    "path": "value",
-    "trust_policy": "value"
+    "agency_name": "string",
+    "description": "string",
+    "max_session_duration": 0,
+    "path": "string",
+    "trust_policy": "string"
   }
 }
 ```
@@ -121,6 +121,83 @@ hcloud IAM CreateAgencyV5/v5 --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  agency.urn
+    string    Uniform resource name.
+  agency.trust_policy
+    string    JSON format of the policy document of a trust agency's trust policy. Characters =, <, >, (, ), and | are special characters in the grammar and are not included in trust policies.
+    
+    The question mark (?) following an element indicates that the element is optional, for example, **sid_block?**.
+    
+    The vertical bar (|) separates options, and the parentheses enclose the options, for example, **("Allow" | "Deny")**.
+    
+    When an element allows more than one value, use commas (,), and ellipsis (...), for example, **[ <policy_statement>, <policy_statement>, ... ]**.
+    
+    The following listing describes the trust policy language grammar:
+    ```
+    policy = {
+      <version_block>,
+      <statement_block>
+    }
+    
+    <version_block> = "Version" : ("5.0")
+    
+    <statement_block> = "Statement" : [ <policy_statement>, <policy_statement>, ... ]
+    
+    <policy_statement> = {
+      <sid_block?>,
+      <principal_block>,
+      <effect_block>,
+      <action_block>,
+      <resource_block?>,
+      <condition_block?>
+    }
+    
+    <sid_block> = "Sid" : <sid_string>
+    
+    <principal_block> = ("Principal" | "NotPrincipal") : <principal_map>
+    
+    <principal_map> = { <principal_map_entry>, <principal_map_entry>, ... }
+    
+    <principal_map_entry> = ("IAM" | "Service" | "Identity_provider") : [ <principal_id_string>, ... | <service_principal_string>, ... | <identity_provider_principal_string>, ... ]
+    
+    <effect_block> = "Effect" : ("Allow" | "Deny")
+    
+    <action_block> = ("Action" | "NotAction") : [ <action_string>, <action_string>, ... ]
+    
+    <resource_block> = ("Resource" | "NotResource") : [ <resource_string>, <resource_string>, ... ]
+    
+    <condition_block> = "Condition" : { <condition_map> }
+    
+    <condition_map> = {
+      <condition_type_string> : { <condition_key_string> : <condition_value_list> },
+      <condition_type_string> : { <condition_key_string> : <condition_value_list> },
+      ...
+    }
+    
+    <condition_value_list> = ( <condition_value> | [ <condition_value>, <condition_value>, ... ] )
+    
+    <condition_value> = "string"
+    ```
+  agency.created_at
+    string    Time when a trust agency is created.
+  agency.description
+    string    Description of a trust agency.
+  agency.max_session_duration
+    integer    Maximum session duration of a trust agency. The value ranges from 3,600 to 43,200. The default value is 3,600 seconds.
+  agency.path
+    string    Resource path, which is an empty string by default. It consists of multiple character strings. Each character string must end with a slash (/) and can only contain letters, digits, and the following special characters: .,+@=_-, for example, **foo/bar/**.
+  agency.agency_id
+    string    Trust agency ID. The value must contain 1 to 64 characters. Only letters, digits, and hyphens (-) are allowed.
+  agency.agency_name
+    string    Trust agency name. The value can contain 1 to 64 characters. Only letters, digits, hyphens (-), and the following special characters are allowed: _+=,.@
+  agency.trust_domain_id
+    string    Delegated account ID, which is only in agencies but not in trust agencies.
+  agency.trust_domain_name
+    string    Delegated account name, which is only in agencies but not in trust agencies.
+```
 
 ## Output Examples
 

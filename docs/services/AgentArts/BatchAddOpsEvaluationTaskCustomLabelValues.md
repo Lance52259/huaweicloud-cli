@@ -81,10 +81,10 @@ hcloud AgentArts BatchAddOpsEvaluationTaskCustomLabelValues --skeleton
   "body": {
     "records": [
       {
-        "annotated_value": "value",
-        "item_id": "value",
-        "tag_id": "value",
-        "tag_type": "value"
+        "annotated_value": "123",
+        "item_id": "a64cd819-6f91-4568-9f2f-57ef9562ab7b",
+        "tag_id": "a64cd819-6f91-4568-9f2f-57ef9562ab7b",
+        "tag_type": "string"
       }
     ]
   },

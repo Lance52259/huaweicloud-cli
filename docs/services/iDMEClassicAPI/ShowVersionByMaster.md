@@ -157,12 +157,12 @@ hcloud iDMEClassicAPI ShowVersionByMaster --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "decrypt": true,
+      "decrypt": false,
       "iteration": 1,
-      "masterId": "value",
-      "version": "value"
+      "masterId": "602169136302264321",
+      "version": "A"
     }
   },
   "path": {

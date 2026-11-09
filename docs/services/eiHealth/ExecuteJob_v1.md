@@ -95,53 +95,53 @@ hcloud eiHealth ExecuteJob/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "io_acc_expected_usage": 1,
-    "io_acc_id": "value",
+    "description": "description",
+    "io_acc_expected_usage": 100,
+    "io_acc_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
     "labels": [
       {}
     ],
-    "name": "value",
+    "name": "demo-job",
     "node_labels": [
       {}
     ],
-    "output_dir": "value",
-    "priority": 1,
+    "output_dir": "/job",
+    "priority": 0,
     "tasks": [
       {
         "inputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
-        "io_acc_type": "value",
-        "output_dir": "value",
+        "io_acc_type": "SFS",
+        "output_dir": "/job",
         "outputs": [
           {
-            "name": "value",
-            "source": "value",
+            "name": "dir-parameter",
+            "source": "MANUAL",
             "values": [
               {}
             ]
           }
         ],
         "resources": {
-          "cpu": "value",
-          "cpu_type": "value",
-          "gpu": "value",
-          "gpu_type": "value",
-          "memory": "value"
+          "cpu": "1C",
+          "cpu_type": "X86",
+          "gpu": "0",
+          "gpu_type": "GPU",
+          "memory": "1G"
         },
-        "task_name": "value"
+        "task_name": "app1-1"
       }
     ],
-    "timeout": 1,
-    "tool_id": "value",
-    "tool_type": "value"
+    "timeout": 1440,
+    "tool_id": "baabcb56-5bb6-11eb-8a0d-fa163e3ddba1",
+    "tool_type": "workflow"
   },
   "path": {
     "eihealth_project_id": "value",

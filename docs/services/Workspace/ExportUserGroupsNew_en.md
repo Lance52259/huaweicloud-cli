@@ -47,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "group_ids": [
       {}
     ],
-    "language": "value",
-    "name": "value"
+    "language": "zh_CN",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

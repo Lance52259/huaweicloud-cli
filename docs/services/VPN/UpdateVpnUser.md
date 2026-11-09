@@ -21,6 +21,8 @@
     required    string    path    用户ID
   --vpn_server_id
     required    string    path    VPN服务端 ID
+  --user
+    required    string    body    VPN用户
   --user.description
     optional    string    body    用户描述
   --user.static_ip
@@ -47,9 +49,9 @@ hcloud VPN UpdateVpnUser --skeleton
 {
   "body": {
     "user": {
-      "description": "value",
-      "static_ip": "value",
-      "user_group_id": "value"
+      "description": "string",
+      "static_ip": "string",
+      "user_group_id": "string"
     }
   },
   "path": {
@@ -75,26 +77,26 @@ hcloud VPN UpdateVpnUser --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 200）字段：
 
 ```text
-  request_id
-    string    请求ID
   user
     string    VPN用户
-  user.created_at
-    string    创建时间
-  user.description
-    string    用户描述
   user.id
     string    用户ID
   user.name
     string    用户名称
-  user.static_ip
-    string    静态客户端IP地址，disable表示随机分配客户端IP
-  user.updated_at
-    string    更新时间
+  user.description
+    string    用户描述
   user.user_group_id
     string    所属用户组ID
   user.user_group_name
     string    所属用户组名称
+  user.created_at
+    string    创建时间
+  user.updated_at
+    string    更新时间
+  user.static_ip
+    string    静态客户端IP地址，disable表示随机分配客户端IP
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

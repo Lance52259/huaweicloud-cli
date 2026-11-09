@@ -68,9 +68,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "assignee_role": "value",
-    "assignee_scene": "value",
-    "creator": "value",
+    "assignee_role": "5c98daa7eb014a78a14919089678310b",
+    "assignee_scene": "5c98daa7eb014a78a14919089678310b",
+    "creator": "25819b46251b46218bf6ad238ddd860c",
     "current_cloud_service": [
       {}
     ],
@@ -80,17 +80,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "incident_assignee": [
       {}
     ],
-    "incident_description": "value",
-    "incident_level": "value",
-    "incident_ownership": "value",
-    "incident_source": "value",
-    "incident_title": "value",
-    "incident_type": "value",
-    "is_service_interrupt": "value",
+    "incident_description": "event description",
+    "incident_level": "level_10",
+    "incident_ownership": "incident_ownership_300",
+    "incident_source": "incident_source_manual",
+    "incident_title": "event title",
+    "incident_type": "inc_type_p_security_issues",
+    "is_service_interrupt": true,
     "region": [
       {}
     ],
-    "start_time": 1
+    "start_time": "1751873060000"
   }
 }
 ```

@@ -48,8 +48,8 @@ hcloud MetaStudio CreatePluginConfig --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "plugin_provider": "value"
+    "api_key": "xxxxxxxxxx",
+    "plugin_provider": "AMAP_WEATHER"
   },
   "path": {
     "project_id": "value"

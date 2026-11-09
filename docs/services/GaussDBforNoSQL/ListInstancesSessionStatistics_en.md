@@ -36,17 +36,13 @@ Successful response (HTTP 200) fields:
 ```text
   active_connection_count
     integer    active_connection_count
-  top_dbs
-    array    IP address of the client connected to each database on a node and the number of connections connected to the node by the IP address.  The number of connections from the top 10 to the top 10 in descending order of the number of connections.  The maximum number of connections is 10.
-  top_dbs.connection_count
+  top_dbs.[N].connection_count
     integer    Number of client connections.
-  top_dbs.db
+  top_dbs.[N].db
     string    Redis database ID.
-  top_source_ips
-    array    Total number of client connections connected to a node.  Top 10 connections are obtained in descending order, and a maximum of 10 connections are displayed.  IP addresses and total number of connections of clients are displayed.
-  top_source_ips.client_ip
+  top_source_ips.[N].client_ip
     string    IP address of the client.
-  top_source_ips.connection_count
+  top_source_ips.[N].connection_count
     integer    Number of client connections.
   total_connection_count
     integer    Total number of client connections.
@@ -57,22 +53,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "active_connection_count": 5,
-  "top_dbs": [
-    {
-      "connection_count": 10,
-      "db": 12
-    }
-  ],
-  "top_source_ips": [
-    {
-      "client_ip": "127.0.0.1",
-      "connection_count": 10
-    }
-  ],
-  "total_connection_count": 10
-}
+"string"
 ```
 
 ## Common Error Codes

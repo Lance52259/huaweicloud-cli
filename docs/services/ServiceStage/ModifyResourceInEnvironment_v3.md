@@ -46,9 +46,9 @@ hcloud ServiceStage ModifyResourceInEnvironment/v3 --skeleton
   "body": {
     "resources": [
       {
-        "id": "value",
-        "name": "value",
-        "type": "value"
+        "id": "string",
+        "name": "string",
+        "type": "vpc"
       }
     ]
   },
@@ -74,13 +74,11 @@ hcloud ServiceStage ModifyResourceInEnvironment/v3 --cli-profile=profileName --c
 成功响应（HTTP 200）字段：
 
 ```text
-  resources
-    array    -
-  resources.id
+  resources.[N].id
     string    -
-  resources.name
+  resources.[N].name
     string    -
-  resources.type
+  resources.[N].type
     string    -
 ```
 
@@ -97,6 +95,36 @@ hcloud ServiceStage ModifyResourceInEnvironment/v3 --cli-profile=profileName --c
       "type": "vpc"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

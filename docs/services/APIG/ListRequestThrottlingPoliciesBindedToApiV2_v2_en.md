@@ -76,6 +76,16 @@ hcloud APIG ListRequestThrottlingPoliciesBindedToApiV2/v2 --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  throttles.[N]
+    array<string>    Request throttling policy list.
+```
 
 ## Output Examples
 

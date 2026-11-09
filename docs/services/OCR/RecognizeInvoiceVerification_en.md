@@ -82,11 +82,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "check_code": "value",
-    "code": "value",
-    "issue_date": "value",
-    "number": "value",
-    "subtotal_amount": "value"
+    "check_code": "string",
+    "code": "string",
+    "issue_date": "string",
+    "number": "string",
+    "subtotal_amount": "string"
   },
   "path": {
     "project_id": "value"

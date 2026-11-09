@@ -50,7 +50,7 @@ hcloud HSS BindAgentPolicy --skeleton
     "agent_id_list": [
       {}
     ],
-    "group_id": "value"
+    "group_id": "string"
   },
   "path": {
     "project_id": "value"

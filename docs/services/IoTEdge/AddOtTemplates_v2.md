@@ -46,11 +46,104 @@ hcloud IoTEdge AddOtTemplates/v2 --skeleton
 ```json
 {
   "body": {
-    "datasource_meta": "value",
-    "description": "value",
-    "name": "value",
-    "point_meta": "value",
-    "tpl_id": "value"
+    "datasource_meta": {
+      "config_tabs": [
+        {
+          "config_items": [
+            {
+              "crypted": false,
+              "data_type": "string",
+              "description": "服务完整URL",
+              "example": "opc.tcp://127.0.0.1:53530/OPCUA",
+              "key": "endpoint",
+              "max_length": 128,
+              "name": "服务端点",
+              "required": true
+            },
+            {
+              "crypted": false,
+              "data_type": "string",
+              "description": "OPCUA服务器认证用户名",
+              "example": "admin",
+              "key": "username",
+              "max_length": 128,
+              "name": "用户名",
+              "required": false
+            },
+            {
+              "crypted": true,
+              "data_type": "string",
+              "description": "OPCUA服务器认证密码",
+              "example": "******",
+              "key": "password",
+              "max_length": 512,
+              "name": "密码",
+              "required": false
+            }
+          ],
+          "description": "连接信息",
+          "key": "connection_info",
+          "name": "连接信息"
+        },
+        {
+          "config_items": [
+            {
+              "crypted": false,
+              "data_type": "int",
+              "description": "采集周期",
+              "example": 10000,
+              "key": "default_cycle",
+              "max_length": 65535,
+              "name": "采集周期",
+              "required": true
+            }
+          ],
+          "description": "连接附加参数",
+          "key": "collection_paras",
+          "name": "连接附加参数"
+        }
+      ],
+      "default_values": {
+        "drivername": "OPCUA"
+      }
+    },
+    "description": "通用opcua模板",
+    "name": "sys_general_opcua",
+    "point_meta": {
+      "config_items": [
+        {
+          "crypted": false,
+          "data_type": "string",
+          "description": "采集点位的地址",
+          "example": "ns=2;s=Root/Motor/Voltage",
+          "key": "address",
+          "max_length": 256,
+          "name": "点位地址",
+          "required": true
+        },
+        {
+          "crypted": false,
+          "data_type": "string",
+          "description": "点位地址存储值的数据类型",
+          "example": "int，decimal",
+          "key": "data_type",
+          "max_length": 128,
+          "name": "点位值的数据类型",
+          "required": true
+        },
+        {
+          "crypted": false,
+          "data_type": "int",
+          "description": "点位采集周期",
+          "example": 10000,
+          "key": "cycle",
+          "max_length": 65535,
+          "name": "点位采集周期",
+          "required": true
+        }
+      ]
+    },
+    "tpl_id": "sys_general_opcua"
   },
   "path": {
     "project_id": "value"

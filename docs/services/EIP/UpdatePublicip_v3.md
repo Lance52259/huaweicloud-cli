@@ -55,10 +55,10 @@ hcloud EIP UpdatePublicip/v3 --skeleton
 {
   "body": {
     "publicip": {
-      "alias": "value",
-      "associate_instance_id": "value",
-      "associate_instance_type": "value",
-      "description": "value"
+      "alias": "string",
+      "associate_instance_id": "string",
+      "associate_instance_type": "PORT",
+      "description": "description test"
     }
   },
   "path": {

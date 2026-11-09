@@ -103,10 +103,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "block_time": 1,
-    "category": "value",
-    "description": "value",
-    "time_unit": "value"
+    "block_time": 0,
+    "category": "long_ip_block",
+    "description": "string",
+    "time_unit": "SECOND"
   },
   "path": {
     "policy_id": "value",

@@ -48,7 +48,7 @@ hcloud DevStar CreateTemplateViewHistories --skeleton
 ```json
 {
   "body": {
-    "platform_source": 1,
+    "platform_source": 0,
     "template_ids": [
       {}
     ]

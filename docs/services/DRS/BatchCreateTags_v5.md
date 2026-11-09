@@ -84,8 +84,8 @@ hcloud DRS BatchCreateTags/v5 --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

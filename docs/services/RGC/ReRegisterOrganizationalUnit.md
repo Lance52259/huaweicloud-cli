@@ -29,6 +29,12 @@ hcloud RGC ReRegisterOrganizationalUnit --cli-profile=profileName --organization
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  organizational_unit_operation_id
+    string    异步接口的操作ID。
+```
 
 ## 输出示例
 

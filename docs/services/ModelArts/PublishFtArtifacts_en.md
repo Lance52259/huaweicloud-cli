@@ -62,19 +62,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "publish_artifacts": [
       {
-        "artifact_id": "value",
-        "asset_code": "value",
-        "asset_name": "value",
-        "asset_source_type": "value",
-        "asset_version": "value",
-        "description": "value",
-        "is_ckpt": true,
-        "publish_asset_type": "value",
-        "version_description": "value",
-        "visibility": "value"
+        "artifact_id": "string",
+        "asset_code": "asset_code",
+        "asset_name": "Pangu-NLP-N2-32K-SFT-20250401220401",
+        "asset_source_type": "preset",
+        "asset_version": "v1",
+        "description": "Final output model of N1 model fine-tuning",
+        "is_ckpt": false,
+        "publish_asset_type": "NEW_ASSET",
+        "version_description": "Version description",
+        "visibility": "string"
       }
     ],
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

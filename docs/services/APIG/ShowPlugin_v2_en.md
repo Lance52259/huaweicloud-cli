@@ -33,6 +33,47 @@ hcloud APIG ShowPlugin/v2 --cli-profile=profileName --project_id=value --instanc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  create_time
+    string    Creation time.
+  plugin_content
+    string    Plug-in content in JSON format. For details, see the model definition.
+    
+    [CorsPluginContent](apig-api-CorsPluginContent.xml)
+    [SetRespHeadersContent](apig-api-SetRespHeadersContent.xml)
+    [KafkaLogContent](apig-api-KafkaLogContent.xml)
+    [BreakerContent](apig-api-BreakerContent.xml)
+    [RateLimitContent](apig-api-RateLimitContent.xml)
+    [ThirdAuthContent](apig-api-ThirdAuthContent.xml)
+    [ProxyCacheContent](apig-api-ProxyCacheContent.xml)
+    [ProxyMirrorContent](apig-api-ProxyMirrorContent.xml)
+    [OIDCAuthResp](apig-api-OIDCAuthContent.xml)
+    [JWTAuthContent](apig-api-JWTAuthContent.xml)
+  plugin_id
+    string    Plug-in ID.
+  plugin_name
+    string    Plug-in name. Start with a letter, and include only letters, digits, hyphens (-), and underscores(_). (3 to 255 characters)
+  plugin_scope
+    string    Plug-in scope. global: Visible to all gateways.
+  plugin_type
+    string    Plug-in type.
+    - **cors**: Cross-origin resource sharing.
+    - **set_resp_headers**: HTTP response header management.
+    - **kafka_log**: Kafka log push.
+    - **breaker**: Circuit breaker.
+    - **rate_limit**: Request throttling.
+    - **third_auth**: Third-party authentication.
+    - **proxy_cache**: Response cache.
+    - **proxy_mirror**: Request mirroring.
+    - **oidc_auth**: OIDC authentication.
+    - **jwt_auth**: JWT authentication.
+  remark
+    string    Plug-in description, with a maximum of 255 characters.
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

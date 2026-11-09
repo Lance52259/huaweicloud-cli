@@ -31,6 +31,26 @@ hcloud IdentityCenterStore ListExternalIdPConfigurationsForDirectory --cli-profi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  associations.[N].idp_certificate_ids.[N].certificate_id
+    string    证书全局唯一标识符（ID）
+  associations.[N].idp_certificate_ids.[N].status
+    string    证书状态
+  associations.[N].idp_id
+    string    身份提供商对应的全局唯一标识符（ID）
+  associations.[N].idp_saml_config
+    string    身份提供商配置信息
+  associations.[N].idp_saml_config.entity_id
+    string    身份提供商发布者标识
+  associations.[N].idp_saml_config.login_url
+    string    身份提供商登录链接
+  associations.[N].idp_saml_config.want_request_signed
+    boolean    是否要求SAML请求签名验证
+  associations.[N].is_enabled
+    boolean    是否启用身份提供商
+```
 
 ## 输出示例
 

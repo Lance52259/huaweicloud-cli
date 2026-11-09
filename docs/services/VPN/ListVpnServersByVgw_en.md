@@ -34,90 +34,80 @@ hcloud VPN ListVpnServersByVgw --cli-profile=profileName --project_id=value --p2
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  vpn_servers.[N].id
+    string    Specifies a server ID.
+  vpn_servers.[N].p2c_vgw_id
+    string    Specifies the ID of a P2C VPN gateway.
+  vpn_servers.[N].client_cidr
+    string    Specifies a client CIDR block.
+  vpn_servers.[N].local_subnets.[N]
+    array<string>    Specifies the local CIDR block list.
+  vpn_servers.[N].client_auth_type
+    string    Specifies the client authentication mode.
+  vpn_servers.[N].tunnel_protocol
+    string    Specifies a tunnel protocol.
+  vpn_servers.[N].server_certificate.id
+    string    Specifies a certificate ID, which is certificate_id in CCM. After the certificate is deleted from CCM, the certificate ID is empty.
+  vpn_servers.[N].server_certificate.name
+    string    Specifies a certificate name.
+  vpn_servers.[N].server_certificate.issuer
+    string    Specifies an issuer.
+  vpn_servers.[N].server_certificate.subject
+    string    Specifies the body.
+  vpn_servers.[N].server_certificate.serial_number
+    string    Specifies a serial number.
+  vpn_servers.[N].server_certificate.expiration_time
+    string    Specifies the expiration time.
+  vpn_servers.[N].server_certificate.signature_algorithm
+    string    Specifies the signature algorithm of the client CA certificate.
+  vpn_servers.[N].server_certificate.source
+    string    Certificate source.
+  vpn_servers.[N].client_ca_certificates.[N].id
+    string    ID
+  vpn_servers.[N].client_ca_certificates.[N].name
+    string    Specifies a certificate name.
+  vpn_servers.[N].client_ca_certificates.[N].issuer
+    string    Specifies an issuer.
+  vpn_servers.[N].client_ca_certificates.[N].subject
+    string    Specifies the body.
+  vpn_servers.[N].client_ca_certificates.[N].serial_number
+    string    Specifies a serial number.
+  vpn_servers.[N].client_ca_certificates.[N].expiration_time
+    string    Specifies the expiration time.
+  vpn_servers.[N].client_ca_certificates.[N].signature_algorithm
+    string    Specifies the signature algorithm of the client CA certificate.
+  vpn_servers.[N].client_ca_certificates.[N].created_at
+    string    Specifies the creation time.
+  vpn_servers.[N].client_ca_certificates.[N].updated_at
+    string    Specifies the update time.
+  vpn_servers.[N].ssl_options.protocol
+    string    Specifies a protocol.
+  vpn_servers.[N].ssl_options.port
+    integer    Specifies a port.
+  vpn_servers.[N].ssl_options.encryption_algorithm
+    string    Specifies an encryption algorithm.
+  vpn_servers.[N].ssl_options.authentication_algorithm
+    string    Specifies an authentication algorithm.
+  vpn_servers.[N].ssl_options.is_compressed
+    boolean    Specifies whether compression is enabled.
+  vpn_servers.[N].dns_servers.[N]
+    array<string>    Specifies the DNS servers.
+  vpn_servers.[N].idp_name
+    string    Identity Provider Name.
+  vpn_servers.[N].status
+    string    Specifies the server status.
+  vpn_servers.[N].created_at
+    string    Specifies the creation time.
+  vpn_servers.[N].updated_at
+    string    Specifies the update time.
   total_count
     integer    Indicates the total number of resources.
-  vpn_servers
-    array    Specifies the vpn servers.
-  vpn_servers.client_auth_type
-    string    Specifies the client authentication mode.
-  vpn_servers.client_ca_certificates
-    array    Specifies the client ca certificates.
-  vpn_servers.client_ca_certificates.created_at
-    string    Specifies the creation time.
-  vpn_servers.client_ca_certificates.expiration_time
-    string    Specifies the expiration time.
-  vpn_servers.client_ca_certificates.id
-    string    ID
-  vpn_servers.client_ca_certificates.issuer
-    string    Specifies an issuer.
-  vpn_servers.client_ca_certificates.name
-    string    Specifies a certificate name.
-  vpn_servers.client_ca_certificates.serial_number
-    string    Specifies a serial number.
-  vpn_servers.client_ca_certificates.signature_algorithm
-    string    Specifies the signature algorithm of the client CA certificate.
-  vpn_servers.client_ca_certificates.subject
-    string    Specifies the body.
-  vpn_servers.client_ca_certificates.updated_at
-    string    Specifies the update time.
-  vpn_servers.client_cidr
-    string    Specifies a client CIDR block.
-  vpn_servers.created_at
-    string    Specifies the creation time.
-  vpn_servers.dns_servers
-    array    Specifies the DNS servers.
-  vpn_servers.id
-    string    Specifies a server ID.
-  vpn_servers.idp_name
-    string    Identity Provider Name.
-  vpn_servers.local_subnets
-    array    Specifies the local CIDR block list.
-  vpn_servers.p2c_vgw_id
-    string    Specifies the ID of a P2C VPN gateway.
-  vpn_servers.server_certificate
-    object    Specifies a server certificate.
-  vpn_servers.server_certificate.expiration_time
-    string    Specifies the expiration time.
-  vpn_servers.server_certificate.id
-    string    Specifies a certificate ID, which is certificate_id in CCM. After the certificate is deleted from CCM, the certificate ID is empty.
-  vpn_servers.server_certificate.issuer
-    string    Specifies an issuer.
-  vpn_servers.server_certificate.name
-    string    Specifies a certificate name.
-  vpn_servers.server_certificate.serial_number
-    string    Specifies a serial number.
-  vpn_servers.server_certificate.signature_algorithm
-    string    Specifies the signature algorithm of the client CA certificate.
-  vpn_servers.server_certificate.source
-    string    Certificate source.
-  vpn_servers.server_certificate.subject
-    string    Specifies the body.
-  vpn_servers.ssl_options
-    object    Indicates SSL options.
-  vpn_servers.ssl_options.authentication_algorithm
-    string    Specifies an authentication algorithm.
-  vpn_servers.ssl_options.encryption_algorithm
-    string    Specifies an encryption algorithm.
-  vpn_servers.ssl_options.is_compressed
-    boolean    Specifies whether compression is enabled.
-  vpn_servers.ssl_options.port
-    integer    Specifies a port.
-  vpn_servers.ssl_options.protocol
-    string    Specifies a protocol.
-  vpn_servers.status
-    string    Specifies the server status.
-  vpn_servers.tunnel_protocol
-    string    Specifies a tunnel protocol.
-  vpn_servers.updated_at
-    string    Specifies the update time.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

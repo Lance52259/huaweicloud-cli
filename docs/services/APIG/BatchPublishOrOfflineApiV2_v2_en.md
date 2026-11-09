@@ -54,9 +54,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "apis": [
       {}
     ],
-    "env_id": "value",
-    "group_id": "value",
-    "remark": "value"
+    "env_id": "string",
+    "group_id": "string",
+    "remark": "string"
   },
   "path": {
     "instance_id": "value",
@@ -80,6 +80,32 @@ hcloud APIG BatchPublishOrOfflineApiV2/v2 --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.[N].api_id
+    string    ID of an API that fails to be published or taken offline.
+  failure.[N].api_name
+    string    Name of an API that fails to be published or taken offline.
+  failure.[N].error_code
+    string    Error code.
+  failure.[N].error_msg
+    string    Error message.
+  success.[N].api_id
+    string    API ID.
+  success.[N].api_name
+    string    API name.
+  success.[N].env_id
+    string    ID of the environment in which the API has been published.
+  success.[N].publish_id
+    string    Publication record ID.
+  success.[N].publish_time
+    string    Publication time.
+  success.[N].remark
+    string    Description about the publication.
+  success.[N].version_id
+    string    API version currently in use.
+```
 
 ## Output Examples
 

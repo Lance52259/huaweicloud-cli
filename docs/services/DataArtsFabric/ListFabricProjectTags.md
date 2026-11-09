@@ -38,12 +38,10 @@ hcloud DataArtsFabric ListFabricProjectTags --cli-profile=profileName --project_
 成功响应（HTTP 200）字段：
 
 ```text
-  tags
-    array    标签列表
-  tags.key
+  tags.[N].key
     string    资源标签的键。
-  tags.values
-    array    资源标签的值列表。
+  tags.[N].values.[N]
+    array<string>    资源标签的值列表。
 ```
 
 ## 输出示例
@@ -60,6 +58,52 @@ hcloud DataArtsFabric ListFabricProjectTags --cli-profile=profileName --project_
       ]
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

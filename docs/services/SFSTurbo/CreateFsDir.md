@@ -46,10 +46,10 @@ hcloud SFSTurbo CreateFsDir --skeleton
 ```json
 {
   "body": {
-    "gid": 1,
-    "mode": 1,
-    "path": "value",
-    "uid": 1
+    "gid": 0,
+    "mode": 0,
+    "path": "string",
+    "uid": 0
   },
   "path": {
     "project_id": "value",

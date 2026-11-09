@@ -36,75 +36,67 @@ hcloud DLI ListJobResources --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  groups
-    array    已上传的用户分组资源。
-  groups.create_time
+  groups.[N].create_time
     integer    -
-  groups.details
-    array    -
-  groups.details.create_time
+  groups.[N].details.[N].create_time
     integer    资源包上传的unix时间戳。
-  groups.details.owner
+  groups.[N].details.[N].owner
     string    资源包拥有者。
-  groups.details.resource_name
+  groups.[N].details.[N].resource_name
     string    资源名。
-  groups.details.resource_type
+  groups.[N].details.[N].resource_type
     string    资源类型。
-  groups.details.status
+  groups.[N].details.[N].status
     string    "UPLOADING"表示正在上传。
     "READY"表示资源包已上传 。
     "FAILED"表示资源包上传失败。
-  groups.details.underlying_name
+  groups.[N].details.[N].underlying_name
     string    资源包在队列中的名字。
-  groups.details.update_time
+  groups.[N].details.[N].update_time
     integer    更新已上传资源包的unix时间戳。
-  groups.group_name
+  groups.[N].group_name
     string    -
-  groups.is_async
+  groups.[N].is_async
     boolean    -
-  groups.owner
+  groups.[N].owner
     string    -
-  groups.resources
-    array    -
-  groups.status
+  groups.[N].resources.[N]
+    array<string>    -
+  groups.[N].status
     string    -
-  groups.update_time
+  groups.[N].update_time
     integer    -
-  modules
-    array    系统内置资源模块列表
-  modules.create_time
+  modules.[N].create_time
     integer    模块上传的unix时间。
-  modules.description
+  modules.[N].description
     string    模块描述。
-  modules.module_name
+  modules.[N].module_name
     string    模块名。
-  modules.module_type
+  modules.[N].module_type
     string    模块类型。
-  modules.resources
-    array    该模块包含的资源包名列表。
-  modules.status
+  modules.[N].resources.[N]
+    array<string>    该模块包含的资源包名列表。
+  modules.[N].status
     string    "UPLOADING"表示正在上传
     "READY"表示模块包已上传
     "FAILED"表示模块包上传失败
-  modules.update_time
+  modules.[N].update_time
     integer    模块更新的unix时间。
-  resources
-    array    已上传的用户资源名列表。
-  resources.create_time
+  resources.[N].create_time
     integer    资源包上传的unix时间戳。
-  resources.owner
+  resources.[N].owner
     string    资源包拥有者。
-  resources.resource_name
+  resources.[N].resource_name
     string    资源名。
-  resources.resource_type
+  resources.[N].resource_type
     string    资源类型。
-  resources.status
+  resources.[N].status
     string    "UPLOADING"表示正在上传。
     "READY"表示资源包已上传 。
     "FAILED"表示资源包上传失败。
-  resources.underlying_name
+  resources.[N].underlying_name
     string    资源包在队列中的名字。
-  resources.update_time
+  resources.[N].update_time
     integer    更新已上传资源包的unix时间戳。
   total
     integer    资源包返回总数

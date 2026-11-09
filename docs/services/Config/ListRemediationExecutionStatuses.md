@@ -71,6 +71,30 @@ hcloud Config ListRemediationExecutionStatuses --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].automatic
+    boolean    是否为自动修正。
+  value.[N].resource_id
+    string    资源ID。
+  value.[N].resource_name
+    string    资源名称。
+  value.[N].resource_provider
+    string    云服务名称。
+  value.[N].resource_type
+    string    资源类型。
+  value.[N].invocation_time
+    string    补救执行的开始时间。
+  value.[N].state
+    string    合规规则修正执行的状态。
+  value.[N].message
+    string    合规规则修正执行的信息。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

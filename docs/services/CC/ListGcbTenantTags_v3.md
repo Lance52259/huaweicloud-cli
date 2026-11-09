@@ -28,6 +28,18 @@ hcloud CC ListGcbTenantTags/v3 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    键。
+  tags.[N].values.[N]
+    array<string>    值列表。
+  total_count
+    integer    总记录数。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

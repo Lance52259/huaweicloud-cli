@@ -48,9 +48,9 @@ hcloud IEF CreateEdgeNodeCerts --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value"
+    "description": "string",
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "node_id": "value",

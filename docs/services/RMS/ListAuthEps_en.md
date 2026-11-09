@@ -68,8 +68,8 @@ hcloud RMS ListAuthEps --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  enterprise_projects
-    array    Specifies the enterprise project list.
+  enterprise_projects.[N]
+    array<string>    Specifies the enterprise project ID.
   total_count
     integer    Specifies the total number of enterprise project IDs.
 ```

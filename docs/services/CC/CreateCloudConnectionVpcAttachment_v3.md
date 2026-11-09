@@ -20,8 +20,6 @@
     required    string    path    云连接的ID。
   --domain_id
     required    string    path    账号ID。
-  --vpc_attachment
-    required    object    body    -
   --vpc_attachment.cloud_connection_region_id
     required    string    body    云连接实例RegionID。
   --vpc_attachment.cloud_connection_site_code
@@ -56,18 +54,18 @@ hcloud CC CreateCloudConnectionVpcAttachment/v3 --skeleton
 {
   "body": {
     "vpc_attachment": {
-      "cloud_connection_region_id": "value",
-      "cloud_connection_site_code": "value",
-      "description": "value",
-      "name": "value",
-      "vpc_id": "value",
-      "vpc_project_id": "value",
-      "vpc_virsubnet_id": "value"
+      "cloud_connection_region_id": "region-abc",
+      "cloud_connection_site_code": "site-abc",
+      "description": "description",
+      "name": "name",
+      "vpc_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "vpc_project_id": "32f7402e18154ce5861c9989df956394",
+      "vpc_virsubnet_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -84,6 +82,44 @@ hcloud CC CreateCloudConnectionVpcAttachment/v3 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  vpc_attachment.id
+    string    实例ID。
+  vpc_attachment.name
+    string    实例名称。
+  vpc_attachment.description
+    string    实例描述。不支持 <>。
+  vpc_attachment.domain_id
+    string    实例所属账号ID。
+  vpc_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  vpc_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  vpc_attachment.cloud_connection_id
+    string    云连接实例ID。
+  vpc_attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  vpc_attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  vpc_attachment.vpc_id
+    string    VPC的ID。
+  vpc_attachment.vpc_project_id
+    string    VPC的项目ID。
+  vpc_attachment.vpc_virsubnet_id
+    string    VPC子网的ID。
+  vpc_attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

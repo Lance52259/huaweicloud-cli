@@ -61,13 +61,11 @@ hcloud CDN ShowChargeModes/v2 --cli-profile=profileName --product_type=value
 Successful response (HTTP 200) fields:
 
 ```text
-  result
-    array    **Definition**
-    Result of querying the billing option.
+  result.[N].{*}
+    object    **Definition**
+    Billing option details.
     **Range**
     N/A
-  result.{*}
-    object    -
 ```
 
 ## Output Examples
@@ -81,16 +79,6 @@ Successful response (HTTP 200) fields:
       "{*}": {}
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

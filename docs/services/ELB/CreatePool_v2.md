@@ -67,20 +67,20 @@ hcloud ELB CreatePool/v2 --skeleton
   "body": {
     "pool": {
       "admin_state_up": true,
-      "description": "value",
-      "lb_algorithm": "value",
-      "listener_id": "value",
-      "loadbalancer_id": "value",
-      "name": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
-      "protocol": "value",
+      "description": "string",
+      "lb_algorithm": "string",
+      "listener_id": "string",
+      "loadbalancer_id": "string",
+      "name": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "protocol": "UDP",
       "session_persistence": {
-        "cookie_name": "value",
-        "persistence_timeout": 1,
-        "type": "value"
+        "cookie_name": "string",
+        "persistence_timeout": 0,
+        "type": "SOURCE_IP"
       },
-      "tenant_id": "value"
+      "tenant_id": "string"
     }
   },
   "path": {

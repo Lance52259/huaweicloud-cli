@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "condition_name": "value",
-    "query": "value"
+    "condition_name": "string",
+    "query": "string"
   },
   "path": {
     "condition_id": "value",

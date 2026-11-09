@@ -43,7 +43,7 @@ hcloud AAD UpdateForwardRule/v2 --skeleton
 ```json
 {
   "body": {
-    "source_ip": "value"
+    "source_ip": "2.3.4.5"
   },
   "path": {
     "instance_id": "value",

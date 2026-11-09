@@ -80,30 +80,30 @@ hcloud CloudIDE CreateInstance --skeleton
 ```json
 {
   "body": {
-    "agent_id": "value",
-    "arch": "value",
-    "cpu_memory": "value",
-    "description": "value",
-    "display_name": "value",
-    "instance_domain_id": "value",
-    "instance_user_id": "value",
-    "is_temporary": true,
-    "label_tag": "value",
+    "agent_id": "xxx",
+    "arch": "x86",
+    "cpu_memory": "2U4G",
+    "description": "test",
+    "display_name": "test",
+    "instance_domain_id": "string",
+    "instance_user_id": "string",
+    "is_temporary": false,
+    "label_tag": "string",
     "plugin_enable_list": [
       {}
     ],
     "plugin_vars": {
       "{*}": "value"
     },
-    "port_id": "value",
-    "private_ip": "value",
-    "pvc_quantity": "value",
-    "refresh_interval": "value",
-    "repository_id": 1,
-    "stack_id": "value",
-    "task_type": "value",
-    "token": "value",
-    "vpc_id": "value"
+    "port_id": "4152b10c-2a5e-4301-965d-1d07dd569a7c",
+    "private_ip": "192.168.63.204",
+    "pvc_quantity": "5GB",
+    "refresh_interval": "30",
+    "repository_id": 2066,
+    "stack_id": "all",
+    "task_type": "DAILY",
+    "token": "bb34feba-8e92-41a6-a4be-7be8c5a3854a",
+    "vpc_id": "ce097f0f-7456-400a-85df-19387c452d92"
   },
   "path": {
     "org_id": "value"

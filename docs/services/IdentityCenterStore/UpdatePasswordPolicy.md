@@ -53,9 +53,9 @@ hcloud IdentityCenterStore UpdatePasswordPolicy --skeleton
 {
   "body": {
     "password_policy": {
-      "max_password_age": 1,
-      "minimum_password_length": 1,
-      "password_reuse_prevention": 1,
+      "max_password_age": 1095,
+      "minimum_password_length": 128,
+      "password_reuse_prevention": 0,
       "require_lowercase_characters": true,
       "require_numbers": true,
       "require_symbols": true,

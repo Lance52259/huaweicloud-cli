@@ -44,7 +44,7 @@ hcloud AAD AssociateIpToPolicy/v1 --skeleton
     "id_list": [
       {}
     ],
-    "package_id": "value"
+    "package_id": "634f346e-a291-4124-a6be-ac57e6152463"
   },
   "path": {
     "policy_id": "value"

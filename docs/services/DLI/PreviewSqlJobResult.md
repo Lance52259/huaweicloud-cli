@@ -51,11 +51,9 @@ hcloud DLI PreviewSqlJobResult --cli-profile=profileName --project_id=value --jo
     string    系统提示信息，执行成功时，信息可能为空。
   row_count
     integer    作业结果总条数。
-  rows
-    array    作业结果集。
-  schema
-    array    作业结果列名称和类型。
-  schema.{*}
+  rows.[N].[N]
+    array<object>    -
+  schema.[N].{*}
     string    -
 ```
 

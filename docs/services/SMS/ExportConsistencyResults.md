@@ -45,9 +45,9 @@ hcloud SMS ExportConsistencyResults --skeleton
   "body": {
     "task_info": [
       {
-        "source_id": "value",
-        "source_name": "value",
-        "task_id": "value"
+        "source_id": "string",
+        "source_name": "string",
+        "task_id": "string"
       }
     ]
   }

@@ -58,18 +58,18 @@ hcloud CCI deleteBatchV1NamespacedJob/v1 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
+    "apiVersion": "string",
     "dryRun": [
       {}
     ],
-    "gracePeriodSeconds": 1,
-    "kind": "value",
+    "gracePeriodSeconds": 0,
+    "kind": "string",
     "orphanDependents": true,
     "preconditions": {
-      "resourceVersion": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "uid": "string"
     },
-    "propagationPolicy": "value"
+    "propagationPolicy": "string"
   },
   "query": {
     "dryRun": "value",

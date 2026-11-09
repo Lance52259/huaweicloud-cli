@@ -74,9 +74,9 @@ hcloud CFW DeleteTag --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "update_time": "value",
-        "value": "value"
+        "key": "string",
+        "update_time": "string",
+        "value": "string"
       }
     ]
   },

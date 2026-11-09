@@ -19,12 +19,12 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --cloud_connection_id.[N]
-    optional    array<string>    query    根据云连接的ID过滤列表。
+  --cloud_connection_id
+    optional    array    query    根据云连接的ID过滤列表。
   --id
     optional    string    query    根据id查询。
-  --instance_id.[N]
-    optional    array<string>    query    根据网络实例ID过滤云连接路由条目列表。
+  --instance_id
+    optional    array    query    根据网络实例ID过滤云连接路由条目列表。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -51,18 +51,18 @@ hcloud CC ListCloudConnectionRoutes/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "cloud_connection_id.[N]": [
-      "value1"
+    "cloud_connection_id": [
+      "b3983675-4c10-46b0-b451-ab2280b025d5"
     ],
     "id": "value",
-    "instance_id.[N]": [
+    "instance_id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "region_id": "value"
   }
 }
@@ -80,6 +80,20 @@ hcloud CC ListCloudConnectionRoutes/v3 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  cloud_connection_routes.[N]
+    array<string>    云连接路由实例。
+```
 
 ## 输出示例
 

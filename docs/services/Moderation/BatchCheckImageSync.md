@@ -70,11 +70,11 @@ hcloud Moderation BatchCheckImageSync --skeleton
 ```json
 {
   "body": {
-    "biz_type": "value",
+    "biz_type": "test_type",
     "categories": [
       {}
     ],
-    "event_type": "value",
+    "event_type": "comment",
     "image_text_config": {
       "black_glossary_names": [
         {}
@@ -83,11 +83,11 @@ hcloud Moderation BatchCheckImageSync --skeleton
         {}
       ]
     },
-    "language": "value",
+    "language": "zh",
     "urls": [
       {
-        "data_id": "value",
-        "url": "value"
+        "data_id": "string",
+        "url": "string"
       }
     ]
   },

@@ -21,12 +21,12 @@
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
-  --local_area_id.[N]
-    optional    array<string>    query    根据本端大区ID过滤带宽包资源规格列表。
+  --local_area_id
+    optional    array    query    根据本端大区ID过滤带宽包资源规格列表。
   --offset
     optional    integer    query    （索引位置，偏移量）， 从offset指定的下一条数据开始查询。 查询第一页数据时，不需要传入此参数，查询后续页码数据时，将查询前一页数据时响应体中的值带入此参数（action为count时无此参数） 从第一条数据偏移offset条数据后开始查询，如果action为filter默认为0（偏移0条数据，表示从第一条数据开始查询）,必须为数字，不能为负数。
-  --remote_area_id.[N]
-    optional    array<string>    query    根据对端大区ID过滤带宽包资源规格列表。
+  --remote_area_id
+    optional    array    query    根据对端大区ID过滤带宽包资源规格列表。
 ```
 
 ## 请求示例
@@ -46,15 +46,15 @@ hcloud CC ListAreaBandwidthPackageSpecifications/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "local_area_id.[N]": [
+    "limit": 10,
+    "local_area_id": [
       "value1"
     ],
     "offset": 1,
-    "remote_area_id.[N]": [
+    "remote_area_id": [
       "value1"
     ]
   }
@@ -73,6 +73,20 @@ hcloud CC ListAreaBandwidthPackageSpecifications/v3 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  area_specifications.[N]
+    array<string>    大区带宽包规格列表。
+```
 
 ## 输出示例
 

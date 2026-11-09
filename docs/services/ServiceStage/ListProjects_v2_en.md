@@ -33,6 +33,16 @@ hcloud ServiceStage ListProjects/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  projects.[N].id
+    string    Project ID.
+  projects.[N].name
+    string    Project name.
+  projects.[N].clone_url
+    string    Clone URL.
+```
 
 ## Output Examples
 

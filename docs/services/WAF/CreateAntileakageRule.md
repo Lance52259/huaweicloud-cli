@@ -69,14 +69,14 @@ hcloud WAF CreateAntileakageRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "block"
     },
-    "category": "value",
+    "category": "code",
     "contents": [
       {}
     ],
-    "description": "value",
-    "url": "value"
+    "description": "string",
+    "url": "string"
   },
   "path": {
     "policy_id": "value",

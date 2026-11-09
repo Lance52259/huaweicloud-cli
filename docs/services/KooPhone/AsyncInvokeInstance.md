@@ -42,7 +42,7 @@ hcloud KooPhone AsyncInvokeInstance --skeleton
 ```json
 {
   "body": {
-    "command": "value",
+    "command": "string",
     "instance_ids": [
       {}
     ]

@@ -31,6 +31,20 @@ hcloud CloudPond ListQuotas/v1 --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.resources.[N].type
+    string    Resource type
+    - **edge_site**:[ edge site](tag: hws)
+    - **compute_device**: compute device
+  quotas.resources.[N].quota
+    integer    Total resource quota.
+    The default quota is **10**, which can be changed.
+  quotas.resources.[N].used
+    integer    Number of registered edge sites.
+    The value ranges from **0** to the value of **quota**.
+```
 
 ## Output Examples
 

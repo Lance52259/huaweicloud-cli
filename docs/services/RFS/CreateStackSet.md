@@ -152,21 +152,21 @@ hcloud RFS CreateStackSet --skeleton
 ```json
 {
   "body": {
-    "administration_agency_name": "value",
-    "administration_agency_urn": "value",
-    "call_identity": "value",
-    "initial_stack_description": "value",
-    "managed_agency_name": "value",
+    "administration_agency_name": "string",
+    "administration_agency_urn": "string",
+    "call_identity": "SELF",
+    "initial_stack_description": "string",
+    "managed_agency_name": "string",
     "managed_operation": {
       "enable_parallel_operation": true
     },
-    "permission_model": "value",
-    "stack_set_description": "value",
-    "stack_set_name": "value",
-    "template_body": "value",
-    "template_uri": "value",
-    "vars_body": "value",
-    "vars_uri": "value"
+    "permission_model": "SELF_MANAGED",
+    "stack_set_description": "string",
+    "stack_set_name": "string",
+    "template_body": "string",
+    "template_uri": "string",
+    "vars_body": "string",
+    "vars_uri": "string"
   }
 }
 ```

@@ -103,12 +103,12 @@ hcloud HSS RestoreDuplicationInfo --skeleton
   "body": {
     "mappings": [
       {
-        "backup_id": "value",
-        "volume_id": "value"
+        "backup_id": "backup_id",
+        "volume_id": "volume_id"
       }
     ],
     "power_on": true,
-    "server_id": "value"
+    "server_id": "string"
   },
   "path": {
     "backup_id": "value",

@@ -45,8 +45,8 @@ hcloud WAF CreateCustomAnswers --skeleton
     "answers": [
       {}
     ],
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"
@@ -80,13 +80,13 @@ hcloud WAF CreateCustomAnswers --cli-profile=profileName --cli-jsonInput=request
   referenced_rules.[N].rule_id
     string    规则ID
   referenced_rules.[N].rule_name
-    string    策略名称
+    string    规则名称
   referenced_rules.[N].policy_id
-    string    引用该代答库的规则所属策略ID
+    string    引用该规则的规则所属策略ID
   referenced_rules.[N].policy_name
-    string    引用该代答库的规则所属策略名称
+    string    引用该规则的规则所属策略名称
   referenced_rules.[N].detect_opts_type
-    string    规则检测选项类型，可选：lexicon(词库检测), compliance(合规检测), inject(注入检测), immunity_lexicon(豁免词库), supported_language(语言检测), pii(PII检测), abuse(算力滥用检测), topic_detect(话题检测)等
+    string    规则检测选项类型，可选：atlas(黑库图库检测), immunity_atlas(白库图库豁免检测), lexicon(词库检测), compliance(合规检测), inject(注入检测), immunity_lexicon(豁免词库), supported_language(语言检测), pii(PII检测), abuse(算力滥用检测), topic_detect(话题检测)等
   create_time
     integer    创建时间
   update_time

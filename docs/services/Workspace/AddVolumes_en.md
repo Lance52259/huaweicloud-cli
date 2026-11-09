@@ -54,14 +54,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "desktop_volumes": [
       {
-        "desktop_id": "value",
+        "desktop_id": "string",
         "volumes": [
           {
-            "iops": 1,
-            "kms_id": "value",
-            "size": 1,
-            "throughput": 1,
-            "type": "value"
+            "iops": 0,
+            "kms_id": "string",
+            "size": 0,
+            "throughput": 0,
+            "type": "string"
           }
         ]
       }

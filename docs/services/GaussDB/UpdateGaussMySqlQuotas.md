@@ -48,10 +48,10 @@ hcloud GaussDB UpdateGaussMySqlQuotas --skeleton
   "body": {
     "quota_list": [
       {
-        "enterprise_project_id": "value",
-        "instance_quota": 1,
-        "ram_quota": 1,
-        "vcpus_quota": 1
+        "enterprise_project_id": "string",
+        "instance_quota": 0,
+        "ram_quota": 0,
+        "vcpus_quota": 0
       }
     ]
   },

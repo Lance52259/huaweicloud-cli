@@ -23,8 +23,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --quota_type.[N]
-    optional    array<string>    query    Quota type. Multiple quota types can be queried.
+  --quota_type
+    optional    array    query    Quota type. Multiple quota types can be queried.
 ```
 
 ## Examples
@@ -44,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "quota_type.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "quota_type": [
+      "central_networks_per_account"
     ]
   }
 }
@@ -68,6 +68,14 @@ hcloud CC ListCentralNetworkQuotas/v3 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  quotas.[N]
+    array<string>    Quota details.
+```
 
 ## Output Examples
 

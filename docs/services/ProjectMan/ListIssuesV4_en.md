@@ -101,15 +101,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "assigned_ids": [
       {}
     ],
-    "closed_time_interval": "value",
-    "created_time_interval": "value",
+    "closed_time_interval": "1576114296000,1576114396000",
+    "created_time_interval": "1576114296000,1576114396000",
     "creator_ids": [
       {}
     ],
     "custom_fields": [
       {
-        "custom_field": "value",
-        "value": "value"
+        "custom_field": "custom_field21",
+        "value": "Check box option 1, check box option 2"
       }
     ],
     "developer_ids": [
@@ -121,19 +121,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "done_ratios": [
       {}
     ],
-    "include_deleted": true,
+    "include_deleted": false,
     "iteration_ids": [
       {}
     ],
-    "limit": 1,
+    "limit": 10,
     "module_ids": [
       {}
     ],
-    "offset": 1,
+    "offset": 0,
     "priority_ids": [
       {}
     ],
-    "query_type": "value",
+    "query_type": "backlog",
     "severity_ids": [
       {}
     ],
@@ -146,7 +146,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "tracker_ids": [
       {}
     ],
-    "updated_time_interval": "value"
+    "updated_time_interval": "1576114296000,1576114396000"
   },
   "path": {
     "project_id": "value"

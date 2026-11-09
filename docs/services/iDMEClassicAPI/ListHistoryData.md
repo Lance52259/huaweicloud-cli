@@ -382,17 +382,17 @@ hcloud iDMEClassicAPI ListHistoryData --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "89d5e3b45de2419d9d04334e6db9ab4f",
     "params": {
-      "endLastModifiedTime": "value",
-      "id": "value",
+      "endLastModifiedTime": "2023-12-02T03:03:07.695+0000",
+      "id": 548451844855177216,
       "rdmVersion": 1,
-      "sourceId": "value",
+      "sourceId": "548451844855177216",
       "sourceRdmVersion": 1,
-      "startLastModifiedTime": "value",
-      "targetId": "value",
+      "startLastModifiedTime": "2023-12-02T03:03:07.695+0000",
+      "targetId": 548451844855177216,
       "targetRdmVersion": 1,
-      "targetType": "value"
+      "targetType": "MODEL"
     }
   },
   "path": {

@@ -143,13 +143,13 @@ hcloud iDMEClassicAPI BatchDeleteStructuredDocument --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "ids": [
         {}
       ],
       "is_check": true,
-      "model_name": "value"
+      "model_name": "string"
     }
   },
   "path": {

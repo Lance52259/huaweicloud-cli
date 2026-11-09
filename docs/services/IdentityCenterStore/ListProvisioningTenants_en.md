@@ -31,6 +31,16 @@ hcloud IdentityCenterStore ListProvisioningTenants --cli-profile=profileName --i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  provisioning_tenants.[N].creation_time
+    number    Creation time.
+  provisioning_tenants.[N].scim_endpoint
+    string    SCIM endpoint.
+  provisioning_tenants.[N].tenant_id
+    string    Globally unique ID generated after auto-provisioning is enabled.
+```
 
 ## Output Examples
 

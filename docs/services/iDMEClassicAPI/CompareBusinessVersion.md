@@ -143,11 +143,11 @@ hcloud iDMEClassicAPI CompareBusinessVersion --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "basicVersion": "value",
-      "correlationVersion": "value",
-      "id": "value"
+      "basicVersion": "A.1",
+      "correlationVersion": "B.2",
+      "id": "602443425911939073"
     }
   },
   "path": {

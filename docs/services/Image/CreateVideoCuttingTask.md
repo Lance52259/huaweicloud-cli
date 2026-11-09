@@ -71,10 +71,10 @@ hcloud Image CreateVideoCuttingTask --skeleton
         "inference": {
           "segment_info": [
             {
-              "duration": 1,
-              "gif_compress": 1,
+              "duration": 5,
+              "gif_compress": 0.5,
               "speed": 1,
-              "start_time": 1,
+              "start_time": 3.1,
               "to_gif": 1
             }
           ]

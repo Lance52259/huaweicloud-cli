@@ -37,6 +37,16 @@ hcloud CodeArtsRepo CheckGroupDeployKey/v4 --cli-profile=profileName --group_id=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  exists
+    boolean    **参数解释：**
+    部署密钥在上层代码组或项目是否配置。
+    **取值范围：**
+    - true，上层代码组或项目已配置该密钥。
+    - false，上层代码组或项目未配置该密钥。
+```
 
 ## 输出示例
 

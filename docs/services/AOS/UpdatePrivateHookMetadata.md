@@ -72,12 +72,12 @@ hcloud AOS UpdatePrivateHookMetadata --skeleton
 {
   "body": {
     "configuration": {
-      "failure_mode": "value",
-      "target_stacks": "value"
+      "failure_mode": "WARN",
+      "target_stacks": "NONE"
     },
-    "default_version": "value",
-    "hook_description": "value",
-    "hook_id": "value"
+    "default_version": "string",
+    "hook_description": "string",
+    "hook_id": "string"
   },
   "path": {
     "hook_name": "value"

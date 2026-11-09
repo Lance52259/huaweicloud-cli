@@ -57,7 +57,7 @@ hcloud HSS ListCceClusterDetectRisk --skeleton
     "cluster_id_list": [
       {}
     ],
-    "detect_type": "value"
+    "detect_type": "vul"
   },
   "path": {
     "project_id": "value"

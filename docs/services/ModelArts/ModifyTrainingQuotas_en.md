@@ -68,13 +68,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "quotas": [
       {
-        "extra_info": "value",
-        "quota": 1,
-        "resource": "value",
-        "used": 1
+        "extra_info": "string",
+        "quota": 0,
+        "resource": "string",
+        "used": 0
       }
     ],
-    "user_id": "value"
+    "user_id": "string"
   },
   "path": {
     "project_id": "value"

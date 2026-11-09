@@ -44,9 +44,9 @@ hcloud VIAS CreateVideoGroup --skeleton
 ```json
 {
   "body": {
-    "access_type": "value",
-    "description": "value",
-    "video_group_name": "value",
+    "access_type": "string",
+    "description": "string",
+    "video_group_name": "string",
     "video_source_ids": [
       {}
     ]

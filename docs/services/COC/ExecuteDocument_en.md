@@ -57,30 +57,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "document_type": "value",
+    "description": "string",
+    "document_type": "PRIVATE",
     "parameters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "target_parameter_name": "value",
+    "target_parameter_name": "string",
     "targets": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "version": "value"
+    "version": "string"
   },
   "path": {
     "document_id": "value"

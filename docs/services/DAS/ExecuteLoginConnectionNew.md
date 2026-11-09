@@ -49,15 +49,15 @@ hcloud DAS ExecuteLoginConnectionNew --skeleton
 {
   "body": {
     "login": {
-      "username": "value"
+      "username": "root"
     },
     "logout": {
-      "username": "value"
+      "username": "root"
     },
     "retry_login": {
       "is_save_password": true,
-      "password": "value",
-      "username": "value"
+      "password": "Passw0rd",
+      "username": "root"
     }
   },
   "path": {

@@ -39,6 +39,28 @@ hcloud STS GetCallerIdentity --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_id
+    string    **参数解释**：
+    账号ID。
+    
+    **取值范围**：
+    不涉及。
+  principal_urn
+    string    **参数解释**：
+    主体URN。
+    
+    **取值范围**：
+    不涉及。
+  principal_id
+    string    **参数解释**：
+    主体ID。
+    
+    **取值范围**：
+    不涉及。
+```
 
 ## 输出示例
 

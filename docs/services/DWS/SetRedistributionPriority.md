@@ -90,13 +90,13 @@ hcloud DWS SetRedistributionPriority --skeleton
 ```json
 {
   "body": {
-    "db_name": "value",
+    "db_name": "",
     "priority": [
       {
-        "id": 1,
+        "id": "",
         "redis_order": 1,
-        "schema_name": "value",
-        "table_name": "value"
+        "schema_name": "",
+        "table_name": ""
       }
     ]
   },

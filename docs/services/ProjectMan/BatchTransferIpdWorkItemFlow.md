@@ -92,9 +92,9 @@ hcloud ProjectMan BatchTransferIpdWorkItemFlow --skeleton
 ```json
 {
   "body": {
-    "flow_code": "value",
-    "id": "value",
-    "issue_category": "value",
+    "flow_code": "string",
+    "id": "string",
+    "issue_category": "string",
     "issue_ids": [
       {}
     ],

@@ -32,6 +32,82 @@ hcloud CC ShowBandwidthPackage/v3 --cli-profile=profileName --domain_id=value --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  bandwidth_package.id
+    string    实例ID。
+  bandwidth_package.name
+    string    实例名称。
+  bandwidth_package.description
+    string    实例描述。不支持 <>。
+  bandwidth_package.domain_id
+    string    实例所属账号ID。
+  bandwidth_package.enterprise_project_id
+    string    实例所属企业项目ID。
+  bandwidth_package.project_id
+    string    实例所属项目ID。
+  bandwidth_package.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  bandwidth_package.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  bandwidth_package.resource_id
+    string    带宽包实例绑定的资源ID。
+  bandwidth_package.resource_type
+    string    带宽包实例绑定的资源类型。
+    cloud_connection: 云连接实例。
+  bandwidth_package.local_area_id
+    string    本端大区。云连接支持的大区有：
+    - Chinese-Mainland（中国大陆）
+    - Asia-Pacific（亚太）
+    - Africa（非洲）
+    - Western-Latin-America（拉美西）
+    - Eastern-Latin-America（拉美东）
+    - Northern-Latin-America（拉美北）
+  bandwidth_package.remote_area_id
+    string    对端大区。云连接支持的大区有：
+    - Chinese-Mainland（中国大陆）
+    - Asia-Pacific（亚太）
+    - Africa（非洲）
+    - Western-Latin-America（拉美西）
+    - Eastern-Latin-America（拉美东）
+    - Northern-Latin-America（拉美北）
+  bandwidth_package.spec_code
+    string    带宽包实例的规格编码。
+  bandwidth_package.billing_mode
+    integer    带宽包实例在大陆站或国际站的计费方式。
+    1：大陆站包周期。
+    2：国际站包周期。
+    3：大陆站按需计费。
+    4：国际站按需计费。
+    5：大陆站按95方式计费。
+    6：国际站按95方式计费。
+    7：大陆站按日95方式计费。
+    8：国际站按日95方式计费。
+  bandwidth_package.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  bandwidth_package.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  bandwidth_package.status
+    string    带宽包实例的状态。ACTIVE表示状态
+  bandwidth_package.admin_state_up
+    boolean    带宽包实例的管理状态。
+  bandwidth_package.order_id
+    string    带宽包实例的订单ID。
+  bandwidth_package.product_id
+    string    带宽包实例的产品ID。
+  bandwidth_package.charge_mode
+    string    带宽包实例的计费方式。
+    bandwidth是按带宽计费。
+  bandwidth_package.bandwidth
+    integer    带宽包实例中的带宽值。
+  bandwidth_package.interflow_mode
+    string    互通类型:
+    - Area: 大区互通
+    - Region: 城域互通
+```
 
 ## 输出示例
 

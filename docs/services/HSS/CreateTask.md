@@ -71,7 +71,7 @@ hcloud HSS CreateTask --skeleton
       "cluster_id_list": [
         {}
       ],
-      "range_type": "value",
+      "range_type": "all_cluster",
       "scan_type_list": [
         {}
       ]
@@ -80,9 +80,9 @@ hcloud HSS CreateTask --skeleton
       "file_id_list": [
         {}
       ],
-      "file_type": "value"
+      "file_type": "dockerfile"
     },
-    "task_type": "value"
+    "task_type": "cluster_scan"
   },
   "path": {
     "project_id": "value"

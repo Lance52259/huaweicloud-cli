@@ -52,11 +52,11 @@ hcloud VPN BatchCreateVpnUsers --skeleton
   "body": {
     "users": [
       {
-        "description": "value",
-        "name": "value",
-        "password": "value",
-        "static_ip": "value",
-        "user_group_name": "value"
+        "description": "string",
+        "name": "string",
+        "password": "string",
+        "static_ip": "string",
+        "user_group_name": "string"
       }
     ]
   },
@@ -82,18 +82,16 @@ hcloud VPN BatchCreateVpnUsers --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 201）字段：
 
 ```text
-  invalid_users
-    array    异常的用户列表
-  invalid_users.cause
-    string    失败原因
-  invalid_users.description
-    string    用户描述，0-64字符，中文、英文、数字包含下划线
-  invalid_users.name
+  invalid_users.[N].name
     string    用户名
-  invalid_users.static_ip
-    string    静态客户端IP地址，默认值disable，表示随机分配客户端IP
-  invalid_users.user_group_name
+  invalid_users.[N].description
+    string    用户描述，0-64字符，中文、英文、数字包含下划线
+  invalid_users.[N].user_group_name
     string    所属用户组名称
+  invalid_users.[N].static_ip
+    string    静态客户端IP地址，默认值disable，表示随机分配客户端IP
+  invalid_users.[N].cause
+    string    失败原因
   request_id
     string    请求ID
 ```

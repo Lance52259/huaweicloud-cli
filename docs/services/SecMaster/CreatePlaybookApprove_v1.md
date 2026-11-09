@@ -44,8 +44,8 @@ hcloud SecMaster CreatePlaybookApprove/v1 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "result": "value"
+    "content": "xxxxx",
+    "result": "PASS"
   },
   "path": {
     "project_id": "value",

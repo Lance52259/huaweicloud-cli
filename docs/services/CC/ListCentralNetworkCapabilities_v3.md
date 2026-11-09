@@ -18,8 +18,8 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --capability.[N]
-    optional    array<string>    query    根据租户能力名查询，可查询多个类型。
+  --capability
+    optional    array    query    根据租户能力名查询，可查询多个类型。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -44,14 +44,14 @@ hcloud CC ListCentralNetworkCapabilities/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "capability.[N]": [
-      "value1"
+    "capability": [
+      "central-network.is-support"
     ],
-    "limit": 1,
-    "marker": "value"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0"
   }
 }
 ```
@@ -68,6 +68,20 @@ hcloud CC ListCentralNetworkCapabilities/v3 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  capabilities.[N]
+    array<string>    租户能力详情
+```
 
 ## 输出示例
 

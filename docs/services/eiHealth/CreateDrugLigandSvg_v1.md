@@ -64,19 +64,19 @@ hcloud eiHealth CreateDrugLigandSvg/v1 --skeleton
 ```json
 {
   "body": {
-    "alerts": "value",
-    "bgcolor": "value",
-    "bgopacity": 1,
-    "ccolor": "value",
-    "fgcolor": "value",
-    "height": 1,
-    "ncolor": "value",
-    "ncols": 1,
-    "ocolor": "value",
-    "scaffold": "value",
-    "size": 1,
-    "smiles": "value",
-    "width": 1
+    "alerts": "alerts",
+    "bgcolor": "green",
+    "bgopacity": 0.5,
+    "ccolor": "white",
+    "fgcolor": "black",
+    "height": 320,
+    "ncolor": "red",
+    "ncols": 500,
+    "ocolor": "purple",
+    "scaffold": "CC",
+    "size": 320,
+    "smiles": "CC",
+    "width": 320
   },
   "path": {
     "eihealth_project_id": "value",

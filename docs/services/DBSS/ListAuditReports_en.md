@@ -51,9 +51,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "page": 1,
-    "size": 1
+    "name": "string",
+    "page": 0,
+    "size": 0
   },
   "path": {
     "instance_id": "value",

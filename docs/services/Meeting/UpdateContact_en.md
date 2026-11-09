@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "contact": "value",
-    "country": "value",
-    "verificationCode": "value"
+    "contact": "+86123456789",
+    "country": "chinaPR",
+    "verificationCode": "string"
   }
 }
 ```

@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_id": "value",
-    "aggregator_id": "value",
-    "policy_assignment_id": "value"
+    "account_id": "string",
+    "aggregator_id": "string",
+    "policy_assignment_id": "string"
   },
   "path": {
     "domain_id": "value"
@@ -65,6 +65,50 @@ hcloud RMS ShowAggregatePolicyAssignmentDetail --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy_assignment_type
+    string    Specifies the policy assignment type.
+  id
+    string    Specifies the policy assignment ID.
+  name
+    string    Specifies the policy assignment name.
+  description
+    string    Specifies the policy assignment description.
+  policy_filter.region_id
+    string    Specifies the region ID.
+  policy_filter.resource_provider
+    string    Specifies the provider name.
+  policy_filter.resource_type
+    string    Specifies the resource type.
+  policy_filter.resource_id
+    string    Specifies the resource ID.
+  policy_filter.tag_key
+    string    Specifies the tag key.
+  policy_filter.tag_value
+    string    Specifies the tag value.
+  period
+    string    Specifies the policy assignment period. The options are "One_Hour", "Three_Hours", "Six_Hours", "Twelve_Hours", "TwentyFour_Hours"
+  state
+    string    Specifies the policy assignment status.
+  created
+    string    Specifies the time when the policy assignment is added.
+  updated
+    string    Specifies the time when the policy assignment is updated.
+  policy_definition_id
+    string    Specifies the ID of the policy used by the policy assignment.
+  custom_policy.function_urn
+    string    Specifies the function urn.
+  custom_policy.auth_type
+    string    Specifies the ayth type.
+  custom_policy.auth_value.{*}
+    object    Specifies the ayth value.
+  parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  created_by
+    string    Specifies the policy assignment creator.
+```
 
 ## Output Examples
 

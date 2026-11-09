@@ -137,10 +137,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "query": {
     "action": "value",
-    "country": "value",
-    "domain_name": "value",
+    "country": "cn",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "group_by": "value",
+    "group_by": "domain,country",
     "start_time": 1,
     "stat_type": "value",
     "user_domain_id": "value"
@@ -160,6 +160,44 @@ hcloud CDN ShowDomainCountryStat/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  action
+    string    **Definition**
+    Type of data to be queried.
+    > Summary or detailed data
+    
+    **Range**
+    - **summary**: summary data
+    - **detail**: detailed data
+  start_time
+    integer    **Definition**
+    Query start time.
+    **Range**
+    The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  end_time
+    integer    **Definition**
+    Query end time.
+    **Range**
+    The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  stat_type
+    string    **Definition**
+    Metric type.
+    **Range**
+    - **flux**: traffic
+    - **req_num**: number of requests
+  result.{*}
+    object    **Definition**
+    Data organized using the specified grouping method
+    **Range**
+    - **domain**: by domain name
+    - **country**: by country and region
+    - **province**: by province
+    - **isp**: by carrier
+    **Default Value**
+    Data is not grouped by default.
+```
 
 ## Output Examples
 
@@ -193,16 +231,6 @@ hcloud CDN ShowDomainCountryStat/v2 --cli-profile=profileName --cli-jsonInput=re
   },
   "start_time": 1762444800000,
   "stat_type": "flux"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

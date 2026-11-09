@@ -57,6 +57,39 @@ hcloud GaussDBforNoSQL ShowDisasterRecoverySettings --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  disaster_recovery_settings.[N].instance_id
+    string    **Definition**
+    Instance ID, which can be obtained by calling the API described in Querying Instances and Details. If you do not have an instance, call the API described in Creating an Instance to create one.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  disaster_recovery_settings.[N].switchover_ratio
+    integer    **Definition**
+    Percentage of faulty nodes to be taken over
+    **Range**
+    50
+    60
+    70
+    80
+    90
+    100
+  disaster_recovery_settings.[N].sync_delay
+    integer    **Definition**
+    Data synchronization delay of the DR instance, in seconds. If the synchronization delay between the DR instance and the primary instance exceeds this value, no DR switchover will be triggered. By default, the delay is not checked.
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -76,22 +109,6 @@ hcloud GaussDBforNoSQL ShowDisasterRecoverySettings --cli-profile=profileName --
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

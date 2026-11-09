@@ -133,21 +133,21 @@ hcloud GaussDBforopenGauss StartFullSql --skeleton
 ```json
 {
   "body": {
-    "is_exclude_sys_user": true,
+    "is_exclude_sys_user": false,
     "lts_config": {
-      "log_group_name": "value",
-      "log_stream_name": "value"
+      "log_group_name": "GROUP_GAUSSDB_APS-9e4e46a450f348e3945872186622cbc2in14",
+      "log_stream_name": "STREAM_APS_FULL_SQL-9e4e46a450f348e3945872186622cbc2in14"
     },
-    "save_days": 1,
+    "save_days": 7,
     "sql_type_range": [
       {
-        "category": "value",
+        "category": "custom",
         "prefixes": [
           {}
         ]
       }
     ],
-    "storage_mode": "value"
+    "storage_mode": "LTS"
   },
   "path": {
     "instance_id": "value",

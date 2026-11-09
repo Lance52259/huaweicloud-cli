@@ -44,7 +44,7 @@ hcloud Meeting InviteShare --skeleton
 ```json
 {
   "body": {
-    "share": 1
+    "share": 0
   },
   "query": {
     "conferenceID": "value",

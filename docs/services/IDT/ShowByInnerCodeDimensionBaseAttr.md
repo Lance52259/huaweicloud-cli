@@ -44,10 +44,10 @@ hcloud IDT ShowByInnerCodeDimensionBaseAttr --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
-      "innerCode": "value"
+      "innerCode": "string"
     }
   },
   "path": {

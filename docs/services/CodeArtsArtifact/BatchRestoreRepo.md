@@ -72,10 +72,10 @@ hcloud CodeArtsArtifact BatchRestoreRepo --skeleton
 ```json
 {
   "body": {
-    "format": "value",
-    "id": "value",
-    "status": "value",
-    "uri": "value"
+    "format": "rpm",
+    "id": "xx-xxxxx-x_5a775fdcb14f4431b6c0015618140bc3_rpm_2",
+    "status": "active",
+    "uri": "xx-xxxxx-x_5a775fdcb14f4431b6c0015618140bc3_rpm_2/1/2"
   }
 }
 ```

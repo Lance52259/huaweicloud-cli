@@ -38,6 +38,51 @@ hcloud CodeArtsRepo ListProductPermissionResourcesGrantedUsers/v4 --cli-profile=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    User ID.
+  [N].name
+    string    **Definition**
+    Username.
+    **Range**
+    1–1,000 characters.
+  [N].name_cn
+    string    **Definition**
+    Username in Chinese.
+    **Range**
+    1–1,000 characters.
+  [N].username
+    string    **Definition**
+    IAM ID of the user.
+    **Range**
+    1–1,000 characters.
+  [N].nick_name
+    string    **Definition**
+    User alias.
+    **Range**
+    1–1,000 characters.
+  [N].tenant_name
+    string    **Definition**
+    Tenant name.
+    **Range**
+    1–1,000 characters.
+  [N].email
+    string    **Definition**
+    Email address of the user.
+    **Range**
+    1–1,000 characters.
+  [N].iam_id
+    string    **Definition**
+    IAM ID of the user.
+    **Range**
+    1–1,000 characters.
+  [N].service_license_status
+    integer    **Definition**
+    License status.
+```
 
 ## Output Examples
 

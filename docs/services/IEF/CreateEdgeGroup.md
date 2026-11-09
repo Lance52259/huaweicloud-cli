@@ -50,18 +50,18 @@ hcloud IEF CreateEdgeGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "device_ids": [
       {}
     ],
-    "name": "value",
+    "name": "string",
     "node_ids": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

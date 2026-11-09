@@ -70,26 +70,26 @@ hcloud ModelArts CreateWorkflowPurchasePool --skeleton
 ```json
 {
   "body": {
-    "consume_limit": 1,
-    "created_at": "value",
-    "current_consume": 1,
-    "current_date": "value",
+    "consume_limit": 0,
+    "created_at": "string",
+    "current_consume": 0,
+    "current_date": "string",
     "limit_enable": true,
     "order": {
-      "id": "value",
+      "id": "string",
       "sku": {
-        "code": "value",
-        "period": "value",
-        "price": 1,
-        "queries_limit": 1
+        "code": "string",
+        "period": "string",
+        "price": 0,
+        "queries_limit": 0
       },
-      "sku_count": "value"
+      "sku_count": "string"
     },
-    "package_id": "value",
-    "pool_id": "value",
-    "service_id": "value",
-    "status": "value",
-    "workflow_id": "value"
+    "package_id": "string",
+    "pool_id": "string",
+    "service_id": "string",
+    "status": "string",
+    "workflow_id": "string"
   },
   "path": {
     "project_id": "value",

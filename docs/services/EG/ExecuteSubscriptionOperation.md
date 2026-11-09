@@ -42,7 +42,7 @@ hcloud EG ExecuteSubscriptionOperation --skeleton
 ```json
 {
   "body": {
-    "operation": "value",
+    "operation": "DISABLE",
     "subscription_ids": [
       {}
     ]

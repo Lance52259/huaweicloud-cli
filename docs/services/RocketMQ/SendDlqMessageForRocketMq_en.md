@@ -66,7 +66,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "msg_id_list": [
       {}
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

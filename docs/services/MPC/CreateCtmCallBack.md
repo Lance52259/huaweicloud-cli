@@ -256,99 +256,99 @@ hcloud MPC CreateCtmCallBack --skeleton
       ],
       "origin_para": {
         "audio": {
-          "bitrate": 1,
-          "bitrate_bps": 1,
-          "channels": 1,
-          "codec": "value",
-          "duration": "value",
-          "duration_ms": "value",
-          "embed_video": 1,
-          "file_size": 1,
-          "language": "value",
-          "sample": 1,
-          "sky_switch": 1,
-          "volume": "value",
-          "volume_adjust": "value"
+          "bitrate": 0,
+          "bitrate_bps": 0,
+          "channels": 0,
+          "codec": "string",
+          "duration": "string",
+          "duration_ms": "string",
+          "embed_video": 0,
+          "file_size": 0,
+          "language": "string",
+          "sample": 0,
+          "sky_switch": 0,
+          "volume": "string",
+          "volume_adjust": "up"
         },
-        "duration": 1,
-        "duration_ms": 1,
-        "file_format": "value",
-        "size": 1,
+        "duration": 0,
+        "duration_ms": 0,
+        "file_format": "string",
+        "size": 0,
         "video": {
-          "bitrate": 1,
-          "bitrate_bps": 1,
-          "codec": "value",
-          "duration": "value",
-          "duration_ms": "value",
-          "dynamic_range": "value",
-          "frame_rate": 1,
-          "height": 1,
-          "peak_bitrate": 1,
-          "rotate": 1,
-          "width": 1
+          "bitrate": 0,
+          "bitrate_bps": 0,
+          "codec": "string",
+          "duration": "string",
+          "duration_ms": "string",
+          "dynamic_range": "SDR",
+          "frame_rate": 0,
+          "height": 0,
+          "peak_bitrate": 0,
+          "rotate": 0,
+          "width": 0
         }
       },
       "output_convert_para": [
         {
-          "duration": 1,
-          "file_size": 1
+          "duration": 0,
+          "file_size": 0
         }
       ],
       "output_crop_para": {
-        "position": "value",
-        "suspected_black_border": "value"
+        "position": "string",
+        "suspected_black_border": "string"
       },
       "output_thumbnail_para": {
-        "file_name": "value",
-        "height": 1,
-        "total_pictures": 1,
-        "width": 1
+        "file_name": "string",
+        "height": 0,
+        "total_pictures": 0,
+        "width": 0
       },
       "output_video_paras": [
         {
           "audio": {
-            "bitrate": 1,
-            "bitrate_bps": 1,
-            "channels": 1,
-            "codec": "value",
-            "duration": "value",
-            "duration_ms": "value",
-            "embed_video": 1,
-            "file_size": 1,
-            "language": "value",
-            "sample": 1,
-            "sky_switch": 1,
-            "volume": "value",
-            "volume_adjust": "value"
+            "bitrate": 0,
+            "bitrate_bps": 0,
+            "channels": 0,
+            "codec": "string",
+            "duration": "string",
+            "duration_ms": "string",
+            "embed_video": 0,
+            "file_size": 0,
+            "language": "string",
+            "sample": 0,
+            "sky_switch": 0,
+            "volume": "string",
+            "volume_adjust": "up"
           },
-          "conver_duration": 1,
+          "conver_duration": 0,
           "error": {
-            "code": "value",
-            "msg": "value"
+            "code": "string",
+            "msg": "string"
           },
-          "file_name": "value",
-          "manifest_name": "value",
-          "pack": "value",
-          "size": 1,
-          "template_id": 1,
+          "file_name": "string",
+          "manifest_name": "string",
+          "pack": "string",
+          "size": 0,
+          "template_id": 0,
           "video": {
-            "bitrate": 1,
-            "bitrate_bps": 1,
-            "codec": "value",
-            "duration": "value",
-            "duration_ms": "value",
-            "dynamic_range": "value",
-            "frame_rate": 1,
-            "height": 1,
-            "peak_bitrate": 1,
-            "rotate": 1,
-            "width": 1
+            "bitrate": 0,
+            "bitrate_bps": 0,
+            "codec": "string",
+            "duration": "string",
+            "duration_ms": "string",
+            "dynamic_range": "SDR",
+            "frame_rate": 0,
+            "height": 0,
+            "peak_bitrate": 0,
+            "rotate": 0,
+            "width": 0
           }
         }
       ],
       "output_watermark_paras": [
         {
-          "time_duration": 1
+          "time_duration": 0
         }
       ],
       "replace_sub_index": [
@@ -356,31 +356,31 @@ hcloud MPC CreateCtmCallBack --skeleton
       ],
       "second_process": {
         "cuva": {
-          "input_url": "value"
+          "input_url": "string"
         },
         "video_enhance": {
-          "input_url": "value"
+          "input_url": "string"
         }
       }
     },
     "error": {
-      "code": "value",
-      "msg": "value"
+      "code": "string",
+      "msg": "string"
     },
-    "output_url": "value",
-    "status": "value",
-    "task_id": 1,
+    "output_url": "string",
+    "status": "string",
+    "task_id": 0,
     "time_spend": {
-      "doing": 1,
-      "waiting": 1
+      "doing": 0,
+      "waiting": 0
     },
     "tips": [
       {
-        "code": "value",
-        "msg": "value"
+        "code": "string",
+        "msg": "string"
       }
     ],
-    "type": "value"
+    "type": "string"
   }
 }
 ```

@@ -52,9 +52,9 @@ hcloud GaussDBforNoSQL SaveLtsConfigs --skeleton
     "instance_ids": [
       {}
     ],
-    "log_type": "value",
-    "lts_group_id": "value",
-    "lts_stream_id": "value"
+    "log_type": "slow_log",
+    "lts_group_id": "string",
+    "lts_stream_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -138,6 +138,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Field Value
   --demo_log
     optional    string    body    Sample Log
+  --disable_labels_prefix
+    optional    boolean    body    -
   --encoding_format
     optional    string    body    Encoding format. The default value is UTF-8.
   --environment_id
@@ -310,6 +312,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       }
     ],
     "demo_log": "value",
+    "disable_labels_prefix": true,
     "encoding_format": "value",
     "environment_id": "value",
     "host_group_info": {

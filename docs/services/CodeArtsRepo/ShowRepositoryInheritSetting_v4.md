@@ -34,6 +34,30 @@ hcloud CodeArtsRepo ShowRepositoryInheritSetting/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].name
+    string    **参数解释：**
+    设置源类型。
+    **取值范围：**
+    - protected_branches，保护分支设置。
+    - protected_tags，保护Tag设置。
+    - repository_settings，仓库设置。
+    - push_rules，提交规则设置。
+    - merge_requests，合并请求设置。
+    - mr_branch_policies，分支策略设置。
+    - reviews，检视意见设置。
+    - e2e_settings，E2E设置。
+    - watermark，水印设置。
+  [N].inherit_mod
+    string    **参数解释：**
+    继承设置。
+    **取值范围：**
+    - inherit，继承上级配置。
+    - custom，使用当前仓库配置。
+    - force_inherit，强制继承上级配置。
+```
 
 ## 输出示例
 

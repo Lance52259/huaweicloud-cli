@@ -35,6 +35,26 @@ hcloud DDM ListNodes --cli-profile=profileName --project_id=value --instance_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  limit
+    integer    Number of records displayed on each page.
+  nodes.[N].group_id
+    string    group ID.
+  nodes.[N].ip
+    string    ip
+  nodes.[N].node_id
+    string    node ID.
+  nodes.[N].port
+    string    Port
+  nodes.[N].status
+    string    node status.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Number of DDM instance nodes.
+```
 
 ## Output Examples
 

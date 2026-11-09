@@ -69,23 +69,23 @@ hcloud DAS ListSqlTemplateComparisons --skeleton
 {
   "body": {
     "asc": true,
-    "compare_type": "value",
+    "compare_type": "time",
     "db_name_list": [
       {}
     ],
-    "end_at1": 1,
-    "end_at2": 1,
-    "instance_id": "value",
-    "keyword": "value",
-    "node_id": "value",
-    "node_id1": "value",
-    "node_id2": "value",
-    "operation": "value",
-    "size": 1,
-    "sort": "value",
-    "sql_template_id": "value",
-    "start_at1": 1,
-    "start_at2": 1
+    "end_at1": 1641081599000,
+    "end_at2": 1641167999000,
+    "instance_id": "12345",
+    "keyword": "SELECT",
+    "node_id": "node-123",
+    "node_id1": "node-123",
+    "node_id2": "node-456",
+    "operation": "SELECT",
+    "size": 30,
+    "sort": "executeNum",
+    "sql_template_id": "12345",
+    "start_at1": 1640995200000,
+    "start_at2": 1641081600000
   },
   "path": {
     "project_id": "value"

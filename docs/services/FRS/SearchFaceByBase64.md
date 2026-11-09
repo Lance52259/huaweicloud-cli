@@ -65,8 +65,8 @@ hcloud FRS SearchFaceByBase64 --skeleton
 ```json
 {
   "body": {
-    "filter": "value",
-    "image_base64": "value",
+    "filter": "string",
+    "image_base64": "string",
     "return_fields": [
       {}
     ],
@@ -75,8 +75,8 @@ hcloud FRS SearchFaceByBase64 --skeleton
         "{*}": "value"
       }
     ],
-    "threshold": 1,
-    "top_n": 1
+    "threshold": 0,
+    "top_n": 0
   },
   "path": {
     "face_set_name": "value",

@@ -54,8 +54,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "allow_external_principals": true,
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "permission_ids": [
       {}
     ],
@@ -67,8 +67,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }
@@ -87,6 +87,30 @@ hcloud RAM CreateResourceShare --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  resource_share.id
+    string    ID of the resource share.
+  resource_share.name
+    string    Name of the resource share.
+  resource_share.description
+    string    Description of the resource share.
+  resource_share.allow_external_principals
+    boolean    Whether resources can be shared with any accounts outside the organization.
+  resource_share.owning_account_id
+    string    ID of the resource owner in a resource share.
+  resource_share.status
+    string    Status of the resource share.
+  resource_share.tags.[N].key
+    string    Identifier or name of the tag key.
+  resource_share.tags.[N].value
+    string    Tag value. You can set the tag value to an empty string but not to null.
+  resource_share.created_at
+    string    Time when the resource share was created.
+  resource_share.updated_at
+    string    Time when the resource share was last updated.
+```
 
 ## Output Examples
 

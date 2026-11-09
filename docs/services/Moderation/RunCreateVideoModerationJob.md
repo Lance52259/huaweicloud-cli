@@ -69,18 +69,18 @@ hcloud Moderation RunCreateVideoModerationJob --skeleton
     "audio_categories": [
       {}
     ],
-    "biz_type": "value",
-    "callback": "value",
+    "biz_type": "string",
+    "callback": "http://xxxx",
     "data": {
-      "frame_interval": 1,
-      "language": "value",
-      "url": "value"
+      "frame_interval": 5,
+      "language": "zh",
+      "url": "https://xxxx"
     },
-    "event_type": "value",
+    "event_type": "default",
     "image_categories": [
       {}
     ],
-    "seed": "value"
+    "seed": "string"
   },
   "path": {
     "project_id": "value"

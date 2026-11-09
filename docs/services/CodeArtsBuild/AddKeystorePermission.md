@@ -51,13 +51,13 @@ hcloud CodeArtsBuild AddKeystorePermission --skeleton
 {
   "body": {
     "can_absent": true,
-    "delete": true,
-    "keystore_id": "value",
+    "delete": false,
+    "keystore_id": "b1bed54ba70644c0a9b2b742eb060abe",
     "modify": true,
     "setting": true,
-    "usage": true,
-    "user_id": "value",
-    "user_name": "value"
+    "usage": false,
+    "user_id": "acff697b7d424422a6f5d40453655678",
+    "user_name": "codeci_participantcodeci_participant"
   }
 }
 ```

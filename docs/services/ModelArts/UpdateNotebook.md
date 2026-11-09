@@ -258,77 +258,77 @@ hcloud ModelArts UpdateNotebook --skeleton
     "affinity": {
       "preferred_during_scheduling_ignored_during_execution": [
         {
-          "key": "value",
-          "operator": "value",
+          "key": "string",
+          "operator": "string",
           "values": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ],
       "required_during_scheduling_ignored_during_execution": [
         {
-          "key": "value",
-          "operator": "value",
+          "key": "string",
+          "operator": "string",
           "values": [
             {}
           ],
-          "weight": 1
+          "weight": 0
         }
       ]
     },
     "custom_spec": {
-      "arch": "value",
-      "category": "value",
-      "cpu": 1,
-      "gpu": 1,
-      "gpu_type": "value",
-      "memory": 1,
-      "resource_flavor": "value"
+      "arch": "string",
+      "category": "string",
+      "cpu": 0,
+      "gpu": 0,
+      "gpu_type": "string",
+      "memory": 0,
+      "resource_flavor": "string"
     },
     "data_volumes": [
       {
-        "capacity": 1,
-        "category": "value",
-        "dew_secret_name": "value",
-        "id": "value",
-        "mount_path": "value",
-        "ownership": "value",
+        "capacity": 0,
+        "category": "OBS",
+        "dew_secret_name": "string",
+        "id": "string",
+        "mount_path": "string",
+        "ownership": "MANAGED",
         "read_only": true,
-        "uri": "value"
+        "uri": "string"
       }
     ],
-    "description": "value",
-    "dew_secret_name": "value",
+    "description": "string",
+    "dew_secret_name": "string",
     "endpoints": [
       {
         "key_pair_names": [
           {}
         ],
-        "service": "value"
+        "service": "string"
       }
     ],
-    "flavor": "value",
+    "flavor": "string",
     "hooks": {
       "container_hooks": {
         "post_start": {
-          "mode": "value",
-          "script": "value",
-          "type": "value"
+          "mode": "string",
+          "script": "string",
+          "type": "string"
         },
         "pre_start": {
-          "mode": "value",
-          "script": "value",
-          "type": "value"
+          "mode": "string",
+          "script": "string",
+          "type": "string"
         }
       }
     },
-    "image_id": "value",
-    "name": "value",
+    "image_id": "string",
+    "name": "string",
     "public_network_config": {
-      "public_network_type": "value"
+      "public_network_type": "string"
     },
-    "storage_new_size": 1
+    "storage_new_size": 0
   },
   "path": {
     "id": "value",
@@ -388,6 +388,8 @@ hcloud ModelArts UpdateNotebook --cli-profile=profileName --cli-jsonInput=reques
   endpoints.[N].key_pair_names.[N]
     array<string>    **参数解释**：SSH密钥对名称列表，允许设置多个密钥对实现同时对SSH实例的访问。
     **取值范围**：不涉及。
+  endpoints.[N].extensions.{*}
+    string    **参数解释**：通过应用专属URL直接打开应用进入远程开发模式。包含应用的各种扩展配置。key表示扩展配置名称，value表示扩展配置值。
   fail_reason
     string    **参数解释**：实例失败原因。
     **取值范围**：不涉及。

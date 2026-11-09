@@ -132,13 +132,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "excel_language": "value",
-    "excel_type": "value",
-    "interval": 1,
-    "service_area": "value",
+    "enterprise_project_id": "all",
+    "excel_language": "zh",
+    "excel_type": "excel_type_usage",
+    "interval": 300,
+    "service_area": "mainland_china",
     "start_time": 1
   }
 }

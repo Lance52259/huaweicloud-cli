@@ -50,12 +50,12 @@ hcloud CDN CreateRefreshTasks/v1 --skeleton
 {
   "body": {
     "refresh_task": {
-      "mode": "value",
-      "type": "value",
+      "mode": "all",
+      "type": "file",
       "urls": [
         {}
       ],
-      "zh_url_encode": true
+      "zh_url_encode": false
     }
   },
   "query": {

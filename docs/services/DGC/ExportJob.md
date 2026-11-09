@@ -49,8 +49,8 @@ hcloud DGC ExportJob --skeleton
 {
   "body": {
     "exportDepend": true,
-    "exportStatus": "value",
-    "obsPath": "value"
+    "exportStatus": "SUBMIT",
+    "obsPath": "string"
   },
   "path": {
     "job_name": "value",

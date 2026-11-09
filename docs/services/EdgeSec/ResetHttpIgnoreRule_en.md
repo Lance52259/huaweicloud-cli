@@ -35,68 +35,64 @@ hcloud EdgeSec ResetHttpIgnoreRule --cli-profile=profileName --policy_id=value -
 Successful response (HTTP 200) fields:
 
 ```text
-  advanced
-    string    -
-  advanced.category
-    string    Field type. The value can be ip, url, params, cookie, or header.
-  advanced.check_all_indexes_logic
-    integer    1. All subfields/2. Any subfield
-  advanced.contents
-    array    Content list
-  advanced.index
-    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
-  advanced.logic_operation
-    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
-  advanced.size
-    integer    This field is used if the protection rule involves a threshold.
-  advanced.value_list_id
-    string    ID of the referenced table
-  clear_time
-    integer    Timestamp for clearing the last hit count
-  conditions
-    array    Hit condition
-  conditions.category
-    string    Field type. The value can be ip, url, params, cookie, or header.
-  conditions.check_all_indexes_logic
-    integer    1. All subfields/2. Any subfield
-  conditions.contents
-    array    Content list
-  conditions.index
-    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
-  conditions.logic_operation
-    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
-  conditions.size
-    integer    This field is used if the protection rule involves a threshold.
-  conditions.value_list_id
-    string    ID of the referenced table
-  description
-    string    Rule description
-  domains
-    array    Domain name list
-  hit_num
-    integer    Hit count
   id
     string    Rule ID
-  mode
-    integer    False alarm masking mode. The default value is 0, indicating the old mode.
   name
     string    Rule name
   policy_id
     string    ID of the policy to which the rule belongs
   policy_name
     string    Name of the policy to which the rule belongs
-  rule
-    string    Rule No.
-  status
-    integer    Rule enabling status
   timestamp
     integer    Time when a rule is created
-  update_time
-    integer    Timestamp for the last update
+  description
+    string    Rule description
+  status
+    integer    Rule enabling status
   url
     string    URL of the false alarm
+  rule
+    string    Rule No.
+  mode
+    integer    False alarm masking mode. The default value is 0, indicating the old mode.
+  domains.[N]
+    array<string>    Domain name list
   url_logic
     string    URL type of the masking rule (prefix or equal)
+  advanced.category
+    string    Field type. The value can be ip, url, params, cookie, or header.
+  advanced.index
+    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
+  advanced.contents.[N]
+    array<string>    Content list
+  advanced.logic_operation
+    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
+  advanced.value_list_id
+    string    ID of the referenced table
+  advanced.size
+    integer    This field is used if the protection rule involves a threshold.
+  advanced.check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  conditions.[N].category
+    string    Field type. The value can be ip, url, params, cookie, or header.
+  conditions.[N].index
+    string    If the field type is ip and the subfield is the client IP address, the index parameter does not exist. If the subfield type is X-Forwarded-For, set the value to x-forwarded-for. If the field type is params, header, or cookie and the subfield is of a customized type, the value of index is the custom subfield.
+  conditions.[N].contents.[N]
+    array<string>    Content list
+  conditions.[N].logic_operation
+    string    Matching logics. The matching logic varies depending on field types. If the field type is ip, equal and not_equal are supported. If the field type is url, header, params, or cookie, equal, not_equal, contain, not_contain, prefix, not_prefix, suffix, not_suffix, regular_match, and regular_not_match are supported.
+  conditions.[N].value_list_id
+    string    ID of the referenced table
+  conditions.[N].size
+    integer    This field is used if the protection rule involves a threshold.
+  conditions.[N].check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  hit_num
+    integer    Hit count
+  update_time
+    integer    Timestamp for the last update
+  clear_time
+    integer    Timestamp for clearing the last hit count
 ```
 
 ## Output Examples

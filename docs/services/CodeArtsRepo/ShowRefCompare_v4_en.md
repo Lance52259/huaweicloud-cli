@@ -135,6 +135,146 @@ hcloud CodeArtsRepo ShowRefCompare/v4 --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  commit.id
+    string    id
+  commit.message
+    string    Message
+  commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  commit.authored_date
+    string    Time when the branch was created.
+  commit.author_name
+    string    Creator name
+  commit.author_email
+    string    Creator's email.
+  commit.committed_date
+    string    Code commit date and time
+  commit.committer_name
+    string    Committer name
+  commit.committer_email
+    string    Committer email
+  commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  commit.verification_status
+    integer    Verification status
+  commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  commit.name
+    string    Username
+  commit.gpg_nick_name
+    string    Alias
+  commit.gpg_tenant_name
+    string    Tenant name
+  commit.gpg_user_name
+    string    Information about a specific GPG user
+  commit.short_id
+    string    Short ID
+  commit.created_at
+    string    Creation time
+  commit.title
+    string    Title
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    Associated work item ID
+  commit.relate_url.[N].related_url
+    string    Associated work item URL
+  commit.nick_name
+    string    Title
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    Username
+  commit.author_id
+    integer    Author ID.
+  commits.[N]
+    array<object>    Commit information
+  diffs.[N].old_path
+    string    Old file
+  diffs.[N].new_path
+    string    New file
+  diffs.[N].a_mode
+    string    Old file type.
+  diffs.[N].b_mode
+    string    New file type
+  diffs.[N].file_path
+    string    File path
+  diffs.[N].new_file
+    boolean    New or not
+  diffs.[N].file_type
+    string    File type
+  diffs.[N].renamed_file
+    boolean    Rename or not
+  diffs.[N].deleted_file
+    boolean    Whether to delete a file
+  diffs.[N].diff
+    string    Comparison result
+  diffs.[N].binary
+    boolean    Binary or not
+  diffs.[N].too_large
+    boolean    Whether the file is too large
+  diffs.[N].collapsed
+    boolean    Collapsed or not
+  diffs.[N].line_count.[N]
+    array<integer>    Line number
+  diffs.[N].added_lines
+    integer    Number of added lines
+  diffs.[N].removed_lines
+    integer    Number of deleted lines
+  diffs_files.[N].old_path
+    string    Old file
+  diffs_files.[N].new_path
+    string    New file
+  diffs_files.[N].a_mode
+    string    Old file type.
+  diffs_files.[N].b_mode
+    string    New file type
+  diffs_files.[N].file_path
+    string    File path
+  diffs_files.[N].new_file
+    boolean    New or not
+  diffs_files.[N].file_type
+    string    File type
+  diffs_files.[N].renamed_file
+    boolean    Rename or not
+  diffs_files.[N].deleted_file
+    boolean    Whether to delete a file
+  diffs_files.[N].diff
+    string    Comparison result
+  diffs_files.[N].binary
+    boolean    Binary or not
+  diffs_files.[N].too_large
+    boolean    Whether the file is too large
+  diffs_files.[N].collapsed
+    boolean    Collapsed or not
+  diffs_files.[N].line_count.[N]
+    array<integer>    Line number
+  diffs_files.[N].added_lines
+    integer    Number of added lines
+  diffs_files.[N].removed_lines
+    integer    Number of deleted lines
+  compare_timeout
+    boolean    Timed out or not
+  compare_same_ref
+    boolean    Same or not
+  conflict_files.[N].old_path
+    string    Old file
+  conflict_files.[N].new_path
+    string    New file
+  added_lines
+    integer    Number of added lines
+  removed_lines
+    integer    Number of deleted lines
+  commits_count
+    integer    Number of commits
+  diffs_count
+    integer    Number of changed files
+```
 
 ## Output Examples
 

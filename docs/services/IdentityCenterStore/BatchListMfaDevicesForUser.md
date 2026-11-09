@@ -44,8 +44,8 @@ hcloud IdentityCenterStore BatchListMfaDevicesForUser --skeleton
   "body": {
     "user_list": [
       {
-        "identity_store_id": "value",
-        "user_id": "value"
+        "identity_store_id": "string",
+        "user_id": "string"
       }
     ]
   },
@@ -67,6 +67,26 @@ hcloud IdentityCenterStore BatchListMfaDevicesForUser --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].device_id
+    string    MFA设备唯一标识符（ID）
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].device_name
+    string    MFA设备名称
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].display_name
+    string    MFA设备显示名称
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].mfa_type
+    string    MFA类型
+  user_mfa_devices_entry_list.[N].mfa_devices.[N].registered_date
+    integer    注册时间
+  user_mfa_devices_entry_list.[N].user
+    string    用户信息
+  user_mfa_devices_entry_list.[N].user.identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  user_mfa_devices_entry_list.[N].user.user_id
+    string    用户唯一标识符（ID）
+```
 
 ## 输出示例
 

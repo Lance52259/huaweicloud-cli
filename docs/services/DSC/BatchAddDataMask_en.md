@@ -51,8 +51,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "mask_strategies": [
       {
-        "algorithm": "value",
-        "name": "value",
+        "algorithm": "SHA256",
+        "name": "string",
         "parameters": {
           "{*}": "value"
         }

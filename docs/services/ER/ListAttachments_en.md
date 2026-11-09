@@ -25,20 +25,20 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --marker
     optional    string    query    ID of the last enterprise router on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with limit.
-  --resource_id.[N]
-    optional    array<string>    query    Attachment resource IDs
-  --resource_type.[N]
-    optional    array<string>    query    Attachment type:
+  --resource_id
+    optional    array    query    Attachment resource IDs
+  --resource_type
+    optional    array    query    Attachment type:
     - **vpc**: VPC attachment
     - **vpn**: VPN gateway attachment
     - **vgw**: virtual gateway attachment
     - **peering**: peering connection attachment. A cloud connection is used to connect two enterprise routers from different regions.
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
-  --sort_key.[N]
-    optional    array<string>    query    Sort by ID, name, or state. By default, ID is used.
-  --state.[N]
-    optional    array<string>    query    Attachment status: **pending**, **available**, **modifying**, **deleting**, **deleted**, **failed**, **pending_acceptance**, **rejected**, and **initiating_request**
+  --sort_dir
+    optional    array    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
+  --sort_key
+    optional    array    query    Sort by ID, name, or state. By default, ID is used.
+  --state
+    optional    array    query    Attachment status: **pending**, **available**, **modifying**, **deleting**, **deleted**, **failed**, **pending_acceptance**, **rejected**, and **initiating_request**
 ```
 
 ## Examples
@@ -62,21 +62,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
-    "resource_type.[N]": [
+    "resource_type": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -95,6 +95,50 @@ hcloud ER ListAttachments --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attachments.[N].id
+    string    Attachment ID
+  attachments.[N].name
+    string    Attachment name
+  attachments.[N].description
+    string    Attachment description
+  attachments.[N].state
+    string    Attachment status: **pending**, **available**, **modifying**, **deleting**, **deleted**, **failed**, **pending_acceptance**, **rejected**, and **initiating_request**
+  attachments.[N].created_at
+    string    Creation time
+  attachments.[N].updated_at
+    string    Update time
+  attachments.[N].tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  attachments.[N].tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  attachments.[N].project_id
+    string    Project ID
+  attachments.[N].er_id
+    string    er id
+  attachments.[N].resource_id
+    string    Attached resource ID on its own service console
+  attachments.[N].resource_type
+    string    - vgw: Direct Connect virtual gateway
+    - vpn: VPN gateway
+    - 
+    - Peering: Peering connection that connects enterprise routers from different regions through Cloud Connect
+    -
+  attachments.[N].resource_project_id
+    string    ID of the project that the resource belongs to
+  attachments.[N].associated
+    boolean    Whether the attachment is associated.
+  attachments.[N].route_table_id
+    string    Association route table ID
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

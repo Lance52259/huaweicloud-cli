@@ -51,13 +51,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "agent": {
-      "agent_id": "value",
-      "agent_type": "value",
-      "agent_version": "value",
-      "host_ip": "value",
-      "host_name": "value",
-      "host_nickname": "value",
-      "host_os": "value"
+      "agent_id": "string",
+      "agent_type": "string",
+      "agent_version": "string",
+      "host_ip": "string",
+      "host_name": "string",
+      "host_nickname": "string",
+      "host_os": "string"
     }
   },
   "path": {

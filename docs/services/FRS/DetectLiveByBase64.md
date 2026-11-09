@@ -65,10 +65,10 @@ hcloud FRS DetectLiveByBase64 --skeleton
 ```json
 {
   "body": {
-    "action_time": "value",
-    "actions": "value",
-    "nod_threshold": 1,
-    "video_base64": "value"
+    "action_time": "string",
+    "actions": "string",
+    "nod_threshold": 0,
+    "video_base64": "string"
   },
   "path": {
     "project_id": "value"

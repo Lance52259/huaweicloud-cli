@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "expire_time": 1,
-    "secret_binary": "value",
-    "secret_string": "value",
+    "expire_time": 1581507580000,
+    "secret_binary": "this is a demo secret binary",
+    "secret_string": "this is a demo secret string",
     "version_stages": [
       {}
     ]

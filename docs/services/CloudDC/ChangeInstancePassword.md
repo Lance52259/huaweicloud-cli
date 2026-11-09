@@ -58,7 +58,7 @@ hcloud CloudDC ChangeInstancePassword --skeleton
     "instance_id_set": [
       {}
     ],
-    "new_password": "value"
+    "new_password": "Qwe@123asda"
   },
   "path": {
     "project_id": "value"

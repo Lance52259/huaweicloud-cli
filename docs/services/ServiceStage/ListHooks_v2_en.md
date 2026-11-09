@@ -38,14 +38,12 @@ hcloud ServiceStage ListHooks/v2 --cli-profile=profileName --project_id=value --
 Successful response (HTTP 200) fields:
 
 ```text
-  hooks
-    array    Hook list.
-  hooks.callback_url
-    string    Callback URL.
-  hooks.id
+  hooks.[N].id
     string    Hook ID.
-  hooks.type
+  hooks.[N].type
     string    Hook type.
+  hooks.[N].callback_url
+    string    Callback URL.
 ```
 
 ## Output Examples

@@ -34,31 +34,29 @@ hcloud DLI ListDatasourceConnections --cli-profile=profileName --project_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
-  connections
-    array    跨源连接信息列表。
-  connections.cluster_name
+  connections.[N].cluster_name
     string    Serverless Spark队列名称。SQL队列模式下建立的跨源连接，该字段为空。
-  connections.connection_id
+  connections.[N].connection_id
     string    连接ID，用于标识跨源连接的UUID。
-  connections.connection_url
+  connections.[N].connection_url
     string    用于建立跨源关联表时，需要使用到的连接url。
-  connections.create_time
+  connections.[N].create_time
     integer    创建连接的时间。为UTC的时间戳。
-  connections.destination
+  connections.[N].destination
     string    创建连接时，用户填写的队列的访问地址。
-  connections.is_success
+  connections.[N].is_success
     boolean    执行请求是否成功。“true”表示请求执行成功。
-  connections.message
+  connections.[N].message
     string    系统提示信息，执行成功时，信息为空。
-  connections.name
+  connections.[N].name
     string    创建连接时，用户自定义的连接名称。
-  connections.process
+  connections.[N].process
     number    正在创建的跨源连接进度，显示0.0至1.0代表0%至100%。
-  connections.queue_list
-    array    当前跨源已绑定的队列名
-  connections.service
+  connections.[N].queue_list.[N]
+    array<string>    当前跨源已绑定的队列名
+  connections.[N].service
     string    创建连接时，用户指定的对端服务（CloudTable/CloudTable.OpenTSDB/MRS.OpenTSDB/DWS/RDS/CSS）。
-  connections.state
+  connections.[N].state
     string    连接状态。CREATING：跨源连接正在创建中；ACTIVE：跨源连接创建成功，与目的地址连接正常；FAILED：跨源连接创建失败；DELETED：跨源连接已被删除。
   count
     integer    总数

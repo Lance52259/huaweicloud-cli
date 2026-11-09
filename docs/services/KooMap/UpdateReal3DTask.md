@@ -73,18 +73,18 @@ hcloud KooMap UpdateReal3DTask --skeleton
 ```json
 {
   "body": {
-    "coordinate_sys": "value",
-    "folder_code": "value",
+    "coordinate_sys": "string",
+    "folder_code": "string",
     "modeling_params": {
-      "accuracy": "value",
-      "key_point_limit": "value",
-      "mesh_accuracy": "value",
-      "tie_point_limit": "value"
+      "accuracy": "string",
+      "key_point_limit": "string",
+      "mesh_accuracy": "string",
+      "tie_point_limit": "string"
     },
-    "modeling_type": "value",
-    "task_description": "value",
-    "task_name": "value",
-    "task_type": "value"
+    "modeling_type": "string",
+    "task_description": "string",
+    "task_name": "string",
+    "task_type": "string"
   },
   "path": {
     "task_id": "value",

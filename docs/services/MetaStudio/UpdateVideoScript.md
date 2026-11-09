@@ -333,66 +333,66 @@ hcloud MetaStudio UpdateVideoScript --skeleton
 {
   "body": {
     "action_config": {
-      "action_interval": 1
+      "action_interval": 0
     },
     "audio_files": {
       "audio_file_url": [
         {
-          "audio_file_download_url": "value",
-          "audio_file_upload_url": "value",
+          "audio_file_download_url": "https://{endpoint}/a5d295cdb345c11bd9f36bc22ced3a7a/test.mp3?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
+          "audio_file_upload_url": "https://{endpoint}/?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Policy=eyJleHBpcmF0aW9uIjoiMjAyMy0wNi0wOFQwODoxMDo0NFoiLCJjb25kaXRpb25zIjpbeyJidWNrZXQiOiJ0ZXN0LTk5ODUifSxbInN0YXJ0cy13aXRoIiwiJGtleSIsInRlc3QiXV19\u0026prefix=a5d295cdb345c11bd9f36bc22ced3a7a\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
           "audio_id": 1,
           "sequence_no": 1
         }
       ]
     },
     "background_music_config": {
-      "music_asset_id": "value",
-      "volume": 1
+      "music_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7b",
+      "volume": 0
     },
-    "model_asset_id": "value",
-    "model_asset_type": "value",
-    "priv_data": "value",
+    "model_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7a",
+    "model_asset_type": "HUMAN_MODEL_2D",
+    "priv_data": "string",
     "review_config": {
       "no_need_review": true
     },
-    "script_description": "value",
-    "script_name": "value",
+    "script_description": "课件",
+    "script_name": "大自然的传说",
     "shoot_scripts": [
       {}
     ],
     "video_config": {
-      "bitrate": 1,
-      "clip_mode": "value",
-      "codec": "value",
-      "dx": 1,
-      "dy": 1,
-      "frame_rate": "value",
-      "height": 1,
+      "bitrate": 0,
+      "clip_mode": "RESIZE",
+      "codec": "H264",
+      "dx": 256,
+      "dy": 0,
+      "frame_rate": "24",
+      "height": 0,
       "is_enable_super_resolution": true,
       "is_end_at_first_frame": true,
       "is_subtitle_enable": true,
       "is_vocabulary_config_enable": true,
-      "output_external_url": "value",
+      "output_external_url": "https://{endpoint}/a5d295cdb345c11bd9f36bc22ced3a7a/test.mp3?AccessKeyId=dnhlruEz0ZPD8Y8wnodo\u0026Signature=E94GDa%2Bt3L%2F9mTnNXpFfGGFEe7c%3D",
       "subtitle_config": {
-        "dx": 1,
-        "dy": 1,
-        "font_color": "value",
-        "font_name": "value",
-        "font_size": 1,
-        "h": 1,
-        "opacity": 1,
-        "stroke_color": "value",
-        "stroke_thickness": 1,
-        "w": 1
+        "dx": 256,
+        "dy": 0,
+        "font_color": "string",
+        "font_name": "string",
+        "font_size": 0,
+        "h": 0,
+        "opacity": 0.5,
+        "stroke_color": "string",
+        "stroke_thickness": 0,
+        "w": 0
       },
-      "width": 1
+      "width": 0
     },
-    "view_mode": "value",
+    "view_mode": "LANDSCAPE",
     "voice_config": {
-      "pitch": 1,
-      "speed": 1,
-      "voice_asset_id": "value",
-      "volume": 1
+      "pitch": 0,
+      "speed": 0,
+      "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+      "volume": 0
     }
   },
   "path": {

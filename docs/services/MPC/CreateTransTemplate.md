@@ -275,42 +275,42 @@ hcloud MPC CreateTransTemplate --skeleton
 {
   "body": {
     "audio": {
-      "bitrate": 1,
-      "channels": 1,
-      "codec": 1,
-      "output_policy": "value",
-      "sample_rate": 1
+      "bitrate": 0,
+      "channels": 0,
+      "codec": 0,
+      "output_policy": "transcode",
+      "sample_rate": 0
     },
     "common": {
       "PVC": true,
-      "PVC_strength": "value",
-      "PVC_version": "value",
+      "PVC_strength": "string",
+      "PVC_version": "string",
       "QDS": true,
-      "dash_interval": 1,
-      "hls_interval": 1,
-      "pack_type": 1
+      "dash_interval": 0,
+      "hls_interval": 0,
+      "pack_type": 0
     },
-    "template_name": "value",
-    "tenant_id": "value",
+    "template_name": "string",
+    "tenant_id": "string",
     "video": {
       "GOP_structure": true,
-      "aspect_ratio": 1,
-      "bframes_count": 1,
-      "bitrate": 1,
-      "black_cut": 1,
-      "codec": 1,
-      "frame_rate": 1,
-      "height": 1,
-      "level": 1,
-      "max_iframes_interval": 1,
-      "output_policy": "value",
-      "preset": 1,
-      "profile": 1,
-      "ref_frames_count": 1,
-      "sr_factor": "value",
-      "stream_name": "value",
+      "aspect_ratio": 0,
+      "bframes_count": 0,
+      "bitrate": 0,
+      "black_cut": 0,
+      "codec": 0,
+      "frame_rate": 0,
+      "height": 0,
+      "level": 0,
+      "max_iframes_interval": 0,
+      "output_policy": "transcode",
+      "preset": 0,
+      "profile": 0,
+      "ref_frames_count": 0,
+      "sr_factor": "string",
+      "stream_name": "string",
       "sync_timestamp": true,
-      "width": 1
+      "width": 0
     }
   },
   "path": {

@@ -68,21 +68,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "app_ids": [
       {}
     ],
-    "authorization_type": "value",
+    "authorization_type": "ALL_USER",
     "del_users": [
       {
-        "account": "value",
-        "account_type": "value",
-        "domain": "value",
-        "platform_type": "value"
+        "account": "zhangsan******@test.com",
+        "account_type": "SIMPLE",
+        "domain": "siv.**.huawei.com",
+        "platform_type": "AD"
       }
     ],
     "users": [
       {
-        "account": "value",
-        "account_type": "value",
-        "domain": "value",
-        "platform_type": "value"
+        "account": "zhangsan******@test.com",
+        "account_type": "SIMPLE",
+        "domain": "siv.**.huawei.com",
+        "platform_type": "AD"
       }
     ]
   },

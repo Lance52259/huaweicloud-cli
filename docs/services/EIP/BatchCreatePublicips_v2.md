@@ -79,29 +79,29 @@ hcloud EIP BatchCreatePublicips/v2 --skeleton
 {
   "body": {
     "bandwidth": {
-      "charge_mode": "value",
-      "id": "value",
-      "name": "value",
-      "share_type": "value",
-      "size": 1
+      "charge_mode": "bandwidth",
+      "id": "string",
+      "name": "string",
+      "share_type": "PER",
+      "size": 5
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "publicip": {
-      "enterprise_project_id": "value",
-      "id": "value",
-      "ip_version": "value",
+      "enterprise_project_id": "string",
+      "id": "string",
+      "ip_version": "string",
       "profile": {
-        "order_id": "value",
-        "product_id": "value",
-        "region_id": "value",
-        "user_id": "value"
+        "order_id": "string",
+        "product_id": "string",
+        "region_id": "string",
+        "user_id": "string"
       },
       "tags": [
         {}
       ],
-      "type": "value"
+      "type": "5_bgp"
     },
-    "publicip_number": 1
+    "publicip_number": 0
   },
   "path": {
     "project_id": "value"

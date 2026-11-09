@@ -54,14 +54,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "exclude_characters": "value",
+    "exclude_characters": "string",
     "exclude_lowercase": true,
     "exclude_numbers": true,
     "exclude_punctuation": true,
     "exclude_uppercase": true,
     "include_space": true,
-    "length": 1,
-    "password_policy_name": "value",
+    "length": 0,
+    "password_policy_name": "string",
     "require_each_included_type": true
   },
   "path": {

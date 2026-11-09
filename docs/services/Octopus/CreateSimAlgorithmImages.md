@@ -28,9 +28,7 @@ A DRF ViewSet for algorithm image.
   --keyword
     required    string    body    算法关键字
   --type
-    required    string    body    镜像类型
-    
-    * `build` - Build
+    required    string    body    * `build` - Build
     * `upload` - Upload
   --updated_at
     required    number    body    -
@@ -59,16 +57,16 @@ hcloud Octopus CreateSimAlgorithmImages --skeleton
 ```json
 {
   "body": {
-    "algorithm": "value",
-    "command": "value",
-    "created_at": 1,
-    "id": 1,
-    "keyword": "value",
-    "type": "value",
-    "updated_at": 1,
-    "url": "value",
-    "version": "value",
-    "workspace": "value"
+    "algorithm": "string",
+    "command": "string",
+    "created_at": 0,
+    "id": 0,
+    "keyword": "string",
+    "type": {},
+    "updated_at": 0,
+    "url": "string",
+    "version": "string",
+    "workspace": "string"
   },
   "path": {
     "project_id": "value"
@@ -91,29 +89,27 @@ hcloud Octopus CreateSimAlgorithmImages --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 201）字段：
 
 ```text
-  algorithm
-    string    算法
-  command
-    string    运行命令
-  created_at
-    number    -
-  id
-    integer    -
-  keyword
-    string    算法关键字
-  type
-    object    镜像类型
-    
-    * `build` - Build
-    * `upload` - Upload
-  updated_at
-    number    -
   url
     string    -
+  id
+    integer    -
+  created_at
+    number    -
+  updated_at
+    number    -
+  type
+    string    * `build` - Build
+    * `upload` - Upload
   version
     string    镜像版本
+  command
+    string    运行命令
   workspace
     string    运行目录，构建类型需要
+  keyword
+    string    算法关键字
+  algorithm
+    string    算法
 ```
 
 ## 输出示例

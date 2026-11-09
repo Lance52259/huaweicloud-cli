@@ -21,15 +21,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --id
     required    string    path    Instance ID.
   --gcbandwidths.[N]
-    required    object    body    Detailed information about the instance that the global connection bandwidth is bound to.
-  --gcbandwidths.[N].project_id
-    required    string    body    Project ID of the region where the instance is located.
-  --gcbandwidths.[N].resource_id
-    required    string    body    Instance ID. The ID can contain 1 to 36 characters, including letters, digits, underscores (_), and hyphens (-).
-  --gcbandwidths.[N].resource_type
-    required    string    body    Instance type.
-  --gcbandwidths.[N].region_id
-    optional    string    body    Region where the instance is located. If this parameter is left blank, the default value is **global**.
+    required    array<string>    body    Detailed information about the instance that the global connection bandwidth is bound to.
 ```
 
 ## Examples
@@ -50,17 +42,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "gcbandwidths": [
-      {
-        "project_id": "value",
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_type": "value"
-      }
+      {}
     ]
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -77,6 +64,14 @@ hcloud CC AssociateGlobalConnectionBandwidthInstance/v3 --cli-profile=profileNam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  gcbandwidths.[N]
+    array<string>    Response to the operation for binding a global connection bandwidth to an instance
+```
 
 ## Output Examples
 

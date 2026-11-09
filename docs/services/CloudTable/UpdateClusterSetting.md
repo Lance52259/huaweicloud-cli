@@ -50,12 +50,12 @@ hcloud CloudTable UpdateClusterSetting --skeleton
   "body": {
     "hbase_modify_settings": [
       {
-        "id": "value",
-        "new_value": "value",
-        "parm_name": "value"
+        "id": "string",
+        "new_value": "string",
+        "parm_name": "string"
       }
     ],
-    "is_reboot": "value"
+    "is_reboot": "string"
   },
   "path": {
     "cluster_id": "value",

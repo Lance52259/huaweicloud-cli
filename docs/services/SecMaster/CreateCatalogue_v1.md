@@ -67,17 +67,17 @@ hcloud SecMaster CreateCatalogue/v1 --skeleton
 ```json
 {
   "body": {
-    "catalogue_address": "value",
-    "layout_id": "value",
-    "layout_name": "value",
-    "parent_alias_en": "value",
-    "parent_alias_zh": "value",
-    "parent_catalogue": "value",
-    "publisher_name": "value",
-    "second_alias_en": "value",
-    "second_alias_zh": "value",
-    "second_catalogue": "value",
-    "second_catalogue_code": "value"
+    "catalogue_address": "/ssa/workspace/soc/custom",
+    "layout_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "layout_name": "test",
+    "parent_alias_en": "parent_alias_en",
+    "parent_alias_zh": "alias_zh",
+    "parent_catalogue": "parent_catalogue",
+    "publisher_name": "publisher",
+    "second_alias_en": "alias_en",
+    "second_alias_zh": "alias_zh",
+    "second_catalogue": "second",
+    "second_catalogue_code": "alert"
   },
   "path": {
     "project_id": "value",

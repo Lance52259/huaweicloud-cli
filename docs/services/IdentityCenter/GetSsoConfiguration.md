@@ -32,6 +32,24 @@ hcloud IdentityCenter GetSsoConfiguration --cli-profile=profileName --instance_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  sso_configuration
+    string    IAM Identity Center 实例配置信息
+  sso_configuration.mfa_mode
+    string    MFA生效模式
+  sso_configuration.no_mfa_signin_behavior
+    string    未注册MFA情况下，可选择的登录行为
+  sso_configuration.no_password_signin_behavior
+    string    没有密码情况下登录的行为
+  sso_configuration.allowed_mfa_types.[N]
+    array<string>    允许的MFA类型
+  sso_configuration.session_configuration
+    string    会话生效配置
+  sso_configuration.session_configuration.max_authentication_age
+    string    会话生效时间
+```
 
 ## 输出示例
 

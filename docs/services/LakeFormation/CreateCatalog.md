@@ -54,16 +54,16 @@ hcloud LakeFormation CreateCatalog --skeleton
 ```json
 {
   "body": {
-    "branch_name": "value",
-    "catalog_name": "value",
+    "branch_name": "string",
+    "catalog_name": "hive",
     "database_location_list": [
       {}
     ],
-    "description": "value",
-    "location": "value",
-    "owner": "value",
-    "owner_source": "value",
-    "owner_type": "value"
+    "description": "string",
+    "location": "obs://location/uri/",
+    "owner": "admin",
+    "owner_source": "IAM",
+    "owner_type": "USER"
   },
   "path": {
     "instance_id": "value",

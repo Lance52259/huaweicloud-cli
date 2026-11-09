@@ -48,8 +48,8 @@ hcloud DataArtsStudio ImportSecurityBuiltinCategoryGroups --skeleton
   "body": {
     "rule_secrecy_level_list": [
       {
-        "builtin_rule_id": "value",
-        "secrecy_level": "value"
+        "builtin_rule_id": "string",
+        "secrecy_level": "string"
       }
     ]
   },

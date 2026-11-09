@@ -58,20 +58,20 @@ hcloud ModelArts CreateWorkflowSchedule --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "content": {
       "{*}": "value"
     },
-    "created_at": "value",
+    "created_at": "string",
     "enable": true,
     "policies": {
-      "on_failure": "value",
-      "on_running": "value"
+      "on_failure": "string",
+      "on_running": "string"
     },
-    "type": "value",
-    "user_id": "value",
-    "uuid": "value",
-    "workflow_id": "value"
+    "type": "string",
+    "user_id": "string",
+    "uuid": "string",
+    "workflow_id": "string"
   },
   "path": {
     "project_id": "value",

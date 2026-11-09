@@ -20,8 +20,6 @@
     required    string    path    账号ID。
   --site_network_id
     required    string    path    分支网络的ID。
-  --site_network_policy
-    required    object    body    -
   --site_network_policy.created_at
     required    string    body    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
   --site_network_policy.domain_id
@@ -62,19 +60,19 @@ hcloud CC CreateSiteNetworkPolicy/v3 --skeleton
 {
   "body": {
     "site_network_policy": {
-      "created_at": "value",
-      "description": "value",
-      "domain_id": "value",
-      "id": "value",
-      "name": "value",
-      "topology": "value",
-      "updated_at": "value",
+      "created_at": "string",
+      "description": "description",
+      "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
+      "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "name": "name",
+      "topology": "mesh",
+      "updated_at": "string",
       "version": 1
     }
   },
   "path": {
-    "domain_id": "value",
-    "site_network_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   }
 }
 ```
@@ -96,24 +94,26 @@ hcloud CC CreateSiteNetworkPolicy/v3 --cli-profile=profileName --cli-jsonInput=r
 ```text
   request_id
     string    请求ID。
-  site_network_policy
-    string    -
   site_network_policy.id
-    string    -
+    string    实例ID。
   site_network_policy.name
-    string    -
+    string    实例名称。
   site_network_policy.description
     string    实例描述。不支持 <>。
   site_network_policy.version
-    string    -
+    integer    版本标识符
   site_network_policy.created_at
     string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
   site_network_policy.updated_at
     string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
   site_network_policy.domain_id
-    string    -
+    string    实例所属账号ID。
   site_network_policy.topology
-    string    -
+    string    拓扑结构。
+    - p2p（点对点拓扑）
+    - mesh （网状拓扑）
+    - star （星形拓扑）
+    - hybrid （混合拓扑）
 ```
 
 ## 输出示例
@@ -122,17 +122,7 @@ hcloud CC CreateSiteNetworkPolicy/v3 --cli-profile=profileName --cli-jsonInput=r
 
 ```json
 {
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-  "site_network_policy": {
-    "created_at": "string",
-    "description": "description",
-    "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-    "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "name": "name",
-    "topology": "mesh",
-    "updated_at": "string",
-    "version": 1
-  }
+  "site_network_policy": {}
 }
 ```
 

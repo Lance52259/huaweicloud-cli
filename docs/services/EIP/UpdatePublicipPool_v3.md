@@ -87,29 +87,29 @@ hcloud EIP UpdatePublicipPool/v3 --skeleton
         {}
       ],
       "billing_info": {
-        "order_id": "value",
-        "product_id": "value"
+        "order_id": "string",
+        "product_id": "string"
       },
-      "created_at": "value",
-      "description": "value",
-      "enterprise_project_id": "value",
-      "id": "value",
-      "name": "value",
-      "per_bandwidth_type": "value",
-      "project_id": "value",
-      "public_border_group": "value",
+      "created_at": "string",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "id": "string",
+      "name": "string",
+      "per_bandwidth_type": "string",
+      "project_id": "string",
+      "public_border_group": "string",
       "shared": true,
-      "size": 1,
-      "status": "value",
+      "size": 0,
+      "status": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "type": "value",
-      "updated_at": "value",
-      "used": 1
+      "type": "spec_bgp",
+      "updated_at": "string",
+      "used": 0
     }
   },
   "path": {

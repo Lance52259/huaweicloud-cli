@@ -70,6 +70,60 @@ hcloud DLI ListElasticResourcePools --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  count
+    integer    数量
+  elastic_resource_pools.[N].actual_cu
+    integer    实际cu数量
+  elastic_resource_pools.[N].charging_mode
+    integer    计费类型
+  elastic_resource_pools.[N].cidr_in_vpc
+    string    子网
+  elastic_resource_pools.[N].create_time
+    integer    创建时间
+  elastic_resource_pools.[N].current_cu
+    integer    当前cu数量
+  elastic_resource_pools.[N].description
+    string    资源池描述
+  elastic_resource_pools.[N].elastic_resource_pool_name
+    string    资源池名称
+  elastic_resource_pools.[N].enterprise_project_id
+    string    企业项目ID
+  elastic_resource_pools.[N].fail_reason
+    string    创建失败原因
+  elastic_resource_pools.[N].id
+    integer    资源池id
+  elastic_resource_pools.[N].ipv6_cidr_in_subnet
+    string    IPv6子网网段
+  elastic_resource_pools.[N].ipv6_enable
+    boolean    是否启用IPv6
+  elastic_resource_pools.[N].label.{*}
+    string    弹性资源池属性字段。默认为标准版弹性资源池；{"spec":"basic"}标识基础版弹性资源池；{"billing_spec_code":"developer"}标识开发者弹性资源池。目前不支持其它属性设置。
+  elastic_resource_pools.[N].manager
+    string    弹性资源池类型
+  elastic_resource_pools.[N].max_cu
+    integer    最大cu数量
+  elastic_resource_pools.[N].min_cu
+    integer    最小cu数量
+  elastic_resource_pools.[N].owner
+    string    用户名
+  elastic_resource_pools.[N].prepay_cu
+    integer    预付费cu数量
+  elastic_resource_pools.[N].queues.[N]
+    array<string>    -
+  elastic_resource_pools.[N].resource_id
+    string    资源ID
+  elastic_resource_pools.[N].status
+    string    状态
+  elastic_resource_pools.[N].update_time
+    integer    更新时间
+  is_success
+    boolean    是否成功
+  message
+    string    消息
+```
 
 ## 输出示例
 

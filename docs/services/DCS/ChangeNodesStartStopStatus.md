@@ -46,7 +46,7 @@ hcloud DCS ChangeNodesStartStopStatus --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "start",
     "node_ids": [
       {}
     ]

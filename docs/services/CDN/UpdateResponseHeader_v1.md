@@ -54,12 +54,12 @@ hcloud CDN UpdateResponseHeader/v1 --skeleton
 {
   "body": {
     "headers": {
-      "Access-Control-Allow-Methods": "value",
-      "Access-Control-Allow-Origin": "value",
-      "Access-Control-Expose-Headers": "value",
-      "Access-Control-Max-Age": "value",
-      "Content-Disposition": "value",
-      "Content-Language": "value"
+      "Access-Control-Allow-Methods": "string",
+      "Access-Control-Allow-Origin": "string",
+      "Access-Control-Expose-Headers": "string",
+      "Access-Control-Max-Age": "string",
+      "Content-Disposition": "string",
+      "Content-Language": "string"
     }
   },
   "path": {

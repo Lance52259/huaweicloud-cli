@@ -49,8 +49,8 @@ hcloud IEF CreateConfigMap --skeleton
       "configs": {
         "{*}": "value"
       },
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

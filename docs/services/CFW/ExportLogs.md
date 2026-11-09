@@ -120,20 +120,20 @@ hcloud CFW ExportLogs --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": 1742442512000,
     "filters": [
       {
-        "field": "value",
-        "operator": "value",
+        "field": "protocol",
+        "operator": "equals",
         "values": [
           {}
         ]
       }
     ],
-    "log_type": "value",
-    "start_time": 1,
-    "time_zone": "value",
-    "type": "value"
+    "log_type": "internet",
+    "start_time": 1742442512000,
+    "time_zone": "string",
+    "type": "attack"
   },
   "path": {
     "fw_instance_id": "value",

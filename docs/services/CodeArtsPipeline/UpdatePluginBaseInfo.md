@@ -146,18 +146,18 @@ hcloud CodeArtsPipeline UpdatePluginBaseInfo --skeleton
 ```json
 {
   "body": {
-    "business_type": "value",
-    "business_type_display_name": "value",
-    "description": "value",
-    "display_name": "value",
-    "icon_url": "value",
-    "is_private": 1,
-    "maintainers": "value",
-    "plugin_composition_type": "value",
-    "plugin_name": "value",
-    "region": "value",
-    "runtime_attribution": "value",
-    "unique_id": "value"
+    "business_type": "Build",
+    "business_type_display_name": "构建",
+    "description": "这是一个测试插件",
+    "display_name": "测试插件",
+    "icon_url": "string",
+    "is_private": 0,
+    "maintainers": "string",
+    "plugin_composition_type": "string",
+    "plugin_name": "my-test-plugin",
+    "region": "{region}",
+    "runtime_attribution": "agent",
+    "unique_id": "string"
   },
   "path": {
     "domain_id": "value"

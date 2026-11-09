@@ -73,11 +73,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "extendParam": {
-      "charge_mode": "value",
+      "charge_mode": "prePaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     }
   },
   "path": {

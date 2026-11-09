@@ -34,6 +34,64 @@ hcloud CodeArtsRepo TransferGroup/v4 --cli-profile=profileName --group_id=1 --ow
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    代码组id
+  full_name
+    string    代码组全名称
+  full_path
+    string    代码组全路径
+  my_role.id
+    integer    成员id
+  my_role.access_level
+    integer    成员角色值
+  my_role.role_namecn
+    string    角色中文名称
+  my_role.role_namen
+    string    角色名称
+  my_role.source_id
+    integer    来源代码组id
+  my_role.source_type
+    string    来源类型
+  my_role.user_id
+    integer    用户id
+  my_role.notification_level
+    integer    提示级别
+  my_role.created_at
+    string    创建时间
+  my_role.updated_at
+    string    更新时间
+  my_role.created_by_id
+    integer    创建者id
+  my_role.invite_email
+    string    邀请邮箱
+  my_role.invite_token
+    string    邀请token
+  my_role.invite_accepted_at
+    string    邀请接受时间
+  my_role.requested_at
+    string    请求时间
+  my_role.expires_at
+    string    过期时间
+  my_role.limited
+    boolean    限制
+  my_role.isProjectAdmin
+    integer    是否为项目管理员
+  my_role.isGroupCreator
+    integer    是否为组织创建者
+  my_role.isRepoCreator
+    integer    是否仓库创建者
+  my_role.roleShowFlag
+    integer    展示标记
+  name
+    string    代码组名称
+  parent_id
+    integer    代码组父级id
+  creator_id
+    integer    代码组所有者id
+```
 
 ## 输出示例
 

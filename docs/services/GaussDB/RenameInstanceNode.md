@@ -46,8 +46,8 @@ hcloud GaussDB RenameInstanceNode --skeleton
   "body": {
     "node_list": [
       {
-        "name": "value",
-        "node_id": "value"
+        "name": "string",
+        "node_id": "string"
       }
     ]
   },

@@ -69,16 +69,16 @@ hcloud MetaStudio CreateTtsAudition --skeleton
 ```json
 {
   "body": {
-    "business_type": "value",
-    "channels": 1,
-    "emotion": "value",
+    "business_type": "string",
+    "channels": 0,
+    "emotion": "string",
     "is_vocabulary_config_enable": true,
-    "pitch": 1,
-    "speed": 1,
-    "style": "value",
-    "text": "value",
-    "tts_text": "value",
-    "volume": 1
+    "pitch": 0,
+    "speed": 0,
+    "style": "string",
+    "text": "string",
+    "tts_text": "string",
+    "volume": 100
   },
   "path": {
     "project_id": "value"

@@ -106,6 +106,25 @@ hcloud GaussDBforNoSQL ShowApplicableInstances --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    **Definition**
+    Maximum number of instances that the parameter can be applied to
+    **Range**
+    N/A
+  instances.[N].id
+    string    **Definition**
+    Instance ID
+    **Range**
+    N/A
+  instances.[N].name
+    string    **Definition**
+    Instance name
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

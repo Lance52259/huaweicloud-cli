@@ -27,8 +27,8 @@
     optional    integer    query    分页偏移量
   --page_reverse
     optional    boolean    query    分页参数
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
 ```
@@ -53,14 +53,16 @@ hcloud DC ListVifPeerDetections --skeleton
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -82,27 +84,25 @@ hcloud DC ListVifPeerDetections --cli-profile=profileName --cli-jsonInput=reques
 ```text
   request_id
     string    请求id
-  vif_peer_detections
-    array    -
-  vif_peer_detections.domain_id
-    string    账号id
-  vif_peer_detections.end_time
-    string    探测结束时间
-  vif_peer_detections.id
+  vif_peer_detections.[N].id
     string    虚拟接口对等体连通性探测实例uuid
-  vif_peer_detections.loss_ratio
-    integer    丢包率
-  vif_peer_detections.project_id
+  vif_peer_detections.[N].vif_peer_id
+    string    虚拟接口对等体实例uuid
+  vif_peer_detections.[N].project_id
     string    租户id
-  vif_peer_detections.start_time
+  vif_peer_detections.[N].domain_id
+    string    账号id
+  vif_peer_detections.[N].start_time
     string    探测开始时间
-  vif_peer_detections.status
+  vif_peer_detections.[N].end_time
+    string    探测结束时间
+  vif_peer_detections.[N].status
     string    探测状态，取值范围：
     - processing: 探测处理中
     - complete: 探测完成
     - error: 探测异常退出
-  vif_peer_detections.vif_peer_id
-    string    虚拟接口对等体实例uuid
+  vif_peer_detections.[N].loss_ratio
+    integer    丢包率
 ```
 
 ## 输出示例

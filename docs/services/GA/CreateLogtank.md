@@ -45,10 +45,10 @@ hcloud GA CreateLogtank --skeleton
 {
   "body": {
     "logtank": {
-      "log_group_id": "value",
-      "log_stream_id": "value",
-      "resource_id": "value",
-      "resource_type": "value"
+      "log_group_id": "0b43cca4-a11a-4444-8ac5-2feee53a48ab",
+      "log_stream_id": "43afe287-2a2d-4bf2-a67d-8a027b9ed80c",
+      "resource_id": "78d425da-4d5f-422f-b13b-40aa3f49bc55",
+      "resource_type": "LISTENER"
     }
   }
 }
@@ -66,6 +66,38 @@ hcloud GA CreateLogtank --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  logtank.id
+    string    云日志ID。
+  logtank.domain_id
+    string    租户ID。
+  logtank.project_id
+    string    项目ID。
+  logtank.resource_type
+    string    云日志的资源类型。
+    取值范围：
+    LISTENER：监听器
+  logtank.resource_id
+    string    开启云日志的资源ID。
+  logtank.log_group_id
+    string    云日志组ID。
+  logtank.log_stream_id
+    string    云日志流ID。
+  logtank.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  logtank.created_at
+    string    创建时间。
+  logtank.updated_at
+    string    更新时间。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

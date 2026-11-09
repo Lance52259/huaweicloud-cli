@@ -61,23 +61,23 @@ hcloud GES CreateScenes2/v2 --skeleton
           {
             "algorithm_requests": [
               {
-                "api": "value",
-                "command": "value"
+                "api": "string",
+                "command": "string"
               }
             ],
-            "description": "value",
-            "name": "value",
+            "description": "string",
+            "name": "string",
             "params": [
               {
-                "default_value": "value",
-                "name": "value",
-                "type": "value"
+                "default_value": "string",
+                "name": "string",
+                "type": "string"
               }
             ]
           }
         ],
-        "description": "value",
-        "scene": "value"
+        "description": "string",
+        "scene": "string"
       }
     ]
   },

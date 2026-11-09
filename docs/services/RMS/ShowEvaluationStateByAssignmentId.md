@@ -32,6 +32,20 @@ hcloud RMS ShowEvaluationStateByAssignmentId --cli-profile=profileName --domain_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  policy_assignment_id
+    string    规则ID
+  state
+    string    评估任务执行状态
+  start_time
+    string    评估任务开始时间
+  end_time
+    string    评估任务结束时间
+  error_message
+    string    评估任务失败信息
+```
 
 ## 输出示例
 

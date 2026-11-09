@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data": {
-      "attributes": "value",
-      "event_type": "value",
-      "name": "value",
-      "operation": "value",
-      "timestamp": 1,
-      "topic": "value"
+      "attributes": "string",
+      "event_type": "string",
+      "name": "string",
+      "operation": "string",
+      "timestamp": 0,
+      "topic": "string"
     }
   },
   "path": {
@@ -75,6 +75,14 @@ hcloud DLI CreateIefSystemEvents --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

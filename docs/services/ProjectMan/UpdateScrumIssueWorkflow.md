@@ -93,12 +93,12 @@ hcloud ProjectMan UpdateScrumIssueWorkflow --skeleton
 ```json
 {
   "body": {
-    "assigned_to_id": "value",
-    "id": 1,
-    "notes": "value",
-    "projectUUId": "value",
-    "status_id": 1,
-    "type": "value"
+    "assigned_to_id": 233087,
+    "id": 69912481,
+    "notes": "",
+    "projectUUId": "056848ae18f2406a992ed3aff704a7e1",
+    "status_id": 2,
+    "type": "scrum"
   }
 }
 ```

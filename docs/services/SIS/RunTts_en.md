@@ -51,14 +51,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "config": {
-      "audio_format": "value",
-      "pitch": 1,
-      "property": "value",
-      "sample_rate": "value",
-      "speed": 1,
-      "volume": 1
+      "audio_format": "wav",
+      "pitch": 0,
+      "property": "chinese_xiaoqi_common",
+      "sample_rate": "16000",
+      "speed": 0,
+      "volume": 0
     },
-    "text": "value"
+    "text": "string"
   },
   "path": {
     "project_id": "value"

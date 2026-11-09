@@ -46,10 +46,10 @@ hcloud eiHealth UpdateInitPassword/v1 --skeleton
 ```json
 {
   "body": {
-    "code": "value",
-    "method": "value",
-    "new_password": "value",
-    "original_password": "value"
+    "code": "string",
+    "method": "string",
+    "new_password": "New_Password@",
+    "original_password": "Original_Password@"
   },
   "path": {
     "project_id": "value",

@@ -96,24 +96,24 @@ hcloud ROMA UpdateLiveDataApiV2 --skeleton
 ```json
 {
   "body": {
-    "api_signature_id": "value",
-    "content_type": "value",
-    "description": "value",
-    "method": "value",
-    "name": "value",
+    "api_signature_id": "string",
+    "content_type": "json",
+    "description": "string",
+    "method": "GET",
+    "name": "string",
     "parameters": [
       {
-        "default": "value",
-        "description": "value",
-        "in": "value",
-        "name": "value",
+        "default": "string",
+        "description": "string",
+        "in": "Headers",
+        "name": "string",
         "required": true
       }
     ],
-    "path": "value",
+    "path": "string",
     "return_format": true,
-    "roma_app_id": "value",
-    "version": "value"
+    "roma_app_id": "string",
+    "version": "string"
   },
   "path": {
     "instance_id": "value",

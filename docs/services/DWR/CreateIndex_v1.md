@@ -141,15 +141,15 @@ hcloud DWR CreateIndex/v1 --skeleton
 ```json
 {
   "body": {
-    "collection_name": "value",
+    "collection_name": "string",
     "index_param": {
-      "field_name": "value",
-      "index_name": "value",
+      "field_name": "string",
+      "index_name": "string",
       "params": {
         "{*}": "value"
       }
     },
-    "store_name": "value"
+    "store_name": "string"
   }
 }
 ```

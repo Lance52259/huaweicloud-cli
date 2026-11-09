@@ -49,11 +49,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "filter": {
-      "account_id": "value",
-      "compliance_state": "value",
-      "policy_assignment_name": "value"
+      "account_id": "string",
+      "compliance_state": "NonCompliant",
+      "policy_assignment_name": "string"
     }
   },
   "path": {
@@ -78,6 +78,26 @@ hcloud RMS ListAggregateComplianceByPolicyAssignment --cli-profile=profileName -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregate_policy_assignments.[N].policy_assignment_id
+    string    Specifies the assignment ID.
+  aggregate_policy_assignments.[N].policy_assignment_name
+    string    Specifies the assignment name.
+  aggregate_policy_assignments.[N].compliance.compliance_state
+    string    Specifies the compliance result.
+  aggregate_policy_assignments.[N].compliance.resource_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  aggregate_policy_assignments.[N].compliance.resource_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+  aggregate_policy_assignments.[N].account_id
+    string    Specifies the source account ID.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

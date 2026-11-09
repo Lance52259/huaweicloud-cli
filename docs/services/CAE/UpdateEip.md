@@ -59,15 +59,15 @@ hcloud CAE UpdateEip --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Eip",
     "spec": {
       "egress": {
-        "bandwidth_size": 1,
+        "bandwidth_size": 0,
         "enabled": true
       },
       "ingress": {
-        "bandwidth_size": 1,
+        "bandwidth_size": 0,
         "enabled": true
       }
     }

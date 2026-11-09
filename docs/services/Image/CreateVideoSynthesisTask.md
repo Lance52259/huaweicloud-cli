@@ -69,8 +69,8 @@ hcloud Image CreateVideoSynthesisTask --skeleton
         "inference": {
           "video_config": {
             "animation_duration": 1,
-            "bgm_url": "value",
-            "fps": 1,
+            "bgm_url": "https://iva-test-ml.obs.cn-north-7.ulanqab.huawei.com/bgm/ChristmasHolidays.mp3",
+            "fps": 60,
             "resolution": [
               {}
             ]

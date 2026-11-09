@@ -25,8 +25,8 @@
     optional    string    query    算子名称
   --offset
     optional    integer    query    查询偏移量
-  --output_type.[N]
-    optional    array<string>    query    输出类型
+  --output_type
+    optional    array    query    输出类型
   --sort
     optional    string    query    排序方式
   --workspace_id
@@ -57,7 +57,7 @@ hcloud Octopus QueryProcessorList --skeleton
     "limit": 1,
     "name": "value",
     "offset": 1,
-    "output_type.[N]": [
+    "output_type": [
       "value1"
     ],
     "sort": "value",
@@ -81,50 +81,44 @@ hcloud Octopus QueryProcessorList --cli-profile=profileName --cli-jsonInput=requ
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
-  payload.list
-    array    算子列表
-  payload.list.config
-    string    算子配置
-  payload.list.config.command
-    string    启动命令
-  payload.list.create_at
-    integer    创建时间，UTC标准时间毫秒时间戳
-  payload.list.description
-    string    描述
-  payload.list.id
+  payload.list.[N].id
     integer    id
-  payload.list.image_repo_id
-    integer    镜像仓库id
-  payload.list.image_version
-    integer    镜像仓库版本号
-  payload.list.name
-    string    名称
-  payload.list.output_type
-    string    输出类型
-  payload.list.project_id
-    string    项目id
-  payload.list.update_at
-    integer    更新时间，UTC标准时间毫秒时间戳
-  payload.list.user_id
+  payload.list.[N].user_id
     string    用户id
-  payload.list.visibility
+  payload.list.[N].project_id
+    string    项目id
+  payload.list.[N].output_type
+    string    输出类型
+  payload.list.[N].config
+    string    算子配置
+  payload.list.[N].config.command
+    string    启动命令
+  payload.list.[N].name
+    string    名称
+  payload.list.[N].description
+    string    描述
+  payload.list.[N].visibility
     string    可见范围
-  payload.list.workspace_id
+  payload.list.[N].update_at
+    integer    更新时间，UTC标准时间毫秒时间戳
+  payload.list.[N].create_at
+    integer    创建时间，UTC标准时间毫秒时间戳
+  payload.list.[N].image_repo_id
+    integer    镜像仓库id
+  payload.list.[N].image_version
+    integer    镜像仓库版本号
+  payload.list.[N].workspace_id
     string    工作空间id
-  payload.page_info
-    string    -
-  payload.page_info.limit
-    integer    返回个数上限
   payload.page_info.offset
     integer    查询偏移量
+  payload.page_info.limit
+    integer    返回个数上限
   payload.page_info.total
     integer    资源总数
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

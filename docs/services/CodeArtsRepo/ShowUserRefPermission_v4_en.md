@@ -85,6 +85,80 @@ hcloud CodeArtsRepo ShowUserRefPermission/v4 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  read.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  read.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  review.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  review.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  approval.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  approval.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  create_change.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  create_change.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  merge.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  merge.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  create_delete.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  create_delete.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  push.has_permission
+    boolean    **Definition:**
+    Whether the user has the permissions.
+    **Value range:**
+    **true**: Yes; **false**: No.
+  push.is_protect
+    boolean    **Definition:**
+    Whether it is protected branches.
+    **Value range:**
+    **true**: Yes; **false**: No.
+```
 
 ## Output Examples
 

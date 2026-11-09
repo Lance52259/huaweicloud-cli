@@ -74,12 +74,12 @@ hcloud COC SyncOtherResourceAgent --skeleton
   "body": {
     "resource_infos": [
       {
-        "id": "value",
-        "region_id": "value",
-        "resource_id": "value"
+        "id": "string",
+        "region_id": "string",
+        "resource_id": "string"
       }
     ],
-    "vendor": "value"
+    "vendor": "string"
   }
 }
 ```

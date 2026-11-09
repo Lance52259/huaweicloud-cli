@@ -84,6 +84,26 @@ hcloud CodeArtsRepo ListTrees/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    文件唯一标识
+  [N].name
+    string    文件名称
+  [N].type
+    string    对象类型
+  [N].path
+    string    文件路径
+  [N].mode
+    string    模式结构
+  [N].submodule_link
+    string    子模块链接
+  [N].submodule_branch
+    string    子模块分支
+  [N].md5
+    string    md5值
+```
 
 ## 输出示例
 

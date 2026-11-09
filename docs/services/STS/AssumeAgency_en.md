@@ -89,11 +89,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --policy_ids.[N]
     optional    array<string>    body    **Definition**
-    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policies.
-    Each element is the ID of a preset policy. The value can contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-). At least one character must be contained.
+    Preset policy.
     
     **Constraints**
-    The array can contain a maximum of 20 elements.
+    The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policy.
+    The value contains 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-), and must contain at least one character.
     
     **Range**
     N/A
@@ -216,29 +216,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_session_name": "value",
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "external_id": "value",
-    "policy": "value",
+    "agency_session_name": "string",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "external_id": "string",
+    "policy": "string",
     "policy_ids": [
       {}
     ],
     "provided_contexts": [
       {
-        "context_assertion": "value",
-        "context_provider_urn": "value"
+        "context_assertion": "string",
+        "context_provider_urn": "iam::system:contextProvider:IdentityCenter"
       }
     ],
-    "serial_number": "value",
-    "source_identity": "value",
+    "serial_number": "string",
+    "source_identity": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "token_code": "value",
+    "token_code": "string",
     "transitive_tag_keys": [
       {}
     ]
@@ -258,6 +258,64 @@ hcloud STS AssumeAgency --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  source_identity
+    string    **Definition**:
+    Identity declared by the initial caller in the call chain.
+    
+    **Range**:
+    N/A.
+  assumed_agency
+    string    **Definition**:
+    Information about an agency session or trust agency session.
+    
+    **Range**:
+    N/A.
+  assumed_agency.urn
+    string    **Definition**:
+    URN of an agency session or trust agency session.
+    
+    **Range**:
+    N/A
+  assumed_agency.id
+    string    **Definition**:
+    Unique identifier of an agency session or trust agency session, including the agency ID and agency session name.
+    
+    **Range**:
+    N/A
+  credentials
+    string    **Definition**:
+    Generated temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.access_key_id
+    string    **Definition**:
+    AK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.expiration
+    string    **Definition**:
+    Expiration time of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.secret_access_key
+    string    **Definition**:
+    SK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.security_token
+    string    **Definition**:
+    **security_token** of the temporary security credential.
+    
+    **Range**:
+    N/A.
+```
 
 ## Output Examples
 

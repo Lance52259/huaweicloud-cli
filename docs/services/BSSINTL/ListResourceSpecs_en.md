@@ -52,18 +52,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charge_mode": "value",
-    "cloud_service_type": "value",
+    "charge_mode": "1",
+    "cloud_service_type": "hws.service.type.ec2",
     "filters": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "RESOURCE_SPEC",
+        "value": "c3.large.4"
       }
     ],
-    "limit": 1,
-    "marker": "value",
-    "region_code": "value",
-    "resource_type": "value"
+    "limit": 100,
+    "marker": "1",
+    "region_code": "cn-north-1",
+    "resource_type": "hws.resource.type.vm"
   }
 }
 ```

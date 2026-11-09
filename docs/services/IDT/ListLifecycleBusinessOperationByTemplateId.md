@@ -46,11 +46,11 @@ hcloud IDT ListLifecycleBusinessOperationByTemplateId --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "operation": "value",
-      "stateId": 1,
-      "templateId": 1
+      "operation": "string",
+      "stateId": 0,
+      "templateId": 0
     }
   },
   "path": {

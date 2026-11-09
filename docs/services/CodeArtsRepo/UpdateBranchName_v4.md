@@ -52,6 +52,46 @@ hcloud CodeArtsRepo UpdateBranchName/v4 --cli-profile=profileName --repository_i
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  old_branch_name
+    string    **参数解释：**
+    旧分支名称。
+     **约束限制：**
+    不支持以 - . refs/heads/ refs/remotes/ 开头，不支持空格 [ \ < ~ ^ : ? * ! ( ) ' " | 等特殊字符，不支持以. / .lock结尾。
+     **取值范围：**
+    字符串长度不少于1，不超过200。
+    **默认取值：**
+    不涉及。
+  old_branch_commit_id
+    string    **参数解释：**
+    旧分支最新提交ID。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  new_branch_name
+    string    **参数解释：**
+    新分支名称。
+     **约束限制：**
+    不支持以 - . refs/heads/ refs/remotes/ 开头，不支持空格 [ \ < ~ ^ : ? * ! ( ) ' " | 等特殊字符，不支持以. / .lock结尾。
+     **取值范围：**
+    字符串长度不少于1，不超过200。
+    **默认取值：**
+    不涉及。
+  new_branch_commit_id
+    string    **参数解释：**
+    新分支最新提交ID。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+```
 
 ## 输出示例
 

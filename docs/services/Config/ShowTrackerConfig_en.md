@@ -30,6 +30,36 @@ hcloud Config ShowTrackerConfig --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  channel.smn.region_id
+    string    Specifies the region ID of the SMN topic.
+  channel.smn.project_id
+    string    Specifies the project ID of the user.
+  channel.smn.topic_urn
+    string    Specifies the SMN topic URN.
+  channel.obs.bucket_name
+    string    Specifies the OBS bucket name.
+  channel.obs.bucket_prefix
+    string    OBS bucket prefix.
+  channel.obs.region_id
+    string    Specifies the region ID.
+  selector.all_supported
+    boolean    Specifies whether to select all supported resources.
+  selector.resource_types.[N]
+    array<string>    Specifies the resource type.
+  retention_period_in_days
+    integer    Days to store historical information
+  agency_name
+    string    Specifies the IAM agency name.
+  domain_id
+    string    Specifies the user ID
+  frozen_status.is_frozen
+    boolean    is frozen
+  frozen_status.frozen_scene.[N]
+    array<string>    frozen scene
+```
 
 ## Output Examples
 

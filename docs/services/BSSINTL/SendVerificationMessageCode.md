@@ -42,10 +42,10 @@ hcloud BSSINTL SendVerificationMessageCode --skeleton
 ```json
 {
   "body": {
-    "email": "value",
-    "lang": "value",
+    "email": "email@website.com",
+    "lang": "zh-cn",
     "receiver_type": 1,
-    "timeout": 1
+    "timeout": 5
   }
 }
 ```

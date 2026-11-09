@@ -145,82 +145,82 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "generateName": "value",
-      "generation": "value",
+      "creationTimestamp": "string",
+      "generateName": "string",
+      "generation": "string",
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "uid": "value",
-      "updateTimestamp": "value"
+      "resourceVersion": "string",
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
       "addonTemplateLabels": [
         {}
       ],
-      "addonTemplateLogo": "value",
-      "addonTemplateName": "value",
-      "addonTemplateType": "value",
-      "clusterID": "value",
-      "description": "value",
-      "namespace": "value",
+      "addonTemplateLogo": "string",
+      "addonTemplateName": "string",
+      "addonTemplateType": "string",
+      "clusterID": "string",
+      "description": "string",
+      "namespace": "string",
       "parameters": {
         "dry_run": true,
         "include_hooks": true,
-        "name_template": "value",
+        "name_template": "string",
         "no_hooks": true,
         "recreate": true,
-        "release_version": 1,
+        "release_version": 0,
         "replace": true,
         "reset_values": true
       },
       "values": {
         "{*}": "value"
       },
-      "version": "value"
+      "version": "string"
     },
     "status": {
-      "Reason": "value",
+      "Reason": "string",
       "currentVersion": {
-        "creationTimestamp": "value",
-        "id": "value",
+        "creationTimestamp": "string",
+        "id": "string",
         "input": {
           "{*}": "value"
         },
         "stable": true,
         "supportVersions": [
           {
-            "category": "value",
-            "clusterType": "value",
+            "category": "string",
+            "clusterType": "string",
             "clusterVersion": [
               {}
             ]
@@ -229,11 +229,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "translate": {
           "{*}": "value"
         },
-        "updateTimestamp": "value",
-        "version": "value"
+        "updateTimestamp": "string",
+        "version": "string"
       },
-      "message": "value",
-      "status": "value",
+      "message": "string",
+      "status": "string",
       "targetVersions": [
         {}
       ]

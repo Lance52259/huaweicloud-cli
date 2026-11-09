@@ -78,6 +78,410 @@ hcloud CodeArtsRepo ListCommitDiscussions/v4 --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    **参数解释：**
+    检视意见id(主评论和回复共用)。
+  [N].individual_note
+    boolean    **参数解释：**
+    个人检视意见(不需要解决)。
+  [N].notes.[N].id
+    integer    **参数解释：**
+    评论id(主评论和回复不共用)。
+  [N].notes.[N].noteable_type
+    string    **参数解释：**
+    意见类型。
+  [N].notes.[N].commit_id
+    string    **参数解释：**
+    提交记录id。
+  [N].notes.[N].discussion_id
+    string    **参数解释：**
+    检视意见id(主评论和回复共用)。
+  [N].notes.[N].type
+    string    **参数解释：**
+    类型(普通评论、需要解决的普通评论、需要解决的关联代码行的评论)。
+  [N].notes.[N].body
+    string    **参数解释：**
+    评论内容。
+  [N].notes.[N].diff_file
+    string    **参数解释：**
+    关联代码行所在文件的文件名。
+  [N].notes.[N].diff
+    string    **参数解释：**
+    关联代码行的代码片段。
+  [N].notes.[N].author.id
+    integer    **参数解释：**
+    用户id。
+  [N].notes.[N].author.name
+    string    **参数解释：**
+    用户名称。
+  [N].notes.[N].author.username
+    string    **参数解释：**
+    用户名。
+  [N].notes.[N].author.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].notes.[N].author.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].notes.[N].author.avatar_url
+    string    用户头像url
+  [N].notes.[N].author.avatar_path
+    string    用户头像路径
+  [N].notes.[N].author.email
+    string    用户邮箱
+  [N].notes.[N].author.name_cn
+    string    用户中文名称
+  [N].notes.[N].author.web_url
+    string    用户个人首页
+  [N].notes.[N].author.nick_name
+    string    用户昵称
+  [N].notes.[N].author.tenant_name
+    string    租户名称
+  [N].notes.[N].author.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].notes.[N].created_at
+    string    **参数解释：**
+    创建时间。
+  [N].notes.[N].updated_at
+    string    **参数解释：**
+    更新时间。
+  [N].notes.[N].system
+    boolean    **参数解释：**
+    是否为系统添加的。
+  [N].notes.[N].noteable_id
+    integer    **参数解释：**
+    合并请求id或issue id。
+  [N].notes.[N].position.base_sha
+    string    **参数解释：**
+    基础sha值。
+  [N].notes.[N].position.start_sha
+    string    **参数解释：**
+    起始sha值。
+  [N].notes.[N].position.head_sha
+    string    **参数解释：**
+    最新sha值。
+  [N].notes.[N].position.old_path
+    string    **参数解释：**
+    文件旧路径。
+  [N].notes.[N].position.new_path
+    string    **参数解释：**
+    文件新路径。
+  [N].notes.[N].position.position_type
+    string    **参数解释：**
+    文件类型。
+  [N].notes.[N].position.old_line
+    integer    **参数解释：**
+    旧文件行号。
+  [N].notes.[N].position.new_line
+    integer    **参数解释：**
+    新文件行号。
+  [N].notes.[N].resolvable
+    boolean    **参数解释：**
+    是否需要解决。
+  [N].notes.[N].resolved
+    boolean    **参数解释：**
+    是否已解决。
+  [N].notes.[N].resolved_by.id
+    integer    **参数解释：**
+    用户id。
+  [N].notes.[N].resolved_by.name
+    string    **参数解释：**
+    用户名称。
+  [N].notes.[N].resolved_by.username
+    string    **参数解释：**
+    用户名。
+  [N].notes.[N].resolved_by.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].notes.[N].resolved_by.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].notes.[N].resolved_by.avatar_url
+    string    用户头像url
+  [N].notes.[N].resolved_by.avatar_path
+    string    用户头像路径
+  [N].notes.[N].resolved_by.email
+    string    用户邮箱
+  [N].notes.[N].resolved_by.name_cn
+    string    用户中文名称
+  [N].notes.[N].resolved_by.web_url
+    string    用户个人首页
+  [N].notes.[N].resolved_by.nick_name
+    string    用户昵称
+  [N].notes.[N].resolved_by.tenant_name
+    string    租户名称
+  [N].notes.[N].resolved_by.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].notes.[N].archived
+    boolean    **参数解释：**
+    是否已归档。
+  [N].notes.[N].noteable_iid
+    integer    **参数解释：**
+    合并请求iid或issue iid。
+  [N].notes.[N].review_categories
+    string    **参数解释：**
+    意见分类key。
+  [N].notes.[N].review_categories_cn
+    string    **参数解释：**
+    意见分类中文名。
+  [N].notes.[N].review_categories_en
+    string    **参数解释：**
+    合并请求版本信息。
+  [N].notes.[N].review_modules
+    string    **参数解释：**
+    合并请求版本信息。
+  [N].notes.[N].severity
+    string    **参数解释：**
+    严重程度key。
+  [N].notes.[N].severity_cn
+    string    **参数解释：**
+    严重程度中文。
+    **约束限制：**
+    - 建议
+    - 一般
+    - 严重
+    - 致命
+  [N].notes.[N].severity_en
+    string    **参数解释：**
+    严重程度英文。
+  [N].notes.[N].file_path
+    string    **参数解释：**
+    文件路径(弃用)。
+  [N].notes.[N].line
+    string    **参数解释：**
+    行号(弃用)。
+  [N].notes.[N].assignee.id
+    integer    **参数解释：**
+    用户id。
+  [N].notes.[N].assignee.name
+    string    **参数解释：**
+    用户名称。
+  [N].notes.[N].assignee.username
+    string    **参数解释：**
+    用户名。
+  [N].notes.[N].assignee.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].notes.[N].assignee.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].notes.[N].assignee.avatar_url
+    string    用户头像url
+  [N].notes.[N].assignee.avatar_path
+    string    用户头像路径
+  [N].notes.[N].assignee.email
+    string    用户邮箱
+  [N].notes.[N].assignee.name_cn
+    string    用户中文名称
+  [N].notes.[N].assignee.web_url
+    string    用户个人首页
+  [N].notes.[N].assignee.nick_name
+    string    用户昵称
+  [N].notes.[N].assignee.tenant_name
+    string    租户名称
+  [N].notes.[N].assignee.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].notes.[N].proposer.id
+    integer    **参数解释：**
+    用户id。
+  [N].notes.[N].proposer.name
+    string    **参数解释：**
+    用户名称。
+  [N].notes.[N].proposer.username
+    string    **参数解释：**
+    用户名。
+  [N].notes.[N].proposer.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].notes.[N].proposer.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].notes.[N].proposer.avatar_url
+    string    用户头像url
+  [N].notes.[N].proposer.avatar_path
+    string    用户头像路径
+  [N].notes.[N].proposer.email
+    string    用户邮箱
+  [N].notes.[N].proposer.name_cn
+    string    用户中文名称
+  [N].notes.[N].proposer.web_url
+    string    用户个人首页
+  [N].notes.[N].proposer.nick_name
+    string    用户昵称
+  [N].notes.[N].proposer.tenant_name
+    string    租户名称
+  [N].notes.[N].proposer.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].notes.[N].is_reply
+    boolean    **参数解释：**
+    是否为回复。
+  [N].notes.[N].from_robot
+    boolean    **参数解释：**
+    是否为AI工具提供的。
+  [N].notes.[N].moderation_result
+    boolean    **参数解释：**
+    内容审核结果。
+  [N].notes.[N].moderation_time
+    integer    **参数解释：**
+    内容审核时间。
+  [N].notes.[N].moderation_status
+    integer    **参数解释：**
+    内容审核状态。
+  [N].repository_id
+    integer    **参数解释：**
+    仓库id。
+  [N].noteable_type
+    string    **参数解释：**
+    意见类型。
+  [N].commit_id
+    string    **参数解释：**
+    提交记录id。
+  [N].repository_full_path
+    string    **参数解释：**
+    仓库路径。
+  [N].a_mode
+    string    **参数解释：**
+    文件旧权限(默认100644)。
+  [N].b_mode
+    string    **参数解释：**
+    文件新权限(默认100644)。
+  [N].deleted_file
+    boolean    **参数解释：**
+    是否为删除文件。
+  [N].new_file
+    boolean    **参数解释：**
+    是否为新增文件。
+  [N].diff_file
+    boolean    **参数解释：**
+    是否为修改文件。
+  [N].added_lines
+    integer    **参数解释：**
+    检视意见所在文件的新增行数量。
+  [N].removed_lines
+    integer    **参数解释：**
+    检视意见所在文件的删除行数量。
+  [N].resolved
+    boolean    **参数解释：**
+    是否已解决。
+  [N].archived
+    boolean    **参数解释：**
+    是否已归档。
+  [N].review_categories
+    string    **参数解释：**
+    意见分类key。
+  [N].review_categories_cn
+    string    **参数解释：**
+    意见分类中文。
+  [N].review_categories_en
+    string    **参数解释：**
+    意见分类英文。
+  [N].review_modules
+    string    **参数解释：**
+    意见模块。
+  [N].severity
+    string    **参数解释：**
+    严重程度key。
+  [N].severity_cn
+    string    **参数解释：**
+    严重程度中文。
+    **约束限制：**
+    - 建议
+    - 一般
+    - 严重
+    - 致命
+  [N].severity_en
+    string    **参数解释：**
+    严重程度英文。
+  [N].assignee.id
+    integer    **参数解释：**
+    用户id。
+  [N].assignee.name
+    string    **参数解释：**
+    用户名称。
+  [N].assignee.username
+    string    **参数解释：**
+    用户名。
+  [N].assignee.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].assignee.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].assignee.avatar_url
+    string    用户头像url
+  [N].assignee.avatar_path
+    string    用户头像路径
+  [N].assignee.email
+    string    用户邮箱
+  [N].assignee.name_cn
+    string    用户中文名称
+  [N].assignee.web_url
+    string    用户个人首页
+  [N].assignee.nick_name
+    string    用户昵称
+  [N].assignee.tenant_name
+    string    租户名称
+  [N].assignee.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  [N].proposer.id
+    integer    **参数解释：**
+    用户id。
+  [N].proposer.name
+    string    **参数解释：**
+    用户名称。
+  [N].proposer.username
+    string    **参数解释：**
+    用户名。
+  [N].proposer.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  [N].proposer.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  [N].proposer.avatar_url
+    string    用户头像url
+  [N].proposer.avatar_path
+    string    用户头像路径
+  [N].proposer.email
+    string    用户邮箱
+  [N].proposer.name_cn
+    string    用户中文名称
+  [N].proposer.web_url
+    string    用户个人首页
+  [N].proposer.nick_name
+    string    用户昵称
+  [N].proposer.tenant_name
+    string    租户名称
+  [N].proposer.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+```
 
 ## 输出示例
 

@@ -32,48 +32,32 @@ hcloud AgentIdentity GetWorkloadIdentityAuthorizerConfiguration --cli-profile=pr
 成功响应（HTTP 200）字段：
 
 ```text
-  workload_identity_authorizer_configuration
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_audience
-    array    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_clients
-    array    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_scopes
-    array    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims
-    array    Custom claim validation rules applied to inbound JWTs.
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.authorizing_claim_match_value
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.authorizing_claim_match_value.claim_match_operator
-    string    Defines the relationship between the claim field value and the value or values you're matching for.
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.authorizing_claim_match_value.claim_match_value
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.authorizing_claim_match_value.claim_match_value.match_value_string
-    string    The string value to match for.
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.authorizing_claim_match_value.claim_match_value.match_value_string_list
-    array    -
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.inbound_token_claim_name
-    string    The name of the custom claim field to check.
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.inbound_token_claim_value_type
-    string    The data type of the claim value to check for.
-  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.discovery_url
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.key_auth
-    string    -
-  workload_identity_authorizer_configuration.authorizer_configuration.key_auth.api_keys
-    array    -
-  workload_identity_authorizer_configuration.authorizer_configuration.key_auth.api_keys.api_key
-    string    The API key values. During rotation, any one of the keys can be used. If empty, a random string will be generated.
-  workload_identity_authorizer_configuration.authorizer_configuration.key_auth.api_keys.api_key_name
-    string    The name of the API key.
-  workload_identity_authorizer_configuration.authorizer_type
-    string    -
   workload_identity_authorizer_configuration.workload_identity_name
-    string    -
+    string    The name of the workload identity.
+  workload_identity_authorizer_configuration.authorizer_type
+    string    The authorizer type.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.discovery_url
+    string    This URL is used to fetch OpenID Connect configuration.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_audience.[N]
+    array<string>    Audience values allowed for inbound JWT validation.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_clients.[N]
+    array<string>    Client identifiers allowed for inbound JWT validation.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.allowed_scopes.[N]
+    array<string>    Scope values allowed for inbound JWT validation.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.[N].authorizing_claim_match_value.claim_match_operator
+    string    Defines the relationship between the claim field value and the value or values you're matching for.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.[N].authorizing_claim_match_value.claim_match_value.match_value_string
+    string    The string value to match for.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.[N].authorizing_claim_match_value.claim_match_value.match_value_string_list.[N]
+    array<string>    A string item in the match value list.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.[N].inbound_token_claim_name
+    string    The name of the custom claim field to check.
+  workload_identity_authorizer_configuration.authorizer_configuration.custom_jwt.custom_claims.[N].inbound_token_claim_value_type
+    string    The data type of the claim value to check for.
+  workload_identity_authorizer_configuration.authorizer_configuration.key_auth.api_keys.[N].api_key
+    string    The API key values. During rotation, any one of the keys can be used. If empty, a random string will be generated.
+  workload_identity_authorizer_configuration.authorizer_configuration.key_auth.api_keys.[N].api_key_name
+    string    The name of the API key.
 ```
 
 ## 输出示例

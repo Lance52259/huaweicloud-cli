@@ -72,6 +72,35 @@ hcloud CodeArtsRepo ListRepositoryUserGroups/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].user_group_name
+    string    **Definition**
+    Member group name.
+    **Constraints**
+    N/A.
+  [N].user_group_id
+    string    **Definition**
+    Member group ID.
+    **Constraints**
+    N/A.
+  [N].project_id
+    string    **Definition**
+    Project ID.
+    **Constraints**
+    N/A.
+  [N].user_count
+    string    **Definition**
+    Number of users in a member group.
+    **Constraints**
+    N/A.
+  [N].description
+    string    **Definition**
+    Member group description.
+    **Constraints**
+    N/A.
+```
 
 ## Output Examples
 

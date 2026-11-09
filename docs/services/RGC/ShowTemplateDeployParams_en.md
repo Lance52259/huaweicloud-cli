@@ -33,6 +33,28 @@ hcloud RGC ShowTemplateDeployParams --cli-profile=profileName --template_name=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  variables.[N].default
+    object    Default value of a variable.
+  variables.[N].name
+    string    Variable name.
+  variables.[N].description
+    string    Variable description.
+  variables.[N].nullable
+    boolean    Whether the variable can be null.
+  variables.[N].sensitive
+    boolean    Whether the variable is a sensitive variable.
+  variables.[N].type
+    string    Variable type.
+  variables.[N].validations.[N].condition
+    string    Validation conditions.
+  variables.[N].validations.[N].error_message
+    string    Error message of a validation failure.
+  variables.[N].latest_param
+    string    Latest deployment parameters.
+```
 
 ## Output Examples
 

@@ -52,15 +52,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "batch_keypairs": [
       {
-        "keypair_name": "value",
+        "keypair_name": "string",
         "server": {
           "auth": {
-            "key": "value",
-            "type": "value"
+            "key": "string",
+            "type": "password"
           },
           "disable_password": true,
-          "id": "value",
-          "port": 1
+          "id": "string",
+          "port": 22
         }
       }
     ]

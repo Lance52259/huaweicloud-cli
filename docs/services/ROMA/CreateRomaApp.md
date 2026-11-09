@@ -55,10 +55,10 @@ hcloud ROMA CreateRomaApp --skeleton
 {
   "body": {
     "favorite": true,
-    "key": "value",
-    "name": "value",
-    "remark": "value",
-    "secret": "value"
+    "key": "TEI95R8RZ2pIf8UM",
+    "name": "AppName",
+    "remark": "应用示例描述备注",
+    "secret": "JNs1VK3vLdTT9Djd"
   },
   "path": {
     "instance_id": "value",

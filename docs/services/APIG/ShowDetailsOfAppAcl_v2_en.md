@@ -33,6 +33,18 @@ hcloud APIG ShowDetailsOfAppAcl/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  app_acl_type
+    string    Type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  app_acl_values.[N]
+    array<string>    Access control values. The values can be IP addresses, IP address ranges, or CIDR blocks. Use hyphens (-) to separate IP address segments.
+  app_id
+    string    App ID.
+```
 
 ## Output Examples
 

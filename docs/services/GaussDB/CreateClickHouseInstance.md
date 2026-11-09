@@ -105,37 +105,37 @@ hcloud GaussDB CreateClickHouseInstance --skeleton
 ```json
 {
   "body": {
-    "az_code": "value",
-    "az_mode": "value",
-    "db_root_pwd": "value",
+    "az_code": "string",
+    "az_mode": "string",
+    "db_root_pwd": "string",
     "engine": {
-      "type": "value",
-      "version": "value"
+      "type": "string",
+      "version": "string"
     },
-    "flavor_id": "value",
+    "flavor_id": "string",
     "ha": {
-      "mode": "value"
+      "mode": "string"
     },
-    "name": "value",
+    "name": "string",
     "pay_info": {
-      "is_auto_renew": 1,
-      "order_id": "value",
-      "pay_model": "value",
-      "period": 1,
-      "period_type": 1
+      "is_auto_renew": 0,
+      "order_id": "string",
+      "pay_model": "string",
+      "period": 0,
+      "period_type": 0
     },
     "tags_info": {
       "sys_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     },
-    "time_zone": "value",
+    "time_zone": "string",
     "volume": {
-      "capacity_in_gb": 1,
-      "io_type": "value"
+      "capacity_in_gb": 0,
+      "io_type": "string"
     }
   },
   "path": {

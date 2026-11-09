@@ -60,13 +60,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dry_run": true,
+    "dry_run": false,
     "resize": {
       "cpu_options": {
         "hw:cpu_threads": 1
       },
-      "flavorRef": "value",
-      "mode": "value"
+      "flavorRef": "c3.15xlarge.2",
+      "mode": "string"
     }
   },
   "path": {

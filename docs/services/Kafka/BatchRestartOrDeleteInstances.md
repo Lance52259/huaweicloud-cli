@@ -48,8 +48,8 @@ hcloud Kafka BatchRestartOrDeleteInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "all_failure": "value",
+    "action": "restart",
+    "all_failure": "kafka",
     "force_delete": true,
     "instances": [
       {}

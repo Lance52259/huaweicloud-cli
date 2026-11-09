@@ -77,10 +77,10 @@ hcloud CES CreateOneDashboard/v2 --skeleton
 ```json
 {
   "body": {
-    "dashboard_id": "value",
-    "dashboard_name": "value",
-    "enterprise_id": "value",
-    "row_widget_num": 1
+    "dashboard_id": "db16564943172807wjOmoLy2",
+    "dashboard_name": "华为云监控大屏",
+    "enterprise_id": "xxxxx-aaa",
+    "row_widget_num": 3
   },
   "path": {
     "project_id": "value"

@@ -56,12 +56,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "rule": {
       "admin_state_up": true,
-      "compare_type": "value",
+      "compare_type": "string",
       "invert": true,
-      "key": "value",
-      "tenant_id": "value",
-      "type": "value",
-      "value": "value"
+      "key": "string",
+      "tenant_id": "string",
+      "type": "HOST_NAME",
+      "value": "string"
     }
   },
   "path": {

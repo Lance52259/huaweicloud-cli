@@ -59,8 +59,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "module_description": "value",
-    "module_id": "value"
+    "module_description": "string",
+    "module_id": "string"
   },
   "path": {
     "module_name": "value"

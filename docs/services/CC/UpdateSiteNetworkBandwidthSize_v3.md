@@ -22,8 +22,6 @@
     required    string    path    分支连接的ID
   --site_network_id
     required    string    path    分支网络的ID。
-  --site_connection
-    required    object    body    -
   --site_connection.bandwidth_size
     optional    integer    body    带宽值，单位Mbps。
 ```
@@ -46,13 +44,13 @@ hcloud CC UpdateSiteNetworkBandwidthSize/v3 --skeleton
 {
   "body": {
     "site_connection": {
-      "bandwidth_size": 1
+      "bandwidth_size": 20
     }
   },
   "path": {
-    "domain_id": "value",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
     "site_connection_id": "value",
-    "site_network_id": "value"
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   }
 }
 ```
@@ -69,6 +67,50 @@ hcloud CC UpdateSiteNetworkBandwidthSize/v3 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  site_connection.id
+    string    实例ID。
+  site_connection.site_network_id
+    string    分支网络ID。
+  site_connection.state
+    string    分支网络连接状态。
+    - AVAILABLE （可用）
+    - CREATING （创建中）
+    - UPDATING （更新中）
+    - DELETING （删除中）
+    - FREEZING （冻结中）
+    - UNFREEZING （解冻中）
+    - RECOVERING （恢复中）
+    - FAILED （失败）
+    - FREEZED （冻结）
+    - DELETED （已删除）
+  site_connection.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  site_connection.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  site_connection.edge_pair.[N]
+    array<string>    分支网络连接的两个端点定义，长度固定为2的数组。
+  site_connection.cross_region_type
+    string    跨地域类型。
+    - intra-region （同地域）
+    - inter-region （跨地域）
+  site_connection.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  site_connection.bandwidth_size
+    integer    带宽值，单位Mbps。
+  site_connection.is_frozen
+    boolean    是否冻结。
+  site_connection.frozen_effect
+    string    冻结效果。
+    - RELEASABLE（冻结可释放）
+    - UNRELEASABLE（冻结不可释放）
+  site_connection.is_bind_bandwidth
+    boolean    是否绑定带宽包。
+```
 
 ## 输出示例
 

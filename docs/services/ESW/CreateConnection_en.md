@@ -86,16 +86,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "fixed_ips": [
         {}
       ],
-      "name": "value",
+      "name": "lisiaa",
       "remote_infos": [
         {
-          "segmentation_id": 1,
-          "tunnel_ip": "value",
-          "tunnel_port": 1
+          "segmentation_id": 10000,
+          "tunnel_ip": "string",
+          "tunnel_port": 0
         }
       ],
-      "virsubnet_id": "value",
-      "vpc_id": "value"
+      "virsubnet_id": "67d2ed7f-f895-46df-a119-3378a2077efd",
+      "vpc_id": "6b933ada-1ea9-4df9-9770-c94d0a646bf2"
     }
   },
   "path": {

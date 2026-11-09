@@ -135,6 +135,70 @@ hcloud GaussDBforNoSQL ListDbCacheMappings --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  dbcache_mappings.[N].created
+    string    **Definition**
+    Time when a memory mapping was created
+    **Range**
+    N/A
+  dbcache_mappings.[N].id
+    string    **Definition**
+    Memory acceleration mapping ID
+    **Range**
+    N/A
+  dbcache_mappings.[N].name
+    string    **Definition**
+    Memory mapping name
+    **Range**
+    N/A
+  dbcache_mappings.[N].rule_count
+    integer    **Definition**
+    Number of rules in a memory mapping
+    **Range**
+    N/A
+  dbcache_mappings.[N].source_instance_id
+    string    **Definition**
+    Source instance ID
+    **Range**
+    N/A
+  dbcache_mappings.[N].source_instance_name
+    string    **Definition**
+    Source instance name
+    **Range**
+    N/A
+  dbcache_mappings.[N].status
+    string    **Definition**
+    Memory mapping relationship
+    **Range**
+    - normal: A memory mapping is normal.
+    - creating: A memory mapping is being created.
+    - createfail: A memory mapping failed to be created.
+    - deleting: A memory mapping is being deleted.
+    - stopped: A memory mapping is stopped.
+    - deleted: A memory mapping is deleted.
+  dbcache_mappings.[N].target_instance_id
+    string    **Definition**
+    Target instance ID
+    **Range**
+    N/A
+  dbcache_mappings.[N].target_instance_name
+    string    **Definition**
+    Target instance name
+    **Range**
+    N/A
+  dbcache_mappings.[N].updated
+    string    **Definition**
+    Last time when a memory mapping was changed
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

@@ -54,7 +54,7 @@ hcloud DRIS UpdateEdgeApplicationVersionState --skeleton
 ```json
 {
   "body": {
-    "state": "value"
+    "state": "PUBLISHED"
   },
   "path": {
     "edge_app_id": "value",

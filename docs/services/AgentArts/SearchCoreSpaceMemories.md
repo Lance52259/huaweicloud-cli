@@ -158,17 +158,17 @@ hcloud AgentArts SearchCoreSpaceMemories --skeleton
 ```json
 {
   "body": {
-    "actor_id": "value",
-    "assistant_id": "value",
-    "end_time": 1,
-    "memory_type": "value",
-    "min_score": 1,
-    "query": "value",
-    "session_id": "value",
-    "start_time": 1,
-    "strategy_id": "value",
-    "strategy_type": "value",
-    "top_k": 1
+    "actor_id": "string",
+    "assistant_id": "string",
+    "end_time": 0,
+    "memory_type": "memory",
+    "min_score": 0,
+    "query": "string",
+    "session_id": "string",
+    "start_time": 0,
+    "strategy_id": "string",
+    "strategy_type": "semantic",
+    "top_k": 0
   },
   "path": {
     "space_id": "value"

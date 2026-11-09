@@ -141,61 +141,61 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cloudtable_destination_descriptor": {
-      "agency_name": "value",
-      "backup_file_prefix": "value",
-      "cloudtable_cluster_id": "value",
-      "cloudtable_cluster_name": "value",
-      "cloudtable_row_key_delimiter": "value",
+      "agency_name": "string",
+      "backup_file_prefix": "string",
+      "cloudtable_cluster_id": "string",
+      "cloudtable_cluster_name": "string",
+      "cloudtable_row_key_delimiter": "string",
       "cloudtable_schema": {
         "columns": [
           {
-            "column_family_name": "value",
-            "column_name": "value",
-            "type": "value",
-            "value": "value"
+            "column_family_name": "string",
+            "column_name": "string",
+            "type": "Bigint",
+            "value": "string"
           }
         ],
         "row_key": [
           {
-            "type": "value",
-            "value": "value"
+            "type": "Bigint",
+            "value": "string"
           }
         ]
       },
-      "cloudtable_table_name": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "obs_backup_bucket_path": "value",
+      "cloudtable_table_name": "string",
+      "consumer_strategy": "LATEST",
+      "deliver_time_interval": 0,
+      "obs_backup_bucket_path": "string",
       "opentsdb_schema": [
         {
           "metric": [
             {
-              "type": "value",
-              "value": "value"
+              "type": "Constant",
+              "value": "string"
             }
           ],
           "tags": [
             {
-              "name": "value",
-              "type": "value",
-              "value": "value"
+              "name": "string",
+              "type": "string",
+              "value": "string"
             }
           ],
           "timestamp": {
-            "format": "value",
-            "type": "value",
-            "value": "value"
+            "format": "yyyy/MM/dd HH:mm:ss",
+            "type": "string",
+            "value": "string"
           },
           "value": {
-            "type": "value",
-            "value": "value"
+            "type": "string",
+            "value": "string"
           }
         }
       ],
-      "retry_duration": "value",
-      "task_name": "value"
+      "retry_duration": "string",
+      "task_name": "string"
     },
-    "destination_type": "value"
+    "destination_type": "OBS"
   },
   "path": {
     "project_id": "value",

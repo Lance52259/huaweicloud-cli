@@ -46,10 +46,10 @@ hcloud VIAS DeployAlgorithm --skeleton
 ```json
 {
   "body": {
-    "deploy_config": "value",
-    "envs": "value",
-    "pool_id": "value",
-    "stream_count": 1
+    "deploy_config": {},
+    "envs": {},
+    "pool_id": "string",
+    "stream_count": 0
   },
   "path": {
     "alg_id": "value",

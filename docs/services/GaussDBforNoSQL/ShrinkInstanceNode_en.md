@@ -53,7 +53,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "node_list": [
       {}
     ],
-    "num": 1
+    "num": 0
   },
   "path": {
     "instance_id": "value",
@@ -74,6 +74,14 @@ hcloud GaussDBforNoSQL ShrinkInstanceNode --cli-profile=profileName --cli-jsonIn
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job_id
+    string    Task ID
+  order_id
+    string    Order ID. This parameter is returned when a yearly/monthly instance is created.
+```
 
 ## Output Examples
 
@@ -82,14 +90,6 @@ hcloud GaussDBforNoSQL ShrinkInstanceNode --cli-profile=profileName --cli-jsonIn
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

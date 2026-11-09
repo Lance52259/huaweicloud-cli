@@ -47,10 +47,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "route": {
-      "destination": "value",
-      "nexthop": "value",
-      "type": "value",
-      "vpc_id": "value"
+      "destination": "192.168.200.0/24",
+      "nexthop": "bdc3126d-d624-4752-9e5c-9d34eb7f0eb4",
+      "type": "peering",
+      "vpc_id": "a7dea4c9-21db-4640-aaca-da0209c9ad62"
     }
   }
 }

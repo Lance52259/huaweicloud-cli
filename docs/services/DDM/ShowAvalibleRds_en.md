@@ -86,23 +86,21 @@ Successful response (HTTP 200) fields:
     **Parameter Range**：
     
      Greater than or equal to 0.
-  target_data_nodes
-    array    target data nodes
-  target_data_nodes.available
+  target_data_nodes.[N].available
     boolean    available
-  target_data_nodes.engine_name
+  target_data_nodes.[N].engine_name
     string    engine name。
-  target_data_nodes.instance_id
+  target_data_nodes.[N].instance_id
     string    instance id
-  target_data_nodes.instance_name
+  target_data_nodes.[N].instance_name
     string    instance name。
-  target_data_nodes.private_ip
+  target_data_nodes.[N].private_ip
     string    private ip。
-  target_data_nodes.status
+  target_data_nodes.[N].status
     string    status
-  target_data_nodes.unavailable_reason
+  target_data_nodes.[N].unavailable_reason
     string    unavailable reason
-  target_data_nodes.vpc_name
+  target_data_nodes.[N].vpc_name
     string    vpc ame
   total
     integer    **Parameter Explanation**：
@@ -119,23 +117,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "limit": 10,
-  "offset": 1,
-  "target_data_nodes": [
-    {
-      "available": true,
-      "engine_name": "string",
-      "instance_id": "string",
-      "instance_name": "string",
-      "private_ip": "string",
-      "status": "string",
-      "unavailable_reason": "string",
-      "vpc_name": "string"
-    }
-  ],
-  "total": 11
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

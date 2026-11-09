@@ -35,6 +35,94 @@ hcloud CodeArtsRepo ListPersonalRecentPushEvents/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].author.id
+    integer    **参数解释：**
+    用户id。
+    **约束限制：**
+    不涉及。
+  [N].author.username
+    string    **参数解释：**
+    用户名。
+    **约束限制：**
+    不涉及。
+  [N].repository.id
+    integer    **参数解释：**
+    仓库ID。
+  [N].repository.description
+    string    **参数解释：**
+    仓库描述信息。
+  [N].repository.name
+    string    **参数解释：**
+    仓库名称。
+  [N].repository.name_with_namespace
+    string    **参数解释：**
+    仓库完整名称。
+  [N].repository.path
+    string    **参数解释：**
+    仓库路径。
+  [N].repository.path_with_namespace
+    string    **参数解释：**
+    仓库完整路径。
+  [N].repository.created_at
+    string    **参数解释：**
+    创建时间。
+  [N].repository.updated_at
+    string    **参数解释：**
+    更新时间。
+  [N].repository.archived
+    boolean    **参数解释：**
+    是否归档。
+  [N].repository.ssh_url_to_repo
+    string    **参数解释：**
+    仓库ssh地址。
+  [N].repository.http_url_to_repo
+    string    **参数解释：**
+    仓库http地址。
+  [N].repository.project_id
+    string    **参数解释：**
+    仓库所属项目ID。
+  [N].repository.project_name
+    string    **参数解释：**
+    仓库所属项目名称。
+  [N].repository.develop_mode
+    string    **参数解释：**
+    仓库开发模式。
+    **取值范围：**
+    - normal
+    - CR
+  [N].repository.moderation_result
+    boolean    **参数解释：**
+    审核状态。
+  [N].push_data.commit_count
+    integer    **参数解释：**
+    提交数量。
+  [N].push_data.action
+    string    **参数解释：**
+    操作类型。
+  [N].push_data.ref_type
+    string    **参数解释：**
+    ref类型。
+  [N].push_data.commit_from
+    string    **参数解释：**
+    源Commit。
+  [N].push_data.commit_to
+    string    **参数解释：**
+    目标Commit。
+  [N].push_data.ref
+    string    **参数解释：**
+    分支。
+  [N].push_data.commit_title
+    string    **参数解释：**
+    提交标题。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **约束限制：**
+    不涉及
+```
 
 ## 输出示例
 

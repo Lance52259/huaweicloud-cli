@@ -34,6 +34,52 @@ hcloud CodeArtsRepo ShowRepoStatisticsSummary/v4 --cli-profile=profileName --rep
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  repo_name
+    string    **Definition**
+    Repository name.
+    **Range**
+    1 to 200 bytes.
+    **Default Value**
+    N/A
+  commit_count
+    integer    **Definition**
+    Number of commits in the default branch.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  repo_size
+    string    **Definition**
+    Disk space occupied by the repository.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+  last_commit_time
+    string    **Definition**
+    Latest commit date of the repository. The format is **yyyy-MM-dd'T'HH:mm:ssXXX**. For example, 2025-10-30T08:27:43.000Z.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  code_lines
+    integer    **Definition**
+    Number of lines of code in the default branch.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**.
+  branch_count
+    integer    **Definition**
+    Number of repository branches.
+    **Range**
+    Min: **0**
+    **Default Value**
+    **0**
+```
 
 ## Output Examples
 

@@ -78,11 +78,11 @@ hcloud OCR RecognizeSeal --skeleton
 ```json
 {
   "body": {
-    "data": "value",
-    "pdf_page_number": 1,
+    "data": "string",
+    "pdf_page_number": 0,
     "return_erased_seal_image": true,
     "return_seal_image": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -42,9 +42,9 @@ hcloud GSL RegisterImei --skeleton
 ```json
 {
   "body": {
-    "bind_type": 1,
-    "iccid": "value",
-    "imei": "value"
+    "bind_type": 2,
+    "iccid": "89860622330010641805",
+    "imei": "84584xxxxxx"
   },
   "path": {
     "sim_card_id": 1

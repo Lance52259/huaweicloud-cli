@@ -64,6 +64,48 @@ hcloud IdentityCenter ListApplications --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  applications.[N].application_urn
+    string    Application URN.
+  applications.[N].application_provider_urn
+    string    Application provider URN.
+  applications.[N].assignment_config
+    string    Whether an application needs to be assigned.
+  applications.[N].assignment_config.assignment_required
+    boolean    Whether an application needs to be assigned.
+  applications.[N].created_date
+    integer    Time when an application is created.
+  applications.[N].description
+    string    Application description.
+  applications.[N].instance_urn
+    string    URN of an IAM Identity Center instance.
+  applications.[N].name
+    string    Application display name.
+  applications.[N].portal_options
+    string    Portal option settings.
+  applications.[N].portal_options.visible
+    boolean    Whether an application is visible on the user portal.
+  applications.[N].portal_options.visibility
+    string    Application visibility on the portal.
+  applications.[N].portal_options.sign_in_options
+    string    Portal login options.
+  applications.[N].portal_options.sign_in_options.origin
+    string    Method of redirecting to an application from IAM Identity Center.
+  applications.[N].portal_options.sign_in_options.application_url
+    string    URL for receiving application authentication requests.
+  applications.[N].status
+    string    Application status.
+  applications.[N].application_account
+    string    Huawei Cloud account.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

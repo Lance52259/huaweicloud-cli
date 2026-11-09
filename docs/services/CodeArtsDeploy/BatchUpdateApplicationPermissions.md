@@ -59,7 +59,7 @@ hcloud CodeArtsDeploy BatchUpdateApplicationPermissions --skeleton
     "application_ids": [
       {}
     ],
-    "project_id": "value",
+    "project_id": "23201f4b63a840dfb467f3f229e27dd8",
     "roles": [
       {
         "can_copy": true,
@@ -70,7 +70,7 @@ hcloud CodeArtsDeploy BatchUpdateApplicationPermissions --skeleton
         "can_manage": true,
         "can_modify": true,
         "can_view": true,
-        "dev_role_id": "value"
+        "dev_role_id": "b28dcb1b62aa41fea900ad17f918b82b"
       }
     ]
   }

@@ -71,11 +71,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "plugin_content": "value",
-    "plugin_name": "value",
-    "plugin_scope": "value",
-    "plugin_type": "value",
-    "remark": "value"
+    "plugin_content": "'{\n  \"allow_origin\": \"*\",\n  \"allow_methods\": \"GET,POST,PUT\",\n  \"allow_headers\": \"Content-Type,Accept,Accept-Ranges,Cache-Control\",\n  \"expose_headers\": \"X-Request-Id,X-Apig-Latency\",\n  \"max_age\": 172800,\n  \"allow_credentials\": true\n  }'",
+    "plugin_name": "CORS",
+    "plugin_scope": "global",
+    "plugin_type": "cors",
+    "remark": "Cross-origin resource sharing"
   },
   "path": {
     "instance_id": "value",
@@ -143,16 +143,7 @@ Successful response (HTTP 201) fields:
 ### Successful response example (HTTP 201)
 
 ```json
-{
-  "create_time": "2022-11-02T12:31:23.353Z",
-  "plugin_content": "'{\n  \"allow_origin\": \"*\",\n  \"allow_methods\": \"GET,POST,PUT\",\n  \"allow_headers\": \"Content-Type,Accept,Accept-Ranges,Cache-Control\",\n  \"expose_headers\": \"X-Request-Id,X-Apig-Latency\",\n  \"max_age\": 172800,\n  \"allow_credentials\": true\n  }'",
-  "plugin_id": "5b729aa252764739b3s237ef0d66dc63",
-  "plugin_name": "CORS",
-  "plugin_scope": "global",
-  "plugin_type": "cors",
-  "remark": "Cross-origin resource sharing",
-  "update_time": "2022-11-02T12:31:23.353Z"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

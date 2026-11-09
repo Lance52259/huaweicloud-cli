@@ -53,9 +53,9 @@ hcloud EIP UpdatePublicip/v2 --skeleton
 {
   "body": {
     "publicip": {
-      "alias": "value",
-      "ip_version": 1,
-      "port_id": "value"
+      "alias": "string",
+      "ip_version": 4,
+      "port_id": "string"
     }
   },
   "path": {

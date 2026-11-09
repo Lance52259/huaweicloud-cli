@@ -48,9 +48,9 @@ hcloud IoTEdge UpdateIaConfig/v2 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "value": "value"
+    "description": "这是一个配置项",
+    "name": "配置项1",
+    "value": "配置项详情1"
   },
   "path": {
     "config_id": "value",

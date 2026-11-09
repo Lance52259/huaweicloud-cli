@@ -44,9 +44,9 @@ hcloud CFW SwitchAutoProtectStatus --skeleton
 ```json
 {
   "body": {
-    "fw_instance_id": "value",
-    "object_id": "value",
-    "status": 1
+    "fw_instance_id": "string",
+    "object_id": "string",
+    "status": 0
   },
   "path": {
     "project_id": "value"

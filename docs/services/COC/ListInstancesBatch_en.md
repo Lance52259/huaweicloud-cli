@@ -94,31 +94,31 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "batch_strategy": "value",
+    "batch_strategy": "AUTO_BATCH",
     "target_instances": [
       {
-        "agent_sn": "value",
-        "agent_status": "value",
+        "agent_sn": "7aec98ca0edd45bc8145005c1892cb3a",
+        "agent_status": "ONLINE",
         "custom_attributes": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "1kkkkkk",
+            "value": "1lhkjh"
           }
         ],
         "properties": {
-          "application": "value",
-          "fixed_ip": "value",
-          "floating_ip": "value",
-          "group": "value",
-          "host_name": "value",
-          "project_id": "value",
-          "region_id": "value",
-          "zone_id": "value"
+          "application": "string",
+          "fixed_ip": "192.168.0.163",
+          "floating_ip": "1.1.1.1",
+          "group": "string",
+          "host_name": "coc-cdr001-0002",
+          "project_id": "1076d5e8a93f4fd383ad8b40498fcf7d",
+          "region_id": "cn-north-7",
+          "zone_id": "cn-north-7a"
         },
-        "provider": "value",
-        "region_id": "value",
-        "resource_id": "value",
-        "type": "value"
+        "provider": "string",
+        "region_id": "string",
+        "resource_id": "66006c8e-dc6b-45bb-a65b-6f8a3700392f",
+        "type": "CLOUDSERVER"
       }
     ]
   }

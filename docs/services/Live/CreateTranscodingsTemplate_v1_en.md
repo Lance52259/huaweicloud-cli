@@ -133,27 +133,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
+    "app_name": "live",
+    "domain": "play.example.huawei.com",
     "quality_info": [
       {
-        "PVC": "value",
-        "bitrate": 1,
-        "bitrate_adaptive": "value",
-        "codec": "value",
-        "gop": 1,
-        "hdlb": "value",
-        "height": 1,
-        "iFrameInterval": 1,
-        "i_frame_policy": "value",
-        "protocol": "value",
-        "quality": "value",
-        "templateName": "value",
-        "video_frame_rate": 1,
-        "width": 1
+        "PVC": "on",
+        "bitrate": 0,
+        "bitrate_adaptive": "off",
+        "codec": "H264",
+        "gop": 0,
+        "hdlb": "off",
+        "height": 0,
+        "iFrameInterval": 0,
+        "i_frame_policy": "auto",
+        "protocol": "RTMP",
+        "quality": "string",
+        "templateName": "templateName_001",
+        "video_frame_rate": 0,
+        "width": 0
       }
     ],
-    "trans_type": "value"
+    "trans_type": "play"
   },
   "path": {
     "project_id": "value"

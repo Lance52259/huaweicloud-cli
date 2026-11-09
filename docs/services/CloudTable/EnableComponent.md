@@ -44,7 +44,7 @@ hcloud CloudTable EnableComponent --skeleton
 ```json
 {
   "body": {
-    "node_num": 1
+    "node_num": 0
   },
   "path": {
     "cluster_id": "value",

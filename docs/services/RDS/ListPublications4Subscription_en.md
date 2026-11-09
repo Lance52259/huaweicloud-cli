@@ -50,11 +50,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "offset": 1,
-    "publication_instance_id": "value",
-    "publication_instance_name": "value",
-    "publication_name": "value"
+    "limit": 100,
+    "offset": 0,
+    "publication_instance_id": "1aa833000a124455a6801e83cca37e6ein04",
+    "publication_instance_name": "instance name",
+    "publication_name": "publication_name"
   },
   "path": {
     "instance_id": "value",

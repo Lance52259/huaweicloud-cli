@@ -70,15 +70,15 @@ hcloud MRS AddComponent/v2 --skeleton
   "body": {
     "components_install_mode": [
       {
-        "component": "value",
-        "component_default_password": "value",
-        "component_user_password": "value",
+        "component": "Kafka",
+        "component_default_password": "string",
+        "component_user_password": "string",
         "node_groups": [
           {
             "assigned_roles": [
               {}
             ],
-            "name": "value"
+            "name": "node_group_1"
           }
         ]
       }

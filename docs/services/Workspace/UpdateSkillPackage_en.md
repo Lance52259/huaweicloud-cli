@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "package_status": "value",
-    "remark": "value"
+    "package_status": "PUBLISHED",
+    "remark": "Updated remark"
   },
   "path": {
     "package_id": "value",

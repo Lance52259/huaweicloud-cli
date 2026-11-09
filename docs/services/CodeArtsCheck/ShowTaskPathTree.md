@@ -67,20 +67,6 @@ hcloud CodeArtsCheck ShowTaskPathTree --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  info.[N].file_name
-    string    目录或文件名
-  info.[N].file_path
-    string    目录或文件路径
-  info.[N].is_leaf
-    boolean    是否为叶子节点，true是，false不是
-  info.[N].checkbox_status
-    string    屏蔽状态，包括unchecked(不屏蔽)、all(全屏蔽)、half(半屏蔽)
-  total
-    integer    数目
-```
 
 ## 输出示例
 

@@ -90,6 +90,52 @@ hcloud CodeArtsRepo ListMergeRequestChangesTrees/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].can_show_my_approval_files
+    boolean    **参数解释：**
+    展示审核文件。
+  [N].tree.[N].title
+    string    **参数解释：**
+    变更文件名。
+  [N].tree.[N].level
+    integer    **参数解释：**
+    文件层级。
+  [N].tree.[N].file_path
+    string    **参数解释：**
+    文件路径。
+  [N].tree.[N].file_type
+    string    **参数解释：**
+    文件类型。
+  [N].tree.[N].diff.diff
+    string    **参数解释：**
+    变更内容。
+  [N].tree.[N].diff.new_path
+    string    **参数解释：**
+    变更新路径。
+  [N].tree.[N].diff.old_path
+    string    **参数解释：**
+    变更旧。
+  [N].tree.[N].diff.a_mode
+    string    **参数解释：**
+    旧文件权限。
+  [N].tree.[N].diff.b_mode
+    string    **参数解释：**
+    新文件权限。
+  [N].tree.[N].diff.new_file
+    boolean    **参数解释：**
+    是否是新文件。
+  [N].tree.[N].diff.renamed_file
+    boolean    **参数解释：**
+    是否是改名文件。
+  [N].tree.[N].diff.deleted_file
+    boolean    **参数解释：**
+    是否是删除文件。
+  [N].tree.[N].diff.too_large
+    boolean    **参数解释：**
+    是否内容过长。
+```
 
 ## 输出示例
 

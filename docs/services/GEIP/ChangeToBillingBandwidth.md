@@ -17,7 +17,7 @@
 
 ```text
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --internet_bandwidth.period_param.is_auto_pay
     optional    boolean    body    是否支持自动扣费
   --internet_bandwidth.period_param.is_auto_renew
@@ -51,8 +51,8 @@ hcloud GEIP ChangeToBillingBandwidth --skeleton
       "period_param": {
         "is_auto_pay": true,
         "is_auto_renew": true,
-        "period_num": 1,
-        "period_type": "value"
+        "period_num": 0,
+        "period_type": "month"
       },
       "resource_ids": [
         {}
@@ -80,12 +80,12 @@ hcloud GEIP ChangeToBillingBandwidth --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  order_id
-    string    订单ID
   request_id
     string    本次请求的编号
-  resource_ids
-    array    批创的资源ID列表
+  order_id
+    string    订单ID
+  resource_ids.[N]
+    array<string>    公网带宽ID
 ```
 
 ## 输出示例

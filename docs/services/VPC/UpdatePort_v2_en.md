@@ -57,17 +57,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "port": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "string",
+          "opt_value": "string"
         }
       ],
-      "name": "value",
+      "name": "string",
       "security_groups": [
         {}
       ]

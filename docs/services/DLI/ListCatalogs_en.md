@@ -36,19 +36,15 @@ hcloud DLI ListCatalogs --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  catalogs
-    array    All catalog information under the project
-  catalogs.create_time
+  catalogs.[N].create_time
     integer    Creation timestamp.
-  catalogs.description
+  catalogs.[N].description
     string    -
-  catalogs.name
+  catalogs.[N].name
     string    Name of the catalog mapping on DLI.
-  catalogs.parameters
-    object    Attribute inclusion type and externalCatalog
-  catalogs.parameters.{*}
-    string    -
-  catalogs.status
+  catalogs.[N].parameters.{*}
+    string    Attribute inclusion type and externalCatalog
+  catalogs.[N].status
     string    Catalog status. CREATING: Catalog is being created; ACTIVE: Catalog is available; FAILED: Catalog failed to create.
   is_success
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.

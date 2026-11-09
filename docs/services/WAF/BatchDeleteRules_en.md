@@ -73,7 +73,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]

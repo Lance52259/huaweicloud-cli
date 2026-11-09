@@ -23,7 +23,7 @@
   --selector.all_supported
     required    boolean    body    是否选择所有支持的资源
   --selector.resource_types.[N]
-    required    array<string>    body    资源类型列表
+    required    array<string>    body    资源类型
   --channel.obs.bucket_name
     optional    string    body    OBS桶名称
   --channel.obs.region_id
@@ -53,16 +53,16 @@ hcloud RMS CreateTrackerConfig --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "channel": {
       "obs": {
-        "bucket_name": "value",
-        "region_id": "value"
+        "bucket_name": "string",
+        "region_id": "string"
       },
       "smn": {
-        "project_id": "value",
-        "region_id": "value",
-        "topic_urn": "value"
+        "project_id": "string",
+        "region_id": "string",
+        "topic_urn": "string"
       }
     },
     "selector": {

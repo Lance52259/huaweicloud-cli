@@ -64,9 +64,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "action_get": true,
         "action_put": true,
-        "attach_id": "value",
-        "attach_name": "value",
-        "file_system_quota": 1,
+        "attach_id": "xxx-xxx-x-xxx",
+        "attach_name": "USER001***@local.com",
+        "file_system_quota": 2147483647,
         "roam_action_get": true,
         "roam_action_put": true
       }

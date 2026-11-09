@@ -48,10 +48,10 @@ hcloud ModelArts DeleteApiAppAuth --skeleton
   "body": {
     "apps": [
       {
-        "app_id": "value"
+        "app_id": "25df548befcd471b94c8e7a3c81c101e"
       }
     ],
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "api_id": "value",

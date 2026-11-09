@@ -90,9 +90,9 @@ hcloud LakeFormation UpdateDataset --skeleton
       "content_types": [
         {}
       ],
-      "format": "value"
+      "format": "ROW"
     },
-    "description": "value",
+    "description": "string",
     "properties": {
       "{*}": "value"
     }

@@ -81,9 +81,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "external_service_port": 1,
-    "nat_gateway_id": "value",
-    "public_ip_id": "value"
+    "external_service_port": 8635,
+    "nat_gateway_id": "cda3a125-2406-456c-a11f-598e10578541",
+    "public_ip_id": "45da4782-e0c8-4aa4-a290-b8740014f710"
   },
   "path": {
     "instance_id": "value",

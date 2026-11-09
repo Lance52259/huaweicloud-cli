@@ -72,17 +72,17 @@ hcloud DC ListTagResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -90,16 +90,16 @@ hcloud DC ListTagResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -107,7 +107,7 @@ hcloud DC ListTagResourceInstances --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -115,7 +115,7 @@ hcloud DC ListTagResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -141,6 +141,29 @@ hcloud DC ListTagResourceInstances --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_detail
+    object    资源详情。
+    资源对象，用于扩展。默认为空。
+  resources.[N].resource_id
+    string    资源的ID。
+  resources.[N].resource_name
+    string    资源名称，资源没有名称时默认为空字符串。
+  resources.[N].tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  resources.[N].tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  resources.[N].sys_tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  resources.[N].sys_tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  total_count
+    integer    总记录数。
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

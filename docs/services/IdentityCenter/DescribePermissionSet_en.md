@@ -34,6 +34,26 @@ hcloud IdentityCenter DescribePermissionSet --cli-profile=profileName --instance
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_set
+    string    Permission set details.
+  permission_set.created_date
+    integer    Time when a permission set was created.
+  permission_set.description
+    string    Description of a permission set.
+  permission_set.name
+    string    Name of a permission set.
+  permission_set.permission_set_id
+    string    Unique ID of a permission set.
+  permission_set.relay_state
+    string    Used to redirect application users for federated authentication.
+  permission_set.session_duration
+    string    Validity period of an application user session in the ISO 8601 standard.
+  permission_set.permission_urn
+    string    URN of a permission set.
+```
 
 ## Output Examples
 

@@ -31,6 +31,20 @@ hcloud IdentityCenterStore CreateSpCertificate --cli-profile=profileName --ident
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  certificate_id
+    string    证书ID
+  x509certificate
+    string    x509证书
+  algorithm
+    string    签名算法
+  expiry_date
+    integer    证书过期时间戳
+  state
+    string    证书激活状态
+```
 
 ## 输出示例
 

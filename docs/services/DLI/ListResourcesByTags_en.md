@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -91,6 +91,20 @@ hcloud DLI ListResourcesByTags --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_detail
+    object    Resource detail.
+  resources.[N].resource_id
+    string    Resource id.
+  resources.[N].resource_name
+    string    Resource name.
+  resources.[N].tags
+    object    tags.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

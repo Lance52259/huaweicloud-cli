@@ -56,18 +56,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "add_items": [
       {
-        "attach": "value",
-        "attach_type": "value",
-        "policy_statement_id": "value"
+        "attach": "USER001@local.com",
+        "attach_type": "USER",
+        "policy_statement_id": "1"
       }
     ],
     "del_items": [
       {
-        "attach": "value",
-        "attach_type": "value"
+        "attach": "USER001***@local.com",
+        "attach_type": "USER"
       }
     ],
-    "storage_claim_id": "value"
+    "storage_claim_id": "xxx-xxx-x-xxx"
   },
   "path": {
     "project_id": "value",

@@ -60,11 +60,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "finding_type": "value",
-    "resource_id": "value",
-    "resource_owner_account": "value",
-    "resource_project_id": "value",
-    "resource_urn": "value"
+    "finding_type": "external_access",
+    "resource_id": "string",
+    "resource_owner_account": "string",
+    "resource_project_id": "string",
+    "resource_urn": "string"
   },
   "path": {
     "analyzer_id": "value"

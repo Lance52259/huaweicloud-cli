@@ -33,6 +33,12 @@ hcloud DDM UpdateInstanceSecurityGroup --cli-profile=profileName --project_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  security_group_id
+    string    Security group ID.
+```
 
 ## Output Examples
 

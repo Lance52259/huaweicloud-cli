@@ -63,12 +63,12 @@ hcloud SecMaster ShowMappingInfoList/v1 --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "start_time": "value",
-    "status": "value"
+    "end_time": "string",
+    "limit": 0,
+    "name": "暴力破解分类映射",
+    "offset": 0,
+    "start_time": "string",
+    "status": "enabled"
   },
   "path": {
     "project_id": "value",

@@ -32,6 +32,65 @@ hcloud CodeArtsRepo ListUserGpgKeys/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    Record ID.
+  created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+  emails_with_verified_status.{*}
+    boolean    **Definition**
+    Parsed email address list and whether it takes effect.
+  fingerprint
+    string    **Definition**
+    Fingerprint format of the primary private/public key.
+    **Range**
+    1–1,000 characters.
+  key
+    string    **Definition**
+    GPG public key.
+    **Range**
+    1–1,000 characters.
+  description
+    string    **Definition**
+    Description.
+    **Range**
+    1–1,000 characters.
+  title
+    string    **Definition**
+    Title of the GPG key.
+    **Range**
+    1–1,000 characters.
+  primary_keyid
+    string    **Definition**
+    ID of the primary key or public key.
+    **Range**
+    1–1,000 characters.
+  active
+    boolean    **Definition**
+    Whether this function takes effect.
+  subkeys.[N].id
+    integer    **Definition**
+    ID of the sub-public key.
+  subkeys.[N].fingerprint
+    string    **Definition**
+    Fingerprint format of the sub-public key.
+    **Range**
+    1–1,000 characters.
+  subkeys.[N].gpg_key_id
+    integer    **Definition**
+    gpg_key ID.
+  subkeys.[N].keyid
+    string    **Definition**:
+    Subkey ID
+    **Value range**:
+    1–1,000 characters.
+```
 
 ## Output Examples
 

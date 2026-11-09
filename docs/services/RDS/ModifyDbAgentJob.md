@@ -44,7 +44,7 @@ hcloud RDS ModifyDbAgentJob --skeleton
 ```json
 {
   "body": {
-    "profile_id": "value"
+    "profile_id": 4
   },
   "path": {
     "instance_id": "value",

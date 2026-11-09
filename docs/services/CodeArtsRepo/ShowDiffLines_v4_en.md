@@ -80,6 +80,12 @@ hcloud CodeArtsRepo ShowDiffLines/v4 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  text
+    string    Text information
+```
 
 ## Output Examples
 

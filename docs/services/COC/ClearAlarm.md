@@ -45,11 +45,11 @@ hcloud COC ClearAlarm --skeleton
 ```json
 {
   "body": {
-    "alarm_ids": "value",
-    "fault_recovery_time": 1,
+    "alarm_ids": "告警id拼接字符串，以”，“分隔",
+    "fault_recovery_time": 0,
     "is_service_interrupt": true,
-    "remarks": "value",
-    "start_time": 1
+    "remarks": "清除备注",
+    "start_time": 0
   }
 }
 ```

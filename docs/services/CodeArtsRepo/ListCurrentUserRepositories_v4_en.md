@@ -145,6 +145,185 @@ hcloud CodeArtsRepo ListCurrentUserRepositories/v4 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Repository ID.
+    **Constraints:**
+    N/A.
+  [N].name
+    string    **Definition:**
+    Repository name.
+    **Constraints:**
+    N/A.
+  [N].namespace
+    string    **Definition:**
+    Namespace.
+    **Constraints:**
+    N/A.
+  [N].path
+    string    **Definition:**
+    Repository path.
+    **Constraints:**
+    N/A.
+  [N].develop_mode
+    string    **Definition:**
+    Development mode.
+    **Constraints:**
+    N/A.
+  [N].visibility
+    string    **Definition:**
+    Visibility.
+    **Constraints:**
+    N/A.
+  [N].security
+    string    **Definition:**
+    Security level.
+    **Constraints:**
+    N/A.
+  [N].star_count
+    integer    **Definition:**
+    Follows.
+    **Constraints:**
+    N/A.
+  [N].forks_count
+    integer    **Definition:**
+    Number of forks.
+    **Constraints:**
+    N/A.
+  [N].open_issues_count
+    integer    **Definition:**
+    Number of enabled issues.
+    **Constraints:**
+    N/A.
+  [N].open_merge_requests_count
+    integer    **Definition:**
+    Number of enabled merge requests.
+    **Constraints:**
+    N/A.
+  [N].starred
+    boolean    **Definition:**
+    Favorite or not.
+    **Constraints:**
+    N/A.
+  [N].name_with_namespace
+    string    **Definition:**
+    Repository name with a namespace.
+    **Constraints:**
+    N/A.
+  [N].last_activity_at
+    string    **Definition:**
+    Time when the last action was performed.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.name_with_namespace
+    string    **Definition:**
+    Name of a repository that has a namespace.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.path_with_namespace
+    string    **Definition:**
+    Repository path that has a namespace.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.name
+    string    **Definition:**
+    Repository name.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.namespace
+    string    **Definition:**
+    Namespace.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.id
+    integer    **Definition:**
+    Repository ID.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.project_id
+    string    **Definition:**
+    Product ID.
+    **Constraints:**
+    N/A.
+  [N].forked_from_repository.project_name
+    string    **Definition:**
+    Product name.
+    **Constraints:**
+    N/A.
+  [N].permissions
+    integer    **Definition:**
+    Permission.
+    **Constraints:**
+    N/A.
+  [N].archived
+    boolean    **Definition:**
+    Archived or not.
+    **Constraints:**
+    N/A.
+  [N].member_count
+    integer    **Definition:**
+    Number of members.
+    **Constraints:**
+    N/A.
+  [N].uuid
+    string    **Definition:**
+    Unique repository identifier.
+    **Constraints:**
+    N/A.
+  [N].description
+    string    **Definition:**
+    Repository description.
+    **Constraints:**
+    N/A.
+  [N].last_repository_updated_at
+    string    **Definition:**
+    Last update time.
+    **Constraints:**
+    N/A.
+  [N].ssh_url_to_repo
+    string    **Definition:**
+    SSH repository URL.
+    **Constraints:**
+    N/A.
+  [N].http_url_to_repo
+    string    **Definition:**
+    HTTP repository URL.
+    **Constraints:**
+    N/A.
+  [N].status
+    string    **Definition:**
+    Repository status.
+    **Constraints:**
+    N/A.
+  [N].active_statistic.[N]
+    array<integer>    **Definition:**
+    Active user statistics.
+    **Constraints:**
+    N/A.
+  [N].project_name
+    string    **Definition:**
+    Project name.
+    **Constraints:**
+    N/A.
+  [N].project_id
+    string    **Definition:**
+    Project ID.
+    **Constraints:**
+    N/A.
+  [N].project_is_delete
+    boolean    **Definition:**
+    Whether to delete the project.
+    **Constraints:**
+    N/A.
+  [N].creator_id
+    integer    **Definition:**
+    Creator ID.
+    **Constraints:**
+    N/A.
+```
 
 ## Output Examples
 

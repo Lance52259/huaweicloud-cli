@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --id
     required    string    path    Instance ID.
-  --network_instance
-    required    object    body    -
   --network_instance.cidrs.[N]
     optional    array<string>    body    CIDR block routes advertised by the network instance.
   --network_instance.description
@@ -51,13 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "cidrs": [
         {}
       ],
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -74,6 +72,47 @@ hcloud CC UpdateNetworkInstance/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  network_instance.id
+    string    Instance ID.
+  network_instance.name
+    string    Instance name.
+  network_instance.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  network_instance.domain_id
+    string    ID of the account that the instance belongs to.
+  network_instance.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  network_instance.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  network_instance.cloud_connection_id
+    string    Cloud connection ID.
+  network_instance.instance_id
+    string    ID of the network instance (VPC or virtual gateway).
+  network_instance.instance_domain_id
+    string    ID of the account that the network instance (VPC or virtual gateway) belongs to.
+  network_instance.region_id
+    string    Region ID.
+  network_instance.project_id
+    string    Project ID.
+  network_instance.status
+    string    Status of the network instance.
+    
+    - **ACTIVE**: The processing is successful.
+    - **PENDING**: The network instance is being processed.
+    - **ERROR**: The processing failed.
+  network_instance.type
+    string    Type of the network instance.
+    
+    - **vpc**: a VPC
+    - **vgw**: a virtual gateway
+  network_instance.cidrs.[N]
+    array<string>    CIDR block routes advertised by the network instance.
+```
 
 ## Output Examples
 

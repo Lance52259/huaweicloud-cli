@@ -84,6 +84,12 @@ hcloud CodeArtsRepo ListFiles/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<string>    File list.
+```
 
 ## Output Examples
 

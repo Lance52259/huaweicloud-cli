@@ -1,6 +1,6 @@
 # DeleteOpsAgentObservation
 
-删除agent可观测信息
+将智能体信息在观测页面删除
 
 - 云服务：AgentArts（AgentArts）
 - 接口版本：v1

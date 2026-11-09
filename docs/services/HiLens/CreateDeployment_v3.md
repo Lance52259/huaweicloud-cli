@@ -404,15 +404,15 @@ hcloud HiLens CreateDeployment/v3 --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
+    "cluster_id": "string",
     "deployment": {
-      "replicas": 1,
+      "replicas": 0,
       "template": {
         "affinity": {
           "node_affinity": [
             {
-              "key": "value",
-              "operator": "value",
+              "key": "string",
+              "operator": "string",
               "values": [
                 {}
               ]
@@ -420,8 +420,8 @@ hcloud HiLens CreateDeployment/v3 --skeleton
           ],
           "pod_affinity": [
             {
-              "key": "value",
-              "operator": "value",
+              "key": "string",
+              "operator": "string",
               "values": [
                 {}
               ]
@@ -430,43 +430,43 @@ hcloud HiLens CreateDeployment/v3 --skeleton
         },
         "apps": [
           {
-            "app_order_id": "value",
-            "app_url": "value",
+            "app_order_id": "string",
+            "app_url": "string",
             "args": [
               {}
             ],
-            "channel_limit": 1,
+            "channel_limit": 0,
             "channel_resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "channel_upper_limit": 1,
+            "channel_upper_limit": 0,
             "command": [
               {}
             ],
             "envs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
@@ -474,99 +474,99 @@ hcloud HiLens CreateDeployment/v3 --skeleton
             "is_modelbox": true,
             "liveness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "msgs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
             ],
-            "name": "value",
-            "npu_type": "value",
+            "name": "string",
+            "npu_type": "string",
             "ports": [
               {
-                "container_port": 1,
-                "host_ip": "value",
-                "host_port": 1,
+                "container_port": 0,
+                "host_ip": "string",
+                "host_port": 0,
                 "host_port_range": {
-                  "max_port": 1,
-                  "min_port": 1
+                  "max_port": 0,
+                  "min_port": 0
                 }
               }
             ],
             "privileged": true,
             "readiness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "skill_project_id": "value",
+            "skill_project_id": "string",
             "start_resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "version": "value",
+            "version": "string",
             "volumes": [
               {
-                "destination": "value",
-                "key": "value",
-                "name": "value",
+                "destination": "string",
+                "key": "string",
+                "name": "string",
                 "read_only": true,
-                "source": "value",
-                "type": "value"
+                "source": "string",
+                "type": "string"
               }
             ]
           }
@@ -575,48 +575,48 @@ hcloud HiLens CreateDeployment/v3 --skeleton
           "host_network": true,
           "host_pid": true,
           "migration": true,
-          "restart_policy": "value",
-          "toleration_seconds": 1
+          "restart_policy": "string",
+          "toleration_seconds": 0
         },
         "init_containers": [
           {
-            "app_order_id": "value",
-            "app_url": "value",
+            "app_order_id": "string",
+            "app_url": "string",
             "args": [
               {}
             ],
-            "channel_limit": 1,
+            "channel_limit": 0,
             "channel_resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "channel_upper_limit": 1,
+            "channel_upper_limit": 0,
             "command": [
               {}
             ],
             "envs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
@@ -624,124 +624,124 @@ hcloud HiLens CreateDeployment/v3 --skeleton
             "is_modelbox": true,
             "liveness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "msgs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
             ],
-            "name": "value",
-            "npu_type": "value",
+            "name": "string",
+            "npu_type": "string",
             "ports": [
               {
-                "container_port": 1,
-                "host_ip": "value",
-                "host_port": 1,
+                "container_port": 0,
+                "host_ip": "string",
+                "host_port": 0,
                 "host_port_range": {
-                  "max_port": 1,
-                  "min_port": 1
+                  "max_port": 0,
+                  "min_port": 0
                 }
               }
             ],
             "privileged": true,
             "readiness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "skill_project_id": "value",
+            "skill_project_id": "string",
             "start_resources": {
               "limits": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               },
               "requests": {
-                "cpu": "value",
-                "gpu": "value",
-                "memory": "value",
-                "npu": "value"
+                "cpu": "string",
+                "gpu": "string",
+                "memory": "string",
+                "npu": "string"
               }
             },
-            "version": "value",
+            "version": "string",
             "volumes": [
               {
-                "destination": "value",
-                "key": "value",
-                "name": "value",
+                "destination": "string",
+                "key": "string",
+                "name": "string",
                 "read_only": true,
-                "source": "value",
-                "type": "value"
+                "source": "string",
+                "type": "string"
               }
             ]
           }
         ]
       }
     },
-    "description": "value",
-    "license_quota": 1,
-    "name": "value",
+    "description": "string",
+    "license_quota": 0,
+    "name": "string",
     "node_ids": [
       {}
     ],
-    "node_num": 1,
+    "node_num": 0,
     "node_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "source": "value",
-    "svc_order_id": "value",
+    "source": "string",
+    "svc_order_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

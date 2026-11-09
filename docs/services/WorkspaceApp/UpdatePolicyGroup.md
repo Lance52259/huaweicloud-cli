@@ -935,167 +935,167 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
 {
   "body": {
     "policy_group": {
-      "description": "value",
+      "description": "string",
       "policies": {
         "audio": {
           "audio_redirection_enable": true,
-          "play_classification": "value",
+          "play_classification": "LossLess",
           "play_redirection_enable": true,
-          "record_classification": "value",
+          "record_classification": "LossLess",
           "record_redirection_enable": true
         },
         "bandwidth": {
           "camera_bandwidth_control_enable": true,
           "camera_bandwidth_control_options": {
-            "camera_bandwidth_control_value": 1
+            "camera_bandwidth_control_value": 0
           },
           "clipboard_bandwidth_control_enable": true,
           "clipboard_bandwidth_control_options": {
-            "clipboard_bandwidth_control_value": 1
+            "clipboard_bandwidth_control_value": 0
           },
           "com_bandwidth_control_enable": true,
           "com_bandwidth_control_options": {
-            "com_bandwidth_control_value": 1
+            "com_bandwidth_control_value": 0
           },
           "display_bandwidth_control_enable": true,
           "display_bandwidth_control_options": {
-            "display_bandwidth_control_value": 1
+            "display_bandwidth_control_value": 0
           },
           "file_redirection_bandwidth_control_enable": true,
           "file_redirection_bandwidth_control_options": {
-            "file_redirection_bandwidth_control_value": 1
+            "file_redirection_bandwidth_control_value": 0
           },
-          "intelligent_data_transport_flag": "value",
+          "intelligent_data_transport_flag": "DISABLE",
           "multimedia_bandwidth_control_enable": true,
           "multimedia_bandwidth_control_options": {
-            "multimedia_bandwidth_control_value": 1
+            "multimedia_bandwidth_control_value": 0
           },
           "options": {
             "camera_bandwidth_percentage_enable": true,
             "camera_bandwidth_percentage_options": {
-              "camera_bandwidth_percentage_value": 1
+              "camera_bandwidth_percentage_value": 0
             },
             "clipboard_bandwidth_percentage_enable": true,
             "clipboard_bandwidth_percentage_options": {
-              "clipboard_bandwidth_percentage_value": 1
+              "clipboard_bandwidth_percentage_value": 0
             },
             "com_bandwidth_percentage_enable": true,
             "com_bandwidth_percentage_options": {
-              "com_bandwidth_percentage_value": 1
+              "com_bandwidth_percentage_value": 0
             },
             "display_bandwidth_percentage_enable": true,
             "display_bandwidth_percentage_options": {
-              "display_bandwidth_percentage_value": 1
+              "display_bandwidth_percentage_value": 0
             },
             "file_redirection_bandwidth_percentage_enable": true,
             "file_redirection_bandwidth_percentage_options": {
-              "file_redirection_bandwidth_percentage_value": 1
+              "file_redirection_bandwidth_percentage_value": 0
             },
             "multimedia_bandwidth_percentage_enable": true,
             "multimedia_bandwidth_percentage_options": {
-              "multimedia_bandwidth_percentage_value": 1
+              "multimedia_bandwidth_percentage_value": 0
             },
             "pcsc_bandwidth_percentage_enable": true,
             "pcsc_bandwidth_percentage_options": {
-              "pcsc_bandwidth_percentage_value": 1
+              "pcsc_bandwidth_percentage_value": 0
             },
             "printer_bandwidth_percentage_enable": true,
             "printer_bandwidth_percentage_options": {
-              "printer_bandwidth_percentage_value": 1
+              "printer_bandwidth_percentage_value": 0
             },
             "secure_channel_bandwidth_percentage_enable": true,
             "secure_channel_bandwidth_percentage_options": {
-              "secure_channel_bandwidth_percentage_value": 1
+              "secure_channel_bandwidth_percentage_value": 0
             },
-            "total_bandwidth_control_value": 1,
+            "total_bandwidth_control_value": 0,
             "twain_bandwidth_percentage_enable": true,
             "twain_bandwidth_percentage_options": {
-              "twain_bandwidth_percentage_value": 1
+              "twain_bandwidth_percentage_value": 0
             },
             "usb_bandwidth_percentage_enable": true,
             "usb_bandwidth_percentage_options": {
-              "usb_bandwidth_percentage_value": 1
+              "usb_bandwidth_percentage_value": 0
             },
             "virtual_channel_bandwidth_percentage_enable": true,
             "virtual_channel_bandwidth_percentage_options": {
-              "virtual_channel_bandwidth_percentage_value": 1
+              "virtual_channel_bandwidth_percentage_value": 0
             }
           },
           "pcsc_bandwidth_control_enable": true,
           "pcsc_bandwidth_control_options": {
-            "pcsc_bandwidth_control_value": 1
+            "pcsc_bandwidth_control_value": 0
           },
           "printer_bandwidth_control_enable": true,
           "printer_bandwidth_control_options": {
-            "printer_bandwidth_control_value": 1
+            "printer_bandwidth_control_value": 0
           },
           "secure_channel_bandwidth_control_enable": true,
           "secure_channel_bandwidth_control_options": {
-            "secure_channel_bandwidth_control_value": 1
+            "secure_channel_bandwidth_control_value": 0
           },
           "total_bandwidth_control_enable": true,
           "twain_bandwidth_control_enable": true,
           "twain_bandwidth_control_options": {
-            "twain_bandwidth_control_value": 1
+            "twain_bandwidth_control_value": 0
           },
           "usb_bandwidth_control_enable": true,
           "usb_bandwidth_control_options": {
-            "usb_bandwidth_control_value": 1
+            "usb_bandwidth_control_value": 0
           },
           "virtual_channel_bandwidth_control_enable": true,
           "virtual_channel_bandwidth_control_options": {
-            "virtual_channel_bandwidth_control_value": 1
+            "virtual_channel_bandwidth_control_value": 0
           }
         },
         "client": {
-          "automatic_reconnection_interval": 1,
+          "automatic_reconnection_interval": 0,
           "forbid_screen_capture": true,
-          "session_persistence_time": 1
+          "session_persistence_time": 0
         },
         "cloud_storage": {
           "cloud_storage_enable": true,
           "options": {
-            "cloud_storage_rule": "value"
+            "cloud_storage_rule": "string"
           }
         },
         "custom": {
           "custom_configuration1_enable": true,
           "options": {
-            "custom_configuration1_rule": "value",
+            "custom_configuration1_rule": "string",
             "rail_transparent_config": {
-              "select_policy": 1,
-              "transparent_list_custom": "value"
+              "select_policy": 0,
+              "transparent_list_custom": "string"
             }
           }
         },
         "display": {
           "change_resolution_vm": true,
-          "display_level": "value",
-          "driver_delegation_latency": 1,
+          "display_level": "LEVEL1",
+          "driver_delegation_latency": 0,
           "driver_delegation_mode_enable": true,
           "options": {
             "color_enhancement_enable": true,
             "deep_compression_options": {
-              "deep_compression_level": "value"
+              "deep_compression_level": "Compression grade 0"
             },
-            "display_bandwidth": 1,
-            "encoding_preset": "value",
-            "frame_rate": 1,
-            "gop_size": 1,
-            "lossless_compression_mode": "value",
-            "lossy_compression_quality": 1,
-            "min_image_cache": 1,
-            "peak_video_bit_rate": 1,
-            "quality_bandwidth_first": "value",
-            "smoothing_factor": 1,
+            "display_bandwidth": 0,
+            "encoding_preset": "Preset 1",
+            "frame_rate": 0,
+            "gop_size": 0,
+            "lossless_compression_mode": "Basic Compression",
+            "lossy_compression_quality": 0,
+            "min_image_cache": 0,
+            "peak_video_bit_rate": 0,
+            "quality_bandwidth_first": "Quality First",
+            "smoothing_factor": 0,
             "video_bit_rate_options": {
-              "average_video_bit_rate": 1
+              "average_video_bit_rate": 0
             },
-            "video_frame_rate": 1,
+            "video_frame_rate": 0,
             "video_quality_options": {
-              "average_video_quality": 1,
-              "highest_video_quality": 1,
-              "lowest_video_quality": 1
+              "average_video_quality": 0,
+              "highest_video_quality": 0,
+              "lowest_video_quality": 0
             }
           },
           "rendering_acceleration_enable": true,
@@ -1104,20 +1104,20 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
             "video_acceleration_enhancement_enable": true,
             "video_optimization_enable": true
           },
-          "video_card_memory_size": 1,
-          "video_latency": 1
+          "video_card_memory_size": 0,
+          "video_latency": 0
         },
         "file_and_clipboard": {
           "bypass_in_remote_app_enable": true,
-          "clipboard_redirection": "value",
+          "clipboard_redirection": "DISABLED",
           "clipboard_redirection_options": {
             "clipboard_file_redirection_enable": true,
-            "clipboard_length_limit_cts": 1,
+            "clipboard_length_limit_cts": 0,
             "clipboard_length_limit_cts_enable": true,
-            "clipboard_length_limit_stc": 1,
+            "clipboard_length_limit_stc": 0,
             "clipboard_length_limit_stc_enable": true,
-            "file_clipboard_redirection": "value",
-            "rich_text_clipboard_redirection": "value",
+            "file_clipboard_redirection": "DISABLED",
+            "rich_text_clipboard_redirection": "DISABLED",
             "rich_text_redirection_enable": true
           },
           "fd_mobile_client_redir_enable": true,
@@ -1126,40 +1126,40 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
               "cd_rom_drive_enable": true,
               "compression_switch_enable": true,
               "compression_switch_options": {
-                "compression_threshold": 1,
-                "minimum_compression_rate": 1
+                "compression_threshold": 0,
+                "minimum_compression_rate": 0
               },
               "fixed_drive_enable": true,
               "fluid_control_options": {
-                "good_network_latency": 1,
-                "normal_network_latency": 1,
-                "poor_network_latency": 1,
-                "quick_increasing_step": 1,
-                "reducing_step": 1,
-                "slow_increasing_step": 1,
-                "start_speed": 1,
-                "test_block_size": 1,
-                "test_time_gap": 1
+                "good_network_latency": 0,
+                "normal_network_latency": 0,
+                "poor_network_latency": 0,
+                "quick_increasing_step": 0,
+                "reducing_step": 0,
+                "slow_increasing_step": 0,
+                "start_speed": 0,
+                "test_block_size": 0,
+                "test_time_gap": 0
               },
               "fluid_control_switch_enable": true,
-              "linux_cdrom_drive_file_system_format": "value",
-              "linux_file_mount_path": "value",
+              "linux_cdrom_drive_file_system_format": "string",
+              "linux_file_mount_path": "string",
               "linux_file_size_supported_enable": true,
               "linux_file_size_supported_options": {
-                "linux_file_size_supported_threshold": 1
+                "linux_file_size_supported_threshold": 0
               },
-              "linux_fixed_drive_file_system_format": "value",
-              "linux_network_drive_file_system_format": "value",
-              "linux_removable_drive_file_system_format": "value",
-              "linux_root_dir_list": "value",
+              "linux_fixed_drive_file_system_format": "string",
+              "linux_network_drive_file_system_format": "string",
+              "linux_removable_drive_file_system_format": "string",
+              "linux_root_dir_list": "string",
               "linux_root_mount_switch_enable": true,
               "network_drive_enable": true,
-              "path_separator": "value",
+              "path_separator": "string",
               "removable_drive_enable": true
             },
-            "redirection_mode": "value",
+            "redirection_mode": "DISABLED",
             "redirection_send_file_options": {
-              "read_write_speed": 1
+              "read_write_speed": 0
             },
             "vm_send_file_client": true
           }
@@ -1167,9 +1167,9 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
         "folder_redirection": {
           "folder_redirection_status": 1,
           "options": {
-            "include_common_folders": 1,
-            "relative_path": "value",
-            "storage_paths": "value"
+            "include_common_folders": 0,
+            "relative_path": "string",
+            "storage_paths": "string"
           }
         },
         "folder_redirection_v2": {
@@ -1180,147 +1180,147 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
               "app_data_roaming_move_content_on_policy_removal": 1,
               "app_data_roaming_move_contents": 1,
               "app_data_roaming_redirection_type": 1,
-              "app_data_roaming_relative_path": "value",
+              "app_data_roaming_relative_path": "string",
               "app_data_roaming_status": 1,
-              "app_data_roaming_storage_path": "value"
+              "app_data_roaming_storage_path": "string"
             },
             "contacts_configurations": {
               "contacts_exclusive_rights": 1,
               "contacts_move_content_on_policy_removal": 1,
               "contacts_move_contents": 1,
               "contacts_redirection_type": 1,
-              "contacts_relative_path": "value",
+              "contacts_relative_path": "string",
               "contacts_status": 1,
-              "contacts_storage_path": "value"
+              "contacts_storage_path": "string"
             },
             "desktop_configurations": {
               "desktop_exclusive_rights": 1,
               "desktop_move_content_on_policy_removal": 1,
               "desktop_move_contents": 1,
               "desktop_redirection_type": 1,
-              "desktop_relative_path": "value",
+              "desktop_relative_path": "string",
               "desktop_status": 1,
-              "desktop_storage_path": "value"
+              "desktop_storage_path": "string"
             },
             "documents_configurations": {
               "documents_exclusive_rights": 1,
               "documents_move_content_on_policy_removal": 1,
               "documents_move_contents": 1,
               "documents_redirection_type": 1,
-              "documents_relative_path": "value",
+              "documents_relative_path": "string",
               "documents_status": 1,
-              "documents_storage_path": "value"
+              "documents_storage_path": "string"
             },
             "downloads_configurations": {
               "downloads_exclusive_rights": 1,
               "downloads_move_content_on_policy_removal": 1,
               "downloads_move_contents": 1,
               "downloads_redirection_type": 1,
-              "downloads_relative_path": "value",
+              "downloads_relative_path": "string",
               "downloads_status": 1,
-              "downloads_storage_path": "value"
+              "downloads_storage_path": "string"
             },
             "favorites_configurations": {
               "favorites_exclusive_rights": 1,
               "favorites_move_content_on_policy_removal": 1,
               "favorites_move_contents": 1,
               "favorites_redirection_type": 1,
-              "favorites_relative_path": "value",
+              "favorites_relative_path": "string",
               "favorites_status": 1,
-              "favorites_storage_path": "value"
+              "favorites_storage_path": "string"
             },
             "links_configurations": {
               "links_exclusive_rights": 1,
               "links_move_content_on_policy_removal": 1,
               "links_move_contents": 1,
               "links_redirection_type": 1,
-              "links_relative_path": "value",
+              "links_relative_path": "string",
               "links_status": 1,
-              "links_storage_path": "value"
+              "links_storage_path": "string"
             },
             "music_configurations": {
               "music_exclusive_rights": 1,
               "music_move_content_on_policy_removal": 1,
               "music_move_contents": 1,
               "music_redirection_type": 1,
-              "music_relative_path": "value",
+              "music_relative_path": "string",
               "music_status": 1,
-              "music_storage_path": "value"
+              "music_storage_path": "string"
             },
             "pictures_configurations": {
               "pictures_exclusive_rights": 1,
               "pictures_move_content_on_policy_removal": 1,
               "pictures_move_contents": 1,
               "pictures_redirection_type": 1,
-              "pictures_relative_path": "value",
+              "pictures_relative_path": "string",
               "pictures_status": 1,
-              "pictures_storage_path": "value"
+              "pictures_storage_path": "string"
             },
             "saved_games_configurations": {
               "saved_games_exclusive_rights": 1,
               "saved_games_move_content_on_policy_removal": 1,
               "saved_games_move_contents": 1,
               "saved_games_redirection_type": 1,
-              "saved_games_relative_path": "value",
+              "saved_games_relative_path": "string",
               "saved_games_status": 1,
-              "saved_games_storage_path": "value"
+              "saved_games_storage_path": "string"
             },
             "searches_configurations": {
               "searches_exclusive_rights": 1,
               "searches_move_content_on_policy_removal": 1,
               "searches_move_contents": 1,
               "searches_redirection_type": 1,
-              "searches_relative_path": "value",
+              "searches_relative_path": "string",
               "searches_status": 1,
-              "searches_storage_path": "value"
+              "searches_storage_path": "string"
             },
             "start_menu_configurations": {
               "start_menu_exclusive_rights": 1,
               "start_menu_move_content_on_policy_removal": 1,
               "start_menu_move_contents": 1,
               "start_menu_redirection_type": 1,
-              "start_menu_relative_path": "value",
+              "start_menu_relative_path": "string",
               "start_menu_status": 1,
-              "start_menu_storage_path": "value"
+              "start_menu_storage_path": "string"
             },
             "videos_configurations": {
               "videos_exclusive_rights": 1,
               "videos_move_content_on_policy_removal": 1,
               "videos_move_contents": 1,
               "videos_redirection_type": 1,
-              "videos_relative_path": "value",
+              "videos_relative_path": "string",
               "videos_status": 1,
-              "videos_storage_path": "value"
+              "videos_storage_path": "string"
             }
           }
         },
         "keyboard_mouse": {
           "external_cursor_feedback": true,
-          "mouse_feedback": "value",
-          "mouse_simulation_mode": "value"
+          "mouse_feedback": "SELFADAPTION",
+          "mouse_simulation_mode": "ABSOLUTE_POSITION"
         },
         "peripherals": {
           "device_redirection": {
             "camera_redirection": {
               "options": {
-                "camera_compression_method": "value",
-                "camera_frame_rate": 1,
-                "camera_max_heigth": 1,
-                "camera_max_width": 1
+                "camera_compression_method": "string",
+                "camera_frame_rate": 0,
+                "camera_max_heigth": 0,
+                "camera_max_width": 0
               },
               "video_compress_enable": true
             },
-            "image_compression_level": "value",
+            "image_compression_level": "none",
             "printer_redirection": {
               "options": {
                 "sync_client_default_printer_enable": true,
-                "universal_printer_driver": "value"
+                "universal_printer_driver": "Default"
               },
               "printer_enable": true
             },
             "session_printer": {
               "options": {
-                "session_printer_customization_policy": "value"
+                "session_printer_customization_policy": "string"
               },
               "session_printer_enable": true
             },
@@ -1336,7 +1336,7 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
             "common_options": {
               "remove_smart_card_disconnect_enable": true
             },
-            "pcsc_smart_card_enable": "value"
+            "pcsc_smart_card_enable": "Enable"
           },
           "usb_port_redirection": {
             "options": {
@@ -1344,8 +1344,8 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
               "other_usb_devices_enable": true,
               "usb_image_enable": true,
               "usb_printer_enable": true,
-              "usb_redirection_customization_policy": "value",
-              "usb_redirection_mode": "value",
+              "usb_redirection_customization_policy": "string",
+              "usb_redirection_mode": "Classical mode",
               "usb_smart_card_enable": true,
               "usb_storage_enable": true,
               "usb_video_enable": true,
@@ -1356,59 +1356,59 @@ hcloud WorkspaceApp UpdatePolicyGroup --skeleton
         },
         "session": {
           "sbc": {
-            "sbc_automatic_disconnection": "value",
+            "sbc_automatic_disconnection": "DISABLED",
             "sbc_automatic_disconnection_options": {
               "auto_logout_options": {
-                "sbc_logout_waiting_time": 1
+                "sbc_logout_waiting_time": 0
               },
-              "disconnection_waiting_time": 1,
+              "disconnection_waiting_time": 0,
               "sbc_auto_logout": true
             }
           }
         },
         "url_redirection": {
           "options": {
-            "url_exclude_list": "value",
-            "url_include_list": "value"
+            "url_exclude_list": "string",
+            "url_include_list": "string"
           },
           "url_redirection_enable": true
         },
         "user_profile": {
           "options": {
-            "redir_exclude_common_folders": "value",
-            "redir_exclude_copy0s": "value",
-            "redir_exclude_copy1s": "value",
-            "redir_exclude_copy2s": "value",
-            "redir_exclude_copy3s": "value",
-            "redir_exclude_includes": "value",
-            "user_profile_rule": "value"
+            "redir_exclude_common_folders": "string",
+            "redir_exclude_copy0s": "string",
+            "redir_exclude_copy1s": "string",
+            "redir_exclude_copy2s": "string",
+            "redir_exclude_copy3s": "string",
+            "redir_exclude_includes": "string",
+            "user_profile_rule": "string"
           },
           "user_profile_enable": true
         },
         "user_profile_management": {
           "options": {
             "profiles": {
-              "vhd_write_back": "value"
+              "vhd_write_back": "{value:0,status:1}"
             }
           },
           "upm_status": 1
         },
         "virtual_channel": {
           "options": {
-            "custom_virtual_channel_name": "value",
-            "third_party_plugin_name": "value",
-            "virtual_channel_plugin_details": "value"
+            "custom_virtual_channel_name": "string",
+            "third_party_plugin_name": "string",
+            "virtual_channel_plugin_details": "string"
           },
           "virtual_channel_control_enable": true
         }
       },
-      "policy_group_name": "value",
-      "priority": 1,
+      "policy_group_name": "string",
+      "priority": 0,
       "targets": [
         {
-          "target_id": "value",
-          "target_name": "value",
-          "target_type": "value"
+          "target_id": "574141368704696320",
+          "target_name": "updatePolicy_20230601144442564522",
+          "target_type": "USER"
         }
       ]
     }

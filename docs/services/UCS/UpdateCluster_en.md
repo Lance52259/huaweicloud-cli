@@ -47,14 +47,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
-      "annotations": "value"
+      "annotations": {}
     },
     "spec": {
-      "city": "value",
-      "country": "value"
+      "city": "string",
+      "country": "string"
     }
   },
   "path": {

@@ -21,25 +21,25 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --type
     required    string    body    Specifies the resource type.
   --ep_id.[N]
-    optional    array<string>    body    Specifies the list of enterprise project IDs.
+    optional    array<string>    body    Specifies the enterprise project ID.
   --limit
     optional    integer    body    Specifies the limit.
   --marker
     optional    string    body    Specifies the pagination parameter.
   --name.[N]
-    optional    array<string>    body    Specifies the resource name list.
+    optional    array<string>    body    Specifies the resource name.
   --project_id.[N]
-    optional    array<string>    body    Specifies the project ID list.
+    optional    array<string>    body    Specifies the project ID.
   --properties.[N].field
     optional    string    body    Specified the search field.
   --properties.[N].value.[N]
-    optional    array<string>    body    Specifies the search value list.
+    optional    array<string>    body    Specifies the search value.
   --region_id.[N]
-    optional    array<string>    body    Specifies the region ID list.
+    optional    array<string>    body    Specifies the region ID.
   --tags.[N].key
     optional    string    body    Specifies the tag key.
   --tags.[N].value.[N]
-    optional    array<string>    body    Specifies the tag value list.
+    optional    array<string>    body    Specifies the tag value.
 ```
 
 ## Examples
@@ -62,8 +62,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ep_id": [
       {}
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "name": [
       {}
     ],
@@ -72,7 +72,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "properties": [
       {
-        "field": "value",
+        "field": "string",
         "value": [
           {}
         ]
@@ -83,13 +83,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "value": [
           {}
         ]
       }
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "domain_id": "value"
@@ -112,50 +112,12 @@ hcloud Config SearchResources --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
+  resources.[N]
+    array<string>    Specifies the resource list.
   page_info.current_count
     integer    Specifies the resource quantity on the current page.
   page_info.next_marker
     string    Specifies the marker value of the next page.
-  resources
-    array    Specifies the resource list.
-  resources.checksum
-    string    Specifies the resource checksum.
-  resources.created
-    string    Specifies the time when the resource is created.
-  resources.ep_id
-    string    Specifies the enterprise project ID.
-  resources.ep_name
-    string    Specifies the enterprise project name.
-  resources.id
-    string    Specifies the resource ID.
-  resources.name
-    string    Specifies the resource name.
-  resources.project_id
-    string    Specifies the project ID in OpenStack.
-  resources.project_name
-    string    Specifies the project name in OpenStack.
-  resources.properties
-    object    Specifies the resource properties.
-  resources.properties.{*}
-    object    Specifies the additional properties of the resource.
-  resources.provider
-    string    Specifies the provider name.
-  resources.provisioning_state
-    string    Specifies the status of the operation that causes the resource change.
-  resources.region_id
-    string    Specifies the region ID.
-  resources.tags
-    object    Specifies the resource tag.
-  resources.tags.{*}
-    string    -
-  resources.type
-    string    Specifies the resource type.
-  resources.updated
-    string    Specifies the time when the resource is updated.
-  resources.state
-    string    Resource state. The value can be normal or deleted.
 ```
 
 ## Output Examples

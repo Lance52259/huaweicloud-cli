@@ -49,8 +49,8 @@ hcloud ROMA UpdateRomaApp --skeleton
 {
   "body": {
     "favorite": true,
-    "name": "value",
-    "remark": "value"
+    "name": "AppName",
+    "remark": "应用示例描述备注"
   },
   "path": {
     "app_id": "value",

@@ -45,8 +45,8 @@ hcloud APIG UpdateEnvironmentV2/v2 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "remark": "value"
+    "name": "DEV",
+    "remark": "开发环境"
   },
   "path": {
     "env_id": "value",

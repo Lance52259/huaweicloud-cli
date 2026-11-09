@@ -58,7 +58,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_id_set": [
       {}
     ],
-    "new_password": "value"
+    "new_password": "Qwe@123asda"
   },
   "path": {
     "project_id": "value"

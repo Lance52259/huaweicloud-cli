@@ -32,8 +32,8 @@ hcloud CSS DownloadCert/v1 --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  file
-    string    文件流
+  
+        -
 ```
 
 ## 输出示例
@@ -41,7 +41,7 @@ hcloud CSS DownloadCert/v1 --cli-profile=profileName --project_id=value
 ### 成功响应示例（HTTP 200）
 
 ```json
-"Certificate:xxxx"
+"string"
 ```
 
 ## 常见错误码

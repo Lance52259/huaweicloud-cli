@@ -204,101 +204,104 @@ hcloud IoTDA UpdateProduct --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "data_format": "value",
-    "description": "value",
-    "device_type": "value",
-    "industry": "value",
-    "manufacturer_name": "value",
-    "name": "value",
-    "protocol_type": "value",
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "data_format": "json",
+    "description": "this is a thermometer produced by Huawei",
+    "device_type": "Thermometer",
+    "industry": "smartCity",
+    "manufacturer_name": "ABC",
+    "name": "Thermometer",
+    "protocol_type": "MQTT",
     "service_capabilities": [
       {
         "commands": [
           {
-            "command_name": "value",
+            "command_name": "reboot",
             "paras": [
               {
-                "data_type": "value",
-                "description": "value",
+                "data_type": "string",
+                "description": "force",
                 "enum_list": [
                   {}
                 ],
-                "max": "value",
-                "max_length": 1,
-                "min": "value",
-                "para_name": "value",
-                "required": true,
-                "step": 1,
-                "unit": "value"
+                "max": "100",
+                "max_length": 100,
+                "min": "1",
+                "para_name": "force",
+                "required": false,
+                "step": 0.1,
+                "unit": "km/h"
               }
             ],
             "responses": [
               {
                 "paras": [
                   {
-                    "data_type": "value",
-                    "description": "value",
+                    "data_type": "string",
+                    "description": "force",
                     "enum_list": [
                       {}
                     ],
-                    "max": "value",
-                    "max_length": 1,
-                    "min": "value",
-                    "para_name": "value",
-                    "required": true,
-                    "step": 1,
-                    "unit": "value"
+                    "max": "100",
+                    "max_length": 100,
+                    "min": "1",
+                    "para_name": "force",
+                    "required": false,
+                    "step": 0.1,
+                    "unit": "km/h"
                   }
                 ],
-                "response_name": "value"
+                "response_name": "ACK"
               }
             ]
           }
         ],
-        "description": "value",
+        "description": "temperature",
         "events": [
           {
-            "event_type": "value",
+            "event_type": "reboot",
             "paras": [
               {
-                "data_type": "value",
-                "description": "value",
+                "data_type": "string",
+                "description": "force",
                 "enum_list": [
                   {}
                 ],
-                "max": "value",
-                "max_length": 1,
-                "min": "value",
-                "para_name": "value",
-                "required": true,
-                "step": 1,
-                "unit": "value"
+                "max": "100",
+                "max_length": 100,
+                "min": "1",
+                "para_name": "force",
+                "required": false,
+                "step": 0.1,
+                "unit": "km/h"
               }
             ]
           }
         ],
-        "option": "value",
+        "option": "string",
         "properties": [
           {
-            "data_type": "value",
-            "default_value": "value",
-            "description": "value",
+            "data_type": "decimal",
+            "default_value": {
+              "color": "red",
+              "size": 1
+            },
+            "description": "force",
             "enum_list": [
               {}
             ],
-            "max": "value",
-            "max_length": 1,
-            "method": "value",
-            "min": "value",
-            "property_name": "value",
+            "max": "100",
+            "max_length": 100,
+            "method": "RW",
+            "min": "1",
+            "property_name": "temperature",
             "required": true,
-            "step": 1,
-            "unit": "value"
+            "step": 0.1,
+            "unit": "centigrade"
           }
         ],
-        "service_id": "value",
-        "service_type": "value"
+        "service_id": "temperature",
+        "service_type": "temperature"
       }
     ]
   },

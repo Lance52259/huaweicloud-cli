@@ -48,11 +48,11 @@ hcloud ROMA CreateRule --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "data_parsing_status": 1,
-    "description": "value",
-    "name": "value",
-    "status": 1
+    "app_id": "string",
+    "data_parsing_status": 0,
+    "description": "string",
+    "name": "string",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

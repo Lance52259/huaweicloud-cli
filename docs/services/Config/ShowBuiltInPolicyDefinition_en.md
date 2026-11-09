@@ -32,6 +32,56 @@ hcloud Config ShowBuiltInPolicyDefinition --cli-profile=profileName --policy_def
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Specifies the policy ID.
+  name
+    string    Specifies the policy name.
+  display_name
+    string    Specifies the policy display name.
+  policy_type
+    string    Specifies the policy type.
+  description
+    string    Specifies the policy description.
+  policy_rule_type
+    string    Specifies the policy syntax type.
+  policy_rule
+    object    Specify the policy rule.
+  trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  keywords.[N]
+    array<string>    Specifies the keyword.
+  default_resource_types.[N].provider
+    string    Specifies the resource provider.
+  default_resource_types.[N].type
+    string    Specifies the resource type.
+  parameters.{*}.name
+    string    Specify the policy parameter name.
+  parameters.{*}.description
+    string    Specify the policy parameter description.
+  parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the policy parameter.
+  parameters.{*}.default_value
+    string    Specifies the default value of the policy parameter.
+  parameters.{*}.minimum
+    number    Specifies the minimum value of the policy parameter.
+  parameters.{*}.maximum
+    number    Specifies the maximum value of the policy parameter.
+  parameters.{*}.min_items
+    integer    Specifies the minimum number of the policy parameter.
+  parameters.{*}.max_items
+    integer    Specifies the maximum number of the policy parameter.
+  parameters.{*}.min_length
+    integer    Specifies the minimum string length for policy parameters or for each item.
+  parameters.{*}.max_length
+    integer    Specifies the maximum string length for policy parameters or for each item.
+  parameters.{*}.pattern
+    string    Specifies the pattern for policy parameters or for each item.
+  parameters.{*}.type
+    string    Specifies the type of the policy parameter.
+```
 
 ## Output Examples
 

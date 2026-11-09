@@ -47,7 +47,7 @@ hcloud Meeting SwitchMode --skeleton
 {
   "body": {
     "imageType": 1,
-    "switchMode": "value"
+    "switchMode": "Fixed"
   },
   "query": {
     "conferenceID": "value"

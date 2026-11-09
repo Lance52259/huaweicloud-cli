@@ -51,15 +51,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "access_mode": "value",
+    "access_mode": "INTERNET",
     "apply_shared_vpc_dedicated_param": {
-      "address": "value",
+      "address": "string",
       "availability_zone": [
         {}
       ],
-      "port": 1
+      "port": 0
     },
-    "dedicated_cidrs": "value"
+    "dedicated_cidrs": "192.168.0.0/24;10.0.0.0/16"
   },
   "path": {
     "project_id": "value",

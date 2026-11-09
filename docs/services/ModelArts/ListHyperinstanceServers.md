@@ -22,12 +22,66 @@
     **约束限制**：^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
+  --limit
+    optional    integer    query    **参数解释**：每一页显示实例的数量。
+    **约束限制**：不涉及。
+    **取值范围**：[10,20,50]。
+    **默认取值**：10。
+  --offset
+    optional    integer    query    **参数解释**：分页记录的起始位置偏移量。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：0。
+  --sort_dir
+    optional    string    query    **参数解释**：实例排序方式。
+    **约束限制**：不涉及。
+    **取值范围**：
+    - ASC：升序
+    - DESC：降序
+    
+    **默认取值**：DESC。
+  --sort_key
+    optional    string    query    **参数解释**：排序的字段，多个字段使用(“,”)逗号分隔。
+    **约束限制**：不涉及。
+    **取值范围**：长度限制为128个字符，支持大小写字母、数字、中划线、下划线和逗号。
+    **默认取值**：不涉及。
 ```
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud ModelArts ListHyperinstanceServers --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --project_id=value --id=value
+hcloud ModelArts ListHyperinstanceServers --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "path": {
+    "id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "limit": 1,
+    "offset": 1,
+    "sort_dir": "value",
+    "sort_key": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
@@ -67,21 +121,6 @@ hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --project_id
   data.[N].cloud_server.hps_ecs_id
     string    **参数解释**：超节点子节点对应服务器资源id。
     **取值范围**：^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$。
-  data.[N].endpoints_response.[N].dev_service
-    string    **参数解释**：支持的服务。
-    **取值范围**：
-    - NOTEBOOK：可以通过https协议访问Notebook
-    - SSH：可以通过SSH协议远程连接Notebook
-  data.[N].endpoints_response.[N].extensions.{*}
-    string    **参数解释**：通过应用专属URL直接打开应用进入远程开发模式。包含应用的各种扩展配置。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
-  data.[N].endpoints_response.[N].ssh_keys.[N]
-    array<string>    **参数解释**：SSH密钥对名称列表。允许设置多个密钥对实现同时对SSH实例的访问。
-    **约束限制**：不涉及。
-    **取值范围**：0 - 1024个密钥对
-    **默认取值**：不涉及。
   data.[N].flavor
     string    **参数解释**：实例规格名称。
     **取值范围**：^.{1,128}$。
@@ -137,6 +176,8 @@ hcloud ModelArts ListHyperinstanceServers --cli-profile=profileName --project_id
   data.[N].endpoints.[N].key_pair_names.[N]
     array<string>    **参数解释**：SSH密钥对名称列表，允许设置多个密钥对实现同时对SSH实例的访问。
     **取值范围**：不涉及。
+  data.[N].endpoints.[N].extensions.{*}
+    string    **参数解释**：通过应用专属URL直接打开应用进入远程开发模式。包含应用的各种扩展配置。key表示扩展配置名称，value表示扩展配置值。
   data.[N].volumes.[N].size
     integer    **参数解释**：EVS盘大小。表示分配给系统盘的存储空间大小。
     **约束限制**：不涉及。

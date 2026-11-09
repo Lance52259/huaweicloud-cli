@@ -96,9 +96,9 @@ hcloud ELB CreateSecurityPolicy/v3 --skeleton
       "ciphers": [
         {}
       ],
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "protocols": [
         {}
       ]

@@ -56,8 +56,8 @@ hcloud RabbitMQ BatchRestartOrDeleteInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "all_failure": "value",
+    "action": "delete",
+    "all_failure": "rabbitmq",
     "force_delete": true,
     "instances": [
       {}

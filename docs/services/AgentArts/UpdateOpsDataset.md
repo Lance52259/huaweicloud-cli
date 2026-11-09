@@ -142,22 +142,22 @@ hcloud AgentArts UpdateOpsDataset --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "用于评测问答系统的评测集",
+    "name": "用户问答评测集",
     "schemas": [
       {
-        "content_type": "value",
-        "description": "value",
-        "id": "value",
+        "content_type": "text",
+        "description": "string",
+        "id": "string",
         "is_required": true,
-        "name": "value",
-        "type": "value"
+        "name": "string",
+        "type": "String"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

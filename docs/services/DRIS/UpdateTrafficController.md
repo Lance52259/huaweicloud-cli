@@ -77,15 +77,15 @@ hcloud DRIS UpdateTrafficController --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "ele": 1,
-    "installation_mode": "value",
-    "lat": 1,
-    "link_id": "value",
-    "lon": 1,
-    "name": "value",
-    "pos_description": "value",
-    "road_name": "value"
+    "description": "string",
+    "ele": 1000,
+    "installation_mode": "string",
+    "lat": 40.1234567,
+    "link_id": "string",
+    "lon": 116.1234567,
+    "name": "string",
+    "pos_description": "K08",
+    "road_name": "1号高速"
   },
   "path": {
     "project_id": "value",

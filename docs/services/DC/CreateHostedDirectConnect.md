@@ -52,13 +52,13 @@ hcloud DC CreateHostedDirectConnect --skeleton
 {
   "body": {
     "hosted_connect": {
-      "bandwidth": 1,
-      "description": "value",
-      "hosting_id": "value",
-      "name": "value",
-      "peer_location": "value",
-      "resource_tenant_id": "value",
-      "vlan": 1
+      "bandwidth": 500,
+      "description": "connect to idc",
+      "hosting_id": "4673e339-8412-4ee1-b73e-2ba9cdfa54c1",
+      "name": "Host-connect-001",
+      "peer_location": "北京市海淀区",
+      "resource_tenant_id": "0605768a3300d5762f82c01180692873",
+      "vlan": 2031
     }
   },
   "path": {
@@ -82,34 +82,30 @@ hcloud DC CreateHostedDirectConnect --cli-profile=profileName --cli-jsonInput=re
 成功响应（HTTP 201）字段：
 
 ```text
-  hosted_connect
-    string    -
-  hosted_connect.admin_state_up
-    boolean    管理状态：true或false
-  hosted_connect.apply_time
-    string    托管专线申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  hosted_connect.bandwidth
-    integer    托管专线接入带宽，单位Mbps。
-  hosted_connect.create_time
-    string    托管专线创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  hosted_connect.description
-    string    托管专线的描述信息
-  hosted_connect.hosting_id
-    string    hosted物理专线对应的hosting物理专线的ID
+  request_id
+    string    操作请求ID
   hosted_connect.id
     string    托管专线ID
-  hosted_connect.location
-    string    专线的接入位置信息
+  hosted_connect.tenant_id
+    string    实例所属项目ID。
   hosted_connect.name
     string    托管专线名字
+  hosted_connect.description
+    string    托管专线的描述信息
+  hosted_connect.bandwidth
+    integer    托管专线接入带宽，单位Mbps。
+  hosted_connect.location
+    string    专线的接入位置信息
   hosted_connect.peer_location
     string    托管专线对端所在的物理位置，省/市/街道或IDC名字。
-  hosted_connect.port_type
-    string    托管专线接入接口的类型，支持1G 10G 40G 100G
+  hosted_connect.hosting_id
+    string    hosted物理专线对应的hosting物理专线的ID
   hosted_connect.provider
     string    专线线路的提供商
-  hosted_connect.provider_status
-    string    托管专线的运营商操作状态，合法值是：ACTIVE， DOWN
+  hosted_connect.admin_state_up
+    boolean    管理状态：true或false
+  hosted_connect.vlan
+    integer    hosted物理专线预分配的vlan。
   hosted_connect.status
     string    操作状态，合法值是：
     BUILD：已开通
@@ -119,14 +115,16 @@ hcloud DC CreateHostedDirectConnect --cli-profile=profileName --cli-jsonInput=re
     PENDING_DELETE：删除中
     PENDING_UPDATE：更新中
     PENDING_CREATE：创建中
-  hosted_connect.tenant_id
-    string    -
+  hosted_connect.apply_time
+    string    托管专线申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  hosted_connect.create_time
+    string    托管专线创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  hosted_connect.provider_status
+    string    托管专线的运营商操作状态，合法值是：ACTIVE， DOWN
+  hosted_connect.port_type
+    string    托管专线接入接口的类型，支持1G 10G 40G 100G
   hosted_connect.type
     string    托管专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
-  hosted_connect.vlan
-    integer    hosted物理专线预分配的vlan。
-  request_id
-    string    操作请求ID
 ```
 
 ## 输出示例

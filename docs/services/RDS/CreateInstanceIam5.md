@@ -252,10 +252,10 @@ hcloud RDS CreateInstanceIam5 --skeleton
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "cn-north-4a,cn-north-4b",
     "backup_strategy": {
       "keep_days": 1,
-      "start_time": "value"
+      "start_time": "23:00-00:00"
     },
     "charge_info": {
       "charge_mode": "value",
@@ -265,7 +265,7 @@ hcloud RDS CreateInstanceIam5 --skeleton
       "period_type": "value"
     },
     "collation": "value",
-    "configuration_id": "value",
+    "configuration_id": "452408-ef4b-44c5-94be-305145fg",
     "count": 1,
     "data_vip": "value",
     "datastore": {
@@ -277,20 +277,23 @@ hcloud RDS CreateInstanceIam5 --skeleton
     "dry_run": true,
     "dsspool_id": "value",
     "enterprise_project_id": "value",
-    "flavor_ref": "value",
+    "flavor_ref": "rds.mysql.s1.large",
     "ha": {
-      "mode": "value",
+      "mode": "Ha",
       "replication_mode": "value"
     },
     "name": "value",
     "password": "value",
-    "port": "value",
+    "port": "3306",
     "region": "value",
     "replica_of_id": "value",
     "restore_point": {
       "backup_id": "value",
       "database_name": {
-        "{*}": "value"
+        "{*}": {
+          "dbName1": "tableName1",
+          "dbName2": "tableName2"
+        }
       },
       "instance_id": "value",
       "restore_time": 1,

@@ -84,18 +84,18 @@ hcloud Workspace CreateProvider --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "api_type": "value",
-    "base_url": "value",
+    "api_key": "sk-xxxxxxxxxxxxxxxxxxxx",
+    "api_type": "OpenAI",
+    "base_url": "https://api-ap-southeast-1.modelarts-maas.com/v2",
     "custom_config": {
-      "auth_header": "value",
-      "auth_prefix": "value",
+      "auth_header": "Authorization",
+      "auth_prefix": "Bearer",
       "headers": {
         "{*}": "value"
       },
-      "model_id_field": "value",
-      "model_list_api": "value",
-      "model_name_field": "value"
+      "model_id_field": "id",
+      "model_list_api": "https://api-ap-southeast-1.modelarts-maas.com/v2/models",
+      "model_name_field": "id"
     },
     "models": [
       {
@@ -103,26 +103,26 @@ hcloud Workspace CreateProvider --skeleton
           "supports_developer_role": true,
           "supports_usage_streaming": true
         },
-        "context_window": 1,
+        "context_window": 128000,
         "cost": {
-          "cache_read": 1,
-          "cache_write": 1,
-          "input": 1,
-          "output": 1
+          "cache_read": 0,
+          "cache_write": 0,
+          "input": 0,
+          "output": 0
         },
-        "description": "value",
+        "description": "多模态理解大模型",
         "input": [
           {}
         ],
-        "max_tokens": 1,
-        "name": "value",
-        "provider_model_id": "value",
+        "max_tokens": 8192,
+        "name": "Qwen3-VL-Plus",
+        "provider_model_id": "qwen3-vl-plus:free",
         "reasoning": true
       }
     ],
-    "provider_id": "value",
-    "provider_name": "value",
-    "provider_type": "value"
+    "provider_id": "hw_maas",
+    "provider_name": "华为云MAAS",
+    "provider_type": "hw_maas"
   }
 }
 ```

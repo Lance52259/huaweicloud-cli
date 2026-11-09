@@ -57,9 +57,9 @@ hcloud Kafka UpdateInstanceUser --skeleton
 ```json
 {
   "body": {
-    "new_password": "value",
-    "user_desc": "value",
-    "user_name": "value"
+    "new_password": "string",
+    "user_desc": "string",
+    "user_name": "string"
   },
   "path": {
     "engine": "value",

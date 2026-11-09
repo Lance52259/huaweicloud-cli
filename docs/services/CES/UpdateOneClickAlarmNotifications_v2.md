@@ -159,14 +159,14 @@ hcloud CES UpdateOneClickAlarmNotifications/v2 --skeleton
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "effective_timezone": "value",
-    "notification_begin_time": "value",
+    "effective_timezone": "GMT-08:00",
+    "notification_begin_time": "00:00",
     "notification_enabled": true,
-    "notification_end_time": "value",
-    "notification_manner": "value",
+    "notification_end_time": "23:59",
+    "notification_manner": "NOTIFICATION_GROUP",
     "notification_policy_ids": [
       {}
     ],
@@ -175,7 +175,7 @@ hcloud CES UpdateOneClickAlarmNotifications/v2 --skeleton
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ]
   },

@@ -48,8 +48,8 @@ hcloud GaussDB UpdateGaussMySqlConfiguration --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "parameter_values": {
       "{*}": "value"
     }

@@ -27,6 +27,26 @@ hcloud RGC ShowLandingZoneIdentityCenter --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  identity_store_id
+    string    Identity Center目录ID。
+  user_portal_url
+    string    Identity Center登录URL。
+  permission_sets.[N].permission_set_id
+    string    权限集ID。
+  permission_sets.[N].permission_set_name
+    string    权限集名称。
+  permission_sets.[N].description
+    string    权限集描述。
+  groups.[N].group_id
+    string    Identity Center的用户组ID。
+  groups.[N].group_name
+    string    用户组名称。
+  groups.[N].description
+    string    Identity Center的用户组描述信息。
+```
 
 ## 输出示例
 

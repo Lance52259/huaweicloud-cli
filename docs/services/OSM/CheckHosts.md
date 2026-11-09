@@ -57,10 +57,10 @@ hcloud OSM CheckHosts --skeleton
 ```json
 {
   "body": {
-    "account": "value",
-    "group_id": "value",
-    "password": "value",
-    "port": 1
+    "account": "string",
+    "group_id": "string",
+    "password": "string",
+    "port": 0
   },
   "path": {
     "authorization_detail_id": 1

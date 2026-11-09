@@ -62,15 +62,15 @@ hcloud CBS ExecuteSession --skeleton
       "domain_ids": [
         {}
       ],
-      "source": "value",
+      "source": "string",
       "tag_ids": {
         "should": [
           {}
         ]
       }
     },
-    "question": "value",
-    "user_id": "value"
+    "question": "string",
+    "user_id": "string"
   },
   "path": {
     "project_id": "value",

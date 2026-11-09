@@ -60,20 +60,20 @@ hcloud AOM ListWorkflow/v1 --skeleton
 ```json
 {
   "body": {
-    "create_by": "value",
-    "enterprise_project_id": "value",
+    "create_by": "kafatest",
+    "enterprise_project_id": "xxxxxxxxxxxxxxx",
     "page": 1,
-    "search": "value",
-    "search_time_end": 1,
-    "search_time_start": 1,
-    "size": 1,
-    "sort_field": "value",
-    "sort_type": "value",
-    "status": "value",
+    "search": "searchTest",
+    "search_time_end": 0,
+    "search_time_start": 0,
+    "size": 100,
+    "sort_field": "create_time,last_execution_start_time,update_time",
+    "sort_type": "DESC,ASC",
+    "status": "string",
     "tags": {
       "{*}": "value"
     },
-    "type": "value"
+    "type": "cron,event,manual"
   },
   "path": {
     "project_id": "value"

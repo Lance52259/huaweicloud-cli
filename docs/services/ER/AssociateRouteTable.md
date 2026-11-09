@@ -46,9 +46,9 @@ hcloud ER AssociateRouteTable --skeleton
 ```json
 {
   "body": {
-    "attachment_id": "value",
+    "attachment_id": "string",
     "route_policy": {
-      "export_policy_id": "value"
+      "export_policy_id": "string"
     }
   },
   "path": {
@@ -71,6 +71,34 @@ hcloud ER AssociateRouteTable --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  association.id
+    string    关联唯一标识
+  association.route_table_id
+    string    路由表唯一标识
+  association.attachment_id
+    string    连接唯一标识
+  association.resource_type
+    string    连接的类型
+  association.resource_id
+    string    连接的资源唯一标识
+  association.state
+    string    状态
+  association.created_at
+    string    资源创建时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  association.updated_at
+    string    资源更新时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  association.route_policy.export_policy_id
+    string    出方向Ipv4协议路由策略id
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

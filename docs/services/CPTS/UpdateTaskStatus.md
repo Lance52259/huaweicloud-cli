@@ -52,14 +52,14 @@ hcloud CPTS UpdateTaskStatus --skeleton
 ```json
 {
   "body": {
-    "cluster_id": 1,
-    "cluster_type": "value",
-    "enterprise_project_id": "value",
+    "cluster_id": 0,
+    "cluster_type": "shared-cluster-internet",
+    "enterprise_project_id": "string",
     "network_info": {
-      "network_type": "value"
+      "network_type": "internet"
     },
-    "status": 1,
-    "without_package": 1
+    "status": 9,
+    "without_package": 0
   },
   "path": {
     "project_id": "value",

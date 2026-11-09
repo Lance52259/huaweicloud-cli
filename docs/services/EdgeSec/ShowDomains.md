@@ -69,33 +69,31 @@ hcloud EdgeSec ShowDomains --cli-profile=profileName --cli-jsonInput=request.jso
 成功响应（HTTP 200）字段：
 
 ```text
-  domain_list
-    array    详细的防护域名信息
-  domain_list.create_time
-    integer    创建域名的时间
-  domain_list.dispatch_status
+  total
+    integer    全部防护域名的数量
+  domain_used_quota
+    integer    域名已使用配额
+  domain_list.[N].id
+    string    域名id
+  domain_list.[N].domain_name
+    string    域名
+  domain_list.[N].enterprise_project_id
+    string    企业项目id
+  domain_list.[N].dispatch_status
     integer    - 调度状态:
     - 1：调度中
     - 2：已调度
     - 3：删除中
-  domain_list.domain_name
-    string    域名
-  domain_list.enterprise_project_id
-    string    企业项目id
-  domain_list.id
-    string    域名id
-  domain_list.policy_id
+  domain_list.[N].policy_id
     string    策略id
-  domain_list.protect_status
+  domain_list.[N].protect_status
     string    - 防护状态:
     - 防护中：on
     - 未防护：off
-  domain_list.update_time
+  domain_list.[N].create_time
+    integer    创建域名的时间
+  domain_list.[N].update_time
     integer    更新域名的时间
-  domain_used_quota
-    integer    域名已使用配额
-  total
-    integer    全部防护域名的数量
 ```
 
 ## 输出示例

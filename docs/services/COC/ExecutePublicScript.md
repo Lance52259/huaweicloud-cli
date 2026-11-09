@@ -97,42 +97,42 @@ hcloud COC ExecutePublicScript --skeleton
     "execute_batches": [
       {
         "batch_index": 1,
-        "rotation_strategy": "value",
+        "rotation_strategy": "PAUSE",
         "target_instances": [
           {
-            "agent_sn": "value",
+            "agent_sn": "7aec98ca0edd45bc8145005c1892cb3a",
             "custom_attributes": [
               {
-                "key": "value",
-                "value": "value"
+                "key": "1kkkkkk",
+                "value": "1lhkjh"
               }
             ],
-            "project_id": "value",
-            "provider": "value",
-            "region_id": "value",
-            "resource_id": "value",
-            "type": "value"
+            "project_id": "1076d5e8a93f4fd383ad8b40498fcf7d",
+            "provider": "string",
+            "region_id": "cn-north-a",
+            "resource_id": "66006c8e-dc6b-45bb-a65b-6f8a3700392f",
+            "type": "CLOUDSERVER"
           }
         ]
       }
     ],
     "execute_param": {
-      "execute_user": "value",
+      "execute_user": "root",
       "resourceful": true,
       "script_params": [
         {
           "param_name": "value",
-          "param_order": 1,
+          "param_order": 0,
           "param_refer": {
-            "param_id": "value",
-            "param_version": "value",
-            "refer_type": "value"
+            "param_id": "LOW",
+            "param_version": "v1.0.0",
+            "refer_type": "string"
           },
-          "param_value": "value"
+          "param_value": "test"
         }
       ],
-      "success_rate": 1,
-      "timeout": 1
+      "success_rate": 100,
+      "timeout": 30
     }
   },
   "path": {

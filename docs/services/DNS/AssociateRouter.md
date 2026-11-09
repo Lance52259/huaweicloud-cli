@@ -56,9 +56,9 @@ hcloud DNS AssociateRouter --skeleton
 {
   "body": {
     "router": {
-      "router_id": "value",
-      "router_region": "value",
-      "status": "value"
+      "router_id": "string",
+      "router_region": "string",
+      "status": "string"
     }
   },
   "path": {

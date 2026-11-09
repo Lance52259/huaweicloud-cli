@@ -49,7 +49,7 @@ hcloud MPC UpdateTenantAccessInfo --skeleton
 ```json
 {
   "body": {
-    "agreement_version": 1,
+    "agreement_version": 0,
     "is_open": true
   },
   "path": {

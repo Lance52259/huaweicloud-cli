@@ -62,7 +62,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_id_list": [
       {}
     ],
-    "switch_status": 1
+    "switch_status": 0
   },
   "path": {
     "policy_id": "value",

@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "driver_names": [
       {}
     ],
-    "driver_type": "value"
+    "driver_type": "db2"
   },
   "path": {
     "project_id": "value"

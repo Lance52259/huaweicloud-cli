@@ -61,6 +61,14 @@ hcloud CDN ListDomainConfigs/v2 --cli-profile=profileName --item=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  cname_status.[N].status
+    integer    域名cname状态
+  cname_status.[N].domain_name
+    string    加速域名
+```
 
 ## 输出示例
 
@@ -74,16 +82,6 @@ hcloud CDN ListDomainConfigs/v2 --cli-profile=profileName --item=value
       "status": 0
     }
   ]
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

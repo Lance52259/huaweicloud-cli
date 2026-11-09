@@ -62,25 +62,25 @@ hcloud IoTAnalytics UpdateDataStore --skeleton
   "body": {
     "metrics": [
       {
-        "description": "value",
-        "name": "value",
-        "type": "value",
-        "unit": "value"
+        "description": "string",
+        "name": "string",
+        "type": "string",
+        "unit": "string"
       }
     ],
-    "name": "value",
+    "name": "DetectorStorage",
     "properties": [
       {
-        "description": "value",
-        "name": "value",
-        "type": "value",
-        "unit": "value"
+        "description": "string",
+        "name": "string",
+        "type": "string",
+        "unit": "string"
       }
     ],
     "tags": [
       {
-        "description": "value",
-        "name": "value"
+        "description": "string",
+        "name": "string"
       }
     ]
   },

@@ -178,25 +178,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "content": [
       {
         "can_modify_when_inherit": true,
-        "group_name": "value",
+        "group_name": "Version threshold configuration.",
         "properties": [
           {
             "is_valid": true,
-            "key": "value",
-            "name": "value",
-            "operator": "value",
-            "type": "value",
-            "value": "value",
-            "value_type": "value"
+            "key": "suggestion",
+            "name": "Suggestions.",
+            "operator": "=, \u003e, \u003c, \u003e=, \u003c=, !=, in, and not in",
+            "type": "judge | config",
+            "value": 0,
+            "value_type": "float | string"
           }
         ]
       }
     ],
-    "name": "value",
-    "plugin_id": "value",
-    "plugin_name": "value",
-    "plugin_version": "value",
-    "type": "value"
+    "name": "Static check - check",
+    "plugin_id": "6335a8d0xxxxxxxxecd9d53f84",
+    "plugin_name": "findbugs",
+    "plugin_version": "0.1.1",
+    "type": "Build"
   },
   "path": {
     "domain_id": "value",

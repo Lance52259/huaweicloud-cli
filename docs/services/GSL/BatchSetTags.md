@@ -42,7 +42,7 @@ hcloud GSL BatchSetTags --skeleton
 ```json
 {
   "body": {
-    "file_temp_id": 1,
+    "file_temp_id": 158123456,
     "iccids": [
       {}
     ],

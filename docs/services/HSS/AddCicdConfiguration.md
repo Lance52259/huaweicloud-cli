@@ -82,7 +82,7 @@ hcloud HSS AddCicdConfiguration --skeleton
 ```json
 {
   "body": {
-    "cicd_name": "value",
+    "cicd_name": "abc",
     "image_whitelist": [
       {}
     ],

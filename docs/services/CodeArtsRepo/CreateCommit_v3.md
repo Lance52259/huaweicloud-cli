@@ -66,21 +66,21 @@ hcloud CodeArtsRepo CreateCommit/v3 --skeleton
   "body": {
     "actions": [
       {
-        "action": "value",
-        "content": "value",
-        "encoding": "value",
+        "action": "string",
+        "content": "string",
+        "encoding": "string",
         "execute_filemode": true,
-        "file_path": "value",
-        "last_commit_id": "value",
-        "previous_path": "value"
+        "file_path": "string",
+        "last_commit_id": "string",
+        "previous_path": "string"
       }
     ],
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
     "force": true,
-    "start_branch": "value",
+    "start_branch": "string",
     "stats": true
   },
   "path": {

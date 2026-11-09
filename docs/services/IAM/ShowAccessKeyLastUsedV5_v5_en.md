@@ -32,6 +32,12 @@ hcloud IAM ShowAccessKeyLastUsedV5/v5 --cli-profile=profileName --access_key_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  access_key_last_used.last_used_at
+    string    Last usage time of the access key. If no, the access key has never been used.
+```
 
 ## Output Examples
 

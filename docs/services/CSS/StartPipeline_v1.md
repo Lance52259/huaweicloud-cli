@@ -42,7 +42,7 @@ hcloud CSS StartPipeline/v1 --skeleton
 ```json
 {
   "body": {
-    "keep_alive": true,
+    "keep_alive": false,
     "names": [
       {}
     ]

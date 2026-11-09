@@ -69,27 +69,27 @@ hcloud IEF UpdateService --skeleton
         "labels": {
           "{*}": "value"
         },
-        "name": "value"
+        "name": "string"
       },
       "spec": {
-        "cluster_ip": "value",
+        "cluster_ip": "string",
         "external_ips": [
           {}
         ],
-        "external_name": "value",
+        "external_name": "string",
         "ports": [
           {
-            "name": "value",
-            "node_port": "value",
-            "port": "value",
-            "protocol": "value",
-            "target_port": "value"
+            "name": "string",
+            "node_port": "string",
+            "port": "string",
+            "protocol": "string",
+            "target_port": "string"
           }
         ],
         "selector": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       }
     }
   },

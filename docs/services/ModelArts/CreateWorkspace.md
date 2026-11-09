@@ -62,17 +62,17 @@ hcloud ModelArts CreateWorkspace --skeleton
 ```json
 {
   "body": {
-    "auth_type": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "auth_type": "internal",
+    "description": "It's a test project",
+    "enterprise_project_id": "10eb0091-887f-4839-9929-cbc884f1e20e",
     "grants": [
       {
-        "user_id": "value",
-        "user_name": "value",
-        "user_type": "value"
+        "user_id": "string",
+        "user_name": "my_iam_user",
+        "user_type": "string"
       }
     ],
-    "name": "value"
+    "name": "test-workspace"
   },
   "path": {
     "project_id": "value"

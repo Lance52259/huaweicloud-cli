@@ -78,15 +78,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "os-reinstall": {
-      "adminpass": "value",
-      "keyname": "value",
+      "adminpass": "!QAZxsw2",
+      "keyname": "KeyPair-1234",
       "metadata": {
-        "BYOL": "value",
-        "__system__cmkid": "value",
-        "__system__encrypted": "value"
+        "BYOL": "",
+        "__system__cmkid": "1189efbf-d48b-46ad-a823-94b942e2a000",
+        "__system__encrypted": "0"
       },
-      "mode": "value",
-      "userid": "value"
+      "mode": "withStopServer",
+      "userid": "7e25b1da389f4697a79df3a0e5bd6666"
     }
   },
   "path": {

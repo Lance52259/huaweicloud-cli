@@ -81,8 +81,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "object_id": "value",
+    "action": "string",
+    "object_id": "string",
     "rule_ids": [
       {}
     ]

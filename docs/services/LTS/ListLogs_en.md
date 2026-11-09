@@ -51,6 +51,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    -
   --search_type
     optional    string    body    The value is init for the first query and forwards or backwards for pagination query. The default value is init for the first query. This parameter is used together with the is_desc parameter for pagination query.
+  --sql_timezone
+    optional    string    body    -
 ```
 
 ## Examples
@@ -77,7 +79,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "is_count": true,
     "is_desc": true,
     "is_iterative": true,
-    "keywords": "value",
+    "keywords": "error",
     "labels": {
       "{*}": "value"
     },
@@ -86,6 +88,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "query": "value",
     "scroll_id": "value",
     "search_type": "value",
+    "sql_timezone": "value",
     "start_time": "value"
   },
   "path": {

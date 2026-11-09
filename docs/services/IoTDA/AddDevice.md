@@ -93,25 +93,30 @@ hcloud IoTDA AddDevice --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
     "auth_info": {
-      "auth_type": "value",
-      "fingerprint": "value",
-      "secret": "value",
+      "auth_type": "SECRET",
+      "fingerprint": "dc0f1016f495157344ac5f1296335cff725ef22f",
+      "secret": "3b935a250c50dc2c6d481d048cefdc3c",
       "secure_access": true,
-      "timeout": 1
+      "timeout": 0
     },
-    "description": "value",
-    "device_id": "value",
-    "device_name": "value",
-    "extension_info": "value",
-    "gateway_id": "value",
-    "node_id": "value",
-    "product_id": "value",
+    "description": "watermeter device",
+    "device_id": "d4922d8a-6c8e-4396-852c-164aefa6638f",
+    "device_name": "dianadevice",
+    "extension_info": {
+      "aaa": "xxx",
+      "bbb": 0
+    },
+    "gateway_id": "d4922d8a-6c8e-4396-852c-164aefa6638f",
+    "node_id": "ABC123456789",
+    "product_id": "b640f4c203b7910fc3cbd446ed437cbd",
     "shadow": [
       {
-        "desired": "value",
-        "service_id": "value"
+        "desired": {
+          "temperature": "60"
+        },
+        "service_id": "WaterMeter"
       }
     ]
   },

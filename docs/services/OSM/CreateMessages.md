@@ -55,12 +55,12 @@ hcloud OSM CreateMessages --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "string",
     "message": {
       "accessory_ids": [
         {}
       ],
-      "content": "value"
+      "content": "string"
     }
   },
   "path": {

@@ -37,6 +37,26 @@ hcloud APIG ListFeaturesV2/v2 --cli-profile=profileName --project_id=value --ins
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  features.[N].config
+    string    Parameter configuration.
+  features.[N].enable
+    boolean    Indicates whether to enable the feature.
+  features.[N].id
+    string    Feature ID.
+  features.[N].instance_id
+    string    Gateway ID.
+  features.[N].name
+    string    Feature name.
+  features.[N].update_time
+    string    Feature update time.
+```
 
 ## Output Examples
 

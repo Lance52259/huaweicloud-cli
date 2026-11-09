@@ -19,7 +19,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --ip_group_id
     required    string    path    Specifies the ID of the IP address group.
   --ip_list.[N]
-    required    array<string>    body    Specifies the CIDR blocks in the IP address group. A maximum of 20 CIDR blocks can be deleted at a time.
+    required    array<string>    body    Specifies the CIDR block in the IP address group.
 ```
 
 ## Examples
@@ -61,6 +61,12 @@ hcloud GA RemoveIpGroupIp --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

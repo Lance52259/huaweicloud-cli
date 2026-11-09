@@ -294,31 +294,31 @@ hcloud RocketMQ CreatePostPaidInstance --skeleton
 ```json
 {
   "body": {
-    "arch_type": "value",
+    "arch_type": "string",
     "available_zones": [
       {}
     ],
-    "broker_num": 1,
-    "description": "value",
+    "broker_num": 0,
+    "description": "string",
     "disk_encrypted_enable": true,
-    "disk_encrypted_key": "value",
+    "disk_encrypted_key": "string",
     "enable_acl": true,
     "enable_publicip": true,
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
+    "engine": "string",
+    "engine_version": "string",
+    "enterprise_project_id": "string",
     "ipv6_enable": true,
-    "name": "value",
-    "product_id": "value",
+    "name": "string",
+    "product_id": "string",
     "proxy_enable": true,
-    "publicip_id": "value",
-    "security_group_id": "value",
+    "publicip_id": "string",
+    "security_group_id": "string",
     "ssl_enable": true,
-    "storage_space": 1,
-    "storage_spec_code": "value",
-    "subnet_id": "value",
-    "tls_mode": "value",
-    "vpc_id": "value"
+    "storage_space": 0,
+    "storage_spec_code": "string",
+    "subnet_id": "string",
+    "tls_mode": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -53,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "databases": [
           {
             "new_name": "value",
-            "old_name": "value"
+            "old_name": ""
           }
         ],
         "instance_id": "value",
         "is_fast_restore": true,
-        "restore_time": 1
+        "restore_time": ""
       }
     ]
   },

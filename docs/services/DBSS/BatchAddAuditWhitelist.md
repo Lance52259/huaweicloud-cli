@@ -58,9 +58,9 @@ hcloud DBSS BatchAddAuditWhitelist --skeleton
         "db_ids": [
           {}
         ],
-        "desc": "value",
+        "desc": "string",
         "enabled": true,
-        "sql": "value"
+        "sql": "string"
       }
     ]
   },

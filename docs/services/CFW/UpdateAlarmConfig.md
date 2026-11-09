@@ -62,17 +62,17 @@ hcloud CFW UpdateAlarmConfig --skeleton
 ```json
 {
   "body": {
-    "account_name": "value",
-    "alarm_id": "value",
-    "alarm_time_period": 1,
-    "alarm_type": 1,
-    "enable_status": 1,
-    "frequency_count": 1,
-    "frequency_time": 1,
-    "language": "value",
-    "severity": "value",
-    "topic_urn": "value",
-    "username": "value"
+    "account_name": "string",
+    "alarm_id": "string",
+    "alarm_time_period": 0,
+    "alarm_type": 0,
+    "enable_status": 0,
+    "frequency_count": 0,
+    "frequency_time": 0,
+    "language": "string",
+    "severity": "string",
+    "topic_urn": "string",
+    "username": "string"
   },
   "path": {
     "project_id": "value"

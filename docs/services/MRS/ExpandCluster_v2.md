@@ -51,11 +51,11 @@ hcloud MRS ExpandCluster/v2 --skeleton
 ```json
 {
   "body": {
-    "az_code": "value",
+    "az_code": "xx-xxxx-xx-a",
     "count": 1,
-    "node_group_name": "value",
-    "scale_without_start": true,
-    "skip_bootstrap_scripts": true
+    "node_group_name": "node_group_1",
+    "scale_without_start": false,
+    "skip_bootstrap_scripts": false
   },
   "path": {
     "cluster_id": "value",

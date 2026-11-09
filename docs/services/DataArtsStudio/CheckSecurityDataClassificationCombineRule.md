@@ -66,21 +66,21 @@ hcloud DataArtsStudio CheckSecurityDataClassificationCombineRule --skeleton
   "body": {
     "combine": true,
     "combine_input_data": {
-      "column_comment": "value",
-      "column_content": "value",
-      "column_name": "value",
-      "database_name": "value",
-      "table_comment": "value",
-      "table_name": "value"
+      "column_comment": "string",
+      "column_content": "string",
+      "column_name": "string",
+      "database_name": "string",
+      "table_comment": "string",
+      "table_name": "string"
     },
-    "expression": "value",
+    "expression": "string",
     "single_rule_check_list": [
       {
-        "algorithm_type": "value",
-        "builtin_rule_id": "value",
-        "expression": "value",
-        "match_type": "value",
-        "rule_code": "value"
+        "algorithm_type": "REGEX",
+        "builtin_rule_id": "string",
+        "expression": "string",
+        "match_type": "CONTENT",
+        "rule_code": "string"
       }
     ]
   },

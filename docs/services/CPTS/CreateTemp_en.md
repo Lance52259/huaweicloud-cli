@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "description": "value",
-    "name": "value",
+    "name": "testTemp",
     "project_id": 1,
-    "temp_type": 1
+    "temp_type": 0
   },
   "path": {
     "project_id": "value"

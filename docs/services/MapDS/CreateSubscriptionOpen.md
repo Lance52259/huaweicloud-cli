@@ -127,29 +127,29 @@ hcloud MapDS CreateSubscriptionOpen --skeleton
 ```json
 {
   "body": {
-    "administrative_addr": "value",
-    "cbc_order_id": "value",
-    "cbc_product_id": "value",
-    "contact_name": "value",
+    "administrative_addr": "安徽省安庆市大观区",
+    "cbc_order_id": "CBCorderId",
+    "cbc_product_id": "OFFI776630490946281472",
+    "contact_name": "张无忌",
     "coordinate_system": 1,
-    "count": 1,
-    "description": "value",
-    "grid_size": 1,
-    "phone_num": "value",
+    "count": 204,
+    "description": "string",
+    "grid_size": 0,
+    "phone_num": "153xxxxxxxx",
     "product_infos": [
       {
         "{*}": "value"
       }
     ],
-    "resource_spec_code": "value",
-    "resource_spec_code_prefix": "value",
-    "resource_spec_name": "value",
+    "resource_spec_code": "B_T_S_G2.5M_E5M",
+    "resource_spec_code_prefix": "hws.resource.type.remotesence",
+    "resource_spec_name": "预约拍摄地形-网格大小2.5m高程精度5m 一次性",
     "scenes": 1,
-    "schedule_time": "value",
+    "schedule_time": "2022-9-22T22:22:22Z",
     "sku_advanced_accuracy": 1,
     "sku_delivery_type": 1,
-    "sku_ext_property": "value",
-    "sku_name": "value",
+    "sku_ext_property": "",
+    "sku_name": "预约拍摄地形-网格大小2.5m，高程精度5m 一次性",
     "sku_resolution": 1,
     "sku_type": 1,
     "timeliness": 1

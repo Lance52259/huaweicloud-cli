@@ -69,26 +69,26 @@ hcloud ELB CreateL7policy/v2 --skeleton
 {
   "body": {
     "l7policy": {
-      "action": "value",
+      "action": "REDIRECT_TO_POOL",
       "admin_state_up": true,
-      "description": "value",
-      "listener_id": "value",
-      "name": "value",
-      "position": 1,
-      "redirect_listener_id": "value",
-      "redirect_pool_id": "value",
-      "redirect_url": "value",
+      "description": "string",
+      "listener_id": "string",
+      "name": "string",
+      "position": 0,
+      "redirect_listener_id": "string",
+      "redirect_pool_id": "string",
+      "redirect_url": "string",
       "rules": [
         {
           "admin_state_up": true,
-          "compare_type": "value",
+          "compare_type": "string",
           "invert": true,
-          "key": "value",
-          "type": "value",
-          "value": "value"
+          "key": "string",
+          "type": "HOST_NAME",
+          "value": "string"
         }
       ],
-      "tenant_id": "value"
+      "tenant_id": "string"
     }
   },
   "path": {

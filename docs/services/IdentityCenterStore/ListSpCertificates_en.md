@@ -31,6 +31,20 @@ hcloud IdentityCenterStore ListSpCertificates --cli-profile=profileName --identi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].certificate_id
+    string    Certificate ID.
+  [N].x509certificate
+    string    X.509 certificate.
+  [N].algorithm
+    string    Signature algorithm.
+  [N].expiry_date
+    integer    Certificate expiration timestamp.
+  [N].state
+    string    Certificate activation status.
+```
 
 ## Output Examples
 

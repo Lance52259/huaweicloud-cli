@@ -285,19 +285,19 @@ hcloud DRS ShowJobList/v3 --skeleton
 ```json
 {
   "body": {
-    "cur_page": 1,
-    "db_use_type": "value",
-    "engine_type": "value",
-    "enterprise_project_id": "value",
+    "cur_page": 0,
+    "db_use_type": "migration",
+    "engine_type": "mysql",
+    "enterprise_project_id": "string",
     "instance_ids": [
       {}
     ],
-    "instance_ip": "value",
-    "name": "value",
-    "net_type": "value",
-    "per_page": 1,
-    "service_name": "value",
-    "status": "value",
+    "instance_ip": "string",
+    "name": "string",
+    "net_type": "vpn",
+    "per_page": 0,
+    "service_name": "string",
+    "status": "CREATING",
     "tags": {
       "{*}": "value"
     }

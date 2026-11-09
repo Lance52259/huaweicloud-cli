@@ -126,20 +126,20 @@ hcloud DNS CreateRecordSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "records": [
       {}
     ],
-    "status": "value",
+    "status": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1,
-    "type": "value"
+    "ttl": 0,
+    "type": "string"
   },
   "path": {
     "zone_id": "value"

@@ -130,15 +130,15 @@ hcloud HSS ChangeCheckRuleAction --skeleton
   "body": {
     "check_rules": [
       {
-        "check_name": "value",
-        "check_rule_id": "value",
+        "check_name": "string",
+        "check_rule_id": "string",
         "fix_values": [
           {
-            "fix_value": 1,
-            "rule_param_id": 1
+            "fix_value": 0,
+            "rule_param_id": 0
           }
         ],
-        "standard": "value"
+        "standard": "string"
       }
     ]
   },

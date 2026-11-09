@@ -122,54 +122,54 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "alarm_enable": true,
     "baseline_alarm_enable": true,
-    "buffer": 1,
+    "buffer": 3600000,
     "enable": true,
     "event_alarm": [
       {}
     ],
     "event_smn_topics": [
       {
-        "duty_schedule_name": "value",
+        "duty_schedule_name": "444",
         "max_send_times": 1,
-        "name": "value",
-        "notify_method": "value",
-        "other_persons": "value",
-        "protocol": "value",
-        "send_interval": 1,
-        "smn_config_name": "value",
-        "urn": "value"
+        "name": "null",
+        "notify_method": "DUTY_SCHEDULE",
+        "other_persons": "null",
+        "protocol": "[\"sms\",\"email\",\"callnotify\"]",
+        "send_interval": 60,
+        "smn_config_name": "null",
+        "urn": "null"
       }
     ],
-    "name": "value",
-    "owner_name": "value",
+    "name": "3333334454",
+    "owner_name": "zhuangzhaodian",
     "period": [
       {
-        "period_num": 1,
-        "period_time": "value"
+        "period_num": 0,
+        "period_time": "string"
       }
     ],
-    "priority": 1,
-    "sign_enable": true,
-    "sla_hour": "value",
-    "sla_min": "value",
+    "priority": 3,
+    "sign_enable": false,
+    "sla_hour": "00",
+    "sla_min": "00",
     "sla_task_ids": [
       {}
     ],
     "smn_topics": [
       {
-        "duty_schedule_name": "value",
+        "duty_schedule_name": "444",
         "max_send_times": 1,
-        "name": "value",
-        "notify_method": "value",
-        "other_persons": "value",
-        "protocol": "value",
-        "send_interval": 1,
-        "smn_config_name": "value",
-        "urn": "value"
+        "name": "null",
+        "notify_method": "DUTY_SCHEDULE",
+        "other_persons": "null",
+        "protocol": "[\"sms\",\"email\",\"callnotify\"]",
+        "send_interval": 60,
+        "smn_config_name": "null",
+        "urn": "null"
       }
     ],
-    "type": "value",
-    "workspace_id": "value"
+    "type": "DAY",
+    "workspace_id": "62fbba734e634c5087656fc3ff7adf34"
   },
   "path": {
     "instance_id": "value",

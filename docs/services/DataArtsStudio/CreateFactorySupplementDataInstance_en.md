@@ -74,30 +74,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "depend_jobs": [
       {
-        "job_name": "value",
-        "workspace_id": "value"
+        "job_name": "Job_DLI_TEST",
+        "workspace_id": "0aa37090b4dc4ee8abd0cec3d3117a90"
       }
     ],
-    "end_date": "value",
-    "force": "value",
+    "end_date": "2023-09-05T23:59:59 +08",
+    "force": true,
     "is_day_granularity": true,
     "is_stop_when_fail": true,
-    "job_name": "value",
-    "name": "value",
+    "job_name": "job_0087",
+    "name": "P_job_4230_20230905_1549471",
     "parallel": 1,
-    "priority": 1,
-    "reverse_order": 1,
-    "start_date": "value",
+    "priority": 2,
+    "reverse_order": 0,
+    "start_date": "2023-09-05T00:00:00 +08",
     "supplement_data_instance_time": {
       "days": [
         {}
       ],
-      "time_of_day": "value"
+      "time_of_day": "00:00-23:59"
     },
     "supplement_data_run_time": {
-      "day_of_month": "value",
-      "day_of_week": "value",
-      "time_of_day": "value"
+      "day_of_month": "string",
+      "day_of_week": "string",
+      "time_of_day": "01:03-02:00"
     }
   },
   "path": {

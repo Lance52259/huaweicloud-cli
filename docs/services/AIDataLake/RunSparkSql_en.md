@@ -26,6 +26,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
+  --catalog_context
+    required    string    body    **Parameter Description**: Catalog context information, used to specify the data catalog and database used by the job.
+    **Constraints**: N/A.
   --catalog_context.catalog_name
     required    string    body    **Parameter Description**: Catalog name, used to specify the data catalog used by the job. Can be viewed in the console's Catalog management page, or obtained through the query Catalog list API.
     **Constraints**: N/A.
@@ -83,6 +86,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --spark_config.{*}
     optional    string    body    **Parameter Description**: User-defined Spark parameter configuration, used to optimize job performance. Format is key/value pairs, Key is the parameter name, Value is the parameter value. e.g.: spark.executor.memory=4g。
     **Constraints**: The number of parameter configuration items cannot exceed 100, and each parameter value length does not exceed 1024 characters.
+  --timeout
+    optional    string    body    **Parameter Description**: Job timeout configuration, used to set job queue and execution timeouts.
+    **Constraints**: N/A.
   --timeout.queued_timeout
     optional    integer    body    **Parameter Description**: Job queue timeout, in minutes. If the job has not started running after this time, the job will be marked as queue timeout and failed.
     **Value Range**: 10-180 minutes.
@@ -109,30 +115,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "catalog_context": {
-      "catalog_name": "value",
-      "database_name": "value"
+      "catalog_name": "string",
+      "database_name": "string"
     },
-    "endpoint_name": "value",
+    "endpoint_name": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "parameters": [
       {
-        "key": "value",
-        "value": "value",
-        "value_type": "value"
+        "key": "string",
+        "value": "string",
+        "value_type": "STRING"
       }
     ],
     "spark_config": {
       "{*}": "value"
     },
-    "statement": "value",
+    "statement": "string",
     "timeout": {
-      "queued_timeout": 1,
-      "running_timeout": 1
+      "queued_timeout": 0,
+      "running_timeout": 0
     }
   },
   "path": {
@@ -153,6 +159,13 @@ hcloud AIDataLake RunSparkSql --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  statement_id
+    string    **Parameter Description**: Job ID, used to uniquely identify this SparkSql job. Can query job status and execution results through this ID.
+    **Value Range**: Uses UUID format, length is 36 characters, e.g.: 6c98db52-cac2-4ff1-9a91-b7793e95557d.
+```
 
 ## Output Examples
 

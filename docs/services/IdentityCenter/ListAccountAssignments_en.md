@@ -70,6 +70,24 @@ hcloud IdentityCenter ListAccountAssignments --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_assignments.[N].account_id
+    string    Unique ID of an account.
+  account_assignments.[N].permission_set_id
+    string    Unique ID of a permission set.
+  account_assignments.[N].principal_id
+    string    Unique ID of a principal (for example, a user or group) in IAM Identity Center.
+  account_assignments.[N].principal_type
+    string    Associated principal type.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

@@ -46,11 +46,11 @@ hcloud ProjectMan CreateCustomfields --skeleton
 ```json
 {
   "body": {
-    "memo": "value",
-    "name": "value",
-    "options": "value",
-    "scrum_type": "value",
-    "type": "value"
+    "memo": "描述1",
+    "name": "名称1",
+    "options": "下拉选项1,下拉选项2",
+    "scrum_type": "Bug",
+    "type": "select"
   },
   "path": {
     "project_id": "value"

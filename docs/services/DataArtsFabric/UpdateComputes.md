@@ -52,9 +52,9 @@ hcloud DataArtsFabric UpdateComputes --skeleton
       "is_auto_pay": true,
       "is_auto_renew": true,
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "MONTH"
     },
-    "stride_num": 1
+    "stride_num": 0
   },
   "path": {
     "compute_id": "value",
@@ -75,9 +75,94 @@ hcloud DataArtsFabric UpdateComputes --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  id
+    string    资源ID
+  spec_code
+    string    资源规格，从规格列表查询获取。
+  stride_num
+    integer    资源步数，最小为10000，步长为1。输入范围还需要满足规格列表接口的步长白名单
+  charge_mode
+    string    计费模式，postPaid=按需计费，prePaid=包周期计费。
+  type
+    string    资源类型，包括RAY资源，取值范围RAY，默认值RAY
+  status
+    string    资源状态，包括PREPARING、RELEASING、RUNNING、SCALEIN、SCALEOUT、FREEZING、DELETED、DELETING
+  order_id
+    string    订单号，计费模式为包周期时有值
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 202）
+
+```json
+{
+  "charge_mode": "postPaid",
+  "id": "03141229-84cd-4b1b-9733-dd124320c125",
+  "order_id": "string",
+  "spec_code": "string",
+  "status": "PREPARING",
+  "stride_num": 0,
+  "type": "RAY"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

@@ -49,9 +49,9 @@ hcloud ROMA ExportLiveDataApiDefinitionsV2 --skeleton
     "apis": [
       {}
     ],
-    "app_id": "value",
-    "format": "value",
-    "status": 1
+    "app_id": "string",
+    "format": "json",
+    "status": 0
   },
   "path": {
     "instance_id": "value",

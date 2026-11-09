@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -94,20 +94,16 @@ hcloud VPN ListResourcesByTags --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 200) fields:
 
 ```text
-  resources
-    array    Specifies the resource list.
-  resources.resource_detail
-    object    Specifies the detail of resource.
-  resources.resource_id
+  resources.[N].resource_id
     string    Specifies the ID of resource.
-  resources.resource_name
-    string    Specifies the name of resource.
-  resources.tags
-    array    Specifies the tags of resource.
-  resources.tags.key
+  resources.[N].resource_detail
+    object    Specifies the detail of resource.
+  resources.[N].tags.[N].key
     string    Specifies a tag key.
-  resources.tags.value
+  resources.[N].tags.[N].value
     string    Specifies a tag value.
+  resources.[N].resource_name
+    string    Specifies the name of resource.
   total_count
     integer    Specifies the total count.
 ```

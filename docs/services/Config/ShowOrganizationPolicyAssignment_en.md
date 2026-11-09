@@ -32,6 +32,64 @@ hcloud Config ShowOrganizationPolicyAssignment --cli-profile=profileName --organ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  owner_id
+    string    Specifies the organization assignment creator.
+  organization_id
+    string    Specifies the organization ID.
+  organization_policy_assignment_urn
+    string    Specifies the unique ID of the organization assignment.
+  organization_policy_assignment_id
+    string    Specifies the organization assignment ID.
+  organization_policy_assignment_name
+    string    Specifies the organization assignment name.
+  excluded_accounts.[N]
+    array<string>    Specifies the accounts excluded from the assignment.
+  description
+    string    Specifies the description information.
+  period
+    string    Specifies the trigger period.
+  policy_filter.region_id
+    string    Specifies the region ID.
+  policy_filter.resource_provider
+    string    Specifies the provider name.
+  policy_filter.resource_type
+    string    Specifies the resource type.
+  policy_filter.resource_id
+    string    Specifies the resource ID.
+  policy_filter.tag_key
+    string    Specifies the tag key.
+  policy_filter.tag_value
+    string    Specifies the tag value.
+  policy_filter_v2.region_ids.[N]
+    array<string>    Specifies the region ID.
+  policy_filter_v2.resource_types.[N]
+    array<string>    Specifies the resource type.For example: iam.users
+  policy_filter_v2.resource_ids.[N]
+    array<string>    Specifies the resource ID.
+  policy_filter_v2.tag_key_logic
+    string    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
+  policy_filter_v2.tags.[N].key
+    string    Specifies the tag key.
+  policy_filter_v2.tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  policy_filter_v2.exclude_tag_key_logic
+    string    The logical relationship when parameter exclude_tags takes multiple values, for example: When the exclude_tags is "exclude_tags.1.key":"a", "exclude_tags.1.values":"a", "exclude_tags.2.key":"b", "exclude_tags.2.values":"b", if this parameter is set to AND, it means that the rule excludes resources that are bound with the tags a:a and b:b. If not specified, the default logic is OR.
+  policy_filter_v2.exclude_tags.[N].key
+    string    Specifies the tag key.
+  policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  policy_definition_id
+    string    Specifies the policy ID.
+  created_at
+    string    Specifies the creation time.
+  updated_at
+    string    Specifies the update time.
+```
 
 ## Output Examples
 

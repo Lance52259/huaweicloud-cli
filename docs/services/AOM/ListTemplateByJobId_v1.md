@@ -48,11 +48,11 @@ hcloud AOM ListTemplateByJobId/v1 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "order_by_column": "value",
-    "page_num": 1,
-    "page_size": 1,
-    "sort_order": "value"
+    "name": "string",
+    "order_by_column": "string",
+    "page_num": 0,
+    "page_size": 0,
+    "sort_order": "string"
   },
   "path": {
     "job_id": "value",

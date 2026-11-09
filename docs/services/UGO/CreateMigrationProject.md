@@ -51,15 +51,15 @@ hcloud UGO CreateMigrationProject --skeleton
 {
   "body": {
     "evaluation_project_id": 1,
-    "migration_project_name": "value",
+    "migration_project_name": "",
     "open_gauss_config": {
-      "permission_check_type": "value"
+      "permission_check_type": "objectowner"
     },
     "target_db_info": {
-      "instance_id": "value",
-      "password": "value",
-      "service_name": "value",
-      "user_name": "value"
+      "instance_id": "a64228b3f0564116870e9b01b746b302in07",
+      "password": "Ugo@123#",
+      "service_name": "ugo",
+      "user_name": "root"
     }
   },
   "path": {

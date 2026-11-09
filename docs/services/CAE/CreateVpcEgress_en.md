@@ -57,14 +57,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "VpcEgress",
     "spec": {
       "cidrs": [
         {
-          "cidr": "value",
-          "id": "value",
-          "route_table_id": "value"
+          "cidr": "string",
+          "id": "string",
+          "route_table_id": "string"
         }
       ]
     }

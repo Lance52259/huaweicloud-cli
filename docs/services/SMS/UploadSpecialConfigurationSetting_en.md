@@ -62,9 +62,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "configurations": [
       {
-        "config_key": "value",
-        "config_status": "value",
-        "config_value": "value"
+        "config_key": "MIGRATE_EXCLUDE_DIR",
+        "config_status": "string",
+        "config_value": "string"
       }
     ]
   },

@@ -65,8 +65,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_instance_id": "value",
-    "destination_region": "value",
+    "destination_instance_id": "a4d8ea2584e047439a667703c0684119in06",
+    "destination_region": "ap-southeast-1",
     "tables": [
       {}
     ]
@@ -90,6 +90,12 @@ hcloud GaussDBforNoSQL CreateGeminiDbDualActive --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Workflow ID.
+```
 
 ## Output Examples
 
@@ -98,14 +104,6 @@ hcloud GaussDBforNoSQL CreateGeminiDbDualActive --cli-profile=profileName --cli-
 ```json
 {
   "job_id": "f85104b5-4a9c-4e0f-9505-fc5409d8f7ae"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

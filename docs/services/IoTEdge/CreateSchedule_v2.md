@@ -68,7 +68,7 @@ hcloud IoTEdge CreateSchedule/v2 --skeleton
 ```json
 {
   "body": {
-    "cycle_type": "value",
+    "cycle_type": "daily",
     "daily": {
       "exceptional_dates": {
         "invalid_dates": [
@@ -80,25 +80,32 @@ hcloud IoTEdge CreateSchedule/v2 --skeleton
       },
       "time_spans": [
         {
-          "end": "value",
-          "start": "value"
+          "end": "11:49:00",
+          "start": "11:40:00"
         }
       ],
-      "weekdays": "value"
+      "weekdays": {}
     },
     "enabled": true,
-    "end_time": 1,
-    "name": "value",
-    "priority": 1,
-    "schedule_id": "value",
-    "start_time": 1,
+    "end_time": 1691572410000,
+    "name": "H1照明控制",
+    "priority": 8,
+    "schedule_id": "1A",
+    "start_time": 1691572410000,
     "tasks": [
       {
-        "action": "value",
+        "action": "SetProperties",
         "device_ids": [
           {}
         ],
-        "paras": "value"
+        "paras": [
+          {
+            "properties": {
+              "Switch": 1
+            },
+            "service_id": "dataService"
+          }
+        ]
       }
     ]
   },

@@ -25,8 +25,8 @@
     - GEIP: 全域弹性公网IP
     - GCN: 中心网络
     - GSN: 分支网络
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤列表。
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤列表。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
@@ -63,16 +63,16 @@ hcloud CC ListSupportBindingConnectionBandwidths/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "binding_service": "value",
-    "enterprise_project_id.[N]": [
-      "value1"
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
     ],
-    "limit": 1,
+    "limit": 10,
     "local_area": "value",
-    "marker": "value",
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "remote_area": "value"
   }
 }
@@ -90,6 +90,20 @@ hcloud CC ListSupportBindingConnectionBandwidths/v3 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  globalconnection_bandwidths.[N]
+    array<string>    全域互联带宽实例的详细信息。
+```
 
 ## 输出示例
 

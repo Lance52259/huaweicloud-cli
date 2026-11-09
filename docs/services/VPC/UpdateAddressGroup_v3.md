@@ -63,18 +63,18 @@ hcloud VPC UpdateAddressGroup/v3 --skeleton
 {
   "body": {
     "address_group": {
-      "description": "value",
+      "description": "string",
       "ip_extra_set": [
         {
-          "ip": "value",
-          "remarks": "value"
+          "ip": "string",
+          "remarks": "string"
         }
       ],
       "ip_set": [
         {}
       ],
-      "max_capacity": 1,
-      "name": "value"
+      "max_capacity": 0,
+      "name": "string"
     },
     "dry_run": true
   },

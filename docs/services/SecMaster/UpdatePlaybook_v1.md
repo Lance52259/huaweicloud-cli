@@ -48,10 +48,10 @@ hcloud SecMaster UpdatePlaybook/v1 --skeleton
 ```json
 {
   "body": {
-    "active_version_id": "value",
-    "description": "value",
+    "active_version_id": "active_version_id",
+    "description": "This is a description.",
     "enabled": true,
-    "name": "value"
+    "name": "名称"
   },
   "path": {
     "playbook_id": "value",

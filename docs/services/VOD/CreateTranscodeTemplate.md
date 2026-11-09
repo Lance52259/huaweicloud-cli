@@ -118,44 +118,44 @@ hcloud VOD CreateTranscodeTemplate --skeleton
   "body": {
     "additional_manifests": [
       {
-        "manifest_name_modifier": "value",
+        "manifest_name_modifier": "string",
         "selected_outputs": [
           {}
         ]
       }
     ],
     "common": {
-      "adaptation": "value",
-      "audio_codec": "value",
-      "format": "value",
+      "adaptation": "SHORT",
+      "audio_codec": "AAC",
+      "format": "MP4",
       "hls_audio_separate": true,
-      "hls_interval": 1,
-      "hls_segment_type": "value",
+      "hls_interval": 0,
+      "hls_segment_type": "TS",
       "is_black_cut": true,
-      "max_iframes_interval": 1,
-      "preset": 1,
+      "max_iframes_interval": 0,
+      "preset": 0,
       "pvc": true,
       "upsample": true,
-      "video_codec": "value"
+      "video_codec": "H264"
     },
-    "description": "value",
+    "description": "string",
     "is_auto_encrypt": true,
     "is_default": true,
-    "name": "value",
+    "name": "string",
     "quality_info_list": [
       {
         "audio": {
-          "bitrate": 1,
-          "channels": "value",
-          "sample_rate": "value"
+          "bitrate": 0,
+          "channels": "AUDIO_CHANNELS_1",
+          "sample_rate": "AUDIO_SAMPLE_AUTO"
         },
         "video": {
-          "bitrate": 1,
-          "frame_rate": 1,
-          "height": 1,
-          "quality": "value",
-          "stream_name": "value",
-          "width": 1
+          "bitrate": 0,
+          "frame_rate": 0,
+          "height": 0,
+          "quality": "FULL_HD",
+          "stream_name": "string",
+          "width": 0
         }
       }
     ],

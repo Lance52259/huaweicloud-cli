@@ -69,6 +69,28 @@ hcloud DDM ShowLogicalProcesses --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  logical_processes.[N].command
+    string    Connection status. Generally, the value can be **sleep**, **query**, or **connect**.
+  logical_processes.[N].db
+    string    Database name
+  logical_processes.[N].host
+    string    IP address and port number
+  logical_processes.[N].id
+    string    Session ID
+  logical_processes.[N].info
+    string    SQL statement that is being executed
+  logical_processes.[N].state
+    string    Status of the SQL statement
+  logical_processes.[N].time
+    string    Duration of a connection, in seconds
+  logical_processes.[N].user
+    string    Current user
+  total_count
+    integer    Total number
+```
 
 ## Output Examples
 

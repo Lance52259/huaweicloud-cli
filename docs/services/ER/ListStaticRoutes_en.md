@@ -19,26 +19,26 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --route_table_id
     required    string    path    Route table ID
-  --attachment_id.[N]
-    optional    array<string>    query    Attachment ID
-  --destination.[N]
-    optional    array<string>    query    Destination address of the route
+  --attachment_id
+    optional    array    query    Attachment ID
+  --destination
+    optional    array    query    Destination address of the route
   --limit
     optional    integer    query    Number of records on each page.
     Value range: 0 to 2000
   --marker
     optional    string    query    ID of the last enterprise router on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with limit.
-  --resource_type.[N]
-    optional    array<string>    query    Attachment type:
+  --resource_type
+    optional    array    query    Attachment type:
     - **vpc**: VPC attachment
     - **vpn**: VPN gateway attachment
     - **vgw**: virtual gateway attachment
     - **peering**: peering connection attachment. A cloud connection is used to connect two enterprise routers from different regions.
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
-  --sort_key.[N]
-    optional    array<string>    query    Sort by ID, name, or state. By default, ID is used.
+  --sort_dir
+    optional    array    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
+  --sort_key
+    optional    array    query    Sort by ID, name, or state. By default, ID is used.
 ```
 
 ## Examples
@@ -62,21 +62,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "route_table_id": "value"
   },
   "query": {
-    "attachment_id.[N]": [
+    "attachment_id": [
       "value1"
     ],
-    "destination.[N]": [
+    "destination": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "resource_type.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_type": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -95,6 +95,44 @@ hcloud ER ListStaticRoutes --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  routes.[N].id
+    string    Route ID
+  routes.[N].type
+    string    Route type
+  routes.[N].state
+    string    Route status
+  routes.[N].is_blackhole
+    boolean    Whether the route is a blackhole route
+  routes.[N].destination
+    string    Destination address of the route
+  routes.[N].attachments.[N].resource_id
+    string    Attached resource ID
+  routes.[N].attachments.[N].resource_type
+    string    Attachment type:
+    - **vpc**: VPC attachment
+    - **vpn**: VPN gateway attachment
+    - **vgw**: virtual gateway attachment
+    - **peering**: peering connection attachment. A cloud connection is used to connect two enterprise routers from different regions.
+  routes.[N].attachments.[N].attachment_id
+    string    Attachment ID
+  routes.[N].route_table_id
+    string    Route table ID
+  routes.[N].created_at
+    string    Creation time
+  routes.[N].updated_at
+    string    Update time
+  routes.[N].description
+    string    Route description
+  request_id
+    string    Request ID
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+```
 
 ## Output Examples
 

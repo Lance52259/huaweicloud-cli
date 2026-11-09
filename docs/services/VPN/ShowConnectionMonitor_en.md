@@ -36,20 +36,20 @@ Successful response (HTTP 200) fields:
 ```text
   connection_monitor
     string    the monitor of vpn connection
-  connection_monitor.destination_ip
-    string    Specifies the destination address to be monitored.
   connection_monitor.id
     string    Specifies the ID of a VPN connection monitor.
-  connection_monitor.proto_type
-    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
-  connection_monitor.source_ip
-    string    Specifies the source address to be monitored.
   connection_monitor.status
     string    Specifies the status of a VPN connection monitor.
-  connection_monitor.type
-    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
   connection_monitor.vpn_connection_id
     string    Specifies the ID of the VPN connection to be monitored.
+  connection_monitor.type
+    string    Specifies the type of objects to be monitored. The value can only be **gateway**.
+  connection_monitor.source_ip
+    string    Specifies the source address to be monitored.
+  connection_monitor.destination_ip
+    string    Specifies the destination address to be monitored.
+  connection_monitor.proto_type
+    string    Specifies the protocol used by NQA. It is a reserved field. Currently, the default value **icmp** is used.
   request_id
     string    Specifies a request ID.
 ```

@@ -50,11 +50,11 @@ hcloud DAS ExecuteTuning --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "node_id": "value",
-    "node_type": "value",
-    "schema_name": "value",
-    "sql_script": "value",
+    "database_name": "test_db",
+    "node_id": "node-123",
+    "node_type": "master",
+    "schema_name": "public",
+    "sql_script": "SELECT * FROM users",
     "use_default_search_path": true
   },
   "path": {

@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "custom_policy": "value"
+    "custom_policy": "string"
   },
   "path": {
     "instance_id": "value",

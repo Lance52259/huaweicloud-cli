@@ -46,14 +46,14 @@ hcloud ServiceStage ModifyEnvironment/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "environment_id": "value",
@@ -77,40 +77,36 @@ hcloud ServiceStage ModifyEnvironment/v3 --cli-profile=profileName --cli-jsonInp
 成功响应（HTTP 200）字段：
 
 ```text
-  create_time
-    integer    创建时间。
-  creator
-    string    创建者
-  deploy_mode
-    string    环境类型
+  id
+    string    环境id
+  project_id
+    string    -
+  name
+    string    环境名称
   description
     string    环境描述
   enterprise_project_id
     string    企业项目id
-  id
-    string    环境id
-  labels
-    array    -
-  labels.key
-    string    -
-  labels.value
-    string    -
-  name
-    string    环境名称
-  project_id
-    string    -
-  resources
-    array    -
-  resources.id
-    string    -
-  resources.name
-    string    -
-  resources.type
-    string    -
-  update_time
-    integer    更新时间。
   vpc_id
     string    虚拟私有云id
+  creator
+    string    创建者
+  create_time
+    integer    创建时间。
+  update_time
+    integer    更新时间。
+  deploy_mode
+    string    环境类型
+  resources.[N].id
+    string    -
+  resources.[N].name
+    string    -
+  resources.[N].type
+    string    -
+  labels.[N].key
+    string    -
+  labels.[N].value
+    string    -
 ```
 
 ## 输出示例
@@ -141,6 +137,36 @@ hcloud ServiceStage ModifyEnvironment/v3 --cli-profile=profileName --cli-jsonInp
   ],
   "update_time": 0,
   "vpc_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

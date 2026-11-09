@@ -68,71 +68,61 @@ hcloud EdgeSec ShowHttpAccessControlRules --cli-profile=profileName --cli-jsonIn
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Protection rule list
-  items.action
-    string    -
-  items.action.category
+  total
+    integer    Number of protection rules in a policy
+  items.[N].id
+    string    Rule ID.
+  items.[N].name
+    string    Rule name.
+  items.[N].policy_id
+    string    ID of the policy to which the rule belongs.
+  items.[N].policy_name
+    string    Name of the policy to which the rule belongs.
+  items.[N].timestamp
+    integer    Time when a rule is created
+  items.[N].description
+    string    Rule description.
+  items.[N].status
+    integer    Rule enabling status
+  items.[N].time
+    boolean    Whether to set the effective time
+  items.[N].start
+    integer    Effective time
+  items.[N].terminal
+    integer    Expiration time
+  items.[N].priority
+    integer    Priority
+  items.[N].conditions.[N].category
+    string    Field type. The options are url, custom_asn, custom_geoip, robot, user-agent, ip, params, cookie, referer, header, method, request_line, request, response_code, response_length, response_time, response_header and response_body.
+  items.[N].conditions.[N].index
+    string    Subfield: 
+    - If the field type is url, custom_asn, custom_geoip, robot, user-agent, referer, request_line, method, request, response_code, response_length, response_time or response_body, the index parameter does not need to be passed in.
+    - If the field type is params, cookie, header, or response_header and the subfield is customized, the index field is a customized subfield.
+  items.[N].conditions.[N].contents.[N]
+    array<string>    Content list
+  items.[N].conditions.[N].logic_operation
+    string    Processing logic
+  items.[N].conditions.[N].value_list_id
+    string    ID of the reference table
+  items.[N].conditions.[N].size
+    integer    This field is used if the protection rule involves a threshold.
+  items.[N].conditions.[N].check_all_indexes_logic
+    integer    1. All subfields/2. Any subfield
+  items.[N].action.category
     string    Operation type,
     - block: block.
     - pass: allow.
     - log: Only log detected attacks.
-  items.action.detail
-    string    -
-  items.action.detail.redirect_url
-    string    URL to which the page is redirected.
-  items.action.detail.response
-    string    -
-  items.action.detail.response.content
-    string    Content
-  items.action.detail.response.content_type
-    string    Content type.
-  items.action.followed_action_id
+  items.[N].action.followed_action_id
     string    Attack punishment rule ID. This parameter is available only when category is set to block.
-  items.conditions
-    array    Hit condition.
-  items.conditions.category
-    string    Field type. The options are url, custom_asn, custom_geoip, robot, user-agent, ip, params, cookie, referer, header, method, request_line, request, response_code, response_length, response_time, response_header and response_body.
-  items.conditions.check_all_indexes_logic
-    integer    1. All subfields/2. Any subfield
-  items.conditions.contents
-    array    Content list
-  items.conditions.index
-    string    Subfield: 
-    - If the field type is url, custom_asn, custom_geoip, robot, user-agent, referer, request_line, method, request, response_code, response_length, response_time or response_body, the index parameter does not need to be passed in.
-    - If the field type is params, cookie, header, or response_header and the subfield is customized, the index field is a customized subfield.
-  items.conditions.logic_operation
-    string    Processing logic
-  items.conditions.size
-    integer    This field is used if the protection rule involves a threshold.
-  items.conditions.value_list_id
-    string    ID of the reference table
-  items.description
-    string    Rule description.
-  items.id
-    string    Rule ID.
-  items.name
-    string    Rule name.
-  items.policy_id
-    string    ID of the policy to which the rule belongs.
-  items.policy_name
-    string    Name of the policy to which the rule belongs.
-  items.priority
-    integer    Priority
-  items.producer
+  items.[N].action.detail.redirect_url
+    string    URL to which the page is redirected.
+  items.[N].action.detail.response.content_type
+    string    Content type.
+  items.[N].action.detail.response.content
+    string    Content
+  items.[N].producer
     integer    Source
-  items.start
-    integer    Effective time
-  items.status
-    integer    Rule enabling status
-  items.terminal
-    integer    Expiration time
-  items.time
-    boolean    Whether to set the effective time
-  items.timestamp
-    integer    Time when a rule is created
-  total
-    integer    Number of protection rules in a policy
 ```
 
 ## Output Examples

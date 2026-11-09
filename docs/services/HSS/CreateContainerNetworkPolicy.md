@@ -54,9 +54,133 @@ hcloud HSS CreateContainerNetworkPolicy --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "namespace": "value",
-    "policy_content": "value"
+    "name": "allow pass",
+    "namespace": "default",
+    "policy_content": {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "test-network-policy",
+        "namespace": "default"
+      },
+      "spec": {
+        "egress": [
+          {
+            "ports": [
+              {
+                "endPort": 32768,
+                "port": 32000,
+                "protocol": "TCP"
+              }
+            ],
+            "to": [
+              {
+                "ipBlock": {
+                  "cidr": "172.17.0.0/16",
+                  "except": [
+                    "172.17.1.0/24"
+                  ]
+                },
+                "namespaceSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "namespace",
+                      "operator": "In",
+                      "values": [
+                        "frontend"
+                      ]
+                    }
+                  ],
+                  "matchLabels": {
+                    "role": "db"
+                  }
+                },
+                "podSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "namespace",
+                      "operator": "In",
+                      "values": [
+                        "frontend"
+                      ]
+                    }
+                  ],
+                  "matchLabels": {
+                    "role": "db"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "ipBlock": {
+                  "cidr": "172.17.0.0/16",
+                  "except": [
+                    "172.17.1.0/24"
+                  ]
+                },
+                "namespaceSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "namespace",
+                      "operator": "In",
+                      "values": [
+                        "frontend"
+                      ]
+                    }
+                  ],
+                  "matchLabels": {
+                    "role": "db"
+                  }
+                },
+                "podSelector": {
+                  "matchExpressions": [
+                    {
+                      "key": "namespace",
+                      "operator": "In",
+                      "values": [
+                        "frontend"
+                      ]
+                    }
+                  ],
+                  "matchLabels": {
+                    "role": "db"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "endPort": 32768,
+                "port": 32000,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        ],
+        "podSelector": {
+          "matchExpressions": [
+            {
+              "key": "namespace",
+              "operator": "In",
+              "values": [
+                "frontend"
+              ]
+            }
+          ],
+          "matchLabels": {
+            "role": "db"
+          }
+        },
+        "policyTypes": [
+          "Egress"
+        ]
+      }
+    }
   },
   "path": {
     "cluster_id": "value",

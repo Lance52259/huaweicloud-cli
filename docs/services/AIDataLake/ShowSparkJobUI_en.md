@@ -38,9 +38,69 @@ hcloud AIDataLake ShowSparkJobUI --cli-profile=profileName --job_id=value --work
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+"\u003c!DOCTYPE html\u003e\n\u003chtml\u003e\n\u003chead\u003e\n  \u003cmeta http-equiv=\"Content-type\" content=\"text/html; charset=utf-8\"/\u003e\n  ...\n\u003c/head\u003e\n\u003cbody\u003e\n  \u003cdiv class=\"container\"\u003eSpark UI Page Content\u003c/div\u003e\n\u003c/body\u003e\n\u003c/html\u003e\n"
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "spark_job_starting": {
+    "value": {
+      "error_code": "AIDataLake.01031201",
+      "error_msg": "Spark job 019f91ea-966d-7f38-9c61-3d0307b979d1 is starting",
+      "solution_msg": "Please wait for the job to running before accessing Spark UI."
+    }
+  }
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.01031002",
+  "error_msg": "Spark job 019f8e9f-fea3-7335-8fd4-f91d6727b141 does not exist",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

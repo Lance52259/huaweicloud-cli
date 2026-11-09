@@ -62,21 +62,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "fields": [
       {
-        "field_id": "value",
-        "name": "value",
-        "template_field_id": "value",
-        "title": "value",
-        "type": "value",
-        "value": "value"
+        "field_id": "00000000-0000-0000-0000-000000000000",
+        "name": "demo",
+        "template_field_id": "00000000-0000-0000-0000-000000000000",
+        "title": "Test Title",
+        "type": "string",
+        "value": "string"
       }
     ],
-    "module_id": "value",
-    "name": "value",
-    "template_id": "value",
-    "title": "value"
+    "module_id": "00000000-0000-0000-0000-000000000000",
+    "name": "demo",
+    "template_id": "00000000-0000-0000-0000-000000000000",
+    "title": "Test Title"
   },
   "path": {
     "connection_id": "value",

@@ -101,12 +101,12 @@ hcloud CDN ListCdnDomainTopRefers/v2 --skeleton
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "flux"
   }
 }
 ```
@@ -126,17 +126,12 @@ hcloud CDN ListCdnDomainTopRefers/v2 --cli-profile=profileName --cli-jsonInput=r
 成功响应（HTTP 200）字段：
 
 ```text
-  top_refer_summary
-    array    **参数解释：**
-    数据详情
-    **取值范围：**
-    不涉及
-  top_refer_summary.refer
+  top_refer_summary.[N].refer
     string    **参数解释：**
     referer值
     **取值范围：**
     不涉及
-  top_refer_summary.value
+  top_refer_summary.[N].value
     integer    **参数解释：**
     对应查询类型的值
     **取值范围：**
@@ -150,21 +145,8 @@ hcloud CDN ListCdnDomainTopRefers/v2 --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "top_refer_summary": [
-    {
-      "refer": "string",
-      "value": 0
-    }
+    "string"
   ]
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

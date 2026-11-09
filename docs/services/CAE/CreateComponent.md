@@ -93,39 +93,39 @@ hcloud CAE CreateComponent --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Component",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "build": {
         "archive": {
-          "artifact_namespace": "value"
+          "artifact_namespace": "string"
         },
         "parameters": {
           "{*}": "value"
         }
       },
-      "image_url": "value",
-      "replica": 1,
+      "image_url": "string",
+      "replica": 0,
       "resource_limit": {
-        "cpu_limit": "value",
-        "memory_limit": "value"
+        "cpu_limit": "500m",
+        "memory_limit": "1Gi"
       },
-      "runtime": "value",
+      "runtime": "Docker",
       "source": {
         "code": {
-          "auth_name": "value",
-          "branch": "value",
-          "namespace": "value"
+          "auth_name": "string",
+          "branch": "string",
+          "namespace": "string"
         },
-        "sub_type": "value",
-        "type": "value",
-        "url": "value"
+        "sub_type": "BinObs",
+        "type": "image",
+        "url": "string"
       }
     }
   },

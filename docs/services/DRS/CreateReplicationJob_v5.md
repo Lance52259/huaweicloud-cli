@@ -123,31 +123,31 @@ hcloud DRS CreateReplicationJob/v5 --skeleton
 {
   "body": {
     "backup_info": {
-      "bucket_name": "value",
-      "file_source": "value",
+      "bucket_name": "string",
+      "file_source": "OBS",
       "files": [
         {
-          "name": "value",
-          "obs_path": "value",
-          "rds_source_instance_id": "value",
-          "rds_version": "value"
+          "name": "string",
+          "obs_path": "string",
+          "rds_source_instance_id": "string",
+          "rds_version": "string"
         }
       ]
     },
     "base_info": {
-      "description": "value",
-      "engine_type": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "engine_type": "sqlserver",
+      "enterprise_project_id": "string",
+      "name": "DRS-0001",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     },
     "options": {
-      "consistency_check_mode": "value",
+      "consistency_check_mode": "sync",
       "db_names": [
         {}
       ],
@@ -156,15 +156,15 @@ hcloud DRS CreateReplicationJob/v5 --skeleton
       "is_delete_backup_file": true,
       "is_last_backup": true,
       "is_precheck": true,
-      "recovery_mode": "value",
+      "recovery_mode": "full",
       "reset_db_name_map": {
         "{*}": "value"
       }
     },
     "target_db_info": {
-      "file_id": "value",
-      "ms_file_stream_status": "value",
-      "target_instance_id": "value"
+      "file_id": "string",
+      "ms_file_stream_status": "string",
+      "target_instance_id": "string"
     }
   },
   "path": {

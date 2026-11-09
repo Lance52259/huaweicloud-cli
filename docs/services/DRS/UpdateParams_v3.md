@@ -46,11 +46,11 @@ hcloud DRS UpdateParams/v3 --skeleton
 ```json
 {
   "body": {
-    "group": "value",
+    "group": "common",
     "params": [
       {
-        "key": "value",
-        "target_value": "value"
+        "key": "string",
+        "target_value": "string"
       }
     ]
   },

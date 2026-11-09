@@ -34,6 +34,16 @@ hcloud ServiceStage DeleteApplication/v2 --cli-profile=profileName --project_id=
 
 ## Output Examples
 
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
 
 ## Common Error Codes
 

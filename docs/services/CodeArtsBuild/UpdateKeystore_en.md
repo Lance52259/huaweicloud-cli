@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "id": "value",
-    "keystore_name": "value",
-    "share": 1
+    "description": "Describe the function of the file.",
+    "id": "d755f4db59b94d22b8af12fa57e457ef",
+    "keystore_name": "file.keystore",
+    "share": 0
   },
   "path": {
     "id": "value"

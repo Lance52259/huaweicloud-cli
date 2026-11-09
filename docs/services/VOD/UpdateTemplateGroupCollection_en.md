@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "collection_id": "value",
-    "description": "value",
-    "name": "value",
+    "collection_id": "string",
+    "description": "string",
+    "name": "string",
     "template_group_list": [
       {}
     ]

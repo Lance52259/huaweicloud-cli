@@ -63,7 +63,7 @@ hcloud RocketMQ CreateDiagnosisTaskForRocketMq --skeleton
 ```json
 {
   "body": {
-    "group_name": "value",
+    "group_name": "string",
     "node_id_list": [
       {}
     ]

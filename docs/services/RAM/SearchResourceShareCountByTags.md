@@ -49,13 +49,13 @@ hcloud RAM SearchResourceShareCountByTags --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -78,6 +78,12 @@ hcloud RAM SearchResourceShareCountByTags --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total_count
+    integer    总记录数。
+```
 
 ## 输出示例
 

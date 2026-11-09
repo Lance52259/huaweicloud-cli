@@ -30,6 +30,20 @@ hcloud Organizations CreateOrganization --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  organization.id
+    string    组织的唯一标识符（ID）。
+  organization.urn
+    string    组织的统一资源名称。
+  organization.management_account_id
+    string    组织管理账号的唯一标识符（ID）。
+  organization.management_account_name
+    string    组织的管理账号的名称。
+  organization.created_at
+    string    组织的创建时间。
+```
 
 ## 输出示例
 

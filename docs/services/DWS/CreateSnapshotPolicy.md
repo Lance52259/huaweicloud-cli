@@ -134,28 +134,28 @@ hcloud DWS CreateSnapshotPolicy --skeleton
 {
   "body": {
     "auto_backup": true,
-    "backup_param": "value",
+    "backup_param": "string",
     "backup_strategies": [
       {
-        "backup_database": "value",
-        "backup_level": "value",
-        "backup_schema_list": "value",
-        "backup_strategy": "value",
-        "backup_table_list": "value",
-        "backup_type": "value",
-        "next_fire_time": "value",
-        "policy_id": "value",
-        "policy_name": "value",
-        "time_zone_offset": 1,
-        "update_time": "value"
+        "backup_database": "string",
+        "backup_level": "string",
+        "backup_schema_list": "string",
+        "backup_strategy": "string",
+        "backup_table_list": "string",
+        "backup_type": "full",
+        "next_fire_time": "string",
+        "policy_id": "string",
+        "policy_name": "string",
+        "time_zone_offset": 0,
+        "update_time": "string"
       }
     ],
-    "device_name": "value",
-    "keep_day": 1,
+    "device_name": "string",
+    "keep_day": 3,
     "server_ips": [
       {}
     ],
-    "server_port": "value"
+    "server_port": "string"
   },
   "path": {
     "cluster_id": "value",

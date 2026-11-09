@@ -54,17 +54,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "instance_id_list": [
       {}
     ],
-    "open_dead_lock": true,
-    "open_full_sql": true,
-    "open_lock_blocking": true,
-    "open_slow_sql": true,
-    "open_transaction": true,
+    "open_dead_lock": false,
+    "open_full_sql": false,
+    "open_lock_blocking": false,
+    "open_slow_sql": false,
+    "open_transaction": false,
     "payment_mode": true,
-    "resource_type": "value"
+    "resource_type": "hws.resource.type.das.clouddba.storage"
   },
   "path": {
     "project_id": "value"
@@ -90,7 +90,7 @@ Successful response (HTTP 200) fields:
   success
     boolean    success
   can_set_free_time
-    number    The time that can be restored to a free instance
+    integer    The time that can be restored to a free instance
   error_msg
     string    Error message
 ```

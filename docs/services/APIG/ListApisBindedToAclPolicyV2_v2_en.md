@@ -82,6 +82,40 @@ hcloud APIG ListApisBindedToAclPolicyV2/v2 --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N].api_id
+    string    API ID.
+  apis.[N].api_name
+    string    API name.
+  apis.[N].api_remark
+    string    API description.
+  apis.[N].api_type
+    integer    API type.
+    - 1: Public API
+    - 2: Private API
+  apis.[N].bind_id
+    string    Binding record ID.
+  apis.[N].bind_time
+    string    Binding time.
+  apis.[N].env_id
+    string    ID of the environment in which the policy takes effect.
+  apis.[N].env_name
+    string    Name of the environment in which the policy takes effect.
+  apis.[N].group_name
+    string    API group name.
+  apis.[N].publish_id
+    string    API publication record ID.
+  apis.[N].req_method
+    string    Request method.
+  apis.[N].tags.[N]
+    array<string>    Tags bound to the API. The default quota is 10. You can contact technical support to adjust the quota.
+```
 
 ## Output Examples
 

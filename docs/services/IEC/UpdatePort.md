@@ -50,8 +50,8 @@ hcloud IEC UpdatePort --skeleton
     "port": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
       "security_groups": [

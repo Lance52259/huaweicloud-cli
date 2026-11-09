@@ -58,15 +58,15 @@ hcloud DataArtsStudio UpdateDesignDataLayers --skeleton
   "body": {
     "levels": [
       {
-        "description": "value",
+        "description": "string",
         "disabled_customized_field_ids": [
           {}
         ],
-        "id": "value",
+        "id": "string",
         "is_default": true,
-        "level": 1,
-        "name": "value",
-        "type": "value"
+        "level": 0,
+        "name": "string",
+        "type": "THIRD_NF"
       }
     ]
   },

@@ -119,7 +119,7 @@ hcloud KVS ScanSkeyKv --skeleton
 ```json
 {
   "body": {
-    "end_sort_key": "value",
+    "end_sort_key": "string",
     "filter_expression": {
       "composed_expression": {
         "expressions": [
@@ -127,59 +127,59 @@ hcloud KVS ScanSkeyKv --skeleton
             "multi_field_expression": {
               "expressions": [
                 {
-                  "field": "value",
-                  "func": "value",
-                  "value": "value",
+                  "field": "string",
+                  "func": "string",
+                  "value": "string",
                   "value_array": [
                     {}
                   ]
                 }
               ],
-              "logic": "value"
+              "logic": "string"
             },
             "single_field_expression": {
-              "field": "value",
-              "func": "value",
-              "value": "value",
+              "field": "string",
+              "func": "string",
+              "value": "string",
               "value_array": [
                 {}
               ]
             }
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "multi_field_expression": {
         "expressions": [
           {
-            "field": "value",
-            "func": "value",
-            "value": "value",
+            "field": "string",
+            "func": "string",
+            "value": "string",
             "value_array": [
               {}
             ]
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "single_field_expression": {
-        "field": "value",
-        "func": "value",
-        "value": "value",
+        "field": "string",
+        "func": "string",
+        "value": "string",
         "value_array": [
           {}
         ]
       },
       "single_kv_expression": {
-        "func": "value"
+        "func": "string"
       }
     },
-    "hint_index_name": "value",
-    "limit": 1,
+    "hint_index_name": "string",
+    "limit": 0,
     "return_count_only": true,
-    "shard_key": "value",
-    "start_sort_key": "value",
-    "table_name": "value"
+    "shard_key": "string",
+    "start_sort_key": "string",
+    "table_name": "string"
   },
   "query": {
     "store_name": "value"

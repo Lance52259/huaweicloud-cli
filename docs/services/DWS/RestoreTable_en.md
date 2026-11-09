@@ -51,17 +51,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "case_sensitive": true,
-    "database": "value",
+    "database": "string",
     "restore_table_list": [
       {
-        "schema_name": "value",
-        "table_name": "value"
+        "schema_name": "string",
+        "table_name": "string"
       }
     ],
     "target_table_list": [
       {
-        "schema_name": "value",
-        "table_name": "value"
+        "schema_name": "string",
+        "table_name": "string"
       }
     ]
   },

@@ -25,8 +25,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Gateway ID, which can be obtained from the gateway information on the APIG console.
   --vpc_channel_id
     required    string    path    VPC channel ID.
-  --VpcCreate
-    required    object    body    -
   --balance_strategy
     required    integer    body    Distribution algorithm.
     - 1: Weighted round robin (WRR).
@@ -82,39 +80,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --member_groups.[N].reference_vpc_channel_id
     optional    string    body    ID of the reference load balance channel. This parameter is supported only when the VPC channel type is reference (vpc_channel_type=reference).
   --members.[N]
-    optional    object    body    Backend instances of the VPC channel.
+    optional    array<string>    body    Backend instances of the VPC channel.
     
     This field will not be used to add or update backend instances for a reference load balance channel.
-  --members.[N].ecs_id
-    optional    string    body    Backend server ID.
-    
-    This parameter is required if the backend instance type is ecs. The value can contain 1 to 64 characters, including letters, digits, hyphens (-), and underscores (_).
-  --members.[N].ecs_name
-    optional    string    body    Backend server name.
-    
-    This parameter is required if the backend instance type is ecs. The value can contain 1 to 64 characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
-  --members.[N].host
-    optional    string    body    Backend server address.
-    
-    This parameter is required when the member type is IP address.
-  --members.[N].is_backup
-    optional    boolean    body    Indicates whether the backend service is a standby node. 
-    
-    After you enable this option, the corresponding backend service serves as the standby node and works only when all non-standby nodes are faulty. 
-    
-    This function is supported only when your gateway has been upgraded to the corresponding version. If your gateway does not support this function, contact technical support.
-  --members.[N].member_group_name
-    optional    string    body    Backend server group name. The server group facilitates backend service address modification.
-  --members.[N].port
-    optional    integer    body    Backend server port.
-  --members.[N].status
-    optional    integer    body    Backend server status.
-      - 1: available
-      - 2: unavailable
-  --members.[N].weight
-    optional    integer    body    Weight.
-    
-    The higher the weight is, the more requests a backend service will receive.
   --microservice_info.cce_info.app_name
     optional    string    body    App name. Start with a letter, and include only letters, digits, periods (.), hyphens (-), and underscores (_). (1 to 64 characters)
   --microservice_info.cce_info.cluster_id
@@ -187,8 +155,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     If vpc_channel_type is non-empty and type is empty or 0, the value of vpc_channel_type is used to specify the load balance channel type.
     
     When you modify a load balance channel, the channel type will remain unchanged.
-  --vpc_health_config
-    optional    object    body    -
   --vpc_health_config.enable_client_ssl
     optional    boolean    body    Indicates whether to enable two-way authentication. If this function is enabled, the certificate specified in the backend_client_certificate configuration item of the instance is used.
   --vpc_health_config.http_code
@@ -241,92 +207,82 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "VpcCreate": "value",
     "balance_strategy": 1,
-    "dict_code": "value",
+    "dict_code": "string",
     "member_groups": [
       {
-        "dict_code": "value",
-        "member_group_name": "value",
-        "member_group_remark": "value",
-        "member_group_weight": 1,
+        "dict_code": "string",
+        "member_group_name": "string",
+        "member_group_remark": "string",
+        "member_group_weight": 0,
         "microservice_labels": [
           {
-            "label_name": "value",
-            "label_value": "value"
+            "label_name": "clusterid",
+            "label_value": "c429700c-5dc4-482a-9c0e-99f6c0635113"
           }
         ],
-        "microservice_port": 1,
-        "microservice_version": "value",
-        "reference_vpc_channel_id": "value"
+        "microservice_port": 80,
+        "microservice_version": "string",
+        "reference_vpc_channel_id": "string"
       }
     ],
-    "member_type": "value",
+    "member_type": "ip",
     "members": [
-      {
-        "ecs_id": "value",
-        "ecs_name": "value",
-        "host": "value",
-        "is_backup": true,
-        "member_group_name": "value",
-        "port": 1,
-        "status": 1,
-        "weight": 1
-      }
+      {}
     ],
     "microservice_info": {
       "cce_info": {
-        "app_name": "value",
-        "cluster_id": "value",
-        "label_key": "value",
+        "app_name": "name",
+        "cluster_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+        "label_key": "app",
         "label_value": "value",
-        "namespace": "value",
-        "workload_type": "value"
+        "namespace": "default",
+        "workload_type": "deployment"
       },
       "cce_service_info": {
-        "cluster_id": "value",
-        "namespace": "value",
-        "service_name": "value"
+        "cluster_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+        "namespace": "default",
+        "service_name": "name"
       },
       "cse_info": {
-        "engine_id": "value",
-        "service_id": "value"
+        "engine_id": "fde2c21c-5bd9-40f0-ad6a-81e4b6782805a",
+        "service_id": "92919f98fba80c2df13cc285c983946c90e635ff"
       },
       "nacos_info": {
-        "cluster_name": "value",
-        "group_name": "value",
-        "namespace": "value",
+        "cluster_name": "string",
+        "group_name": "string",
+        "namespace": "e525eafa-f7d7-4029-83d9-008937f9d468",
         "server_config": [
           {
-            "grpc_port": 1,
-            "ip_address": "value",
-            "port": 1
+            "grpc_port": 0,
+            "ip_address": "127.0.0.1",
+            "port": 0
           }
         ],
-        "service_name": "value",
+        "service_name": "string",
         "user_info": {
-          "password": "value",
-          "user_name": "value"
+          "password": "string",
+          "user_name": "string"
         }
       },
-      "service_type": "value"
+      "service_type": "CSE"
     },
-    "name": "value",
-    "port": 1,
-    "type": 1,
-    "vpc_channel_type": "value",
+    "name": "string",
+    "port": 0,
+    "type": 2,
+    "vpc_channel_type": "reference",
     "vpc_health_config": {
       "enable_client_ssl": true,
-      "http_code": "value",
-      "method": "value",
-      "path": "value",
-      "port": 1,
-      "protocol": "value",
+      "http_code": "string",
+      "method": "GET",
+      "path": "string",
+      "port": 0,
+      "protocol": "TCP",
       "status": 1,
-      "threshold_abnormal": 1,
-      "threshold_normal": 1,
-      "time_interval": 1,
-      "timeout": 1
+      "threshold_abnormal": 0,
+      "threshold_normal": 0,
+      "time_interval": 0,
+      "timeout": 0
     }
   },
   "path": {
@@ -349,6 +305,140 @@ hcloud APIG UpdateVpcChannelV2/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  balance_strategy
+    integer    Distribution algorithm.
+    - 1: Weighted round robin (WRR).
+    - 2: Weighted least connections (WLC).
+    - 3: Source hashing.
+    - 4: URI hashing.
+  dict_code
+    string    Dictionary code of the VPC channel.
+    
+    The value can contain letters, digits, hyphens (-), underscores (_), and periods (.).
+    
+    This parameter is currently not supported.
+  member_type
+    string    Member type of the VPC channel.
+    - ip
+    - ecs
+  name
+    string    VPC channel name.
+    
+    
+    
+    It can contain 3 to 64 characters, starting with a letter. Only letters, digits, hyphens (-), underscores (_), and periods (.) are allowed.
+  port
+    integer    Host port of the VPC channel.
+    
+    Range: 1–65535.
+  type
+    integer    VPC channel type. The default type is server.
+    - 2: Server type
+    - 3: Microservice type
+    
+    If **vpc_channel_type** is empty, the load balance channel type is determined by the **type** field.
+    If the value of **type** is not **3** or the value of **microservice_info** is empty, the VPC channel type is server by default.
+    If the value of **type** is **3** and the value of **microservice_info** is not empty, the VPC channel type is microservice.
+    
+    When you modify a load balance channel, the VPC channel type will remain unchanged.
+    
+    Use the vpc_channel_type field to specify the load balance channel type.
+  vpc_channel_type
+    string    VPC channel type.
+    - builtin: server type
+    - microservice: microservice type
+    - reference: reference load balance channel
+    
+    If vpc_channel_type is empty, the load balance channel type depends on the value of the type field.
+    If vpc_channel_type is non-empty and type is non-empty or non-zero, an error occurs when they are specified.
+    If vpc_channel_type is non-empty and type is empty or 0, the value of vpc_channel_type is used to specify the load balance channel type.
+    
+    When you modify a load balance channel, the channel type will remain unchanged.
+  create_time
+    string    Time when the VPC channel is created.
+  id
+    string    VPC channel ID.
+  member_groups.[N]
+    array<string>    Backend server groups.
+  microservice_info.cce_info.app_name
+    string    App name. Start with a letter, and include only letters, digits, periods (.), hyphens (-), and underscores (_). (1 to 64 characters)
+  microservice_info.cce_info.cluster_id
+    string    CCE cluster ID.
+  microservice_info.cce_info.label_key
+    string    Service label key. Start with a letter or digit, and use only letters, digits, and these special characters: -_./:(). (1 to 64 characters)
+  microservice_info.cce_info.label_value
+    string    Service label value. Start with a letter, and include only letters, digits, periods (.), hyphens (-), and underscores (_). (1 to 64 characters)
+  microservice_info.cce_info.namespace
+    string    Namespace.
+  microservice_info.cce_info.workload_type
+    string    Workload type.
+    - deployment
+    - statefulset
+    - daemonset
+  microservice_info.cce_info.cluster_name
+    string    CCE cluster name.
+  microservice_info.cce_service_info.cluster_id
+    string    CCE cluster ID.
+  microservice_info.cce_service_info.namespace
+    string    Namespace. 1 to 63 characters. Use lowercase letters, digits, and hyphens (-). Start with a letter and end with a letter or digit.
+  microservice_info.cce_service_info.service_name
+    string    Service name. Start with a letter, and use only letters, digits, periods (.), hyphens (-), and underscores (_). (1 to 64 characters)
+  microservice_info.cce_service_info.cluster_name
+    string    CCE cluster name.
+  microservice_info.create_time
+    string    Microservice creation time.
+  microservice_info.cse_info.engine_id
+    string    Microservice engine ID.
+  microservice_info.cse_info.service_id
+    string    Microservice ID.
+  microservice_info.cse_info.cse_app_id
+    string    App to which the microservice belongs.
+  microservice_info.cse_info.engine_name
+    string    Microservice engine name.
+  microservice_info.cse_info.register_address
+    string    Registration center address.
+  microservice_info.cse_info.service_name
+    string    Microservice name.
+  microservice_info.cse_info.version
+    string    Microservice version, which has been discarded and is reflected in the version of the backend server group.
+  microservice_info.id
+    string    Microservice ID.
+  microservice_info.instance_id
+    string    Gateway ID.
+  microservice_info.nacos_info.cluster_name
+    string    Cluster name. The default value is **DEFAULT**. Only letters, numbers, hyphens (-), underscores (_) are allowed. Max.: 64 characters
+  microservice_info.nacos_info.group_name
+    string    Group name. The default value is **DEFAULT_GROUP**. Only letters, numbers, hyphens (-), underscores (_), periods (.), and colons (:) are allowed. Max.: 128 characters
+  microservice_info.nacos_info.namespace
+    string    Namespace ID. If the default namespace **public** is used, leave this parameter empty. Only letters, numbers, hyphens (-), underscores (_) are allowed. Max.: 64 characters
+  microservice_info.nacos_info.server_config.[N].grpc_port
+    integer    gRPC port number of the Nacos server. Default: port number + 1000 Range: 1–65535.
+  microservice_info.nacos_info.server_config.[N].ip_address
+    string    IP address of the Nacos server.
+  microservice_info.nacos_info.server_config.[N].port
+    integer    Port number of the Nacos server. Range: 1–65535.
+  microservice_info.nacos_info.service_name
+    string    Microservice name. The value cannot start with @ or contain @@. Max.: 512 characters
+  microservice_info.nacos_info.user_info.password
+    string    Nacos password.
+  microservice_info.nacos_info.user_info.user_name
+    string    Nacos username.
+  microservice_info.service_type
+    string    Microservice type.
+    - CSE: CSE microservice registration center
+    - CCE: CCE workload
+    - CCE_SERVICE: CCE service (not supported).
+    - NACOS: Nacos engine. **nacos_info** is mandatory.
+  microservice_info.update_time
+    string    Microservice update time.
+  status
+    integer    VPC channel status.
+    - 1: normal
+    - 2: abnormal
+```
 
 ## Output Examples
 

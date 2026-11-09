@@ -28,7 +28,7 @@
   --tags.[N].key
     optional    string    body    匹配的标签键。
   --tags.[N].values.[N]
-    optional    array<string>    body    匹配的标签值列表。
+    optional    array<string>    body    匹配的标签值。
 ```
 
 ## 请求示例
@@ -50,13 +50,13 @@ hcloud GA CountResourcesByTag --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "name"
       }
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -84,10 +84,10 @@ hcloud GA CountResourcesByTag --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
+  total_count
+    integer    资源总数量。
   request_id
     string    请求ID。
-  total_count
-    string    -
 ```
 
 ## 输出示例

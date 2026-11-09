@@ -115,18 +115,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_volume": {
-      "count": 1,
-      "size": 1,
-      "type": "value"
+      "count": 0,
+      "size": 0,
+      "type": "SSD"
     },
-    "flavor": "value",
-    "image_id": "value",
-    "key_pair_name": "value",
+    "flavor": "string",
+    "image_id": "string",
+    "key_pair_name": "string",
     "root_volume": {
-      "size": 1,
-      "type": "value"
+      "size": 0,
+      "type": "ESSD"
     },
-    "userdata": "value"
+    "userdata": "string"
   },
   "path": {
     "id": "value",
@@ -218,21 +218,6 @@ Successful response (HTTP 200) fields:
   servers.[N].cloud_server.hps_ecs_id
     string    **Definition**: Server resource ID of the supernode's child node.
     **Range**: ^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
-  servers.[N].endpoints_response.[N].dev_service
-    string    **Definition**: Supported services.
-    **Range**:
-    - **NOTEBOOK**: You can access notebook instances using HTTPS.
-    - **SSH**: You can remotely access notebook instances through SSH.
-  servers.[N].endpoints_response.[N].extensions.{*}
-    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application.
-    **Constraints**: N/A
-    **Range**: N/A
-    **Default Value**: N/A
-  servers.[N].endpoints_response.[N].ssh_keys.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
-    **Constraints**: N/A
-    **Range**: 0 to 1,024 key pairs
-    **Default Value**: N/A
   servers.[N].flavor
     string    **Definition**: Instance flavor name.
     **Range**: ^.{1,128}$
@@ -277,8 +262,6 @@ Successful response (HTTP 200) fields:
     **Range**:
     - **NOTEBOOK**: You can access notebook instances using HTTPS.
     - **SSH**: You can remotely access notebook instances through SSH.
-  servers.[N].endpoints.[N].key_pair_names.[N]
-    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
   servers.[N].endpoints.[N].service
     string    **Definition**: Method for accessing the notebook instance.
     **Range**:
@@ -287,6 +270,10 @@ Successful response (HTTP 200) fields:
   servers.[N].endpoints.[N].uri
     string    **Definition**: Private IP address of the instance.
     **Range**: N/A
+  servers.[N].endpoints.[N].key_pair_names.[N]
+    array<string>    **Definition**: List of SSH key pairs. You can set multiple key pairs to access an SSH instance at the same time.
+  servers.[N].endpoints.[N].extensions.{*}
+    string    **Definition**: App-specific URL for accessing the remote development mode of the app. It includes extended configurations of the application. **key** indicates the name of the extended configuration, and **value** indicates the value of the extended configuration.
   servers.[N].volumes.[N].size
     integer    **Definition**: EVS disk size, which is the storage space allocated to the system disk.
     **Constraints**: N/A

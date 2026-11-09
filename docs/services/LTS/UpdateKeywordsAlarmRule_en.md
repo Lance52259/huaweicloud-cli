@@ -62,6 +62,36 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    This field is used when type is set to DAILY or WEEKLY.
   --keywords_alarm_rule_description
     optional    string    body    Keyword Alarm Description
+  --keywords_requests.[N].conditions.[N].alarm_level
+    optional    string    body    **Parameter description:**
+    Alarm level.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - Info
+    - Minor
+    - Major
+    - Critical
+    **Default value:**
+    N/A.
+  --keywords_requests.[N].conditions.[N].condition
+    optional    string    body    **Parameter description:**
+    Trigger condition. An alarm is triggered when this condition is met.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  --keywords_requests.[N].conditions.[N].number
+    optional    integer    body    **Parameter description:**
+    Number of matches. An alarm is triggered when the number of logs returned by the keyword search reaches the specified number.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
   --keywords_requests.[N].custom_date.end
     optional    integer    body    -
   --keywords_requests.[N].custom_date.end_unit
@@ -126,6 +156,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "keywords_requests": [
       {
         "condition": "value",
+        "conditions": [
+          {
+            "alarm_level": "CRITICAL",
+            "condition": "cpu_usage \u003e 80",
+            "number": 5
+          }
+        ],
         "custom_date": {
           "end": 1,
           "end_unit": "value",
@@ -215,6 +252,41 @@ Successful response (HTTP 200) fields:
     array    Keyword Details
   keywords_requests.condition
     string    conditions
+  keywords_requests.conditions
+    array    **Parameter description:**
+    Supports triggering alarms at different levels based on different conditions. When this parameter is used, the conditions specified here take precedence over the keywords_alarm_level parameter and the condition and number parameters in keywords_requests.
+    **Constraints:**
+    N/A.
+  keywords_requests.conditions.alarm_level
+    string    **Parameter description:**
+    Alarm level.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - Info
+    - Minor
+    - Major
+    - Critical
+    **Default value:**
+    N/A.
+  keywords_requests.conditions.condition
+    string    **Parameter description:**
+    Trigger condition. An alarm is triggered when this condition is met.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  keywords_requests.conditions.number
+    integer    **Parameter description:**
+    Number of matches. An alarm is triggered when the number of logs returned by the keyword search reaches the specified number.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
   keywords_requests.custom_date
     string    -
   keywords_requests.custom_date.end
@@ -225,6 +297,11 @@ Successful response (HTTP 200) fields:
     integer    -
   keywords_requests.custom_date.start_unit
     string    -
+  keywords_requests.eps_id
+    string    **Parameter description:**
+    Enterprise project ID.
+    **Value range:**
+    N/A.
   keywords_requests.is_time_range_relative
     boolean    -
   keywords_requests.keywords
@@ -233,16 +310,41 @@ Successful response (HTTP 200) fields:
     string    Log group ID.
   keywords_requests.log_group_name
     string    Log Group Name
+  keywords_requests.log_group_name_alias
+    string    **Parameter description:**
+    Log group alias.
+    **Value range:**
+    N/A.
   keywords_requests.log_stream_id
     string    Log stream ID.
   keywords_requests.log_stream_name
     string    Log Stream Name
+  keywords_requests.log_stream_name_alias
+    string    **Parameter description:**
+    Log stream alias.
+    **Value range:**
+    N/A.
   keywords_requests.number
     integer    Number of rows
   keywords_requests.search_time_range
     integer    Time range for querying the latest data during task execution. The maximum value is 60.
   keywords_requests.search_time_range_unit
     string    Query Time Unit
+  keywords_requests.time_range
+    string    **Parameter description:**
+    Time range configuration.
+    **Constraints:**
+    This parameter is in the request body and uses JSON string format.
+  keywords_requests.time_range.end_time
+    integer    Search end time (UTC, in ms).
+  keywords_requests.time_range.end_time_lt
+    boolean    Indicates whether to include the search end time. The default value is false.
+  keywords_requests.time_range.sql_time_zone
+    string    Time zone information. The default value is UTC.
+  keywords_requests.time_range.start_time
+    integer    Search start time (UTC, in ms).
+  keywords_requests.time_range.start_time_gt
+    boolean    Indicates whether to include the start time. The default value is false.
   notification_frequency
     integer    Notification frequency, in minutes.
   projectId
@@ -292,21 +394,38 @@ Successful response (HTTP 200) fields:
   "keywords_requests": [
     {
       "condition": "\u003e=",
+      "conditions": [
+        {
+          "alarm_level": "CRITICAL",
+          "condition": "cpu_usage \u003e 80",
+          "number": 5
+        }
+      ],
       "custom_date": {
         "end": 0,
         "end_unit": "string",
         "start": 0,
         "start_unit": "string"
       },
+      "eps_id": "string",
       "is_time_range_relative": true,
       "keywords": "string",
       "log_group_id": "string",
       "log_group_name": "string",
+      "log_group_name_alias": "string",
       "log_stream_id": "string",
       "log_stream_name": "string",
+      "log_stream_name_alias": "string",
       "number": 0,
       "search_time_range": 0,
-      "search_time_range_unit": "string"
+      "search_time_range_unit": "string",
+      "time_range": {
+        "end_time": 0,
+        "end_time_lt": true,
+        "sql_time_zone": "string",
+        "start_time": 0,
+        "start_time_gt": true
+      }
     }
   ],
   "notification_frequency": 0,

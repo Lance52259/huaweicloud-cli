@@ -34,17 +34,15 @@ hcloud DLI ShowDatasourceConnection --cli-profile=profileName --project_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  available_queue_info
-    array    当前跨源已绑定的队列信息
-  available_queue_info.err_msg
+  available_queue_info.[N].err_msg
     string    状态为失败时的详细报错信息。
-  available_queue_info.name
+  available_queue_info.[N].name
     string    队列名称。
-  available_queue_info.status
+  available_queue_info.[N].status
     string    执行请求是否成功。“true”表示请求执行成功。
-  available_queue_info.update_time
+  available_queue_info.[N].update_time
     integer    作业更新时间, 毫秒数。
-  available_queue_info.uuid
+  available_queue_info.[N].uuid
     string    uuid。
   cluster_name
     string    Serverless Spark队列名称。SQL队列模式下建立的跨源连接，该字段为空。
@@ -77,13 +75,7 @@ hcloud DLI ShowDatasourceConnection --cli-profile=profileName --project_id=value
 ```json
 {
   "available_queue_info": [
-    {
-      "err_msg": "msg",
-      "name": "queue1",
-      "status": "FAILED",
-      "update_time": 1516952770835,
-      "uuid": "4a042bd8-435b-44f3-8efa-72c3fcfcc8cd"
-    }
+    "string"
   ],
   "cluster_name": "string",
   "connection_id": "378eb1e6-521d-41a4-a41c-bbb58f34a6d6",

@@ -15,8 +15,8 @@
 ### 操作参数
 
 ```text
-  --engine_types.[N]
-    optional    array<string>    query    **参数解释**：端点引擎类型列表。取值包括：
+  --engine_types
+    optional    array    query    **参数解释**：端点引擎类型列表。取值包括：
       - AuraJob：AuraJob引擎。
       - SparkSql：SparkSql引擎。
       - SparkJob：SparkJob引擎。
@@ -41,8 +41,8 @@
     **约束限制**：不涉及。
     **取值范围**：0~1000000000。
     **默认取值**：0。
-  --tags.[N]
-    optional    array<string>    query    **参数解释**：标签过滤条件，支持多个标签。格式为 key#value1,value2，用英文逗号分隔多个值。
+  --tags
+    optional    array    query    **参数解释**：标签过滤条件，支持多个标签。格式为 key#value1,value2，用英文逗号分隔多个值。
     **约束限制**：最多10个标签。
 ```
 
@@ -63,13 +63,13 @@ hcloud AIDataLake ListV2AllEndpoints --skeleton
 ```json
 {
   "query": {
-    "engine_types.[N]": [
+    "engine_types": [
       "value1"
     ],
     "limit": 1,
     "name": "value",
     "offset": 1,
-    "tags.[N]": [
+    "tags": [
       "value1"
     ]
   }
@@ -88,9 +88,108 @@ hcloud AIDataLake ListV2AllEndpoints --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    **参数解释**：总记录数。
+    **取值范围**：不涉及。
+  endpoints.[N]
+    array<string>    **参数解释**：端点空间信息。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "endpoints": [
+    {
+      "capacity": {},
+      "compute_id": {},
+      "create_time": {},
+      "creator": {
+        "domain_id": "string",
+        "domain_name": "string",
+        "user_id": "string",
+        "user_name": "string"
+      },
+      "credential": {
+        "agency_name": ""
+      },
+      "description": {},
+      "display_name": {},
+      "engine": {},
+      "error": {
+        "error_code": "string",
+        "error_msg": "string"
+      },
+      "id": {},
+      "name": {},
+      "resource_type": {},
+      "status": {},
+      "tags": [
+        {
+          "key": "key1",
+          "value": "value1"
+        }
+      ],
+      "update_time": {},
+      "workspace": {
+        "id": "e935d0ef-f4eb-4b95-aff1-9d33ae9f57a6",
+        "name": "aidatalake"
+      }
+    }
+  ],
+  "total": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

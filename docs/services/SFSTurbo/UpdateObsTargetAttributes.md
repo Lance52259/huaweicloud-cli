@@ -57,10 +57,10 @@ hcloud SFSTurbo UpdateObsTargetAttributes --skeleton
 {
   "body": {
     "attributes": {
-      "dir_mode": 1,
-      "file_mode": 1,
-      "gid": 1,
-      "uid": 1
+      "dir_mode": 0,
+      "file_mode": 0,
+      "gid": 0,
+      "uid": 0
     }
   },
   "path": {

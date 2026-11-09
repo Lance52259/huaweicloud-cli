@@ -35,6 +35,26 @@ hcloud TICS ShowPartnerStatistics --cli-profile=profileName --project_id=value -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].partner_access_cnt
+    integer    合作方访问次数
+  [N].partner_domain_alias
+    string    租户别名
+  [N].partner_domain_name
+    string    租户名
+  [N].partner_job_cnt
+    integer    作业总数
+  [N].partner_job_ins_cnt
+    integer    实例总数
+  [N].partner_job_ins_fail_cnt
+    integer    实例失败数
+  [N].partner_job_ins_intercept_cnt
+    integer    实例拦截数
+  [N].partner_job_ins_success_cnt
+    integer    实例成功数
+```
 
 ## 输出示例
 

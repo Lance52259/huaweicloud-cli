@@ -22,6 +22,8 @@
     required    string    path    应用程序实例ID，以app-ins-为前缀
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
+  --service_provider_config
+    required    string    body    服务提供商配置
   --service_provider_config.audience
     required    string    body    SAML受众
   --service_provider_config.consumers.[N].binding
@@ -54,16 +56,16 @@ hcloud IdentityCenter UpdateApplicationInstanceServiceProviderConfiguration --sk
 {
   "body": {
     "service_provider_config": {
-      "audience": "value",
+      "audience": "string",
       "consumers": [
         {
-          "binding": "value",
+          "binding": "string",
           "default_value": true,
-          "location": "value"
+          "location": "string"
         }
       ],
       "require_request_signature": true,
-      "start_url": "value"
+      "start_url": "string"
     }
   },
   "path": {

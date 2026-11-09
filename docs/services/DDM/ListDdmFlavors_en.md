@@ -70,6 +70,34 @@ hcloud DDM ListDdmFlavors --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  flavor_groups.[N].flavors.[N].az_infos.[N].code
+    string    AZ code.
+  flavor_groups.[N].flavors.[N].az_infos.[N].description
+    string    AZ description.
+  flavor_groups.[N].flavors.[N].az_infos.[N].status
+    string    AZ status.
+  flavor_groups.[N].flavors.[N].az_infos.[N].support_ipv6
+    boolean    Supported ipv6.
+  flavor_groups.[N].flavors.[N].id
+    string    Flavor ID.
+  flavor_groups.[N].flavors.[N].ram
+    string    Memory size in GB.
+  flavor_groups.[N].flavors.[N].spec_code
+    string    VM flavor types recorded in DDM.
+  flavor_groups.[N].flavors.[N].vcpus
+    string    Number of vCPUs.
+  flavor_groups.[N].group_type
+    string    Compute resource architecture type. There are two architecture types: x86 and Arm.
+  flavor_groups.[N].limit
+    integer    Number of records displayed on each page.
+  flavor_groups.[N].offset
+    integer    Which page the server starts returning items.
+  flavor_groups.[N].total
+    integer    Total number of compute flavors.
+```
 
 ## Output Examples
 

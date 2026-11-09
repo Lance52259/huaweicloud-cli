@@ -146,17 +146,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "conditions": [
       {
-        "category": "value",
+        "category": "url",
         "contents": [
           {}
         ],
-        "logic_operation": "value",
-        "value_list_id": "value"
+        "logic_operation": "contain_any",
+        "value_list_id": "string"
       }
     ],
-    "name": "value",
-    "priority": 1,
-    "type": "value"
+    "name": "string",
+    "priority": 0,
+    "type": "anticrawler_except_url"
   },
   "path": {
     "policy_id": "value",

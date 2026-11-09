@@ -54,13 +54,13 @@ hcloud CodeArtsInspector BatchCreateHosts/v3 --skeleton
   "body": {
     "hosts": [
       {
-        "group_id": "value",
-        "ip": "value",
-        "jumper_server_id": "value",
-        "name": "value",
-        "os_type": "value",
-        "smb_credential_id": "value",
-        "ssh_credential_id": "value"
+        "group_id": "c322c9acecb244cebf2c5449ba8a1930",
+        "ip": "10.90.2.190",
+        "jumper_server_id": "b22f51d539994e76a325d388e51b9783",
+        "name": "密钥test190",
+        "os_type": "linux",
+        "smb_credential_id": "",
+        "ssh_credential_id": "c8a7b0e4707749dfaaf8764ea827a764"
       }
     ]
   },

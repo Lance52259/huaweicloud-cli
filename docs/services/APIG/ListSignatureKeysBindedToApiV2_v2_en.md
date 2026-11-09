@@ -76,6 +76,16 @@ hcloud APIG ListSignatureKeysBindedToApiV2/v2 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  bindings.[N]
+    array<string>    APIs bound to the signature key.
+```
 
 ## Output Examples
 

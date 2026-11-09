@@ -17,9 +17,9 @@
 
 ```text
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --internet_bandwidth_id
-    required    string    path    -
+    required    string    path    全域公网带宽的ID
   --internet_bandwidth.description
     optional    string    body    全域公网带宽描述信息
   --internet_bandwidth.name
@@ -58,17 +58,17 @@ hcloud GEIP ChangeBillingBandwidth --skeleton
 {
   "body": {
     "internet_bandwidth": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "period_param": {
-        "cloud_service_console_url": "value",
+        "cloud_service_console_url": "string",
         "is_auto_pay": true,
         "is_effect_immediately": true,
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value"
+        "period_num": 0,
+        "period_type": "month",
+        "promotion_info": "string"
       },
-      "size": 1
+      "size": 0
     }
   },
   "path": {
@@ -93,10 +93,10 @@ hcloud GEIP ChangeBillingBandwidth --cli-profile=profileName --cli-jsonInput=req
 成功响应（HTTP 201）字段：
 
 ```text
-  order_id
-    string    订单ID
   request_id
     string    本次请求的编号
+  order_id
+    string    订单ID
 ```
 
 ## 输出示例

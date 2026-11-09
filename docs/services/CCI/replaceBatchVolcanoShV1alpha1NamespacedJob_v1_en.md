@@ -288,133 +288,133 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "clusterName": "value",
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "clusterName": "string",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
-      "maxRetry": 1,
-      "minAvailable": 1,
-      "plugins": "value",
+      "maxRetry": 0,
+      "minAvailable": 0,
+      "plugins": {},
       "policies": [
         {
-          "action": "value",
-          "event": "value",
-          "timeout": "value"
+          "action": "string",
+          "event": "string",
+          "timeout": {}
         }
       ],
-      "queue": "value",
-      "schedulerName": "value",
+      "queue": "string",
+      "schedulerName": "string",
       "tasks": [
         {
-          "name": "value",
+          "name": "string",
           "policies": [
             {
-              "action": "value",
-              "event": "value",
-              "timeout": "value"
+              "action": "string",
+              "event": "string",
+              "timeout": {}
             }
           ],
-          "replicas": 1,
-          "template": "value"
+          "replicas": 0,
+          "template": {}
         }
       ],
       "volumes": [
         {
-          "mountPath": "value",
+          "mountPath": "string",
           "volumeClaim": {
-            "apiVersion": "value",
-            "kind": "value",
+            "apiVersion": "string",
+            "kind": "string",
             "metadata": {
               "annotations": {
                 "{*}": "value"
               },
-              "clusterName": "value",
-              "creationTimestamp": "value",
-              "deletionGracePeriodSeconds": 1,
-              "deletionTimestamp": "value",
+              "clusterName": "string",
+              "creationTimestamp": "string",
+              "deletionGracePeriodSeconds": 0,
+              "deletionTimestamp": "string",
               "finalizers": [
                 {}
               ],
-              "generateName": "value",
-              "generation": 1,
+              "generateName": "string",
+              "generation": 0,
               "labels": {
                 "{*}": "value"
               },
               "managedFields": [
                 {
-                  "apiVersion": "value",
-                  "fieldsType": "value",
-                  "fieldsV1": "value",
-                  "manager": "value",
-                  "operation": "value",
-                  "time": "value"
+                  "apiVersion": "string",
+                  "fieldsType": "string",
+                  "fieldsV1": {},
+                  "manager": "string",
+                  "operation": "string",
+                  "time": "string"
                 }
               ],
-              "name": "value",
-              "namespace": "value",
+              "name": "string",
+              "namespace": "string",
               "ownerReferences": [
                 {
-                  "apiVersion": "value",
+                  "apiVersion": "string",
                   "blockOwnerDeletion": true,
                   "controller": true,
-                  "kind": "value",
-                  "name": "value",
-                  "uid": "value"
+                  "kind": "string",
+                  "name": "string",
+                  "uid": "string"
                 }
               ],
-              "resourceVersion": "value",
-              "selfLink": "value",
-              "uid": "value"
+              "resourceVersion": "string",
+              "selfLink": "string",
+              "uid": "string"
             },
             "spec": {
               "accessModes": [
                 {}
               ],
               "dataSource": {
-                "apiGroup": "value",
-                "kind": "value",
-                "name": "value"
+                "apiGroup": "string",
+                "kind": "string",
+                "name": "string"
               },
               "resources": {
                 "limits": {
@@ -427,8 +427,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "selector": {
                 "matchExpressions": [
                   {
-                    "key": "value",
-                    "operator": "value",
+                    "key": "string",
+                    "operator": "string",
                     "values": [
                       {}
                     ]
@@ -438,9 +438,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                   "{*}": "value"
                 }
               },
-              "storageClassName": "value",
-              "volumeMode": "value",
-              "volumeName": "value"
+              "storageClassName": "string",
+              "volumeMode": "string",
+              "volumeName": "string"
             },
             "status": {
               "accessModes": [
@@ -451,18 +451,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               },
               "conditions": [
                 {
-                  "lastProbeTime": "value",
-                  "lastTransitionTime": "value",
-                  "message": "value",
-                  "reason": "value",
-                  "status": "value",
-                  "type": "value"
+                  "lastProbeTime": "string",
+                  "lastTransitionTime": "string",
+                  "message": "string",
+                  "reason": "string",
+                  "status": "string",
+                  "type": "string"
                 }
               ],
-              "phase": "value"
+              "phase": "string"
             }
           },
-          "volumeClaimName": "value"
+          "volumeClaimName": "string"
         }
       ]
     },
@@ -470,18 +470,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "ControlledResources": {
         "{*}": "value"
       },
-      "Succeeded": 1,
-      "failed": 1,
-      "minAvailable": 1,
-      "pending": 1,
-      "retryCount": 1,
-      "running": 1,
+      "Succeeded": 0,
+      "failed": 0,
+      "minAvailable": 0,
+      "pending": 0,
+      "retryCount": 0,
+      "running": 0,
       "state": {
-        "message": "value",
-        "phase": "value",
-        "reason": "value"
+        "message": "string",
+        "phase": "string",
+        "reason": "string"
       },
-      "version": 1
+      "version": 0
     }
   },
   "query": {

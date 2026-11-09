@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "backlog_size": 1,
-    "backlog_time": 1,
-    "description": "value",
-    "policy_name": "value",
-    "scope": "value",
-    "scope_value": "value"
+    "backlog_size": 1073741823,
+    "backlog_time": 86399,
+    "description": "description",
+    "policy_name": "policyName",
+    "scope": "USER",
+    "scope_value": "5bcaddda-75bf-4623-8c8d-26175c41fcca"
   },
   "path": {
     "project_id": "value"

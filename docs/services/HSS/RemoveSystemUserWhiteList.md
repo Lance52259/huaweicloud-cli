@@ -57,7 +57,7 @@ hcloud HSS RemoveSystemUserWhiteList --skeleton
   "body": {
     "data_list": [
       {
-        "host_id": "value",
+        "host_id": "string",
         "system_user_name_list": [
           {}
         ]

@@ -58,20 +58,20 @@ hcloud MaStudio ExecuteChatCompletion --skeleton
 ```json
 {
   "body": {
-    "frequency_penalty": 1,
-    "max_tokens": 1,
+    "frequency_penalty": 0,
+    "max_tokens": 16,
     "messages": [
       {
-        "content": "value",
-        "role": "value"
+        "content": "string",
+        "role": "string"
       }
     ],
     "n": 1,
-    "presence_penalty": 1,
+    "presence_penalty": 0,
     "stream": true,
     "temperature": 1,
-    "top_p": 1,
-    "user": "value"
+    "top_p": 0,
+    "user": "string"
   },
   "path": {
     "deployment_id": "value",

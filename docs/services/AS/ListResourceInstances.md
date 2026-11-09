@@ -78,18 +78,18 @@ hcloud AS ListResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
-    "marker": "value",
+    "action": "filter",
+    "limit": "100",
+    "marker": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -97,16 +97,16 @@ hcloud AS ListResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -114,7 +114,7 @@ hcloud AS ListResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

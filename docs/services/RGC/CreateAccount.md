@@ -56,19 +56,19 @@ hcloud RGC CreateAccount --skeleton
 ```json
 {
   "body": {
-    "account_email": "value",
-    "account_name": "value",
+    "account_email": "string",
+    "account_name": "string",
     "blueprint": {
-      "blueprint_product_id": "value",
-      "blueprint_product_version": "value",
+      "blueprint_product_id": "string",
+      "blueprint_product_version": "string",
       "is_blueprint_has_multi_account_resource": true,
-      "variables": "value"
+      "variables": "string"
     },
-    "identity_store_email": "value",
-    "identity_store_user_name": "value",
-    "parent_organizational_unit_id": "value",
-    "parent_organizational_unit_name": "value",
-    "phone": "value"
+    "identity_store_email": "string",
+    "identity_store_user_name": "string",
+    "parent_organizational_unit_id": "string",
+    "parent_organizational_unit_name": "string",
+    "phone": "string"
   }
 }
 ```
@@ -85,6 +85,12 @@ hcloud RGC CreateAccount --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  operation_id
+    string    创建账号、纳管账号、注册OU的操作ID。
+```
 
 ## 输出示例
 

@@ -99,15 +99,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "line": "value",
+    "line": "string",
     "records": [
       {}
     ],
     "recordset_name_prefixes": [
       {}
     ],
-    "ttl": 1,
-    "type": "value",
+    "ttl": 0,
+    "type": "string",
     "zone_names": [
       {}
     ]

@@ -126,17 +126,17 @@ hcloud DWS CheckGrowCluster --skeleton
   "body": {
     "auto_redistribute": true,
     "create_node_only": true,
-    "logical_cluster_name": "value",
-    "mode": "value",
+    "logical_cluster_name": "string",
+    "mode": "string",
     "redis_conf": {
-      "parallel_jobs": 1,
-      "redis_mode": "value"
+      "parallel_jobs": 0,
+      "redis_mode": "string"
     },
     "scale_out": {
-      "count": 1,
-      "subnet_id": "value"
+      "count": 3,
+      "subnet_id": "string"
     },
-    "waiting_for_killing": 1
+    "waiting_for_killing": 0
   },
   "path": {
     "cluster_id": "value",

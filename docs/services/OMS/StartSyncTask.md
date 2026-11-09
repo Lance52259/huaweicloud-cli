@@ -60,17 +60,17 @@ hcloud OMS StartSyncTask --skeleton
 ```json
 {
   "body": {
-    "dst_ak": "value",
-    "dst_crypto_type": "value",
-    "dst_kms_key_id": "value",
-    "dst_sk": "value",
-    "source_cdn_authentication_key": "value",
-    "source_cdn_crypto_type": "value",
-    "source_cdn_kms_key_id": "value",
-    "src_ak": "value",
-    "src_crypto_type": "value",
-    "src_kms_key_id": "value",
-    "src_sk": "value"
+    "dst_ak": "dst_ak",
+    "dst_crypto_type": "DEFAULT",
+    "dst_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "dst_sk": "dst_sk",
+    "source_cdn_authentication_key": "source_cdn_authentication_key",
+    "source_cdn_crypto_type": "DEFAULT",
+    "source_cdn_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_ak": "src_ak",
+    "src_crypto_type": "DEFAULT",
+    "src_kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "src_sk": "src_sk"
   },
   "path": {
     "project_id": "value",

@@ -53,7 +53,7 @@ hcloud VPC AddSecurityGroups/v3 --skeleton
   "body": {
     "dry_run": true,
     "port": {
-      "index": 1,
+      "index": 0,
       "security_groups": [
         {}
       ]

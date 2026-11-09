@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bad_record_location_name": "value",
-    "description": "value",
-    "eps_id": "value",
-    "job_log_location_name": "value",
-    "mode": "value",
-    "name": "value",
-    "status": "value"
+    "bad_record_location_name": "string",
+    "description": "string",
+    "eps_id": "string",
+    "job_log_location_name": "string",
+    "mode": "string",
+    "name": "string",
+    "status": "string"
   },
   "path": {
     "instance_id": "value",

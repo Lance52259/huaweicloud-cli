@@ -70,7 +70,7 @@ hcloud DataArtsStudio ShowUnrelatedTable --skeleton
 ```json
 {
   "body": {
-    "attributes": "value",
+    "attributes": {},
     "classifications": [
       {}
     ],
@@ -82,10 +82,10 @@ hcloud DataArtsStudio ShowUnrelatedTable --skeleton
     "exclude_tags": true,
     "include_classification_attributes": true,
     "include_sub_classifications": true,
-    "limit": 1,
-    "offset": 1,
-    "order": "value",
-    "query": "value",
+    "limit": 0,
+    "offset": 0,
+    "order": "string",
+    "query": "string",
     "search_name_and_description": true,
     "security_levels": [
       {}

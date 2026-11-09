@@ -65,15 +65,15 @@ hcloud Meeting CreateProxyToken --skeleton
 ```json
 {
   "body": {
-    "account": "value",
-    "authServerType": "value",
-    "authType": "value",
-    "clientType": 1,
+    "account": "01alki06nq413uiaxy60bd3t3sotout1yg2l156axiw4bxg84ako6u9bwvxxv4u5",
+    "authServerType": "workplace",
+    "authType": "AccountAndPwd",
+    "clientType": 5,
     "createTokenType": 1,
-    "credential": "value",
-    "domain": "value",
-    "pwd": "value",
-    "remark": "value"
+    "credential": "b609c27b4a5a440ab1ee5b1b77fcd0bb",
+    "domain": "huawei.com",
+    "pwd": "Qdjtufjwr4$4",
+    "remark": "xxxx"
   }
 }
 ```

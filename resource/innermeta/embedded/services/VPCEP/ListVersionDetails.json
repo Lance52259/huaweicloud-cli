@@ -1,1 +1,1 @@
-{"Params":null,"Description":"查询VPC终端节点接口版本列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":true,"ContentType":""},"GroupId":"29896f11c7edfb1879b45d682066bd66","UpdateTime":0,"CLIVersion":""}
+{"Params":null,"Description":"查询VPC终端节点接口版本列表。","Request":{"Scheme":"https","Path":"/","Method":"GET","Query":"","Body":null,"HasBodyParams":false,"XApiExplorerAuth":false,"ContentType":""},"GroupId":"29896f11c7edfb1879b45d682066bd66","UpdateTime":0,"CLIVersion":""}

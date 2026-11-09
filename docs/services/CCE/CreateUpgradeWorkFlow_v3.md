@@ -87,12 +87,12 @@ hcloud CCE CreateUpgradeWorkFlow/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
-      "clusterID": "value",
-      "clusterVersion": "value",
-      "targetVersion": "value"
+      "clusterID": "string",
+      "clusterVersion": "v1.23.4-r0",
+      "targetVersion": "v1.25.2-r0"
     }
   },
   "path": {

@@ -22,8 +22,6 @@
     required    string    path    账号ID。
   --id
     required    string    path    实例ID。
-  --dc_attachment
-    required    object    body    -
   --dc_attachment.bandwidth_size
     optional    integer    body    带宽值，单位Mbps。
   --dc_attachment.global_connection_bandwidth_id
@@ -48,14 +46,14 @@ hcloud CC AssociateCloudConnectionDcAttachmentBandwidth/v3 --skeleton
 {
   "body": {
     "dc_attachment": {
-      "bandwidth_size": 1,
-      "global_connection_bandwidth_id": "value"
+      "bandwidth_size": 20,
+      "global_connection_bandwidth_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value",
-    "id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -72,6 +70,54 @@ hcloud CC AssociateCloudConnectionDcAttachmentBandwidth/v3 --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  dc_attachment.id
+    string    实例ID。
+  dc_attachment.name
+    string    实例名称。
+  dc_attachment.description
+    string    实例描述。不支持 <>。
+  dc_attachment.domain_id
+    string    实例所属账号ID。
+  dc_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  dc_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  dc_attachment.cloud_connection_id
+    string    云连接实例ID。
+  dc_attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  dc_attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  dc_attachment.dc_gateway_id
+    string    专线网关的ID。
+  dc_attachment.dc_gateway_type
+    string    专线网关的类型。gdgw：全球接入网关
+  dc_attachment.dc_gateway_project_id
+    string    专线网关的项目ID。
+  dc_attachment.dc_gateway_region_id
+    string    RegionID。
+  dc_attachment.dc_gateway_site_code
+    string    站点编码。
+  dc_attachment.dc_gateway_peer_link_id
+    string    专线网关的连接ID。
+  dc_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  dc_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  dc_attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

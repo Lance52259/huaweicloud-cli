@@ -83,11 +83,11 @@ hcloud OptVerse CreateAlgorithm/v1 --skeleton
 ```json
 {
   "body": {
-    "build_command": "value",
-    "description": "value",
-    "env": "value",
-    "lang": "value",
-    "name": "value"
+    "build_command": "string",
+    "description": "string",
+    "env": "string",
+    "lang": "c++",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

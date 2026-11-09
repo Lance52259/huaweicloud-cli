@@ -35,6 +35,22 @@ hcloud APIG UpdateEnvironmentVariableV2/v2 --cli-profile=profileName --project_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  variable_value
+    string    The variable value can contain 1 to 255 characters. Only letters, digits, and special characters (_-/.:) are allowed.
+  env_id
+    string    Environment ID.
+  group_id
+    string    API group ID.
+  variable_name
+    string    Variable name, which can contain 3 to 32 characters, starting with a letter. Only letters, digits, hyphens (-), and underscores (_) are allowed. The variable name is equivalent to **#Name#** in an API definition. Characters between the number signs are case-sensitive. The variable name will be replaced with the variable value after API publication.
+    
+    > Chinese characters must be in UTF-8 or Unicode format.
+  id
+    string    Environment variable ID.
+```
 
 ## Output Examples
 

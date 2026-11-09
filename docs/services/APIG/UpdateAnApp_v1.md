@@ -48,10 +48,10 @@ hcloud APIG UpdateAnApp/v1 --skeleton
 ```json
 {
   "body": {
-    "app_key": "value",
-    "app_secret": "value",
-    "name": "value",
-    "remark": "value"
+    "app_key": "app_key_sample",
+    "app_secret": "ap******le",
+    "name": "app_001",
+    "remark": "APP1"
   },
   "path": {
     "app_id": "value"

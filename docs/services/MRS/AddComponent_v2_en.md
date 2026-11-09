@@ -70,15 +70,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "components_install_mode": [
       {
-        "component": "value",
-        "component_default_password": "value",
-        "component_user_password": "value",
+        "component": "Kafka",
+        "component_default_password": "string",
+        "component_user_password": "string",
         "node_groups": [
           {
             "assigned_roles": [
               {}
             ],
-            "name": "value"
+            "name": "node_group_1"
           }
         ]
       }
@@ -103,6 +103,12 @@ hcloud MRS AddComponent/v2 --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    Operation result of the mapping update request. Value **succeeded** indicates that the operation is successful, and value **failed** indicates that the operation fails.
+```
 
 ## Output Examples
 

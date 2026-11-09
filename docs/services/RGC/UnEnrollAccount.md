@@ -29,6 +29,12 @@ hcloud RGC UnEnrollAccount --cli-profile=profileName --managed_account_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  operation_id
+    string    创建账号、纳管账号、注册OU的操作ID。
+```
 
 ## 输出示例
 

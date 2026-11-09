@@ -157,7 +157,7 @@ hcloud LTS UpdateTransfer --skeleton
     ],
     "log_transfer_id": "value",
     "log_transfer_info": {
-      "log_storage_format": "value",
+      "log_storage_format": "JSON",
       "log_transfer_detail": {
         "dis_id": "value",
         "dis_name": "value",
@@ -187,7 +187,7 @@ hcloud LTS UpdateTransfer --skeleton
           {}
         ]
       },
-      "log_transfer_status": "value"
+      "log_transfer_status": "ENABLE"
     }
   },
   "path": {

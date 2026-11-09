@@ -64,9 +64,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "data_list": [
       {
-        "host_id": "value",
-        "login_type": "value",
-        "src_ip": "value"
+        "host_id": "string",
+        "login_type": "ssh",
+        "src_ip": "127.0.0.1"
       }
     ]
   },

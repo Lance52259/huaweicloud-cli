@@ -123,19 +123,19 @@ hcloud Kafka UpdateInstanceTopic --skeleton
   "body": {
     "topics": [
       {
-        "id": "value",
+        "id": "string",
         "new_partition_brokers": [
           {}
         ],
-        "new_partition_numbers": 1,
-        "retention_time": 1,
+        "new_partition_numbers": 0,
+        "retention_time": 0,
         "sync_message_flush": true,
         "sync_replication": true,
-        "topic_desc": "value",
+        "topic_desc": "string",
         "topic_other_configs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ]
       }

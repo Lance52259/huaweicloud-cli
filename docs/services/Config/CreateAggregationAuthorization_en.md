@@ -43,11 +43,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "authorized_account_id": "value",
+    "authorized_account_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -69,6 +69,20 @@ hcloud Config CreateAggregationAuthorization --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregation_authorization_urn
+    string    Specifies the authorization identifier of the resource aggregator account.
+  authorized_account_id
+    string    Specifies the ID of the authorized resource aggregator account.
+  created_at
+    string    Specifies the time when the resource aggregator account was authorized.
+  tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+```
 
 ## Output Examples
 

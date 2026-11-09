@@ -34,17 +34,15 @@ hcloud DLI ShowDatasourceConnection --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  available_queue_info
-    array    Information about the queue bound to the current datasource connection.
-  available_queue_info.err_msg
+  available_queue_info.[N].err_msg
     string    Detailed error message when the status is FAILED.
-  available_queue_info.name
+  available_queue_info.[N].name
     string    Queue name.
-  available_queue_info.status
+  available_queue_info.[N].status
     string    Whether the request is executed. Value true indicates that the request is executed.
-  available_queue_info.update_time
+  available_queue_info.[N].update_time
     integer    Job update time, in milliseconds.
-  available_queue_info.uuid
+  available_queue_info.[N].uuid
     string    UUID.
   cluster_name
     string    Name of the Serverless Spark queue. For the datasource connection established in SQL queue mode, this field is left blank.
@@ -77,13 +75,7 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "available_queue_info": [
-    {
-      "err_msg": "msg",
-      "name": "queue1",
-      "status": "FAILED",
-      "update_time": 1516952770835,
-      "uuid": "4a042bd8-435b-44f3-8efa-72c3fcfcc8cd"
-    }
+    "string"
   ],
   "cluster_name": "string",
   "connection_id": "378eb1e6-521d-41a4-a41c-bbb58f34a6d6",

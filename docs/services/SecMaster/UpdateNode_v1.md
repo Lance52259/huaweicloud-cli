@@ -50,11 +50,11 @@ hcloud SecMaster UpdateNode/v1 --skeleton
 ```json
 {
   "body": {
-    "custom_label": "value",
-    "data_center": "value",
-    "description": "value",
-    "maintainer": "value",
-    "network_plane": "value"
+    "custom_label": "siteMonitor-m2h6",
+    "data_center": "Option 1",
+    "description": "描述信息",
+    "maintainer": "user name (00123456)",
+    "network_plane": "Option 1"
   },
   "path": {
     "node_id": "value",

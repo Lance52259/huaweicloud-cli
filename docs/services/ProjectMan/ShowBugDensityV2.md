@@ -46,17 +46,17 @@ hcloud ProjectMan ShowBugDensityV2 --skeleton
 ```json
 {
   "body": {
-    "date_range": "value",
+    "date_range": "1590940800000,1593446400000",
     "dividend": {
       "custom_fields": [
         {
-          "name": "value",
-          "options": "value"
+          "name": "问题类型",
+          "options": "线上问题,测试问题"
         }
       ]
     },
-    "divisor": "value",
-    "metric_type": "value"
+    "divisor": {},
+    "metric_type": "bug_density"
   },
   "path": {
     "project_id": "value"

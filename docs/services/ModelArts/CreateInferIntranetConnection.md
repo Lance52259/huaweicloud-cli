@@ -115,13 +115,13 @@ hcloud ModelArts CreateInferIntranetConnection --skeleton
     "custom_urls": [
       {}
     ],
-    "dispatcher_group_id": "value",
-    "pool_id": "value",
-    "scene": "value",
-    "service_id": "value",
-    "subnet_id": "value",
-    "type": "value",
-    "vpc_id": "value"
+    "dispatcher_group_id": "ca29ce14-b475-4bee-93b4-24951e280c77",
+    "pool_id": "",
+    "scene": "VPC",
+    "service_id": "7c16a4f2-b85e-4df1-8538-70dcc373c39a",
+    "subnet_id": "f4f58570-0f91-43c6-9981-8f19397caab4",
+    "type": "SERVICE",
+    "vpc_id": "ea697f73-ffc8-40bc-a11f-e8a6bfc8ae36"
   },
   "path": {
     "project_id": "value"

@@ -97,17 +97,17 @@ hcloud CodeArtsRepo RenameFile/v4 --skeleton
 ```json
 {
   "body": {
-    "author_email": "value",
-    "author_name": "value",
-    "branch_name": "value",
-    "commit_message": "value",
-    "content": "value",
-    "encoding": "value",
-    "file_path": "value",
+    "author_email": "string",
+    "author_name": "string",
+    "branch_name": "string",
+    "commit_message": "string",
+    "content": "string",
+    "encoding": "string",
+    "file_path": "string",
     "infer_content": true,
-    "last_commit_id": "value",
-    "previous_path": "value",
-    "start_branch": "value"
+    "last_commit_id": "string",
+    "previous_path": "string",
+    "start_branch": "string"
   },
   "path": {
     "repository_id": 1
@@ -127,6 +127,14 @@ hcloud CodeArtsRepo RenameFile/v4 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  file_path
+    string    文件路径
+  branch
+    string    分支名称
+```
 
 ## 输出示例
 

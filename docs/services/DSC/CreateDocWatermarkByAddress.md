@@ -64,20 +64,20 @@ hcloud DSC CreateDocWatermarkByAddress --skeleton
 ```json
 {
   "body": {
-    "blind_watermark": "value",
-    "doc_type": "value",
-    "dst_file": "value",
-    "file_password": "value",
-    "front": 1,
-    "image_mark": "value",
-    "marked_file_password": "value",
-    "opacity": 1,
-    "readonly_password": "value",
-    "region_id": "value",
-    "rotation": 1,
-    "src_file": "value",
-    "visible_type": "value",
-    "visible_watermark": "value"
+    "blind_watermark": "string",
+    "doc_type": "WORD",
+    "dst_file": "string",
+    "file_password": "string",
+    "front": 0,
+    "image_mark": "string",
+    "marked_file_password": "string",
+    "opacity": 0,
+    "readonly_password": "string",
+    "region_id": "string",
+    "rotation": 0,
+    "src_file": "string",
+    "visible_type": "TEXT",
+    "visible_watermark": "string"
   },
   "path": {
     "project_id": "value"

@@ -34,10 +34,8 @@ hcloud DLI ShowSparkJobTemplate --cli-profile=profileName --project_id=value --t
 Successful response (HTTP 200) fields:
 
 ```text
-  body
-    string    Template content.
-  body.args
-    array    Parameters passed to the main class.
+  body.args.[N]
+    array<string>    Parameters passed to the main class.
   body.auto_recovery
     boolean    Whether to enable the retry function. If enabled, Spark jobs will be automatically retried after an exception occurs. The default value is false.
   body.catalog_name
@@ -46,10 +44,8 @@ Successful response (HTTP 200) fields:
     string    Java/Spark main class of the batch processing job.
   body.cluster_name
     string    Queue name. Set this parameter to the name of the created DLI queue.
-  body.conf
-    object    Configuration item for configuring batch processing tasks.
   body.conf.{*}
-    object    -
+    object    Configuration item for configuring batch processing tasks.
   body.driverCores
     integer    Number of CPU cores of the Spark application driver. This configuration item replaces the default parameter in sc_type.
   body.driverMemory
@@ -62,53 +58,47 @@ Successful response (HTTP 200) fields:
     string    Job feature. Set this parameter to basic for jobs runs o VM queues. Set this parameter to basic, ai, or custom for jobs run on container queues. If you set it to custom, you need to set the image parameter.
   body.file
     string    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
-  body.files
-    array    Name of the package that is of the file type and has been uploaded to the DLI resource management system.
-  body.groups
-    array    JSON object list, including the user group resource. For details about the format, see the request example. Resource names are not verified. You need to ensure that resource packages with the same names exist in this group.
-  body.groups.name
+  body.files.[N]
+    array<string>    Name of the package that is of the file type and has been uploaded to the DLI resource management system.
+  body.groups.[N].name
     string    Parameter explanation: User group name Example: group.testdws
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  body.groups.resources
-    array    User group resource.
-  body.groups.resources.name
+  body.groups.[N].resources.[N].name
     string    Parameter explanation: Resource Name Example: group.tesoddws/gsdbc3.jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  body.groups.resources.type
+  body.groups.[N].resources.[N].type
     string    Parameter explanation: Resource type Example: jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
   body.image
     string    Custom image. The format is Organization name/Image name:Image version. This parameter is valid only when feature is set to custom. You can use this parameter with the feature parameter to specify a user-defined Spark image for job running. For details about how to use custom images, see the Data Lake Insight User Guide.
-  body.jars
-    array    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
+  body.jars.[N]
+    array<string>    Name of the package that is of the JAR type and has been uploaded to the DLI resource management system.
   body.max_retry_times
     integer    Maximum number of retries. The maximum value is 100, and the default value is 20.
-  body.modules
-    array    Name of the dependent system resource module. You can view the module name by querying all of the resource package APIs.  DLI provides dependent modules for executing datasource jobs. The modules corresponding to different services are as follows:  CloudTable/MRS HBase: sys.datasource.hbase  CloudTable/MRS OpenTSDB: sys.datasource.opentsdb  RDS MySQL: sys.datasource.rds  RDS PostGre: not required  DWS: not required  CSS: sys.datasource.css
+  body.modules.[N]
+    array<string>    Name of the dependent system resource module. You can view the module name by querying all of the resource package APIs.  DLI provides dependent modules for executing datasource jobs. The modules corresponding to different services are as follows:  CloudTable/MRS HBase: sys.datasource.hbase  CloudTable/MRS OpenTSDB: sys.datasource.opentsdb  RDS MySQL: sys.datasource.rds  RDS PostGre: not required  DWS: not required  CSS: sys.datasource.css
   body.name
     string    Batch processing task name. The value contains a maximum of 128 characters.
   body.numExecutors
     integer    Number of Executors in a Spark application. This configuration item replaces the default parameter in sc_type.
   body.obs_bucket
     string    OBS bucket for storing the Spark jobs. Set this parameter when you need to save jobs.
-  body.pyFiles
-    array    Name of the package that is of the PyFile type and has been uploaded to the DLI resource management system.
+  body.pyFiles.[N]
+    array<string>    Name of the package that is of the PyFile type and has been uploaded to the DLI resource management system.
   body.queue
     string    Queue name. Set this parameter to the name of the created DLI queue.
-  body.resources
-    array    JSON object list, including the name and type of the JSON package that has been uploaded to the queue.
-  body.resources.name
+  body.resources.[N].name
     string    Parameter explanation: Resource Name Example: group.tesoddws/gsdbc3.jar
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  body.resources.type
+  body.resources.[N].type
     string    Parameter explanation: Resource type Example: jar
     Constraints and limitations: not have
     Value range: not have

@@ -34,30 +34,24 @@ hcloud AgentIdentity ListStsCredentialProviders --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  credential_providers
-    array    -
-  credential_providers.agency_urn
-    string    -
-  credential_providers.created_at
-    string    -
-  credential_providers.name
-    string    -
-  credential_providers.tags
-    array    自定义标签列表。
-  credential_providers.tags.key
-    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
-  credential_providers.tags.value
-    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
-  credential_providers.updated_at
-    string    -
-  credential_providers.urn
+  credential_providers.[N].name
+    string    The name of the credential provider.
+  credential_providers.[N].urn
     string    凭证提供者的唯一资源名称（URN）。
-  page_info
-    string    -
-  page_info.current_count
-    integer    本页返回条目数量。
+  credential_providers.[N].agency_urn
+    string    The URN of the agency used to obtain IAM temporary credentials.
+  credential_providers.[N].created_at
+    string    Timestamp in RFC 3339 format (UTC)
+  credential_providers.[N].updated_at
+    string    Timestamp in RFC 3339 format (UTC)
+  credential_providers.[N].tags.[N].key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
+  credential_providers.[N].tags.[N].value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
   page_info.next_marker
     string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
 ```
 
 ## 输出示例

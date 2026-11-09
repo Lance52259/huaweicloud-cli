@@ -33,6 +33,22 @@ hcloud GA ShowResourceTags --cli-profile=profileName --resource_id=value --resou
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    The tag key.
+    - A key can contain 1 to 128 characters. It cannot be left blank.
+    - A key can contain UTF-8 letters, digits, spaces, and the following characters _.:=+-@
+    - Do not enter a tag key starting with **_sys_**. Tag keys starting with **_sys_** are system tags.
+  tags.[N].value
+    string    The tag value.
+    - A value can contain 0 to 255 characters.
+    - A value can contain UTF-8 letters, digits, spaces, and the following characters _.:/=+-@
+    - The tag value can be empty or null.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

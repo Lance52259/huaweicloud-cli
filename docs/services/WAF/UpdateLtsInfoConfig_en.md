@@ -62,9 +62,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "enabled": true,
     "ltsIdInfo": {
-      "ltsAccessStreamID": "value",
-      "ltsAttackStreamID": "value",
-      "ltsGroupId": "value"
+      "ltsAccessStreamID": "string",
+      "ltsAttackStreamID": "string",
+      "ltsGroupId": "string"
     }
   },
   "path": {

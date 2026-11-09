@@ -110,6 +110,105 @@ hcloud CodeArtsRepo ListRepositoryNavigationReferences/v4 --cli-profile=profileN
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    结果标识。
+    **约束限制：**
+    不涉及。
+  message
+    string    **参数解释：**
+    结果消息。
+    **约束限制：**
+    不涉及。
+  defs.[N].tag_name
+    string    **参数解释：**
+    标记名称。
+    **约束限制：**
+    不涉及。
+  defs.[N].file_path
+    string    **参数解释：**
+    文件路径。
+    **约束限制：**
+    不涉及。
+  defs.[N].blob
+    string    **参数解释：**
+    blob文件ID。
+    **约束限制：**
+    不涉及。
+  defs.[N].line_image
+    string    **参数解释：**
+    索引行简要内容。
+    **约束限制：**
+    不涉及。
+  defs.[N].line_number
+    integer    **参数解释：**
+    行号。
+    **约束限制：**
+    不涉及。
+  defs.[N].range
+    string    **参数解释：**
+    范围信息。
+    **约束限制：**
+    不涉及。
+  defs.[N].syntax_type
+    string    **参数解释：**
+    语法类型。
+    **约束限制：**
+    不涉及。
+  defs.[N].revision
+    string    **参数解释：**
+    所在版本号（commit id）。
+    **约束限制：**
+    不涉及。
+  defs.[N].extend
+    string    **参数解释：**
+    其他信息。
+    **约束限制：**
+    不涉及。
+  refs.[N].tag_name
+    string    **参数解释：**
+    标记名称。
+    **约束限制：**
+    不涉及。
+  refs.[N].file_path
+    string    **参数解释：**
+    文件路径。
+    **约束限制：**
+    不涉及。
+  refs.[N].blob
+    string    **参数解释：**
+    blob文件ID。
+    **约束限制：**
+    不涉及。
+  refs.[N].line_image
+    string    **参数解释：**
+    索引行简要内容。
+    **约束限制：**
+    不涉及。
+  refs.[N].line_number
+    integer    **参数解释：**
+    行号。
+    **约束限制：**
+    不涉及。
+  refs.[N].syntax_type
+    string    **参数解释：**
+    语法类型。
+    **约束限制：**
+    不涉及。
+  refs.[N].revision
+    string    **参数解释：**
+    所在版本号（commit id）。
+    **约束限制：**
+    不涉及。
+  refs.[N].extend
+    string    **参数解释：**
+    其他信息。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

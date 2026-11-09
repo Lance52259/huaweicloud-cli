@@ -44,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "add_type": "value",
+    "add_type": "string",
     "guids": [
       {}
     ],
     "recommendations": [
       {
-        "name": "value"
+        "name": "string"
       }
     ]
   },

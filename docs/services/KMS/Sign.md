@@ -62,11 +62,11 @@ hcloud KMS Sign --skeleton
 ```json
 {
   "body": {
-    "key_id": "value",
-    "message": "value",
-    "message_type": "value",
-    "sequence": "value",
-    "signing_algorithm": "value"
+    "key_id": "string",
+    "message": "string",
+    "message_type": "DIGEST",
+    "sequence": "string",
+    "signing_algorithm": "RSASSA_PSS_SHA_256"
   },
   "path": {
     "project_id": "value"

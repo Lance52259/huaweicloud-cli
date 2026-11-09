@@ -125,9 +125,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "policies": [
       {
-        "id": "value",
-        "keep_days": 1,
-        "period": "value",
+        "id": "58224169-73f0-466f-99e9-5760ed7ace7e",
+        "keep_days": 7,
+        "period": "* * 1,2,3,4,5,6,7",
         "reserve_backups": true
       }
     ]

@@ -43,8 +43,8 @@ hcloud EC SwitchEquipmentHaType --skeleton
 ```json
 {
   "body": {
-    "active_equipment_id": "value",
-    "standby_equipment_id": "value"
+    "active_equipment_id": "3640b547-0164-40ed-9835-5cb194483ac4",
+    "standby_equipment_id": "cb4a631d-2e3f-4e33-88f6-ca3fa348c36c"
   },
   "path": {
     "domain_id": "value",
@@ -65,6 +65,14 @@ hcloud EC SwitchEquipmentHaType --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  active_equipment_id
+    string    主设备ID
+  standby_equipment_id
+    string    备设备ID
+```
 
 ## 输出示例
 

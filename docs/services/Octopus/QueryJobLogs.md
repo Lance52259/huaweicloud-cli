@@ -34,20 +34,16 @@ hcloud Octopus QueryJobLogs --cli-profile=profileName --project_id=value --id=1
 成功响应（HTTP 200）字段：
 
 ```text
-  meta_info
-    string    -
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
-  payload.list
-    array    日志列表
-  payload.list.file_name
+  payload.list.[N].file_name
     string    日志文件名
-  payload.list.file_size
+  payload.list.[N].file_size
     integer    日志文件大小
-  payload.list.update_time
+  payload.list.[N].update_time
     integer    更新时间
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例
@@ -61,11 +57,7 @@ hcloud Octopus QueryJobLogs --cli-profile=profileName --project_id=value --id=1
   },
   "payload": {
     "list": [
-      {
-        "file_name": "string",
-        "file_size": 0,
-        "update_time": 0
-      }
+      "string"
     ]
   }
 }

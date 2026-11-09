@@ -46,8 +46,8 @@ hcloud LakeFormation UpdateLakeFormationInstanceScale --skeleton
   "body": {
     "specs": [
       {
-        "product_id": "value",
-        "spec_code": "value",
+        "product_id": "XXXX",
+        "spec_code": "hws.resource.type.lakeformation.qps",
         "stride_num": 1
       }
     ]

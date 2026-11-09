@@ -46,8 +46,8 @@ hcloud GaussDB UpdateGaussMySqlInstanceOpsWindow --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "start_time": "value"
+    "end_time": "string",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",

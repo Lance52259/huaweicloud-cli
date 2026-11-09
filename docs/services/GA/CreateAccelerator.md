@@ -60,19 +60,19 @@ hcloud GA CreateAccelerator --skeleton
 {
   "body": {
     "accelerator": {
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "accelerator description",
+      "enterprise_project_id": "0aad99bc-f5f6-4f78-8404-c598d76b0ed2",
       "ip_sets": [
         {
-          "area": "value",
-          "ip_type": "value"
+          "area": "OUTOFCM",
+          "ip_type": "IPV4"
         }
       ],
-      "name": "value",
+      "name": "accelerator1",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "key1",
+          "value": "value1"
         }
       ]
     }
@@ -92,6 +92,70 @@ hcloud GA CreateAccelerator --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  accelerator.id
+    string    全球加速器ID。
+  accelerator.name
+    string    全球加速器名称，取值范围：1~64个字符之间，只能由数字、字母、中划线和中文组成。
+  accelerator.description
+    string    全球加速器描述信息，取值范围：0~255个字符之间，禁止输入字符：<>。
+  accelerator.status
+    string    配置状态，取值：
+    - ACTIVE：运行中
+    - PENDING：待定
+    - ERROR：错误
+    - DELETING：正在删除
+  accelerator.ip_sets.[N].ip_type
+    string    IP地址类型。
+    取值范围：IPV4、IPV6
+  accelerator.ip_sets.[N].ip_address
+    string    IP地址。
+  accelerator.ip_sets.[N].area
+    string    地区，取值：
+    - OUTOFCM：中国大陆以外
+    - CM：中国大陆
+  accelerator.created_at
+    string    创建时间。
+  accelerator.updated_at
+    string    更新时间。
+  accelerator.domain_id
+    string    租户ID。
+  accelerator.enterprise_project_id
+    string    租户的企业项目ID。
+  accelerator.flavor_id
+    string    规格ID。
+  accelerator.frozen_info.status
+    integer    云服务或资源实例状态，取值：
+    - 0：解冻/正常（云服务恢复正常）。
+    - 1：冻结（资源和数据会保留，但租户无法再正常使用云服务）。
+    - 2：删除/终止（资源和数据将清除）。
+  accelerator.frozen_info.effect
+    integer    在冻结/解冻操作下，取值：
+    - 1（默认值）：冻结可释放。
+    - 2：冻结不可释放。
+    - 3：冻结后不可续费。
+  accelerator.frozen_info.scene.[N]
+    array<string>    更新云服务状态的业务场景，取值：
+    - ARREAR（默认值）：欠费场景。为正常的运营业务场景，包括包周期资源到期、按需资源扣费失败。
+    - POLICE：公安冻结场景。
+    - ILLEGAL：违规冻结场景。
+    - VERIFY：客户未实名认证冻结场景。
+    - PARTNER：合作伙伴冻结（合作伙伴冻结子客户资源）。
+  accelerator.tags.[N].key
+    string    标签键，取值范围：
+    - key不能为空，长度1~128个字符（中文也可以输入128个字符）。
+    - 可用 UTF-8 格式表示的字母（包含中文）、数字和空格，以及以下字符_ . : = + - @。
+    - _sys_开头属于系统标签，租户不能输入。
+  accelerator.tags.[N].value
+    string    标签值，取值范围：
+    - 长度0~255个字符（中文也可以输入255个字符）。
+    - 可用 UTF-8 格式表示的字母（包含中文）、数字和空格，以及以下字符_ . : / = + - @。
+    - 资源标签值可以为空（empty or null）。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

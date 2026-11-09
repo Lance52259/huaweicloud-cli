@@ -51,7 +51,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "publish_ids": [
       {}
     ],
-    "sign_id": "value"
+    "sign_id": "3a793b65a9034bdfae08924f149bfb4a"
   },
   "path": {
     "instance_id": "value",
@@ -72,6 +72,12 @@ hcloud APIG AssociateSignatureKeyV2/v2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  bindings.[N]
+    array<string>    APIs bound to the signature key.
+```
 
 ## Output Examples
 

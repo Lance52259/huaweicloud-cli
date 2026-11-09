@@ -37,6 +37,15 @@ hcloud CodeArtsRepo SendUserEmailVerifyCode/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  result
+    string    **参数解释：**
+    发送邮箱验证码结果。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

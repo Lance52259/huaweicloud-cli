@@ -51,9 +51,9 @@ hcloud RDS StartResizeFlavorAction --skeleton
 {
   "body": {
     "resize_flavor": {
-      "is_auto_pay": true,
-      "is_delay": true,
-      "spec_code": "value"
+      "is_auto_pay": "true",
+      "is_delay": "true",
+      "spec_code": "rds.pg.c2.medium"
     }
   },
   "path": {

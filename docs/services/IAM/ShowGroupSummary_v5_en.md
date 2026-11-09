@@ -34,6 +34,26 @@ hcloud IAM ShowGroupSummary/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  groups.[N].group_id
+    string    Group ID.
+  groups.[N].group_name
+    string    User group name. The value can contain 1 to 128 characters, including letters, digits, spaces, underscores (_), hyphens (-), and braces ({ and }).
+  groups.[N].created_at
+    string    Time when a group was created.
+  groups.[N].urn
+    string    Uniform resource name.
+  groups.[N].description
+    string    User group description. The value can contain 0 to 255 characters and cannot contain the following special characters: @, #, %, &, <, >, \\, $, ^, and *.
+  groups.[N].user_count
+    integer    User count.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

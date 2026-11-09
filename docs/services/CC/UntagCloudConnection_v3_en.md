@@ -45,14 +45,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```

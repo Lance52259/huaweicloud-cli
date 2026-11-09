@@ -94,18 +94,9 @@
     
     >此参数只有6.5.4及之后版本支持。
   --cluster.instance.availability_zone
-    optional    string    body    可用区。需要指定可用区的名称（可用分区名称）。
-    默认指定单AZ。指定多AZ时，各个可用分区名称需要使用英文逗号（,）分隔，以“华北-北京四”为例，选择三AZ时，availability_zone取值为cn-north-4a,cn-north-4b,cn-north-4c。如果使用单AZ，availability_zone默认取值为空。
-    >说明
-    	 选择多AZ时，各个可用分区名称不能重复输入，并且要求节点个数大于等于AZ个数。
-       	 如果节点个数为AZ个数的倍数，节点将会均匀的分布到各个AZ。如果节点个数不为AZ个数的倍数时，各个AZ分布的节点数量之差的绝对值小于等于1。
-        可用分区名称，请在[[地区和终端节点](https://developer.huaweicloud.com/endpoint?CSS)](tag:hws)[[地区和终端节点](https://developer.huaweicloud.com/intl/zh-cn/endpoint?CSS)](tag:hk_hws)获取。
+    optional    string    body    -
   --cluster.payInfo.isAutoPay
-    optional    integer    body    是否自动支付。下单订购后，是否自动从客户的华为云账户中支付，而不需要客户手动去进行支付。该参数适用于包周期集群。
-    
-    - 1:是（会自动选择折扣和优惠券进行优惠，然后自动从客户华为云账户中支付），自动支付失败后会生成订单成功(该订单应付金额是优惠后金额)、但订单状态为“待支付”，等待客户手动支付(手动支付时，客户还可以修改系统自动选择的折扣和优惠券)。
-    
-    - 0: 否（需要客户手动去支付，客户可以选择折扣和优惠券）。默认值为“0”。
+    optional    integer    body    -
   --cluster.payInfo.isAutoRenew
     optional    integer    body    是否自动续订，为空时表示不自动续订。
     - 1: 自动续订。
@@ -142,50 +133,50 @@ hcloud CSS CreateCluster/v1 --skeleton
 {
   "body": {
     "cluster": {
-      "adminPwd": "value",
+      "adminPwd": "string",
       "authorityEnable": true,
       "backupStrategy": {
-        "agency": "value",
-        "basePath": "value",
-        "bucket": "value",
-        "frequency": "value",
-        "keepday": 1,
-        "maxRestoreBytesPerSeconds": "value",
-        "maxSnapshotBytesPerSeconds": "value",
-        "period": "value",
-        "prefix": "value"
+        "agency": "string",
+        "basePath": "string",
+        "bucket": "string",
+        "frequency": "DAY",
+        "keepday": 7,
+        "maxRestoreBytesPerSeconds": 40,
+        "maxSnapshotBytesPerSeconds": 40,
+        "period": "16:00 GMT+08:00",
+        "prefix": "snapshot"
       },
       "datastore": {
-        "type": "value",
-        "version": "value"
+        "type": "elasticsearch。",
+        "version": "string"
       },
-      "enterprise_project_id": "value",
+      "enterprise_project_id": "3e1c74a0-86a0-40e9-bdc9-c6b9e46cf81b",
       "httpsEnable": true,
       "instance": {
-        "availability_zone": "value",
-        "flavorRef": "value",
+        "availability_zone": "string",
+        "flavorRef": "ess.spec-4u16g",
         "nics": {
-          "netId": "value",
-          "securityGroupId": "value",
-          "vpcId": "value"
+          "netId": "af1c65ae-c494-4e24-acd8-81d6b355c9f1",
+          "securityGroupId": "7e3fed21-1a44-4101-ab29-34e57124f614",
+          "vpcId": "fccd753c-91c3-40e2-852f-5ddf76d1a1b2"
         },
         "volume": {
-          "size": 1,
-          "volume_type": "value"
+          "size": 100,
+          "volume_type": "COMMON"
         }
       },
-      "instanceNum": 1,
-      "name": "value",
+      "instanceNum": 4,
+      "name": "ES-Test",
       "payInfo": {
         "isAutoPay": 1,
-        "isAutoRenew": 1,
-        "payModel": 1,
-        "period": 1
+        "isAutoRenew": 0,
+        "payModel": 0,
+        "period": 0
       },
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

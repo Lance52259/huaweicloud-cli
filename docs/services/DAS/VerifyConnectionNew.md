@@ -54,17 +54,17 @@ hcloud DAS VerifyConnectionNew --skeleton
 ```json
 {
   "body": {
-    "connection_id": "value",
-    "database_name": "value",
-    "engine_type": "value",
-    "instance_id": "value",
-    "network_type": "value",
+    "connection_id": "12345",
+    "database_name": "test_db",
+    "engine_type": "mysql",
+    "instance_id": "12345",
+    "network_type": "rds",
     "node_ids": [
       {}
     ],
-    "password": "value",
-    "port": 1,
-    "username": "value"
+    "password": "Passw0rd",
+    "port": 3306,
+    "username": "root"
   },
   "path": {
     "project_id": "value"

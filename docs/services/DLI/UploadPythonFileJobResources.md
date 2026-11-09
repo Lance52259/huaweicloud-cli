@@ -43,7 +43,7 @@ hcloud DLI UploadPythonFileJobResources --skeleton
 ```json
 {
   "body": {
-    "group": "value",
+    "group": "gatk",
     "paths": [
       {}
     ]
@@ -73,21 +73,19 @@ hcloud DLI UploadPythonFileJobResources --cli-profile=profileName --cli-jsonInpu
     integer    资源模块上传的unix时间戳。
   description
     string    资源模块描述。
-  details
-    array    分组资源包的详细信息
-  details.create_time
+  details.[N].create_time
     integer    资源包上传的unix时间。是单位为“毫秒”的时间戳。
-  details.is_async
+  details.[N].is_async
     boolean    是否异步上传资源包
-  details.resource_name
+  details.[N].resource_name
     string    资源名。
-  details.resource_type
+  details.[N].resource_type
     string    资源类型。
-  details.status
+  details.[N].status
     string    "UPLOADING"表示正在上传。"READY"表示资源包已上传。"FAILED"表示资源包上传失败。
-  details.underlying_name
+  details.[N].underlying_name
     string    资源包在队列中的名字。
-  details.update_time
+  details.[N].update_time
     integer    更新已上传资源包的unix时间。是单位为“毫秒”的时间戳
   group_name
     string    模块名。
@@ -99,8 +97,8 @@ hcloud DLI UploadPythonFileJobResources --cli-profile=profileName --cli-jsonInpu
     string    资源模块类型。jar:用户jar文件;pyFile:用户python文件;file:用户文件
   owner
     string    资源包拥有者
-  resources
-    array    该资源模块包含的资源包名列表。
+  resources.[N]
+    array<string>    该资源模块包含的资源包名列表。
   status
     string    "UPLOADING"表示正在上传。
     "READY"表示模块包已上传。

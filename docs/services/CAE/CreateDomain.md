@@ -53,10 +53,10 @@ hcloud CAE CreateDomain --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "v1",
+    "kind": "Domain",
     "metadata": {
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

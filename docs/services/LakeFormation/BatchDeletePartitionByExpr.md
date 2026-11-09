@@ -54,11 +54,11 @@ hcloud LakeFormation BatchDeletePartitionByExpr --skeleton
 ```json
 {
   "body": {
-    "delete_data": true,
-    "if_exist": true,
+    "delete_data": false,
+    "if_exist": false,
     "partition_values": [
       {
-        "expr": "value",
+        "expr": "byte[]{1,2,3}",
         "length": 1
       }
     ]

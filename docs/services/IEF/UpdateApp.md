@@ -45,8 +45,8 @@ hcloud IEF UpdateApp --skeleton
 {
   "body": {
     "app": {
-      "alias": "value",
-      "description": "value"
+      "alias": "string",
+      "description": "string"
     }
   },
   "path": {

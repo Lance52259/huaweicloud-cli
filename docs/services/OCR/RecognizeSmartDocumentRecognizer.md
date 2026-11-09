@@ -105,20 +105,20 @@ hcloud OCR RecognizeSmartDocumentRecognizer --skeleton
 {
   "body": {
     "character_mode": true,
-    "data": "value",
+    "data": "string",
     "erase_seal": true,
     "form": true,
     "formula": true,
     "image_layout": true,
     "kv": true,
-    "kv_map": "value",
-    "language": "value",
+    "kv_map": "string",
+    "language": "string",
     "layout": true,
-    "pdf_page_number": 1,
+    "pdf_page_number": 0,
     "return_excel": true,
     "single_orientation_mode": true,
     "table": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

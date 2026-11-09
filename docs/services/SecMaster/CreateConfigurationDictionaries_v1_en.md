@@ -64,17 +64,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "dict_list": [
       {
-        "description": "value",
-        "dict_code": "value",
-        "dict_id": "value",
-        "dict_key": "value",
-        "dict_pcode": "value",
-        "dict_pkey": "value",
-        "dict_val": "value",
-        "extend_field": "value",
-        "language": "value",
-        "scope": "value",
-        "version": "value"
+        "description": "Alert comment action",
+        "dict_code": "Open",
+        "dict_id": "1",
+        "dict_key": "alert_comments",
+        "dict_pcode": "string",
+        "dict_pkey": "alert_comments",
+        "dict_val": "Open",
+        "extend_field": "",
+        "language": "zh",
+        "scope": "ALERT",
+        "version": "1.0.0"
       }
     ],
     "is_built_in": true

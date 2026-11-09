@@ -54,15 +54,15 @@ hcloud DAS ExportSlowSqlStatistics --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "end_at": 1,
-    "limit": 1,
+    "datastore_type": "DDS-Community",
+    "end_at": 0,
+    "limit": 0,
     "node_ids": [
       {}
     ],
-    "offset": 1,
-    "start_at": 1,
-    "statistics_field": "value"
+    "offset": 0,
+    "start_at": 0,
+    "statistics_field": "node_id"
   },
   "path": {
     "instance_id": "value",

@@ -47,7 +47,7 @@ hcloud CFW BatchDeleteServiceItems --skeleton
     "service_item_ids": [
       {}
     ],
-    "set_id": "value"
+    "set_id": "string"
   },
   "path": {
     "project_id": "value"

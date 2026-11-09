@@ -36,16 +36,62 @@ hcloud CloudPond ShowNetworkDevice/v2 --cli-profile=profileName --domain_id=valu
 Successful response (HTTP 200) fields:
 
 ```text
-  network_device
-    string    -
-  network_device.created_at
-    string    Creation time.
+  network_device.id
+    string    Network device resource ID
   network_device.domain_id
     string    Account ID
   network_device.edge_site_id
     string    SiteID
-  network_device.id
-    string    Network device resource ID
+  network_device.name
+    string    Name
+  network_device.status
+    string    - **PENDING_PAYMENT**: Pending payment
+    - **DELIVERING**: Delivering
+    - **USING**: Using
+  network_device.offering_id
+    string    Offering ID
+  network_device.spec.id
+    string    Network device specification ID.
+  network_device.spec.name
+    string    Network device specification name.
+  network_device.spec.power
+    integer    Device power (W).
+  network_device.spec.unit
+    integer    Device height (U spaces).
+  network_device.spec.performance_type
+    string    Usage
+  network_device.market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  network_device.market_options.prepaid_options.order_id
+    string    Order ID
+  network_device.market_options.prepaid_options.product_id
+    string    Product ID
+  network_device.market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  network_device.market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  network_device.market_options.strategies.[N].scene
+    string    Resource operations status:
+    **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  network_device.market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
+  network_device.product_info.cloud_service_type
+    string    Cloud service type.
+  network_device.product_info.resource_type
+    string    Resource type.
+  network_device.product_info.resource_spec_code
+    string    Resource code.
   network_device.location
     string    -
   network_device.location.rack_id
@@ -54,52 +100,8 @@ Successful response (HTTP 200) fields:
     integer    Start U space.
   network_device.location.unit
     integer    U spaces.
-  network_device.market_options
-    string    -
-  network_device.market_options.charge_mode
-    string    -
-  network_device.market_options.prepaid_options
-    string    -
-  network_device.market_options.prepaid_options.order_id
-    string    Order ID
-  network_device.market_options.prepaid_options.pay_mode
-    string    -
-  network_device.market_options.prepaid_options.product_id
-    string    Product ID
-  network_device.market_options.strategies
-    array    The list of sales policies.
-  network_device.market_options.strategies.effect
-    string    -
-  network_device.market_options.strategies.scene
-    string    -
-  network_device.market_options.strategies.status
-    string    -
-  network_device.name
-    string    Name
-  network_device.offering_id
-    string    Offering ID
-  network_device.product_info
-    string    -
-  network_device.product_info.cloud_service_type
-    string    Cloud service type.
-  network_device.product_info.resource_spec_code
-    string    Resource code.
-  network_device.product_info.resource_type
-    string    Resource type.
-  network_device.spec
-    string    -
-  network_device.spec.id
-    string    Network device specification ID.
-  network_device.spec.name
-    string    Network device specification name.
-  network_device.spec.performance_type
-    string    Usage
-  network_device.spec.power
-    integer    Device power (W).
-  network_device.spec.unit
-    integer    Device height (U spaces).
-  network_device.status
-    string    -
+  network_device.created_at
+    string    Creation time.
   network_device.updated_at
     string    Update time
 ```

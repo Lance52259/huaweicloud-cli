@@ -204,25 +204,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "node_id": "value",
-    "offset": 1,
+    "limit": 0,
+    "node_id": "1fafb3b79c4b41cdb2f8ecd90a80ba5eno14",
+    "offset": 10,
     "order_fields": [
       {}
     ],
-    "system": true,
+    "system": false,
     "wait_event_query_info": {
-      "block_count": "value",
-      "block_session_id": "value",
-      "database_name": "value",
-      "query_id": "value",
-      "session_id": "value",
-      "state": "value",
-      "unique_sql_id": "value",
-      "user_name": "value",
-      "wait_event": "value",
-      "wait_status": "value",
-      "waiting": "value"
+      "block_count": 35,
+      "block_session_id": 139933937362640,
+      "database_name": "core",
+      "query_id": 53432423,
+      "session_id": 139933937362688,
+      "state": "",
+      "unique_sql_id": 324123423,
+      "user_name": "admin",
+      "wait_event": "ShmemIndexLock",
+      "wait_status": "wait cmd",
+      "waiting": "t"
     }
   },
   "path": {

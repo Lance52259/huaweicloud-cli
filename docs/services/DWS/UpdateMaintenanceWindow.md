@@ -62,9 +62,9 @@ hcloud DWS UpdateMaintenanceWindow --skeleton
 ```json
 {
   "body": {
-    "day": "value",
-    "end_time": "value",
-    "start_time": "value"
+    "day": "string",
+    "end_time": "string",
+    "start_time": "string"
   },
   "path": {
     "cluster_id": "value",

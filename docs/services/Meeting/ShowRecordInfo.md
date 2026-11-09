@@ -42,9 +42,9 @@ hcloud Meeting ShowRecordInfo --skeleton
 ```json
 {
   "body": {
-    "confUUID": "value",
-    "segmentLimit": 1,
-    "segmentOffset": 1
+    "confUUID": "string",
+    "segmentLimit": 0,
+    "segmentOffset": 0
   }
 }
 ```

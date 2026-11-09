@@ -58,26 +58,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "console_acl_policy": {
       "allow_address_netmasks": [
         {
-          "address_netmask": "value",
-          "description": "value"
+          "address_netmask": "192.168.0.1/24",
+          "description": "string"
         }
       ],
       "allow_address_netmasks_ipv6": [
         {
-          "address_netmask": "value",
-          "description": "value"
+          "address_netmask": "0000:0000:0000:0000:0000:0000:0000:0000/126",
+          "description": "string"
         }
       ],
       "allow_ip_ranges": [
         {
-          "description": "value",
-          "ip_range": "value"
+          "description": "string",
+          "ip_range": "0.0.0.0-255.255.255.255"
         }
       ],
       "allow_ip_ranges_ipv6": [
         {
-          "description": "value",
-          "ip_range": "value"
+          "description": "string",
+          "ip_range": "0000:0000:0000:0000:0000:0000:0000:0000-FFFF:FFFF:FFFF:FFFF:FFFF:FFFF:FFFF:FFFF"
         }
       ]
     }

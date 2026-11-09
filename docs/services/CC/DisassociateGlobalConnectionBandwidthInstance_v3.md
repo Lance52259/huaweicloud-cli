@@ -21,16 +21,7 @@
   --id
     required    string    path    实例ID。
   --gcbandwidths.[N]
-    required    object    body    全域互联带宽解绑实例详细信息。
-  --gcbandwidths.[N].project_id
-    required    string    body    功能说明：实例所在region对应的projectId。
-  --gcbandwidths.[N].resource_id
-    required    string    body    功能说明：实例ID。
-    取值范围：1-36个字符，支持数字、字母、_(下划线)、-（中划线）
-  --gcbandwidths.[N].resource_type
-    required    string    body    功能说明：实例类型。
-  --gcbandwidths.[N].region_id
-    optional    string    body    功能说明：实例所在region，不填默认"global"。
+    required    array<string>    body    全域互联带宽解绑实例详细信息。
 ```
 
 ## 请求示例
@@ -51,17 +42,12 @@ hcloud CC DisassociateGlobalConnectionBandwidthInstance/v3 --skeleton
 {
   "body": {
     "gcbandwidths": [
-      {
-        "project_id": "value",
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_type": "value"
-      }
+      {}
     ]
   },
   "path": {
-    "domain_id": "value",
-    "id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "id": "ec3d671a-8427-4472-b57a-865079af7159"
   }
 }
 ```
@@ -78,6 +64,14 @@ hcloud CC DisassociateGlobalConnectionBandwidthInstance/v3 --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  gcbandwidths.[N]
+    array<string>    全域互联带宽解绑实例响应详情。
+```
 
 ## 输出示例
 

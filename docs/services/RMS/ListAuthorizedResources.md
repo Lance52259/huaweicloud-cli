@@ -18,8 +18,8 @@
 ```text
   --domain_id
     required    string    path    帐号ID
-  --ep_id.[N]
-    optional    array<string>    query    企业项目ID列表
+  --ep_id
+    optional    array    query    企业项目ID列表
   --id
     optional    string    query    资源ID
   --limit
@@ -28,14 +28,14 @@
     optional    string    query    分页参数，通过上一个请求中返回的marker信息作为输入，获取当前页
   --name
     optional    string    query    资源名称
-  --project_id.[N]
-    optional    array<string>    query    项目ID
-  --region_id.[N]
-    optional    array<string>    query    区域ID列表
+  --project_id
+    optional    array    query    项目ID
+  --region_id
+    optional    array    query    区域ID列表
   --tag
     optional    object    query    标签
-  --type.[N]
-    optional    array<string>    query    资源类型（provider.type）
+  --type
+    optional    array    query    资源类型（provider.type）
 ```
 
 ## 请求示例
@@ -58,21 +58,21 @@ hcloud RMS ListAuthorizedResources --skeleton
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "id": "value",
     "limit": 1,
     "marker": "value",
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
     "tag": "value",
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -91,6 +91,44 @@ hcloud RMS ListAuthorizedResources --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].id
+    string    资源id
+  resources.[N].name
+    string    资源名称
+  resources.[N].provider
+    string    云服务名称
+  resources.[N].type
+    string    资源类型
+  resources.[N].region_id
+    string    区域id
+  resources.[N].project_id
+    string    Openstack中的项目id
+  resources.[N].project_name
+    string    Openstack中的项目名称
+  resources.[N].ep_id
+    string    企业项目id
+  resources.[N].ep_name
+    string    企业项目名称
+  resources.[N].checksum
+    string    资源详情校验码
+  resources.[N].created
+    string    资源创建时间
+  resources.[N].updated
+    string    资源更新时间
+  resources.[N].provisioning_state
+    string    资源操作状态
+  resources.[N].tags.{*}
+    string    资源Tag
+  resources.[N].properties.{*}
+    object    资源详细属性
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

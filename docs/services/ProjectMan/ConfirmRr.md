@@ -42,8 +42,8 @@ hcloud ProjectMan ConfirmRr --skeleton
 ```json
 {
   "body": {
-    "comment": "value",
-    "id": "value",
+    "comment": "string",
+    "id": "string",
     "pass": true
   },
   "path": {

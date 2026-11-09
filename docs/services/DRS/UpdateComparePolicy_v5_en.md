@@ -62,15 +62,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "begin_time": "value",
-    "compare_policy": "value",
+    "action": "string",
+    "begin_time": "00:00:00",
+    "compare_policy": "string",
     "compare_type": [
       {}
     ],
-    "end_time": "value",
-    "interval_hour": 1,
-    "period": "value"
+    "end_time": "04:00:00",
+    "interval_hour": 0,
+    "period": "* * 1,2,3,4,5,6,7"
   },
   "path": {
     "job_id": "value",

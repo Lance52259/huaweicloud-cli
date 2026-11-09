@@ -19,17 +19,18 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
-  --charge_mode.[N]
-    optional    array<string>    query    -
-  --fields.[N]
-    optional    array<string>    query    -
-  --sort_dir.[N]
-    optional    array<string>    query    排序的方向，倒序或者正序
-  --sort_key.[N]
-    optional    array<string>    query    按照sort_key指定的字段排序
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --charge_mode
+    optional    array    query    根据计费模式过滤
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
+  --sort_dir
+    optional    array    query    排序的方向，倒序或者正序
+  --sort_key
+    optional    array    query    按照sort_key指定的字段排序
   --type
-    optional    string    query    -
+    optional    string    query    根据全域公网带宽类型过滤
 ```
 
 ## 请求示例
@@ -52,16 +53,16 @@ hcloud GEIP ListInternetBandwidthLimits --skeleton
     "domain_id": "value"
   },
   "query": {
-    "charge_mode.[N]": [
+    "charge_mode": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
     "type": "value"
@@ -81,6 +82,30 @@ hcloud GEIP ListInternetBandwidthLimits --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  internet_bandwidth_limits.[N].id
+    string    全域公网带宽限制的ID
+  internet_bandwidth_limits.[N].charge_mode
+    string    全域公网带宽的计费模式
+  internet_bandwidth_limits.[N].min_size
+    integer    该类型全域公网带宽可购买的最小size
+  internet_bandwidth_limits.[N].ext_limit
+    string    附属信息
+  internet_bandwidth_limits.[N].ext_limit.min_ingress_size
+    integer    入网全域公网带宽的最小size
+  internet_bandwidth_limits.[N].ext_limit.max_ingress_size
+    integer    入网全域公网带宽的最大size
+  internet_bandwidth_limits.[N].ext_limit.ratio_95peak
+    integer    增强95保底率
+  internet_bandwidth_limits.[N].max_size
+    integer    该类型全域公网带宽可购买的最大size
+  internet_bandwidth_limits.[N].type
+    string    全域公网带宽类型
+```
 
 ## 输出示例
 

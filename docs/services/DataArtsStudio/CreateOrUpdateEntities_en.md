@@ -87,18 +87,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "entity": {
-      "attributes": "value",
-      "business_attributes": "value",
-      "create_time": "value",
-      "created_by": "value",
-      "display_text": "value",
-      "domain_id": "value",
-      "extended_attributes": "value",
-      "guid": "value",
+      "attributes": {},
+      "business_attributes": {},
+      "create_time": "string",
+      "created_by": "string",
+      "display_text": "string",
+      "domain_id": "string",
+      "extended_attributes": {},
+      "guid": "string",
       "instance_id": [
         {}
       ],
-      "multi_attributes": "value",
+      "multi_attributes": {},
       "privilege_info": {
         "inherit_privileges": [
           {}
@@ -107,25 +107,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {}
         ]
       },
-      "project_id": "value",
-      "relationship_attributes": "value",
-      "status": "value",
+      "project_id": "string",
+      "relationship_attributes": {},
+      "status": "string",
       "super_type_names": [
         {}
       ],
-      "type_display_name": "value",
-      "type_name": "value",
-      "update_time": "value",
+      "type_display_name": "string",
+      "type_name": "string",
+      "update_time": "string",
       "updated_attributes": [
         {}
       ],
-      "updated_by": "value",
-      "version": 1,
+      "updated_by": "string",
+      "version": 0,
       "workspace_id": [
         {}
       ]
     },
-    "referred_entities": "value"
+    "referred_entities": {}
   },
   "path": {
     "project_id": "value"

@@ -18,8 +18,8 @@
 ```text
   --domain_id
     required    string    path    租户账号ID
-  --enterprise_project_id.[N]
-    optional    array<string>    query    企业项目id
+  --enterprise_project_id
+    optional    array    query    企业项目id
   --limit
     optional    integer    query    分页查询时每页返回的记录数量
   --marker
@@ -46,7 +46,7 @@ hcloud EC ListEcn --skeleton
     "domain_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
     "limit": 1,
@@ -67,6 +67,62 @@ hcloud EC ListEcn --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  enterprise_connect_networks.[N].id
+    string    企业连接网络ID
+  enterprise_connect_networks.[N].project_id
+    string    项目ID
+  enterprise_connect_networks.[N].domain_id
+    string    租户账号ID
+  enterprise_connect_networks.[N].name
+    string    企业连接网络名字
+  enterprise_connect_networks.[N].description
+    string    描述信息
+  enterprise_connect_networks.[N].bandwidth_size
+    integer    带宽
+  enterprise_connect_networks.[N].type
+    string    企业连接网络类型
+  enterprise_connect_networks.[N].area_id
+    string    大区ID
+  enterprise_connect_networks.[N].region_id
+    string    区域ID
+  enterprise_connect_networks.[N].ecn_asn
+    integer    企业连接网络AS号
+  enterprise_connect_networks.[N].ieg_asn
+    integer    智能企业网关AS号
+  enterprise_connect_networks.[N].vni
+    integer    VXLAN网络标识
+  enterprise_connect_networks.[N].enterprise_router_ids.[N]
+    array<string>    企业路由器ID
+  enterprise_connect_networks.[N].vpc_ids.[N]
+    array<string>    虚拟私有云ID
+  enterprise_connect_networks.[N].bind_ieg_count
+    integer    绑定智能企业网关数量
+  enterprise_connect_networks.[N].enterprise_project_id
+    string    企业项目ID
+  enterprise_connect_networks.[N].status
+    string    状态
+  enterprise_connect_networks.[N].frozen_effect
+    integer    冻结效果
+  enterprise_connect_networks.[N].hub_enable
+    boolean    分支互联开关
+  enterprise_connect_networks.[N].created_at
+    string    创建时间
+  enterprise_connect_networks.[N].updated_at
+    string    更新时间
+  enterprise_connect_networks.[N].order_id
+    string    包周期场景下购买的订单号，按需场景下为空
+  enterprise_connect_networks.[N].product_id
+    string    包周期场景下购买的订单号，按需场景下为空
+  page_info.next_marker
+    string    marker标识，请求此marker之后的数据
+  page_info.current_count
+    integer    当前数量
+  total_count
+    integer    企业连接网络数量
+```
 
 ## 输出示例
 

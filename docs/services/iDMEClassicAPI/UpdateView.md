@@ -162,18 +162,18 @@ hcloud iDMEClassicAPI UpdateView --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "needSetNull": [
         {}
       ],
       "newViewAttrs": {
         "item": {
-          "clazz": "value",
-          "id": "value"
+          "clazz": "tenant",
+          "id": -1
         }
       },
-      "versionId": "value"
+      "versionId": "1"
     }
   },
   "path": {

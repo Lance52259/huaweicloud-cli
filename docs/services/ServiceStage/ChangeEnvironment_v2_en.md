@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alias": "value",
-    "description": "value",
-    "name": "value"
+    "alias": "string",
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "environment_id": "value",
@@ -70,46 +70,42 @@ hcloud ServiceStage ChangeEnvironment/v2 --cli-profile=profileName --cli-jsonInp
 Successful response (HTTP 200) fields:
 
 ```text
-  alias
-    string    Environment alias.
-  base_resources
-    array    Basic resource.
-  base_resources.id
-    string    Resource ID
-  base_resources.name
-    string    Resource name.
-  base_resources.type
-    string    -
-  charge_mode
-    string    Billing mode.
-  create_time
-    integer    Creation time.
-  creator
-    string    Creator.
-  deploy_mode
-    string    -
-  description
-    string    Environment description.
-  enterprise_project_id
-    string    Enterprise project ID.
   id
     string    Environment ID.
   name
     string    Environment name.
-  optional_resources
-    array    Optional resource.
-  optional_resources.id
-    string    Resource ID
-  optional_resources.name
-    string    Resource name.
-  optional_resources.type
-    string    -
+  alias
+    string    Environment alias.
+  description
+    string    Environment description.
   project_id
     string    Project ID.
-  update_time
-    integer    Update time.
+  enterprise_project_id
+    string    Enterprise project ID.
+  charge_mode
+    string    Billing mode.
+  deploy_mode
+    string    -
   vpc_id
     string    VPC ID.
+  base_resources.[N].id
+    string    Resource ID
+  base_resources.[N].name
+    string    Resource name.
+  base_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  optional_resources.[N].id
+    string    Resource ID
+  optional_resources.[N].name
+    string    Resource name.
+  optional_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  creator
+    string    Creator.
+  create_time
+    integer    Creation time.
+  update_time
+    integer    Update time.
 ```
 
 ## Output Examples
@@ -140,6 +136,36 @@ Successful response (HTTP 200) fields:
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "update_time": "1571107531621\r",
   "vpc_id": "b9b8f9ad-1a2e-403d-83f1-cb71a3c06df8"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

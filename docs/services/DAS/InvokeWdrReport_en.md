@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_snapshot_id": 1,
-    "node_id": "value",
-    "start_snapshot_id": 1
+    "end_snapshot_id": 12346,
+    "node_id": "node-123",
+    "start_snapshot_id": 12345
   },
   "path": {
     "connection_id": "value",

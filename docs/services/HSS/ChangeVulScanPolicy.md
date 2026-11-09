@@ -151,20 +151,20 @@ hcloud HSS ChangeVulScanPolicy --skeleton
     "host_ids": [
       {}
     ],
-    "scan_period": "value",
-    "scan_range_type": "value",
+    "scan_period": "one_day",
+    "scan_range_type": "specific_host",
     "scan_vul_types": [
       {}
     ],
-    "status": "value",
+    "status": "open",
     "time": {
       "day_part": [
         {}
       ],
-      "hour_part": 1,
-      "minute_part": 1,
-      "next_scan_time": 1,
-      "timezone_offset": 1
+      "hour_part": 0,
+      "minute_part": 0,
+      "next_scan_time": 0,
+      "timezone_offset": 0
     }
   },
   "path": {

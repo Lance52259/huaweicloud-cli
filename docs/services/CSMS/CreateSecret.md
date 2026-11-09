@@ -98,20 +98,20 @@ hcloud CSMS CreateSecret --skeleton
 ```json
 {
   "body": {
-    "auto_rotation": true,
-    "description": "value",
-    "enterprise_project_id": "value",
+    "auto_rotation": "this is a demo secret auto rotation",
+    "description": "this is a demo",
+    "enterprise_project_id": "xxxxxxxx-6545-44be-988f-6880a2cb0e2f",
     "event_subscriptions": [
       {}
     ],
-    "kms_key_id": "value",
-    "name": "value",
-    "rotation_config": "value",
-    "rotation_func_urn": "value",
-    "rotation_period": "value",
-    "secret_binary": "value",
-    "secret_string": "value",
-    "secret_type": "value"
+    "kms_key_id": "0d0466b0-e727-4d9c-b35d-f84bb474a37f",
+    "name": "demo",
+    "rotation_config": "this is a demo secret rotation config",
+    "rotation_func_urn": "urn:fss:{region}:46b6f338fc3445b8846c71dfb1fbxxxx:function:default:test2-0:latest",
+    "rotation_period": "this is a demo secret rotation period",
+    "secret_binary": "this is a demo secret binary",
+    "secret_string": "this is a demo secret string",
+    "secret_type": "COMMON"
   },
   "path": {
     "project_id": "value"

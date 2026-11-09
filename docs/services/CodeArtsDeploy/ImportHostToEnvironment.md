@@ -42,7 +42,7 @@ hcloud CodeArtsDeploy ImportHostToEnvironment --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "4b0cb2f098174d38b0c15645c13eae6f",
     "host_ids": [
       {}
     ]

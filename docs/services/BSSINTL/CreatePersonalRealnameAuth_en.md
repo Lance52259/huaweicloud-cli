@@ -53,16 +53,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "change_type": 1,
-    "customer_id": "value",
-    "identify_type": 1,
-    "name": "value",
+    "change_type": "-1",
+    "customer_id": "06a7969058802f0c0f01c00b91846780",
+    "identify_type": "0",
+    "name": "Cindy",
     "verified_file_url": [
       {}
     ],
-    "verified_number": "value",
-    "verified_type": 1,
-    "xaccount_type": "value"
+    "verified_number": "XXXXXXXXXXXXXX",
+    "verified_type": "0",
+    "xaccount_type": "XXXXXX_IDP"
   }
 }
 ```

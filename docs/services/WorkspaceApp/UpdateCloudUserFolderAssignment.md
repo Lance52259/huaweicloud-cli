@@ -61,7 +61,7 @@ hcloud WorkspaceApp UpdateCloudUserFolderAssignment --skeleton
     "update_user_assignment_info": {
       "action_get": true,
       "action_put": true,
-      "file_system_quota": 1,
+      "file_system_quota": 2147483647,
       "roam_action_get": true,
       "roam_action_put": true
     }

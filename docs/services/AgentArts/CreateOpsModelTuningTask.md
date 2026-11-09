@@ -493,64 +493,64 @@ hcloud AgentArts CreateOpsModelTuningTask --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "string",
     "agent": {
-      "id": "value",
-      "node_id": "value",
-      "node_type": "value",
-      "type": "value",
-      "version": "value"
+      "id": "string",
+      "node_id": "string",
+      "node_type": "intent_detection",
+      "type": "agent",
+      "version": "string"
     },
     "dataset": {
-      "id": "value",
-      "version": "value"
+      "id": "string",
+      "version": "string"
     },
-    "description": "value",
+    "description": "string",
     "log_config": {
       "enabled": true,
-      "group_id": "value",
-      "storage_mode": "value",
-      "stream_id": "value"
+      "group_id": "string",
+      "storage_mode": "prefabricate",
+      "stream_id": "string"
     },
-    "model_name": "value",
-    "name": "value",
+    "model_name": "string",
+    "name": "string",
     "parameter_setting": {
-      "actor_optimizer_lr": "value",
-      "ckpt_save_step": 1,
-      "epoch_num": 1,
-      "max_length": 1,
-      "rollout_num": 1,
-      "train_batch_size": 1
+      "actor_optimizer_lr": "string",
+      "ckpt_save_step": 0,
+      "epoch_num": 0,
+      "max_length": 0,
+      "rollout_num": 0,
+      "train_batch_size": 0
     },
     "reward_setting": {
-      "apikey_credential_provider": "value",
-      "code": "value",
-      "code_interpreter_id": "value",
-      "model_name": "value",
-      "reward_type": "value",
-      "rubric": "value",
+      "apikey_credential_provider": "string",
+      "code": "string",
+      "code_interpreter_id": "string",
+      "model_name": "string",
+      "reward_type": "rule",
+      "rubric": "string",
       "rules": [
         {
-          "function_name": "value",
-          "regex": "value",
-          "weight": 1
+          "function_name": "think_format_reward",
+          "regex": "string",
+          "weight": 0
         }
       ]
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "train_product_path": "value",
-    "training_type": "value",
-    "tuning_method": "value",
+    "train_product_path": "string",
+    "training_type": "rl",
+    "tuning_method": "grpo",
     "validation_set": {
-      "id": "value",
-      "version": "value"
+      "id": "string",
+      "version": "string"
     },
-    "validation_set_ratio": 1
+    "validation_set_ratio": 0
   }
 }
 ```

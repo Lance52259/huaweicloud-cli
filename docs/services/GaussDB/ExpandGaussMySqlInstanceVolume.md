@@ -51,8 +51,8 @@ hcloud GaussDB ExpandGaussMySqlInstanceVolume --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": "value",
-    "size": 1
+    "is_auto_pay": "string",
+    "size": 0
   },
   "path": {
     "instance_id": "value",

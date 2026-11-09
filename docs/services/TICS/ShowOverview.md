@@ -29,6 +29,18 @@ hcloud TICS ShowOverview --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  agent_cnt
+    integer    可信节点数
+  instance_cnt
+    integer    作业执行历史数
+  league_cnt
+    integer    有效联盟数
+  notice_to_handle_cnt
+    integer    待处理消息通知数
+```
 
 ## 输出示例
 

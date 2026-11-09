@@ -60,26 +60,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "clusterInfo": {
-      "clusterID": "value",
-      "clusterName": "value",
-      "clusterPath": "value"
+      "clusterID": "string",
+      "clusterName": "string",
+      "clusterPath": "string"
     },
     "gitRepositorySpec": {
-      "interval": "value",
+      "interval": "string",
       "ref": {
-        "branch": "value"
+        "branch": "string"
       },
       "secretRef": {
-        "name": "value"
+        "name": "string"
       },
-      "timeout": "value",
-      "url": "value"
+      "timeout": "string",
+      "url": "string"
     },
-    "name": "value",
-    "namespace": "value",
+    "name": "string",
+    "namespace": "string",
     "secretInfo": {
-      "authMode": "value",
-      "secret": "value"
+      "authMode": "string",
+      "secret": {}
     }
   }
 }

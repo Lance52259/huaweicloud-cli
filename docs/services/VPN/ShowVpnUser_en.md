@@ -36,26 +36,26 @@ hcloud VPN ShowVpnUser --cli-profile=profileName --project_id=value --user_id=va
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
   user
     string    Specifies the user.
-  user.created_at
-    string    Specifies the creation time.
-  user.description
-    string    Specifies the user description.
   user.id
     string    Specifies a user ID.
   user.name
     string    Specifies a username.
-  user.static_ip
-    string    Specifies the static ip address.
-  user.updated_at
-    string    Specifies the update time.
+  user.description
+    string    Specifies the user description.
   user.user_group_id
     string    Specifies the ID of the user group to which a user belongs.
   user.user_group_name
     string    Specifies the name of the user group to which a user belongs.
+  user.created_at
+    string    Specifies the creation time.
+  user.updated_at
+    string    Specifies the update time.
+  user.static_ip
+    string    Specifies the static ip address.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

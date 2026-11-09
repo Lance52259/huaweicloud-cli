@@ -55,9 +55,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "database": [
       {}
     ],
-    "limit": "value",
-    "offsite": "value",
-    "ratio": "value",
+    "limit": "50",
+    "offsite": "0",
+    "ratio": "0",
     "real_time": true
   },
   "path": {

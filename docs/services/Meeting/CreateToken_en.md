@@ -53,9 +53,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "HA2": "value",
-    "account": "value",
-    "clientType": 1,
+    "HA2": "xxxx",
+    "account": "zhangsan@huawei.com",
+    "clientType": 0,
     "createTokenType": 1
   }
 }

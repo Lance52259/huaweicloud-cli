@@ -37,6 +37,54 @@ hcloud CodeArtsRepo ShowActualHeadPipeline/v4 --cli-profile=profileName --merge_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  data.id
+    integer    流水线ID
+  data.web_url
+    string    流水线链接
+  data.sha
+    string    commit id
+  data.ref
+    string    分支
+  data.status
+    string    流水线状态，pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  data.created_at
+    string    流水线创建时间
+  data.updated_at
+    string    流水线更新时间
+  data.started_at
+    string    流水线开始时间
+  data.finished_at
+    string    流水线结束时间
+  data.repository_id
+    integer    仓库ID
+  data.is_invalid
+    boolean    流水线是否失效
+  data.type
+    string    流水线类型，MERGE REQUEST代表为合并请求触发的流水线
+  data.stages.[N].id
+    integer    阶段ID
+  data.stages.[N].repository_id
+    integer    仓库ID
+  data.stages.[N].pipeline_id
+    integer    流水线ID
+  data.stages.[N].name
+    string    阶段名称
+  data.stages.[N].sort_id
+    integer    阶段顺序id
+  data.stages.[N].status
+    string    阶段状态, pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  data.is_latest
+    boolean    是否是最近一条流水线
+  data.trigger_user
+    string    触发的用户
+  data.all_job_finished
+    boolean    是否所有job都运行完成
+  is_valid
+    boolean    最新的commit是否有对应的流水线
+```
 
 ## 输出示例
 

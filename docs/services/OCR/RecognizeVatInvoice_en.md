@@ -88,11 +88,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "advanced_mode": true,
-    "image": "value",
+    "image": "string",
     "ofd_to_image_mode": true,
-    "page_num": 1,
+    "page_num": 0,
     "return_text_location": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

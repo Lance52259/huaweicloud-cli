@@ -33,6 +33,14 @@ hcloud DDM ChangeDatabaseVersion --cli-profile=profileName --project_id=value --
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    DDM instance ID.
+  job_id
+    string    Job ID
+```
 
 ## Output Examples
 

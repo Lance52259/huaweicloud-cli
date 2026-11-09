@@ -82,21 +82,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "destination_config": {
       "on_failure": {
-        "destination": "value",
-        "param": "value"
+        "destination": "OBS",
+        "param": "{\"bucket\":\"fgs-invoke\",\"prefix\":\"/function1/\",\"expires\":1}"
       },
       "on_success": {
-        "destination": "value",
-        "param": "value"
+        "destination": "OBS",
+        "param": "{\"bucket\":\"fgs-invoke\",\"prefix\":\"/function1/\",\"expires\":1}"
       }
     },
-    "enable_async_status_log": true,
-    "log_group_id": "value",
-    "log_group_name": "value",
-    "log_stream_id": "value",
-    "log_stream_name": "value",
-    "max_async_event_age_in_seconds": 1,
-    "max_async_retry_attempts": 1
+    "enable_async_status_log": false,
+    "log_group_id": "string",
+    "log_group_name": "string",
+    "log_stream_id": "string",
+    "log_stream_name": "string",
+    "max_async_event_age_in_seconds": 60,
+    "max_async_retry_attempts": 3
   },
   "path": {
     "function_urn": "value",

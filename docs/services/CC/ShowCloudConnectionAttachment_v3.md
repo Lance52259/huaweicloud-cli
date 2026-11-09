@@ -34,6 +34,53 @@ hcloud CC ShowCloudConnectionAttachment/v3 --cli-profile=profileName --cloud_con
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  attachment.id
+    string    实例ID。
+  attachment.name
+    string    实例名称。
+  attachment.description
+    string    实例描述。不支持 <>。
+  attachment.domain_id
+    string    实例所属账号ID。
+  attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  attachment.cloud_connection_id
+    string    云连接实例ID。
+  attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  attachment.attachment_instance_id
+    string    云连接连接对端实例ID。
+  attachment.attachment_instance_type
+    string    云连接连接的资源类型。
+    vpc: VPC。
+    vpn: VPN。
+    dc_gateway: 专线网关。
+  attachment.attachment_instance_sub_resource_id
+    string    云连接连接对端实例子资源ID。
+  attachment.attachment_instance_project_id
+    string    云连接连接对端实例的项目ID。
+  attachment.attachment_instance_region_id
+    string    云连接连接对端实例的regionID。
+  attachment.attachment_instance_site_code
+    string    云连接连接对端实例的站点编码。
+  attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

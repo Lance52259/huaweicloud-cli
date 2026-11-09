@@ -45,16 +45,17 @@ hcloud AIDataLake ListV2Networks --cli-profile=profileName --workspace_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  networks
-    array    **Parameter Description**: Network configuration list.
-  networks.cidr_in_vpc
-    string    -
-  networks.create_time
-    string    -
-  networks.id
-    string    -
   total
     integer    **Parameter Description**: Total record count.
+  networks.[N].id
+    string    **Parameter Description**: Network connection ID.
+    **Value Range**: Length is 1-64 characters, combination of English letters, numbers and hyphens.
+  networks.[N].cidr_in_vpc
+    string    **Parameter Description**: Route CIDR range, standard IPv4 format.
+    **Value Range**: Allowed CIDR range is 10.0.0.0~10.255.0.0/8~22,172.16.0.0~172.31.0.0/12~22,192.168.0.0~192.168.0.0/16~22。
+  networks.[N].create_time
+    string    **Parameter Description**: Resource creation time.
+    **Value Range**: ISO 8601 format, yyyy-MM-dd'T'HH:mm:ss.SSSZ, UTC time.
 ```
 
 ## Output Examples
@@ -71,6 +72,42 @@ Successful response (HTTP 200) fields:
     }
   ],
   "total": 1
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

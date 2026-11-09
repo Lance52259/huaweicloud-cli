@@ -104,6 +104,134 @@ hcloud APIG ListInstancesV2/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  instances.[N].cbc_metadata
+    string    [Yearly/Monthly order ID.](tag:hws,ctc)[This parameter is not used currently.](tag:hws_hk,cmcc,DT,g42,hk_g42,hk_sbc,hk_tm,hws_eu,hws_ocb,OCB,sbc,tm,srg,ax)
+  instances.[N].cbc_operation_locks.[N].lock_scene
+    string    Restriction scenarios:
+    - TO_PERIOD_LOCK: [Changing the billing mode from pay-per-use to yearly/monthly. In this scenario, deleting resources, changing specifications, and changing from pay-per-use to yearly/monthly are not allowed](tag:hws,ctc)[This parameter is not supported currently.](tag:hws_hk,cmcc,DT,g42,hk_g42,hk_sbc,hk_tm,hws_eu,hws_ocb,OCB,sbc,tm,srg,ax)
+    - SPEC_CHG_LOCK: [Changing specifications of the yearly/monthly billing mode. In this scenario, deleting resources and changing specifications are not allowed.](tag:hws,ctc)[This parameter is not supported currently.](tag:hws_hk,cmcc,DT,g42,hk_g42,hk_sbc,hk_tm,hws_eu,hws_ocb,OCB,sbc,tm,srg,ax)
+  instances.[N].cbc_operation_locks.[N].lock_source_id
+    string    ID of the object that initiates the restriction
+  instances.[N].charging_mode
+    integer    Billing mode of the gateway.
+    - 0: pay-per-use
+    - 1: [yearly/monthly](tag:hws,ctc)[This parameter is not used currently.](tag:hws_hk,cmcc,DT,g42,hk_g42,hk_sbc,hk_tm,hws_eu,hws_ocb,OCB,sbc,tm,srg,ax)
+  instances.[N].create_time
+    integer    Time when the gateway is created. The time is in the Unix timestamp format.
+  instances.[N].eip_address
+    string    EIP bound to the gateway.
+  instances.[N].enterprise_project_id
+    string    Enterprise project ID. This parameter is required for an enterprise account.
+  instances.[N].id
+    string    Gateway ID.
+  instances.[N].instance_name
+    string    Gateway name.
+  instances.[N].instance_status
+    integer    Instance status ID:
+    - 1: Creating
+    - 2: Created successfully
+    - 3: Creation failed
+    - 4: Initializing
+    - 5: Registering
+    - 6: Running
+    - 7: Initialization failed
+    - 8: Registration failed
+    - 10: Installing
+    - 11: Installation failed
+    - 12: Upgrading
+    - 13: Upgrade failed
+    - 20: Rolling back
+    - 21: Rolled back
+    - 22: Rollback failed
+    - 23: Deleting
+    - 24: Deletion failed
+    - 25: Deregistering
+    - 26: Deregistration failed
+    - 27: Creation timed out
+    - 28: Initialization timed out
+    - 29: Registration timed out
+    - 30: Installation timed out
+    - 31: Upgrade timed out
+    - 32: Rollback timed out
+    - 33: Deletion timed out
+    - 34: Deregistration timed out
+    - 35: Starting
+    - 36: Freezing
+    - 37: Frozen
+    - 38: Restarting
+    - 39: Restart failed
+    - 40: Abnormal
+    - 41: Restart timed out
+    - 42: Changing specification
+    - 43: Specification change failed
+    - 44: Specification change timed out
+  instances.[N].loadbalancer_provider
+    string    Type of the load balancer used by the gateway.
+    - LVS
+    - ELB (available only in certain regions)
+  instances.[N].project_id
+    string    ID of the tenant to which the gateway belongs.
+  instances.[N].spec
+    string    Gateway edition.
+    - BASIC
+    - PROFESSIONAL
+    - ENTERPRISE
+    - PLATINUM
+    - BASIC_IPV6
+    - PROFESSIONAL_IPV6
+    - ENTERPRISE_IPV6
+    - PLATINUM_IPV6
+  instances.[N].status
+    string    Instance status:
+    - Creating: The instance is being created.
+    - CreateSuccess: The instance is created successfully.
+    - CreateFail: The instance fails to be created.
+    - Initing: The instance is being initialized.
+    - Registering: The instance is being registered.
+    - Running: The instance is running.
+    - InitingFailed: The instance fails to be initialized.
+    - RegisterFailed: The instance fails to be registered.
+    - Installing: The instance is being installed.
+    - InstallFailed: The instance fails to be installed.
+    - Updating: The instance is being upgraded.
+    - UpdateFailed: The instance fails to be upgraded.
+    - Rollbacking: The instance is being rolled back.
+    - RollbackSuccess: The instance is rolled back successfully.
+    - RollbackFailed: The instance fails to be rolled back.
+    - Deleting: The instance is being deleted.
+    - DeleteFailed: The instance fails to be deleted.
+    - Unregistering: The instance is being deregistered.
+    - UnRegisterFailed: The instance fails to be deregistered.
+    - CreateTimeout: Creation of the instance times out.
+    - InitTimeout: Initialization of the instance times out.
+    - RegisterTimeout: Registration of the instance times out.
+    - InstallTimeout: Installation of the instance times out.
+    - UpdateTimeout: Upgrading of the instance times out.
+    - RollbackTimeout: Rollback of the instance times out.
+    - DeleteTimeout: Deletion of the instance times out.
+    - UnregisterTimeout: Deregistration of the instance times out.
+    - Starting: The instance is being started.
+    - Freezing: The instance is being frozen.
+    - Frozen: The instance is frozen.
+    - Restarting: The instance is being restarted.
+    - RestartFail: The instance fails to be restarted.
+    - Unhealthy: The instance is abnormal.
+    - RestartTimeout: Restart of the instance times out.
+    - Resizing: The instance specification is changing.
+    - ResizeFailed: The instance specification fails to be changed.
+    - ResizeTimeout: The instance specification change times out.
+  instances.[N].type
+    string    Gateway type.
+    
+    The default value is apig.
+```
 
 ## Output Examples
 

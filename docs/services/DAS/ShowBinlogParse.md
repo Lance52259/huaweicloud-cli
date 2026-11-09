@@ -45,8 +45,8 @@ hcloud DAS ShowBinlogParse --skeleton
 {
   "body": {
     "cur_page": 1,
-    "file_name": "value",
-    "per_page": 1
+    "file_name": "mysql-bin.000001",
+    "per_page": 10
   },
   "path": {
     "connection_id": "value",

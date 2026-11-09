@@ -67,19 +67,19 @@ hcloud VIS CreateStream --skeleton
 ```json
 {
   "body": {
-    "access_key": "value",
-    "access_type": "value",
-    "description": "value",
-    "encode_type": "value",
-    "name": "value",
-    "share_type": "value",
+    "access_key": "ALKJOWLKJSDNFGO******KSJDF",
+    "access_type": "RTMP",
+    "description": "",
+    "encode_type": "H264",
+    "name": "RTMP******",
+    "share_type": "PUBLIC",
     "tag": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "group",
+        "value": "number1"
       }
     ],
-    "url": "value"
+    "url": "https://xxxxxxxx.com/live"
   },
   "path": {
     "project_id": "value"

@@ -56,7 +56,7 @@ hcloud MetaStudio ConfirmFileUpload --skeleton
 ```json
 {
   "body": {
-    "state": "value"
+    "state": "CREATED"
   },
   "path": {
     "file_id": "value",

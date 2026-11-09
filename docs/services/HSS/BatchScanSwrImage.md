@@ -87,28 +87,28 @@ hcloud HSS BatchScanSwrImage --skeleton
 ```json
 {
   "body": {
-    "end_latest_scan_time": 1,
-    "end_latest_update_time": 1,
+    "end_latest_scan_time": 0,
+    "end_latest_update_time": 0,
     "image_info_list": [
       {
-        "image_name": "value",
-        "image_version": "value",
-        "instance_id": "value",
-        "instance_url": "value",
-        "namespace": "value"
+        "image_name": "string",
+        "image_version": "string",
+        "instance_id": "string",
+        "instance_url": "string",
+        "namespace": "string"
       }
     ],
-    "image_name": "value",
-    "image_size": 1,
-    "image_type": "value",
-    "image_version": "value",
+    "image_name": "string",
+    "image_size": 0,
+    "image_type": "string",
+    "image_version": "string",
     "latest_version": true,
-    "namespace": "value",
+    "namespace": "string",
     "operate_all": true,
-    "repo_type": "value",
-    "scan_status": "value",
-    "start_latest_scan_time": 1,
-    "start_latest_update_time": 1
+    "repo_type": "string",
+    "scan_status": "string",
+    "start_latest_scan_time": 0,
+    "start_latest_update_time": 0
   },
   "path": {
     "project_id": "value"

@@ -47,15 +47,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "resource_share_ids": [
       {}
     ],
     "resource_share_invitation_ids": [
       {}
     ],
-    "status": "value"
+    "status": "string"
   }
 }
 ```
@@ -72,6 +72,32 @@ hcloud RAM SearchResourceShareInvitation --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_share_invitations.[N].receiver_account_id
+    string    ID of the account that receives the resource sharing invitation.
+  resource_share_invitations.[N].resource_share_id
+    string    ID of the resource share.
+  resource_share_invitations.[N].resource_share_name
+    string    Name of the resource share.
+  resource_share_invitations.[N].resource_share_invitation_id
+    string    ID of the resource sharing invitation.
+  resource_share_invitations.[N].sender_account_id
+    string    ID of the account that sends a resource sharing invitation.
+  resource_share_invitations.[N].status
+    string    Status of the resource sharing invitation.
+  resource_share_invitations.[N].created_at
+    string    Time when the invitation was created.
+  resource_share_invitations.[N].updated_at
+    string    Time when the invitation was last updated.
+  page_info.previous_marker
+    string    Marker of the previous page.
+  page_info.next_marker
+    string    Marker of the next page.
+  page_info.current_count
+    integer    Number of pages.
+```
 
 ## Output Examples
 

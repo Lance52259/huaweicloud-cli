@@ -65,10 +65,10 @@ hcloud DWS AddQueueUserList --skeleton
 ```json
 {
   "body": {
-    "queue_name": "value",
+    "queue_name": "string",
     "user_list": [
       {
-        "user_name": "value"
+        "user_name": "user1"
       }
     ]
   },

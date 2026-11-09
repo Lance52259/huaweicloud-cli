@@ -62,9 +62,9 @@ hcloud CodeArtsRepo CreateDir/v4 --skeleton
 ```json
 {
   "body": {
-    "branch_name": "value",
-    "commit_message": "value",
-    "file_path": "value"
+    "branch_name": "string",
+    "commit_message": "string",
+    "file_path": "string"
   },
   "path": {
     "repository_id": 1
@@ -84,6 +84,12 @@ hcloud CodeArtsRepo CreateDir/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  
+    string    提交ID
+```
 
 ## 输出示例
 

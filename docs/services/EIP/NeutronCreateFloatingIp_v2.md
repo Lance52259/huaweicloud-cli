@@ -43,10 +43,10 @@ hcloud EIP NeutronCreateFloatingIp/v2 --skeleton
 {
   "body": {
     "floatingip": {
-      "fixed_ip_address": "value",
-      "floating_ip_address": "value",
-      "floating_network_id": "value",
-      "port_id": "value"
+      "fixed_ip_address": "string",
+      "floating_ip_address": "string",
+      "floating_network_id": "string",
+      "port_id": "string"
     }
   }
 }

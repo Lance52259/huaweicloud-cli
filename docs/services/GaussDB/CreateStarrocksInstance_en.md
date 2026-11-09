@@ -111,46 +111,46 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "az_code": "value",
-    "az_mode": "value",
+    "az_code": "cn-southwest-244c",
+    "az_mode": "single",
     "be_count": 1,
-    "be_flavor_id": "value",
+    "be_flavor_id": "b44cfde6-d250-313c-8d7a-cd216f071658",
     "be_volume": {
-      "capacity_in_gb": 1,
-      "io_type": "value"
+      "capacity_in_gb": 0,
+      "io_type": "string"
     },
-    "db_root_pwd": "value",
+    "db_root_pwd": "Test@123!",
     "engine": {
-      "type": "value",
-      "version": "value"
+      "type": "star-rocks",
+      "version": 1
     },
     "fe_count": 1,
-    "fe_flavor_id": "value",
+    "fe_flavor_id": "b44cfde6-d250-313c-8d7a-cd216f071658",
     "fe_volume": {
-      "capacity_in_gb": 1,
-      "io_type": "value"
+      "capacity_in_gb": 50,
+      "io_type": "SSD"
     },
     "ha": {
-      "mode": "value"
+      "mode": "Single"
     },
-    "name": "value",
+    "name": "htap-eca5",
     "pay_info": {
-      "is_auto_renew": "value",
-      "pay_model": "value",
-      "period": "value",
-      "period_type": "value"
+      "is_auto_renew": "string",
+      "pay_model": "string",
+      "period": "string",
+      "period_type": "string"
     },
-    "region_code": "value",
-    "security_group_id": "value",
+    "region_code": "string",
+    "security_group_id": "f8c849b1-56c1-4aab-a455-f4748df71ff1",
     "tags_info": {
       "sys_tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "_sys_enterprise_project_id",
+          "value": 0
         }
       ]
     },
-    "time_zone": "value"
+    "time_zone": "UTC+08:00"
   },
   "path": {
     "instance_id": "value",

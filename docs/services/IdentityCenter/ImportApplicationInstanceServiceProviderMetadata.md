@@ -43,7 +43,7 @@ hcloud IdentityCenter ImportApplicationInstanceServiceProviderMetadata --skeleto
 ```json
 {
   "body": {
-    "metadata": "value"
+    "metadata": "string"
   },
   "path": {
     "application_instance_id": "value",

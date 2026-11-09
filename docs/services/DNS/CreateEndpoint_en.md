@@ -48,15 +48,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "direction": "value",
+    "direction": "string",
     "ipaddresses": [
       {
-        "ip": "value",
-        "subnet_id": "value"
+        "ip": "string",
+        "subnet_id": "string"
       }
     ],
-    "name": "value",
-    "region": "value"
+    "name": "string",
+    "region": "string"
   }
 }
 ```

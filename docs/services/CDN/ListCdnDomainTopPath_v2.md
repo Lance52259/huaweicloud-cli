@@ -95,7 +95,7 @@ hcloud CDN ListCdnDomainTopPath/v2 --skeleton
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
     "service_area": "value",
     "start_time": 1,
@@ -117,6 +117,20 @@ hcloud CDN ListCdnDomainTopPath/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  top_path_summary.[N].path
+    string    **参数解释：**
+    top100 path访问路径
+    **取值范围：**
+    不涉及
+  top_path_summary.[N].value
+    integer    **参数解释：**
+    top100 path访问次数
+    **取值范围：**
+    不涉及
+```
 
 ## 输出示例
 
@@ -134,16 +148,6 @@ hcloud CDN ListCdnDomainTopPath/v2 --cli-profile=profileName --cli-jsonInput=req
       "value": 47677117273000
     }
   ]
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

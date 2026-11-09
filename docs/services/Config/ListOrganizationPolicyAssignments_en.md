@@ -68,6 +68,66 @@ hcloud Config ListOrganizationPolicyAssignments --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  organization_policy_assignments.[N].owner_id
+    string    Specifies the organization assignment creator.
+  organization_policy_assignments.[N].organization_id
+    string    Specifies the organization ID.
+  organization_policy_assignments.[N].organization_policy_assignment_urn
+    string    Specifies the unique ID of the organization assignment.
+  organization_policy_assignments.[N].organization_policy_assignment_id
+    string    Specifies the organization assignment ID.
+  organization_policy_assignments.[N].organization_policy_assignment_name
+    string    Specifies the organization assignment name.
+  organization_policy_assignments.[N].description
+    string    Specifies the description information.
+  organization_policy_assignments.[N].period
+    string    Specifies the trigger period.
+  organization_policy_assignments.[N].policy_filter.region_id
+    string    Specifies the region ID.
+  organization_policy_assignments.[N].policy_filter.resource_provider
+    string    Specifies the provider name.
+  organization_policy_assignments.[N].policy_filter.resource_type
+    string    Specifies the resource type.
+  organization_policy_assignments.[N].policy_filter.resource_id
+    string    Specifies the resource ID.
+  organization_policy_assignments.[N].policy_filter.tag_key
+    string    Specifies the tag key.
+  organization_policy_assignments.[N].policy_filter.tag_value
+    string    Specifies the tag value.
+  organization_policy_assignments.[N].policy_filter_v2.region_ids.[N]
+    array<string>    Specifies the region ID.
+  organization_policy_assignments.[N].policy_filter_v2.resource_types.[N]
+    array<string>    Specifies the resource type.For example: iam.users
+  organization_policy_assignments.[N].policy_filter_v2.resource_ids.[N]
+    array<string>    Specifies the resource ID.
+  organization_policy_assignments.[N].policy_filter_v2.tag_key_logic
+    string    The logical relationship when parameter tags takes multiple values, for example: When the tags is "tags.1.key":"a", "tags.1.values":"a", "tags.2.key":"b", "tags.2.values":"b", if this parameter is set to AND, it means that the rule only applies to resources bound with both tags a:a and b:b. If not specified, the default logic is OR.
+  organization_policy_assignments.[N].policy_filter_v2.tags.[N].key
+    string    Specifies the tag key.
+  organization_policy_assignments.[N].policy_filter_v2.tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tag_key_logic
+    string    The logical relationship when parameter exclude_tags takes multiple values, for example: When the exclude_tags is "exclude_tags.1.key":"a", "exclude_tags.1.values":"a", "exclude_tags.2.key":"b", "exclude_tags.2.values":"b", if this parameter is set to AND, it means that the rule excludes resources that are bound with the tags a:a and b:b. If not specified, the default logic is OR.
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tags.[N].key
+    string    Specifies the tag key.
+  organization_policy_assignments.[N].policy_filter_v2.exclude_tags.[N].values.[N]
+    array<string>    Specifies the tag value.
+  organization_policy_assignments.[N].parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  organization_policy_assignments.[N].policy_definition_id
+    string    Specifies the policy ID.
+  organization_policy_assignments.[N].created_at
+    string    Specifies the creation time.
+  organization_policy_assignments.[N].updated_at
+    string    Specifies the update time.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

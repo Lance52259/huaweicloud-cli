@@ -101,15 +101,15 @@ hcloud SIS RecognizeShortAudio --skeleton
 {
   "body": {
     "config": {
-      "add_punc": "value",
-      "audio_format": "value",
-      "auto_language_detect": "value",
-      "digit_norm": "value",
-      "need_word_info": "value",
-      "property": "value",
-      "vocabulary_id": "value"
+      "add_punc": "yes",
+      "audio_format": "pcm16k16bit",
+      "auto_language_detect": "yes",
+      "digit_norm": "yes",
+      "need_word_info": "yes",
+      "property": "chinese_16k_general",
+      "vocabulary_id": "string"
     },
-    "data": "value"
+    "data": "string"
   },
   "path": {
     "project_id": "value"

@@ -100,11 +100,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "disaster_type": "value",
-    "dr_ip": "value",
-    "dr_task_name": "value",
-    "dr_user_name": "value",
-    "dr_user_password": "value"
+    "disaster_type": "stream",
+    "dr_ip": "string",
+    "dr_task_name": "string",
+    "dr_user_name": "string",
+    "dr_user_password": "string"
   },
   "path": {
     "instance_id": "value",

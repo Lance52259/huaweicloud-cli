@@ -32,6 +32,15 @@ hcloud CodeArtsRepo UpdateHttpsPasswordSetting/v4 --cli-profile=profileName --ht
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    **Definition:**
+    Whether to use the HTTPS authentication mode: **true** or **false**.
+    **Value range:**
+    1 to 1,000 characters.
+```
 
 ## Output Examples
 

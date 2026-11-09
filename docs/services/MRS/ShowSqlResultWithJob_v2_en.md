@@ -33,6 +33,12 @@ hcloud MRS ShowSqlResultWithJob/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  sql_results
+    object    SQL statement query result.
+```
 
 ## Output Examples
 

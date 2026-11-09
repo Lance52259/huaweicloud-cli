@@ -104,18 +104,18 @@ hcloud Workspace BatchUpdateTargetOfPolicyGroup --skeleton
   "body": {
     "add": [
       {
-        "target_domain": "value",
-        "target_id": "value",
-        "target_name": "value",
-        "target_type": "value"
+        "target_domain": "string",
+        "target_id": "string",
+        "target_name": "string",
+        "target_type": "INSTANCE"
       }
     ],
     "delete": [
       {
-        "target_domain": "value",
-        "target_id": "value",
-        "target_name": "value",
-        "target_type": "value"
+        "target_domain": "string",
+        "target_id": "string",
+        "target_name": "string",
+        "target_type": "INSTANCE"
       }
     ]
   },

@@ -473,72 +473,72 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "grxxx",
     "location": {
-      "height": 1,
-      "left": 1,
-      "top": 1,
-      "width": 1
+      "height": "3",
+      "left": "1",
+      "top": "0",
+      "width": "3"
     },
-    "metric_display_mode": "value",
+    "metric_display_mode": "single",
     "metrics": [
       {
         "alias": [
           {}
         ],
         "dimensions": {
-          "filter_type": "value",
-          "name": "value",
+          "filter_type": "all_instances",
+          "name": "cluster,instance",
           "values": [
             {}
           ]
         },
         "extra_info": {
-          "custom_proc_name": "value",
-          "metric_prefix": "value",
-          "metric_type": "value",
-          "origin_metric_name": "value"
+          "custom_proc_name": "xxxx",
+          "metric_prefix": "xxxx",
+          "metric_type": "xxxx",
+          "origin_metric_name": "xxxx"
         },
         "last_week_compare_enable": true,
-        "metric_dimension": "value",
-        "metric_name": "value",
-        "namespace": "value",
-        "order": "value",
-        "rollup_dimension": "value",
+        "metric_dimension": "cluster,instance",
+        "metric_name": "cpu_util,disk_util",
+        "namespace": "SYS.XXX",
+        "order": "asc",
+        "rollup_dimension": "instance_id",
         "rollup_enable": true,
-        "rollup_filter": "value",
-        "top_num": 1,
-        "topn_metric_name": "value",
-        "unit": "value",
-        "y_axis_position": "value",
+        "rollup_filter": "sum",
+        "top_num": "10",
+        "topn_metric_name": "cpu_util",
+        "unit": "byte/s",
+        "y_axis_position": "left",
         "yesterday_compare_enable": true
       }
     ],
     "properties": {
-      "description": "value",
-      "filter": "value",
+      "description": "Simple graph description.",
+      "filter": "topN",
       "is_all_compare_enable": true,
       "last_week_compare_enable": true,
-      "legend_location": "value",
+      "legend_location": "hide",
       "legend_values": [
         {}
       ],
-      "order": "value",
+      "order": "asc",
       "thresholds": [
         {
-          "threshold": 1,
-          "threshold_color": "value"
+          "threshold": 90,
+          "threshold_color": "#F23030"
         }
       ],
-      "topN": 1,
+      "topN": "10",
       "yesterday_compare_enable": true
     },
-    "threshold": 1,
+    "threshold": 90,
     "threshold_enabled": true,
-    "title": "value",
-    "unit": "value",
-    "view": "value",
-    "widget_id": "value"
+    "title": "xxx-cpu",
+    "unit": "byte/s",
+    "view": "bar",
+    "widget_id": "wg40rKyIuA6hZ8ejnaxvb5Ps"
   },
   "path": {
     "project_id": "value"

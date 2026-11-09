@@ -18,20 +18,20 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Specifies the domain ID.
-  --ep_id.[N]
-    optional    array<string>    query    Specifies the list of enterprise project IDs.
+  --ep_id
+    optional    array    query    Specifies the list of enterprise project IDs.
   --id
     optional    string    query    Specifies the resource ID.
   --name
     optional    string    query    Specifies the resource name.
-  --project_id.[N]
-    optional    array<string>    query    Specifies the project ID.
-  --region_id.[N]
-    optional    array<string>    query    Specifies the region ID list.
-  --tags.[N]
-    optional    array<string>    query    Specifies tags.
-  --type.[N]
-    optional    array<string>    query    Specifies the resource type (provider.type).
+  --project_id
+    optional    array    query    Specifies the project ID.
+  --region_id
+    optional    array    query    Specifies the region ID list.
+  --tags
+    optional    array    query    Specifies tags.
+  --type
+    optional    array    query    Specifies the resource type (provider.type).
 ```
 
 ## Examples
@@ -54,21 +54,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "domain_id": "value"
   },
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "id": "value",
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -87,6 +87,12 @@ hcloud Config CountAllResources --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    Specifies the total number of resources.
+```
 
 ## Output Examples
 

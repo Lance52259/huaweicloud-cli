@@ -31,6 +31,28 @@ hcloud DDM ShowRiskInfo --cli-profile=profileName --project_id=value --instance_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  risks.[N].engine_name
+    string    Engine Name。
+  risks.[N].engine_version
+    string    Current Engine Version。
+  risks.[N].guidance
+    string    Guidance Link。
+  risks.[N].influence
+    string    Upgrade Impact。
+  risks.[N].instance_id
+    string    instance ID。
+  risks.[N].level
+    integer    Risk Level。
+  risks.[N].service_impact_duration
+    string    Business Impact Duration。
+  risks.[N].suggest
+    string    Recommended Upgrade Reason。
+  risks.[N].upgrade_duration
+    string    Upgrade Duration。
+```
 
 ## Output Examples
 

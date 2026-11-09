@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compress": "value",
-    "data_path": "value",
-    "data_type": "value",
-    "database_name": "value",
-    "export_mode": "value",
-    "queue_name": "value",
-    "table_name": "value",
+    "compress": "gzip",
+    "data_path": "s3a://home/data1/DLI/test",
+    "data_type": "cvs",
+    "database_name": "db2",
+    "export_mode": "Overwrite",
+    "queue_name": "queue1",
+    "table_name": "day1.cvs",
     "with_column_header": true
   },
   "path": {

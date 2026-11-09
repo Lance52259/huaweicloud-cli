@@ -38,6 +38,83 @@ hcloud AIDataLake ShowAuraDataframeJob --cli-profile=profileName --job_id=value 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    **参数解释**：作业ID。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128的任意字符组合。
+    **默认取值**：不涉及。
+  name
+    string    **参数解释**：作业名称。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128的任意字符组合。
+    **默认取值**：不涉及。
+  description
+    string    **参数解释**：描述信息。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0-1024的任意字符组合，不包含“!”、“<”、“>”、“=”、“&”、“"”、“'”。
+    **默认取值**：不涉及。
+  status
+    string    **参数解释**：作业状态。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128的任意字符组合。
+    **默认取值**：不涉及。
+  entrypoint
+    string    **参数解释**：作业启动命令。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~1024的任意字符组合。
+    **默认取值**：不涉及。
+  duration
+    integer    **参数解释**：运行时长，单位：秒。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  create_user.domain_name
+    string    **参数解释**：账户名称。
+    **约束限制**：不涉及。
+    **取值范围**：长度为[0,64]个字符。
+    **默认取值**：不涉及。
+  create_user.domain_id
+    string    **参数解释**：账号ID。
+    **约束限制**：不涉及。
+    **取值范围**：长度为[1,36]的数字、英文字符和中划线(-)的组合。
+    **默认取值**：不涉及。
+  create_user.user_name
+    string    **参数解释**：用户名称。
+    **约束限制**：不涉及。
+    **取值范围**：长度为[0,64]个字符。
+    **默认取值**：不涉及。
+  create_user.user_id
+    string    **参数解释**：用户ID。
+    **约束限制**：不涉及。
+    **取值范围**：长度为[1,36]的数字、英文字符和中划线(-)的组合。
+    **默认取值**：不涉及。
+  create_time
+    string    **参数解释**：资源创建时间，使用UTC时间，ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSXXX，例如：2025-01-10T03:37:12.000+00:00。
+    **取值范围**：不涉及。
+  start_time
+    string    **参数解释**：作业开始执行的时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  end_time
+    string    **参数解释**：结束时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  execution_result.exit_code
+    string    **参数解释**：作业执行退出码。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128的任意字符组合。
+    **默认取值**：不涉及。
+  execution_result.error_msg
+    string    **参数解释**：作业执行错误信息。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~1024的任意字符组合。
+    **默认取值**：不涉及。
+```
 
 ## 输出示例
 
@@ -62,6 +139,57 @@ hcloud AIDataLake ShowAuraDataframeJob --cli-profile=profileName --job_id=value 
   "name": "my-dataframe-job",
   "start_time": "2026-07-28T10:01:00Z",
   "status": "SUCCEEDED"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

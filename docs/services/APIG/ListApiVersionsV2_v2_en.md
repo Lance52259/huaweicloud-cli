@@ -73,6 +73,32 @@ hcloud APIG ListApiVersionsV2/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  api_versions.[N].api_id
+    string    API ID.
+  api_versions.[N].env_id
+    string    ID of the environment in which the API has been published.
+  api_versions.[N].env_name
+    string    Name of the environment in which the API has been published.
+  api_versions.[N].publish_time
+    string    Publication time.
+  api_versions.[N].remark
+    string    Description about the publication.
+  api_versions.[N].status
+    integer    Version status.
+    - 1: effective
+    - 2: not effective
+  api_versions.[N].version_id
+    string    API version ID.
+  api_versions.[N].version_no
+    string    API version.
+```
 
 ## Output Examples
 

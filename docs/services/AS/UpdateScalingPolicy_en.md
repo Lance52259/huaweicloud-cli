@@ -62,21 +62,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_id": "value",
-    "cool_down_time": 1,
+    "alarm_id": "string",
+    "cool_down_time": 0,
     "scaling_policy_action": {
       "instance_number": 1,
-      "instance_percentage": 1,
-      "operation": "value"
+      "instance_percentage": 0,
+      "operation": "ADD"
     },
-    "scaling_policy_name": "value",
-    "scaling_policy_type": "value",
+    "scaling_policy_name": "string",
+    "scaling_policy_type": "ALARM",
     "scheduled_policy": {
-      "end_time": "value",
-      "launch_time": "value",
-      "recurrence_type": "value",
-      "recurrence_value": "value",
-      "start_time": "value"
+      "end_time": "string",
+      "launch_time": "string",
+      "recurrence_type": "Daily",
+      "recurrence_value": "string",
+      "start_time": "string"
     }
   },
   "path": {

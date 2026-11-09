@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "incident_num": "value",
-    "operate_key": "value",
-    "operator": "value",
+    "incident_num": "IM202401121015200199403234",
+    "operate_key": "acceptedIncident1",
+    "operator": "25819b46251b46218bf6ad238ddd860c",
     "parameter": {
       "{*}": "value"
     }

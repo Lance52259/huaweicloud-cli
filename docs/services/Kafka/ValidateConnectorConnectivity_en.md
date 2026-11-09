@@ -145,24 +145,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "task": {
-      "bootstrap_servers": "value",
-      "cluster_name": "value",
-      "compression_type": "value",
-      "consumer_strategy": "value",
-      "current_cluster_name": "value",
-      "direction": "value",
-      "instance_id": "value",
+      "bootstrap_servers": "string",
+      "cluster_name": "string",
+      "compression_type": "string",
+      "consumer_strategy": "string",
+      "current_cluster_name": "string",
+      "direction": "string",
+      "instance_id": "string",
       "provenance_header_enabled": true,
       "rename_topic_enabled": true,
-      "replication_factor": 1,
-      "sasl_mechanism": "value",
-      "security_protocol": "value",
+      "replication_factor": 0,
+      "sasl_mechanism": "string",
+      "security_protocol": "string",
       "sync_consumer_offsets_enabled": true,
-      "task_num": 1,
-      "topics_mapping": "value",
-      "user_name": "value"
+      "task_num": 0,
+      "topics_mapping": "string",
+      "user_name": "string"
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "instance_id": "value",

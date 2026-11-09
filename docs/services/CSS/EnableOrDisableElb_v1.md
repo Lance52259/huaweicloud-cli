@@ -48,10 +48,10 @@ hcloud CSS EnableOrDisableElb/v1 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
-    "elb_id": "value",
+    "agency": "string",
+    "elb_id": "string",
     "enable": true,
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

@@ -59,13 +59,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "snat_rule": {
-      "cidr": "value",
-      "description": "value",
-      "floating_ip_id": "value",
-      "global_eip_id": "value",
-      "nat_gateway_id": "value",
-      "network_id": "value",
-      "source_type": 1
+      "cidr": "string",
+      "description": "snat rule description",
+      "floating_ip_id": "string",
+      "global_eip_id": "string",
+      "nat_gateway_id": "0adefb29-a6c2-48a5-8637-2be67fa03fec",
+      "network_id": "3faa719d-6d18-4ccb-a5c7-33e65a09663e",
+      "source_type": 0
     }
   },
   "path": {

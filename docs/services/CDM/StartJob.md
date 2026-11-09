@@ -42,7 +42,7 @@ hcloud CDM StartJob --skeleton
 ```json
 {
   "body": {
-    "variables": "value"
+    "variables": {}
   },
   "path": {
     "cluster_id": "value",

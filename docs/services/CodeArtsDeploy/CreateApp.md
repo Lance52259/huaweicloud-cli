@@ -82,39 +82,39 @@ hcloud CodeArtsDeploy CreateApp --skeleton
 ```json
 {
   "body": {
-    "agency_urn": "value",
+    "agency_urn": "string",
     "arrange_infos": [
       {
-        "ansible_type": 1,
-        "deploy_system": "value",
+        "ansible_type": 0,
+        "deploy_system": "string",
         "operation_list": [
           {
-            "code": "value",
-            "description": "value",
-            "entrance": "value",
-            "id": "value",
-            "module_id": "value",
-            "name": "value",
-            "params": "value",
-            "version": "value"
+            "code": "string",
+            "description": "string",
+            "entrance": "string",
+            "id": "string",
+            "module_id": "string",
+            "name": "string",
+            "params": "string",
+            "version": "string"
           }
         ],
-        "template_id": "value"
+        "template_id": "string"
       }
     ],
-    "create_type": "value",
-    "description": "value",
-    "group_id": "value",
+    "create_type": "template",
+    "description": "string",
+    "group_id": "string",
     "is_draft": true,
-    "name": "value",
-    "project_id": "value",
-    "slave_cluster_id": "value",
-    "slave_resource_type": "value",
-    "timeout": 1,
+    "name": "templateTest",
+    "project_id": "6039d4480efc4dddb178abff98719913",
+    "slave_cluster_id": "9fee11a3722749598cd8468311e082d9",
+    "slave_resource_type": "string",
+    "timeout": 0,
     "trigger": {
-      "artifact_source_system": "value",
-      "artifact_type": "value",
-      "trigger_source": "value"
+      "artifact_source_system": "string",
+      "artifact_type": "string",
+      "trigger_source": "string"
     }
   }
 }

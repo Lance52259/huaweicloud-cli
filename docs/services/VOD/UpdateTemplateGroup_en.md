@@ -102,35 +102,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auto_encrypt": 1,
+    "auto_encrypt": 0,
     "common": {
-      "audio_codec": "value",
-      "hls_interval": 1,
-      "pvc": "value",
-      "pvc_version": "value",
-      "video_codec": "value"
+      "audio_codec": "AAC",
+      "hls_interval": 0,
+      "pvc": "0",
+      "pvc_version": "string",
+      "video_codec": "H264"
     },
-    "description": "value",
-    "group_id": "value",
-    "name": "value",
+    "description": "string",
+    "group_id": "string",
+    "name": "string",
     "quality_info_list": [
       {
         "audio": {
-          "bitrate": 1,
-          "channels": 1,
-          "sample_rate": 1
+          "bitrate": 0,
+          "channels": 0,
+          "sample_rate": 0
         },
-        "format": "value",
+        "format": "MP4",
         "video": {
-          "bitrate": 1,
-          "frame_rate": 1,
-          "height": 1,
-          "quality": "value",
-          "width": 1
+          "bitrate": 0,
+          "frame_rate": 0,
+          "height": 0,
+          "quality": "FULL_HD",
+          "width": 0
         }
       }
     ],
-    "status": "value",
+    "status": "1",
     "watermark_template_ids": [
       {}
     ]

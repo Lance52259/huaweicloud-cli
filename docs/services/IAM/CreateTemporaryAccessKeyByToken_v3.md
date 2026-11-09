@@ -79,17 +79,17 @@ hcloud IAM CreateTemporaryAccessKeyByToken/v3 --skeleton
                   ]
                 }
               },
-              "Effect": "value",
+              "Effect": "Allow",
               "Resource": [
                 {}
               ]
             }
           ],
-          "Version": "value"
+          "Version": "1.1"
         },
         "token": {
-          "duration_seconds": 1,
-          "id": "value"
+          "duration_seconds": 3600,
+          "id": "MIIDkgYJKoZIhvcNAQcCoIIDgzCCA38CAQExDTALBglghkgBZQMEAgEwgXXXXX..."
         }
       }
     }

@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "reconfigure": {
-      "agency": "value",
-      "reboot": true
+      "agency": "string",
+      "reboot": false
     }
   },
   "path": {

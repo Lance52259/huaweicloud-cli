@@ -36,69 +36,61 @@ hcloud DLI ListJobResources --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  groups
-    array    Uploaded package groups of a user.
-  groups.create_time
+  groups.[N].create_time
     integer    -
-  groups.details
-    array    -
-  groups.details.create_time
+  groups.[N].details.[N].create_time
     integer    UNIX timestamp when a resource package is uploaded.
-  groups.details.owner
+  groups.[N].details.[N].owner
     string    Owner of a resource package.
-  groups.details.resource_name
+  groups.[N].details.[N].resource_name
     string    Resource name.
-  groups.details.resource_type
+  groups.[N].details.[N].resource_type
     string    Resource type.
-  groups.details.status
+  groups.[N].details.[N].status
     string    Value UPLOADING indicates that the resource package group is being uploaded. Value READY indicates that the resource package has been uploaded. Value FAILED indicates that the resource package fails to be uploaded.
-  groups.details.underlying_name
+  groups.[N].details.[N].underlying_name
     string    Name of the resource packages in a queue.
-  groups.details.update_time
+  groups.[N].details.[N].update_time
     integer    UNIX timestamp when the uploaded resource package is updated.
-  groups.group_name
+  groups.[N].group_name
     string    -
-  groups.is_async
+  groups.[N].is_async
     boolean    -
-  groups.owner
+  groups.[N].owner
     string    -
-  groups.resources
-    array    -
-  groups.status
+  groups.[N].resources.[N]
+    array<string>    -
+  groups.[N].status
     string    -
-  groups.update_time
+  groups.[N].update_time
     integer    -
-  modules
-    array    List of built-in resource groups.
-  modules.create_time
+  modules.[N].create_time
     integer    UNIX time when a module package is uploaded.
-  modules.description
+  modules.[N].description
     string    Module description.
-  modules.module_name
+  modules.[N].module_name
     string    Module name.
-  modules.module_type
+  modules.[N].module_type
     string    Module type.
-  modules.resources
-    array    List of names of resource packages contained in the group.
-  modules.status
+  modules.[N].resources.[N]
+    array<string>    List of names of resource packages contained in the group.
+  modules.[N].status
     string    Value UPLOADING indicates that the module package is being uploaded. Value READY indicates that the module package has been uploaded. Value FAILED indicates that the module package fails to be uploaded.
-  modules.update_time
+  modules.[N].update_time
     integer    UNIX time when a module package is updated.
-  resources
-    array    List of uploaded user resources.
-  resources.create_time
+  resources.[N].create_time
     integer    UNIX timestamp when a resource package is uploaded.
-  resources.owner
+  resources.[N].owner
     string    Owner of a resource package.
-  resources.resource_name
+  resources.[N].resource_name
     string    Resource name.
-  resources.resource_type
+  resources.[N].resource_type
     string    Resource type.
-  resources.status
+  resources.[N].status
     string    Value UPLOADING indicates that the resource package group is being uploaded. Value READY indicates that the resource package has been uploaded. Value FAILED indicates that the resource package fails to be uploaded.
-  resources.underlying_name
+  resources.[N].underlying_name
     string    Name of the resource packages in a queue.
-  resources.update_time
+  resources.[N].update_time
     integer    UNIX timestamp when the uploaded resource package is updated.
   total
     integer    Total number of returned resource packages.

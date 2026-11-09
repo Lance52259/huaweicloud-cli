@@ -77,6 +77,12 @@ hcloud GaussDBforNoSQL ShowIpNumRequirement --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    Number of IP addresses used.
+```
 
 ## Output Examples
 
@@ -85,22 +91,6 @@ hcloud GaussDBforNoSQL ShowIpNumRequirement --cli-profile=profileName --cli-json
 ```json
 {
   "count": 3
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

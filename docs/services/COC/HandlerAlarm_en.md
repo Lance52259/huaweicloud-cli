@@ -69,30 +69,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "associated_task_enterprise_project_id": "value",
-    "associated_task_id": "value",
-    "associated_task_name": "value",
-    "associated_task_type": "value",
+    "associated_task_enterprise_project_id": "Customization",
+    "associated_task_id": "Customization",
+    "associated_task_name": "patch",
+    "associated_task_type": "script",
     "input_param": {
       "{*}": "value"
     },
-    "region_id": "value",
-    "runbook_instance_mode": "value",
+    "region_id": "string",
+    "runbook_instance_mode": "mode",
     "sub_task_info": {
-      "sub_associated_task_id": "value",
-      "sub_associated_task_name": "value",
-      "sub_associated_task_type": "value",
-      "sub_task_type": "value"
+      "sub_associated_task_id": "string",
+      "sub_associated_task_name": "string",
+      "sub_associated_task_type": "CUSTOMIZATION",
+      "sub_task_type": "script"
     },
     "target_instances": [
       {
-        "batch_strategy": "value",
-        "order_no": 1,
-        "target_instances": "value",
-        "target_selection": "value"
+        "batch_strategy": "AUTO_BATCH",
+        "order_no": 0,
+        "target_instances": "string",
+        "target_selection": "ALL"
       }
     ],
-    "task_type": "value"
+    "task_type": "script"
   },
   "path": {
     "alarm_id": "value"

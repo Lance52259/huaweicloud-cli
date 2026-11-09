@@ -58,21 +58,21 @@ hcloud Workspace UpdateProvider --skeleton
 ```json
 {
   "body": {
-    "api_key": "value",
-    "api_type": "value",
-    "base_url": "value",
+    "api_key": "sk-new-key-xxxxxxxx",
+    "api_type": "OpenAI",
+    "base_url": "https://api-ap-southeast-1.modelarts-maas.com/v2",
     "custom_config": {
-      "auth_header": "value",
-      "auth_prefix": "value",
+      "auth_header": "Authorization",
+      "auth_prefix": "Bearer",
       "headers": {
         "{*}": "value"
       },
-      "model_id_field": "value",
-      "model_list_api": "value",
-      "model_name_field": "value"
+      "model_id_field": "id",
+      "model_list_api": "https://api-ap-southeast-1.modelarts-maas.com/v2/models",
+      "model_name_field": "id"
     },
-    "provider_id": "value",
-    "provider_name": "value"
+    "provider_id": "hw_maas",
+    "provider_name": "华为云MAAS（已更新）"
   },
   "path": {
     "provider_id": "value"

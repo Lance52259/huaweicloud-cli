@@ -49,8 +49,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "databases_instance_infos": [
       {
-        "current_version": "value",
-        "instance_id": "value"
+        "current_version": "string",
+        "instance_id": "string"
       }
     ],
     "delay": true

@@ -16,18 +16,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
-  --ep_id.[N]
-    optional    array<string>    query    Enterprise project ID list
+  --ep_id
+    optional    array    query    Enterprise project ID list
   --name
     optional    string    query    Resource name
-  --project_id.[N]
-    optional    array<string>    query    Project ID
-  --region_id.[N]
-    optional    array<string>    query    Region ID list
-  --tags.[N]
-    optional    array<string>    query    Tag list
-  --type.[N]
-    optional    array<string>    query    Resource type (provider.type)
+  --project_id
+    optional    array    query    Project ID
+  --region_id
+    optional    array    query    Region ID list
+  --tags
+    optional    array    query    Tag list
+  --type
+    optional    array    query    Resource type (provider.type)
 ```
 
 ## Examples
@@ -47,20 +47,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "ep_id.[N]": [
+    "ep_id": [
       "value1"
     ],
     "name": "value",
-    "project_id.[N]": [
+    "project_id": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
-    "type.[N]": [
+    "type": [
       "value1"
     ]
   }
@@ -79,6 +79,18 @@ hcloud RC CollectAllResourcesSummary --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].provider
+    string    Cloud service name
+  [N].types.[N].type
+    string    Resource type name
+  [N].types.[N].regions.[N].region_id
+    string    Region ID
+  [N].types.[N].regions.[N].count
+    integer    Number of this resource type in the current region
+```
 
 ## Output Examples
 

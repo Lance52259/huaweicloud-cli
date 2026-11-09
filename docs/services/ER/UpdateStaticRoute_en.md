@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "route": {
-      "attachment_id": "value",
-      "description": "value",
-      "is_blackhole": true
+      "attachment_id": "string",
+      "description": "string",
+      "is_blackhole": false
     }
   },
   "path": {
@@ -72,6 +72,40 @@ hcloud ER UpdateStaticRoute --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  route.id
+    string    Route ID
+  route.type
+    string    Route type
+  route.state
+    string    Route status
+  route.is_blackhole
+    boolean    Whether the route is a blackhole route
+  route.destination
+    string    Destination address of the route
+  route.attachments.[N].resource_id
+    string    Attached resource ID
+  route.attachments.[N].resource_type
+    string    Attachment type:
+    - **vpc**: VPC attachment
+    - **vpn**: VPN gateway attachment
+    - **vgw**: virtual gateway attachment
+    - **peering**: peering connection attachment. A cloud connection is used to connect two enterprise routers from different regions.
+  route.attachments.[N].attachment_id
+    string    Attachment ID
+  route.route_table_id
+    string    Route table ID
+  route.created_at
+    string    Creation time
+  route.updated_at
+    string    Update time
+  route.description
+    string    Route description
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

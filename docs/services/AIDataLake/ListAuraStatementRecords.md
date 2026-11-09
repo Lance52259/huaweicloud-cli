@@ -108,7 +108,7 @@ hcloud AIDataLake ListAuraStatementRecords --skeleton
     "session_id": "value",
     "source": 1,
     "start_time": 1,
-    "statement_id": "value",
+    "statement_id": "e74ca346-xxxx-xxxx-b602-0b64dbbb8587",
     "status": "value"
   }
 }
@@ -126,9 +126,144 @@ hcloud AIDataLake ListAuraStatementRecords --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  current_count
+    integer    **参数解释**：本次查询记录总数。
+    **取值范围**：1~100。
+  next_marker
+    string    **参数解释**：下一页查询marker值，若为空表示当前已是最后一页。
+    **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、连字符。
+  records.[N].id
+    string    **参数解释**：Sql执行StatementID。
+    **取值范围**：不涉及。
+  records.[N].workspace_id
+    string    **参数解释**：工作空间ID。
+    **取值范围**：长度为1~36的英文字母、数字和中划线的组合。
+  records.[N].endpoint_id
+    string    **参数解释**：端点ID。
+    **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、连字符。
+  records.[N].session_id
+    string    **参数解释**：Session的ID。
+    **取值范围**：长度为1~36个字符，支持大小写英文字母、数字、连字符。
+  records.[N].database_name
+    string    **参数解释**：数据库名称。
+    **取值范围**：长度为1~256个字符，支持大小写英文字母、数字、下划线。
+  records.[N].statement_content
+    string    **参数解释**：sql脚本内容。
+    **取值范围**：长度为1~256个字符，支持大小写英文字母、数字、下划线。
+  records.[N].dpu_duration
+    string    **参数解释**：dpu时。
+    **取值范围**：不涉及。
+  records.[N].duration
+    string    **参数解释**：执行时长。
+    **取值范围**：不涉及。
+  records.[N].dpu_cost
+    string    **参数解释**：费用。
+    **取值范围**：不涉及。
+  records.[N].status
+    string    **参数解释**：Sql执行状态。
+    **取值范围**：
+      - CANCELED：取消。
+      - FAILED：失败。
+      - SUCCESSFUL：成功。
+      - RUNNING：运行中。
+      - SUBMITTED：提交。
+      - ERROR：错误。
+  records.[N].user_name
+    string    **参数解释**：用户名称。
+    **取值范围**：长度为1~64个字符，支持大小写英文字母、数字、下划线。
+  records.[N].create_time
+    string    **参数解释**：sql创建时间，用于记录sql语句创建时间。
+    **取值范围**：unix时间戳，单位为毫秒。
+  records.[N].start_time
+    string    **参数解释**：sql执行开始时间，时间戳，单位：毫秒。
+    **取值范围**：不涉及。
+  records.[N].finish_time
+    string    **参数解释**：sql执行结束时间，时间戳，单位：毫秒。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "current_count": 0,
+  "next_marker": "e74ca346-xxxx-xxxx-b602-0b64dbbb8587",
+  "records": [
+    {
+      "create_time": "2023-05-30T12:24:30.401Z",
+      "database_name": "db1",
+      "dpu_cost": null,
+      "dpu_duration": null,
+      "duration": null,
+      "endpoint_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+      "finish_time": "2023-05-30T12:24:30.401Z",
+      "id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e",
+      "session_id": "bc8111bf-3601-4905-8ddd-b41d3e636a4f",
+      "start_time": "2023-05-30T12:24:30.401Z",
+      "statement_content": "schema",
+      "status": null,
+      "user_name": "user1",
+      "workspace_id": "e935d0ef-f4eb-4b95-aff1-9d33ae9f57a6"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

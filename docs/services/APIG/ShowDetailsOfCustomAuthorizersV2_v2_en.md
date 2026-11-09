@@ -33,6 +33,65 @@ hcloud APIG ShowDetailsOfCustomAuthorizersV2/v2 --cli-profile=profileName --proj
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  authorizer_alias_uri
+    string    Function alias URN.
+    
+    If both a function alias URN and version are passed, the alias URN will be used and the version will be ignored.
+  authorizer_type
+    string    Type of the custom authentication. Currently, only the function type FUNC is supported.
+  authorizer_uri
+    string    Function URN.
+  authorizer_version
+    string    Function version.
+    
+    If both a function alias URN and version are passed, the alias URN will be used and the version will be ignored.
+  identities.[N].location
+    string    Parameter location.
+  identities.[N].name
+    string    Parameter name.
+  identities.[N].validation
+    string    Parameter verification expression. The default value is null, indicating that no verification is performed.
+  ld_api_id
+    string    Custom backend ID.
+    
+    Currently, this parameter is not supported.
+  name
+    string    Custom authorizer name.
+    
+    It can contain 3 to 64 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  need_body
+    boolean    Indicates whether to send the body.
+  network_type
+    string    Function network architecture:
+    - V1: non-VPC
+    - V2: VPC
+  ttl
+    integer    Maximum cache age.
+  type
+    string    Custom authorizer type.
+    
+    - FRONTEND
+    - BACKEND
+    
+    Modification is not allowed.
+  user_data
+    string    User data.
+  create_time
+    string    Creation time.
+  id
+    string    Custom authorizer ID.
+  roma_app_id
+    string    ID of the application to which the custom authorizer belongs.
+    
+    Currently, this parameter is not supported.
+  roma_app_name
+    string    Name of the application to which the custom authorizer belongs.
+    
+    Currently, this parameter is not supported.
+```
 
 ## Output Examples
 

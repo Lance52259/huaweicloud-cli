@@ -81,10 +81,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "parallel_max": 1,
-    "parallel_min": 1,
-    "small_cu_percentage": 1,
-    "small_cu_rows_limit": 1
+    "parallel_max": 0,
+    "parallel_min": 0,
+    "small_cu_percentage": 0,
+    "small_cu_rows_limit": 0
   },
   "path": {
     "cluster_id": "value",

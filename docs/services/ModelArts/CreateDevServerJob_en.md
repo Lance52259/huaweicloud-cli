@@ -26,7 +26,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    array<string>    body    The list of DevServer instance IDs.
   --type
     required    string    body    **Definition**: Task template type.
-    **Constraints**: ^[-_.a-zA-Z0-9]{1,64}$
+    **Constraints**: The length is limited to 512 characters and cannot contain special characters &<>"'/.
     **Range**: **COMMON**, **SERVICE_DEPLOY**, and others.
     **Default Value**: N/A.
   --description
@@ -57,21 +57,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "is_reboot": true,
     "items": [
       {
         "spec": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       }
     ],
-    "name": "value",
+    "name": "string",
     "server_ids": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value"
@@ -132,9 +132,9 @@ Successful response (HTTP 200) fields:
   tasks.[N].message
     string    Output information.
   tasks.[N].create_at
-    string    Creation time.
+    integer    Creation time.
   tasks.[N].update_at
-    string    Update time.
+    integer    Update time.
   template_id
     string    **Definition**: Task template ID.
     **Range**: N/A

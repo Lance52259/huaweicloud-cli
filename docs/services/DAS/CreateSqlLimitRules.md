@@ -66,15 +66,15 @@ hcloud DAS CreateSqlLimitRules --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "datastore_type": "value",
+    "database_name": "string",
+    "datastore_type": "MySQL",
     "sql_limit_rules": [
       {
         "his_sql_limit_switch": true,
-        "max_concurrency": 1,
-        "max_waiting": 1,
-        "pattern": "value",
-        "sql_type": "value"
+        "max_concurrency": 0,
+        "max_waiting": 0,
+        "pattern": "string",
+        "sql_type": "SELECT"
       }
     ]
   },

@@ -66,11 +66,11 @@ hcloud MetaStudio CreateMetaStudioOrders --skeleton
   "body": {
     "cloud_services": [
       {
-        "is_auto_pay": 1,
-        "is_auto_renew": 1,
+        "is_auto_pay": 0,
+        "is_auto_renew": 0,
         "period_num": 1,
-        "period_type": 1,
-        "resource_spec_code": "value",
+        "period_type": 2,
+        "resource_spec_code": "hws.resource.type.metastudio.avatarmodeling.number",
         "subscription_num": 1
       }
     ]

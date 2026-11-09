@@ -75,12 +75,12 @@ hcloud ECS RegisterFpgaImage --skeleton
 {
   "body": {
     "fpga_image": {
-      "description": "value",
-      "location": "value",
+      "description": "fpga description",
+      "location": "obs-fpga:fpga.bin",
       "metadata": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "fpga-image-test"
     }
   },
   "path": {

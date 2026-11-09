@@ -136,69 +136,69 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "instance_config": {
       "cpu_options": {
-        "hw_cpu_threads": 1
+        "hw_cpu_threads": 0
       },
-      "dedicated_host_id": "value",
+      "dedicated_host_id": "string",
       "disk": [
         {
-          "data_disk_image_id": "value",
-          "dedicated_storage_id": "value",
-          "disk_type": "value",
-          "iops": 1,
+          "data_disk_image_id": "string",
+          "dedicated_storage_id": "string",
+          "disk_type": "SYS",
+          "iops": 0,
           "metadata": {
-            "__system__cmkid": "value",
-            "__system__encrypted": "value"
+            "__system__cmkid": "string",
+            "__system__encrypted": "string"
           },
-          "size": 1,
-          "snapshot_id": "value",
-          "throughput": 1,
-          "volume_type": "value"
+          "size": 0,
+          "snapshot_id": "string",
+          "throughput": 0,
+          "volume_type": "SATA"
         }
       ],
-      "flavorRef": "value",
-      "imageRef": "value",
-      "instance_id": "value",
-      "key_name": "value",
-      "market_type": "value",
+      "flavorRef": "string",
+      "imageRef": "string",
+      "instance_id": "string",
+      "key_name": "string",
+      "market_type": "spot",
       "metadata": {
-        "admin_pass": "value"
+        "admin_pass": "string"
       },
-      "multi_flavor_priority_policy": "value",
+      "multi_flavor_priority_policy": "PICK_FIRST",
       "personality": [
         {
-          "content": "value",
-          "path": "value"
+          "content": "string",
+          "path": "string"
         }
       ],
       "public_ip": {
         "eip": {
           "bandwidth": {
-            "charging_mode": "value",
-            "id": "value",
-            "share_type": "value",
-            "size": 1
+            "charging_mode": "bandwidth",
+            "id": "string",
+            "share_type": "PER",
+            "size": 0
           },
-          "ip_type": "value"
+          "ip_type": "5_bgp"
         }
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "6c22a6c0-b5d2-4a84-ac56-51090dcc33be"
         }
       ],
-      "server_group_id": "value",
-      "tag_transmission_policy": "value",
+      "server_group_id": "string",
+      "tag_transmission_policy": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "tenancy": "value",
-      "user_data": "value"
+      "tenancy": "dedicated",
+      "user_data": "string"
     },
-    "scaling_configuration_name": "value",
-    "source_scaling_configuration_id": "value"
+    "scaling_configuration_name": "as-config-tlzq",
+    "source_scaling_configuration_id": "string"
   },
   "path": {
     "project_id": "value"

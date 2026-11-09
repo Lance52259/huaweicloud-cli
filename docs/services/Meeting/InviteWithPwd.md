@@ -52,12 +52,12 @@ hcloud Meeting InviteWithPwd --skeleton
 ```json
 {
   "body": {
-    "callNum": "value",
-    "confID": "value",
-    "isNotOverlayPidName": true,
-    "numBelongsType": 1,
-    "orgID": "value",
-    "pwd": "value"
+    "callNum": "+99111253020382685",
+    "confID": "914067448",
+    "isNotOverlayPidName": "false",
+    "numBelongsType": "0",
+    "orgID": "string",
+    "pwd": "123458"
   },
   "query": {
     "conferenceID": "value"

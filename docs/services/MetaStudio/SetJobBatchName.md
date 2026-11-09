@@ -43,7 +43,7 @@ hcloud MetaStudio SetJobBatchName --skeleton
 ```json
 {
   "body": {
-    "batch_name": "value",
+    "batch_name": "123qwe",
     "job_ids": [
       {}
     ]

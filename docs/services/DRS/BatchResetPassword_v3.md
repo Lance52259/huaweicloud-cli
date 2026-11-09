@@ -54,14 +54,14 @@ hcloud DRS BatchResetPassword/v3 --skeleton
   "body": {
     "jobs": [
       {
-        "db_password": "value",
-        "end_point_type": "value",
-        "job_id": "value",
+        "db_password": "string",
+        "end_point_type": "so",
+        "job_id": "string",
         "kerberos": {
-          "domain_name": "value",
-          "key_tab_file": "value",
-          "krb5_conf_file": "value",
-          "user_principal": "value"
+          "domain_name": "string",
+          "key_tab_file": "string",
+          "krb5_conf_file": "string",
+          "user_principal": "string"
         }
       }
     ]

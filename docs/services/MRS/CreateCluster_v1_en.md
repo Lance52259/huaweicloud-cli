@@ -620,22 +620,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "add_jobs": [
       {
-        "arguments": "value",
-        "file_action": "value",
-        "hive_script_path": "value",
-        "hql": "value",
-        "input": "value",
-        "jar_path": "value",
-        "job_log": "value",
-        "job_name": "value",
-        "job_type": 1,
-        "output": "value",
+        "arguments": "string",
+        "file_action": "string",
+        "hive_script_path": "string",
+        "hql": "string",
+        "input": "string",
+        "jar_path": "string",
+        "job_log": "string",
+        "job_name": "string",
+        "job_type": 0,
+        "output": "string",
         "shutdown_cluster": true,
         "submit_job_once_cluster_run": true
       }
     ],
-    "available_zone_id": "value",
-    "billing_type": 1,
+    "available_zone_id": "string",
+    "billing_type": 12,
     "bootstrap_scripts": [
       {
         "action_stages": [
@@ -643,104 +643,104 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "active_master": true,
         "before_component_start": true,
-        "fail_action": "value",
-        "name": "value",
+        "fail_action": "continue",
+        "name": "string",
         "nodes": [
           {}
         ],
-        "parameters": "value",
-        "start_time": 1,
-        "state": "value",
-        "uri": "value"
+        "parameters": "string",
+        "start_time": 0,
+        "state": "PENDING",
+        "uri": "string"
       }
     ],
-    "cluster_admin_secret": "value",
-    "cluster_master_secret": "value",
-    "cluster_name": "value",
-    "cluster_type": 1,
-    "cluster_version": "value",
+    "cluster_admin_secret": "string",
+    "cluster_master_secret": "string",
+    "cluster_name": "string",
+    "cluster_type": 0,
+    "cluster_version": "string",
     "component_list": [
       {
-        "component_name": "value"
+        "component_name": "string"
       }
     ],
-    "core_data_volume_count": 1,
-    "core_data_volume_size": 1,
-    "core_data_volume_type": "value",
-    "core_node_num": 1,
-    "core_node_size": "value",
-    "data_center": "value",
-    "enterprise_project_id": "value",
-    "log_collection": 1,
-    "login_mode": 1,
+    "core_data_volume_count": 0,
+    "core_data_volume_size": 0,
+    "core_data_volume_type": "SATA",
+    "core_node_num": 0,
+    "core_node_size": "string",
+    "data_center": "string",
+    "enterprise_project_id": "string",
+    "log_collection": 0,
+    "login_mode": 0,
     "master_data_volume_count": 1,
-    "master_data_volume_size": 1,
-    "master_data_volume_type": "value",
-    "master_node_num": 1,
-    "master_node_size": "value",
+    "master_data_volume_size": 0,
+    "master_data_volume_type": "SATA",
+    "master_node_num": 0,
+    "master_node_size": "string",
     "node_groups": [
       {
         "auto_scaling_policy": {
           "auto_scaling_enable": true,
           "exec_scripts": [
             {
-              "action_stage": "value",
+              "action_stage": "before_scale_out",
               "active_master": true,
-              "fail_action": "value",
-              "name": "value",
+              "fail_action": "continue",
+              "name": "string",
               "nodes": [
                 {}
               ],
-              "parameters": "value",
-              "uri": "value"
+              "parameters": "string",
+              "uri": "string"
             }
           ],
-          "max_capacity": 1,
-          "min_capacity": 1,
+          "max_capacity": 0,
+          "min_capacity": 0,
           "resources_plans": [
             {
-              "end_time": "value",
-              "max_capacity": 1,
-              "min_capacity": 1,
-              "period_type": "value",
-              "start_time": "value"
+              "end_time": "string",
+              "max_capacity": 0,
+              "min_capacity": 0,
+              "period_type": "string",
+              "start_time": "string"
             }
           ],
           "rules": [
             {
-              "adjustment_type": "value",
-              "cool_down_minutes": 1,
-              "description": "value",
-              "name": "value",
-              "scaling_adjustment": 1,
+              "adjustment_type": "scale_out",
+              "cool_down_minutes": 0,
+              "description": "string",
+              "name": "string",
+              "scaling_adjustment": 0,
               "trigger": {
-                "comparison_operator": "value",
-                "evaluation_periods": 1,
-                "metric_name": "value",
-                "metric_value": "value"
+                "comparison_operator": "string",
+                "evaluation_periods": 0,
+                "metric_name": "string",
+                "metric_value": "string"
               }
             }
           ]
         },
-        "data_volume_count": 1,
-        "data_volume_size": 1,
-        "data_volume_type": "value",
-        "group_name": "value",
-        "node_num": 1,
-        "node_size": "value",
-        "root_volume_size": "value",
-        "root_volume_type": "value"
+        "data_volume_count": 0,
+        "data_volume_size": 0,
+        "data_volume_type": "string",
+        "group_name": "string",
+        "node_num": 0,
+        "node_size": "string",
+        "root_volume_size": "string",
+        "root_volume_type": "string"
       }
     ],
-    "node_public_cert_name": "value",
-    "safe_mode": 1,
-    "security_groups_id": "value",
-    "subnet_id": "value",
-    "subnet_name": "value",
+    "node_public_cert_name": "string",
+    "safe_mode": 0,
+    "security_groups_id": "string",
+    "subnet_id": "string",
+    "subnet_name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "task_node_groups": [
@@ -749,55 +749,55 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "auto_scaling_enable": true,
           "exec_scripts": [
             {
-              "action_stage": "value",
+              "action_stage": "before_scale_out",
               "active_master": true,
-              "fail_action": "value",
-              "name": "value",
+              "fail_action": "continue",
+              "name": "string",
               "nodes": [
                 {}
               ],
-              "parameters": "value",
-              "uri": "value"
+              "parameters": "string",
+              "uri": "string"
             }
           ],
-          "max_capacity": 1,
-          "min_capacity": 1,
+          "max_capacity": 0,
+          "min_capacity": 0,
           "resources_plans": [
             {
-              "end_time": "value",
-              "max_capacity": 1,
-              "min_capacity": 1,
-              "period_type": "value",
-              "start_time": "value"
+              "end_time": "string",
+              "max_capacity": 0,
+              "min_capacity": 0,
+              "period_type": "string",
+              "start_time": "string"
             }
           ],
           "rules": [
             {
-              "adjustment_type": "value",
-              "cool_down_minutes": 1,
-              "description": "value",
-              "name": "value",
-              "scaling_adjustment": 1,
+              "adjustment_type": "scale_out",
+              "cool_down_minutes": 0,
+              "description": "string",
+              "name": "string",
+              "scaling_adjustment": 0,
               "trigger": {
-                "comparison_operator": "value",
-                "evaluation_periods": 1,
-                "metric_name": "value",
-                "metric_value": "value"
+                "comparison_operator": "string",
+                "evaluation_periods": 0,
+                "metric_name": "string",
+                "metric_value": "string"
               }
             }
           ]
         },
-        "data_volume_count": 1,
-        "data_volume_size": 1,
-        "data_volume_type": "value",
-        "node_num": 1,
-        "node_size": "value"
+        "data_volume_count": 0,
+        "data_volume_size": 0,
+        "data_volume_type": "SATA",
+        "node_num": 0,
+        "node_size": "string"
       }
     ],
-    "volume_size": 1,
-    "volume_type": "value",
-    "vpc": "value",
-    "vpc_id": "value"
+    "volume_size": 0,
+    "volume_type": "SATA",
+    "vpc": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

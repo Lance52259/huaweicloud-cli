@@ -31,6 +31,12 @@ hcloud RGC ShowComplianceStatusForAccount --cli-profile=profileName --managed_ac
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  compliance_status
+    string    Compliance status.
+```
 
 ## Output Examples
 

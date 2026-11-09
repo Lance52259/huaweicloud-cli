@@ -104,15 +104,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "custom_rule_value_info": {
-      "auto_block": 1,
-      "hash_type": "value",
-      "rule_type": "value",
+      "auto_block": 0,
+      "hash_type": "string",
+      "rule_type": "string",
       "rule_values": [
         {}
       ]
     },
     "is_all_host": true,
-    "rule_name": "value"
+    "rule_name": "string"
   },
   "path": {
     "project_id": "value"

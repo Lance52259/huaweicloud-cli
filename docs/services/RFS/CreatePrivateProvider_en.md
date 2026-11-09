@@ -173,13 +173,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "function_graph_urn": "value",
-    "provider_agency_name": "value",
-    "provider_agency_urn": "value",
-    "provider_description": "value",
-    "provider_name": "value",
-    "provider_version": "value",
-    "version_description": "value"
+    "function_graph_urn": "string",
+    "provider_agency_name": "string",
+    "provider_agency_urn": "string",
+    "provider_description": "string",
+    "provider_name": "string",
+    "provider_version": "string",
+    "version_description": "string"
   }
 }
 ```

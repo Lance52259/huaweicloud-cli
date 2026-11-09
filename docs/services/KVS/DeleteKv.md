@@ -114,55 +114,55 @@ hcloud KVS DeleteKv --skeleton
             "multi_field_expression": {
               "expressions": [
                 {
-                  "field": "value",
-                  "func": "value",
-                  "value": "value",
+                  "field": "string",
+                  "func": "string",
+                  "value": "string",
                   "value_array": [
                     {}
                   ]
                 }
               ],
-              "logic": "value"
+              "logic": "string"
             },
             "single_field_expression": {
-              "field": "value",
-              "func": "value",
-              "value": "value",
+              "field": "string",
+              "func": "string",
+              "value": "string",
               "value_array": [
                 {}
               ]
             }
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "multi_field_expression": {
         "expressions": [
           {
-            "field": "value",
-            "func": "value",
-            "value": "value",
+            "field": "string",
+            "func": "string",
+            "value": "string",
             "value_array": [
               {}
             ]
           }
         ],
-        "logic": "value"
+        "logic": "string"
       },
       "single_field_expression": {
-        "field": "value",
-        "func": "value",
-        "value": "value",
+        "field": "string",
+        "func": "string",
+        "value": "string",
         "value_array": [
           {}
         ]
       },
       "single_kv_expression": {
-        "func": "value"
+        "func": "string"
       }
     },
-    "primary_key": "value",
-    "table_name": "value"
+    "primary_key": "string",
+    "table_name": "string"
   },
   "query": {
     "store_name": "value"

@@ -96,6 +96,22 @@ hcloud GaussDBforNoSQL ShowRedisDisabledCommands --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  commands.[N]
+    array<string>    This parameter is displayed when disabled_type is set to command.
+  disabled_type
+    string    Disabled type.
+  keys.[N].commands.[N]
+    array<string>    Command list.
+  keys.[N].db_id
+    string    Database where a key is located.
+  keys.[N].key
+    string    Key name.
+  total_count
+    integer    Total number.
+```
 
 ## Output Examples
 
@@ -122,22 +138,6 @@ hcloud GaussDBforNoSQL ShowRedisDisabledCommands --cli-profile=profileName --cli
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

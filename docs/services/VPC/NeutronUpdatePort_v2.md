@@ -68,21 +68,21 @@ hcloud VPC NeutronUpdatePort/v2 --skeleton
     "port": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
       "binding:profile": {
         "{*}": "value"
       },
-      "binding:vnic_type": "value",
+      "binding:vnic_type": "string",
       "extra_dhcp_opts": [
         {
-          "opt_name": "value",
-          "opt_value": "value"
+          "opt_name": "string",
+          "opt_value": "string"
         }
       ],
-      "name": "value",
+      "name": "string",
       "port_security_enabled": true,
       "security_groups": [
         {}

@@ -66,6 +66,22 @@ hcloud RC ShowResourceRelations --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  relations.[N].resource_id
+    string    资源ID
+  relations.[N].resource_type
+    string    资源类型
+  relations.[N].related_resource_type
+    string    关联资源类型
+  relations.[N].related_resource_id
+    string    关联资源ID
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

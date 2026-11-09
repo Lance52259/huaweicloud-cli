@@ -56,9 +56,9 @@ hcloud IDT ShowChildListTagGroup --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "parentId": 1
+      "parentId": 0
     }
   },
   "path": {

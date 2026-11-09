@@ -47,15 +47,15 @@ hcloud NAT CreateTransitIp --skeleton
 {
   "body": {
     "transit_ip": {
-      "enterprise_project_id": "value",
-      "ip_address": "value",
+      "enterprise_project_id": "49ee5fb5-75bf-4320-946e-b21ef4c9c9c1",
+      "ip_address": "192.168.1.68",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "key1",
+          "value": "value1"
         }
       ],
-      "virsubnet_id": "value"
+      "virsubnet_id": "49ee5fb5-75bf-4320-946e-b21ef4c9c9c1"
     }
   },
   "path": {

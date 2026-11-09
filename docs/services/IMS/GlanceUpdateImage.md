@@ -43,9 +43,9 @@ hcloud IMS GlanceUpdateImage --skeleton
 ```json
 {
   "body": {
-    "op": "value",
-    "path": "value",
-    "value": "value"
+    "op": "replace",
+    "path": "string",
+    "value": "string"
   },
   "path": {
     "image_id": "value"

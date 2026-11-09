@@ -46,8 +46,8 @@ hcloud GaussDB UpdateGaussMySqlInstanceName --skeleton
 ```json
 {
   "body": {
-    "is_modify_node_name": "value",
-    "name": "value"
+    "is_modify_node_name": "string",
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

@@ -54,12 +54,12 @@ hcloud IEF UpdateEncryptdatas --skeleton
       "config": [
         {
           "is_encrypted": true,
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

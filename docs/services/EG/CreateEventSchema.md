@@ -46,11 +46,11 @@ hcloud EG CreateEventSchema --skeleton
 ```json
 {
   "body": {
-    "compatibility": "value",
-    "definition": "value",
-    "description": "value",
-    "format": "value",
-    "name": "value"
+    "compatibility": "NONE",
+    "definition": "{\"$schema\": \"http://json-schema.org/draft-06/schema#\",\"title\": \"fileUpload\",\"definitions\": {\"fileUpload\": {\"properties\": {\"fileName\": {\"type\": \"string\"},\"fileSize\": {\"type\": \"integer\"}},\"required\": [\"foo\",\"bar\"],\"type\": \"object\"}},\"properties\": {\"specversion\": {\"type\": \"string\"},\"id\": {\"type\": \"string\"},\"type\": {\"type\": \"string\"},\"source\": {\"type\": \"string\"},\"subject\": {\"type\": \"string\"},\"datacontenttype\": {\"type\": \"string\"},\"dataschema\": {\"type\": \"string\"},\"time\": {\"format\": \"date-time\",\"type\": \"string\"},\"data\": {\"$ref\": \"#/definitions/fileUpload\"}},\"required\": [\"id\",\"source\",\"time\",\"type\",\"specversion\"],\"type\": \"object\"}",
+    "description": "文件上传事件模型定义",
+    "format": "OPENAPI_3_0",
+    "name": "file.upload"
   },
   "path": {
     "project_id": "value"

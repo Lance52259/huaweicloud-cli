@@ -44,8 +44,8 @@ Successful response (HTTP 201) fields:
     object    Rule Details
   project_id
     string    Project ID, which is used for resource isolation.
-  queue_names
-    array    Queue name
+  queue_names.[N]
+    array<string>    Queue name
   rule_id
     string    Rule type
   rule_name

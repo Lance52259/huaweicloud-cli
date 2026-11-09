@@ -34,6 +34,22 @@ hcloud CodeArtsRepo ListRepositoryLanguages/v4 --cli-profile=profileName --repos
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  languages.[N].color
+    string    **Definition**
+    Color.
+  languages.[N].label
+    string    **Definition**
+    Language type.
+  languages.[N].value
+    number    **Definition**
+    Weight.
+  status
+    string    **Definition**
+    Returned status.
+```
 
 ## Output Examples
 

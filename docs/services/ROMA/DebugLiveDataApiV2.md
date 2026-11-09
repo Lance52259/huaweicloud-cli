@@ -60,10 +60,10 @@ hcloud ROMA DebugLiveDataApiV2 --skeleton
   "body": {
     "parameters": [
       {
-        "default": "value",
-        "description": "value",
-        "in": "value",
-        "name": "value",
+        "default": "string",
+        "description": "string",
+        "in": "Headers",
+        "name": "string",
         "required": true
       }
     ]

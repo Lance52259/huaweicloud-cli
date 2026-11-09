@@ -77,12 +77,12 @@ hcloud CCE RotateClusterCredentials/v3 --skeleton
 {
   "body": {
     "certContent": {
-      "ca": "value",
-      "cert": "value",
-      "privateKey": "value"
+      "ca": "string",
+      "cert": "string",
+      "privateKey": "string"
     },
-    "certificateExpirationTime": 1,
-    "component": "value"
+    "certificateExpirationTime": 0,
+    "component": "string"
   },
   "path": {
     "cluster_id": "value",

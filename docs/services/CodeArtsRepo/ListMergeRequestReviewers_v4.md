@@ -88,6 +88,20 @@ hcloud CodeArtsRepo ListMergeRequestReviewers/v4 --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  required_reviewers_list.[N]
+    array<object>    **参数解释：**
+    必选检视人列表。
+    **取值范围：**
+    不涉及。
+  optional_reviewers_list.[N]
+    array<object>    **参数解释：**
+    可选检视人列表。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

@@ -83,6 +83,33 @@ hcloud APIG ListAclStrategiesV2/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  acls.[N].acl_name
+    string    Access control policy name.
+  acls.[N].acl_type
+    string    Type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  acls.[N].acl_value
+    string    Access control objects.
+  acls.[N].bind_num
+    integer    Number of APIs.
+  acls.[N].entity_type
+    string    Object type.
+    - IP
+    - DOMAIN
+    - DOMAIN_ID
+  acls.[N].id
+    string    Access control policy ID.
+  acls.[N].update_time
+    string    Update time.
+```
 
 ## Output Examples
 

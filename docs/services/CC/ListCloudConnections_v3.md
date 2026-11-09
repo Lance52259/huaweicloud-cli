@@ -19,25 +19,25 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --description.[N]
-    optional    array<string>    query    根据描述查询，可查询多个描述。
-  --enterprise_project_id.[N]
-    optional    array<string>    query    根据企业项目ID过滤列表。
-  --id.[N]
-    optional    array<string>    query    根据ID查询，可查询多个ID。
+  --description
+    optional    array    query    根据描述查询，可查询多个描述。
+  --enterprise_project_id
+    optional    array    query    根据企业项目ID过滤列表。
+  --id
+    optional    array    query    根据ID查询，可查询多个ID。
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --name.[N]
-    optional    array<string>    query    根据名称查询，可查询多个名称。
-  --status.[N]
-    optional    array<string>    query    根据状态过滤云连接实例列表。ACTIVE：表示状态可用。
-  --type.[N]
-    optional    array<string>    query    根据类型过滤云连接实例列表。
-  --used_scene.[N]
-    optional    array<string>    query    根据使用场景过滤云连接实例列表。
+  --name
+    optional    array    query    根据名称查询，可查询多个名称。
+  --status
+    optional    array    query    根据状态过滤云连接实例列表。ACTIVE：表示状态可用。
+  --type
+    optional    array    query    根据类型过滤云连接实例列表。
+  --used_scene
+    optional    array    query    根据使用场景过滤云连接实例列表。
 ```
 
 ## 请求示例
@@ -57,30 +57,30 @@ hcloud CC ListCloudConnections/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "description.[N]": [
+    "description": [
+      "name"
+    ],
+    "enterprise_project_id": [
+      "cb2c2ae5-cbda-476b-8243-01c09973552f"
+    ],
+    "id": [
+      "b30ce6acbc8f02d36b43175b950b0fc3"
+    ],
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
+    ],
+    "status": [
       "value1"
     ],
-    "enterprise_project_id.[N]": [
+    "type": [
       "value1"
     ],
-    "id.[N]": [
-      "value1"
-    ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
-    ],
-    "status.[N]": [
-      "value1"
-    ],
-    "type.[N]": [
-      "value1"
-    ],
-    "used_scene.[N]": [
+    "used_scene": [
       "value1"
     ]
   }
@@ -99,6 +99,20 @@ hcloud CC ListCloudConnections/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+  cloud_connections.[N]
+    array<string>    云连接实例。
+```
 
 ## 输出示例
 

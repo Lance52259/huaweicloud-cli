@@ -35,6 +35,28 @@ hcloud CodeArtsRepo ShowGroupsInherit/v4 --cli-profile=profileName --group_id=1 
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  group_id
+    string    **Definition:**
+    Repository group ID.
+    **Value range:**
+    1 to 1,000 characters.
+  source_setting
+    string    **Definition:**
+    Resource type settings.
+    **Value range:**
+    1 to 1,000 characters.
+  project_id
+    string    **Definition:**
+    Project ID.
+    **Value range:**
+    1 to 1,000 characters.
+  upward_inherit_editable
+    boolean    **Definition:**
+    Whether the current setting items can be edited during upward inheritance.
+```
 
 ## Output Examples
 

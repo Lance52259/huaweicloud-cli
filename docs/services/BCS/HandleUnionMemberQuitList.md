@@ -52,14 +52,14 @@ hcloud BCS HandleUnionMemberQuitList --skeleton
 ```json
 {
   "body": {
-    "channel_name": "value",
-    "invitee_bcsid": "value",
-    "invitee_domainid": "value",
-    "invitee_projectid": "value",
-    "inviter_bcsid": "value",
-    "inviter_domainid": "value",
-    "inviter_projectid": "value",
-    "inviter_username": "value"
+    "channel_name": "string",
+    "invitee_bcsid": "string",
+    "invitee_domainid": "string",
+    "invitee_projectid": "string",
+    "inviter_bcsid": "string",
+    "inviter_domainid": "string",
+    "inviter_projectid": "string",
+    "inviter_username": "string"
   },
   "path": {
     "project_id": "value"

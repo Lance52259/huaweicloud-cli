@@ -72,24 +72,24 @@ hcloud VoiceCall CreateCallBack --skeleton
 ```json
 {
   "body": {
-    "calleeMedia": "value",
-    "calleeNbr": "value",
-    "callerNbr": "value",
-    "displayCalleeNbr": "value",
-    "displayNbr": "value",
-    "feeUrl": "value",
-    "lastMinToUE": "value",
-    "lastMinVoice": "value",
-    "maxDuration": 1,
-    "partyTypeRequiredInDisconnect": "value",
-    "playPreVoice": "value",
-    "preVoice": "value",
-    "recordFlag": "value",
-    "recordHintTone": "value",
-    "returnIdlePort": "value",
-    "statusUrl": "value",
-    "userData": "value",
-    "waitVoice": "value"
+    "calleeMedia": "all",
+    "calleeNbr": "+86135***0002",
+    "callerNbr": "+86135***0002",
+    "displayCalleeNbr": "+86135***0002",
+    "displayNbr": "5435340572050112",
+    "feeUrl": "https://IP:Port",
+    "lastMinToUE": "toa",
+    "lastMinVoice": "lastmin_voice1.wav",
+    "maxDuration": 0,
+    "partyTypeRequiredInDisconnect": "false",
+    "playPreVoice": "false",
+    "preVoice": "pre_voice1.wav",
+    "recordFlag": "false",
+    "recordHintTone": "recordhint_voice1.wav",
+    "returnIdlePort": "true",
+    "statusUrl": "https://IP:Port",
+    "userData": "customerId123",
+    "waitVoice": "wait_voice1.wav"
   }
 }
 ```

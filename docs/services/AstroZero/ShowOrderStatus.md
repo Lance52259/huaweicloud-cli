@@ -40,8 +40,6 @@ hcloud AstroZero ShowOrderStatus --cli-profile=profileName --domain_id=value --e
     string    响应码
   resMsg
     string    响应信息
-  result
-    object    -
   result.order
     boolean    活动时间内是否订购,false:未订购，true:订购
   result.type

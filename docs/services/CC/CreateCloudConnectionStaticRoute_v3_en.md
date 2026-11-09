@@ -20,19 +20,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Cloud connection ID.
   --domain_id
     required    string    path    Account ID.
-  --static_route
-    required    object    body    -
   --static_route.attachments.[N]
-    required    object    body    The next hop attachments.
-  --static_route.attachments.[N].attachment_id
-    required    string    body    Attachment ID of the cloud connection.
-  --static_route.attachments.[N].attachment_instance_type
-    required    string    body    Type of resources that can be added to a cloud connection as attachments.
-    - **vpc**: VPC
-    - **vpn**: VPN
-    - **dc_gateway**: DC gateway
-  --static_route.attachments.[N].priority
-    required    integer    body    Route priority. **0** indicates a standby route, and **1** indicates an active route. The default value is **1**.
+    required    array<string>    body    The next hop attachments.
   --static_route.destination
     required    string    body    Destination.
   --static_route.is_blackhole
@@ -62,21 +51,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "static_route": {
       "attachments": [
-        {
-          "attachment_id": "value",
-          "attachment_instance_type": "value",
-          "priority": 1
-        }
+        {}
       ],
-      "description": "value",
-      "destination": "value",
+      "description": "description",
+      "destination": "192.168.0.0/24",
       "is_blackhole": true,
-      "segment_id": "value"
+      "segment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -93,6 +78,40 @@ hcloud CC CreateCloudConnectionStaticRoute/v3 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  static_route.id
+    string    Instance ID.
+  static_route.domain_id
+    string    ID of the account that the instance belongs to.
+  static_route.cloud_connection_id
+    string    Cloud connection ID.
+  static_route.segment_id
+    string    Cloud connection segment ID.
+  static_route.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  static_route.state
+    string    Cloud connection static route status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  static_route.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  static_route.destination
+    string    Destination.
+  static_route.attachments.[N]
+    array<string>    The next hop attachments.
+  static_route.is_blackhole
+    boolean    Whether the route is a blackhole route. The default value is **false**.
+```
 
 ## Output Examples
 

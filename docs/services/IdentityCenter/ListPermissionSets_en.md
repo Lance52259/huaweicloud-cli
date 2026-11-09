@@ -73,6 +73,30 @@ hcloud IdentityCenter ListPermissionSets --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_sets.[N].created_date
+    integer    Time when a permission set was created.
+  permission_sets.[N].description
+    string    Description of a permission set.
+  permission_sets.[N].name
+    string    Name of a permission set.
+  permission_sets.[N].permission_set_id
+    string    Unique ID of a permission set.
+  permission_sets.[N].relay_state
+    string    Used to redirect application users for federated authentication.
+  permission_sets.[N].session_duration
+    string    Validity period of an application user session in the ISO 8601 standard.
+  permission_sets.[N].permission_urn
+    string    URN of a permission set.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

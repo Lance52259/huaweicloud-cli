@@ -29,6 +29,8 @@
     参数配置列表，值为需要修改的json数据。OpenSearch集群也使用此参数，即修改opensearch_dashboards.yml时，这里也是填写kibana.yml。
     **约束限制**：
     不涉及
+  --edit.delete.system.config
+    optional    object    body    -
   --edit.modify.elasticsearch.yml
     optional    object    body    **参数解释**：
     参数配置列表，值为需要修改的json数据，OpenSearch集群也使用此参数，即修改opensearch.yml时，这里也是填写elasticsearch.yml。
@@ -39,6 +41,8 @@
     参数配置列表，值为需要修改的json数据。OpenSearch集群也使用此参数，即修改opensearch_dashboards.yml时，这里也是填写kibana.yml。
     **约束限制**：
     不涉及
+  --edit.modify.system.config
+    optional    object    body    -
   --edit.reset.elasticsearch.yml
     optional    object    body    **参数解释**：
     参数配置列表，值为需要修改的json数据，OpenSearch集群也使用此参数，即修改opensearch.yml时，这里也是填写elasticsearch.yml。
@@ -49,6 +53,8 @@
     参数配置列表，值为需要修改的json数据。OpenSearch集群也使用此参数，即修改opensearch_dashboards.yml时，这里也是填写kibana.yml。
     **约束限制**：
     不涉及
+  --edit.reset.system.config
+    optional    object    body    -
   --inst_type
     optional    string    body    **参数解释**：
     节点类型。
@@ -81,30 +87,51 @@ hcloud CSS UpdateYmls/v1 --skeleton
     "edit": {
       "delete": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       },
       "modify": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       },
       "reset": {
         "elasticsearch": {
-          "yml": "value"
+          "yml": {
+            "thread_pool.force_merge.size": "2"
+          }
         },
         "kibana": {
-          "yml": "value"
+          "yml": {
+            "server.basePath": "/test"
+          }
+        },
+        "system": {
+          "config": {}
         }
       }
     },
-    "inst_type": "value"
+    "inst_type": "kos"
   },
   "path": {
     "cluster_id": "value",

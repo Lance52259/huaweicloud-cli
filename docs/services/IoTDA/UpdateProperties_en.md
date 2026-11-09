@@ -44,7 +44,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "services": "value"
+    "services": [
+      {
+        "properties": {
+          "value": 57
+        },
+        "service_id": "Temperature"
+      },
+      {
+        "properties": {
+          "level": 80
+        },
+        "service_id": "Battery"
+      }
+    ]
   },
   "path": {
     "device_id": "value",

@@ -194,17 +194,17 @@ hcloud iDMEClassicAPI BatchExecuteRevise --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "creator": "value",
+        "creator": "test1",
         "customLinkSet": [
           {}
         ],
-        "masterId": "value",
-        "modifier": "value",
-        "workCopyType": "value",
-        "workingCopy": true
+        "masterId": 601815482655318016,
+        "modifier": "test1",
+        "workCopyType": "BOTH",
+        "workingCopy": false
       }
     ]
   },

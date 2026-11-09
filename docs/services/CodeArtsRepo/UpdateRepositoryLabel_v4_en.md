@@ -95,12 +95,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "color": "value",
-    "description": "value",
-    "expires_at": "value",
-    "name": "value",
-    "new_name": "value",
-    "priority": 1
+    "color": "string",
+    "description": "string",
+    "expires_at": "string",
+    "name": "string",
+    "new_name": "string",
+    "priority": 0
   },
   "path": {
     "repository_id": 1
@@ -120,6 +120,64 @@ hcloud CodeArtsRepo UpdateRepositoryLabel/v4 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition:**
+    Tag ID.
+    **Value range:**
+    1–2147483647
+  name
+    string    **Definition:**
+    Tag name.
+    **Value range:**
+    N/A.
+  color
+    string    **Definition:**
+    Tag color, which is provided in a 6-character hexadecimal format starting with sign (#) (for example, #FFAABB).
+    **Value range:**
+    Regular expression: `^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$`
+  description
+    string    **Definition:**
+    Description.
+    **Value range:**
+    N/A.
+  text_color
+    string    **Definition:**
+    Font color, which is provided in a 6-digit hexadecimal format starting with sign (#) (for example, #FFAABB).
+    **Value range:**
+    Regular expression: `^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$`
+  expires_at
+    string    **Definition:**
+    Expiration time.
+    **Value range:**
+    N/A.
+  is_expired
+    boolean    **Definition:**
+    Whether it is invalid.
+    **Value range:**
+    N/A.
+  open_merge_requests_count
+    integer    **Definition:**
+    Number of enabled MRs to be associated.
+    **Constraints:**
+    This field is returned by the MR repository.
+    **Value range:**
+    0–2147483647
+  open_change_request_count
+    integer    **Definition:**
+    Number of enabled CRs to be associated.
+    **Constraints:**
+    This field is returned by the CR repository.
+    **Value range:**
+    0–2147483647
+  priority
+    integer    **Definition:**
+    Priority.
+    **Value range:**
+    N/A.
+```
 
 ## Output Examples
 

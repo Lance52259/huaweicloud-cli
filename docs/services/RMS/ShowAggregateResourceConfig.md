@@ -20,6 +20,8 @@
     required    string    path    帐号ID
   --aggregator_id
     required    string    body    资源聚合器ID。
+  --resource_identifier
+    required    string    body    资源详细信息的列表。
   --resource_identifier.provider
     required    string    body    云服务类型。
   --resource_identifier.region_id
@@ -51,14 +53,14 @@ hcloud RMS ShowAggregateResourceConfig --skeleton
 ```json
 {
   "body": {
-    "aggregator_id": "value",
+    "aggregator_id": "string",
     "resource_identifier": {
-      "provider": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value",
-      "source_account_id": "value",
-      "type": "value"
+      "provider": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string",
+      "source_account_id": "string",
+      "type": "string"
     }
   },
   "path": {
@@ -79,6 +81,38 @@ hcloud RMS ShowAggregateResourceConfig --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_id
+    string    资源ID。
+  aggregator_id
+    string    聚合器ID。
+  aggregator_domain_id
+    string    聚合器帐号。
+  domain_id
+    string    聚合资源所属帐号的ID。
+  ep_id
+    string    企业项目ID。
+  provider
+    string    云服务名称。
+  type
+    string    资源类型。
+  name
+    string    资源名称。
+  region_id
+    string    区域ID。
+  project_id
+    string    Openstack中的项目ID。
+  created
+    string    资源创建时间。
+  updated
+    string    资源更新时间。
+  tags.{*}
+    string    资源标签。
+  properties.{*}
+    object    资源详细属性。
+```
 
 ## 输出示例
 

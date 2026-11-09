@@ -54,15 +54,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit": 1,
-    "namespace": "value",
+    "limit": 100,
+    "namespace": "SYS.LIVE",
     "query": [
       {
-        "dim_name": "value",
-        "id": "value"
+        "dim_name": "medialive_mpc",
+        "id": "string"
       }
     ],
-    "start": 1
+    "start": 0
   },
   "path": {
     "project_id": "value"

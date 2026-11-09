@@ -52,17 +52,17 @@ hcloud IMS GlanceCreateImageMetadata --skeleton
 ```json
 {
   "body": {
-    "__os_version": "value",
-    "container_format": "value",
-    "disk_format": "value",
+    "__os_version": "Ubuntu 14.04 server 64bit",
+    "container_format": "bare",
+    "disk_format": "vhd",
     "min_disk": 1,
-    "min_ram": 1,
-    "name": "value",
-    "protected": true,
+    "min_ram": 1024,
+    "name": "test",
+    "protected": false,
     "tags": [
       {}
     ],
-    "visibility": "value"
+    "visibility": "private"
   }
 }
 ```

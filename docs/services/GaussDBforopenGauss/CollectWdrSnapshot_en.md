@@ -79,8 +79,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
-    "start_time": "value",
+    "end_time": "2023-08-02T11:10:31+0800",
+    "start_time": "2023-08-01T11:10:31+0800",
     "wdr_type": [
       {}
     ]

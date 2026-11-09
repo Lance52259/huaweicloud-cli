@@ -36,24 +36,24 @@ hcloud VPN ShowVpnUserGroup --cli-profile=profileName --project_id=value --group
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
   user_group
     string    Specifies the user group.
-  user_group.created_at
-    string    Specifies the creation time.
-  user_group.description
-    string    Specifies the user group description.
   user_group.id
     string    Specifies a user group ID.
   user_group.name
     string    Specifies a user group name.
+  user_group.description
+    string    Specifies the user group description.
   user_group.type
     string    Specifies the user group type.
-  user_group.updated_at
-    string    Specifies the update time.
   user_group.user_number
     integer    Specifies the number of users.
+  user_group.created_at
+    string    Specifies the creation time.
+  user_group.updated_at
+    string    Specifies the update time.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

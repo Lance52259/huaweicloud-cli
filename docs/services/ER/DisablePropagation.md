@@ -44,9 +44,9 @@ hcloud ER DisablePropagation --skeleton
 ```json
 {
   "body": {
-    "attachment_id": "value",
+    "attachment_id": "string",
     "route_policy": {
-      "import_policy_id": "value"
+      "import_policy_id": "string"
     }
   },
   "path": {

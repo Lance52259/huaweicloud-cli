@@ -70,11 +70,11 @@ hcloud MetaStudio TransferAsset --skeleton
     ],
     "auto_accept": true,
     "auto_active": true,
-    "dest_project_id": "value",
+    "dest_project_id": "string",
     "is_need_billing": true,
-    "memo": "value",
-    "transfer_job_id": "value",
-    "transfer_type": "value"
+    "memo": "string",
+    "transfer_job_id": "string",
+    "transfer_type": "TRANSFER_OUT"
   },
   "path": {
     "project_id": "value"

@@ -162,68 +162,68 @@ hcloud IEC CreateDeployment --skeleton
   "body": {
     "edgecloud": {
       "coverage": {
-        "coverage_level": "value",
-        "coverage_policy": "value",
+        "coverage_level": "city",
+        "coverage_policy": "centralize",
         "coverage_sites": [
           {
             "demands": [
               {
-                "bandwidth_type": "value",
+                "bandwidth_type": "string",
                 "demand_count": 1,
                 "ipv6_bandwidth_enable": true,
-                "ipv6_bandwidth_type": "value",
-                "operator": "value",
-                "pool_id": "value",
-                "pool_id_v6": "value"
+                "ipv6_bandwidth_type": "string",
+                "operator": "chinamobile",
+                "pool_id": "string",
+                "pool_id_v6": "string"
               }
             ],
-            "site": "value"
+            "site": "wuhan"
           }
         ]
       },
-      "description": "value",
-      "id": "value",
-      "name": "value",
+      "description": "this is an edgecloud",
+      "id": "string",
+      "name": "edgecloud1",
       "stack": {
-        "name": "value",
+        "name": "stack1",
         "resources": [
           {
-            "admin_pass": "value",
+            "admin_pass": "string",
             "bandwidth": {
-              "sharetype": "value",
-              "size": 1
+              "sharetype": "WHOLE",
+              "size": 0
             },
             "count": 1,
             "data_volumes": [
               {
-                "size": 1,
-                "volume_type": "value"
+                "size": 100,
+                "volume_type": "SATA"
               }
             ],
-            "flavor_ref": "value",
-            "image_ref": "value",
-            "key_name": "value",
-            "name": "value",
+            "flavor_ref": "string",
+            "image_ref": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848",
+            "key_name": "test-pk1",
+            "name": "ecs01",
             "net_config": {
               "allowed_address_pairs": [
                 {
-                  "ip_address": "value",
-                  "mac_address": "value"
+                  "ip_address": "string",
+                  "mac_address": "string"
                 }
               ],
-              "nic_num": 1,
-              "vpc_id": "value"
+              "nic_num": 2,
+              "vpc_id": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848"
             },
             "root_volume": {
-              "size": 1,
-              "volume_type": "value"
+              "size": 40,
+              "volume_type": "SAS"
             },
             "security_groups": [
               {
-                "id": "value"
+                "id": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848"
               }
             ],
-            "user_data": "value",
+            "user_data": "IyEvYmluL2Jhc2gKZWNobyAnc...",
             "with_prefix": true
           }
         ]

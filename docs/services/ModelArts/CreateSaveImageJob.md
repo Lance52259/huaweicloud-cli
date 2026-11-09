@@ -48,10 +48,10 @@ hcloud ModelArts CreateSaveImageJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "namespace": "value",
-    "tag": "value"
+    "description": "hello world!",
+    "name": "imagesave",
+    "namespace": "dev",
+    "tag": 0.1
   },
   "path": {
     "project_id": "value",

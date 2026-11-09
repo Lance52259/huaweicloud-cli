@@ -56,10 +56,10 @@ hcloud CFW AddAddressSet --skeleton
 ```json
 {
   "body": {
-    "address_type": 1,
-    "description": "value",
-    "name": "value",
-    "object_id": "value"
+    "address_type": 0,
+    "description": "string",
+    "name": "string",
+    "object_id": "string"
   },
   "path": {
     "project_id": "value"

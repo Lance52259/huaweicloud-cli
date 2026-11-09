@@ -71,6 +71,12 @@ hcloud MRS UpdateSyncIamUser/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  state
+    string    Request result
+```
 
 ## Output Examples
 

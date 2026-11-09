@@ -34,6 +34,16 @@ hcloud Config ListTagsForResourceType --cli-profile=profileName --resource_type=
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    键。最大长度128个unicode字符。 key不能为空。(搜索时不对此参数做字符集校验)，key不能为空或者空字符串，不能为空格，校验和使用之前先trim 前后半角空格。
+  tags.[N].values.[N]
+    array<string>    值列表。每个值最大长度255个unicode字符，校验和使用之前先trim 前后半角空格。value可为空数组但不可缺省。如果values为空列表，则表示any_value（查询任意value）。value之间为或的关系。(搜索时不对此参数做字符集校验，只做长度校验)
+  total_count
+    integer    总记录数
+```
 
 ## 输出示例
 

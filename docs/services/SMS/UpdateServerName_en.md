@@ -67,28 +67,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "disks": [
       {
-        "adjust_size": 1,
-        "id": "value",
+        "adjust_size": 0,
+        "id": "string",
         "need_migration": true,
         "physical_volumes": [
           {
-            "adjust_size": 1,
-            "id": "value",
+            "adjust_size": 0,
+            "id": "string",
             "need_migration": true
           }
         ]
       }
     ],
-    "migprojectid": "value",
-    "name": "value",
+    "migprojectid": "string",
+    "name": "string",
     "volume_groups": [
       {
-        "adjust_size": 1,
-        "id": "value",
+        "adjust_size": 0,
+        "id": "string",
         "logical_volumes": [
           {
-            "adjust_size": 1,
-            "id": "value",
+            "adjust_size": 0,
+            "id": "string",
             "need_migration": true
           }
         ],

@@ -56,8 +56,8 @@ hcloud VPC UpdateFirewall/v3 --skeleton
     "dry_run": true,
     "firewall": {
       "admin_state_up": true,
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

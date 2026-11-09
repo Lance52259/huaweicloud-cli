@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "principal_id": "value",
-    "principal_type": "value"
+    "principal_id": "string",
+    "principal_type": "USER"
   },
   "path": {
     "application_instance_id": "value",

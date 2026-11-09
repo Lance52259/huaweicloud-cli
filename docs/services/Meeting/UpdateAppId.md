@@ -46,9 +46,9 @@ hcloud Meeting UpdateAppId --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "description": "value",
-    "status": 1
+    "app_name": "测试应用ID",
+    "description": "测试应用ID使用",
+    "status": 0
   },
   "path": {
     "app_id": "value"

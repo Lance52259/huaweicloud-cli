@@ -32,6 +32,18 @@ hcloud IdentityCenter GetPermissionSetSummary --cli-profile=profileName --instan
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  permission_sets
+    integer    Number of created permission sets.
+  permission_sets_quota
+    integer    Quota of permission sets.
+  permission_policy_count_quota
+    integer    Quota of policies that can be bound to a permission set.
+  permission_policy_quota
+    integer    Quota of identity policies that can be bound to a permission set.
+```
 
 ## Output Examples
 

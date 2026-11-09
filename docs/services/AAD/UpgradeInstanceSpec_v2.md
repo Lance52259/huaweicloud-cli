@@ -53,16 +53,16 @@ hcloud AAD UpgradeInstanceSpec/v2 --skeleton
 ```json
 {
   "body": {
-    "instance_id": "value",
+    "instance_id": "36e6d931-905d-434d-b808-670d35c5f270",
     "upgrade_data": {
-      "basic_bandwidth": "value",
-      "basic_qps": 1,
-      "bind_domain_num": 1,
-      "elastic_bandwidth": "value",
-      "elastic_service_bandwidth": 1,
-      "elastic_service_bandwidth_type": 1,
-      "port_num": 1,
-      "service_bandwidth": 1
+      "basic_bandwidth": "string",
+      "basic_qps": 3000,
+      "bind_domain_num": 50,
+      "elastic_bandwidth": "string",
+      "elastic_service_bandwidth": 100,
+      "elastic_service_bandwidth_type": 3,
+      "port_num": 50,
+      "service_bandwidth": 2
     }
   }
 }

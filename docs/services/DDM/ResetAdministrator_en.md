@@ -44,14 +44,6 @@ hcloud DDM ResetAdministrator --cli-profile=profileName --project_id=value --ins
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Invalid parameter"
-}
-```
 
 ## Common Error Codes
 

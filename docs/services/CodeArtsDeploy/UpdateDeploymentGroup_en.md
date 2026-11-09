@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auto_connection_test_switch": 1,
-    "description": "value",
-    "name": "value",
-    "slave_cluster_id": "value"
+    "auto_connection_test_switch": "0",
+    "description": "This is a description",
+    "name": "test",
+    "slave_cluster_id": "9fee11a3722749598cd8468311e082d9"
   },
   "path": {
     "group_id": "value"

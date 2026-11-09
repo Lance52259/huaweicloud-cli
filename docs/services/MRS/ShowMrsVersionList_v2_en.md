@@ -29,6 +29,12 @@ hcloud MRS ShowMrsVersionList/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  cluster_versions.[N]
+    array<string>    Cluster version list
+```
 
 ## Output Examples
 

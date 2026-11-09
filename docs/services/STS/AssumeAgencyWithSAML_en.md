@@ -91,11 +91,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --policy_ids.[N]
     optional    array<string>    body    **Definition**
-    List of preset policies. The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policies.
-    Each element is the ID of a preset policy. The value can contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-). At least one character must be contained.
+    Preset policy.
     
     **Constraints**
-    The array can contain a maximum of 20 elements.
+    The permission scope of the temporary security credential obtained in this session cannot exceed the permission scope specified in the preset policy.
+    The value contains 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-), and must contain at least one character.
     
     **Range**
     N/A
@@ -121,14 +121,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_urn": "value",
-    "duration_seconds": 1,
-    "policy": "value",
+    "agency_urn": "string",
+    "duration_seconds": 0,
+    "policy": "string",
     "policy_ids": [
       {}
     ],
-    "provider_urn": "value",
-    "saml_assertion": "value"
+    "provider_urn": "string",
+    "saml_assertion": "string"
   }
 }
 ```
@@ -145,6 +145,94 @@ hcloud STS AssumeAgencyWithSAML --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  source_identity
+    string    **Definition**:
+    Identity declared by the value of the SourceIdentity attribute in the SAML assertion.
+    
+    **Constraints**:
+    N/A.
+  assumed_agency
+    string    **Definition**:
+    Trust agency session information.
+    
+    **Range**:
+    N/A
+  assumed_agency.urn
+    string    **Definition**:
+    URN of the trust agency session.
+    
+    **Range**:
+    N/A.
+  assumed_agency.id
+    string    **Definition**:
+    Unique identifier of a trust agency session, including the trust agency ID and trust agency session name.
+    
+    **Range**:
+    N/A.
+  credentials
+    string    **Definition**:
+    Generated temporary security credentials.
+    
+    **Constraints**:
+    N/A.
+  credentials.access_key_id
+    string    **Definition**:
+    AK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.expiration
+    string    **Definition**:
+    Expiration time of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.secret_access_key
+    string    **Definition**:
+    SK of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  credentials.security_token
+    string    **Definition**:
+    **security_token** of the temporary security credential.
+    
+    **Range**:
+    N/A.
+  audience
+    string    **Definition**:
+    Recipient attribute value of the SubjectConfirmationData element in the SAML assertion.
+    
+    **Constraints**:
+    N/A.
+  issuer
+    string    **Definition**:
+    Value of the Issuer element in the SAML assertion.
+    
+    **Constraints**:
+    N/A.
+  name_qualifier
+    string    **Definition**:
+    Hash value of the following three parts: issuer, Huawei Cloud account ID, and SAML provider name (the last part of the URN) in IAM. The combination of **name_qualifier** and **subject** can be used to uniquely identify a user. The following pseudocode shows how to calculate the hash value: BASE64 (SHA1 ("https://example.com/saml" + "8c1eef3a241945f69c3d3axxxxxxxxxx" + "/MySAMLIdPName"))
+    
+    **Constraints**:
+    N/A.
+  subject
+    string    **Definition**:
+    Value of the NameID element of the Subject element in the SAML assertion.
+    
+    **Constraints**:
+    N/A.
+  subject_type
+    string    **Definition**:
+    Format of the NameID, defined by the Format attribute of the NameID element in the SAML assertion. A typical example of the format is **transient** or **persistent**. If the format contains the prefix **urn:oasis:names:tc:SAML:2.0:nameid-format**, the prefix will be removed. For example, **urn:oasis:names:tc:SAML:2.0:nameid-format:transient** will be returned as **transient**. If the format contains any other prefix, the format is returned without any modification.
+    
+    **Constraints**:
+    N/A.
+```
 
 ## Output Examples
 

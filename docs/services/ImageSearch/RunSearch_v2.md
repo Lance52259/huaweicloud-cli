@@ -96,8 +96,8 @@ hcloud ImageSearch RunSearch/v2 --skeleton
   "body": {
     "custom_num_tags": {
       "{*}": {
-        "from": 1,
-        "to": 1
+        "from": 0,
+        "to": 0
       }
     },
     "custom_tags": {
@@ -105,30 +105,30 @@ hcloud ImageSearch RunSearch/v2 --skeleton
         {}
       ]
     },
-    "image_base64": "value",
-    "image_url": "value",
+    "image_base64": "string",
+    "image_url": "string",
     "keywords": [
       {}
     ],
     "last_item": {
-      "id": "value",
-      "score": 1
+      "id": "string",
+      "score": 0
     },
-    "limit": 1,
-    "min_score": 1,
-    "offset": 1,
+    "limit": 0,
+    "min_score": 0,
+    "offset": 0,
     "optional_params": {
-      "box": "value",
-      "category": 1,
-      "collapse_key": "value",
+      "box": "string",
+      "category": 0,
+      "collapse_key": "string",
       "do_cls": true,
       "do_det": true,
-      "max_scan_num": 1,
-      "nprobe": 1,
-      "text_lang": "value"
+      "max_scan_num": 0,
+      "nprobe": 0,
+      "text_lang": "zh"
     },
-    "search_type": "value",
-    "text": "value"
+    "search_type": "IMAGE",
+    "text": "string"
   },
   "path": {
     "project_id": "value",

@@ -96,13 +96,13 @@ hcloud CCE CreateCloudPersistentVolumeClaims/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "例：my-pvc"
     },
     "spec": {
       "accessModes": [
@@ -116,18 +116,18 @@ hcloud CCE CreateCloudPersistentVolumeClaims/v3 --skeleton
           "{*}": "value"
         }
       },
-      "storageClassName": "value",
-      "storageType": "value",
-      "volumeID": "value",
-      "volumeMode": "value",
-      "volumeName": "value"
+      "storageClassName": "string",
+      "storageType": "string",
+      "volumeID": "string",
+      "volumeMode": "string",
+      "volumeName": "string"
     },
     "status": {
       "accessModes": [
         {}
       ],
-      "capacity": "value",
-      "phase": "value"
+      "capacity": "string",
+      "phase": "string"
     }
   },
   "path": {

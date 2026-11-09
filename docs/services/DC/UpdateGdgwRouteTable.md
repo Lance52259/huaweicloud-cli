@@ -22,36 +22,12 @@
   --dry_run
     optional    boolean    body    是否dry run模式执行
   --gdgw_routetable.add_routes.[N]
-    optional    object    body    需要添加的路由
-  --gdgw_routetable.add_routes.[N].description
-    optional    string    body    路由描述
-  --gdgw_routetable.add_routes.[N].destination
-    optional    string    body    路由子网
-  --gdgw_routetable.add_routes.[N].nexthop
-    optional    string    body    下一跳id
-  --gdgw_routetable.add_routes.[N].type
-    optional    string    body    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - gdgw: 全域接入网关
+    optional    array<string>    body    需要添加的路由
   --gdgw_routetable.del_routes.[N]
-    optional    object    body    需要删除的路由
-  --gdgw_routetable.del_routes.[N].destination
-    optional    string    body    路由子网
-  --gdgw_routetable.del_routes.[N].nexthop
-    optional    string    body    下一跳id
-  --gdgw_routetable.del_routes.[N].type
-    optional    string    body    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - gdgw: 全域接入网关
+    optional    array<string>    body    需要删除的路由
   --gdgw_routetable.update_routes.[N]
-    optional    object    body    需要更新的路由
+    optional    array<string>    body    需要更新的路由
     仅更新该条路由的附加信息，不执行交换机的路由更新操作。当前支持更新：路由描述-description信息
-  --gdgw_routetable.update_routes.[N].description
-    optional    string    body    路由描述
-  --gdgw_routetable.update_routes.[N].destination
-    optional    string    body    路由子网
-  --gdgw_routetable.update_routes.[N].nexthop
-    optional    string    body    下一跳id
 ```
 
 ## 请求示例
@@ -74,26 +50,13 @@ hcloud DC UpdateGdgwRouteTable --skeleton
     "dry_run": true,
     "gdgw_routetable": {
       "add_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "del_routes": [
-        {
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "update_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value"
-        }
+        {}
       ]
     }
   },
@@ -119,38 +82,38 @@ hcloud DC UpdateGdgwRouteTable --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  gdgw_routetable
-    array    全域接入网关路由表
-  gdgw_routetable.address_family
-    string    -
-  gdgw_routetable.description
-    string    路由描述
-  gdgw_routetable.destination
-    string    路由子网
-  gdgw_routetable.gateway_id
-    string    网关id
-  gdgw_routetable.id
+  request_id
+    string    请求id
+  gdgw_routetable.[N].id
     string    路由id
-  gdgw_routetable.nexthop
+  gdgw_routetable.[N].tenant_id
+    string    租户id
+  gdgw_routetable.[N].gateway_id
+    string    网关id
+  gdgw_routetable.[N].destination
+    string    路由子网
+  gdgw_routetable.[N].nexthop
     string    下一跳id
-  gdgw_routetable.obtain_mode
+  gdgw_routetable.[N].obtain_mode
     string    路由类型:
     - customized: 默认路由
     - specific: 自定义路由
     - bgp: 动态路由
-  gdgw_routetable.status
+  gdgw_routetable.[N].status
     string    路由状态:
     - ACTIVE: 下发正常
     - ERROR: 下发失败
     - PENDING_CREATE: 待下发
-  gdgw_routetable.tenant_id
-    string    租户id
-  gdgw_routetable.type
+  gdgw_routetable.[N].address_family
+    string    地址族类型:
+    - ipv4: ipv4
+    - ipv6: ipv6
+  gdgw_routetable.[N].description
+    string    路由描述
+  gdgw_routetable.[N].type
     string    下一跳类型:
     - vif_peer: 虚拟接口对等体
     - gdgw: 全域接入网关
-  request_id
-    string    请求id
 ```
 
 ## 输出示例

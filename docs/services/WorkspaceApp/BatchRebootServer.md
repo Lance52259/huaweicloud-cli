@@ -45,7 +45,7 @@ hcloud WorkspaceApp BatchRebootServer --skeleton
     "items": [
       {}
     ],
-    "type": "value"
+    "type": "SOFT"
   },
   "path": {
     "project_id": "value"

@@ -99,11 +99,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "add_private_key": "value",
-    "assertion_encryption_mode": "value",
-    "description": "value",
-    "name": "value",
-    "saml_metadata_document": "value"
+    "add_private_key": "u0009000002223232",
+    "assertion_encryption_mode": "\u003cmd:EntityDescriptor xmlns:md= entityID=\"\"\u003e\u003c/md:EntityDescriptor\u003e",
+    "description": "string",
+    "name": "SAML provider",
+    "saml_metadata_document": "SAML provider"
   }
 }
 ```
@@ -123,78 +123,66 @@ hcloud IAM CreateSAMLProviderV5/v5 --cli-profile=profileName --cli-jsonInput=req
 Successful response (HTTP 201) fields:
 
 ```text
-  saml_provider
-    object    **Definition**
-    SAML provider.
-    
-    **Range**
-    N/A
-  saml_provider.assertion_encryption_mode
-    string    **Definition**
-    Encryption settings of the SAML identity provider.
-    
-    **Range**
-    The value can be "Required" or "Allowed".
-  saml_provider.created_at
-    string    **Definition**
-    Time when the SAML identity provider was created.
-    
-    **Range**
-    N/A
-  saml_provider.description
-    string    **Definition**
-    Description of an identity provider.
-    
-    **Range**
-    The value can contain 0 to 255 characters and cannot contain the following special characters: @#%&<>\$^*.
-  saml_provider.expires_at
-    string    **Definition**
-    Time when the SAML identity provider expires.
-    
-    **Range**
-    N/A
-  saml_provider.name
-    string    **Definition**
-    Name of the SAML identity provider.
-    
-    **Range**
-    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
-  saml_provider.private_keys
-    array    **Definition**
-    Private key used to decrypt SAML assertions.
-    
-    **Range**
-    N/A
-  saml_provider.private_keys.key_id
-    string    **Definition**
-    ID of the private key for decrypting SAML assertions.
-    
-    **Range**
-    N/A
-  saml_provider.private_keys.timestamp
-    string    **Definition**
-    Time when the private key for decrypting SAML assertions was uploaded. The value must comply with the ISO 8601 format.
-    
-    **Range**
-    N/A
   saml_provider.provider_id
     string    **Definition**
     ID of the SAML identity provider.
     
     **Range**
     The value must contain 1 to 64 characters, including only letters, digits, and hyphens (-).
-  saml_provider.saml_metadata_document
+  saml_provider.name
     string    **Definition**
-    XML document of an IdP that supports SAML 2.0.
+    Name of the SAML identity provider.
     
     **Range**
-    Length range: 1,000 to 512,000.
+    The value must contain 1 to 64 characters, including only letters, digits, underscores (_), and hyphens (-).
+  saml_provider.description
+    string    **Definition**
+    Description of an identity provider.
+    
+    **Range**
+    The value can contain 0 to 255 characters and cannot contain the following special characters: @#%&<>\$^*.
   saml_provider.urn
     string    **Definition**
     Uniform resource name.
     
     **Range**
     The value must contain 16 to 1,500 characters, including letters, digits, slashes (/), equal signs (=), underscores (_), colons (:), and hyphens (-).
+  saml_provider.saml_metadata_document
+    string    **Definition**
+    XML document of an IdP that supports SAML 2.0.
+    
+    **Range**
+    Length range: 1,000 to 512,000.
+  saml_provider.assertion_encryption_mode
+    string    **Definition**
+    Encryption settings of the SAML identity provider.
+    
+    **Range**
+    The value can be "Required" or "Allowed".
+  saml_provider.private_keys.[N].key_id
+    string    **Definition**
+    ID of the private key for decrypting SAML assertions.
+    
+    **Range**
+    N/A
+  saml_provider.private_keys.[N].timestamp
+    string    **Definition**
+    Time when the private key for decrypting SAML assertions was uploaded. The value must comply with the ISO 8601 format.
+    
+    **Range**
+    N/A
+  saml_provider.created_at
+    string    **Definition**
+    Time when the SAML identity provider was created.
+    
+    **Range**
+    N/A
+  saml_provider.expires_at
+    string    **Definition**
+    Time when the SAML identity provider expires.
+    
+    **Range**
+    N/A
 ```
 
 ## Output Examples

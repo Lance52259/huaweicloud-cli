@@ -23,8 +23,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --specification.[N]
-    optional    array<string>    query    Site network capabilities. Multiple capabilities can be queried.
+  --specification
+    optional    array    query    Site network capabilities. Multiple capabilities can be queried.
 ```
 
 ## Examples
@@ -44,13 +44,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "specification.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "specification": [
+      "site-network.is-support"
     ]
   }
 }
@@ -68,6 +68,20 @@ hcloud CC ListSiteNetworkCapabilities/v3 --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  capabilities.[N]
+    array<string>    Details about site network capabilities.
+```
 
 ## Output Examples
 

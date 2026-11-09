@@ -26,6 +26,9 @@
     **约束限制**：不涉及。
     **取值范围**：长度为32~36的英文字符、数字和中划线的组合。
     **默认取值**：不涉及。
+  --catalog_context
+    required    string    body    **参数解释**：Catalog上下文信息，用于指定作业使用的数据目录和数据库。
+    **约束限制**：不涉及。
   --catalog_context.catalog_name
     required    string    body    **参数解释**：Catalog名称，用于指定作业使用的数据目录。可在控制台的Catalog管理页面查看，或通过查询Catalog列表接口获取。
     **约束限制**：不涉及。
@@ -83,6 +86,9 @@
   --spark_config.{*}
     optional    string    body    **参数解释**：用户自定义Spark参数配置，用于优化作业性能。格式为key/value键值对，Key为参数名称，Value为参数值。例如：spark.executor.memory=4g。
     **约束限制**：参数配置项数量不能超过100条，每个参数值的长度不超过1024个字符。
+  --timeout
+    optional    string    body    **参数解释**：作业超时配置，用于设置作业排队和运行的超时时间。
+    **约束限制**：不涉及。
   --timeout.queued_timeout
     optional    integer    body    **参数解释**：作业排队超时时间，单位为分钟。如果超过此时间作业仍未开始运行，则作业会被标记为排队超时并失败。
     **取值范围**：10~180分钟。
@@ -109,30 +115,30 @@ hcloud AIDataLake RunSparkSql --skeleton
 {
   "body": {
     "catalog_context": {
-      "catalog_name": "value",
-      "database_name": "value"
+      "catalog_name": "string",
+      "database_name": "string"
     },
-    "endpoint_name": "value",
+    "endpoint_name": "string",
     "labels": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "parameters": [
       {
-        "key": "value",
-        "value": "value",
-        "value_type": "value"
+        "key": "string",
+        "value": "string",
+        "value_type": "STRING"
       }
     ],
     "spark_config": {
       "{*}": "value"
     },
-    "statement": "value",
+    "statement": "string",
     "timeout": {
-      "queued_timeout": 1,
-      "running_timeout": 1
+      "queued_timeout": 0,
+      "running_timeout": 0
     }
   },
   "path": {
@@ -153,6 +159,13 @@ hcloud AIDataLake RunSparkSql --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  statement_id
+    string    **参数解释**：作业ID，用于唯一标识本次执行的SparkSql作业。可通过此ID查询作业状态和执行结果。
+    **取值范围**：采用UUID格式，长度为36个字符，例如：6c98db52-cac2-4ff1-9a91-b7793e95557d。
+```
 
 ## 输出示例
 

@@ -52,10 +52,10 @@ hcloud MetaStudio CreatePictureModelingByUrlJob --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "notify_url": "value",
-    "picture_url": "value",
-    "style_id": "value"
+    "name": "string",
+    "notify_url": "string",
+    "picture_url": "string",
+    "style_id": "string"
   },
   "path": {
     "project_id": "value"

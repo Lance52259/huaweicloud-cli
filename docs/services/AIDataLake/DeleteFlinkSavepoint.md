@@ -45,6 +45,33 @@ hcloud AIDataLake DeleteFlinkSavepoint --cli-profile=profileName --job_id=value 
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.01011001",
+  "error_msg": "Invalid parameter",
+  "solution_msg": "Please check the input parameters according to the documentation."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
 ### 错误响应示例（HTTP 404）
 
 ```json
@@ -52,6 +79,15 @@ hcloud AIDataLake DeleteFlinkSavepoint --cli-profile=profileName --job_id=value 
   "error_code": "AIDataLake.01051101",
   "error_msg": "Flink savepoint 019f68a2-5e11-xxxx-xxxx-6e670d65ab03 does not exist",
   "solution_msg": "Please check if Flink savepoint 019f68a2-5e11-xxxx-xxxx-6e670d65ab03 is entered correctly or has been deleted"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
 }
 ```
 

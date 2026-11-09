@@ -31,6 +31,16 @@ hcloud APIG ListApiQuantitiesV2/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_num
+    integer    Total number of APIs.
+  nums_off_release
+    integer    Number of APIs that have not been published in the RELEASE environment.
+  nums_on_release
+    integer    Number of APIs that have been published in the RELEASE environment.
+```
 
 ## Output Examples
 

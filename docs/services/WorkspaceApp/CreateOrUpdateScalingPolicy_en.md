@@ -57,17 +57,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enable": true,
-    "max_scaling_amount": 1,
+    "max_scaling_amount": 10,
     "scaling_policy_by_resource": {
-      "cpu_usage_threshold": 1,
-      "gpu_usage_threshold": 1,
-      "mem_usage_threshold": 1
+      "cpu_usage_threshold": 85,
+      "gpu_usage_threshold": 85,
+      "mem_usage_threshold": 85
     },
     "scaling_policy_by_session": {
-      "session_usage_threshold": 1,
-      "shrink_after_session_idle_minutes": 1
+      "session_usage_threshold": 85,
+      "shrink_after_session_idle_minutes": 60
     },
-    "server_group_id": "value",
+    "server_group_id": "1c873056-9f4d-11ec-b909-0242ac120002",
     "single_expansion_count": 1
   },
   "path": {

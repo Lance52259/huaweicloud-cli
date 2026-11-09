@@ -61,15 +61,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "": "value",
-    "date_list": "value",
+    "date_list": "1,2,28,L",
     "day_interval": 1,
-    "expire_time": "value",
-    "month_list": "value",
-    "scheduled_date": "value",
-    "scheduled_time": "value",
-    "scheduled_type": "value",
-    "time_zone": "value",
-    "week_list": "value"
+    "expire_time": "2022-03-07T10:40:43.858Z",
+    "month_list": "1,3,12",
+    "scheduled_date": "2022-12-23",
+    "scheduled_time": "09:00:00",
+    "scheduled_type": "FIXED_TIME",
+    "time_zone": "Asia/Shanghai",
+    "week_list": "1,2,7"
   },
   "path": {
     "project_id": "value"

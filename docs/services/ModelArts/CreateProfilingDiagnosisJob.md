@@ -56,10 +56,10 @@ hcloud ModelArts CreateProfilingDiagnosisJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "obs_path": "value",
-    "workspace_id": "value"
+    "description": "description of job",
+    "name": "profiling-diagnosis-job1",
+    "obs_path": "obs://bucket/path/",
+    "workspace_id": "0"
   },
   "path": {
     "project_id": "value"

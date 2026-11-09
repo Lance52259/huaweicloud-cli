@@ -19,6 +19,8 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --X-Client-Token
     optional    string    header    幂等性标识
+  --p2c_vpn_gateway
+    required    string    body    P2C网关请求对象
   --p2c_vpn_gateway.connect_subnet
     required    string    body    P2C VPN网关所使用的VPC子网ID。标准的UUID
   --p2c_vpn_gateway.vpc_id
@@ -89,25 +91,25 @@ hcloud VPN CreateP2cVgw --skeleton
       "availability_zone_ids": [
         {}
       ],
-      "connect_subnet": "value",
+      "connect_subnet": "string",
       "eip": {
-        "bandwidth_name": "value",
-        "bandwidth_size": 1,
-        "charge_mode": "value",
-        "id": "value",
-        "type": "value"
+        "bandwidth_name": "string",
+        "bandwidth_size": 0,
+        "charge_mode": "bandwidth",
+        "id": "f1469b4a-df0b-4a98-a538-bb7de91cf493",
+        "type": "5_bgp"
       },
-      "enterprise_project_id": "value",
-      "flavor": "value",
-      "max_connection_number": 1,
-      "name": "value",
+      "enterprise_project_id": "string",
+      "flavor": "Professional1",
+      "max_connection_number": 0,
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

@@ -84,6 +84,26 @@ hcloud CodeArtsRepo ListTrees/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    string    Unique file identifier.
+  [N].name
+    string    File name
+  [N].type
+    string    Object type
+  [N].path
+    string    File path
+  [N].mode
+    string    Mode structure
+  [N].submodule_link
+    string    Submodule link
+  [N].submodule_branch
+    string    Submodule branch
+  [N].md5
+    string    MD5 value
+```
 
 ## Output Examples
 

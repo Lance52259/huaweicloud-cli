@@ -32,6 +32,42 @@ hcloud RC RemoveResourceFromGroup --cli-profile=profileName --group_id=value --r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Resource ID
+  name
+    string    Resource name
+  provider
+    string    Cloud service name
+  type
+    string    Resource type
+  region_id
+    string    Region ID
+  project_id
+    string    Project ID in OpenStack
+  project_name
+    string    Project name in OpenStack
+  ep_id
+    string    Enterprise project ID
+  ep_name
+    string    Enterprise project name
+  checksum
+    string    Resource detail checksum
+  created
+    string    Resource creation time
+  updated
+    string    Resource update time
+  provisioning_state
+    string    Resource provisioning state
+  tags.{*}
+    string    Resource tags
+  properties.{*}
+    object    Resource detail properties
+  state
+    string    Resource state, Normal (retained) / Deleted
+```
 
 ## Output Examples
 

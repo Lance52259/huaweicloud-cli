@@ -30,6 +30,40 @@ hcloud RMS ListBuiltInPolicyDefinitions --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].id
+    string    Specifies the policy ID.
+  value.[N].name
+    string    Specifies the policy name.
+  value.[N].policy_type
+    string    Specifies the policy type.
+  value.[N].description
+    string    Specifies the policy description.
+  value.[N].policy_rule_type
+    string    Specifies the policy syntax type.
+  value.[N].policy_rule
+    object    Specify the policy rule.
+  value.[N].trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  value.[N].keywords.[N]
+    array<string>    Specifies the keyword.
+  value.[N].parameters.{*}.name
+    string    Specify the policy parameter name.
+  value.[N].parameters.{*}.description
+    string    Specify the policy parameter description.
+  value.[N].parameters.{*}.allowed_values.[N]
+    array<object>    Specifies allowed values of the policy parameter.
+  value.[N].parameters.{*}.default_value
+    string    Specifies the default value of the policy parameter.
+  value.[N].parameters.{*}.type
+    string    Specifies the type of the policy parameter.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

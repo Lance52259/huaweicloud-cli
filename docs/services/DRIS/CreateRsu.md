@@ -74,15 +74,15 @@ hcloud DRIS CreateRsu --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "esn": "value",
-    "intersection_id": "value",
-    "ip": "value",
-    "name": "value",
-    "position_description": "value",
-    "related_edge_num": 1,
-    "rsu_model_id": "value",
-    "secret": "value"
+    "description": "description",
+    "esn": "13518098671442480164720973683901",
+    "intersection_id": "1-301",
+    "ip": "127.0.0.1",
+    "name": "RSU001",
+    "position_description": "K08",
+    "related_edge_num": 0,
+    "rsu_model_id": "string",
+    "secret": "3b935a250c50dc2c6d481d048cefdc3c"
   },
   "path": {
     "project_id": "value"

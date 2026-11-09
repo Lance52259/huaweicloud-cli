@@ -61,8 +61,8 @@ hcloud CDN BatchCopyDomain/v2 --skeleton
       "config_list": [
         {}
       ],
-      "source_domain": "value",
-      "target_domain": "value"
+      "source_domain": "www.source.com",
+      "target_domain": "www.target1.com,www.target2.com,www.target3.com"
     }
   }
 }
@@ -80,6 +80,18 @@ hcloud CDN BatchCopyDomain/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result.[N].reason
+    string    失败原因,成功时没有该字段
+  result.[N].status
+    string    批量操作结果。取值意义：
+    - success：成功
+    - fail：失败
+  result.[N].domain_name
+    string    域名。
+```
 
 ## 输出示例
 
@@ -99,16 +111,6 @@ hcloud CDN BatchCopyDomain/v2 --cli-profile=profileName --cli-jsonInput=request.
       "status": "fail"
     }
   ]
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0002",
-    "error_msg": "Unauthorized"
-  }
 }
 ```
 

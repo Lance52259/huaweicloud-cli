@@ -37,6 +37,20 @@ hcloud APIG ListLatelyApiStatisticsV2/v2 --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  code
+    string    Response code.
+  end_time
+    integer    Timestamp (UTC) of the end time.
+  list.[N]
+    array<string>    Statistic data.
+  msg
+    string    Response message.
+  start_time
+    integer    Timestamp (UTC) of the start time.
+```
 
 ## Output Examples
 

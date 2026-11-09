@@ -78,10 +78,10 @@ hcloud ModelArts GetDevServerJob --cli-profile=profileName --project_id=value --
     string    **参数解释**：输出信息。
     **取值范围**：不涉及。
   tasks.[N].create_at
-    string    **参数解释**：创建时间。
+    integer    **参数解释**：创建时间。
     **取值范围**：不涉及。
   tasks.[N].update_at
-    string    **参数解释**：更新时间。
+    integer    **参数解释**：更新时间。
     **取值范围**：不涉及。
   template_id
     string    **参数解释**：任务模板ID。

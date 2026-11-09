@@ -49,9 +49,9 @@ hcloud GaussDBforNoSQL ExpandInstanceNode --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": "value",
-    "num": 1,
-    "subnet_id": "value"
+    "is_auto_pay": "string",
+    "num": 0,
+    "subnet_id": "string"
   },
   "path": {
     "instance_id": "value",

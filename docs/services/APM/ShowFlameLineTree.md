@@ -48,12 +48,12 @@ hcloud APM ShowFlameLineTree --skeleton
 ```json
 {
   "body": {
-    "api": "value",
-    "from": 1,
-    "instance_id": 1,
-    "region": "value",
-    "to": 1,
-    "type": "value"
+    "api": "string",
+    "from": 0,
+    "instance_id": 0,
+    "region": "string",
+    "to": 0,
+    "type": "string"
   }
 }
 ```

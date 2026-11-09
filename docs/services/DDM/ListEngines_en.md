@@ -33,6 +33,28 @@ hcloud DDM ListEngines --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  engineGroups.[N].id
+    string    Engine ID.
+  engineGroups.[N].name
+    string    Engine name.
+  engineGroups.[N].supportAzs.[N].code
+    string    AZ code.
+  engineGroups.[N].supportAzs.[N].favored
+    boolean    Whether the current AZ is supported.
+  engineGroups.[N].supportAzs.[N].name
+    string    AZ name.
+  engineGroups.[N].version
+    string    Engine version.
+  limit
+    integer    Number of records displayed on each page.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Total records returned by querying DDM engine information.
+```
 
 ## Output Examples
 

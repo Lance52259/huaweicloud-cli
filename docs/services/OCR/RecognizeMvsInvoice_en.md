@@ -80,11 +80,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_confidence": true,
     "return_text_location": true,
-    "type": "value",
-    "url": "value"
+    "type": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

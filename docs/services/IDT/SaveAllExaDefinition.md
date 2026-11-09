@@ -130,65 +130,65 @@ hcloud IDT SaveAllExaDefinition --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "businessCode": "value",
-        "category": "value",
+        "businessCode": "string",
+        "category": "string",
         "compose": true,
-        "constraint": "value",
+        "constraint": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "description": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
-        "enumDefaultValueNameEn": "value",
-        "enumNameEn": "value",
-        "extendedInformation": "value",
-        "id": 1,
-        "kiaguid": "value",
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
+        "enumDefaultValueNameEn": "string",
+        "enumNameEn": "string",
+        "extendedInformation": "string",
+        "id": 0,
+        "kiaguid": "string",
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "measuringUnit": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
-        "referenceId": 1,
-        "referenceNameEn": "value",
-        "referenceType": "value",
-        "securityLevel": "value",
+        "rdmExtensionType": "string",
+        "referenceId": 0,
+        "referenceNameEn": "string",
+        "referenceType": "string",
+        "securityLevel": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "type": "value",
+        "type": "string",
         "unitType": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       }
     ]

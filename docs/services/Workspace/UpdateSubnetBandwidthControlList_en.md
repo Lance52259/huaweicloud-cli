@@ -49,7 +49,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "add_control_list": [
       {}
     ],
-    "control_mode": "value",
+    "control_mode": "BLACK",
     "remove_control_list": [
       {}
     ]

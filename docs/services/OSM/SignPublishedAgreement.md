@@ -51,7 +51,7 @@ hcloud OSM SignPublishedAgreement --skeleton
 ```json
 {
   "body": {
-    "relation_id": "value"
+    "relation_id": "string"
   },
   "path": {
     "id": 1

@@ -64,19 +64,19 @@ hcloud GaussDBforopenGauss RunInstanceAction --skeleton
 {
   "body": {
     "enlarge_volume": {
-      "size": 1
+      "size": 400
     },
     "expand_cluster": {
       "coordinators": [
         {
-          "az_code": "value"
+          "az_code": "cn-north-4a"
         }
       ],
       "shard": {
         "count": 1
       }
     },
-    "is_auto_pay": "value"
+    "is_auto_pay": true
   },
   "path": {
     "instance_id": "value",

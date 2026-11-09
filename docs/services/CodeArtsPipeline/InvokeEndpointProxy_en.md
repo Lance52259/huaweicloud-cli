@@ -69,17 +69,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "authorization": {
-      "parameters": "value",
-      "scheme": "value"
+      "parameters": "{\"ak\":\"1111\",\"code\":null,\"state\":null,\"redirectURI\":null,\"sk\":null}",
+      "scheme": "endpoint-auth-scheme-aksk"
     },
-    "data": "value",
-    "datasource_name": "value",
-    "endpoint_uuid": "value",
+    "data": "{\"datasource\":{\"displayName\":\"Build task\",\"value\":\"2\",\"icon\":\"img/codeci.png\"},\"newdeploy_package_url\":{\"displayName\":\"\",\"value\":\"\"},\"faq_url\":\"https://support.huaweicloud.com/deployman_faq/deployman_faq_0014.html\",\"controller_enabled\":[{\"displayName\":\"Enabled\",\"value\":\"1\",\"checked\":true}],\"visibleRule\":\"{}\",\"codeci_task_no\":{\"displayName\":\"Latest\",\"value\":\"Latest\"}}",
+    "datasource_name": "codeciBuildJobs",
+    "endpoint_uuid": "",
     "is_inner": true,
-    "module_id": "value",
-    "project_uuid": "value",
-    "region_name": "value",
-    "url": "value"
+    "module_id": "devcloud2018.innerendpoint.service_interfaces",
+    "project_uuid": "55a5fc82bae34c0b92ef7744ab086905",
+    "region_name": "cn-north-7",
+    "url": ""
   }
 }
 ```

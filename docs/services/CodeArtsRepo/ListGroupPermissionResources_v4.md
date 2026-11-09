@@ -34,6 +34,56 @@ hcloud CodeArtsRepo ListGroupPermissionResources/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  use_project_permission
+    boolean    **参数解释：**
+    是否使用项目权限。
+  resources.[N].id
+    integer    **参数解释：**
+    资源id。
+  resources.[N].name
+    string    **参数解释：**
+    资源名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].name_cn
+    string    **参数解释：**
+    资源中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].resource_name_display
+    string    **参数解释：**
+    禁用资源名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].resource_name_cn_display
+    string    **参数解释：**
+    禁用资源中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].path
+    string    **参数解释：**
+    权限路径。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].scope
+    string    **参数解释：**
+    资源类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  resources.[N].updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

@@ -111,21 +111,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "hls_config": {
-      "record_cycle": 1,
-      "record_max_duration_to_merge_file": 1,
-      "record_prefix": "value",
-      "record_slice_duration": 1
+      "record_cycle": 0,
+      "record_max_duration_to_merge_file": 0,
+      "record_prefix": "string",
+      "record_slice_duration": 0
     },
     "mp4_config": {
-      "record_cycle": 1,
-      "record_max_duration_to_merge_file": 1,
-      "record_prefix": "value"
+      "record_cycle": 0,
+      "record_max_duration_to_merge_file": 0,
+      "record_prefix": "string"
     },
     "obs_addr": {
-      "bucket": "value",
-      "location": "value",
-      "object": "value",
-      "project_id": "value"
+      "bucket": "mybucket",
+      "location": "cn-north-4",
+      "object": "Record",
+      "project_id": "string"
     },
     "record_formats": [
       {}

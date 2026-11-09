@@ -53,7 +53,7 @@ hcloud OSM CreateRelations --skeleton
 ```json
 {
   "body": {
-    "group_id": "value",
+    "group_id": "string",
     "related_id_list": [
       {}
     ]

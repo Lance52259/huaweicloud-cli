@@ -37,6 +37,16 @@ hcloud ER ListProjectTags --cli-profile=profileName --project_id=value --resourc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key, which cannot be empty and can contain a maximum of 127 Unicode characters.
+  tags.[N].values.[N]
+    array<string>    Tag values. Each value can contain a maximum of 255 Unicode characters.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

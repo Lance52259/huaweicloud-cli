@@ -164,90 +164,90 @@ hcloud IDT SaveAllMeasuringUnit --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
         "basicUnit": true,
-        "businessCode": "value",
-        "conversionRate": "value",
+        "businessCode": "string",
+        "conversionRate": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "descriptionCn": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
+        "creator": "string",
+        "descriptionCn": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
         "disabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "enabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "expirationTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "extAttrMap": "value",
+        "extAttrMap": {},
         "extAttrs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": {}
           }
         ],
-        "id": 1,
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "measuringUnitCode": "value",
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
+        "measuringUnitCode": "string",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
         "needSetNullAttrs": [
           {}
         ],
-        "rdmExtensionType": "value",
+        "rdmExtensionType": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "unitSymbol": "value",
+        "unitSymbol": "string",
         "unitType": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       }
     ]

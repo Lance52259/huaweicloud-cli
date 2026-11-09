@@ -60,15 +60,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "display_name": "value",
-    "topic_urn": "value",
+    "display_name": "string",
+    "topic_urn": "string",
     "warn_config": {
       "antiDDoS": true,
       "back_doors": true,
       "bruce_force": true,
       "high_privilege": true,
       "remote_login": true,
-      "send_frequency": 1,
+      "send_frequency": 0,
       "waf": true,
       "weak_password": true
     }

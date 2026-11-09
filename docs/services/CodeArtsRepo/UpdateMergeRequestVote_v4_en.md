@@ -50,8 +50,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "score": 1
+    "action": "vote",
+    "score": 0
   },
   "path": {
     "merge_request_iid": 1,
@@ -72,6 +72,28 @@ hcloud CodeArtsRepo UpdateMergeRequestVote/v4 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    Scoring record ID.
+  merge_request_id
+    integer    **Definition**
+    MR ID.
+  score
+    integer    **Definition**
+    Score.
+  author.id
+    integer    **Definition**
+    User ID.
+  author.name
+    string    **Definition**
+    Username.
+  author.username
+    string    **Definition**
+    Username.
+```
 
 ## Output Examples
 

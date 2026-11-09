@@ -103,11 +103,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "limit_volume_size": 1,
-    "step_percent": 1,
-    "step_size": 1,
+    "limit_volume_size": 0,
+    "step_percent": 0,
+    "step_size": 0,
     "switch_option": true,
-    "trigger_available_percent": 1
+    "trigger_available_percent": 0
   },
   "path": {
     "instance_id": "value",

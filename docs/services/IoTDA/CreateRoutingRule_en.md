@@ -81,16 +81,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "app_type": "value",
-    "description": "value",
-    "rule_name": "value",
-    "select": "value",
+    "app_id": "1a7ffc5c-d89c-44dd-8265-b1653d951ce0",
+    "app_type": "GLOBAL",
+    "description": "description",
+    "rule_name": "rulename",
+    "select": "*",
     "subject": {
-      "event": "value",
-      "resource": "value"
+      "event": "create",
+      "resource": "device"
     },
-    "where": "value"
+    "where": "product_id='d89c-44dd-8265-b1653d951ce0'"
   },
   "path": {
     "project_id": "value"

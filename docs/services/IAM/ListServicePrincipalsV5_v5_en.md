@@ -34,6 +34,22 @@ hcloud IAM ListServicePrincipalsV5/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  service_principals.[N].service_principal
+    string    Service principal, which starts with **service.** and is followed by a string of 1 to 56 characters containing only letters, digits, and hyphens (-).
+  service_principals.[N].service_catalog
+    string    Cloud service name.
+  service_principals.[N].display_name
+    string    Service principal name for display.
+  service_principals.[N].description
+    string    Service principal description.
+  page_info.next_marker
+    string    If this parameter exists, there are subsequent items that are not displayed in the current response body. The value can be used as the pagination marker parameter for the next request to obtain information about the next page. This API can be repeatedly called until this field does not exist.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

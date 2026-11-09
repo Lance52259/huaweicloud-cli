@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "accessor_type": "value",
-    "id": "value",
-    "identity_store_id": "value"
+    "accessor_type": "GROUP",
+    "id": "string",
+    "identity_store_id": "string"
   },
   "path": {
     "instance_id": "value"

@@ -21,7 +21,7 @@
     required    string    path    资源类型。
     - analyzers：分析器
   --tag_keys.[N]
-    required    array<string>    body    待删除的标签键列表。
+    required    array<string>    body    标签键。
 ```
 
 ## 请求示例

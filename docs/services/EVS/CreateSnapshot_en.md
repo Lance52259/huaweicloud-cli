@@ -52,13 +52,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "snapshot": {
-      "description": "value",
+      "description": "string",
       "force": true,
       "metadata": {
         "{*}": "value"
       },
-      "name": "value",
-      "volume_id": "value"
+      "name": "string",
+      "volume_id": "string"
     }
   },
   "path": {

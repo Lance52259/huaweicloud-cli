@@ -49,8 +49,8 @@ hcloud ROMA UpdateDomainV2 --skeleton
 {
   "body": {
     "is_http_redirect_to_https": true,
-    "min_ssl_version": "value",
-    "verified_client_certificate_enabled": true
+    "min_ssl_version": "TLSv1.1",
+    "verified_client_certificate_enabled": false
   },
   "path": {
     "domain_id": "value",

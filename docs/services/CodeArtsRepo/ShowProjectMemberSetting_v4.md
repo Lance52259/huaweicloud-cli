@@ -35,6 +35,57 @@ hcloud CodeArtsRepo ShowProjectMemberSetting/v4 --cli-profile=profileName --proj
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  product_id
+    string    **参数解释：**
+    项目id
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  sync_enabled
+    boolean    **参数解释：**
+    同步开关
+  sync_all_role_enabled
+    boolean    **参数解释：**
+    同步所有角色开关
+  role_sync.[N].id
+    integer    **参数解释：**
+    角色记录id。
+  role_sync.[N].role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  role_sync.[N].role_sync_enabled
+    boolean    **参数解释：**
+    角色同步开关。
+  role_sync.[N].role_name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  role_sync.[N].role_type
+    string    **参数解释：**
+    角色类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  role_sync.[N].role_chinese_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  role_sync.[N].created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  role_sync.[N].updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

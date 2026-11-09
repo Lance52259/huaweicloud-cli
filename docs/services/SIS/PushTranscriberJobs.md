@@ -133,21 +133,21 @@ hcloud SIS PushTranscriberJobs --skeleton
 {
   "body": {
     "config": {
-      "add_punc": "value",
-      "audio_format": "value",
-      "callback_url": "value",
-      "digit_norm": "value",
+      "add_punc": "yes",
+      "audio_format": "auto",
+      "callback_url": "string",
+      "digit_norm": "yes",
       "need_analysis_info": {
-        "channel": "value",
+        "channel": "MONO",
         "diarization": true,
         "emotion": true,
         "speed": true
       },
-      "need_word_info": "value",
-      "property": "value",
-      "vocabulary_id": "value"
+      "need_word_info": "yes",
+      "property": "chinese_16k_media",
+      "vocabulary_id": "string"
     },
-    "data_url": "value"
+    "data_url": "string"
   },
   "path": {
     "project_id": "value"

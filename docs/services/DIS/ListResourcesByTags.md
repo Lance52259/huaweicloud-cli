@@ -95,12 +95,12 @@ hcloud DIS ListResourcesByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
-    "matches": "value",
+    "action": "filter",
+    "limit": "string",
+    "matches": "string",
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -108,16 +108,16 @@ hcloud DIS ListResourcesByTags --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -125,7 +125,7 @@ hcloud DIS ListResourcesByTags --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

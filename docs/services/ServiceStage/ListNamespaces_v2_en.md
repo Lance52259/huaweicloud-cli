@@ -31,6 +31,14 @@ hcloud ServiceStage ListNamespaces/v2 --cli-profile=profileName --project_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  namespaces.[N].id
+    string    Namespace ID.
+  namespaces.[N].name
+    string    Namespace name.
+```
 
 ## Output Examples
 

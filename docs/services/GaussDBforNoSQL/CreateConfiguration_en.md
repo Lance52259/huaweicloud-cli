@@ -116,13 +116,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "datastore": {
-      "mode": "value",
-      "type": "value",
-      "version": "value"
+      "mode": "string",
+      "type": "string",
+      "version": "string"
     },
-    "description": "value",
-    "instance_id": "value",
-    "name": "value",
+    "description": "string",
+    "instance_id": "string",
+    "name": "string",
     "values": {
       "{*}": "value"
     }
@@ -145,6 +145,31 @@ hcloud GaussDBforNoSQL CreateConfiguration --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configuration.created
+    string    Creation time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+  configuration.datastore_name
+    string    Database name
+  configuration.datastore_version_name
+    string    DB version name
+  configuration.description
+    string    Parameter template description.
+  configuration.id
+    string    Parameter Template ID.
+  configuration.mode
+    string    DB instance type.
+    - ReplicaSet: GeminiDB Mongo instances in a replica set
+    - InfluxdbSingle: single-node GeminiDB Influx instance
+    - CloudNativeCluster: GeminiDB Cassandra instance with cloud native storage
+  configuration.name
+    string    Parameter template name
+  configuration.updated
+    string    Update time in the "yyyy-MM-ddTHH:mm:ssZ" format.
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the time zone offset is shown as +0800.
+```
 
 ## Output Examples
 
@@ -161,14 +186,6 @@ hcloud GaussDBforNoSQL CreateConfiguration --cli-profile=profileName --cli-jsonI
     "name": "configuration_test",
     "updated": "2017-04-09T08:27:56+0800"
   }
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

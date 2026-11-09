@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "delete_auto": "value",
-    "enable": "value",
-    "frequency": "value",
-    "indices": "value",
-    "keepday": 1,
-    "period": "value",
-    "prefix": "value"
+    "delete_auto": "string",
+    "enable": "true",
+    "frequency": "string",
+    "indices": "*",
+    "keepday": 7,
+    "period": "16:00 GMT+08:00",
+    "prefix": "snapshot"
   },
   "path": {
     "cluster_id": "value",

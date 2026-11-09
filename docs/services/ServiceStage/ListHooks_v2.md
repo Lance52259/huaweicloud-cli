@@ -38,14 +38,12 @@ hcloud ServiceStage ListHooks/v2 --cli-profile=profileName --project_id=value --
 成功响应（HTTP 200）字段：
 
 ```text
-  hooks
-    array    hook列表。
-  hooks.callback_url
-    string    回滚URL。
-  hooks.id
+  hooks.[N].id
     string    hook ID。
-  hooks.type
+  hooks.[N].type
     string    hook类型。
+  hooks.[N].callback_url
+    string    回滚URL。
 ```
 
 ## 输出示例

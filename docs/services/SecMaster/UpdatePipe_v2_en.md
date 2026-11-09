@@ -64,10 +64,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
-    "pipe_alias": "value"
+    "category": "STREAMING_TO_INDEX",
+    "description": "Pipe description",
+    "directory": "Directory group of HSS alert rules.",
+    "pipe_alias": "pipe_alias"
   },
   "path": {
     "pipe_id": "value",

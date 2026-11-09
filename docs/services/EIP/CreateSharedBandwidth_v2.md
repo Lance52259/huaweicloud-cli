@@ -62,12 +62,12 @@ hcloud EIP CreateSharedBandwidth/v2 --skeleton
 {
   "body": {
     "bandwidth": {
-      "bandwidth_type": "value",
-      "charge_mode": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
-      "public_border_group": "value",
-      "size": 1
+      "bandwidth_type": "string",
+      "charge_mode": "bandwidth",
+      "enterprise_project_id": "string",
+      "name": "string",
+      "public_border_group": "string",
+      "size": 0
     }
   },
   "path": {

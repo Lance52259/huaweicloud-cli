@@ -52,13 +52,13 @@ hcloud VOD CreateUploadByUrl --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "callback_url": "value",
-    "file_type": "value",
-    "object": "value",
-    "session_context": "value",
-    "title": "value",
-    "url": "value"
+    "bucket": "string",
+    "callback_url": "string",
+    "file_type": "string",
+    "object": "string",
+    "session_context": "string",
+    "title": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

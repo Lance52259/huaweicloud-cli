@@ -80,8 +80,8 @@
   --page_reverse
     optional    boolean    query    **参数解释**：是否反向分页查询。默认为false，表示正向分页查询。
     当设置为true时，表示查询上一页数据，需要配合marker参数使用。
-  --states.[N]
-    optional    array<string>    query    **参数解释**：Spark作业状态列表，用于过滤查询指定状态的作业。
+  --states
+    optional    array    query    **参数解释**：Spark作业状态列表，用于过滤查询指定状态的作业。
     **约束限制**：最多支持查询10种状态。
     **取值范围**：
     - PENDING：启动中。
@@ -127,7 +127,7 @@ hcloud AIDataLake ListSparkJobs --skeleton
     "marker": "value",
     "name": "value",
     "page_reverse": true,
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -146,6 +146,85 @@ hcloud AIDataLake ListSparkJobs --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  page_info
+    string    **参数解释**：分页信息，包含上一页游标、下一页游标和当前页记录数。
+  page_info.next_marker
+    string    **参数解释**：下一页游标，用于标识下一页数据的起始位置。为空表示没有更多数据。
+    **取值范围**：采用UUID格式，长度为36个字符，例如：6c98db52-cac2-4ff1-9a91-b7793e95557d。
+  page_info.previous_marker
+    string    **参数解释**：上一页游标，用于标识上一页数据的起始位置。为空表示当前页是第一页。
+    **取值范围**：采用UUID格式，长度为36个字符。
+  page_info.current_count
+    integer    **参数解释**：当前页数据条数，用于标识当前返回的数据数量。
+    **取值范围**：大于等于0的整数，最大不超过100。
+  jobs.[N].job_id
+    string    **参数解释**：Spark作业ID，用于唯一标识该作业。
+    **取值范围**：采用UUID格式，长度为36个字符，例如：80ceaaff-3cfc-4162-a56f-70031ea4fa91。
+  jobs.[N].client_token
+    string    **参数解释**：Spark作业事务ID，用于防止重复提交。
+    **取值范围**：采用UUID格式，长度为36个字符，例如：xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx。
+  jobs.[N].name
+    string    **参数解释**：Spark作业名称，用于标识作业。
+    **取值范围**：长度为1~128个字符。
+  jobs.[N].endpoint_name
+    string    **参数解释**：端点名称，用于指定Spark作业执行环境。
+    **取值范围**：只能由英文小写字母、数字及中划线组成，以英文小写字母开头，以英文小写字母或数字结尾，且长度为1~63个字符。
+  jobs.[N].job_type
+    string    **参数解释**：作业类型，用于标识作业的类型。
+    **取值范围**：
+    - spark_jar_job：Spark jar作业。
+    - spark_python_job：Python Spark作业。
+    - spark_sql_scripting_job：SQL脚本作业（预留类型）。
+  jobs.[N].state
+    string    **参数解释**：Spark作业状态，用于标识作业当前执行状态。
+    **取值范围**：
+    - PENDING：启动中。
+    - QUEUED：排队中。
+    - RUNNING：运行中。
+    - CANCELING：取消中。
+    - CANCELED：已取消。
+    - FAILED：运行失败。
+    - SUCCEED：运行成功。
+    - QUEUED_TIMEOUT：排队超时。
+    - RUNNING_TIMEOUT：运行超时。
+  jobs.[N].state_message
+    string    **参数解释**：作业状态消息，当作业异常结束时显示相关信息。
+    **取值范围**：长度为0~512个字符。
+  jobs.[N].metric_statistics
+    string    **参数解释**：作业指标信息，包含CPU、内存使用量。
+  jobs.[N].metric_statistics.current_cpu
+    integer    **参数解释**：当前CPU使用量，单位毫核。
+    **取值范围**：大于等于1000。
+  jobs.[N].metric_statistics.current_memory
+    integer    **参数解释**：当前内存使用量，单位MB。
+    **取值范围**：大于等于1024。
+  jobs.[N].metric_statistics.total_cu_seconds
+    integer    **参数解释**：估算 CU 秒（折算后的秒数，四舍五入取整，如 262）。
+  jobs.[N].retry_times
+    integer    **参数解释**：作业重试次数，用于记录作业失败后的重试次数。
+    **取值范围**：最小值为0。
+  jobs.[N].create_time
+    integer    **参数解释**：作业创建时间，用于记录作业提交时间。
+    **取值范围**：unix时间戳，单位为毫秒。
+  jobs.[N].start_time
+    integer    **参数解释**：作业开始运行时间，用于记录作业实际开始执行的时间。
+    **取值范围**：unix时间戳，单位为毫秒。
+  jobs.[N].end_time
+    integer    **参数解释**：作业结束时间，用于记录作业执行完成的时间。
+    **取值范围**：unix时间戳，单位为毫秒。
+  jobs.[N].create_user.user_id
+    string    **参数解释**：创建作业的用户ID，用于标识作业创建者。
+    **取值范围**：长度为1~256个字符，不涉及字符类型限制。
+  jobs.[N].create_user.user_name
+    string    **参数解释**：创建作业的用户名称，用于标识作业创建者。
+    **取值范围**：长度为1~256个字符，不涉及字符类型限制。
+  jobs.[N].log_url
+    string    **参数解释**：日志归档路径OBS URL，用于查看作业执行日志。
+    **取值范围**：OBS URL格式，长度为1~1024个字符。
+```
 
 ## 输出示例
 

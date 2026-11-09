@@ -56,16 +56,16 @@ hcloud DLI UpdateQueuePlan --skeleton
 ```json
 {
   "body": {
-    "activate": true,
-    "plan_name": "value",
+    "activate": false,
+    "plan_name": "如名称设置为“plan_A”，则\"plan_name\": \"plan_A\"",
     "repeat_day": [
       {}
     ],
-    "start_hour": 1,
-    "start_minute": 1,
-    "target_cu": 1,
-    "valid_date_begin": 1,
-    "valid_date_end": 1
+    "start_hour": "\"start_hour\": 20",
+    "start_minute": "\"start_minute\": 30",
+    "target_cu": "\"target_cu\": 64",
+    "valid_date_begin": "如2020-06-01 02:30:00的时间戳时间值为1590949800000，设置样例：\"valid_date_begin\": 1590949800000",
+    "valid_date_end": "如2020-06-10 02:30:00的时间戳值为1591727400000，设置样例：\"valid_date_end\": 1591727400000"
   },
   "path": {
     "plan_id": "value",
@@ -87,6 +87,18 @@ hcloud DLI UpdateQueuePlan --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    请求执行是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+  plan_id
+    integer    扩缩容计划的ID编号
+  queue_name
+    string    定时扩缩容计划对应的队列名称
+```
 
 ## 输出示例
 

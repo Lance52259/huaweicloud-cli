@@ -30,6 +30,75 @@ hcloud CC ListGlobalConnectionBandwidthConfigs/v3 --cli-profile=profileName --do
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  configs.size_range.[N].type
+    string    Billing option of a global connection bandwidth.
+    
+    Value options:
+    
+    - **bwd**: billing by bandwidth capacity
+    - **95**: standard 95th percentile bandwidth billing
+    - **95avr**: average daily 95th percentile bandwidth
+  configs.size_range.[N].min
+    integer    Minimum global connection bandwidth, in Mbit/s.
+  configs.size_range.[N].max
+    integer    Maximum global connection bandwidth, in Mbit/s.
+  configs.charge_mode.[N]
+    array<string>    Billing option.
+    
+    - **bwd**: billing by bandwidth capacity
+    - **95**: standard 95th percentile bandwidth billing
+    - **95avr**: average daily 95th percentile bandwidth
+  configs.services.[N]
+    array<string>    Instance type.
+    
+    - **Cloud Connect**: cloud connection
+    - **GEIP**: global EIP
+    - **GCN**: central network
+    - **GSN**: site network
+  configs.gcb_type.[N]
+    array<string>    Bandwidth type.
+    
+    - **TrsArea**: cross-geographic-region bandwidth
+    - **Area**: geographic-region bandwidth
+    - **SubArea**: region bandwidth
+    - **Region**: multi-city bandwidth
+  configs.ratio_95peak_plus
+    integer    Percentage of the minimum bandwidth in enhanced 95th percentile bandwidth billing.
+  configs.ratio_95peak_guar
+    integer    Percentage of the minimum bandwidth in standard 95th percentile bandwidth billing.
+  configs.crossborder
+    boolean    Whether a cross-border permit is approved.
+  configs.quotas.[N].quota
+    integer    Quotas.
+  configs.quotas.[N].used
+    integer    Used quotas.
+  configs.quotas.[N].type
+    string    Quota type.
+    
+    - **gcb.size**: global connection bandwidth capacity
+    - **gcb.count**: number of global connection bandwidths
+  configs.sla_level.[N]
+    array<string>    Line grade.
+    
+    - **Pt**: Platinum
+    - **Au**: Gold
+    - **Ag**: Silver
+  configs.bind_limit
+    integer    Maximum number of instances that are allowed to use a shared bandwidth.
+  configs.enable_area_bandwidth
+    boolean    Whether to enable the geographic region bandwidth.
+  configs.enable_change_95
+    boolean    Whether standard 95th percentile bandwidth billing can be changed to billing by bandwidth capacity.
+  configs.enable_spec_code
+    boolean    Whether multiple line specifications are supported.
+  configs.ces_enabled
+    boolean    Whether to enable Cloud Eye monitoring.
+```
 
 ## Output Examples
 

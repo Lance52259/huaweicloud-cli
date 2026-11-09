@@ -65,13 +65,13 @@ hcloud Kafka CreateReassignmentTask --skeleton
 ```json
 {
   "body": {
-    "execute_at": 1,
+    "execute_at": 0,
     "is_schedule": true,
     "reassignments": [
       {
         "assignment": [
           {
-            "partition": 1,
+            "partition": 0,
             "partition_brokers": [
               {}
             ]
@@ -80,11 +80,11 @@ hcloud Kafka CreateReassignmentTask --skeleton
         "brokers": [
           {}
         ],
-        "replication_factor": 1,
-        "topic": "value"
+        "replication_factor": 3,
+        "topic": "topic-1513476102"
       }
     ],
-    "throttle": 1,
+    "throttle": 10000000,
     "time_estimate": true
   },
   "path": {

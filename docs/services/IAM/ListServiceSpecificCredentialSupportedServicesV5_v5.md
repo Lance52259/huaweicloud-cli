@@ -37,18 +37,14 @@ hcloud IAM ListServiceSpecificCredentialSupportedServicesV5/v5 --cli-profile=pro
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    string    -
-  page_info.next_marker
-    string    -
-  services
-    array    服务专属凭证所属云服务信息列表。
-  services.display_name
-    string    关联的服务的展示名称（受语言控制）。
-  services.service_name
+  services.[N].service_name
     string    云服务名称。
+  services.[N].display_name
+    string    关联的服务的展示名称（受语言控制）。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
 ```
 
 ## 输出示例

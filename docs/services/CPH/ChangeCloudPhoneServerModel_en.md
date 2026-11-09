@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "extend_param": {
       "is_auto_pay": 1
     },
-    "phone_model_name": "value",
-    "server_id": "value",
-    "server_model_name": "value"
+    "phone_model_name": "rx1.cp.sp.c105.d8.e5v5",
+    "server_id": "a176d8625981453bbafbc0a321d8d6a1",
+    "server_model_name": "physical.rx1.xlarge.special"
   },
   "path": {
     "project_id": "value"

@@ -44,8 +44,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "operate": "value"
+    "datastore_type": "MySQL",
+    "operate": "reanalysis"
   },
   "path": {
     "instance_id": "value",

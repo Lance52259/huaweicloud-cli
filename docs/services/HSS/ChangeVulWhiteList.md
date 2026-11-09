@@ -84,11 +84,11 @@ hcloud HSS ChangeVulWhiteList --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "some description",
     "host_ids": [
       {}
     ],
-    "rule_type": "value"
+    "rule_type": "all_host"
   },
   "path": {
     "id": "value",

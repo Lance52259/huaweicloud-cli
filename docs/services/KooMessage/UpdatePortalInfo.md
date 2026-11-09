@@ -73,25 +73,25 @@ hcloud KooMessage UpdatePortalInfo --skeleton
 ```json
 {
   "body": {
-    "background_img": "value",
-    "change_reason": "value",
+    "background_img": "string",
+    "change_reason": "string",
     "fastapps": [
       {
-        "deeplink": "value",
-        "depend_engine_version": "value",
-        "description": "value",
-        "logo_img": "value",
-        "name": "value"
+        "deeplink": "string",
+        "depend_engine_version": "string",
+        "description": "string",
+        "logo_img": "string",
+        "name": "string"
       }
     ],
     "hw_pubs": [
       {}
     ],
-    "summary": "value",
+    "summary": "string",
     "tels": [
       {
-        "tel": "value",
-        "usage": "value"
+        "tel": "string",
+        "usage": "string"
       }
     ]
   },

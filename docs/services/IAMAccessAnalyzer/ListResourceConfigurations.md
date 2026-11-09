@@ -33,6 +33,18 @@ hcloud IAMAccessAnalyzer ListResourceConfigurations --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_configurations.[N].resource
+    string    资源的唯一资源标识符。
+  resource_configurations.[N].actions.[N]
+    array<string>    要分析的操作名。
+  page_info.current_count
+    integer    当前页中的项数。
+  page_info.next_marker
+    string    如果存在更多可用的输出，那么该值表示可用输出比当前响应中包含的更多。在后续调用此操作时，您可以在标记请求参数中使用此值，以获取输出的下一部分。您应该重复这个过程，直到next_marker返回为null。
+```
 
 ## 输出示例
 

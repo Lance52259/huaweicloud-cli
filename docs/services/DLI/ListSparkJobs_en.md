@@ -115,6 +115,105 @@ hcloud DLI ListSparkJobs --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  create_time
+    integer    Parameter explanation: Creation time of batch processing job Example: 1747169165821
+    Constraints and limitations: not have
+    Value range: Integer greater than or equal to 0
+    Default value: not have
+  from
+    integer    Parameter explanation: Index number of the starting batch processing job Example: 0
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].appId
+    string    Parameter explanation: Backend app ID for batch processing tasks Example: batchsession-1f49b734-757a-419c-9519-7754520cb03c:31309
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].cluster_name
+    string    Parameter explanation: The queue where the session is located Example: test
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].create_time
+    integer    Parameter explanation: The creation time of the batch. It is a timestamp in milliseconds Example: 1747169165821
+    Constraints and limitations: not have
+    Value range: Integer greater than or equal to 0
+    Default value: not have
+  sessions.[N].duration
+    integer    Parameter explanation: Duration of homework execution, in milliseconds Example: 141079
+    Constraints and limitations: not have
+    Value range: Integer greater than or equal to 0
+    Default value: not have
+  sessions.[N].id
+    string    Parameter explanation: The ID of the batch job Example: 80ceaff-3cfc-4162-a56f-700031ea4fa91
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].image
+    string    Parameter explanation: Customize the image. Format: Organization Name/Image Name:Image Version Example: ceshi/park_general-x86_64:3.3.1-2.3.8.1020240906885119450448000
+    Constraints and limitations: Format: Organization Name/Image Name: String of Image Version
+    Value range: not have
+    Default value: not have
+  sessions.[N].kind
+    string    Parameter explanation: Batch processing job type, only supports Spark type parameters Example: Spark
+    Constraints and limitations: not have
+    Value range: spark
+    Default value: not have
+  sessions.[N].log.[N]
+    array<string>    Parameter explanation: Display the last 10 records of the current batch job
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].name
+    string    Parameter explanation: The batch name specified by the user during creation cannot exceed 128 characters Example: test_pyFiles
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].owner
+    string    Parameter explanation: Batch processing job user Example: ei_dlics_d00352431
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].proxyUser
+    string    Parameter explanation: Proxy user (resource tenant) to which batch processing job belongs Example: tenant1
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].queue
+    string    Parameter explanation: Used to specify the queue and fill in the queue name of the created DLI Example: gen_native
+    Constraints and limitations: not have
+    Value range: not have
+    Default value: not have
+  sessions.[N].req_body
+    string    Parameter explanation: Request parameter details Example: { \ "jars \": [ \ "spark exemplars_2.11-2.45-h0. cbu. dli. 300.20240725. r1. jar \" ], \ "pyFiles \": [ ], \ "files \": [ ], \ "modelFiles \": [ ], \ "resources \": [ ], \ "modules \": [ ], \ "groups \": [ ], \ "archives \": [ ], \ "queue \": \ "gen0218 \", \ "name \": \ "\", \ "conf \": { }, \ "executors \ gency_urn \": \ "agency \", \ "file \":\“ obs://dli-wzy/package/job/spark/longrunning.py \",\"args\": [ ],\"className\":\"\",\"autoRecovery\":false,\"minRecoveryDelayTime\":10000,\"maxRetryTimes\":20,\"obs_bucket\":\"rain3\",\"image\":\"ceshi/spark_general-x86_64:3.3.1-2.3.8.1020240906885119450448000\",\"feature\":\"custom\",\"spark_version\":\"3.3.1\" }
+    Constraints and limitations: String in JSON format
+    Value range: not have
+    Default value: not have
+  sessions.[N].sc_type
+    string    Parameter explanation: The types of computing resources currently accept parameters A, B, and C. If not specified, create according to the minimum type. Example: A
+    Constraints and limitations: not have
+    Value range: A: Physical resources: 8-core 32GB memory, driverCores：2； executorCores：1； driverMemory：7G； executorMemory：4G； numExecutor：6。 B: 16 core 64G memory, 2, 2, 7G, 8G, 7. C: 32 cores with 128GB of memory, 4, 2, 15GB, 8GB, 14.
+    Default value: not have
+  sessions.[N].state
+    string    Parameter explanation: The status of batch assignments Example: Starting
+    Constraints and limitations: not have
+    Value range: starting,running,dead,success,recovering
+    Default value: not have
+  sessions.[N].update_time
+    integer    Parameter explanation: update time Example: 1739867996988
+    Constraints and limitations: not have
+    Value range: Integer greater than or equal to 0
+    Default value: not have
+  total
+    integer    Parameter explanation: Return the total number of batch jobs Example: 1
+    Constraints and limitations: not have
+    Value range: Integer greater than or equal to 0
+    Default value: not have
+```
 
 ## Output Examples
 

@@ -73,22 +73,20 @@ hcloud EdgeSec ShowHttpAttackDistributionStats --cli-profile=profileName --cli-j
 成功响应（HTTP 200）字段：
 
 ```text
-  end_time
-    integer    结束时间
-  group_by
-    string    分组统计维度
-  start_time
-    integer    开始时间
-  stat_num
-    integer    统计数量
   stat_type
     string    安全统计指标类型。
-  values
-    array    统计数组
-  values.key
+  group_by
+    string    分组统计维度
+  stat_num
+    integer    统计数量
+  values.[N].key
     string    对应请求参数group_by的子类别。例如在Http攻击分布统计接口中，group_by为action时，key可为：log、block、captcha、js_challenge；在Http攻击Top接口中，group_by为url时，key可为请求的URL，例：/abc。
-  values.value
+  values.[N].value
     integer    攻击请求数
+  start_time
+    integer    开始时间
+  end_time
+    integer    结束时间
 ```
 
 ## 输出示例

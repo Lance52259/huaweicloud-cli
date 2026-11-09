@@ -70,30 +70,30 @@ hcloud DRS SaveDataFilterRules/v5 --skeleton
   "body": {
     "advanced_setting_list": [
       {
-        "col_names": "value",
-        "db_name": "value",
-        "indexes": "value",
-        "prim_key_or_indexes": "value",
-        "table_name": "value",
-        "values": "value"
+        "col_names": "string",
+        "db_name": "string",
+        "indexes": "id或者id,name",
+        "prim_key_or_indexes": "id或者id,name",
+        "table_name": "string",
+        "values": "id \u003e 1"
       }
     ],
-    "data_filter_type": "value",
+    "data_filter_type": "common,config",
     "general_filtering_list": [
       {
         "filter_object_list": [
           {
-            "id": "value",
-            "object_alias_name": "value",
-            "object_name": "value",
-            "object_type": "value",
-            "parent_id": "value"
+            "id": "test_drs-*-*-mysql3",
+            "object_alias_name": "string",
+            "object_name": "mysql3",
+            "object_type": "table",
+            "parent_id": "test_drs"
           }
         ],
-        "source_filter_condition": "value"
+        "source_filter_condition": "id in (select id from test_drs.mysql5 where id \u003e 1)"
       }
     ],
-    "source": "value"
+    "source": "job"
   },
   "path": {
     "job_id": "value",

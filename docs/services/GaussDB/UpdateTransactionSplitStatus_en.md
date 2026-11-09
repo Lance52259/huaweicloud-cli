@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "proxy_id_list": [
       {}
     ],
-    "transaction_split": "value"
+    "transaction_split": "ON"
   },
   "path": {
     "instance_id": "value",

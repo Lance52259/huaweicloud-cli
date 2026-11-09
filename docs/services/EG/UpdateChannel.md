@@ -57,12 +57,12 @@ hcloud EG UpdateChannel --skeleton
 {
   "body": {
     "cross_account": true,
-    "description": "value",
-    "enterprise_project_id": "value",
+    "description": "first channel",
+    "enterprise_project_id": "string",
     "policy": {
       "{*}": {
-        "Action": "value",
-        "Effect": "value",
+        "Action": "string",
+        "Effect": "string",
         "Principal": {
           "{*}": {
             "IAM": [
@@ -70,8 +70,8 @@ hcloud EG UpdateChannel --skeleton
             ]
           }
         },
-        "Resource": "value",
-        "Sid": "value"
+        "Resource": "string",
+        "Sid": "string"
       }
     }
   },

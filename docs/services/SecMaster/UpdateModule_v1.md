@@ -71,18 +71,18 @@ hcloud SecMaster UpdateModule/v1 --skeleton
 ```json
 {
   "body": {
-    "boa_version": "value",
-    "cloud_pack_id": "value",
-    "cloud_pack_name": "value",
-    "cloud_pack_version": "value",
-    "data_query": "value",
-    "description": "value",
-    "metric_ids": "value",
-    "module_json": "value",
-    "module_type": "value",
-    "name": "value",
-    "thumbnail": "value",
-    "update_time": "value"
+    "boa_version": "V3",
+    "cloud_pack_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "cloud_pack_name": "name",
+    "cloud_pack_version": "version",
+    "data_query": "query",
+    "description": "description",
+    "metric_ids": "123",
+    "module_json": "{\"items\":[{\"dataclass_name\":\"metric\",\"case_sensitived\":false,\"cloud_pack_id\":\"\",\"cloud_pack_name\":\"\",\"cloud_pack_version\":\"\",\"is_built_in\":false,\"creatable\":null,\"create_time\":\"2022-03-15T10:39:09Z+0800\",\"creator_id\":\"\",\"creator_name\":\"\",\"default_value\":\"XXXXXXXXXXXX\",\"en_default_value\":\"\",\"description\":\"\",\"en_description\":\"\",\"display_type\":\"pie\",\"editable\":null,\"extra_json\":\"{\\\"x-label\\\":\\\"time\\\",\\\"y-label\\\":\\\"value\\\",\\\"api\\\":\\\"/xxxx/\\\"}\",\"field_key\":\"XXXXXXX\",\"name\":\"XXXXXX\",\"en_name\":\"\",\"field_tooltip\":\"\",\"field_type\":\"pie\",\"id\":\"21d729b8-2fa4-4e61-82ef-c7fa4bff02ef\",\"iu_type\":null,\"json_schema\":\"\",\"maintainable\":null,\"modifier_id\":\"\",\"modifier_name\":\"\",\"readonly\":false,\"required\":false,\"searchable\":false,\"update_time\":\"2022-03-15T10:39:09Z+0800\",\"used_by\":\"securityreport\",\"visible\":true}]}",
+    "module_type": "tab",
+    "name": "name",
+    "thumbnail": "xxxxxxxxx",
+    "update_time": "2021-01-30T23:00:00Z+0800"
   },
   "path": {
     "module_id": "value",

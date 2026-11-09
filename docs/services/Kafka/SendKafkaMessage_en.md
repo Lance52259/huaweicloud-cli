@@ -48,14 +48,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "body": "value",
+    "body": "string",
     "property_list": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "key",
+        "value": "test"
       }
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

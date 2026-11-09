@@ -88,46 +88,51 @@ hcloud VIAS UpdateBatchTask --skeleton
     "batch_input": {
       "video_source_group": [
         {
-          "video_source_group_id": "value",
+          "video_source_group_id": "string",
           "video_source_list": [
             {
-              "target_roi": "value",
-              "video_source_id": "value"
+              "target_roi": "string",
+              "video_source_id": "string"
             }
           ]
         }
       ]
     },
     "config": {
-      "common": "value"
+      "common": {
+        "stream_direct": "reverse"
+      }
     },
-    "description": "value",
+    "description": "hello world!",
     "is_saved_as_template": true,
-    "name": "value",
+    "name": "task-test",
     "output": {
       "dis": {
         "data_category": [
           {}
         ],
-        "stream_name": "value"
+        "stream_name": "dis-test"
       },
       "event_center": true,
       "obs": {
-        "bucket": "value",
+        "bucket": "obs-iva",
         "data_category": [
           {}
         ],
-        "path": "value"
+        "path": "output/"
       },
       "webhook": {
         "data_category": [
           {}
         ],
-        "headers": "value",
-        "url": "value"
+        "headers": {
+          "appId": "10000000",
+          "appKey": "24bnaxxxxxxxxxxxxxxxj9sdf"
+        },
+        "url": "https://api.huawei.com/v1/tasks"
       }
     },
-    "resource_order_id": "value",
+    "resource_order_id": "string",
     "schedule": {
       "days_of_month": [
         {}
@@ -137,12 +142,12 @@ hcloud VIAS UpdateBatchTask --skeleton
       ],
       "periods": [
         {
-          "begin_at": "value",
-          "end_at": "value"
+          "begin_at": "08:00:00",
+          "end_at": "12:00:00"
         }
       ],
-      "timezone": "value",
-      "type": "value"
+      "timezone": "+08:00",
+      "type": "weekly"
     }
   },
   "path": {

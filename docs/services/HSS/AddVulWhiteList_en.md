@@ -107,15 +107,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "some description",
     "host_ids": [
       {}
     ],
-    "rule_type": "value",
+    "rule_type": "specific_host",
     "vul_ids": [
       {}
     ],
-    "vul_type": "value",
+    "vul_type": "linux_vul",
     "with_ignore": true
   },
   "path": {

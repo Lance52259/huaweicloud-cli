@@ -56,13 +56,13 @@ hcloud DataArtsFabric ListTagFabricWorkspaces --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "tag_value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "_sys_enterprise_project_id",
         "values": [
           {}
         ]
@@ -70,13 +70,13 @@ hcloud DataArtsFabric ListTagFabricWorkspaces --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "tag_key",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value"
@@ -103,26 +103,20 @@ hcloud DataArtsFabric ListTagFabricWorkspaces --cli-profile=profileName --cli-js
 成功响应（HTTP 200）字段：
 
 ```text
-  resources
-    array    资源列表。
-  resources.resource_detail
-    object    资源详情。 资源对象，用于扩展。默认为空。
-  resources.resource_id
+  resources.[N].resource_id
     string    workspace的ID
-  resources.resource_name
+  resources.[N].resource_detail
+    object    资源详情。 资源对象，用于扩展。默认为空。
+  resources.[N].resource_name
     string    workspace名称
-  resources.sys_tags
-    array    -
-  resources.sys_tags.key
-    string    键，固定值。
-  resources.sys_tags.value
-    string    企业项目ID。
-  resources.tags
-    array    标签列表，没有标签默认为空数组。
-  resources.tags.key
+  resources.[N].tags.[N].key
     string    键
-  resources.tags.value
+  resources.[N].tags.[N].value
     string    值
+  resources.[N].sys_tags.[N].key
+    string    键，固定值。
+  resources.[N].sys_tags.[N].value
+    string    企业项目ID。
   total_count
     integer    资源总数
 ```
@@ -153,6 +147,52 @@ hcloud DataArtsFabric ListTagFabricWorkspaces --cli-profile=profileName --cli-js
     }
   ],
   "total_count": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
 }
 ```
 

@@ -34,38 +34,28 @@ hcloud AgentIdentity DeletePolicy --cli-profile=profileName --policy_engine_id=v
 成功响应（HTTP 202）字段：
 
 ```text
-  policy
-    string    -
-  policy.active_definition
-    string    -
-  policy.active_definition.cedar
-    string    -
-  policy.active_definition.cedar.statement
-    string    The Cedar policy statement that defines the authorization logic. This statement follows Cedar syntax and specifies principals, actions, resources, and conditions for fine-grained access control.
-  policy.created_at
-    string    -
+  policy.policy_id
+    string    System-generated unique identifier for the policy.
+  policy.name
+    string    Human-readable display name for the policy
   policy.description
     string    策略的可读描述。
-  policy.name
-    string    -
-  policy.pending_definition
-    string    -
-  policy.pending_definition.cedar
-    string    -
+  policy.urn
+    string    The URN of the policy.
   policy.pending_definition.cedar.statement
     string    The Cedar policy statement that defines the authorization logic. This statement follows Cedar syntax and specifies principals, actions, resources, and conditions for fine-grained access control.
-  policy.policy_engine_id
-    string    -
-  policy.policy_id
-    string    -
+  policy.active_definition.cedar.statement
+    string    The Cedar policy statement that defines the authorization logic. This statement follows Cedar syntax and specifies principals, actions, resources, and conditions for fine-grained access control.
   policy.status
-    string    -
-  policy.status_reasons
-    array    关于策略状态的额外信息，提供关于任何失败或策略创建过程当前状态的详细信息。
+    string    策略的当前状态。CREATING - 策略正在创建中；ACTIVE - 策略已激活并可用；UPDATING - 策略正在更新中；DELETING - 策略正在删除中；CREATE_FAILED - 策略创建失败；UPDATE_FAILED - 策略更新失败；DELETE_FAILED - 策略删除失败。
+  policy.status_reasons.[N]
+    array<string>    关于策略状态的额外信息，提供关于任何失败或策略创建过程当前状态的详细信息。
+  policy.created_at
+    string    Timestamp in RFC 3339 format (UTC)
   policy.updated_at
-    string    -
-  policy.urn
-    string    -
+    string    Timestamp in RFC 3339 format (UTC)
+  policy.policy_engine_id
+    string    System-generated unique identifier for the policy engine.
 ```
 
 ## 输出示例

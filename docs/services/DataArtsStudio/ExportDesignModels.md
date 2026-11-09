@@ -57,16 +57,16 @@ hcloud DataArtsStudio ExportDesignModels --skeleton
 {
   "body": {
     "asyn": true,
-    "biz_catalog_id": "value",
+    "biz_catalog_id": "string",
     "biz_catalog_id_list": [
       {}
     ],
-    "directory_id": "value",
+    "directory_id": "string",
     "ids": [
       {}
     ],
-    "model_id": "value",
-    "type": "value"
+    "model_id": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

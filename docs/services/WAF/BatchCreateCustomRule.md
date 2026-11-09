@@ -96,28 +96,28 @@ hcloud WAF BatchCreateCustomRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value",
-      "followed_action_id": "value"
+      "category": "block",
+      "followed_action_id": "string"
     },
     "conditions": [
       {
-        "category": "value",
+        "category": "url",
         "contents": [
           {}
         ],
-        "index": "value",
-        "logic_operation": "value",
-        "value_list_id": "value"
+        "index": "string",
+        "logic_operation": "string",
+        "value_list_id": "string"
       }
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "policy_ids": [
       {}
     ],
-    "priority": 1,
-    "start": 1,
-    "terminal": 1,
+    "priority": 0,
+    "start": 0,
+    "terminal": 0,
     "time": true
   },
   "path": {

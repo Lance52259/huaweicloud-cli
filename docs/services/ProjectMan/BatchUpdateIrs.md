@@ -73,26 +73,26 @@ hcloud ProjectMan BatchUpdateIrs --skeleton
         "assigned_cc": [
           {}
         ],
-        "assigned_to": "value",
-        "description": "value",
-        "done_ratio": "value",
+        "assigned_to": "b1d239f743724e228fde11fe58b228d7",
+        "description": "创建IR样例",
+        "done_ratio": "0%",
         "fields": [
           {
-            "field_id": "value",
-            "name": "value",
+            "field_id": "1",
+            "name": "subject",
             "value": [
               {}
             ]
           }
         ],
-        "importance": "value",
-        "ir_id": "value",
-        "plan_due_date": "value",
-        "plan_start_date": "value",
-        "priority": "value",
-        "status": "value",
-        "status_id": "value",
-        "subject": "value",
+        "importance": "一般",
+        "ir_id": "4647058403938004992",
+        "plan_due_date": "2021-7-18",
+        "plan_start_date": "2021-7-8",
+        "priority": "中",
+        "status": "新建",
+        "status_id": "1234",
+        "subject": "创建IR样例",
         "tags": [
           {}
         ]

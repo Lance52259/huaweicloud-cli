@@ -52,12 +52,12 @@ hcloud ROMA CreateAppQuota --skeleton
 ```json
 {
   "body": {
-    "call_limits": 1,
-    "name": "value",
-    "remark": "value",
-    "reset_time": "value",
-    "time_interval": 1,
-    "time_unit": "value"
+    "call_limits": 0,
+    "name": "string",
+    "remark": "string",
+    "reset_time": "string",
+    "time_interval": 0,
+    "time_unit": "SECOND"
   },
   "path": {
     "instance_id": "value",

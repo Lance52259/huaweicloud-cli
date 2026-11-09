@@ -71,36 +71,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
+    "agency_name": "cts_admin_trust",
     "filter": {
-      "condition": "value",
+      "condition": "AND",
       "is_support_filter": true,
       "rule": [
         {}
       ]
     },
-    "notification_id": "value",
-    "notification_name": "value",
+    "notification_id": "string",
+    "notification_name": "string",
     "notify_user_list": [
       {
-        "user_group": "value",
+        "user_group": "string",
         "user_list": [
           {}
         ]
       }
     ],
-    "operation_type": "value",
+    "operation_type": "customized",
     "operations": [
       {
-        "resource_type": "value",
-        "service_type": "value",
+        "resource_type": "string",
+        "service_type": "string",
         "trace_names": [
           {}
         ]
       }
     ],
-    "status": "value",
-    "topic_id": "value"
+    "status": "enabled",
+    "topic_id": "string"
   },
   "path": {
     "project_id": "value"

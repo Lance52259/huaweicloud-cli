@@ -29,6 +29,20 @@ hcloud RGC ListConfigRuleCompliances --cli-profile=profileName --managed_account
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_id
+    string    ID of an enrolled account.
+  config_rule_compliances.[N].rule_name
+    string    Compliance rules.
+  config_rule_compliances.[N].status
+    string    Compliance status.
+  config_rule_compliances.[N].region
+    string    Region information.
+  config_rule_compliances.[N].control_id
+    string    Governance policy ID.
+```
 
 ## Output Examples
 

@@ -70,29 +70,27 @@ hcloud DLI ListSqlJobDefendRules --cli-profile=profileName --cli-jsonInput=reque
 Successful response (HTTP 201) fields:
 
 ```text
-  rules
-    array    User-defined rule information
-  rules.category
+  rules.[N].category
     string    Rule Status Type
-  rules.create_time
+  rules.[N].create_time
     integer    Creation timestamp.
-  rules.desc
+  rules.[N].desc
     string    User rule description
-  rules.engine_rules
+  rules.[N].engine_rules
     object    Rule Details
-  rules.project_id
+  rules.[N].project_id
     string    Project ID, which is used for resource isolation.
-  rules.queue_names
-    array    Queue name
-  rules.rule_id
+  rules.[N].queue_names.[N]
+    array<string>    Queue name
+  rules.[N].rule_id
     string    Rule type
-  rules.rule_name
+  rules.[N].rule_name
     string    Rule name
-  rules.rule_uuid
+  rules.[N].rule_uuid
     string    Unique rule ID
-  rules.sys_desc
+  rules.[N].sys_desc
     string    System rule description
-  rules.update_time
+  rules.[N].update_time
     integer    Update Timestamp
   total_count
     integer    Total number

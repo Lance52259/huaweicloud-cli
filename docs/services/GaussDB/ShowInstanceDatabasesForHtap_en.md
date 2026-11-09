@@ -136,7 +136,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "databases": [
       {}
     ],
-    "source_instance_id": "value"
+    "source_instance_id": "string"
   },
   "path": {
     "instance_id": "value",

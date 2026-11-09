@@ -34,6 +34,63 @@ hcloud CC DisassociateCentralNetworkConnectionBandwidth/v3 --cli-profile=profile
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_connection.id
+    string    实例ID。
+  central_network_connection.name
+    string    实例名称。
+  central_network_connection.description
+    string    实例描述。不支持 <>。
+  central_network_connection.domain_id
+    string    实例所属账号ID。
+  central_network_connection.enterprise_project_id
+    string    实例所属企业项目ID。
+  central_network_connection.central_network_id
+    string    中心网络ID。
+  central_network_connection.central_network_plane_id
+    string    中心网络平面ID。
+  central_network_connection.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  central_network_connection.bandwidth_type
+    string    带宽类型包括：
+    - BandwidthPackage (按带宽计费，需要绑定全域互联带宽，并指定分配带宽大小)
+    - TestBandwidth (不收费的测试带宽，仅保留最小带宽，用于测试跨地域连通性）
+  central_network_connection.bandwidth_size
+    integer    带宽值，单位Mbps。
+  central_network_connection.state
+    string    中心网络连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FREEZING (冻结中)
+    - UNFREEZING (解冻中)
+    - RECOVERING (恢复中)
+    - FAILED (失败)
+    - DELETED (已删除)
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_connection.is_frozen
+    boolean    是否冻结。
+  central_network_connection.connection_type
+    string    中心网络连接类型定义：
+    - ER-ER (ER-ER Connection)
+    - ER-GDGW (ER-GDGW Attachment Connection)
+    - ER-ER_ROUTE_TABLE (ER-ER_ROUTE_TABLE Attachment Connection)
+  central_network_connection.connection_point_pair.[N]
+    array<string>    中心网络连接点定义。
+  central_network_connection.index
+    integer    多连接index编码。
+  central_network_connection.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_connection.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+```
 
 ## 输出示例
 

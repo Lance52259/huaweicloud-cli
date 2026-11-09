@@ -42,11 +42,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "lts_group_id": "value",
-    "lts_topic_id": "value",
+    "lts_group_id": "string",
+    "lts_topic_id": "string",
     "vpc": {
-      "vpc_id": "value",
-      "vpc_region": "value"
+      "vpc_id": "string",
+      "vpc_region": "string"
     }
   }
 }

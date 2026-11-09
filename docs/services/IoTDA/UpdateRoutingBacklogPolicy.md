@@ -50,10 +50,10 @@ hcloud IoTDA UpdateRoutingBacklogPolicy --skeleton
 ```json
 {
   "body": {
-    "backlog_size": 1,
-    "backlog_time": 1,
-    "description": "value",
-    "policy_name": "value"
+    "backlog_size": 1073741823,
+    "backlog_time": 86399,
+    "description": "description",
+    "policy_name": "policyName"
   },
   "path": {
     "policy_id": "value",

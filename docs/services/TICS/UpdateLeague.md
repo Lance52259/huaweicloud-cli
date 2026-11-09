@@ -44,9 +44,9 @@ hcloud TICS UpdateLeague --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "dp_enabled": true,
-    "privacy_protection_type": "value"
+    "privacy_protection_type": "HIGH"
   },
   "path": {
     "league_id": "value",
@@ -67,6 +67,12 @@ hcloud TICS UpdateLeague --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  
+    string    -
+```
 
 ## 输出示例
 

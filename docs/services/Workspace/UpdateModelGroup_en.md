@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "default_model_id": "value",
-    "description": "value",
-    "name": "value",
+    "default_model_id": "model-uuid-002",
+    "description": "Updated description.",
+    "name": "Text summarization model group (updated).",
     "priority": 1
   },
   "path": {

@@ -54,8 +54,8 @@ hcloud LTS UpdateCheckPoint --skeleton
 ```json
 {
   "body": {
-    "checkpoint": 1,
-    "shard_id": "value"
+    "checkpoint": 100000,
+    "shard_id": "lts-1"
   },
   "path": {
     "consumer_group_name": "value",

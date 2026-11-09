@@ -94,35 +94,35 @@ hcloud SecMaster CreateRetryPolicy/v1 --skeleton
 {
   "body": {
     "data_object": {
-      "account_scope": "value",
+      "account_scope": "账号名称列表， 使用 , 分割， 如果是全账号传 ALL",
       "block_age": {
-        "block_ageing": "value",
+        "block_ageing": "1752225706000",
         "is_block_ageing": true
       },
-      "block_target": "value",
+      "block_target": "192.168.1.1",
       "defense_policy_list": [
         {
-          "defense_connection_id": "value",
-          "defense_connection_name": "value",
-          "defense_connection_region_id": "value",
-          "defense_connection_region_name": "value",
-          "defense_type": "value",
-          "target_enterprise_id": "value",
-          "target_enterprise_name": "value",
-          "target_project_id": "value",
-          "target_project_name": "value"
+          "defense_connection_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+          "defense_connection_name": "WAF",
+          "defense_connection_region_id": "regionId",
+          "defense_connection_region_name": "string",
+          "defense_type": "WAF",
+          "target_enterprise_id": "blocked/unblocked",
+          "target_enterprise_name": "string",
+          "target_project_id": "string",
+          "target_project_name": "string"
         }
       ],
-      "description": "value",
-      "eps_scope": "value",
-      "labels": "value",
-      "policy_category": "value",
-      "policy_direction": "value",
+      "description": "description",
+      "eps_scope": "企业项目ID列表， 使用 , 分割， 如果是全部企业项目传 ALL",
+      "labels": "黑名单阻断",
+      "policy_category": "WHITE",
+      "policy_direction": "INGRESS(入方向) EGRESS（出方向） DEFAULT（默认）",
       "policy_type": {
-        "policy_type": "value"
+        "policy_type": "Source Ip"
       },
-      "region_id": "value",
-      "region_scope": "value",
+      "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca621",
+      "region_scope": "regionId列表， 使用 , 分割， CURRENT(当前Region) ALL （所有Region）",
       "retry_list": [
         {}
       ]

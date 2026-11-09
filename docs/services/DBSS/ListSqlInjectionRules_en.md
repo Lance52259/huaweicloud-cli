@@ -56,8 +56,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "page": 1,
-    "risk_levels": "value",
-    "size": 1
+    "risk_levels": "HIGH",
+    "size": 10
   },
   "path": {
     "instance_id": "value",

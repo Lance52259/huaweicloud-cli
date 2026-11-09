@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "aliases": [
       {}
     ],
-    "key_id": "value"
+    "key_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -53,17 +53,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "nics": [
       {
-        "ip_address": "value",
-        "subnet_id": "value"
+        "ip_address": "string",
+        "subnet_id": "string"
       }
     ],
     "security_groups": [
       {
-        "id": "value"
+        "id": "string"
       }
     ],
-    "server_id": "value",
-    "type": "value"
+    "server_id": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value",

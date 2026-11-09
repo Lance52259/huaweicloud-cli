@@ -19,26 +19,26 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --global_dc_gateway_id
     required    string    path    Specifies the global DC gateway ID.
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --id.[N]
-    optional    array<string>    query    Specifies the resource ID for querying instances.
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --id
+    optional    array    query    Specifies the resource ID for querying instances.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --name.[N]
-    optional    array<string>    query    Specifies the resource name for querying instances. You can specify multiple names.
+  --name
+    optional    array    query    Specifies the resource name for querying instances. You can specify multiple names.
   --offset
     optional    integer    query    Specifies the pagination offset.
   --page_reverse
     optional    boolean    query    Specifies the pagination parameter.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
 ```
@@ -64,26 +64,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
     ],
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -103,64 +105,56 @@ hcloud DC ListPeerLinks --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the current list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
-  page_info.previous_marker
-    string    Specifies the marker of the previous page. The value is the resource UUID.
-  peer_links
-    array    Lists the peer links.
-  peer_links.bandwidth_info
-    string    -
-  peer_links.bandwidth_info.bandwidth_size
-    integer    Specifies the bandwidth.
-  peer_links.bandwidth_info.gcb_id
-    string    Specifies the global connection bandwidth ID.
-  peer_links.create_owner
-    string    Specifies the cloud service where the peer link is used.
-    
-    - **cc**: Cloud Connect
-    - **dc**: Direct Connect
-  peer_links.created_time
-    string    Specifies the time when the peer link was added.
-  peer_links.description
-    string    Provides supplementary information about the peer link.
-  peer_links.global_dc_gateway_id
-    string    Specifies the ID of the global DC gateway that the peer link is added for.
-  peer_links.id
+  peer_links.[N].id
     string    Specifies the peer link ID.
-  peer_links.instance_id
-    string    Specifies the ID of the instance associated with the peer link.
-  peer_links.name
+  peer_links.[N].tenant_id
+    string    Specifies the tenant ID.
+  peer_links.[N].name
     string    Specifies the name of the peer link.
-  peer_links.peer_site
-    string    -
-  peer_links.peer_site.gateway_id
+  peer_links.[N].description
+    string    Provides supplementary information about the peer link.
+  peer_links.[N].reason
+    string    Specifies the cause of the failure to add the peer link.
+  peer_links.[N].global_dc_gateway_id
+    string    Specifies the ID of the global DC gateway that the peer link is added for.
+  peer_links.[N].bandwidth_info.bandwidth_size
+    integer    Specifies the bandwidth.
+  peer_links.[N].bandwidth_info.gcb_id
+    string    Specifies the global connection bandwidth ID.
+  peer_links.[N].peer_site.gateway_id
     string    Specifies the peer gateway ID.
-  peer_links.peer_site.link_id
+  peer_links.[N].peer_site.link_id
     string    Specifies the connection ID of the peer gateway at the peer site. For example, if the peer gateway is an enterprise router, this parameter is set to the attachment ID. If the peer gateway is a global DC gateway, this parameter is set to the peer link ID.
-  peer_links.peer_site.project_id
-    string    Specifies the project ID of the peer site.
-  peer_links.peer_site.region_id
+  peer_links.[N].peer_site.region_id
     string    Specifies the region ID of the peer site.
-  peer_links.peer_site.site_code
+  peer_links.[N].peer_site.site_code
     string    Specifies the site information of the global DC gateway.
-  peer_links.peer_site.type
+  peer_links.[N].peer_site.project_id
+    string    Specifies the project ID of the peer site.
+  peer_links.[N].peer_site.type
     string    Specifies the type of the peer gateway.
     
     - **er**: enterprise router
     - **GDGW**: global DC gateway
-  peer_links.reason
-    string    Specifies the cause of the failure to add the peer link.
-  peer_links.status
-    string    -
-  peer_links.tenant_id
-    string    Specifies the tenant ID.
-  peer_links.updated_time
+  peer_links.[N].status
+    string    Specifies the status of the peer link.- **PENDING_CREATE**: The peer link is being created.- **PENDING_UPDATE**: The peer link is being updated.- **ACTIVE**: The peer link is available.- **ERROR**: An error occurred.
+  peer_links.[N].created_time
+    string    Specifies the time when the peer link was added.
+  peer_links.[N].updated_time
     string    Specifies the time when the peer link was updated.
+  peer_links.[N].create_owner
+    string    Specifies the cloud service where the peer link is used.
+    
+    - **cc**: Cloud Connect
+    - **dc**: Direct Connect
+  peer_links.[N].instance_id
+    string    Specifies the ID of the instance associated with the peer link.
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
+  page_info.current_count
+    integer    Specifies the number of resources in the current list.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
   request_id
     string    Specifies the request ID.
 ```
@@ -189,14 +183,7 @@ Successful response (HTTP 200) fields:
       "id": "deddb081-a65b-4d3f-881a-c6a60114e9ad",
       "instance_id": "0851a5e0-6623-42c2-bb02-b8956e313dd8",
       "name": "peer_to_BJ4",
-      "peer_site": {
-        "gateway_id": "string",
-        "link_id": "string",
-        "project_id": "cn-north4",
-        "region_id": "cn-north4",
-        "site_code": "area-subArea-city",
-        "type": "ER"
-      },
+      "peer_site": "string",
       "reason": "global-dc-gateway-to-bj-region",
       "status": "ACTIVE",
       "tenant_id": "cef6293371db41929ffd7459d5fd6e01",

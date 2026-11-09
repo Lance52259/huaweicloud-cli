@@ -45,10 +45,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "name": "value",
-    "risk_level": "value"
+    "content": "string",
+    "description": "string",
+    "name": "string",
+    "risk_level": "LOW"
   },
   "path": {
     "document_id": "value"

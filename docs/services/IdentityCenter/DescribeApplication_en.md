@@ -34,6 +34,42 @@ hcloud IdentityCenter DescribeApplication --cli-profile=profileName --applicatio
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_urn
+    string    Application URN.
+  application_provider_urn
+    string    Application provider URN.
+  assignment_config
+    string    Whether an application needs to be assigned.
+  assignment_config.assignment_required
+    boolean    Whether an application needs to be assigned.
+  created_date
+    integer    Creation time.
+  description
+    string    Application description.
+  instance_urn
+    string    URN of an IAM Identity Center instance.
+  name
+    string    Application display name.
+  portal_options
+    string    Portal option settings.
+  portal_options.visible
+    boolean    Whether an application is visible on the user portal.
+  portal_options.visibility
+    string    Application visibility on the portal.
+  portal_options.sign_in_options
+    string    Portal login options.
+  portal_options.sign_in_options.origin
+    string    Method of redirecting to an application from IAM Identity Center.
+  portal_options.sign_in_options.application_url
+    string    URL for receiving application authentication requests.
+  status
+    string    Status.
+  application_account
+    string    Huawei Cloud account.
+```
 
 ## Output Examples
 

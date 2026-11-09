@@ -19,7 +19,7 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --global_eip.access_site
     required    string    body    接入点信息
   --global_eip.geip_pool_name
@@ -71,16 +71,16 @@ hcloud GEIP CreateGlobalEip --skeleton
   "body": {
     "dry_run": true,
     "global_eip": {
-      "access_site": "value",
-      "description": "value",
-      "enterprise_project_id": "value",
-      "geip_pool_name": "value",
-      "internet_bandwidth_id": "value",
-      "name": "value",
+      "access_site": "string",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "geip_pool_name": "string",
+      "internet_bandwidth_id": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }
@@ -103,6 +103,19 @@ hcloud GEIP CreateGlobalEip --cli-profile=profileName --cli-jsonInput=request.js
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  job_id
+    string    本次请求的job id
+  global_eip
+    string    创建成功返回的响应对象
+  global_eip.id
+    string    全域弹性公网IP的ID
+  global_eip.name
+    string    - 功能说明：全域弹性公网IP段名称
+    - 取值范围：1-64，支持数字、字母、中文、_(下划线)、-（中划线）、.（点）
+```
 
 ## 输出示例
 

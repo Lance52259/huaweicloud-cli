@@ -56,8 +56,8 @@ hcloud DAS UpdateHealthReportTemplate --skeleton
         }
       }
     },
-    "description": "value",
-    "template_name": "value"
+    "description": "string",
+    "template_name": "string"
   },
   "path": {
     "project_id": "value",

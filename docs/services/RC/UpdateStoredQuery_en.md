@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "expression": "value",
-    "name": "value"
+    "description": "string",
+    "expression": "string",
+    "name": "string"
   },
   "path": {
     "query_id": "value"
@@ -68,16 +68,16 @@ hcloud RC UpdateStoredQuery --cli-profile=profileName --cli-jsonInput=request.js
 Successful response (HTTP 200) fields:
 
 ```text
-  created
-    string    ResourceQL creation time
-  description
-    string    ResourceQL description
-  expression
-    string    ResourceQL expression
   id
     string    ResourceQL ID
   name
     string    ResourceQL name
+  description
+    string    ResourceQL description
+  expression
+    string    ResourceQL expression
+  created
+    string    ResourceQL creation time
   updated
     string    ResourceQL update time
 ```

@@ -795,43 +795,43 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
-      "alias": "value",
+      "alias": "string",
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
+      "creationTimestamp": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "timezone": "value",
-      "uid": "value",
-      "updateTimestamp": "value"
+      "name": "string",
+      "timezone": "string",
+      "uid": "string",
+      "updateTimestamp": "string"
     },
     "spec": {
-      "agencyName": "value",
+      "agencyName": "string",
       "authentication": {
         "authenticatingProxy": {
-          "ca": "value",
-          "cert": "value",
-          "privateKey": "value"
+          "ca": "string",
+          "cert": "string",
+          "privateKey": "string"
         },
-        "mode": "value"
+        "mode": "string"
       },
-      "az": "value",
-      "billingMode": 1,
-      "category": "value",
+      "az": "string",
+      "billingMode": 0,
+      "category": "CCE",
       "certificateAuthority": {
-        "data": "value"
+        "data": "string"
       },
       "clusterOps": {
         "alarm": {
-          "alarmRuleTemplateId": "value",
-          "promEnterpriseProjectID": "value",
-          "promInstanceID": "value",
+          "alarmRuleTemplateId": "string",
+          "promEnterpriseProjectID": "string",
+          "promInstanceID": "string",
           "topics": [
             {}
           ]
@@ -839,93 +839,93 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       },
       "clusterTags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "configurationsOverride": [
         {
           "configurations": [
             {
-              "name": "value",
-              "value": "value"
+              "name": "string",
+              "value": {}
             }
           ],
-          "name": "value"
+          "name": "string"
         }
       ],
       "containerNetwork": {
-        "cidr": "value",
+        "cidr": "string",
         "cidrs": [
           {
-            "cidr": "value"
+            "cidr": "string"
           }
         ],
-        "mode": "value"
+        "mode": "overlay_l2"
       },
       "customSan": [
         {}
       ],
       "deletionProtection": true,
-      "description": "value",
+      "description": "string",
       "enableAutoResizing": true,
       "enableAutopilot": true,
       "enableDistMgt": true,
       "enableMasterVolumeEncryption": true,
       "encryptionConfig": {
-        "kmsKeyID": "value",
-        "mode": "value"
+        "kmsKeyID": "c8e90454-62ed-4588-b1c1-bbb6d405fb71",
+        "mode": "KMS"
       },
       "eniNetwork": {
-        "eniSubnetCIDR": "value",
-        "eniSubnetId": "value",
+        "eniSubnetCIDR": "string",
+        "eniSubnetId": "string",
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       },
       "extendParam": {
         "alpha": {
-          "cce/fixPoolMask": "value"
+          "cce/fixPoolMask": "string"
         },
-        "clusterAZ": "value",
-        "clusterExternalIP": "value",
-        "decMasterFlavor": "value",
-        "dockerUmaskMode": "value",
-        "dssMasterVolumes": "value",
-        "enterpriseProjectId": "value",
-        "isAutoPay": "value",
-        "isAutoRenew": "value",
-        "kubeProxyMode": "value",
+        "clusterAZ": "string",
+        "clusterExternalIP": "string",
+        "decMasterFlavor": "string",
+        "dockerUmaskMode": "string",
+        "dssMasterVolumes": "string",
+        "enterpriseProjectId": "string",
+        "isAutoPay": "string",
+        "isAutoRenew": "string",
+        "kubeProxyMode": "string",
         "kubernetes": {
-          "io/cpuManagerPolicy": "value"
+          "io/cpuManagerPolicy": "string"
         },
-        "orderID": "value",
-        "periodNum": 1,
-        "periodType": "value",
-        "upgradefrom": "value"
+        "orderID": "string",
+        "periodNum": 0,
+        "periodType": "string",
+        "upgradefrom": "string"
       },
-      "flavor": "value",
+      "flavor": "string",
       "hostNetwork": {
-        "SecurityGroup": "value",
-        "controlPlaneSecurityGroup": "value",
-        "subnet": "value",
-        "vpc": "value"
+        "SecurityGroup": "string",
+        "controlPlaneSecurityGroup": "string",
+        "subnet": "string",
+        "vpc": "string"
       },
       "ipv6enable": true,
-      "kubeProxyMode": "value",
-      "kubernetesSvcIpRange": "value",
-      "legacyVersion": "value",
+      "kubeProxyMode": "nftables",
+      "kubernetesSvcIpRange": "string",
+      "legacyVersion": "string",
       "masters": [
         {
-          "availabilityZone": "value",
-          "faultDomain": "value",
-          "flavor": "value"
+          "availabilityZone": "string",
+          "faultDomain": "FD1",
+          "flavor": "string"
         }
       ],
       "offloadCluster": true,
-      "platformVersion": "value",
+      "platformVersion": "string",
       "publicAccess": {
         "cidrs": [
           {}
@@ -937,40 +937,40 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "disableNodeAgencyCredSecret": true
       },
       "serviceNetwork": {
-        "IPv4CIDR": "value",
-        "IPv6CIDR": "value"
+        "IPv4CIDR": "string",
+        "IPv6CIDR": "string"
       },
       "supportIstio": true,
-      "type": "value",
-      "version": "value"
+      "type": "VirtualMachine",
+      "version": "string"
     },
     "status": {
       "conditions": [
         {
-          "lastProbeTime": "value",
-          "lastTransitTime": "value",
-          "message": "value",
-          "reason": "value",
-          "status": "value",
-          "type": "value"
+          "lastProbeTime": "string",
+          "lastTransitTime": "string",
+          "message": "string",
+          "reason": "string",
+          "status": "string",
+          "type": "AgencyAvailable"
         }
       ],
-      "deleteOption": "value",
-      "deleteStatus": "value",
+      "deleteOption": {},
+      "deleteStatus": {},
       "endpoints": [
         {
-          "type": "value",
-          "url": "value"
+          "type": "string",
+          "url": "string"
         }
       ],
       "isLocked": true,
-      "jobID": "value",
-      "lockScene": "value",
-      "lockSource": "value",
-      "lockSourceId": "value",
-      "message": "value",
-      "phase": "value",
-      "reason": "value"
+      "jobID": "string",
+      "lockScene": "string",
+      "lockSource": "string",
+      "lockSourceId": "string",
+      "message": "string",
+      "phase": "string",
+      "reason": "string"
     }
   },
   "path": {

@@ -43,9 +43,12 @@ hcloud COC HandleIncident --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "params": "value",
-    "task_id": "value"
+    "action": "confirm",
+    "params": {
+      "virtual_confirm_comment": "12123123",
+      "virtual_confirm_result": true
+    },
+    "task_id": "来自task接口"
   },
   "path": {
     "incident_id": "value"

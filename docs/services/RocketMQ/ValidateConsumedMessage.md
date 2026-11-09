@@ -90,12 +90,12 @@ hcloud RocketMQ ValidateConsumedMessage --skeleton
 ```json
 {
   "body": {
-    "client_id": "value",
-    "group": "value",
+    "client_id": "string",
+    "group": "string",
     "msg_id_list": [
       {}
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "engine": "value",

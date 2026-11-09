@@ -46,8 +46,8 @@ hcloud AntiDDoS UpdateLogConfig/v1 --skeleton
   "body": {
     "enabled": true,
     "lts_id_info": {
-      "lts_attack_stream_id": "value",
-      "lts_group_id": "value"
+      "lts_attack_stream_id": "string",
+      "lts_group_id": "string"
     }
   },
   "path": {

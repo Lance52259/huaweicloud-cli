@@ -33,6 +33,68 @@ hcloud TICS ListNotices --cli-profile=profileName --project_id=value --limit=1 -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].creator_id
+    string    创建者Id
+  lists.[N].creator_name
+    string    创建者名称
+  lists.[N].domain_alias
+    string    租户别名
+  lists.[N].domain_name
+    string    租户名称
+  lists.[N].league.bcs_channel_name
+    string    BCS通道名称
+  lists.[N].league.bcs_ip
+    string    BCS浏览器ip
+  lists.[N].league.bcs_org_name
+    string    BCS组织名称
+  lists.[N].league.block_chain_id
+    string    BCS服务实例ID
+  lists.[N].league.block_chain_name
+    string    BCS服务实例名称
+  lists.[N].league.create_time
+    integer    创建时间
+  lists.[N].league.creator_name
+    string    创建人名称
+  lists.[N].league.description
+    string    描述信息
+  lists.[N].league.expire_time
+    integer    过期时间
+  lists.[N].league.id
+    string    联盟id
+  lists.[N].league.name
+    string    联盟名称
+  lists.[N].league.partners
+    integer    联盟成员数
+  lists.[N].league_id
+    string    联盟Id
+  lists.[N].league_name
+    string    联盟名称
+  lists.[N].partner_id
+    string    联盟参与方Id
+  lists.[N].partner_status
+    string    联盟参与方状态，JOINED.已加入，JOIN_PENDING_APPROVAL.待审核，JOIN_REJECTED.拒绝加入，QUIT.已退出
+  lists.[N].partners.[N].id
+    string    联盟合作方Id
+  lists.[N].partners.[N].partner_domain_alias
+    string    联盟合作方别名
+  lists.[N].partners.[N].partner_domain_name
+    string    联盟合作方租户名
+  lists.[N].partners.[N].partner_status
+    string    联盟合作方状态
+  lists.[N].update_id
+    string    更新者Id
+  lists.[N].update_name
+    string    更新者名称
+  lists.[N].update_time
+    string    更新时间
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

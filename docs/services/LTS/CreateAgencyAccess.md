@@ -45,6 +45,8 @@
     required    string    body    被委托日志流id
   --preview_agency_list.[N].log_beAgencystream_name
     required    string    body    被委托日志流名称
+  --preview_agency_list.[N].agency_accessConfig_id
+    optional    string    body    跨账号日志接入配置id
 ```
 
 ## 请求示例
@@ -66,6 +68,7 @@ hcloud LTS CreateAgencyAccess --skeleton
   "body": {
     "preview_agency_list": [
       {
+        "agency_accessConfig_id": "value",
         "agency_access_type": "value",
         "agency_domain_name": "value",
         "agency_log_access": "value",

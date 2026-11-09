@@ -135,10 +135,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "log_report_channels": [
           {
             "configuration": {
-              "log_group_id": "value",
-              "log_stream_id": "value"
+              "log_group_id": "string",
+              "log_stream_id": "string"
             },
-            "type": "value"
+            "type": "string"
           }
         ],
         "smn_notification": {
@@ -146,7 +146,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "events": [
               {}
             ],
-            "topic_urn": "value"
+            "topic_urn": "string"
           }
         },
         "websocket_upgrade": true
@@ -158,74 +158,74 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "{*}": {
             "log_volume": [
               {
-                "host_path": "value",
-                "mount_path": "value"
+                "host_path": "string",
+                "mount_path": "string"
               }
             ],
-            "max_surge": 1,
-            "max_unavailable": 1,
+            "max_surge": 0,
+            "max_unavailable": 0,
             "persistent_volumes": [
               {
-                "mount_path": "value",
-                "name": "value",
-                "source_address": "value",
-                "storage_type": "value"
+                "mount_path": "string",
+                "name": "string",
+                "source_address": "string",
+                "storage_type": "string"
               }
             ],
-            "termination_grace_period_seconds": 1
+            "termination_grace_period_seconds": 0
           }
         },
         "affinity": {
           "node_affinity": {
-            "mode": "value",
+            "mode": "string",
             "pool_infos": [
               {
                 "nodes": [
                   {
-                    "name": "value"
+                    "name": "string"
                   }
                 ],
-                "pool_name": "value"
+                "pool_name": "string"
               }
             ]
           }
         },
-        "cluster_id": "value",
+        "cluster_id": "8abf68a969c3cb3a0169c4acb24b0000",
         "custom_spec": {
-          "ascend_a310": 1,
-          "cpu": 1,
-          "gpu_p4": 1,
-          "memory": 1
+          "ascend_a310": 0,
+          "cpu": 2,
+          "gpu_p4": 0,
+          "memory": 8192
         },
-        "deploy_timeout_in_seconds": 1,
-        "dest_path": "value",
+        "deploy_timeout_in_seconds": 0,
+        "dest_path": "https://xxx.obs.myhwclouds.com/res/",
         "envs": {
           "{*}": "value"
         },
         "instance_count": 1,
-        "mapping_rule": "value",
-        "mapping_type": "value",
-        "model_id": "value",
+        "mapping_rule": "{}",
+        "mapping_type": "file",
+        "model_id": "eb6a4a8c-5713-4a27-b8ed-c7e694499af5",
         "nodes": [
           {}
         ],
-        "pool_name": "value",
-        "req_uri": "value",
-        "specification": "value",
-        "src_path": "value",
-        "src_type": "value",
-        "weight": 1
+        "pool_name": "string",
+        "req_uri": "/",
+        "specification": "string",
+        "src_path": "https://xxx.obs.myhwclouds.com/image/",
+        "src_type": "ManifestFile",
+        "weight": 0
       }
     ],
-    "description": "value",
+    "description": "update",
     "schedule": [
       {
         "duration": 1,
-        "time_unit": "value",
-        "type": "value"
+        "time_unit": "HOURS",
+        "type": "stop"
       }
     ],
-    "status": "value"
+    "status": "stopped"
   },
   "path": {
     "project_id": "value",

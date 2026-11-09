@@ -389,46 +389,46 @@ hcloud ELB CreatePool/v3 --skeleton
       "admin_state_up": true,
       "any_port_enable": true,
       "az_affinity": {
-        "az_minimum_healthy_member_count": 1,
-        "az_minimum_healthy_member_percentage": 1,
-        "az_unhealthy_fallback_strategy": "value",
+        "az_minimum_healthy_member_count": 0,
+        "az_minimum_healthy_member_percentage": 0,
+        "az_unhealthy_fallback_strategy": "string",
         "enable": true
       },
       "connection_drain": {
         "enable": true,
-        "timeout": 1
+        "timeout": 0
       },
-      "description": "value",
-      "enterprise_project_id": "value",
-      "ip_version": "value",
-      "lb_algorithm": "value",
-      "listener_id": "value",
-      "loadbalancer_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "ip_version": "string",
+      "lb_algorithm": "string",
+      "listener_id": "string",
+      "loadbalancer_id": "string",
       "member_deletion_protection_enable": true,
-      "name": "value",
+      "name": "string",
       "pool_health": {
-        "minimum_healthy_member_count": 1
+        "minimum_healthy_member_count": 0
       },
-      "project_id": "value",
-      "protection_reason": "value",
-      "protection_status": "value",
-      "protocol": "value",
-      "public_border_group": "value",
+      "project_id": "string",
+      "protection_reason": "string",
+      "protection_status": "nonProtection",
+      "protocol": "string",
+      "public_border_group": "string",
       "quic_cid_hash_strategy": {
-        "len": 1,
-        "offset": 1
+        "len": 0,
+        "offset": 0
       },
       "session_persistence": {
-        "cookie_name": "value",
-        "persistence_timeout": 1,
-        "type": "value"
+        "cookie_name": "string",
+        "persistence_timeout": 0,
+        "type": "SOURCE_IP"
       },
       "slow_start": {
-        "duration": 1,
+        "duration": 0,
         "enable": true
       },
-      "type": "value",
-      "vpc_id": "value"
+      "type": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

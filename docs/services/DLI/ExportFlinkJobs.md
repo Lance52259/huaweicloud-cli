@@ -46,7 +46,7 @@ hcloud DLI ExportFlinkJobs --skeleton
     "job_selected": [
       {}
     ],
-    "obs_dir": "value"
+    "obs_dir": "obs-test"
   },
   "path": {
     "project_id": "value"
@@ -66,6 +66,16 @@ hcloud DLI ExportFlinkJobs --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    string    执行请求是否成功。“true”表示请求执行成功。
+  message
+    string    消息内容
+  zip_file.[N]
+    array<string>    OBS上导出作业zip文件名。
+```
 
 ## 输出示例
 

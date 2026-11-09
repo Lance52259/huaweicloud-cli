@@ -56,6 +56,55 @@ hcloud GaussDBforNoSQL ListEpsQuotas --cli-profile=profileName --project_id=valu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  quotas.[N].enterprise_project_id
+    string    **Definition**
+    Enterprise project ID
+    **Range**
+    N/A
+  quotas.[N].enterprise_project_name
+    string    **Definition**
+    Enterprise project name
+    **Range**
+    N/A
+  quotas.[N].quota.instance
+    integer    **Definition**
+    Instance quota
+    **Range**
+    N/A
+  quotas.[N].quota.ram
+    integer    **Definition**
+    RAM quota
+    **Range**
+    N/A
+  quotas.[N].quota.vcpus
+    integer    **Definition**
+    vCPU quota
+    **Range**
+    N/A
+  quotas.[N].used.instance
+    integer    **Definition**
+    Used instance quota
+    **Range**
+    N/A
+  quotas.[N].used.ram
+    integer    **Definition**
+    Used RAM quota
+    **Range**
+    N/A
+  quotas.[N].used.vcpus
+    integer    **Definition**
+    Used vCPU quota
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -94,22 +143,6 @@ hcloud GaussDBforNoSQL ListEpsQuotas --cli-profile=profileName --project_id=valu
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

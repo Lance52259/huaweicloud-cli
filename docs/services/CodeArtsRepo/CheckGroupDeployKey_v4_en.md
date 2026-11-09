@@ -37,6 +37,16 @@ hcloud CodeArtsRepo CheckGroupDeployKey/v4 --cli-profile=profileName --group_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  exists
+    boolean    **Definition**:
+    Whether the deploy key is configured in the upper-layer repository group or project.
+    **Value range**:
+    - true: configured in the upper-layer repository group or project.
+    - false: not configured in the upper-layer repository group or project.
+```
 
 ## Output Examples
 

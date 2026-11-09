@@ -78,10 +78,10 @@ hcloud CodeArtsRepo StartRemoteMirrorSynchronization/v4 --skeleton
 ```json
 {
   "body": {
-    "endpoint_uuid": "value",
+    "endpoint_uuid": "string",
     "force_fetch": true,
-    "password": "value",
-    "username": "value"
+    "password": "string",
+    "username": "string"
   },
   "path": {
     "repository_id": 1
@@ -101,6 +101,13 @@ hcloud CodeArtsRepo StartRemoteMirrorSynchronization/v4 --cli-profile=profileNam
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  jid
+    string    **参数解释：**
+    同步任务Id。
+```
 
 ## 输出示例
 

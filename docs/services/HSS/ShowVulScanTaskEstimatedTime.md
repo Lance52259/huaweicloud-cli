@@ -86,7 +86,7 @@ hcloud HSS ShowVulScanTaskEstimatedTime --skeleton
     "manual_scan_type": [
       {}
     ],
-    "range_type": "value"
+    "range_type": "specific_host"
   },
   "path": {
     "project_id": "value"

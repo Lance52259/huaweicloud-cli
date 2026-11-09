@@ -56,8 +56,8 @@ hcloud COC OperateScriptJob --skeleton
 {
   "body": {
     "batch_index": 1,
-    "instance_id": 1,
-    "operation_type": "value"
+    "instance_id": 9223,
+    "operation_type": "CANCEL_INSTANCE"
   },
   "path": {
     "execute_uuid": "value"

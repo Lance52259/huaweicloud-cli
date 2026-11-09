@@ -338,47 +338,47 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alert_rule_name": "value",
-    "description": "value",
-    "directory": "value",
-    "environment": "value",
+    "alert_rule_name": "Alarm rule name.",
+    "description": "Host alert model.",
+    "directory": "Directory group of HSS alert rules.",
+    "environment": "PROD",
     "job_mode_setting": {
-      "batch_frequency_interval": 1,
-      "batch_frequency_unit": "value",
-      "batch_overtime_interval": 1,
-      "batch_overtime_strategy_interval": 1,
-      "batch_overtime_strategy_unit": "value",
-      "batch_overtime_unit": "value",
-      "dss_id": 1,
-      "field_not_null_policy": "value",
-      "search_delay_interval": 1,
-      "search_delay_unit": "value",
-      "search_frequency_interval": 1,
-      "search_frequency_unit": "value",
-      "search_overtime_interval": 1,
-      "search_overtime_unit": "value",
-      "search_period_interval": 1,
-      "search_period_unit": "value",
-      "search_table_id": "value",
-      "search_table_name": "value",
-      "streaming_checkpoint_ttl_interval": 1,
-      "streaming_checkpoint_ttl_unit": "value",
-      "streaming_startup_mode": "value",
-      "streaming_state_ttl_interval": 1,
-      "streaming_state_ttl_unit": "value"
+      "batch_frequency_interval": 0,
+      "batch_frequency_unit": "MINUTE",
+      "batch_overtime_interval": 0,
+      "batch_overtime_strategy_interval": 0,
+      "batch_overtime_strategy_unit": "MINUTE",
+      "batch_overtime_unit": "MINUTE",
+      "dss_id": 0,
+      "field_not_null_policy": "LOOSE",
+      "search_delay_interval": 0,
+      "search_delay_unit": "MINUTE",
+      "search_frequency_interval": 0,
+      "search_frequency_unit": "MINUTE",
+      "search_overtime_interval": 0,
+      "search_overtime_unit": "MINUTE",
+      "search_period_interval": 0,
+      "search_period_unit": "MINUTE",
+      "search_table_id": "00000000-0000-0000-0000-000000000000",
+      "search_table_name": "tableName",
+      "streaming_checkpoint_ttl_interval": 0,
+      "streaming_checkpoint_ttl_unit": "MINUTE",
+      "streaming_startup_mode": "UPGRADE",
+      "streaming_state_ttl_interval": 0,
+      "streaming_state_ttl_unit": "MINUTE"
     },
     "job_output_setting": {
       "alert_custom_properties": {
         "{*}": "value"
       },
-      "alert_description": "value",
+      "alert_description": "A DDoS alert from source IP address {{src_ip}} to attack destination IP address {{dst_ip}}.",
       "alert_grouping": true,
       "alert_mapping": {
         "{*}": "value"
       },
-      "alert_name": "value",
-      "alert_remediation": "value",
-      "alert_severity": "value",
+      "alert_name": "A DDoS alert from source IP address {{src_ip}} to attack destination IP address {{dst_ip}}.",
+      "alert_remediation": "Deny access from source IP address {{src_ip}}.",
+      "alert_severity": "TIPS",
       "alert_suppression": true,
       "alert_type": {
         "{*}": "value"
@@ -390,16 +390,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       }
     },
-    "output_table_id": "value",
+    "output_table_id": "00000000-0000-0000-0000-000000000000",
     "output_table_ids": [
       {}
     ],
     "output_table_names": [
       {}
     ],
-    "publish_status": "value",
-    "script": "value",
-    "status": "value"
+    "publish_status": "string",
+    "script": "select status, count(*) as count from table group by status",
+    "status": "ENABLED"
   },
   "path": {
     "alert_rule_id": "value",

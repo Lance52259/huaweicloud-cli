@@ -90,11 +90,11 @@ hcloud CodeArtsPipeline ListBasePluginsNewPost --skeleton
 ```json
 {
   "body": {
-    "business_type": "value",
-    "input_repo_type": "value",
-    "input_source_type": "value",
-    "regex_name": "value",
-    "use_condition": "value"
+    "business_type": "",
+    "input_repo_type": "codehub",
+    "input_source_type": "single",
+    "regex_name": "",
+    "use_condition": "pipeline"
   },
   "path": {
     "domain_id": "value"

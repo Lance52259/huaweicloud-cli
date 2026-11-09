@@ -31,6 +31,16 @@ hcloud GaussDBforNoSQL ListInstanceTags --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Indicates the tag key. The value contains 36 Unicode characters and cannot be blank.
+    Character set: 0-9, A-Z, a-z, "_", "-", and "@".
+  tags.[N].value
+    string    Indicates the tag value. The value contains a maximum of 43 Unicode characters and can also be an empty string.
+    Character set: 0-9, A-Z, a-z, "_", "-", and "@".
+```
 
 ## Output Examples
 
@@ -48,14 +58,6 @@ hcloud GaussDBforNoSQL ListInstanceTags --cli-profile=profileName --project_id=v
       "value": "value2"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

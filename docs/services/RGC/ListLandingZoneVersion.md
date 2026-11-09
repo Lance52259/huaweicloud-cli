@@ -27,6 +27,16 @@ hcloud RGC ListLandingZoneVersion --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].version
+    string    Landing Zone版本。
+  [N].release_date
+    string    Landing Zone版本发布时间。
+  [N].release_notes
+    string    Landing Zone版本发布说明。
+```
 
 ## 输出示例
 

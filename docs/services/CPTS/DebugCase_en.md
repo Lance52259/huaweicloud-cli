@@ -52,9 +52,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cluster_id": 1,
-    "cluster_type": "value",
-    "status": 1,
+    "cluster_id": 0,
+    "cluster_type": "shared-cluster-internet",
+    "status": 9,
     "type": 1,
     "without_package": 1
   },

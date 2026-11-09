@@ -120,10 +120,10 @@ hcloud DDM CheckDataNodeConnection --skeleton
   "body": {
     "infos": [
       {
-        "endpoint": "value",
-        "password": "value",
-        "rds_instance_id": "value",
-        "username": "value"
+        "endpoint": "endpoint",
+        "password": "password",
+        "rds_instance_id": "rds_instance_id",
+        "username": "username"
       }
     ]
   },

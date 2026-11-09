@@ -102,8 +102,8 @@ hcloud GaussDB SetDdlLogPolicy --skeleton
 ```json
 {
   "body": {
-    "keep_days": 1,
-    "switch_status": "value"
+    "keep_days": 0,
+    "switch_status": "string"
   },
   "path": {
     "instance_id": "value",

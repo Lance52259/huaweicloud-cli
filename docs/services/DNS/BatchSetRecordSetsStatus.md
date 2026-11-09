@@ -59,7 +59,7 @@ hcloud DNS BatchSetRecordSetsStatus --skeleton
     "recordset_ids": [
       {}
     ],
-    "status": "value"
+    "status": "string"
   }
 }
 ```

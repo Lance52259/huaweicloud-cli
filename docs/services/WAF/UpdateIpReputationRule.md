@@ -121,14 +121,14 @@ hcloud WAF UpdateIpReputationRule --skeleton
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "log"
     },
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "name",
     "tags": [
       {}
     ],
-    "type": "value"
+    "type": "idc"
   },
   "path": {
     "policy_id": "value",

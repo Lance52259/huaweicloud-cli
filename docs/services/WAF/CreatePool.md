@@ -99,11 +99,11 @@ hcloud WAF CreatePool --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "region": "value",
-    "type": "value",
-    "vpc_id": "value"
+    "description": "string",
+    "name": "string",
+    "region": "string",
+    "type": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

@@ -72,6 +72,20 @@ hcloud CodeArtsRepo ListRepositoryProtectedRefsUserGroups/v4 --cli-profile=profi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    成员组ID。
+    **取值范围：**
+    不涉及。
+  [N].name
+    string    **参数解释：**
+    成员组名称。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

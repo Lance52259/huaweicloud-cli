@@ -55,18 +55,18 @@ hcloud RAM SearchResourceShares --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
-    "name": "value",
-    "permission_id": "value",
-    "resource_owner": "value",
+    "limit": 0,
+    "marker": "string",
+    "name": "string",
+    "permission_id": "string",
+    "resource_owner": "self",
     "resource_share_ids": [
       {}
     ],
-    "resource_share_status": "value",
+    "resource_share_status": "string",
     "tag_filters": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -88,6 +88,36 @@ hcloud RAM SearchResourceShares --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_shares.[N].id
+    string    资源共享实例的ID。
+  resource_shares.[N].name
+    string    资源共享实例的名称。
+  resource_shares.[N].description
+    string    资源共享实例的描述。
+  resource_shares.[N].allow_external_principals
+    boolean    资源共享实例是否支持共享给组织外账号。
+  resource_shares.[N].owning_account_id
+    string    资源共享实例的所有者ID。
+  resource_shares.[N].status
+    string    资源共享实例的状态。
+  resource_shares.[N].tags.[N].key
+    string    标签"键"的标识符或名称。
+  resource_shares.[N].tags.[N].value
+    string    标签"键"对应的"值"。您可以将标签的值设置为空字符串，但不能设置为null。
+  resource_shares.[N].created_at
+    string    创建资源共享实例的时间。
+  resource_shares.[N].updated_at
+    string    最后一次更新资源共享实例的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

@@ -40,6 +40,144 @@ hcloud CodeArtsRepo ListRepositoryCommitRules/v4 --cli-profile=profileName --rep
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Primary key ID.
+    **Value range:**
+    N/A.
+  [N].repository_id
+    integer    **Definition:**
+    Repository ID.
+    **Value range:**
+    N/A.
+  [N].commit_message_regex
+    string    **Definition:**
+    Commit message match.
+  [N].commit_message_negative_regex
+    string    **Definition:**
+    Commit message negative match.
+  [N].prohibited_file_name_regex
+    string    **Definition:**
+    File name that cannot be submitted.
+  [N].author_email_regex
+    string    **Definition:**
+    Committer's email address.
+  [N].max_file_size
+    integer    **Definition:**
+    Maximum size of a single file, in MB.
+  [N].allowed_max_file_size
+    integer    **Definition:**
+    Maximum size of a single file, in MB.
+  [N].effective_date
+    string    **Definition:**
+    Rule effective time.
+  [N].binary_gate_enabled
+    boolean    **Definition:**
+    Whether to forbid new binary files (invalid for privileged users).
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - **true**: Binary files cannot be added.
+    - **false**: Binary files can be added.
+  [N].privileged_users.[N].id
+    integer    **Definition:**
+    User ID.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].username
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: activated
+    - blocked: disabled
+  [N].privileged_users.[N].service_license_status
+    integer    **Definition:**
+    Service-level permission status. **0**: Disabled; **1**: Enabled.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].name_cn
+    string    **Definition:**
+    Username in Chinese.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].nick_name
+    string    **Definition:**
+    User alias.
+    **Constraints:**
+    N/A.
+  [N].privileged_users.[N].tenant_name
+    string    **Definition:**
+    Tenant name.
+    **Constraints:**
+    N/A.
+  [N].allowed_modify_binary
+    boolean    **Definition:**
+    Whether to allow changes to binary files (privileged users excepted).
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - **true**: Binary files can be modified.
+    - **false**: Binary files cannot be modified.
+  [N].allowed_binary_file_name_regex
+    string    **Definition:**
+    Binary file whitelist (that can be imported to the database).
+  [N].author_regex
+    string    **Definition:**
+    Committer.
+  [N].updated_at
+    string    **Definition:**
+    Update time.
+  [N].name
+    string    **Definition:**
+    Rule name.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].branch_name
+    string    **Definition:**
+    Branch rule.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].created_at
+    string    **Definition:**
+    Creation time.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].skip_rule_check
+    boolean    **Definition**:
+    Rule detection is skipped.
+    **Constraints**:
+    This parameter is available only for the CR repository.
+  [N].skip_rule_end_date
+    string    **Definition**:
+    Expiration time of rule skipping, for example, 2025-8-19.
+    **Constraints**:
+    This parameter is available only for the CR repository.
+```
 
 ## Output Examples
 

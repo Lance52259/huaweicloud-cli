@@ -30,6 +30,14 @@ hcloud Organizations ListResourceTags --cli-profile=profileName --resource_type=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Key. Each tag key can contain a maximum of 127 Unicode characters and cannot be left blank.
+  tags.[N].values.[N]
+    array<string>    Value. Each value can contain a maximum of 255 Unicode characters. The character set is not verified.
+```
 
 ## Output Examples
 

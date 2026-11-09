@@ -28,6 +28,12 @@ hcloud IAM ShowTokenPolicyV5/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  token_policy.token_enabled
+    boolean    Whether obtaining tokens is allowed. The default value is **true**. Setting this parameter to **false** forbids token obtaining for IAM users, agencies, and federated users under the account. (Unscoped tokens obtained through federated authentication are not affected.)
+```
 
 ## Output Examples
 

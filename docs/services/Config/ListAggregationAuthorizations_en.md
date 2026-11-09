@@ -65,6 +65,24 @@ hcloud Config ListAggregationAuthorizations --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregation_authorizations.[N].aggregation_authorization_urn
+    string    Specifies the authorization identifier of the resource aggregator account.
+  aggregation_authorizations.[N].authorized_account_id
+    string    Specifies the ID of the authorized resource aggregator account.
+  aggregation_authorizations.[N].created_at
+    string    Specifies the time when the resource aggregator account was authorized.
+  aggregation_authorizations.[N].tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  aggregation_authorizations.[N].tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

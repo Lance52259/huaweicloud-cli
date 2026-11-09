@@ -46,8 +46,8 @@ hcloud DataArtsStudio UpdateApp --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "This is the app's description.",
+    "name": "app_test_001"
   },
   "path": {
     "app_id": "value",

@@ -103,19 +103,19 @@ hcloud AOM ShowMetricsData/v2 --skeleton
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "metricName": "value",
-        "namespace": "value"
+        "metricName": "string",
+        "namespace": "string"
       }
     ],
-    "period": 1,
+    "period": 0,
     "statistics": [
       {}
     ],
-    "timerange": "value"
+    "timerange": "string"
   },
   "path": {
     "project_id": "value"

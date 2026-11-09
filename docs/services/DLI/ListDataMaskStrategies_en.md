@@ -73,29 +73,25 @@ hcloud DLI ListDataMaskStrategies --cli-profile=profileName --cli-jsonInput=requ
 Successful response (HTTP 200) fields:
 
 ```text
-  strategies
-    array    Response body of ListDataMaskStrategiesResponseBody
-  strategies.create_time
+  strategies.[N].create_time
     integer    Creation timestamp.
-  strategies.database_name
+  strategies.[N].database_name
     string    Name of the database
-  strategies.name
+  strategies.[N].name
     string    Data mask strategy name
-  strategies.project_id
+  strategies.[N].project_id
     string    Project ID, which is used for resource isolation.
-  strategies.rules
-    array    Column Masking Rules
-  strategies.rules.column_name
+  strategies.[N].rules.[N].column_name
     string    Name of a column.
-  strategies.rules.create_time
+  strategies.[N].rules.[N].create_time
     integer    Creation timestamp.
-  strategies.rules.rule_id
+  strategies.[N].rules.[N].rule_id
     string    Data mask strategy ID
-  strategies.strategy_id
+  strategies.[N].strategy_id
     string    Data mask strategy ID
-  strategies.table_name
+  strategies.[N].table_name
     string    Name of the table
-  strategies.update_time
+  strategies.[N].update_time
     integer    Update Timestamp
 ```
 

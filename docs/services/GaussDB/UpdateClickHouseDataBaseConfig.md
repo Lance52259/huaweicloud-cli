@@ -55,10 +55,10 @@ hcloud GaussDB UpdateClickHouseDataBaseConfig --skeleton
 ```json
 {
   "body": {
-    "database": "value",
-    "source_instance_id": "value",
-    "source_node_id": "value",
-    "value": "value"
+    "database": "string",
+    "source_instance_id": "string",
+    "source_node_id": "string",
+    "value": "string"
   },
   "path": {
     "instance_id": "value",

@@ -56,6 +56,42 @@ hcloud GaussDBforNoSQL ShowApplyHistory --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  histories.[N].applied_at
+    string    **Explanation**
+    Effective time in the yyyy-MM-ddTHH:mm:ssZ format.
+    **Values**
+    T is the separator between calendar and hourly notation of time. Z indicates the time zone offset.
+  histories.[N].apply_result
+    string    **Explanation**
+    Application result
+    **Values**
+    - SUCCESS: indicates that the parameter template is applied to the corresponding instance.
+    - APPLYING: indicates that the parameter template is being applied to the corresponding instance.
+    - FAILED: indicates that the parameter template fails to be applied to the corresponding instance.
+  histories.[N].failure_reason
+    string    **Explanation**
+    Failure cause
+    **Values**
+    N/A
+  histories.[N].instance_id
+    string    **Explanation**
+    Instance ID
+    **Values**
+    N/A
+  histories.[N].instance_name
+    string    **Explanation**
+    Instance name
+    **Values**
+    N/A
+  total_count
+    integer    **Explanation**
+    Total number of records
+    **Values**
+    N/A
+```
 
 ## Output Examples
 

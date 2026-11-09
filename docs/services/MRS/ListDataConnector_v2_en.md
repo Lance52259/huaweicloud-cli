@@ -73,6 +73,14 @@ hcloud MRS ListDataConnector/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  data_connectors.[N]
+    array<string>    Data connection details
+  total_count
+    integer    Number of data connections
+```
 
 ## Output Examples
 

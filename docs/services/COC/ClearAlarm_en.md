@@ -45,11 +45,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_ids": "value",
-    "fault_recovery_time": 1,
+    "alarm_ids": "string",
+    "fault_recovery_time": 0,
     "is_service_interrupt": true,
-    "remarks": "value",
-    "start_time": 1
+    "remarks": "string",
+    "start_time": 0
   }
 }
 ```

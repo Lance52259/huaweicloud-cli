@@ -68,18 +68,18 @@ hcloud DCS SetOnlineMigrationTask --skeleton
 ```json
 {
   "body": {
-    "bandwidth_limit_mb": "value",
-    "migration_method": "value",
-    "resume_mode": "value",
+    "bandwidth_limit_mb": 5,
+    "migration_method": "full_amount_migration",
+    "resume_mode": "auto",
     "source_instance": {
-      "addrs": "value",
-      "id": "value",
-      "password": "value"
+      "addrs": "192.168.69.111:6379",
+      "id": "b9adffff-bf37-46c5-8648-7d4be47bef42",
+      "password": "xxxxxx"
     },
     "target_instance": {
-      "addrs": "value",
-      "id": "value",
-      "password": "value"
+      "addrs": "192.168.69.111:6379",
+      "id": "b9adffff-bf37-46c5-8648-7d4be47bef42",
+      "password": "xxxxxx"
     }
   },
   "path": {

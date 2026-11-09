@@ -106,18 +106,18 @@ hcloud DNS CreatePublicZone --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "email": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
+    "description": "string",
+    "email": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1,
-    "zone_type": "value"
+    "ttl": 0,
+    "zone_type": "string"
   }
 }
 ```

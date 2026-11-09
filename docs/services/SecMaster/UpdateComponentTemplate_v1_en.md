@@ -49,9 +49,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "component_id": "value",
-    "task_config": "value",
-    "template_name": "value"
+    "component_id": "ad93ecc6-1723-4c2c-9976-9eb0182c2d18",
+    "task_config": "{\"action\":\"queryEs\",\"input\":{}}",
+    "template_name": "Test the plugin template."
   },
   "path": {
     "project_id": "value",

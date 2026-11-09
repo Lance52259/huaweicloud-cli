@@ -146,15 +146,15 @@ hcloud SecMaster UpdateAopWorkflowVersion/v1 --skeleton
 ```json
 {
   "body": {
-    "aop_type": "value",
-    "description": "value",
-    "input": "value",
-    "name": "value",
-    "output": "value",
-    "status": "value",
-    "taskconfig": "value",
-    "taskflow": "value",
-    "taskflow_type": "value"
+    "aop_type": "string",
+    "description": "string",
+    "input": "string",
+    "name": "string",
+    "output": "string",
+    "status": "string",
+    "taskconfig": "string",
+    "taskflow": "string",
+    "taskflow_type": "string"
   },
   "path": {
     "project_id": "value",

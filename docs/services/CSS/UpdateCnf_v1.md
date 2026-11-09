@@ -66,19 +66,19 @@ hcloud CSS UpdateCnf/v1 --skeleton
 ```json
 {
   "body": {
-    "conf_content": "value",
-    "desc": "value",
-    "name": "value",
+    "conf_content": "xxxxxxxx",
+    "desc": "string",
+    "name": "conf1",
     "sensitive_words": [
       {}
     ],
     "setting": {
-      "batch_delay_ms": 1,
-      "batch_size": 1,
-      "queue_check_point_writes": 1,
-      "queue_max_bytes_mb": 1,
-      "queue_type": "value",
-      "workers": 1
+      "batch_delay_ms": 50,
+      "batch_size": 125,
+      "queue_check_point_writes": 1024,
+      "queue_max_bytes_mb": 1024,
+      "queue_type": "persisted",
+      "workers": 2
     }
   },
   "path": {

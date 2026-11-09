@@ -52,14 +52,14 @@ hcloud BCS DownloadBlockchainSdkConfig --skeleton
 ```json
 {
   "body": {
-    "cert_path": "value",
-    "chaincode_name": "value",
+    "cert_path": "string",
+    "chaincode_name": "string",
     "channel_chaincode": {
       "{*}": [
         {}
       ]
     },
-    "channel_name": "value",
+    "channel_name": "string",
     "is_multi_chan": true,
     "peer_orgs": {
       "{*}": [

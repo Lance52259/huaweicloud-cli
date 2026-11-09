@@ -51,8 +51,8 @@ hcloud OSM CreatePrivileges --skeleton
 ```json
 {
   "body": {
-    "operation": "value",
-    "privilege": "value"
+    "operation": "string",
+    "privilege": "export"
   }
 }
 ```

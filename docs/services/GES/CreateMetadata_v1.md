@@ -46,11 +46,11 @@ hcloud GES CreateMetadata/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "gesMetadata": "value",
+    "description": "xxxxx",
+    "gesMetadata": {},
     "isOverwrite": true,
-    "metadataPath": "value",
-    "name": "value"
+    "metadataPath": "gesdata/demo_movie/schema.xml",
+    "name": "movie_schema"
   },
   "path": {
     "project_id": "value"

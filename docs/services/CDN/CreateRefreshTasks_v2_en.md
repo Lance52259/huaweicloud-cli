@@ -20,6 +20,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Enterprise project to which the cache refreshing task is added. This parameter is valid only when the enterprise project function is enabled. The value **all** indicates all projects. This parameter is mandatory when you use an IAM user to call this API.
     
     Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+  --refresh_task
+    required    string    body    Cache refreshing settings.
   --refresh_task.urls.[N]
     required    array<string>    body    A URL must contain **http://** or **https://**. A URL can contain up to 4,096 characters. Enter up to 1,000 URLs or 100 directories and separate them by commas (,), for example. **url1, url2**.
       > - If a URL contains Chinese characters, refresh both this URL (**zh_url_encode** disabled) and its encoded URL (**zh_url_encode** enabled).
@@ -50,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "refresh_task": {
-      "mode": "value",
-      "type": "value",
+      "mode": "all",
+      "type": "file",
       "urls": [
         {}
       ],
-      "zh_url_encode": true
+      "zh_url_encode": false
     }
   },
   "query": {
@@ -76,6 +78,12 @@ hcloud CDN CreateRefreshTasks/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  refresh_task
+    string    Task ID.
+```
 
 ## Output Examples
 

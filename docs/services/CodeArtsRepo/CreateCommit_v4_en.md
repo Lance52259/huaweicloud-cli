@@ -122,21 +122,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "actions": [
       {
-        "action": "value",
-        "content": "value",
-        "encoding": "value",
+        "action": "create",
+        "content": "string",
+        "encoding": "string",
         "execute_filemode": true,
-        "file_path": "value",
+        "file_path": "string",
         "last_commit_id": true,
-        "previous_path": "value"
+        "previous_path": "string"
       }
     ],
-    "author_email": "value",
-    "author_name": "value",
-    "branch": "value",
-    "commit_message": "value",
+    "author_email": "string",
+    "author_name": "string",
+    "branch": "string",
+    "commit_message": "string",
     "force": true,
-    "start_branch": "value",
+    "start_branch": "string",
     "stats": true
   },
   "path": {
@@ -157,6 +157,218 @@ hcloud CodeArtsRepo CreateCommit/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    string    id
+  message
+    string    Message
+  parent_ids.[N]
+    array<string>    Parent node commit ID
+  authored_date
+    string    Time when the branch was created.
+  author_name
+    string    Creator name
+  author_email
+    string    Creator's email.
+  committed_date
+    string    Code commit date and time
+  committer_name
+    string    Committer name
+  committer_email
+    string    Committer email
+  open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  verification_status
+    integer    Verification status
+  gpg_primary_key_id
+    string    Identifier of the GPG public key
+  name
+    string    Username
+  gpg_nick_name
+    string    Alias
+  gpg_tenant_name
+    string    Tenant name
+  gpg_user_name
+    string    Information about a specific GPG user
+  short_id
+    string    Short ID
+  created_at
+    string    Creation time
+  title
+    string    Title
+  author_avatar_url
+    string    author_avatar_url
+  committer_avatar_url
+    string    committer_avatar_url
+  relate_url.[N].related_id
+    string    Associated work item ID
+  relate_url.[N].related_url
+    string    Associated work item URL
+  nick_name
+    string    Title
+  tenant_name
+    string    tenant_name
+  user_name
+    string    Username
+  author_id
+    integer    Author ID.
+  stats.additions
+    integer    **Definition**
+    Number of added lines.
+    **Range**
+    N/A.
+  stats.deletions
+    integer    **Definition**
+    Number of deleted lines.
+    **Range**
+    N/A.
+  stats.total
+    integer    **Definition**
+    Number of changed lines.
+    **Range**
+    N/A.
+  status
+    string    Pipeline status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  last_pipeline.id
+    integer    Pipeline ID
+  last_pipeline.web_url
+    string    Pipeline link
+  last_pipeline.sha
+    string    commit id
+  last_pipeline.ref
+    string    Branch
+  last_pipeline.status
+    string    Pipeline status. pending: queuing; running: running; success: successful; failed: failed; canceled: canceled; skipped: skipped; and timedout: timed out
+  project_id
+    integer    **Definition**
+    Repository ID.
+    **Range**
+    N/A.
+  merge_request.id
+    integer    **Definition**
+    MR ID.
+    **Range**
+    N/A.
+  merge_request.iid
+    integer    **Definition**
+    MR IID.
+    **Range**
+    N/A.
+  merge_request.title
+    string    **Definition**
+    Title.
+    **Range**
+    N/A.
+  merge_request.description
+    string    **Definition**
+    Description.
+    **Range**
+    N/A.
+  merge_request.source_branch
+    string    **Definition**
+    Source branch.
+    **Range**
+    N/A.
+  merge_request.target_branch
+    string    **Definition**
+    Target branch.
+    **Range**
+    N/A.
+  merge_request.state
+    string    **Definition**
+    Status.
+    **Range**
+    N/A.
+  merge_request.created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    N/A.
+  merge_request.review_mode
+    string    **Definition**
+    Approval mode.
+    **Range**
+    N/A.
+  merge_request.author.id
+    integer    **Definition**
+    User ID.
+  merge_request.author.name
+    string    **Definition**
+    Username.
+  merge_request.author.username
+    string    **Definition**
+    Username.
+  merge_request.author.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  merge_request.author.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  merge_request.author.avatar_url
+    string    User profile picture URL
+  merge_request.author.avatar_path
+    string    User profile picture path
+  merge_request.author.email
+    string    User email
+  merge_request.author.name_cn
+    string    Username (CN)
+  merge_request.author.web_url
+    string    User homepage
+  merge_request.author.nick_name
+    string    User alias
+  merge_request.author.tenant_name
+    string    Tenant name
+  merge_request.author.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  merge_request.merge_request_type
+    string    **Definition**
+    MR type.
+    **Range**
+    N/A.
+  merge_request.moderation_result
+    boolean    **Definition**
+    Approving result.
+    **Range**
+    - true: successful.
+    - false: failed
+  merge_request.moderation_time
+    integer    **Definition**
+    Timestamp of approving submission.
+    **Range**
+    N/A.
+  merge_request.moderation_status
+    integer    **Definition**
+    Approving status code.
+    **Range**
+    N/A.
+  merge_request.is_use_temp_branch
+    boolean    **Definition**
+    Use temporary branch or not.
+    **Range**
+    - true: yes.
+    - false: no.
+  code_changes.[N].added_line
+    integer    **Definition**
+    Number of added lines.
+    **Range**
+    N/A.
+  code_changes.[N].deleted_line
+    integer    **Definition**
+    Number of deleted lines.
+    **Range**
+    N/A.
+  code_changes.[N].path
+    string    **Definition**
+    Path.
+    **Range**
+    N/A.
+```
 
 ## Output Examples
 

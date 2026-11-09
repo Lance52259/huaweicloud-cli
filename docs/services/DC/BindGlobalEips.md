@@ -44,11 +44,11 @@ hcloud DC BindGlobalEips --skeleton
 ```json
 {
   "body": {
-    "gcb_id": "value",
+    "gcb_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
     "global_eips": [
       {
-        "global_eip_id": "value",
-        "type": "value"
+        "global_eip_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
+        "type": "IP_ADDRESS"
       }
     ]
   },
@@ -74,30 +74,28 @@ hcloud DC BindGlobalEips --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  global_eips
-    string    -
-  global_eips.address_family
-    string    geip的地址簇
-  global_eips.cidr
-    string    geip的地址ip/mask
-  global_eips.created_time
-    string    geip绑定时间
-  global_eips.error_message
-    string    geip绑定失败的原因
-  global_eips.gcb_id
-    string    带宽包的id
+  request_id
+    string    请求ID
   global_eips.global_eip_id
     string    geip的id
   global_eips.global_eip_segment_id
     string    网段geip的id
-  global_eips.ie_vtep_ip
-    string    CloudPond的集群vtepIp
   global_eips.status
     string    geip的绑定状态
   global_eips.type
     string    geip类型：IP_ADDRESS/IP_SEGMENT
-  request_id
-    string    请求ID
+  global_eips.error_message
+    string    geip绑定失败的原因
+  global_eips.cidr
+    string    geip的地址ip/mask
+  global_eips.address_family
+    string    geip的地址簇
+  global_eips.ie_vtep_ip
+    string    CloudPond的集群vtepIp
+  global_eips.created_time
+    string    geip绑定时间
+  global_eips.gcb_id
+    string    带宽包的id
 ```
 
 ## 输出示例

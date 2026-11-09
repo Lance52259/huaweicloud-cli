@@ -67,16 +67,16 @@ hcloud Live ShowChannelStatistic/v1 --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "domain": "value",
-    "id": "value",
-    "region_type": "value",
+    "app_name": "live",
+    "domain": "www.huaweiott.pushdomain.com",
+    "id": "channelId",
+    "region_type": "master",
     "scte35": {
-      "end_time": 1,
-      "start_time": 1,
-      "type": "value"
+      "end_time": 1741658609,
+      "start_time": 1741650609,
+      "type": "all"
     },
-    "type": "value"
+    "type": "scte35"
   },
   "path": {
     "project_id": "value"

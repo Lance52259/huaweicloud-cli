@@ -38,17 +38,15 @@ Successful response (HTTP 200) fields:
     string    System prompt. If execution succeeds, the message may be left blank.
   sqlCount
     integer    Number of sample templates.
-  sqls
-    array    Sample template information.
-  sqls.description
+  sqls.[N].description
     string    Sample template description.
-  sqls.group
+  sqls.[N].group
     string    Sample template group.
-  sqls.lang
+  sqls.[N].lang
     string    Language.
-  sqls.name
+  sqls.[N].name
     string    Name of a sample template.
-  sqls.sql
+  sqls.[N].sql
     string    Sample template content.
 ```
 

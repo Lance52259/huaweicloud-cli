@@ -45,14 +45,14 @@ hcloud CC UntagCentralNetwork/v3 --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```

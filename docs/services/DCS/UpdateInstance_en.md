@@ -101,35 +101,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "instance description",
     "instance_backup_policy": {
-      "backup_type": "value",
+      "backup_type": "auto",
       "periodical_backup_plan": {
         "backup_at": [
           {}
         ],
-        "begin_at": "value",
-        "period_type": "value",
-        "timezone_offset": "value"
+        "begin_at": "16:00-17:00",
+        "period_type": "weekly",
+        "timezone_offset": "+0800"
       },
       "save_days": 1
     },
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "name": "value",
-    "port": 1,
+    "maintain_begin": "02:00:00",
+    "maintain_end": "06:00:00",
+    "name": "dcs002",
+    "port": 6379,
     "rename_commands": {
-      "command": "value",
-      "flushall": "value",
-      "flushdb": "value",
-      "hgetall": "value",
-      "hscan": "value",
-      "keys": "value",
-      "scan": "value",
-      "sscan": "value",
-      "zscan": "value"
+      "command": "command1",
+      "flushall": "flushall1",
+      "flushdb": "flushdb1",
+      "hgetall": "hgetall1",
+      "hscan": "hscan2",
+      "keys": "keys1",
+      "scan": "scan1",
+      "sscan": "sscan1",
+      "zscan": "zscan1"
     },
-    "security_group_id": "value"
+    "security_group_id": "18e9309f-f81a-4749-bb21-f74576292162"
   },
   "path": {
     "instance_id": "value",

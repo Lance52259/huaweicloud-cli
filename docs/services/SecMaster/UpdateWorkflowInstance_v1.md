@@ -77,9 +77,9 @@ hcloud SecMaster UpdateWorkflowInstance/v1 --skeleton
 ```json
 {
   "body": {
-    "command_type": "value",
-    "input_dataobject": "value",
-    "task_id": "value"
+    "command_type": "ActionInstanceTerminateCommand",
+    "input_dataobject": "string",
+    "task_id": "string"
   },
   "path": {
     "instance_id": "value",

@@ -116,14 +116,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "data_list": [
       {
-        "agent_id": "value",
-        "container_id": "value",
-        "host_id": "value",
-        "port": 1,
-        "port_type": "value"
+        "agent_id": "",
+        "container_id": "string",
+        "host_id": "string",
+        "port": 0,
+        "port_type": "string"
       }
     ],
-    "operate_type": "value"
+    "operate_type": "string"
   },
   "path": {
     "project_id": "value"

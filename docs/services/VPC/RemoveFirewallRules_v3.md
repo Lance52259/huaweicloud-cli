@@ -51,12 +51,12 @@ hcloud VPC RemoveFirewallRules/v3 --skeleton
     "firewall": {
       "egress_rules": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
       "ingress_rules": [
         {
-          "id": "value"
+          "id": "string"
         }
       ]
     }

@@ -57,14 +57,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "additional_authenticated_data": "value",
-    "datakey_plain_length": "value",
-    "key_id": "value",
-    "key_spec": "value",
-    "pin": "value",
-    "pin_type": "value",
-    "plain_text": "value",
-    "sequence": "value"
+    "additional_authenticated_data": "string",
+    "datakey_plain_length": "string",
+    "key_id": "string",
+    "key_spec": "SM2",
+    "pin": "string",
+    "pin_type": "CipherText",
+    "plain_text": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

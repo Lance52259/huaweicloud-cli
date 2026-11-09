@@ -49,12 +49,12 @@ hcloud DC CreatePeerLink --skeleton
 {
   "body": {
     "peer_link": {
-      "description": "value",
-      "name": "value",
+      "description": "peer link test",
+      "name": "peer-link-test",
       "peer_site": {
-        "gateway_id": "value",
-        "project_id": "value",
-        "region_id": "value"
+        "gateway_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
+        "project_id": "92ea72fe26294aa180a2712c28e43c21",
+        "region_id": "cn-north-7"
       }
     }
   },
@@ -80,52 +80,46 @@ hcloud DC CreatePeerLink --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  peer_link
-    string    -
-  peer_link.bandwidth_info
-    string    -
-  peer_link.bandwidth_info.bandwidth_size
-    integer    带宽值
-  peer_link.bandwidth_info.gcb_id
-    string    带宽包ID
-  peer_link.created_time
-    string    创建时间
-  peer_link.description
-    string    描述信息
-  peer_link.global_dc_gateway_id
-    string    全域接入网关ID
+  request_id
+    string    请求ID
   peer_link.id
     string    专线对等连接
   peer_link.instance_id
     string    专线对等连接实例ID
+  peer_link.tenant_id
+    string    租户ID
   peer_link.name
     string    名称
-  peer_link.peer_site
-    string    -
+  peer_link.description
+    string    描述信息
+  peer_link.global_dc_gateway_id
+    string    全域接入网关ID
+  peer_link.bandwidth_info.bandwidth_size
+    integer    带宽值
+  peer_link.bandwidth_info.gcb_id
+    string    带宽包ID
   peer_link.peer_site.gateway_id
     string    全域接入网关ID
   peer_link.peer_site.link_id
     string    连接ID
-  peer_link.peer_site.project_id
-    string    项目ID
   peer_link.peer_site.region_id
     string    局点ID
+  peer_link.peer_site.project_id
+    string    项目ID
   peer_link.peer_site.site_code
     string    网点编码
   peer_link.peer_site.type
     string    连接类型
-  peer_link.reason
-    string    失败原因
   peer_link.status
     string    '状态信息'
     - ACTIVE 正常
     - ERROR 异常
-  peer_link.tenant_id
-    string    租户ID
+  peer_link.reason
+    string    失败原因
+  peer_link.created_time
+    string    创建时间
   peer_link.updated_time
     string    更新时间
-  request_id
-    string    请求ID
 ```
 
 ## 输出示例

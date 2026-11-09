@@ -4,23 +4,23 @@ This file is the model error code table for all operations of the service AgentA
 
 | Error Code | HTTP Status | Description | Solution |
 | --- | --- | --- | --- |
-| AgentArts.02000001 | 400 | Incorrect request parameters. |  |
-| AgentArts.02000100 | 404 | Resource not found. |  |
-| AgentArts.02000101 | 404 | Template not found. |  |
-| AgentArts.02000200 | 403 | You do not have the permission to perform the operation. |  |
-| AgentArts.02000201 | 403 | The configuration is not allowed. |  |
-| AgentArts.02000300 | 401 | Verify authentication info failed. |  |
-| AgentArts.02000400 | 429 | Too many requests. |  |
-| AgentArts.02000500 | 500 | System error. |  |
-| AgentArts.02000501 | 500 | Operation failed due to a database error. |  |
-| AgentArts.02000502 | 500 | Failed to refresh the gateway configuration data. |  |
-| AgentArts.02000503 | 403 | Insufficient gateway quota |  |
-| AgentArts.02000504 | 403 | Insufficient quota for target resources that can be created on the gateway. |  |
-| AgentArts.02000600 | 409 | Gateway resource conflict, unable to create |  |
-| AgentArts.02000601 | 409 | The gateway name already exists. |  |
-| AgentArts.02000602 | 409 | This operation cannot be performed because the gateway is being changed. |  |
-| AgentArts.02000603 | 409 | Too many concurrent operations. |  |
-| AgentArts.02000604 | 409 | Gateway still has associated target resources, unable to delete |  |
+| AgentArts.02000001 | 400 | Incorrect request parameters. | Modify the request parameters based on the reasons stated in the API response. |
+| AgentArts.02000100 | 404 | Resource not found. | Check whether the corresponding resource exists based on the specific cause returned by the API. |
+| AgentArts.02000101 | 404 | Template not found. | Check whether the corresponding template resource exists based on the specific cause returned by the API. |
+| AgentArts.02000200 | 403 | You do not have the permission to perform the operation. | Check whether the permissions are correctly configured. |
+| AgentArts.02000201 | 403 | The configuration is not allowed. | Check whether the configuration is correct. |
+| AgentArts.02000300 | 401 | Verify authentication info failed. | Use the correct authentication information for access. |
+| AgentArts.02000400 | 429 | Too many requests. | Try again later. |
+| AgentArts.02000500 | 500 | Connection timed out. | Try again later. |
+| AgentArts.02000501 | 500 | Operation failed due to a database error. | Contact technical support to check related backend logs. |
+| AgentArts.02000502 | 500 | Failed to refresh the gateway configuration data. | Contact technical support to check related backend logs. |
+| AgentArts.02000503 | 500 | Debug failed. | Contact technical support to check related backend logs. |
+| AgentArts.02000504 | 500 | Synchronize tool list failed. | Contact technical support to check related backend logs. |
+| AgentArts.02000600 | 409 | Failed to create the gateway because the gateway resource is in conflict. | Wait until the gateway change is complete or delete the failed gateways. |
+| AgentArts.02000601 | 409 | The gateway name already exists. | Change the gateway name. |
+| AgentArts.02000602 | 409 | This operation cannot be performed because the gateway is being changed. | Wait until the gateway change is complete. |
+| AgentArts.02000603 | 409 | Too many concurrent operations. | Try again later. |
+| AgentArts.02000604 | 409 | Failed to delete the gateway because it is still associated with target resources. | Delete all target resources under the gateway. |
 | AgentArts.02010300 | 401 | Verify authentication info failed. |  |
 | AgentArts.02010400 | 429 | Too many requests. |  |
 | AgentArts.02010500 | 500 | System error. |  |
@@ -68,8 +68,8 @@ This file is the model error code table for all operations of the service AgentA
 | AgentArts.01011226 | 500 | Decryption failed. |  |
 | AgentArts.01011230 | 500 | Monitoring service error. |  |
 | AgentArts.01011240 | 500 | Endpoint Service error. |  |
-| AgentArts.00000140 | 403 | Current user is disallowed, access denied. |  |
-| AgentArts.00000144 | 403 | Current user is unassigned, access denied. |  |
+| AgentArts.00000140 | 403 | The current user status is disallowed, access is not allowed. | You can contact the administrator to assign a permit, remove the restriction, or purchase additional members to change the status. |
+| AgentArts.00000144 | 403 | The current user status is unassigned, access is not allowed. | You can contact the administrator to assign a permit, remove the restriction, or purchase additional members to change the status. |
 | AgentArts.10000001 | 400 | Invalid request parameters. | Check the request parameters to ensure they are valid. |
 | AgentArts.10000002 | 404 | Resource not found. | Verify that the resource exists and the resource ID is correct. |
 | AgentArts.10000003 | 409 | Resource already exists. | Use a different name or delete the existing resource first. |
@@ -112,6 +112,7 @@ This file is the model error code table for all operations of the service AgentA
 | AgentArts.05080007 | 400 | Account has been frozen. | Check whether the current account is frozen. |
 | AgentArts.05090001 | 400 | Non-beta user. | The user has applied for public beta access. |
 | AgentArts.05001013 | 409 | When accessing agent observability, the quota limit has been reached. Current quota: {current_quota}.  | Please delete the relevant resources or contact the technical customer consultant to expand the quota. |
+| AgentArts.05001015 | 429 | Tenant resource quota exhausted, please retry later. | Try again later or reduce the request frequency. |
 | AgentArts.07000001 | 500 | Internal system error | Please retry later. If the problem persists, submit a ticket. |
 | AgentArts.07000002 | 400 | Request JSON format is invalid and cannot be parsed | Please check the request body JSON format and retry. |
 | AgentArts.07000003 | 400 | Invalid request parameter | Please check the request parameter name and value. |
@@ -182,4 +183,25 @@ This file is the model error code table for all operations of the service AgentA
 | AgentArts.07020005 | 400 | Current analysis task status does not allow this operation | Please check the task status, or stop/complete the task before retrying. |
 | AgentArts.07020006 | 400 | Once-off analysis task cannot be paused | Once-off tasks cannot be paused, please wait for completion. |
 | AgentArts.07020007 | 400 | Analysis task is currently running, stop it before deletion | Please stop the analysis task before deleting it. |
+| AgentArts.02000002 | 400 | The inbound identity configuration is incorrect: the discovery address is unreachable. | Provide the correct Discovery address. |
+| AgentArts.02000003 | 400 | Invalid debug method. | Use a valid debug method (initialize, tools/list or tools/call). |
+| AgentArts.02000202 | 403 | Insufficient gateway quota. | Contact technical support to increase the quota. |
+| AgentArts.02000203 | 403 | Insufficient quota for target resources that can be created on the gateway. | Contact technical support to increase the quota. |
+| AgentArts.02000204 | 403 | Operation not supported. The tenant has not enabled the service. | Enable the service first. |
+| AgentArts.02000205 | 403 | This operation cannot be performed because the tenant is restricted or frozen. | Renew the subscription or contact technical support. |
+| AgentArts.02000206 | 403 | Insufficient quota for model providers. | Contact technical support to increase the quota. |
+| AgentArts.02000207 | 403 | Insufficient quota for models under the model provider. | Contact technical support to increase the quota. |
+| AgentArts.02000208 | 403 | Insufficient quota for model proxies under the model provider. | Contact technical support to increase the quota. |
+| AgentArts.02000209 | 403 | Insufficient quota for total model proxies. | Contact technical support to increase the quota. |
+| AgentArts.02000505 | 500 | Failed to sync gateway configuration. | Contact technical support to check related backend logs. |
+| AgentArts.02000605 | 409 | Gateway status conflict. | Ensure the gateway is in ACTIVE status before debugging. |
+| AgentArts.02000606 | 409 | Failed to upgrade the gateway because gateway is already at default version. | Do not upgrade the gateway. |
+| AgentArts.02000607 | 409 | Failed to rollback the gateway because gateway does not have last version to rollback. | Do not rollback the gateway. |
+| AgentArts.02000608 | 409 | Failed to delete the template because it is still associated with gateway resources. | Delete all gateway resources of the template. |
+| AgentArts.02000609 | 409 | Failed to delete the model provider because it still has associated resources. | Remove all associated model proxies and model services first. |
+| AgentArts.02000610 | 409 | Network mode change is not supported when the model provider is associated with model proxies. | Disassociate all model proxies before changing network configuration. |
+| AgentArts.02000611 | 409 | Cannot delete the last model service when model proxies are associated. | Disassociate model proxies or add more model services before deleting. |
+| AgentArts.02000612 | 409 | The model provider name already exists. | Change the model provider name. |
+| AgentArts.02000613 | 409 | The model service name already exists. | Change the model service name. |
+| AgentArts.02000614 | 409 | The model proxy name already exists. | Change the model proxy name. |
 

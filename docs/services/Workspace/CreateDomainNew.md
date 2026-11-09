@@ -110,46 +110,46 @@ hcloud Workspace CreateDomainNew --skeleton
 {
   "body": {
     "ad_domain_info": {
-      "active_dns_ip": "value",
-      "active_domain_ip": "value",
-      "active_domain_name": "value",
+      "active_dns_ip": "string",
+      "active_domain_ip": "string",
+      "active_domain_name": "string",
       "cba_enabled": true,
-      "certificate_id": "value",
-      "delete_computer_object": 1,
-      "domain_admin_account": "value",
+      "certificate_id": "string",
+      "delete_computer_object": 0,
+      "domain_admin_account": "string",
       "domain_controllers": [
         {
-          "dc_ip": "value",
-          "dc_name": "value"
+          "dc_ip": "string",
+          "dc_name": "string"
         }
       ],
-      "domain_name": "value",
-      "domain_password": "value",
-      "domain_type": "value",
-      "id": "value",
-      "standby_dns_ip": "value",
-      "standby_domain_ip": "value",
-      "standby_domain_name": "value",
+      "domain_name": "string",
+      "domain_password": "string",
+      "domain_type": "LITE_AS",
+      "id": "string",
+      "standby_dns_ip": "string",
+      "standby_domain_ip": "string",
+      "standby_domain_name": "string",
       "tls_config": {
-        "cert_end_time": "value",
-        "cert_pem": "value",
-        "cert_start_time": "value"
+        "cert_end_time": "string",
+        "cert_pem": "string",
+        "cert_start_time": "string"
       },
       "use_ldaps": true
     },
-    "auth_type": "value",
+    "auth_type": "KERBEROS",
     "uos_domain_info": {
-      "app_cert": "value",
-      "app_cert_key": "value",
-      "domain_name": "value",
-      "internal_service_address": "value",
-      "main_dc_address": "value",
-      "open_interface_address": "value",
-      "open_interface_domain_name": "value",
-      "openapi_ca_cert": "value",
-      "type": "value",
-      "user_password": "value",
-      "username": "value"
+      "app_cert": "string",
+      "app_cert_key": "string",
+      "domain_name": "UOS",
+      "internal_service_address": "https://127.0.0.1:4435",
+      "main_dc_address": "https://127.0.0.1:4433",
+      "open_interface_address": "https://127.0.0.1:4434",
+      "open_interface_domain_name": "udcp-openapi.uniontech.com",
+      "openapi_ca_cert": "string",
+      "type": "KERBEROS",
+      "user_password": "password",
+      "username": "admin"
     }
   },
   "path": {

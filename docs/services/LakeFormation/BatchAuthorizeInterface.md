@@ -83,9 +83,9 @@ hcloud LakeFormation BatchAuthorizeInterface --skeleton
 ```json
 {
   "body": {
-    "conditions": "value",
-    "data_filter": "value",
-    "data_mask": "value",
+    "conditions": "ip=127.0.0.1",
+    "data_filter": "c1 \u003c 0",
+    "data_mask": "Include:c1,c2:mask",
     "effect": true,
     "grant_able_permissions": [
       {}
@@ -95,9 +95,9 @@ hcloud LakeFormation BatchAuthorizeInterface --skeleton
     ],
     "principal_list": [
       {
-        "principal_name": "value",
-        "principal_source": "value",
-        "principal_type": "value"
+        "principal_name": "user1",
+        "principal_source": "IAM",
+        "principal_type": "USER"
       }
     ],
     "resource": {
@@ -107,32 +107,32 @@ hcloud LakeFormation BatchAuthorizeInterface --skeleton
             {
               "datasets": [
                 {
-                  "name": "value"
+                  "name": "dataset1"
                 }
               ],
               "functions": [
                 {
-                  "name": "value"
+                  "name": "string"
                 }
               ],
-              "name": "value",
+              "name": "db1",
               "tables": [
                 {
                   "columns": {
                     "column_name": [
                       {}
                     ],
-                    "filter": "value"
+                    "filter": "Include"
                   },
-                  "name": "value"
+                  "name": "tb1"
                 }
               ]
             }
           ],
-          "name": "value"
+          "name": "catalog1"
         }
       ],
-      "type": "value",
+      "type": "CATALOG",
       "uris": [
         {}
       ]

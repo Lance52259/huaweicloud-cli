@@ -250,6 +250,17 @@ hcloud VPC ListVirsubnets/v3 --cli-profile=profileName --cli-jsonInput=request.j
     **取值范围**：
     - 4：默认值，IPv4。
     - 6：IPv6，只有opt_name是“651”时，ip_version为6。
+  virsubnets.[N].enable_network_address_usage_metrics
+    boolean    **参数解释**：
+    是否开启当前子网的IPv4地址使用量指标监控。
+    **取值范围**：
+    true：开启。
+    false：不开启。
+  virsubnets.[N].available_ip_address_count
+    integer    **参数解释**：
+    子网内剩余可用的IPv4地址数量。
+    **取值范围**：
+    不涉及。
   virsubnets.[N].created_at
     string    **参数解释**：
     子网的创建时间。
@@ -278,11 +289,13 @@ hcloud VPC ListVirsubnets/v3 --cli-profile=profileName --cli-jsonInput=request.j
   "request_id": "string",
   "virsubnets": [
     {
+      "available_ip_address_count": 0,
       "created_at": "string",
       "description": "string",
       "dns_nameservers": [
         "string"
       ],
+      "enable_network_address_usage_metrics": true,
       "extra_dhcp_opts": [
         {
           "ip_version": 0,

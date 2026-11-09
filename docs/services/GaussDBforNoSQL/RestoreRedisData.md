@@ -64,7 +64,7 @@ hcloud GaussDBforNoSQL RestoreRedisData --skeleton
 {
   "body": {
     "recovery_info": {
-      "bucket_name": "value",
+      "bucket_name": "string",
       "files": [
         {}
       ]

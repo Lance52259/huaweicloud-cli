@@ -36,6 +36,22 @@ hcloud IAMAccessAnalyzer CheckNoNewAccess --cli-profile=profileName --existing_p
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  message
+    string    更新后的策略是否允许新访问权限的消息。
+  check_result
+    string    检查新访问权限的结果。
+    - pass：无新增访问权限
+    - fail：有新增访问权限
+  reasons.[N].description
+    string    对访问权限检查结果的推理的描述。
+  reasons.[N].statement_id
+    string    新增权限statement的sid标识符。
+  reasons.[N].statement_index
+    integer    新增权限statement的index，从0开始。
+```
 
 ## 输出示例
 

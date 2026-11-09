@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "UpdateDirectoryRequestBody": "value",
-    "name": "value"
+    "name": "test-dic"
   },
   "path": {
     "directory_id": 1,

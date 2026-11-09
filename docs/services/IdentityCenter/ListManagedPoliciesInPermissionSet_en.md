@@ -67,6 +67,20 @@ hcloud IdentityCenter ListManagedPoliciesInPermissionSet --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attached_managed_policies.[N].policy_id
+    string    Unique ID of an IAM system-defined identity policy.
+  attached_managed_policies.[N].policy_name
+    string    Name of an IAM system-defined identity policy.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

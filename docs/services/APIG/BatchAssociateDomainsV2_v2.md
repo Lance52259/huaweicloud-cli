@@ -46,11 +46,11 @@ hcloud APIG BatchAssociateDomainsV2/v2 --skeleton
   "body": {
     "domains": [
       {
-        "domain": "value",
+        "domain": "apigtest.example.com",
         "instance_ids": [
           {}
         ],
-        "verified_client_certificate_enabled": true
+        "verified_client_certificate_enabled": false
       }
     ]
   },

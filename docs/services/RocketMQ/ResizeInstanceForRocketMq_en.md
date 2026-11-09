@@ -99,11 +99,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "new_broker_num": 1,
-    "new_product_id": "value",
-    "new_storage_space": 1,
-    "oper_type": "value",
-    "publicip_id": "value"
+    "new_broker_num": 5,
+    "new_product_id": "c6.4u8g.cluster",
+    "new_storage_space": 600,
+    "oper_type": "[vertical](tag:hws,hws_eu,hws_hk,ocb,hws_ocb,ctc,g42,hk_g42,tm,sbc,hk_sbc,hk_tm,fcs,dt,cmcc,ax,srg)[horizontal](tag:hcs,fcs,hcs_oemout)",
+    "publicip_id": "********-88fc-4a8c-86d0-************,********-16af-455d-8d54-************,********-3d69-4367-95ab-************"
   },
   "path": {
     "instance_id": "value",

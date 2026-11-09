@@ -50,15 +50,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "end_time": "value",
-    "limit": 1,
+    "begin_time": "2018-07-04",
+    "end_time": "2018-07-05",
+    "limit": 100,
     "offset": 1,
     "user_ids": [
       {}
     ],
-    "work_hours_dates": "value",
-    "work_hours_types": "value"
+    "work_hours_dates": "2020-05-02,2020-03-02,2021-09-01",
+    "work_hours_types": "21, 22, 23"
   },
   "path": {
     "project_id": "value"

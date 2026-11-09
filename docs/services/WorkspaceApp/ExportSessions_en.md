@@ -61,15 +61,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_server_group_id": "value",
-    "is_success": "value",
-    "machine_name": "value",
-    "public_ip": "value",
-    "query_begin_time": "value",
-    "query_end_time": "value",
-    "session_state": "value",
-    "user_name": "value",
-    "vm_ip": "value"
+    "app_server_group_id": "xxxxxxxxxyyyyyyyyaaaaaaabbbbbbbb",
+    "is_success": "true",
+    "machine_name": "name",
+    "public_ip": "10.0.0.1",
+    "query_begin_time": "2024-02-27T03:47:51.182Z",
+    "query_end_time": "2024-02-27T03:47:51.182Z",
+    "session_state": "Active",
+    "user_name": "user005",
+    "vm_ip": "10.0.0.1"
   },
   "path": {
     "project_id": "value"

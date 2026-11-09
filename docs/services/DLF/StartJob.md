@@ -48,9 +48,9 @@ hcloud DLF StartJob --skeleton
   "body": {
     "jobParams": [
       {
-        "name": "value",
-        "paramType": "value",
-        "value": "value"
+        "name": "string",
+        "paramType": "variable",
+        "value": "string"
       }
     ]
   },

@@ -64,10 +64,10 @@ hcloud SecMaster UpdatePipe/v2 --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
-    "pipe_alias": "value"
+    "category": "STREAMING_TO_INDEX",
+    "description": "Pipe description",
+    "directory": "主机告警规则目录分组",
+    "pipe_alias": "pipe_alias"
   },
   "path": {
     "pipe_id": "value",

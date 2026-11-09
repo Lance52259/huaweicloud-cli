@@ -67,6 +67,34 @@ hcloud RMS ListProviders --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_providers.[N].provider
+    string    Specifies the provider name.
+  resource_providers.[N].display_name
+    string    Specifies the display name of the cloud service. You can set the language by configuring X-Language in the request header.
+  resource_providers.[N].category_display_name
+    string    Specifies the display name of the provider category. You can set the language by configuring X-Language in the request header.
+  resource_providers.[N].resource_types.[N].name
+    string    Specifies the resource type name.
+  resource_providers.[N].resource_types.[N].display_name
+    string    Specifies the display name of the resource type. You can set the language by configuring X-Language in the request header.
+  resource_providers.[N].resource_types.[N].global
+    boolean    Specifies whether a resource is a global resource.
+  resource_providers.[N].resource_types.[N].regions.[N]
+    array<string>    regionId
+  resource_providers.[N].resource_types.[N].console_endpoint_id
+    string    Specifies the endpoint ID of the console.
+  resource_providers.[N].resource_types.[N].console_list_url
+    string    Specifies the URL of the resource list page.
+  resource_providers.[N].resource_types.[N].console_detail_url
+    string    Specifies the URL of the resource details page.
+  resource_providers.[N].resource_types.[N].track
+    string    Specifies whether resources are collected by default. **tracked** indicates that resources are collected by default, and **untracked** indicates that resources are not collected by default.
+  total_count
+    integer    Specifies the total number of supported providers.
+```
 
 ## Output Examples
 

@@ -40,16 +40,6 @@ hcloud CDN DeleteSubscriptionTask/v2 --cli-profile=profileName --id=1
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## Common Error Codes
 

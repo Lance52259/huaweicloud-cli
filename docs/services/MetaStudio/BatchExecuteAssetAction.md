@@ -55,11 +55,11 @@ hcloud MetaStudio BatchExecuteAssetAction --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "DELETE",
     "asset_ids": [
       {}
     ],
-    "params": "value"
+    "params": "string"
   },
   "path": {
     "project_id": "value"

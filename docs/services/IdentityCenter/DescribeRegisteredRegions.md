@@ -30,6 +30,12 @@ hcloud IdentityCenter DescribeRegisteredRegions --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  regions.[N].region_id
+    string    局点ID
+```
 
 ## 输出示例
 

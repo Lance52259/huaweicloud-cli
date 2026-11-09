@@ -32,24 +32,20 @@ hcloud AgentIdentity GetStsCredentialProvider --cli-profile=profileName --creden
 成功响应（HTTP 200）字段：
 
 ```text
-  credential_provider
-    string    -
-  credential_provider.agency_urn
-    string    -
-  credential_provider.created_at
-    string    -
   credential_provider.name
-    string    -
-  credential_provider.tags
-    array    自定义标签列表。
-  credential_provider.tags.key
-    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
-  credential_provider.tags.value
-    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
-  credential_provider.updated_at
-    string    -
+    string    The name of the credential provider.
   credential_provider.urn
     string    凭证提供者的唯一资源名称（URN）。
+  credential_provider.agency_urn
+    string    The URN of the agency used to obtain IAM temporary credentials.
+  credential_provider.created_at
+    string    Timestamp in RFC 3339 format (UTC)
+  credential_provider.updated_at
+    string    Timestamp in RFC 3339 format (UTC)
+  credential_provider.tags.[N].key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
+  credential_provider.tags.[N].value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
 ```
 
 ## 输出示例

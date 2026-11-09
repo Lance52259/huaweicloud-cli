@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "additional_authenticated_data": "value",
-    "key_id": "value",
-    "key_spec": "value",
-    "sequence": "value",
+    "additional_authenticated_data": "string",
+    "key_id": "string",
+    "key_spec": "RSA_2048",
+    "sequence": "string",
     "with_plain_text": true
   },
   "path": {

@@ -42,9 +42,9 @@ hcloud AOM UpdateSubApp/v3 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "name": "value"
+    "description": "string",
+    "display_name": "string",
+    "name": "string"
   },
   "path": {
     "sub_app_id": "value"

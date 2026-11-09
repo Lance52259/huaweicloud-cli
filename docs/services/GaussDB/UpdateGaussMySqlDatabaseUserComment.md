@@ -50,9 +50,9 @@ hcloud GaussDB UpdateGaussMySqlDatabaseUserComment --skeleton
   "body": {
     "users": [
       {
-        "comment": "value",
-        "host": "value",
-        "name": "value"
+        "comment": "string",
+        "host": "string",
+        "name": "string"
       }
     ]
   },

@@ -177,8 +177,13 @@ Successful response (HTTP 200) fields:
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
     string    **Definition**: Policy of the resource pool scheduling queue, which is used to define task scheduling rules.
-    **Constraints**: N/A
-    **Range**: N/A
+    **Range**: The value can be **FIFO**, **Range**, **Step**, or **Rank**.
+  metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    string    **Definition**: Scheduling policy configuration of the resource pool.
+    **Constraints**: This parameter is only valid when the scheduling policy is **Step** or **Rank**.
+    **Range**: A user-defined JSON string. Examples:
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/subpools.count
     string    **Definition**: Number of logical subpools in a resource pool.

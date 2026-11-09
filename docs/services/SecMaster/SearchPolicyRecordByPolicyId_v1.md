@@ -82,7 +82,7 @@ hcloud SecMaster SearchPolicyRecordByPolicyId/v1 --skeleton
           "data": [
             {}
           ],
-          "name": "value"
+          "name": "logic_0"
         }
       ],
       "logics": [
@@ -94,16 +94,16 @@ hcloud SecMaster SearchPolicyRecordByPolicyId/v1 --skeleton
         {}
       ],
       "group_by_hit": {
-        "dest": "value",
-        "source": "value"
+        "dest": "defense_policy_list",
+        "source": "defense_policy_object"
       }
     },
-    "limit": 1,
-    "offset": 1,
+    "limit": 10,
+    "offset": 0,
     "sort": [
       {
-        "order": "value",
-        "sort_by": "value"
+        "order": "desc",
+        "sort_by": "create_time"
       }
     ]
   },

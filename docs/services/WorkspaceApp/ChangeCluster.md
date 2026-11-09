@@ -47,8 +47,8 @@ hcloud WorkspaceApp ChangeCluster --skeleton
     "cloud_storage_assignment_ids": [
       {}
     ],
-    "target_cluster_group_id": "value",
-    "target_project_config_id": "value"
+    "target_cluster_group_id": "",
+    "target_project_config_id": ""
   },
   "path": {
     "project_id": "value",

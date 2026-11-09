@@ -35,15 +35,63 @@ hcloud IAM ListSAMLProvidersV5/v5 --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    object    **参数解释**：
-    分页信息。
+  saml_providers.[N].provider_id
+    string    **参数解释**：
+    SAML 身份提供商的ID。
+    
+    **取值范围**：
+    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、中划线（-）。
+  saml_providers.[N].name
+    string    **参数解释**：
+    SAML 身份提供商的名称。
+    
+    **取值范围**：
+    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
+  saml_providers.[N].description
+    string    **参数解释**：
+    身份提供商描述。
+    
+    **取值范围**：
+    不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"的字符串。
+  saml_providers.[N].urn
+    string    **参数解释**：
+    统一资源名称。
+    
+    **取值范围**：
+    字符串长度在 16 到 1500 之间，可以包含：字母、数字、斜杠（/）、等号（=）、下划线（_）、冒号（:）、中划线（-）
+  saml_providers.[N].saml_metadata_document
+    string    **参数解释**：
+    支持 SAML 2.0 的身份提供商 (IdP) 的 XML 文档。
+    
+    **取值范围**：
+    长度范围为[1000,512000]。
+  saml_providers.[N].assertion_encryption_mode
+    string    **参数解释**：
+    指定 SAML 身份提供商的加密设置。
+    
+    **取值范围**：
+    取值范围为[Required,Allowed]。
+  saml_providers.[N].private_keys.[N].key_id
+    string    **参数解释**：
+    解密 SAML 断言私钥的 ID。
     
     **取值范围**：
     不涉及。
-  page_info.current_count
-    integer    **参数解释**：
-    本页返回条目数量。
+  saml_providers.[N].private_keys.[N].timestamp
+    string    **参数解释**：
+    上传解密 SAML 断言私钥的时间，符合 ISO 8601 格式。
+    
+    **取值范围**：
+    不涉及。
+  saml_providers.[N].created_at
+    string    **参数解释**：
+    SAML 身份提供商创建时间。
+    
+    **取值范围**：
+    不涉及。
+  saml_providers.[N].expires_at
+    string    **参数解释**：
+    SAML 身份提供商过期时间。
     
     **取值范围**：
     不涉及。
@@ -53,78 +101,12 @@ hcloud IAM ListSAMLProvidersV5/v5 --cli-profile=profileName
     
     **取值范围**：
     不涉及。
-  saml_providers
-    array    **参数解释**：
-    SAML 提供商。
+  page_info.current_count
+    integer    **参数解释**：
+    本页返回条目数量。
     
     **取值范围**：
     不涉及。
-  saml_providers.assertion_encryption_mode
-    string    **参数解释**：
-    指定 SAML 身份提供商的加密设置。
-    
-    **取值范围**：
-    取值范围为[Required,Allowed]。
-  saml_providers.created_at
-    string    **参数解释**：
-    SAML 身份提供商创建时间。
-    
-    **取值范围**：
-    不涉及。
-  saml_providers.description
-    string    **参数解释**：
-    身份提供商描述。
-    
-    **取值范围**：
-    不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"的字符串。
-  saml_providers.expires_at
-    string    **参数解释**：
-    SAML 身份提供商过期时间。
-    
-    **取值范围**：
-    不涉及。
-  saml_providers.name
-    string    **参数解释**：
-    SAML 身份提供商的名称。
-    
-    **取值范围**：
-    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
-  saml_providers.private_keys
-    array    **参数解释**：
-    解密 SAML 断言的私钥。
-    
-    **取值范围**：
-    不涉及。
-  saml_providers.private_keys.key_id
-    string    **参数解释**：
-    解密 SAML 断言私钥的 ID。
-    
-    **取值范围**：
-    不涉及。
-  saml_providers.private_keys.timestamp
-    string    **参数解释**：
-    上传解密 SAML 断言私钥的时间，符合 ISO 8601 格式。
-    
-    **取值范围**：
-    不涉及。
-  saml_providers.provider_id
-    string    **参数解释**：
-    SAML 身份提供商的ID。
-    
-    **取值范围**：
-    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、中划线（-）。
-  saml_providers.saml_metadata_document
-    string    **参数解释**：
-    支持 SAML 2.0 的身份提供商 (IdP) 的 XML 文档。
-    
-    **取值范围**：
-    长度范围为[1000,512000]。
-  saml_providers.urn
-    string    **参数解释**：
-    统一资源名称。
-    
-    **取值范围**：
-    字符串长度在 16 到 1500 之间，可以包含：字母、数字、斜杠（/）、等号（=）、下划线（_）、冒号（:）、中划线（-）
 ```
 
 ## 输出示例

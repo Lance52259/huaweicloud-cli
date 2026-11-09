@@ -18,8 +18,6 @@
 ```text
   --domain_id
     required    string    path    账号ID。
-  --inter_region_bandwidth
-    required    object    body    -
   --inter_region_bandwidth.bandwidth
     required    integer    body    域间带宽值。
   --inter_region_bandwidth.bandwidth_package_id
@@ -48,16 +46,16 @@ hcloud CC CreateInterRegionBandwidth/v3 --skeleton
 {
   "body": {
     "inter_region_bandwidth": {
-      "bandwidth": 1,
-      "bandwidth_package_id": "value",
-      "cloud_connection_id": "value",
+      "bandwidth": 20,
+      "bandwidth_package_id": "a3bad42033b84e269e9bbdf67aa8e72b",
+      "cloud_connection_id": "a3bad42033b84e269e9bbdf67aa8e72b",
       "inter_region_ids": [
         {}
       ]
     }
   },
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -74,6 +72,32 @@ hcloud CC CreateInterRegionBandwidth/v3 --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  request_id
+    string    请求ID。
+  inter_region_bandwidth.id
+    string    实例ID。
+  inter_region_bandwidth.name
+    string    实例名称。
+  inter_region_bandwidth.description
+    string    实例描述。不支持 <>。
+  inter_region_bandwidth.domain_id
+    string    实例所属账号ID。
+  inter_region_bandwidth.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  inter_region_bandwidth.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  inter_region_bandwidth.cloud_connection_id
+    string    云连接实例ID。
+  inter_region_bandwidth.bandwidth_package_id
+    string    带宽包实例ID。
+  inter_region_bandwidth.inter_regions.[N]
+    array<string>    域间实例信息。
+  inter_region_bandwidth.bandwidth
+    integer    带宽值，单位Mbps。
+```
 
 ## 输出示例
 

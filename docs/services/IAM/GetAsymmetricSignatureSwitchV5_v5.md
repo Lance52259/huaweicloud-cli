@@ -28,6 +28,14 @@ hcloud IAM GetAsymmetricSignatureSwitchV5/v5 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  asymmetric_signature.domain_id
+    string    账号ID。
+  asymmetric_signature.asymmetric_signature_switch
+    boolean    非对称签名开关。
+```
 
 ## 输出示例
 

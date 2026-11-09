@@ -58,20 +58,20 @@ hcloud SecMaster CreateCollectorConnection/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "description",
     "fields": [
       {
-        "name": "value",
-        "other": "value",
-        "template_field_id": "value",
-        "title": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "other": "string",
+        "template_field_id": "00000000-0000-0000-0000-000000000000",
+        "title": "string",
+        "type": "string",
+        "value": "string"
       }
     ],
-    "name": "value",
-    "template_id": "value",
-    "title": "value"
+    "name": "demo",
+    "template_id": "00000000-0000-0000-0000-000000000000",
+    "title": "Test Title"
   },
   "path": {
     "project_id": "value",

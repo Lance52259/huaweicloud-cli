@@ -38,32 +38,28 @@ hcloud VPN ListVpnUserGroups --cli-profile=profileName --project_id=value --vpn_
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  request_id
-    string    请求ID
+  user_groups.[N].id
+    string    用户组ID
+  user_groups.[N].name
+    string    用户组名称
+  user_groups.[N].description
+    string    用户组描述
+  user_groups.[N].type
+    string    用户组类型
+  user_groups.[N].user_number
+    integer    用户数量
+  user_groups.[N].created_at
+    string    创建时间
+  user_groups.[N].updated_at
+    string    更新时间
   total_count
     integer    总数
-  user_groups
-    array    用户组列表信息
-  user_groups.created_at
-    string    创建时间
-  user_groups.description
-    string    用户组描述
-  user_groups.id
-    string    用户组ID
-  user_groups.name
-    string    用户组名称
-  user_groups.type
-    string    用户组类型
-  user_groups.updated_at
-    string    更新时间
-  user_groups.user_number
-    integer    用户数量
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

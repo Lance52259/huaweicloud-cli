@@ -44,9 +44,9 @@ hcloud MAS DeleteSecret --skeleton
 ```json
 {
   "body": {
-    "ak": "value",
-    "cloud": "value",
-    "sk": "value"
+    "ak": "string",
+    "cloud": "string",
+    "sk": "string"
   },
   "path": {
     "instance_id": "value",

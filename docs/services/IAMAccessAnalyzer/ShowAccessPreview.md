@@ -31,6 +31,31 @@ hcloud IAMAccessAnalyzer ShowAccessPreview --cli-profile=profileName --access_pr
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  access_preview.access_preview_id
+    string    访问预览的唯一标识符。
+  access_preview.analyzer_id
+    string    分析器的唯一标识符。
+  access_preview.configurations.iam_agency.trust_policy
+    string    该策略JSON格式策略文档。
+  access_preview.configurations.obs_bucket.bucket_acl
+    string    桶ACL xml文件的string格式。
+  access_preview.configurations.obs_bucket.bucket_policy
+    string    该策略JSON格式策略文档。
+  access_preview.configurations.kms_cmk.grants
+    string    用于加密密钥的授权。
+  access_preview.created_at
+    string    访问预览创建时间。
+  access_preview.status
+    string    访问预览的状态。
+    - creating：创建中
+    - completed：创建成功
+    - failed：创建失败
+  access_preview.status_reason.code
+    string    访问预览当前状态的原因。
+```
 
 ## 输出示例
 

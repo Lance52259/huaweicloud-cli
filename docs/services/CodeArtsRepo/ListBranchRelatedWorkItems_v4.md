@@ -43,6 +43,16 @@ hcloud CodeArtsRepo ListBranchRelatedWorkItems/v4 --cli-profile=profileName --re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].related_id
+    string    **参数解释：**
+    工作项编号。
+  [N].related_url
+    string    **参数解释：**
+    工作项地址。
+```
 
 ## 输出示例
 

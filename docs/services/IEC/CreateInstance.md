@@ -145,7 +145,7 @@ hcloud IEC CreateInstance --skeleton
 {
   "body": {
     "server": {
-      "admin_pass": "value",
+      "admin_pass": "string",
       "bandwidth": {
         "bandwidth_types": [
           {}
@@ -153,71 +153,71 @@ hcloud IEC CreateInstance --skeleton
         "ids": [
           {}
         ],
-        "sharetype": "value",
-        "size": 1
+        "sharetype": "WHOLE",
+        "size": 0
       },
-      "count": 1,
+      "count": 0,
       "coverage": {
-        "coverage_level": "value",
-        "coverage_policy": "value",
+        "coverage_level": "site",
+        "coverage_policy": "centralize",
         "coverage_sites": [
           {
             "demands": [
               {
-                "pool_id": "value",
+                "pool_id": "string",
                 "pool_ids": [
                   {}
                 ]
               }
             ],
-            "site": "value"
+            "site": "string"
           }
         ]
       },
       "data_volumes": [
         {
-          "size": 1,
-          "volume_type": "value"
+          "size": 100,
+          "volume_type": "SATA"
         }
       ],
-      "flavor_ref": "value",
-      "image_ref": "value",
-      "key_name": "value",
-      "name": "value",
+      "flavor_ref": "string",
+      "image_ref": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848",
+      "key_name": "test-pk1",
+      "name": "ecs01",
       "net_config": {
         "subnets": [
           {
             "allowed_address_pairs": [
               {
-                "ip_address": "value",
-                "mac_address": "value"
+                "ip_address": "string",
+                "mac_address": "string"
               }
             ],
-            "id": "value",
-            "ip_address": "value",
+            "id": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848",
+            "ip_address": "string",
             "ipv6_bandwidth": {
-              "bandwidth_type": "value",
-              "id": "value"
+              "bandwidth_type": "CT_cn_north_shijiazhuang",
+              "id": "string"
             },
             "ipv6_bandwidth_enable": true,
             "ipv6_enable": true
           }
         ],
-        "vpc_id": "value"
+        "vpc_id": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848"
       },
       "os_profile": {
-        "iam_agency_name": "value"
+        "iam_agency_name": "string"
       },
       "root_volume": {
-        "size": 1,
-        "volume_type": "value"
+        "size": 40,
+        "volume_type": "SAS"
       },
       "security_groups": [
         {
-          "id": "value"
+          "id": "d0272146-f6d8-4e3c-a1dc-196ec4a2f848"
         }
       ],
-      "user_data": "value",
+      "user_data": "IyEvYmluL2Jhc2gKZWNobyAnc...",
       "with_prefix": true
     }
   }

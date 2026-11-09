@@ -42,7 +42,7 @@ hcloud IDT RefreshFolder --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "ids": [
         {}

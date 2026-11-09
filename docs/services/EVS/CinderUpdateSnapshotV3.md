@@ -52,10 +52,10 @@ hcloud EVS CinderUpdateSnapshotV3 --skeleton
 {
   "body": {
     "snapshot": {
-      "description": "value",
-      "display_description": "value",
-      "display_name": "value",
-      "name": "value"
+      "description": "string",
+      "display_description": "string",
+      "display_name": "string",
+      "name": "string"
     }
   },
   "path": {

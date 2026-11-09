@@ -115,6 +115,110 @@ hcloud CodeArtsRepo ListPersonalRepositoryImportRecords/v4 --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition:**
+    Primary key ID.
+  [N].state
+    string    **Definition:**
+    Rule name.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    - **finished**: The import is successful.
+    - **fail**: The import fails.
+    - **importing**: Importing.
+    **Default value:**
+    N/A.
+  [N].repository.id
+    integer    **Definition:**
+    Repository ID.
+  [N].repository.description
+    string    **Definition:**
+    Repository description.
+  [N].repository.name
+    string    **Definition:**
+    Repository name.
+  [N].repository.name_with_namespace
+    string    **Definition:**
+    Repository full name.
+  [N].repository.path
+    string    **Definition:**
+    Repository path.
+  [N].repository.path_with_namespace
+    string    **Definition:**
+    Complete repository path.
+  [N].repository.created_at
+    string    **Definition:**
+    Creation time.
+  [N].repository.updated_at
+    string    **Definition:**
+    Update time.
+  [N].repository.archived
+    boolean    **Definition:**
+    Archived or not.
+  [N].repository.ssh_url_to_repo
+    string    **Definition:**
+    Repository SSH address.
+  [N].repository.http_url_to_repo
+    string    **Definition:**
+    HTTP address of the repository.
+  [N].repository.project_id
+    string    **Definition:**
+    Repository project ID.
+  [N].repository.project_name
+    string    **Definition:**
+    Repository project name.
+  [N].repository.develop_mode
+    string    **Definition:**
+    Repository development mode.
+    **Value range:**
+    - **normal**
+    - **CR**
+  [N].repository.moderation_result
+    boolean    **Definition:**
+    Review status.
+  [N].origin_full_name
+    string    **Definition:**
+    Source repository URL.
+  [N].source_url
+    string    **Definition:**
+    Source repository address.
+  [N].source_type
+    string    **Definition:**
+    Import source.
+    **Value range:**
+    - **gitee**
+    - **self_managed_gitlab**
+    - **gitlab**
+    - **github**
+    - **git**
+    - **svn**
+    - **coding**
+    - **bitbucket**
+    - **gerrit**
+    - **codeup**
+  [N].created_at
+    string    **Definition:**
+    Import time.
+  [N].finished_at
+    string    **Definition:**
+    Time when the import is complete.
+  [N].repository_size
+    number    **Definition:**
+    Source repository capacity.
+  [N].error_message
+    string    **Definition:**
+    Failure cause.
+  [N].target_full_name
+    string    **Definition:**
+    Repository path.
+  [N].target_project_id
+    string    **Definition:**
+    Project ID.
+```
 
 ## Output Examples
 

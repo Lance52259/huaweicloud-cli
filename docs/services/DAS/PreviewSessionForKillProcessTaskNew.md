@@ -54,14 +54,14 @@ hcloud DAS PreviewSessionForKillProcessTaskNew --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "db": "value",
-    "host": "value",
-    "info": "value",
-    "task_duration": 1,
-    "task_type": "value",
-    "time": 1,
-    "user": "value"
+    "command": "Query",
+    "db": "cds",
+    "host": "100.%",
+    "info": "select * from das",
+    "task_duration": 10,
+    "task_type": "auto",
+    "time": 5,
+    "user": "root"
   },
   "path": {
     "instance_id": "value",

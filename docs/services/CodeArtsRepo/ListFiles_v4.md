@@ -84,6 +84,12 @@ hcloud CodeArtsRepo ListFiles/v4 --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<string>    文件列表
+```
 
 ## 输出示例
 

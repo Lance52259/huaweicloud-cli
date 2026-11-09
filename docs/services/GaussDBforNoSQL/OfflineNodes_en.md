@@ -49,7 +49,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "node_ids": [
       {}
     ]
@@ -73,6 +73,12 @@ hcloud GaussDBforNoSQL OfflineNodes --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Workflow ID.
+```
 
 ## Output Examples
 
@@ -81,22 +87,6 @@ hcloud GaussDBforNoSQL OfflineNodes --cli-profile=profileName --cli-jsonInput=re
 ```json
 {
   "job_id": "e20eae83-1e77-4d58-8d92-c195e6372b0b"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

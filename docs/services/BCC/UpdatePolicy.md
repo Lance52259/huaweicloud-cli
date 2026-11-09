@@ -84,19 +84,19 @@ hcloud BCC UpdatePolicy --skeleton
     "policy": {
       "cbr_policy_detail": {
         "operation_definition": {
-          "day_backups": 1,
-          "destination_project_id": "value",
-          "destination_region": "value",
+          "day_backups": 100,
+          "destination_project_id": "string",
+          "destination_region": "region-xx",
           "enable_acceleration": true,
-          "full_backup_interval": 1,
-          "max_backups": 1,
-          "month_backups": 1,
-          "retention_duration_days": 1,
-          "timezone": "value",
-          "week_backups": 1,
-          "year_backups": 1
+          "full_backup_interval": 100,
+          "max_backups": -1,
+          "month_backups": 100,
+          "retention_duration_days": -1,
+          "timezone": "string",
+          "week_backups": 0,
+          "year_backups": 100
         },
-        "operation_type": "value",
+        "operation_type": "backup",
         "trigger": {
           "properties": {
             "pattern": [
@@ -107,12 +107,12 @@ hcloud BCC UpdatePolicy --skeleton
       },
       "cyber": true,
       "enabled": true,
-      "name": "value",
-      "policy_type": "value",
-      "protection_type": "value",
-      "region_id": "value",
-      "service_type": "value",
-      "storage_type": "value"
+      "name": "string",
+      "policy_type": "cbr_local_policy",
+      "protection_type": "backup",
+      "region_id": "string",
+      "service_type": "string",
+      "storage_type": "obs"
     }
   },
   "path": {

@@ -61,8 +61,8 @@ hcloud COC UpdateEnterpriseProjectCollect --skeleton
     "ep_id_list": [
       {}
     ],
-    "id": "value",
-    "user_id": "value"
+    "id": "string",
+    "user_id": "string"
   }
 }
 ```

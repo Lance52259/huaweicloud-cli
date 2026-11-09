@@ -35,14 +35,17 @@ hcloud CloudPond ListSaleCycles/v2 --cli-profile=profileName --domain_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  sale_cycles
-    array    -
-  sale_cycles.pay_mode
-    string    -
-  sale_cycles.period_num
-    array    销售周期取值
-  sale_cycles.period_type
-    string    -
+  sale_cycles.[N].pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  sale_cycles.[N].period_type
+    string    包周期类型
+    - year：包年
+  sale_cycles.[N].period_num.[N]
+    array<integer>    销售周期取值
 ```
 
 ## 输出示例

@@ -43,8 +43,8 @@ hcloud IdentityCenter PutMfaDeviceManagementForIdentityStore --skeleton
 ```json
 {
   "body": {
-    "identity_store_id": "value",
-    "user_permission": "value"
+    "identity_store_id": "string",
+    "user_permission": "READ_ACTIONS"
   },
   "path": {
     "instance_id": "value"

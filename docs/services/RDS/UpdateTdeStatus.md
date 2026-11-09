@@ -46,10 +46,10 @@ hcloud RDS UpdateTdeStatus --skeleton
 ```json
 {
   "body": {
-    "rotate_day": 1,
-    "secret_id": "value",
-    "secret_name": "value",
-    "secret_version": "value"
+    "rotate_day": 5,
+    "secret_id": "dsa45dsa4564ds5da45sa4d6sa4d6s",
+    "secret_name": "miyaomingcheng",
+    "secret_version": 1.2
   },
   "path": {
     "instance_id": "value",

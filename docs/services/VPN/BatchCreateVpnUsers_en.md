@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "users": [
       {
-        "description": "value",
-        "name": "value",
-        "password": "value",
-        "static_ip": "value",
-        "user_group_name": "value"
+        "description": "string",
+        "name": "string",
+        "password": "string",
+        "static_ip": "string",
+        "user_group_name": "string"
       }
     ]
   },
@@ -82,18 +82,16 @@ hcloud VPN BatchCreateVpnUsers --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 201) fields:
 
 ```text
-  invalid_users
-    array    Specifies the iist of abnormal users.
-  invalid_users.cause
-    string    Specifies the failure cause
-  invalid_users.description
-    string    Specifies the user description. The value is a string of 0 to 64 characters, including letters, digits, and underscores.
-  invalid_users.name
+  invalid_users.[N].name
     string    Specifies the user name.
-  invalid_users.static_ip
-    string    Specifies the static ip address.
-  invalid_users.user_group_name
+  invalid_users.[N].description
+    string    Specifies the user description. The value is a string of 0 to 64 characters, including letters, digits, and underscores.
+  invalid_users.[N].user_group_name
     string    Specifies the user group name.
+  invalid_users.[N].static_ip
+    string    Specifies the static ip address.
+  invalid_users.[N].cause
+    string    Specifies the failure cause
   request_id
     string    Specifies the request ID.
 ```

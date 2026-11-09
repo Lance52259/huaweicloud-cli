@@ -46,8 +46,8 @@ hcloud IoTEdge BatchConfirmConfigsNew/v2 --skeleton
   "body": {
     "configs": [
       {
-        "id": "value",
-        "version": "value"
+        "id": "string",
+        "version": "1603694409089"
       }
     ]
   },

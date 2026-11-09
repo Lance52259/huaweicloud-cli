@@ -71,22 +71,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charging_mode": 1,
-    "cloud_service_type": "value",
-    "instance_key": 1,
-    "is_auto_renew": 1,
-    "period_num": 1,
-    "period_type": 1,
+    "charging_mode": 0,
+    "cloud_service_type": "string",
+    "instance_key": 0,
+    "is_auto_renew": 0,
+    "period_num": 0,
+    "period_type": 0,
     "product_infos": [
       {
-        "cloud_service_type": "value",
-        "product_id": "value",
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "cloud_service_type": "string",
+        "product_id": "string",
+        "resource_spec_code": "string",
+        "resource_type": "string"
       }
     ],
-    "region_id": "value",
-    "subscription_num": 1
+    "region_id": "string",
+    "subscription_num": 0
   },
   "path": {
     "project_id": "value"

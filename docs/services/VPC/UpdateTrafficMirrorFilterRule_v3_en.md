@@ -66,15 +66,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "traffic_mirror_filter_rule": {
-      "action": "value",
-      "description": "value",
-      "destination_cidr_block": "value",
-      "destination_port_range": "value",
-      "ethertype": "value",
-      "priority": 1,
-      "protocol": "value",
-      "source_cidr_block": "value",
-      "source_port_range": "value"
+      "action": "string",
+      "description": "string",
+      "destination_cidr_block": "string",
+      "destination_port_range": "string",
+      "ethertype": "string",
+      "priority": 0,
+      "protocol": "string",
+      "source_cidr_block": "string",
+      "source_port_range": "string"
     }
   },
   "path": {

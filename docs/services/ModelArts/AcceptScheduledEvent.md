@@ -18,24 +18,29 @@
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --event_id
-    required    string    path    **参数解释**：计划事件ID，取值查询计划事件列表接口的event_id字段。
-    **约束限制**：不涉及。
-    **取值范围**：系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，长度小于63
+    required    string    path    **参数解释**：计划事件ID，取值查询计划事件列表接口的event_id字段。 
+    **约束限制**：不涉及。 
+    **取值范围**：系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，长度小于63。
     **默认取值**：不涉及。
   --workspaceId
     optional    string    query    **参数解释**：工作空间ID，默认值为0，取值于查询workspaces列表的接口的id字段。
     **约束限制**：系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，且长度小于63个字符。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
+  --instanceId.[N]
+    optional    array<string>    body    **参数解释**：授权节点ID列表。授权重部处理时可选填,支持填入单个故障节点ID。
+    **约束限制**：不涉及。
+    **取值范围**：计划事件故障节点列表。
+    **默认取值**：不填表示授权所有节点。
   --notBefore
     optional    string    body    **参数解释**：计划执行开始时间，格式为yyyy-MM-ddTHH:mm:ssZ。
     **约束限制**：不涉及。
     **取值范围**：大于当前时间。
     **默认取值**：不填表示立即执行。
   --redeployConfig.autoFlow
-    optional    string    body    静默修复开关。开启autoFlow开关时，如重部署失败系统将自动流转至"系统维护"或发起"二次重部署"，并产生新的计划事件，该过程自动授权，无需二次授权
+    optional    boolean    body    静默修复开关。开启autoFlow开关时，如重部署失败系统将自动流转至"系统维护"或发起"二次重部署"，该过程自动授权，无需二次授权。
   --redeployConfig.type
-    optional    string    body    节点的重部署类型。若节点状态为不可用，将无法进行SOFT模式，只能进行HARD模式，HARD模式包含节点重置操作，会导致本地盘及云盘上的全部数据丢失，请谨慎操作
+    optional    string    body    节点的重部署类型。若节点状态为不可用，将无法进行SOFT模式，只能进行HARD模式，HARD模式包含节点重置操作，会导致本地盘及云盘上的全部数据丢失，请谨慎操作。
 ```
 
 ## 请求示例
@@ -55,10 +60,13 @@ hcloud ModelArts AcceptScheduledEvent --skeleton
 ```json
 {
   "body": {
-    "notBefore": "value",
+    "instanceId": [
+      {}
+    ],
+    "notBefore": "2025-09-15T07:02:30Z",
     "redeployConfig": {
-      "autoFlow": "value",
-      "type": "value"
+      "autoFlow": false,
+      "type": "SOFT"
     }
   },
   "path": {
@@ -91,7 +99,12 @@ hcloud ModelArts AcceptScheduledEvent --cli-profile=profileName --cli-jsonInput=
     **取值范围**：不涉及。
   catalog
     string    **参数解释**：事件分类。
-    **取值范围**：可选值如下： - hardware：硬件维修。 - software：软件维修。
+    **取值范围**：不涉及。
+  isHyperNode
+    string    **参数解释**：超节点标识。
+    **约束限制**：不涉及。
+    **取值范围**：true / false
+    **默认取值**：false
   type
     string    **参数解释**：事件类型。
     **取值范围**：可选值如下：
@@ -101,75 +114,126 @@ hcloud ModelArts AcceptScheduledEvent --cli-profile=profileName --cli-jsonInput=
     - operation-request：运维授权
     - node_maintenance：超节点维护
     - node_redeploy：超节点重部署
-    - node_localdisk_recovery 超节点本地盘恢复。
+    - node_localdisk_recovery 超节点本地盘恢复
   description
     string    **参数解释**：对计划事件的描述信息。系统自动生成。
     **取值范围**：不涉及。
   state
     string    **参数解释**：事件状态。
     **取值范围**：可选择值如下：
-    - inquiring: 待授权,
-    - scheduled: 待执行,
-    - executing: 执行中,
+    - inquiring: 待授权
+    - scheduled: 待执行
+    - executing: 执行中
     - completed: 执行成功
     - failed: 执行失败
     - canceled: 取消
-  instanceType
-    string    **参数解释**：节点类型归属。
-    **取值范围**可选择值如下：
-    - devserver：lite-server节点
-    - lite-cluster lite池
-    - standard 标准池
-  instanceId
-    string    **参数解释**：服务器ID。计算服务系统自动生成的实例ID，长度小于63。
+    - part-completed: 部分成功
+  publishTime
+    string    **参数解释**：事件发布时间。
     **取值范围**：不涉及。
+  startTime
+    string    **参数解释**：事件开始时间。
+    **取值范围**：不涉及。
+  finishTime
+    string    **参数解释**：事件完成时间。
+    **取值范围**：不涉及。
+  notBefore
+    string    **参数解释**：事件计划执行开始时间，格式为UTC时间字符串：2025-09-15T07:02:30Z。
+    **取值范围**：不涉及。
+  probeMsg
+    string    **参数解释**：提示信息。
+    **取值范围**：不涉及。
+  executeOptions.serialNumber
+    string    **参数解释**：序列号。
+  redeployType.[N]
+    array<string>    **参数解释**：节点重部署类型列表，标识该计划事件支持的重部署方式。
+    **约束限制**：不涉及。
+    **取值范围**：可选值如下：
+    - SOFT：表示支持重部署
+    - HARD：表示支持强制重部署
+    **默认取值**：不涉及。
+  autoRecoveryCheckTime
+    string    **参数解释**：事件系统自动授权执行时间，格式为UTC时间字符串：2025-09-15T07:02:30Z。
+    **取值范围**：不涉及。
+  nodes.[N].eventId
+    string    **参数解释**：Iaas计划事件Id。
+    **取值范围**：不涉及。
+  nodes.[N].isFaultNode
+    boolean    **参数解释**：是否故障节点。
+    **取值范围**：不涉及。
+  nodes.[N].nodeName
+    string    **参数解释**：节点名称。
+    **取值范围**：不涉及。
+  nodes.[N].instanceId
+    string    **参数解释**：节点ID。
+    **取值范围**：不涉及。
+  nodes.[N].instanceType
+    string    **参数解释**：实例类型。
+    **取值范围**：不涉及。
+  nodes.[N].underLyingInstanceId
+    string    **参数解释**：底层实例Id。
+    **取值范围**：不涉及。
+  nodes.[N].flavorSupportRedeploy
+    boolean    **参数解释**：节点规格是否支持重部署。
+    **取值范围**：不涉及。
+  nodes.[N].poolName
+    string    **参数解释**：资源池名称。
+    **取值范围**：不涉及。
+  nodes.[N].poolDisplayName
+    string    **参数解释**：资源池显示名称。
+    **取值范围**：不涉及。
+  nodes.[N].state
+    string    **参数解释**：Iaas计划事件状态。
+    **取值范围**：不涉及。
+  nodes.[N].publishTime
+    string    **参数解释**：Iaas事件发布时间。
+    **取值范围**：不涉及。
+  nodes.[N].startTime
+    string    **参数解释**：Iaas事件开始时间。
+    **取值范围**：不涉及。
+  nodes.[N].finishTime
+    string    **参数解释**：Iaas事件完成时间。
+    **取值范围**：不涉及。
+  nodes.[N].jobProgress
+    string    **参数解释**：重部署进度。
+    **取值范围**：不涉及。
+  instanceId
+    string    **参数解释**：节点ID。计算服务系统自动生成的实例ID，长度小于63。
+    **取值范围**：不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].InstanceId。
   nodeName
     string    **参数解释**：节点名称，取值自节点详情的metadata.name字段。系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，小于63个字符。
     **取值范围**：不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].nodeName。
+  instanceType
+    string    **参数解释**：节点类型归属。
+    **取值范围**可选择值如下：
+    - devserver：lite-server节点 
+    - lite-cluster lite池 
+    - standard 标准池
+    **约束限制**：待废弃: 请使用 nodes[0].instanceType。
+  underLyingInstanceId
+    string    **参数解释**：超节点场景对应ECS服务器ID。计算服务系统自动生成的实例ID，长度小于63。 
+    **取值范围**：超节点涉及, snt9b 不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].underLyingInstanceId。
+  flavorSupportRedeploy
+    boolean    **参数解释**：规格是否支持重部署。
+    **取值范围**：true/false。
+    **约束限制**：待废弃: 请使用 nodes[0].flavorSupportRedeploy。
   poolName
     string    **参数解释**：资源池名称, lite-cluster、standard才具有，取值自资源池详情的metadata.name字段。系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，小于63个字符。
     **取值范围**：不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].poolName。
   poolDisplayName
-    string    **参数解释**：资源池对外显示的名称, lite-cluster、standard才具有，取值自资源池详情的metadata.name字段。只能以小写字母开头，数字、中划线组成，不能以中划线结尾，且长度为[36-63]个字符。
+    string    **参数解释**：资源池对外显示的名称, lite-cluster、standard才具有，取值自资源池详情的metadata.labels字段。只能以小写字母开头，数字、中划线组成，不能以中划线结尾，且长度为[36-63]个字符。
     **取值范围**：不涉及。
-  publishTime
-    string    **参数解释**：事件发布时间。
-    **约束限制**：格式为UTC时间字符串：2025-09-15T07:02:30Z。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
-  startTime
-    string    **参数解释**：事件开始时间。
-    **约束限制**：格式为UTC时间字符串：2025-09-15T07:02:30Z。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
-  finishTime
-    string    **参数解释**：事件完成时间。
-    **约束限制**：格式为UTC时间字符串：2025-09-15T07:02:30Z。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
-  notBefore
-    string    **参数解释**：事件计划执行开始时间，格式为UTC时间字符串：2025-09-15T07:02:30Z。
-    **约束限制**：大于当前时间。
-    **取值范围**：不涉及。
-    **默认取值**：不填表示立即执行。
-  probeMsg
-    string    **参数解释**：提示信息。
-    **约束限制**：系统自动生成，只能以小写字母开头，数字、中划线组成，不能以中划线结尾，长度小于63字符。
-    **取值范围**：不涉及。
-    **默认取值**：不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].poolDisplayName。
   jobProgress
-    string    **参数解释**：计划事件执行的实时进度信息，系统自动生成。
+    string    **参数解释**：重部署执行的实时进度信息，系统自动生成。
     **约束限制**：不涉及。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
-  redeployType.[N]
-    array<string>    **参数解释**：节点的重部署类型。
-    **约束限制**：不涉及。
-    **取值范围**：可选值如下：- HARD：表示支持强制重部署, - SOFT：表示支持重部署
-    **默认取值**：不涉及。
-  underLyingInstanceId
-    string    **参数解释**：snt9b23 场景对应ECS服务器ID。计算服务系统自动生成的实例ID，长度小于63。 
-    **取值范围**：snt9b23 涉及, snt9b 不涉及。
+    **约束限制**：待废弃: 请使用 nodes[0].jobProgress。
 ```
 
 ## 输出示例
@@ -178,14 +242,38 @@ hcloud ModelArts AcceptScheduledEvent --cli-profile=profileName --cli-jsonInput=
 
 ```json
 {
+  "autoRecoveryCheckTime": "string",
   "catalog": "software",
   "description": "string",
+  "executeOptions": {
+    "serialNumber": "string"
+  },
   "finishTime": "string",
+  "flavorSupportRedeploy": true,
   "id": "event-001",
   "instanceId": "string",
   "instanceType": "devserver",
+  "isHyperNode": "string",
   "jobProgress": "string",
   "nodeName": "string",
+  "nodes": [
+    {
+      "eventId": "string",
+      "finishTime": "string",
+      "flavorSupportRedeploy": true,
+      "instanceId": "string",
+      "instanceType": "string",
+      "isFaultNode": true,
+      "jobProgress": "string",
+      "nodeName": "string",
+      "poolDisplayName": "string",
+      "poolName": "string",
+      "publishTime": "string",
+      "startTime": "string",
+      "state": "string",
+      "underLyingInstanceId": "string"
+    }
+  ],
   "notBefore": "string",
   "poolDisplayName": "string",
   "poolName": "string",

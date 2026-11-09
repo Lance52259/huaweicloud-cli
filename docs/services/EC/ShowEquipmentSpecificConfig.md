@@ -32,6 +32,18 @@ hcloud EC ShowEquipmentSpecificConfig --cli-profile=profileName --domain_id=valu
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  type
+    string    设备类型
+  wan_interfaces.[N]
+    array<string>    WAN口列表
+  lte_interfaces.[N]
+    array<string>    LTE口列表
+  lan_interfaces.[N]
+    array<string>    LAN口列表
+```
 
 ## 输出示例
 

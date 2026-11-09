@@ -53,15 +53,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cloudServiceConsoleURL": "value",
+    "cloudServiceConsoleURL": "string",
     "productInfo": {
-      "productId": "value",
-      "resourceSize": 1,
-      "resourceSizeMeasureId": 1,
-      "resourceSpecCode": "value"
+      "productId": "string",
+      "resourceSize": 0,
+      "resourceSizeMeasureId": 0,
+      "resourceSpecCode": "string"
     },
-    "promotion_info": "value",
-    "resourceId": "value"
+    "promotion_info": "string",
+    "resourceId": "string"
   },
   "path": {
     "order_id": "value",

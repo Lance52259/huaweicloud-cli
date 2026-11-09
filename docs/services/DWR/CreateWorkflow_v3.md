@@ -150,71 +150,71 @@ hcloud DWR CreateWorkflow/v3 --skeleton
 ```json
 {
   "body": {
-    "agency": "value",
-    "description": "value",
+    "agency": "string",
+    "description": "string",
     "express_config": {
-      "log_level": "value",
+      "log_level": "NONE",
       "support_anonymous": true
     },
     "func_vpc": {
-      "cidr": "value",
-      "gateway": "value",
-      "subnet_id": "value",
-      "subnet_name": "value",
-      "vpc_id": "value",
-      "vpc_name": "value"
+      "cidr": "string",
+      "gateway": "string",
+      "subnet_id": "string",
+      "subnet_name": "string",
+      "vpc_id": "string",
+      "vpc_name": "string"
     },
     "inputs": [
       {
-        "constraints": "value",
-        "default": "value",
-        "description": "value",
+        "constraints": {},
+        "default": "string",
+        "description": "string",
         "invisible": true,
-        "label": "value",
-        "parameter_name": "value",
-        "parameter_value": "value",
-        "template_parameter_name": "value",
-        "type": "value",
-        "value_type": "value"
+        "label": "string",
+        "parameter_name": "string",
+        "parameter_value": "string",
+        "template_parameter_name": "string",
+        "type": "string",
+        "value_type": "string"
       }
     ],
-    "mode": "value",
+    "mode": "EXPRESS",
     "states": [
       {
-        "action_mode": "value",
+        "action_mode": "string",
         "actions": [
           {
-            "action_agency": "value",
-            "action_name": "value",
-            "action_template_category": "value",
-            "action_template_name": "value",
-            "action_template_provider_name": "value",
+            "action_agency": "string",
+            "action_name": "string",
+            "action_template_category": "string",
+            "action_template_name": "string",
+            "action_template_provider_name": "string",
             "dynamic_source": {
               "{*}": "value"
             },
-            "function": "value",
-            "function_template": "value",
-            "invocation_mode": "value",
-            "payload_filter": "value",
+            "function": "string",
+            "function_template": "string",
+            "invocation_mode": "string",
+            "payload_filter": "string",
             "results": [
               {
                 "is_terminal": true,
-                "match": "value",
-                "max_retry": 1,
-                "next_state": "value",
-                "retry_interval": 1
+                "match": "string",
+                "max_retry": 0,
+                "next_state": "string",
+                "retry_interval": 0
               }
             ],
-            "timeout": 1
+            "timeout": 0
           }
         ],
-        "next_state": "value",
-        "payload_filter_in": "value",
-        "payload_filter_out": "value",
-        "start": true,
-        "state_name": "value",
-        "time_delay": 1,
-        "type": "value"
+        "next_state": "string",
+        "payload_filter_in": "string",
+        "payload_filter_out": "string",
+        "start": "",
+        "state_name": "string",
+        "time_delay": 0,
+        "type": "DELAY"
       }
     ]
   },

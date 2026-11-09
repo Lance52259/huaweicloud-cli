@@ -45,9 +45,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "task_info": [
       {
-        "source_id": "value",
-        "source_name": "value",
-        "task_id": "value"
+        "source_id": "string",
+        "source_name": "string",
+        "task_id": "string"
       }
     ]
   }

@@ -110,14 +110,14 @@ hcloud ProjectMan CreatePlans --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "owner": "value",
-    "parent_id": "value",
-    "plan_end_date": "value",
-    "plan_start_date": "value",
-    "title": "value",
-    "workload": "value"
+    "category": "Iteration",
+    "description": "描述",
+    "owner": "a360371833bf4c558f796fd707b44daf",
+    "parent_id": 956239067176935424,
+    "plan_end_date": "2022-12-31",
+    "plan_start_date": "2022-12-08",
+    "title": "IR-01",
+    "workload": "string"
   },
   "path": {
     "project_id": "value"

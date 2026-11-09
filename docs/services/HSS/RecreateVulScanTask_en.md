@@ -78,7 +78,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_ids": [
       {}
     ],
-    "range_type": "value"
+    "range_type": "specific_host"
   },
   "path": {
     "project_id": "value",

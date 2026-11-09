@@ -56,14 +56,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency": "value",
+    "agency": "css_obs_agency",
     "auto_enable": true,
-    "index_prefix": "value",
-    "keep_days": 1,
-    "log_base_path": "value",
-    "log_bucket": "value",
-    "period": "value",
-    "target_cluster_id": "value"
+    "index_prefix": "css-log",
+    "keep_days": 7,
+    "log_base_path": "css/log",
+    "log_bucket": "000-words",
+    "period": "string",
+    "target_cluster_id": "4f3deec3-efa8-4598-bf91-560aad1377a3"
   },
   "path": {
     "cluster_id": "value",

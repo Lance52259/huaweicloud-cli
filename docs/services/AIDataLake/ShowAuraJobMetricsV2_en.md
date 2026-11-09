@@ -87,9 +87,111 @@ hcloud AIDataLake ShowAuraJobMetricsV2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  data.[N].collection_time
+    integer    **Parameter Description**: Data time (seconds).
+    **Value Range**: 1~2147483647。
+  data.[N].values.[N].metric_name
+    string    **Parameter Description**: Metric name.
+    **Constraints**: 
+      - CPU_RATE: CPU usage rate.
+      - CPU_USAGE: CPU usage cores count.
+      - CPU_LIMIT: CPU limit cores count.
+      - MEM_RATE: Memory usage rate.
+      - MEM_USAGE: Memory usage (GB).
+      - MEM_LIMIT: Memory limit (GB).
+      - GPU_RATE: GPU usage rate.
+      - GPU_MEM_RATE: GPU memory usage rate.
+      - GPU_MEM_USAGE: GPU memory usage (MB).
+      - NPU_RATE: NPU usage rate.
+      - NPU_MEM_RATE: NPU storage usage rate.
+      - NPU_MEM_USAGE: NPU storage usage (MB).
+  data.[N].values.[N].metric_value
+    number    **Parameter Description**: Metric value.
+    **Value Range**: N/A.
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+[
+  {
+    "collection_time": 1757916260,
+    "values": [
+      {
+        "metric_name": "CPU_RATE",
+        "metric_value": 0.5
+      },
+      {
+        "metric_name": "CPU_USAGE",
+        "metric_value": 2
+      },
+      {
+        "metric_name": "CPU_LIMIT",
+        "metric_value": 4
+      }
+    ]
+  }
+]
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

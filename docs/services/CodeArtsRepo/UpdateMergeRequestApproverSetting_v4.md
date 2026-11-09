@@ -28,81 +28,11 @@
   --append_approver_ids.[N]
     optional    array<integer>    body    追加审核人id列表
   --append_approvers.[N]
-    optional    object    body    追加审核人实体列表
-  --append_approvers.[N].avatar_path
-    optional    string    body    用户头像路径
-  --append_approvers.[N].avatar_url
-    optional    string    body    用户头像url
-  --append_approvers.[N].email
-    optional    string    body    用户邮箱
-  --append_approvers.[N].error_message
-    optional    string    body    **参数解释：**
-    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
-  --append_approvers.[N].id
-    optional    integer    body    **参数解释：**
-    用户id。
-  --append_approvers.[N].name
-    optional    string    body    **参数解释：**
-    用户名称。
-  --append_approvers.[N].name_cn
-    optional    string    body    用户中文名称
-  --append_approvers.[N].nick_name
-    optional    string    body    用户昵称
-  --append_approvers.[N].service_license_status
-    optional    integer    body    服务级权限状态 0：停用 1：启用
-  --append_approvers.[N].state
-    optional    string    body    **参数解释：**
-    用户状态。
-    **取值范围：**
-    - active: 可用账户。
-    - blocked: 被锁定用户。
-    - error: 未查询到该用户。
-  --append_approvers.[N].tenant_name
-    optional    string    body    租户名称
-  --append_approvers.[N].username
-    optional    string    body    **参数解释：**
-    用户名。
-  --append_approvers.[N].web_url
-    optional    string    body    用户个人首页
+    optional    array<object>    body    用户信息
   --append_reviewer_ids.[N]
     optional    array<integer>    body    追加检视人id列表
   --append_reviewers.[N]
-    optional    object    body    追加检视人实体列表
-  --append_reviewers.[N].avatar_path
-    optional    string    body    用户头像路径
-  --append_reviewers.[N].avatar_url
-    optional    string    body    用户头像url
-  --append_reviewers.[N].email
-    optional    string    body    用户邮箱
-  --append_reviewers.[N].error_message
-    optional    string    body    **参数解释：**
-    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
-  --append_reviewers.[N].id
-    optional    integer    body    **参数解释：**
-    用户id。
-  --append_reviewers.[N].name
-    optional    string    body    **参数解释：**
-    用户名称。
-  --append_reviewers.[N].name_cn
-    optional    string    body    用户中文名称
-  --append_reviewers.[N].nick_name
-    optional    string    body    用户昵称
-  --append_reviewers.[N].service_license_status
-    optional    integer    body    服务级权限状态 0：停用 1：启用
-  --append_reviewers.[N].state
-    optional    string    body    **参数解释：**
-    用户状态。
-    **取值范围：**
-    - active: 可用账户。
-    - blocked: 被锁定用户。
-    - error: 未查询到该用户。
-  --append_reviewers.[N].tenant_name
-    optional    string    body    租户名称
-  --append_reviewers.[N].username
-    optional    string    body    **参数解释：**
-    用户名。
-  --append_reviewers.[N].web_url
-    optional    string    body    用户个人首页
+    optional    array<object>    body    用户信息
   --approval_required_approvers
     optional    integer    body    最小审核人数
   --approval_required_reviewers
@@ -110,83 +40,13 @@
   --approver_ids.[N]
     optional    array<integer>    body    审核人id列表
   --approvers.[N]
-    optional    object    body    审核人实体列表
-  --approvers.[N].avatar_path
-    optional    string    body    用户头像路径
-  --approvers.[N].avatar_url
-    optional    string    body    用户头像url
-  --approvers.[N].email
-    optional    string    body    用户邮箱
-  --approvers.[N].error_message
-    optional    string    body    **参数解释：**
-    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
-  --approvers.[N].id
-    optional    integer    body    **参数解释：**
-    用户id。
-  --approvers.[N].name
-    optional    string    body    **参数解释：**
-    用户名称。
-  --approvers.[N].name_cn
-    optional    string    body    用户中文名称
-  --approvers.[N].nick_name
-    optional    string    body    用户昵称
-  --approvers.[N].service_license_status
-    optional    integer    body    服务级权限状态 0：停用 1：启用
-  --approvers.[N].state
-    optional    string    body    **参数解释：**
-    用户状态。
-    **取值范围：**
-    - active: 可用账户。
-    - blocked: 被锁定用户。
-    - error: 未查询到该用户。
-  --approvers.[N].tenant_name
-    optional    string    body    租户名称
-  --approvers.[N].username
-    optional    string    body    **参数解释：**
-    用户名。
-  --approvers.[N].web_url
-    optional    string    body    用户个人首页
+    optional    array<object>    body    用户信息
   --approvers_from_project
     optional    boolean    body    是否开启仅能从以下审核/检视人中追加审核人/检视人
   --assignee_ids.[N]
     optional    array<integer>    body    合并人id列表
   --assignees.[N]
-    optional    object    body    合并人实体列表
-  --assignees.[N].avatar_path
-    optional    string    body    用户头像路径
-  --assignees.[N].avatar_url
-    optional    string    body    用户头像url
-  --assignees.[N].email
-    optional    string    body    用户邮箱
-  --assignees.[N].error_message
-    optional    string    body    **参数解释：**
-    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
-  --assignees.[N].id
-    optional    integer    body    **参数解释：**
-    用户id。
-  --assignees.[N].name
-    optional    string    body    **参数解释：**
-    用户名称。
-  --assignees.[N].name_cn
-    optional    string    body    用户中文名称
-  --assignees.[N].nick_name
-    optional    string    body    用户昵称
-  --assignees.[N].service_license_status
-    optional    integer    body    服务级权限状态 0：停用 1：启用
-  --assignees.[N].state
-    optional    string    body    **参数解释：**
-    用户状态。
-    **取值范围：**
-    - active: 可用账户。
-    - blocked: 被锁定用户。
-    - error: 未查询到该用户。
-  --assignees.[N].tenant_name
-    optional    string    body    租户名称
-  --assignees.[N].username
-    optional    string    body    **参数解释：**
-    用户名。
-  --assignees.[N].web_url
-    optional    string    body    用户个人首页
+    optional    array<object>    body    用户信息
   --id
     optional    string    body    **参数解释：**
      设置主键id。
@@ -201,42 +61,7 @@
   --reviewer_ids.[N]
     optional    array<integer>    body    检视人id列表
   --reviewers.[N]
-    optional    object    body    检视人实体列表
-  --reviewers.[N].avatar_path
-    optional    string    body    用户头像路径
-  --reviewers.[N].avatar_url
-    optional    string    body    用户头像url
-  --reviewers.[N].email
-    optional    string    body    用户邮箱
-  --reviewers.[N].error_message
-    optional    string    body    **参数解释：**
-    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
-  --reviewers.[N].id
-    optional    integer    body    **参数解释：**
-    用户id。
-  --reviewers.[N].name
-    optional    string    body    **参数解释：**
-    用户名称。
-  --reviewers.[N].name_cn
-    optional    string    body    用户中文名称
-  --reviewers.[N].nick_name
-    optional    string    body    用户昵称
-  --reviewers.[N].service_license_status
-    optional    integer    body    服务级权限状态 0：停用 1：启用
-  --reviewers.[N].state
-    optional    string    body    **参数解释：**
-    用户状态。
-    **取值范围：**
-    - active: 可用账户。
-    - blocked: 被锁定用户。
-    - error: 未查询到该用户。
-  --reviewers.[N].tenant_name
-    optional    string    body    租户名称
-  --reviewers.[N].username
-    optional    string    body    **参数解释：**
-    用户名。
-  --reviewers.[N].web_url
-    optional    string    body    用户个人首页
+    optional    array<object>    body    用户信息
   --target
     optional    string    body    **参数解释：**
      分支，可使用*作为通配符使用，如：dev* 指以dev开头的所有分支
@@ -265,86 +90,30 @@ hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
       {}
     ],
     "append_approvers": [
-      {
-        "avatar_path": "value",
-        "avatar_url": "value",
-        "email": "value",
-        "error_message": "value",
-        "id": 1,
-        "name": "value",
-        "name_cn": "value",
-        "nick_name": "value",
-        "service_license_status": 1,
-        "state": "value",
-        "tenant_name": "value",
-        "username": "value",
-        "web_url": "value"
-      }
+      {}
     ],
     "append_reviewer_ids": [
       {}
     ],
     "append_reviewers": [
-      {
-        "avatar_path": "value",
-        "avatar_url": "value",
-        "email": "value",
-        "error_message": "value",
-        "id": 1,
-        "name": "value",
-        "name_cn": "value",
-        "nick_name": "value",
-        "service_license_status": 1,
-        "state": "value",
-        "tenant_name": "value",
-        "username": "value",
-        "web_url": "value"
-      }
+      {}
     ],
-    "approval_required_approvers": 1,
-    "approval_required_reviewers": 1,
+    "approval_required_approvers": 0,
+    "approval_required_reviewers": 0,
     "approver_ids": [
       {}
     ],
     "approvers": [
-      {
-        "avatar_path": "value",
-        "avatar_url": "value",
-        "email": "value",
-        "error_message": "value",
-        "id": 1,
-        "name": "value",
-        "name_cn": "value",
-        "nick_name": "value",
-        "service_license_status": 1,
-        "state": "value",
-        "tenant_name": "value",
-        "username": "value",
-        "web_url": "value"
-      }
+      {}
     ],
     "approvers_from_project": true,
     "assignee_ids": [
       {}
     ],
     "assignees": [
-      {
-        "avatar_path": "value",
-        "avatar_url": "value",
-        "email": "value",
-        "error_message": "value",
-        "id": 1,
-        "name": "value",
-        "name_cn": "value",
-        "nick_name": "value",
-        "service_license_status": 1,
-        "state": "value",
-        "tenant_name": "value",
-        "username": "value",
-        "web_url": "value"
-      }
+      {}
     ],
-    "id": "value",
+    "id": "string",
     "is_use_approval": true,
     "only_merge_when_pipeline_pass": true,
     "reset_approvals_on_push": true,
@@ -353,24 +122,10 @@ hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --skeleton
       {}
     ],
     "reviewers": [
-      {
-        "avatar_path": "value",
-        "avatar_url": "value",
-        "email": "value",
-        "error_message": "value",
-        "id": 1,
-        "name": "value",
-        "name_cn": "value",
-        "nick_name": "value",
-        "service_license_status": 1,
-        "state": "value",
-        "tenant_name": "value",
-        "username": "value",
-        "web_url": "value"
-      }
+      {}
     ],
-    "target": "value",
-    "target_type": "value"
+    "target": "string",
+    "target_type": "branch"
   },
   "path": {
     "repository_id": 1,
@@ -391,6 +146,52 @@ hcloud CodeArtsRepo UpdateMergeRequestApproverSetting/v4 --cli-profile=profileNa
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    **参数解释：**
+     设置主键id。
+  target
+    string    **参数解释：**
+     分支，可使用*作为通配符使用，如：dev* 指以dev开头的所有分支
+  target_type
+    string    设置类型，当前仅开放branch类型
+  is_use_approval
+    boolean    是否为审核模式，审核模式：true 评分模式：false
+  approval_required_reviewers
+    integer    最小检视人数
+  approval_required_approvers
+    integer    最小审核人数
+  reset_approvals_on_push
+    boolean    推送时是否重置审核门禁状态
+  reset_reviewers_on_push
+    boolean    推送时是否重置检视门禁状态
+  approvers_from_project
+    boolean    是否开启仅能从以下审核/检视人中追加审核人/检视人
+  append_reviewer_ids.[N]
+    array<integer>    追加检视人id列表
+  append_reviewers.[N]
+    array<object>    用户信息
+  append_approver_ids.[N]
+    array<integer>    追加审核人id列表
+  append_approvers.[N]
+    array<object>    用户信息
+  only_merge_when_pipeline_pass
+    boolean    是否开启流水线门禁
+  assignee_ids.[N]
+    array<integer>    合并人id列表
+  assignees.[N]
+    array<object>    用户信息
+  approver_ids.[N]
+    array<integer>    审核人id列表
+  approvers.[N]
+    array<object>    用户信息
+  reviewer_ids.[N]
+    array<integer>    检视人id列表
+  reviewers.[N]
+    array<object>    用户信息
+```
 
 ## 输出示例
 

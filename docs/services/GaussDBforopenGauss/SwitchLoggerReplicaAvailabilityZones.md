@@ -4,7 +4,7 @@
 
 - 云服务：GaussDBforopenGauss（GaussDBforopenGauss）
 - 接口版本：v3
-- 请求方式：`GET /v3/{{project_id}}/instances/{{instance_id}}/switch-logger-replica/availability_zones`
+- 请求方式：`GET /v3/{{project_id}}/instances/{{instance_id}}/switch-logger-replica/availability-zones`
 
 ## 参数说明
 

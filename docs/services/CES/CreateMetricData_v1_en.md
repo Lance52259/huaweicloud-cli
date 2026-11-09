@@ -125,21 +125,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "collect_time": 1,
+    "collect_time": 0,
     "metric": {
       "dimensions": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": "string"
         }
       ],
-      "metric_name": "value",
-      "namespace": "value"
+      "metric_name": "cpu_util",
+      "namespace": "SYS.ECS"
     },
-    "ttl": 1,
-    "type": "value",
-    "unit": "value",
-    "value": 1
+    "ttl": 0,
+    "type": "string",
+    "unit": "string",
+    "value": 0
   },
   "path": {
     "project_id": "value"

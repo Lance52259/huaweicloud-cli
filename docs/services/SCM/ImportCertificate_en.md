@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "certificate": "value",
-    "certificate_chain": "value",
+    "certificate": "string",
+    "certificate_chain": "string",
     "duplicate_check": true,
-    "enc_certificate": "value",
-    "enc_private_key": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "private_key": "value"
+    "enc_certificate": "string",
+    "enc_private_key": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
+    "private_key": "string"
   }
 }
 ```

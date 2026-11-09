@@ -34,6 +34,22 @@ hcloud EC ListEcnWithIeg --cli-profile=profileName --domain_id=value --ecn_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  ecn_ieg_relationships.[N].id
+    string    企业连接网络绑定智能企业网关ID
+  ecn_ieg_relationships.[N].ieg_id
+    string    智能企业网关ID
+  ecn_ieg_relationships.[N].region_id
+    string    区域ID
+  ecn_ieg_relationships.[N].status
+    string    状态
+  ecn_ieg_relationships.[N].health_status
+    string    健康状态
+  ecn_ieg_relationships.[N].created_at
+    string    创建时间
+```
 
 ## 输出示例
 

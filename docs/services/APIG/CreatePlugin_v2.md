@@ -73,11 +73,11 @@ hcloud APIG CreatePlugin/v2 --skeleton
 ```json
 {
   "body": {
-    "plugin_content": "value",
-    "plugin_name": "value",
-    "plugin_scope": "value",
-    "plugin_type": "value",
-    "remark": "value"
+    "plugin_content": "'{\n  \"allow_origin\": \"*\",\n  \"allow_methods\": \"GET,POST,PUT\",\n  \"allow_headers\": \"Content-Type,Accept,Accept-Ranges,Cache-Control\",\n  \"expose_headers\": \"X-Request-Id,X-Apig-Latency\",\n  \"max_age\": 172800,\n  \"allow_credentials\": true\n  }'\n",
+    "plugin_name": "跨域插件",
+    "plugin_scope": "global",
+    "plugin_type": "cors",
+    "remark": "CORS跨域资源访问"
   },
   "path": {
     "instance_id": "value",

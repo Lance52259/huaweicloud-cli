@@ -34,6 +34,34 @@ hcloud CC DeleteCloudConnectionSegment/v3 --cli-profile=profileName --cloud_conn
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  segment.id
+    string    Instance ID.
+  segment.domain_id
+    string    ID of the account that the instance belongs to.
+  segment.cloud_connection_id
+    string    Cloud connection ID.
+  segment.name
+    string    Instance name.
+  segment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  segment.state
+    string    Status of the cloud connection attachment.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+  segment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  segment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+```
 
 ## Output Examples
 

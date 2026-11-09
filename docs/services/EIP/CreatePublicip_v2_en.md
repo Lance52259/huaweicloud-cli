@@ -96,19 +96,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bandwidth": {
-      "charge_mode": "value",
-      "id": "value",
-      "name": "value",
-      "share_type": "value",
-      "size": 1
+      "charge_mode": "bandwidth",
+      "id": "string",
+      "name": "string",
+      "share_type": "WHOLE",
+      "size": 0
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "publicip": {
-      "alias": "value",
-      "ip_address": "value",
-      "ip_version": 1,
-      "port_id": "value",
-      "type": "value"
+      "alias": "string",
+      "ip_address": "string",
+      "ip_version": 4,
+      "port_id": "string",
+      "type": "string"
     }
   },
   "path": {

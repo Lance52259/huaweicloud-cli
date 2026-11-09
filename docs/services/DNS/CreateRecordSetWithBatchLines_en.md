@@ -124,19 +124,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "lines": [
       {
-        "line": "value",
+        "line": "string",
         "records": [
           {}
         ],
-        "ttl": 1,
-        "weight": 1
+        "ttl": 0,
+        "weight": 0
       }
     ],
-    "name": "value",
-    "type": "value"
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "zone_id": "value"

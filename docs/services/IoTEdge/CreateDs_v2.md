@@ -50,12 +50,21 @@ hcloud IoTEdge CreateDs/v2 --skeleton
 ```json
 {
   "body": {
-    "config": "value",
-    "ds_id": "value",
-    "module_id": "value",
-    "name": "value",
-    "quality_report": true,
-    "tpl_id": "value"
+    "config": {
+      "collection_paras": {
+        "default_cycle": 1000
+      },
+      "connection_info": {
+        "endpoint": "opc.tcp://127.0.0.1:53530/OPCUA",
+        "password": "*****",
+        "username": "admin"
+      }
+    },
+    "ds_id": "opcua_1",
+    "module_id": "user_opc_ua_yz",
+    "name": "电力子系统",
+    "quality_report": false,
+    "tpl_id": "sys_general_opcua"
   },
   "path": {
     "edge_node_id": "value",

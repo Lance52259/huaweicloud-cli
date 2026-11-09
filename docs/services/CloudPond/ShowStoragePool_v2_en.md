@@ -32,6 +32,68 @@ hcloud CloudPond ShowStoragePool/v2 --cli-profile=profileName --domain_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  storage_pool.id
+    string    Storage Pool ID
+  storage_pool.name
+    string    Storage Pool Name
+  storage_pool.edge_site_id
+    string    Edge site ID
+  storage_pool.storage_type
+    string    Storage type
+  storage_pool.status
+    string    Storage pool statuses:
+    - **CREATING**: creating
+    - **AVAILABLE**: available
+    - **EXPANDING**: being expanded
+    - **PENDING_PAYMENT**: Pending payment
+    - **FROZEN**: frozen
+  storage_pool.assigned_size
+    integer    Storage pool size.
+    The size is the storage capacity that has been purchased.
+  storage_pool.product_info.cloud_service_type
+    string    Cloud service type.
+  storage_pool.product_info.resource_type
+    string    Resource type.
+  storage_pool.product_info.resource_spec_code
+    string    Resource code.
+  storage_pool.capacity
+    integer    Total capacity.
+  storage_pool.market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  storage_pool.market_options.prepaid_options.order_id
+    string    Order ID
+  storage_pool.market_options.prepaid_options.product_id
+    string    Product ID
+  storage_pool.market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  storage_pool.market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  storage_pool.market_options.strategies.[N].scene
+    string    Resource operations status:
+    **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  storage_pool.market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
+  storage_pool.created_at
+    string    Creation time.
+  storage_pool.updated_at
+    string    Update time.
+  storage_pool.parent_id
+    string    ID of the storage pool associated with the pre-generated storage pool in the capacity expansion scenario.
+```
 
 ## Output Examples
 

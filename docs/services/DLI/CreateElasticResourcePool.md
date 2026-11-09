@@ -65,20 +65,20 @@ hcloud DLI CreateElasticResourcePool --skeleton
 ```json
 {
   "body": {
-    "charging_mode": 1,
-    "cidr_in_vpc": "value",
-    "description": "value",
-    "elastic_resource_pool_name": "value",
-    "enterprise_project_id": "value",
+    "charging_mode": 0,
+    "cidr_in_vpc": "string",
+    "description": "string",
+    "elastic_resource_pool_name": "string",
+    "enterprise_project_id": "string",
     "ipv6_enable": true,
     "label": {
       "{*}": "value"
     },
-    "max_cu": 1,
-    "min_cu": 1,
+    "max_cu": 0,
+    "min_cu": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ]
@@ -117,11 +117,7 @@ hcloud DLI CreateElasticResourcePool --cli-profile=profileName --cli-jsonInput=r
 ### 成功响应示例（HTTP 200）
 
 ```json
-{
-  "elastic_resource_pool_name": "string",
-  "is_success": true,
-  "message": "string"
-}
+"string"
 ```
 ### 错误响应示例（HTTP 400）
 

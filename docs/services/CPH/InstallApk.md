@@ -52,8 +52,8 @@ hcloud CPH InstallApk --skeleton
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "obs://obs-bucket-name/obs-file-path/file.apk",
     "phone_ids": [
       {}
     ],

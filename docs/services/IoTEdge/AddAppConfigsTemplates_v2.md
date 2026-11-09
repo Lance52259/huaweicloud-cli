@@ -46,11 +46,32 @@ hcloud IoTEdge AddAppConfigsTemplates/v2 --skeleton
 ```json
 {
   "body": {
-    "config_tabs": "value",
-    "default_values": "value",
-    "description": "value",
-    "name": "value",
-    "tpl_id": "value"
+    "config_tabs": [
+      {
+        "config_items": [
+          {
+            "crypted": false,
+            "data_type": "string",
+            "description": "服务完整URL",
+            "example": "127.0.0.1:502",
+            "key": "endpoint",
+            "max_length": 128,
+            "name": "服务端点",
+            "required": true
+          }
+        ],
+        "description": "连接信息",
+        "key": "connect_info",
+        "name": "连接信息",
+        "type": "object"
+      }
+    ],
+    "default_values": {
+      "appname": "LINK"
+    },
+    "description": "通用应用配置模板",
+    "name": "general_app_tpl",
+    "tpl_id": "general_app_tpl"
   },
   "path": {
     "project_id": "value"

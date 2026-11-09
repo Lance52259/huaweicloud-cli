@@ -77,21 +77,21 @@ hcloud ModelArts BatchResizePoolNodes --skeleton
   "body": {
     "nodes": [
       {
-        "batchUID": "value",
+        "batchUID": "string",
         "deleteNodeNames": [
           {}
         ]
       }
     ],
     "source": {
-      "creatingStep": "value",
-      "flavor": "value",
-      "nodePool": "value"
+      "creatingStep": {},
+      "flavor": "string",
+      "nodePool": "string"
     },
     "target": {
-      "creatingStep": "value",
-      "flavor": "value",
-      "nodePool": "value"
+      "creatingStep": {},
+      "flavor": "string",
+      "nodePool": "string"
     }
   },
   "path": {

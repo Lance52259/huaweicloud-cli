@@ -97,6 +97,63 @@ hcloud CodeArtsRepo ListProjectRepositories/v4 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    Repository ID
+    **Constraints**:
+    N/A
+  [N].name
+    string    **Definition**:
+    Repository name
+    **Constraints**:
+    N/A
+  [N].namespace
+    string    **Definition**:
+    Namespace
+    **Constraints**:
+    N/A
+  [N].path
+    string    **Definition**:
+    Repository path
+    **Constraints**:
+    N/A
+  [N].develop_mode
+    string    **Definition**:
+    Development mode
+    Enumerated values. normal: merge request mode; CR: change request mode
+    **Constraints**:
+    N/A
+  [N].visibility
+    string    **Definition**:
+    Repository visibility
+    Enumerated values. private: internal; public: public
+    **Constraints**:
+    N/A
+  [N].security
+    string    **Definition**:
+    Security level
+    Enumerated values. product_internal: public within the project; tenant_internal: public within tenant
+    **Constraints**:
+    N/A
+  [N].name_with_namespace
+    string    **Definition**:
+    Repository name with a namespace
+    **Constraints**:
+    N/A
+  [N].archived
+    boolean    **Definition**:
+    Archived or not. true: archived; false: not archived
+    **Constraints**:
+    N/A
+  [N].status
+    string    **Definition**:
+    Repository status
+    **Constraints**:
+    N/A
+```
 
 ## Output Examples
 

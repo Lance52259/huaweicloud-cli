@@ -56,18 +56,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "instance_name",
+        "value": "string"
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -92,6 +92,22 @@ hcloud GaussDBforNoSQL ListInstancesByResourceTags --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].instance_id
+    string    Instance ID.
+  instances.[N].instance_name
+    string    Instance name
+  instances.[N].tags.[N].key
+    string    Indicates the tag key. The value contains 36 Unicode characters and cannot be blank.
+    Character set: 0-9, A-Z, a-z, "_", "-", and "@".
+  instances.[N].tags.[N].value
+    string    Indicates the tag value. The value contains a maximum of 43 Unicode characters and can also be an empty string.
+    Character set: 0-9, A-Z, a-z, "_", "-", and "@".
+  total_count
+    integer    Total number of records
+```
 
 ## Output Examples
 
@@ -113,14 +129,6 @@ hcloud GaussDBforNoSQL ListInstancesByResourceTags --cli-profile=profileName --c
       }
     ]
   }
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

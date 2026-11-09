@@ -63,6 +63,34 @@ hcloud Organizations ListAccounts --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  accounts.[N].id
+    string    Unique ID of an account.
+  accounts.[N].urn
+    string    Uniform resource name of the account.
+  accounts.[N].join_method
+    string    How an account joined an organization.
+  accounts.[N].status
+    string    Account status. It can be ACTIVE, SUSPENDED, or PENDING_CLOSURE.
+  accounts.[N].joined_at
+    string    Date when an account joined an organization.
+  accounts.[N].name
+    string    Account name.
+  accounts.[N].mobile_phone
+    string    Phone number.
+  accounts.[N].intl_number_prefix
+    string    Phone number prefix.
+  accounts.[N].email
+    string    Email address.
+  accounts.[N].description
+    string    Description message.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

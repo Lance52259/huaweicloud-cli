@@ -65,24 +65,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "managed_policy_assignment_metadata": {
-      "description": "value",
+      "description": "string",
       "parameters": {
         "{*}": {
-          "value": "value"
+          "value": {}
         }
       },
-      "period": "value",
-      "policy_definition_id": "value",
+      "period": "One_Hour",
+      "policy_definition_id": "string",
       "policy_filter": {
-        "region_id": "value",
-        "resource_id": "value",
-        "resource_provider": "value",
-        "resource_type": "value",
-        "tag_key": "value",
-        "tag_value": "value"
+        "region_id": "string",
+        "resource_id": "string",
+        "resource_provider": "string",
+        "resource_type": "string",
+        "tag_key": "string",
+        "tag_value": "string"
       }
     },
-    "organization_policy_assignment_name": "value"
+    "organization_policy_assignment_name": "string"
   },
   "path": {
     "organization_id": "value"
@@ -102,6 +102,44 @@ hcloud RMS CreateOrganizationPolicyAssignment --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  owner_id
+    string    Specifies the organization assignment creator.
+  organization_id
+    string    Specifies the organization ID.
+  organization_policy_assignment_urn
+    string    Specifies the unique ID of the organization assignment.
+  organization_policy_assignment_id
+    string    Specifies the organization assignment ID.
+  organization_policy_assignment_name
+    string    Specifies the organization assignment name.
+  description
+    string    Specifies the description information.
+  period
+    string    Specifies the trigger period.
+  policy_filter.region_id
+    string    Specifies the region ID.
+  policy_filter.resource_provider
+    string    Specifies the provider name.
+  policy_filter.resource_type
+    string    Specifies the resource type.
+  policy_filter.resource_id
+    string    Specifies the resource ID.
+  policy_filter.tag_key
+    string    Specifies the tag key.
+  policy_filter.tag_value
+    string    Specifies the tag value.
+  parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  policy_definition_id
+    string    Specifies the policy ID.
+  created_at
+    string    Specifies the creation time.
+  updated_at
+    string    Specifies the update time.
+```
 
 ## Output Examples
 

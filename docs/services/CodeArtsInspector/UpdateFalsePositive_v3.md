@@ -46,10 +46,10 @@ hcloud CodeArtsInspector UpdateFalsePositive/v3 --skeleton
 ```json
 {
   "body": {
-    "provider": "value",
-    "reason": "value",
-    "vuln_id": "value",
-    "vuln_status": "value"
+    "provider": "string",
+    "reason": "string",
+    "vuln_id": "006e7c21dc390410c2270bf9bebf7b1e",
+    "vuln_status": "false_report"
   },
   "path": {
     "project_id": "value"

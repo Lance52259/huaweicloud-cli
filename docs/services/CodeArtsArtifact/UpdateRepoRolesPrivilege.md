@@ -99,12 +99,12 @@ hcloud CodeArtsArtifact UpdateRepoRolesPrivilege --skeleton
   "body": {
     "privileges": [
       {
-        "area_service_id": "value",
-        "granted_object_path": "value",
-        "granted_object_type_id": "value",
-        "operations": "value",
-        "project_id": "value",
-        "role_id": "value"
+        "area_service_id": "string",
+        "granted_object_path": "string",
+        "granted_object_type_id": "string",
+        "operations": "createrepository",
+        "project_id": "string",
+        "role_id": "string"
       }
     ]
   },

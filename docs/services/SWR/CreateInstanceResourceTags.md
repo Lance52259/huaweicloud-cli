@@ -46,8 +46,8 @@ hcloud SWR CreateInstanceResourceTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

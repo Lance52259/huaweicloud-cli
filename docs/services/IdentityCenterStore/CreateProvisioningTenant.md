@@ -31,6 +31,16 @@ hcloud IdentityCenterStore CreateProvisioningTenant --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  creation_time
+    number    创建时间
+  scim_endpoint
+    string    SCIM终端节点
+  tenant_id
+    string    开启自动预配后生成的全局唯一标识符（ID）
+```
 
 ## 输出示例
 

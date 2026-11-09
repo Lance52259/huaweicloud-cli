@@ -77,10 +77,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dashboard_id": "value",
-    "dashboard_name": "value",
-    "enterprise_id": "value",
-    "row_widget_num": 1
+    "dashboard_id": "db16564943172807wjOmoLy2",
+    "dashboard_name": "Huawei Cloud full-screen monitoring dashboard.",
+    "enterprise_id": "xxxxx-aaa",
+    "row_widget_num": 3
   },
   "path": {
     "project_id": "value"

@@ -46,8 +46,8 @@ hcloud ServiceStage CreateHook/v2 --skeleton
 ```json
 {
   "body": {
-    "secret": "value",
-    "url": "value"
+    "secret": "string",
+    "url": "string"
   },
   "path": {
     "namespace": "value",
@@ -69,6 +69,16 @@ hcloud ServiceStage CreateHook/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    string    hook ID。
+  type
+    string    hook类型。
+  callback_url
+    string    回滚URL。
+```
 
 ## 输出示例
 

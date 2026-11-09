@@ -93,36 +93,36 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "accounts": [
           {}
         ],
-        "action": "value",
+        "action": "**CREATE**: create; **DELETE**: delete; and **ALL**: all data",
         "alert": true,
         "all_accounts": true,
-        "csvc": "value",
-        "csvc_display": "value",
+        "csvc": "hss",
+        "csvc_display": "Server security.",
         "enable": 1,
         "new_account_auto_access": true,
-        "shards": 1,
-        "source_display": "value",
-        "source_id": 1,
-        "source_name": "value",
-        "ttl": 1
+        "shards": 2,
+        "source_display": "HSS alarms.",
+        "source_id": 27,
+        "source_name": "HSS alarms.",
+        "ttl": 180
       }
     ],
-    "dataspace_id": "value",
-    "dataspace_name": "value",
-    "domain_id": "value",
+    "dataspace_id": "a00106ba-bede-453c-8488-b60c70bd6aed",
+    "dataspace_name": "cloudlogs_2b31ed520xxxxxxebedb6e57xxxxxxxx",
+    "domain_id": "0531ed520xxxxxxebedb6e57xxxxxxxx,0531ed520xxxxxxebedb6e57xxxxxxxx",
     "lts_config": [
       {
-        "config_name": "value",
-        "description": "value",
-        "enable": "value",
-        "log_group_id": "value",
-        "log_stream_id": "value",
-        "log_type": "value",
-        "log_type_prefix": "value",
-        "pipe_alias": "value"
+        "config_name": "Configuration.",
+        "description": "Description.",
+        "enable": "ACTIVE",
+        "log_group_id": "dd723a1e-43b4-4964-943c-e43fd1d1bef3",
+        "log_stream_id": "dd723a1e-43b4-4964-943c-e43fd1d1bef3",
+        "log_type": "apig",
+        "log_type_prefix": "lts_secsm_",
+        "pipe_alias": "Pipeline alias."
       }
     ],
-    "workspace_id": "value"
+    "workspace_id": "c22106ba-bede-453c-8488-b60c70bd6aed"
   },
   "path": {
     "project_id": "value"

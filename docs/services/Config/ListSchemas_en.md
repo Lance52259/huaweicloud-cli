@@ -34,6 +34,18 @@ hcloud Config ListSchemas --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].type
+    string    resource type.
+  value.[N].schema
+    object    schema detail.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 
@@ -53,8 +65,7 @@ hcloud Config ListSchemas --cli-profile=profileName --domain_id=value
         "expireTime": "int",
         "ispSpec": "string",
         "serviceBandwidth": "int",
-        "specType": "int",
-        "type": "string"
+        "specType": "int"
       },
       "type": "aad.intances"
     }

@@ -50,8 +50,8 @@ hcloud CodeArtsRepo UpdateMergeRequestVote/v4 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "score": 1
+    "action": "vote",
+    "score": 0
   },
   "path": {
     "merge_request_iid": 1,
@@ -72,6 +72,28 @@ hcloud CodeArtsRepo UpdateMergeRequestVote/v4 --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    打分记录的id。
+  merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  score
+    integer    **参数解释：**
+    分数。
+  author.id
+    integer    **参数解释：**
+    用户id。
+  author.name
+    string    **参数解释：**
+    用户名称。
+  author.username
+    string    **参数解释：**
+    用户名。
+```
 
 ## 输出示例
 

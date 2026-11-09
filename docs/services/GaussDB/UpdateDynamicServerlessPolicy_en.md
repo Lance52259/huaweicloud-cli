@@ -103,8 +103,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "max_vcpus": "value",
-    "min_vcpus": "value",
+    "max_vcpus": 32,
+    "min_vcpus": 2,
     "need_update_nodes_compute_ability": true
   },
   "path": {

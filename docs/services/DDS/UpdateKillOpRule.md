@@ -44,7 +44,7 @@ hcloud DDS UpdateKillOpRule --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "ids": [
       {}
     ]

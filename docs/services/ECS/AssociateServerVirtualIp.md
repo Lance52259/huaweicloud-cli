@@ -51,9 +51,9 @@ hcloud ECS AssociateServerVirtualIp --skeleton
 {
   "body": {
     "nic": {
-      "ip_address": "value",
+      "ip_address": "192.168.0.7",
       "reverse_binding": true,
-      "subnet_id": "value"
+      "subnet_id": "d32019d3-bc6e-4319-9c1d-6722fc136a23"
     }
   },
   "path": {

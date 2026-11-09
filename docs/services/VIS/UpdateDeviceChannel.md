@@ -56,8 +56,8 @@ hcloud VIS UpdateDeviceChannel --skeleton
 ```json
 {
   "body": {
-    "state": "value",
-    "tcp_priority": "value"
+    "state": "ACTIVE",
+    "tcp_priority": ""
   },
   "path": {
     "channel_id": "value",

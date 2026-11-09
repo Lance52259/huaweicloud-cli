@@ -36,7 +36,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --indices
     optional    string    body    The name of the index that needs to be backed up.
   --keepday
-    optional    integer    body    Customize the number of snapshots to retain. The system will automatically delete snapshots that exceed the retention limit at half-past-the-hour. The expiration deletion policy applies only to automatic snapshots that are created at the same frequency as the current automatic snapshot policy.
+    optional    integer    body    -
   --max_restore_bytes_per_seconds
     optional    string    body    Configure the maximum recovery rate (per second) for each node, which means that when the recovery rate exceeds this value, 
     it will be rate-limited to prevent excessive resource consumption due to high rates, thereby affecting system stability. 
@@ -68,18 +68,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency": "value",
-    "base_path": "value",
-    "bucket": "value",
-    "delete_auto": "value",
-    "enable": "value",
-    "frequency": "value",
-    "indices": "value",
-    "keepday": 1,
-    "max_restore_bytes_per_seconds": "value",
-    "max_snapshot_bytes_per_seconds": "value",
-    "period": "value",
-    "prefix": "value"
+    "agency": "usearch",
+    "base_path": "css_repository/Es-name",
+    "bucket": "test-bucket",
+    "delete_auto": "string",
+    "enable": "string",
+    "frequency": "string",
+    "indices": "string",
+    "keepday": 7,
+    "max_restore_bytes_per_seconds": 0,
+    "max_snapshot_bytes_per_seconds": 0,
+    "period": "string",
+    "prefix": "string"
   },
   "path": {
     "cluster_id": "value",

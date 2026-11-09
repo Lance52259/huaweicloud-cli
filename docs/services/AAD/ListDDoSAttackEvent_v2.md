@@ -53,14 +53,14 @@ hcloud AAD ListDDoSAttackEvent/v2 --skeleton
 ```json
 {
   "body": {
-    "attack_flow_low": "value",
-    "attack_flow_up": "value",
-    "attack_status": "value",
-    "end_time": "value",
-    "ip": "value",
-    "limit": 1,
-    "offset": 1,
-    "start_time": "value"
+    "attack_flow_low": 0,
+    "attack_flow_up": 100000000,
+    "attack_status": "normal",
+    "end_time": 1725534190000,
+    "ip": "1.1.1.1",
+    "limit": 44,
+    "offset": 53,
+    "start_time": 1725533589000
   },
   "path": {
     "instance_id": "value"

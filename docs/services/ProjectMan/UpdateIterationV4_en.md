@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "description": "value",
-    "end_time": "value",
-    "name": "value",
-    "over_type": "value",
-    "status": "value"
+    "begin_time": "2020-07-12",
+    "description": "Combining Regions",
+    "end_time": "2020-07-19",
+    "name": "Iteration 1",
+    "over_type": "close",
+    "status": "2"
   },
   "path": {
     "iteration_id": 1,

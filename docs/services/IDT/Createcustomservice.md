@@ -170,88 +170,88 @@ hcloud IDT Createcustomservice --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "createTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "creator": "value",
-      "description": "value",
-      "descriptionEn": "value",
+      "creator": "string",
+      "description": "string",
+      "descriptionEn": "string",
       "gray": true,
-      "id": 1,
-      "kiaguid": "value",
+      "id": 0,
+      "kiaguid": "string",
       "lastUpdateTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
       "master": {
-        "apiNumber": "value",
-        "apiType": "value",
-        "applicationId": "value",
+        "apiNumber": "string",
+        "apiType": "string",
+        "applicationId": "string",
         "createTime": {
-          "date": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "timezoneOffset": 1,
-          "year": 1
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
         },
-        "creator": "value",
-        "id": 1,
+        "creator": "string",
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "day": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "timezoneOffset": 1,
-          "year": 1
+          "date": 0,
+          "day": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "timezoneOffset": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "rdmExtensionType": "value",
+        "modifier": "string",
+        "rdmExtensionType": "string",
         "tagIds": [
           {}
         ],
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "tenantAppId": "value",
-        "tenantNameEn": "value"
+        "tenantAppId": "string",
+        "tenantNameEn": "string"
       },
-      "modifier": "value",
-      "name": "value",
-      "nameEn": "value",
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
       "needAccessControlled": true,
       "needPublishToApiCenter": true,
-      "owner": "value",
-      "rdmExtensionType": "value",
-      "securityLevel": "value",
+      "owner": "string",
+      "rdmExtensionType": "string",
+      "securityLevel": "string",
       "supportPagination": true,
       "tenant": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       }
     }
   },

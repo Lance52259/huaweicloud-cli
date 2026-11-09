@@ -46,12 +46,12 @@ hcloud DataArtsFabricEp CreateRoutingInfo --skeleton
 ```json
 {
   "body": {
-    "cluster_id": "value",
-    "endpoint_id": "value",
-    "route_type": "value",
-    "service_domain_name": "value",
-    "service_port": 1,
-    "vpcep_ip": "value"
+    "cluster_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+    "endpoint_id": "b935d0ef-f4eb-4b95-aff1-9d33ae9f57b6",
+    "route_type": "dashboard",
+    "service_domain_name": "ray-svc.default.svc.cluster.local",
+    "service_port": 32001,
+    "vpcep_ip": "192.168.0.1"
   }
 }
 ```
@@ -68,9 +68,76 @@ hcloud DataArtsFabricEp CreateRoutingInfo --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  route_id
+    string    路由的id
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 202）
+
+```json
+{
+  "route_id": "ac8111bf-3601-4905-8ddd-b41d3e636a4e"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "failed to read http request, please check your input, code: 400, reason: Type mismatch., cause: TypeMismatchException"
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error": {
+    "code": "403",
+    "message": "X-Auth-Token is invalid in the request",
+    "title": "Forbidden"
+  },
+  "error_code": 403,
+  "error_msg": "X-Auth-Token is invalid in the request",
+  "title": "Forbidden"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "common.01000001",
+  "error_msg": "response status exception, code: 404"
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## 常见错误码
 

@@ -123,8 +123,8 @@ hcloud DRS BatchStartJobs/v3 --skeleton
       {
         "is_auto_create_compare": true,
         "is_only_init_task": true,
-        "job_id": "value",
-        "start_time": "value"
+        "job_id": "string",
+        "start_time": "1608188903063"
       }
     ]
   },

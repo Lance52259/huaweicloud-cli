@@ -18,7 +18,7 @@
   --analyzer_id
     required    string    path    分析器的唯一标识符。
   --resource_configurations.[N].actions.[N]
-    required    array<string>    body    当前资源要分析的操作列表。
+    required    array<string>    body    要分析的操作名。
   --resource_configurations.[N].resource
     required    string    body    资源的唯一资源标识符。
 ```
@@ -45,7 +45,7 @@ hcloud IAMAccessAnalyzer CreateResourceConfigurations --skeleton
         "actions": [
           {}
         ],
-        "resource": "value"
+        "resource": "string"
       }
     ]
   },

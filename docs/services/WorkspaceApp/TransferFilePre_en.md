@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file_acc_code": "value",
-    "file_code": "value",
-    "file_name": "value",
-    "file_system_name": "value",
-    "user_name": "value"
+    "file_acc_code": "1a2Iu1qe",
+    "file_code": "4323sd2sa7d11as151da1sd26",
+    "file_name": "study.txt",
+    "file_system_name": "b3253213-f9ab-48c5-9d4e-2c4dfd995b84",
+    "user_name": "user001"
   },
   "path": {
     "project_id": "value"

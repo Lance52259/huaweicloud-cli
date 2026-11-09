@@ -73,8 +73,8 @@ hcloud ServiceStage ShowJobDetail/v2 --cli-profile=profileName --cli-jsonInput=r
 Successful response (HTTP 200) fields:
 
 ```text
-  job
-    string    -
+  task_count
+    integer    Number of tasks.
   job.CREATED_BY
     string    Creator.
   job.EXECUTION_STATUS
@@ -93,27 +93,23 @@ Successful response (HTTP 200) fields:
     string    Tenant's project ID.
   job.SERVICE_INSTANCE_ID
     string    Instance ID.
-  task_count
-    integer    Number of tasks.
-  tasks
-    array    Deployment task list.
-  tasks.CREATED_AT
+  tasks.[N].CREATED_AT
     string    Creation time.
-  tasks.LAST_HEALTH_CHECK
+  tasks.[N].LAST_HEALTH_CHECK
     string    Health check time
-  tasks.MESSAGES
+  tasks.[N].MESSAGES
     string    Message.
-  tasks.OWNER_ID
+  tasks.[N].OWNER_ID
     string    Creator ID.
-  tasks.TASK_ID
+  tasks.[N].TASK_ID
     string    Task ID.
-  tasks.TASK_INDEX
+  tasks.[N].TASK_INDEX
     integer    Task index.
-  tasks.TASK_NAME
+  tasks.[N].TASK_NAME
     string    Task name.
-  tasks.TASK_STATUS
+  tasks.[N].TASK_STATUS
     string    The task status.
-  tasks.TASK_TYPE
+  tasks.[N].TASK_TYPE
     string    Task type.
 ```
 
@@ -148,6 +144,26 @@ Successful response (HTTP 200) fields:
       "TASK_TYPE": "string"
     }
   ]
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

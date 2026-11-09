@@ -51,8 +51,8 @@ hcloud DSC BatchAddDataMask --skeleton
     ],
     "mask_strategies": [
       {
-        "algorithm": "value",
-        "name": "value",
+        "algorithm": "SHA256",
+        "name": "string",
         "parameters": {
           "{*}": "value"
         }

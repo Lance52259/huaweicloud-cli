@@ -77,6 +77,32 @@ hcloud APIG ListEndpointConnections/v2 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  connections.[N].created_at
+    string    Connection creation time. UTC time in the format YYYY-MM-DDTHH:MM:SSZ.
+  connections.[N].domain_id
+    string    Domain ID.
+  connections.[N].id
+    string    Connection ID.
+  connections.[N].marker_id
+    integer    Connection packet ID.
+  connections.[N].status
+    string    Connection status.
+    - pendingAcceptance
+    - creating
+    - accepted
+    - rejected
+    - failed
+    - deleting
+  connections.[N].updated_at
+    string    Connection update time. UTC time in the format YYYY-MM-DDTHH:MM:SSZ.
+```
 
 ## Output Examples
 

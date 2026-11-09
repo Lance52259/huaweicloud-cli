@@ -19,15 +19,16 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
-  --access_site.[N]
-    optional    array<string>    query    -
-  --fields.[N]
-    optional    array<string>    query    -
-  --id.[N]
-    optional    array<string>    query    -
-  --instance_type.[N]
-    optional    array<string>    query    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
+  --access_site
+    optional    array    query    根据接入点过滤
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
+  --id
+    optional    array    query    根据资源ID过滤
+  --instance_type
+    optional    array    query    根据实例类型过滤
   --limit
     optional    integer    query    每页条数
   --marker
@@ -36,18 +37,18 @@
     optional    integer    query    分页起始点
   --page_reverse
     optional    boolean    query    翻页方向
-  --public_border_group.[N]
-    optional    array<string>    query    -
-  --region_id.[N]
-    optional    array<string>    query    -
-  --remote_endpoint.[N]
-    optional    array<string>    query    -
-  --sort_dir.[N]
-    optional    array<string>    query    排序的方向，倒序或者正序
-  --sort_key.[N]
-    optional    array<string>    query    按照sort_key指定的字段排序
-  --status.[N]
-    optional    array<string>    query    -
+  --public_border_group
+    optional    array    query    根据边缘信息过滤，中心站点or边缘站点
+  --region_id
+    optional    array    query    根据region_id过滤
+  --remote_endpoint
+    optional    array    query    根据远端的地址过滤
+  --sort_dir
+    optional    array    query    排序的方向，倒序或者正序
+  --sort_key
+    optional    array    query    按照sort_key指定的字段排序
+  --status
+    optional    array    query    根据资源状态过滤
 ```
 
 ## 请求示例
@@ -70,38 +71,38 @@ hcloud GEIP ListSupportRegions --skeleton
     "domain_id": "value"
   },
   "query": {
-    "access_site.[N]": [
+    "access_site": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "instance_type.[N]": [
+    "instance_type": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
     "offset": 1,
     "page_reverse": true,
-    "public_border_group.[N]": [
+    "public_border_group": [
       "value1"
     ],
-    "region_id.[N]": [
+    "region_id": [
       "value1"
     ],
-    "remote_endpoint.[N]": [
+    "remote_endpoint": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -120,6 +121,37 @@ hcloud GEIP ListSupportRegions --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  support_regions.[N].id
+    string    域弹性公网IP支持绑定的Region限制的ID
+  support_regions.[N].instance_type
+    string    支持绑定的实例类型
+  support_regions.[N].access_site
+    string    接入点信息
+  support_regions.[N].region_id
+    string    region_id
+  support_regions.[N].public_border_group
+    string    - 功能说明：表示中心站点资源或者边缘站点资源
+    - 取值范围：center、边缘站点名称
+  support_regions.[N].remote_endpoint
+    string    remote_endpoint
+  support_regions.[N].status
+    string    状态
+  support_regions.[N].created_at
+    string    创建时间
+  support_regions.[N].updated_at
+    string    更新时间
+  page_info.next_marker
+    string    翻页时，作为后一页的marker取值
+  page_info.previous_marker
+    string    翻页时，作为前一页的marker取值
+  page_info.current_count
+    integer    当前页的数据总数
+```
 
 ## 输出示例
 

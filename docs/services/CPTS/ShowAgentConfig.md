@@ -46,11 +46,11 @@ hcloud CPTS ShowAgentConfig --skeleton
 ```json
 {
   "body": {
-    "address": "value",
-    "agent_id": "value",
-    "alias": "value",
-    "app_id": 1,
-    "version": "value"
+    "address": "192.168.1.1",
+    "agent_id": 106,
+    "alias": "string",
+    "app_id": 3,
+    "version": "0.3.2"
   },
   "path": {
     "project_id": "value"

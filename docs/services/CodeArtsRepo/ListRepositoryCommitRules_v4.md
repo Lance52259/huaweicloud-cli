@@ -40,6 +40,144 @@ hcloud CodeArtsRepo ListRepositoryCommitRules/v4 --cli-profile=profileName --rep
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    主键ID。
+    **取值范围：**
+    不涉及。
+  [N].repository_id
+    integer    **参数解释：**
+    仓库ID。
+    **取值范围：**
+    不涉及。
+  [N].commit_message_regex
+    string    **参数解释：**
+    提交信息匹配规则。
+  [N].commit_message_negative_regex
+    string    **参数解释：**
+    提交信息负面匹配规则。
+  [N].prohibited_file_name_regex
+    string    **参数解释：**
+    禁止提交的文件名称。
+  [N].author_email_regex
+    string    **参数解释：**
+    提交人邮箱地址。
+  [N].max_file_size
+    integer    **参数解释：**
+    单文件大小限制（MB）。
+  [N].allowed_max_file_size
+    integer    **参数解释：**
+    允许的最大单文件大小（MB）。
+  [N].effective_date
+    string    **参数解释：**
+    规则生效时间。
+  [N].binary_gate_enabled
+    boolean    **参数解释：**
+    是否禁止新增二进制文件（对特权用户无效）。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，禁止新增二进制文件。
+    - false，允许新增二进制文件。
+  [N].privileged_users.[N].id
+    integer    **参数解释：**
+     用户id
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].name
+    string    **参数解释：**
+     用户名称
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].username
+    string    **参数解释：**
+     用户名
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active，激活。
+    - blocked，禁用。
+  [N].privileged_users.[N].service_license_status
+    integer    **参数解释：**
+     服务级权限状态 0：停用 1：启用
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].name_cn
+    string    **参数解释：**
+     用户中文名称
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].nick_name
+    string    **参数解释：**
+     用户昵称
+    **约束限制：**
+    不涉及。
+  [N].privileged_users.[N].tenant_name
+    string    **参数解释：**
+     租户名称
+    **约束限制：**
+    不涉及。
+  [N].allowed_modify_binary
+    boolean    **参数解释：**
+    是否允许修改二进制文件（对特权用户无效）。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    - true，允许修改二进制文件。
+    - false，禁止修改二进制文件。
+  [N].allowed_binary_file_name_regex
+    string    **参数解释：**
+    二进制文件白名单（可直接入库的文件）。
+  [N].author_regex
+    string    **参数解释：**
+    提交人。
+  [N].updated_at
+    string    **参数解释：**
+    更新时间。
+  [N].name
+    string    **参数解释：**
+    规则名称。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  [N].branch_name
+    string    **参数解释：**
+    分支规则。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  [N].created_at
+    string    **参数解释：**
+    创建时间。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  [N].skip_rule_check
+    boolean    **参数解释：**
+    跳过规则检测。
+    **约束限制：**
+    仅CR仓库支持此参数。
+  [N].skip_rule_end_date
+    string    **参数解释：**
+    跳过规则检测失效时间， 例如: 2025-8-19。
+    **约束限制：**
+    仅CR仓库支持此参数。
+```
 
 ## 输出示例
 

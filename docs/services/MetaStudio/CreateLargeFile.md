@@ -57,12 +57,12 @@ hcloud MetaStudio CreateLargeFile --skeleton
 ```json
 {
   "body": {
-    "asset_file_category": "value",
-    "asset_id": "value",
-    "file_multipart_count": 1,
-    "file_name": "value",
-    "file_size": 1,
-    "file_type": "value"
+    "asset_file_category": "OTHER",
+    "asset_id": "8cb2f48a2cb006154794741933421100",
+    "file_multipart_count": 2,
+    "file_name": "a.jpg",
+    "file_size": 1024,
+    "file_type": "jpg"
   },
   "path": {
     "project_id": "value"

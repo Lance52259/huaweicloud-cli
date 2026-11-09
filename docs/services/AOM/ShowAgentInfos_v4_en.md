@@ -53,8 +53,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "ecs_id_list": [
       {}
     ],
-    "page": 1,
-    "page_size": 1
+    "page": 0,
+    "page_size": 0
   }
 }
 ```

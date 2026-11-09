@@ -57,10 +57,10 @@ hcloud IAM KeystoneCreateMapping/v3 --skeleton
           "local": [
             {
               "group": {
-                "name": "value"
+                "name": "admin"
               },
               "user": {
-                "name": "value"
+                "name": "{0}"
               }
             }
           ],
@@ -72,8 +72,8 @@ hcloud IAM KeystoneCreateMapping/v3 --skeleton
               "not_any_of": [
                 {}
               ],
-              "regex": true,
-              "type": "value"
+              "regex": false,
+              "type": "UserName"
             }
           ]
         }

@@ -62,16 +62,16 @@ hcloud BSS CreateSubCustomer --skeleton
 ```json
 {
   "body": {
-    "cooperation_type": "value",
-    "domain_name": "value",
+    "cooperation_type": "1",
+    "domain_name": "test",
     "include_association_result": true,
-    "indirect_partner_id": "value",
-    "is_close_market_ms": "value",
-    "mobile_phone": "value",
-    "password": "value",
-    "verification_code": "value",
-    "xaccount_id": "value",
-    "xaccount_type": "value"
+    "indirect_partner_id": "a0d736359ada40aab6502d1a828c1809",
+    "is_close_market_ms": "true",
+    "mobile_phone": "189xxxxxxxx",
+    "password": "xxxxxxx",
+    "verification_code": "253xxx",
+    "xaccount_id": "35reyxxxx",
+    "xaccount_type": "xxx_IDP"
   }
 }
 ```

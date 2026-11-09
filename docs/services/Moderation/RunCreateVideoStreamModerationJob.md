@@ -177,16 +177,16 @@ hcloud Moderation RunCreateVideoStreamModerationJob --skeleton
     "audio_categories": [
       {}
     ],
-    "callback": "value",
+    "callback": "http://xxxx",
     "data": {
-      "frame_interval": 1,
-      "url": "value"
+      "frame_interval": 0,
+      "url": "string"
     },
-    "event_type": "value",
+    "event_type": "default",
     "image_categories": [
       {}
     ],
-    "seed": "value"
+    "seed": "string"
   },
   "path": {
     "project_id": "value"

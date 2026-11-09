@@ -46,8 +46,8 @@ hcloud Workspace UpdateSkillPackage --skeleton
 ```json
 {
   "body": {
-    "package_status": "value",
-    "remark": "value"
+    "package_status": "PUBLISHED",
+    "remark": "Updated remark"
   },
   "path": {
     "package_id": "value",

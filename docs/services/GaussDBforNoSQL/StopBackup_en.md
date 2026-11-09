@@ -40,6 +40,12 @@ hcloud GaussDBforNoSQL StopBackup --cli-profile=profileName --project_id=value -
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    ID of the workflow for stopping a backup。
+```
 
 ## Output Examples
 

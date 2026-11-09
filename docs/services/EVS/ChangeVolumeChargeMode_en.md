@@ -54,14 +54,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "bss_param": {
-      "charging_mode": "value",
-      "is_auto_pay": true,
-      "is_auto_renew": true,
+      "charging_mode": "prepaid",
+      "is_auto_pay": false,
+      "is_auto_renew": false,
       "period_num": 1,
-      "period_type": "value",
-      "promoinfo": "value"
+      "period_type": "month",
+      "promoinfo": "string"
     },
-    "server_id": "value",
+    "server_id": "string",
     "volume_ids": [
       {}
     ]

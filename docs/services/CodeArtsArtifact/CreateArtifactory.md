@@ -48,13 +48,13 @@ hcloud CodeArtsArtifact CreateArtifactory --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "format": "value",
-    "includes_pattern": "value",
-    "project_id": "value",
-    "repository_name": "value",
-    "share_right": "value",
-    "type": "value"
+    "description": "string",
+    "format": "string",
+    "includes_pattern": "string",
+    "project_id": "string",
+    "repository_name": "string",
+    "share_right": "string",
+    "type": "string"
   }
 }
 ```

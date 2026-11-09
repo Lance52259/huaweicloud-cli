@@ -25,6 +25,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
     **Default Value**: N/A.
+  --config
+    required    string    body    **Parameter Description**: RayJob type configuration information. key is the config item name, value is the config item value.
+    **Constraints**: N/A.
   --config.entrypoint
     required    string    body    **Parameter Description**: Run Ray Job main script.
     **Constraints**: N/A.
@@ -34,6 +37,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    body    **Parameter Description**: Endpoint name.
     **Constraints**: N/A.
     **Value Range**: Length is 1-63 characters. Combination of lowercase letters, numbers, hyphens. Starts with a letter, ends with a letter or number.
+    **Default Value**: N/A.
+  --name
+    required    string    body    **Parameter Description**: JobName.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-47 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
   --name
     required    string    body    **Parameter Description**: JobName.
@@ -50,14 +58,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A.
     **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
     **Default Value**: N/A.
+  --config.job_config
+    optional    string    body    -
   --config.job_config.raycluster_endpoint_name.[N]
     optional    array<string>    body    **Parameter Description**: Ray cluster endpoint where the job will run list, can set multiple.
     **Constraints**: N/A.
     **Value Range**: Each element minimum length 1, maximum length 63.
     **Default Value**: N/A.
   --config.job_config.task_resources.[N]
-    optional    array<string>    body    **Parameter Description**: Required resources in the cluster specification.
-    **Constraints**: Minimum value is 1, maximum value is 4.
+    optional    array<string>    body    **Parameter Description**: Resource type can include: NPU, CPU, GPU, MEM.
+    **Constraints**: N/A.
+    **Value Range**: Minimum length 3, maximum length 3.
+    **Default Value**: N/A.
   --config.metadata.{*}
     optional    string    body    **Parameter Description**: User-defined job metadata (key-value pairs).
     **Constraints**: Number of key-value pairs is 0-255. key and value cannot be empty, length does not exceed 255 characters 。
@@ -75,6 +87,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Default Value**: 30。
   --config.rayjob_strategy.running_timeout
     optional    integer    body    Job execution timeout. If the job has not finished after this time, the job will be cancelled and marked as failed. Default value is -1, meaning no execution timeout is configured. Minimum is 10 minutes, maximum is 7 days. Unit: minutes. Value range is -1 to 10080 (-1 means no timeout), in minutes.
+  --config.resource_config.head_resource_spec
+    optional    string    body    **Parameter Description**: headResource configuration.
+    **Constraints**: Only configured when submitting jobs to RayJob endpoints.
   --config.resource_config.head_resource_spec.cpu
     optional    integer    body    **Parameter Description**: CPU core count, in millicores.
     **Constraints**: N/A.
@@ -144,8 +159,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Parameter Description**: Environment variables to set. key is the variable name, value is the variable value, both String type.
     **Constraints**: N/A.
   --config.runtime_env.pip.[N]
-    optional    array<string>    body    **Parameter Description**: List of pip packages to install.
-    **Constraints**: Minimum count 0, maximum count 1023.
+    optional    array<string>    body    **Parameter Description**: pip package item.
+    **Constraints**: N/A.
+    **Value Range**: Minimum length 1, maximum length 127.
+    **Default Value**: N/A.
   --config.runtime_env.working_dir
     optional    string    body    **Parameter Description**: Working directory where the code will run.
     **Constraints**: Must be a remote URI, such as OBS path.
@@ -155,6 +172,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Parameter Description**: Description information.
     **Constraints**: N/A.
     **Value Range**: Length is 0-1024 characters, combination of Chinese characters, English letters, numbers, underscores, hyphens, dots, and spaces.
+    **Default Value**: N/A.
+  --description
+    optional    string    body    **Parameter Description**: Description information.
+    **Constraints**: N/A.
+    **Value Range**: 0~1024。
     **Default Value**: N/A.
 ```
 
@@ -176,10 +198,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "config": {
-      "entrypoint": "value",
+      "entrypoint": "string",
       "image": {
-        "image_id": "value",
-        "image_version_id": "value"
+        "image_id": "string",
+        "image_version_id": "string"
       },
       "job_config": {
         "raycluster_endpoint_name": [
@@ -193,28 +215,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       },
       "rayjob_strategy": {
-        "max_retry": 1,
-        "queued_timeout": 1,
-        "retry_delay": 1,
-        "running_timeout": 1
+        "max_retry": 0,
+        "queued_timeout": 0,
+        "retry_delay": 0,
+        "running_timeout": 0
       },
       "resource_config": {
         "head_resource_spec": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         },
         "worker_resource_spec": [
           {
-            "cpu": 1,
+            "cpu": 0,
             "enable_autoscaling": true,
-            "gpu": 1,
-            "memory": 1,
-            "npu": 1,
-            "worker_max_replicas": 1,
-            "worker_min_replicas": 1,
-            "worker_replicas": 1
+            "gpu": 0,
+            "memory": 0,
+            "npu": 0,
+            "worker_max_replicas": 0,
+            "worker_min_replicas": 0,
+            "worker_replicas": 0
           }
         ]
       },
@@ -228,12 +250,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "pip": [
           {}
         ],
-        "working_dir": "value"
+        "working_dir": "string"
       }
     },
-    "description": "value",
-    "endpoint_name": "value",
-    "name": "value"
+    "description": {},
+    "endpoint_name": "string",
+    "name": {}
   },
   "path": {
     "workspace_id": "value"
@@ -253,6 +275,13 @@ hcloud AIDataLake RunRayJob --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Parameter Description**: Job ID.
+    **Value Range**: Length is 1-36 characters, combination of English letters, numbers and hyphens.
+```
 
 ## Output Examples
 

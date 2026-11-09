@@ -35,6 +35,30 @@ hcloud TICS ListNodes --cli-profile=profileName --project_id=value --league_id=v
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].create_time
+    string    创建时间
+  lists.[N].ha_mode
+    string    主备模式，ACTIVE.主，STANDBY.备
+  lists.[N].ne_deploy_type
+    string    网元部署类型，CCE.容器集群部署，IEF.边缘部署
+  lists.[N].ne_node_type
+    string    节点类型,AGENT.计算节点，AGG.聚合节点，AGG_MANAGER.聚合器管理节点,SERVER.控制节点
+  lists.[N].ne_status
+    string    网元状态，INIT.初始化,UNKNOWN.未知,OFFLINE.离线,ONLINE.在线,FAULT.故障,TRUSTING.互信中,TRUST.已互信
+  lists.[N].node_id
+    string    节点id
+  lists.[N].node_name
+    string    节点名称
+  lists.[N].partner_alias
+    string    合作方别名
+  lists.[N].update_time
+    string    更新时间
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

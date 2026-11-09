@@ -50,13 +50,13 @@ hcloud eiHealth UpdateUserSetting/v1 --skeleton
 ```json
 {
   "body": {
-    "operation": "value",
+    "operation": "OPEN",
     "settings": {
-      "cpu_quota": 1,
-      "job_quota": 1,
+      "cpu_quota": 50,
+      "job_quota": 10,
       "job_timeout": 1,
-      "mem_quota": 1,
-      "projects_per_user": 1
+      "mem_quota": 128,
+      "projects_per_user": 2
     }
   },
   "path": {

@@ -70,26 +70,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "create_rules": [
       {
-        "category_id": "value",
-        "combine_expression": "value",
-        "description": "value",
+        "category_id": "string",
+        "combine_expression": "string",
+        "description": "string",
         "enable": true,
-        "method": "value",
-        "name": "value",
-        "secrecy_level_id": "value",
+        "method": "COMBINE",
+        "name": "string",
+        "secrecy_level_id": "string",
         "single_expressions": [
           {
-            "algorithm_type": "value",
-            "builtin_rule_id": "value",
-            "expression": "value",
-            "match_type": "value",
-            "rule_code": "value"
+            "algorithm_type": "REGEX",
+            "builtin_rule_id": "string",
+            "expression": "string",
+            "match_type": "CONTENT",
+            "rule_code": "string"
           }
         ]
       }
     ],
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "rule_ids": [
       {}
     ]

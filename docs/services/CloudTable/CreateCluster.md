@@ -84,29 +84,29 @@ hcloud CloudTable CreateCluster --skeleton
 {
   "body": {
     "cluster": {
-      "auth_mode": "value",
+      "auth_mode": "string",
       "datastore": {
-        "type": "value",
-        "version": "value"
+        "type": "hbase",
+        "version": "1.0.6"
       },
       "enable_lemon": true,
       "enable_openTSDB": true,
       "instance": {
-        "availability_zone": "value",
-        "cu_num": 1,
-        "lemon_num": 1,
+        "availability_zone": "kvmxen.dc1",
+        "cu_num": 2,
+        "lemon_num": 0,
         "nics": [
           {
-            "net_id": "value",
-            "security_group_id": "value"
+            "net_id": "47a5bb30-450a-4300-8949-f1e1b049305c",
+            "security_group_id": "0151bc62-4016-46af-af5e-cab8d9e66382"
           }
         ],
-        "tsd_num": 1
+        "tsd_num": 0
       },
-      "name": "value",
-      "storage_size": 1,
-      "storage_type": "value",
-      "vpc_id": "value"
+      "name": "cloudtable-interfacetest1",
+      "storage_size": 800,
+      "storage_type": "ULTRAHIGH",
+      "vpc_id": "23af42c2-f57f-499f-8a2f-a934bd05b8b3"
     }
   },
   "path": {

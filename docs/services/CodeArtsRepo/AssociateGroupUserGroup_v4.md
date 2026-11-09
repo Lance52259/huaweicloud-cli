@@ -39,6 +39,20 @@ hcloud CodeArtsRepo AssociateGroupUserGroup/v4 --cli-profile=profileName --proje
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  success.[N].id
+    string    用户id
+  success.[N].iam_id
+    string    iam_id
+  success.[N].name
+    string    成员名字
+  failure.[N].iam_id
+    string    iam_id
+  failure.[N].message.[N]
+    array<string>    失败原因
+```
 
 ## 输出示例
 

@@ -38,6 +38,42 @@ hcloud AIDataLake ShowSparkOperatorState --cli-profile=profileName --operation_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  status
+    string    **Parameter Description**: Operation status, used to identify the current execution status of the asynchronous operation.
+    **Value Range**: 
+      - RUNNING: Running.
+      - FAILED: Failed.
+      - SUCCESS: Success.
+  operator_info
+    string    **Parameter Description**: Operation detail description.
+  operator_info.type
+    string    -
+  operator_info.type
+    string    **Parameter Description**: Job type.
+    **Constraints**: Fixed value is RESTART_CLUSTER。
+    **Value Range**: N/A.
+    **Default Value**: RESTART_CLUSTER。
+  operator_info.endpoint_name
+    string    **Parameter Description**: SparkSqlEndpoint name.
+    **Value Range**: Can only consist of lowercase letters, numbers and hyphens, must start with a lowercase letter and end with a lowercase letter or number, with length is 1-63 characters.
+  operator_info.restart_strategy
+    string    **Parameter Description**: Cluster restart policy, used to specify the restart method.
+    **Value Range**:         
+    - FORCE: Force restart, does not wait for running jobs to complete.
+    - GRACEFUL: Graceful restart, waits for all running jobs to complete before restarting.
+  message
+    string    **Parameter Description**: Operation description information, including operation status description or error on failure message.
+    **Value Range**: Length is 0-1024 characters.
+  create_time
+    integer    **Parameter Description**: Operation creation time, used to record the operation submission time.
+    **Value Range**: Unix timestamp, in milliseconds, value range is 0-9223372036854775807.
+  end_time
+    integer    **Parameter Description**: Operation end time, used to record the operation completion time.
+    **Value Range**: Unix timestamp, in milliseconds, value range is 0-9223372036854775807.
+```
 
 ## Output Examples
 

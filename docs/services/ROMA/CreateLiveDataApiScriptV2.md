@@ -86,17 +86,17 @@ hcloud ROMA CreateLiveDataApiScriptV2 --skeleton
 ```json
 {
   "body": {
-    "api_type": "value",
+    "api_type": "data",
     "scripts": [
       {
-        "content": "value",
-        "ds_id": "value",
-        "ds_name": "value",
-        "ds_type": "value",
+        "content": "string",
+        "ds_id": "string",
+        "ds_name": "string",
+        "ds_type": "oracle",
         "enable_preparestatement": true,
         "enable_result_paging": true,
-        "object_name": "value",
-        "type": "value"
+        "object_name": "string",
+        "type": "string"
       }
     ]
   },

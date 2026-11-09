@@ -42,10 +42,10 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
   message
     string    System prompt. If execution succeeds, the message may be left blank.
-  rows
-    array    Table content to be previewed.
-  schema
-    array    Column name and type of a table.
+  rows.[N]
+    array<object>    Table content to be previewed.
+  schema.[N]
+    array<object>    Column name and type of a table.
 ```
 
 ## Output Examples

@@ -20,7 +20,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --mc_switch
     required    boolean    body    Whether to enable message notifications.
   --smn_topic_urns.[N]
-    required    array<string>    body    -
+    required    array<string>    body    URN list of SMN topics configured for message notifications.
 ```
 
 ## Examples

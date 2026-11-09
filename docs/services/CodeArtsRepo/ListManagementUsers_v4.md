@@ -40,6 +40,30 @@ hcloud CodeArtsRepo ListManagementUsers/v4 --cli-profile=profileName --repositor
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].name
+    string    **参数解释：**
+    成员名称。
+    **取值范围：**
+    不涉及。
+  [N].username
+    string    **参数解释：**
+    用户名。
+    **取值范围：**
+    不涉及
+  [N].nick_name
+    string    **参数解释：**
+    昵称。
+    **取值范围：**
+    不涉及
+  [N].tenant_name
+    string    **参数解释：**
+    租户名称。
+    **取值范围：**
+    不涉及
+```
 
 ## 输出示例
 

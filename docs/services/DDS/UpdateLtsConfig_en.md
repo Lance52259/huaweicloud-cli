@@ -49,10 +49,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "lts_configs": [
       {
-        "instance_id": "value",
-        "log_type": "value",
-        "lts_group_id": "value",
-        "lts_stream_id": "value"
+        "instance_id": "520c58ba00a3497e97ce0b9604874dd6in02",
+        "log_type": "audit_log",
+        "lts_group_id": "ec6dc499-1a63-4229-a0c2-a2afa8bcfc95",
+        "lts_stream_id": "cae69d2e-378b-41dd-b3c9-3ca1cd5335bc"
       }
     ]
   },

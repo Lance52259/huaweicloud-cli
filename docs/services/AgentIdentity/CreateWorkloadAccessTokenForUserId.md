@@ -35,7 +35,7 @@ hcloud AgentIdentity CreateWorkloadAccessTokenForUserId --cli-profile=profileNam
 
 ```text
   workload_access_token
-    string    -
+    string    An opaque token representing the identity of both the workload and the user (or just the workload if not acting on behalf of a user)
 ```
 
 ## 输出示例

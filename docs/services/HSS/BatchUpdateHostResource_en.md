@@ -96,13 +96,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "cpu_limit": "value",
+    "cpu_limit": "0.2",
     "host_ids": [
       {}
     ],
-    "mem_limit": "value",
-    "mode": "value",
-    "operate_all": true
+    "mem_limit": "800",
+    "mode": "default",
+    "operate_all": false
   },
   "path": {
     "project_id": "value"

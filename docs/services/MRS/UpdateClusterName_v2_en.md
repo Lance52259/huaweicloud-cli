@@ -33,6 +33,12 @@ hcloud MRS UpdateClusterName/v2 --cli-profile=profileName --project_id=value --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  result
+    string    Operation result of the mapping update request. Value **succeeded** indicates that the operation is successful, and value **failed** indicates that the operation fails.
+```
 
 ## Output Examples
 
@@ -41,14 +47,6 @@ hcloud MRS UpdateClusterName/v2 --cli-profile=profileName --project_id=value --c
 ```json
 {
   "result": "succeeded"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "string",
-  "error_msg": "string"
 }
 ```
 

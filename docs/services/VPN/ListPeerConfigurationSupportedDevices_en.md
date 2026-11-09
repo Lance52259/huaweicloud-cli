@@ -32,16 +32,14 @@ hcloud VPN ListPeerConfigurationSupportedDevices --cli-profile=profileName --pro
 Successful response (HTTP 200) fields:
 
 ```text
+  supported_devices.[N].vendor
+    string    Device Vendor
+  supported_devices.[N].platform
+    string    Device Model
+  supported_devices.[N].version
+    string    Device Version
   request_id
     string    Specifies a request ID.
-  supported_devices
-    array    -
-  supported_devices.platform
-    string    Device Model
-  supported_devices.vendor
-    string    Device Vendor
-  supported_devices.version
-    string    Device Version
 ```
 
 ## Output Examples

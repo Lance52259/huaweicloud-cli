@@ -48,14 +48,14 @@ hcloud FunctionGraph CreateFunctionApp --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
+    "agency_name": "string",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
     "params": {
       "{*}": "value"
     },
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "project_id": "value"

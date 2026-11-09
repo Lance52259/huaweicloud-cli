@@ -110,12 +110,12 @@ hcloud MetaStudio CreateFile --skeleton
 ```json
 {
   "body": {
-    "asset_file_category": "value",
-    "asset_id": "value",
-    "file_md5": "value",
-    "file_name": "value",
-    "file_size": 1,
-    "file_type": "value"
+    "asset_file_category": "COVER",
+    "asset_id": "8cb2f48a2cb006154794741933421100",
+    "file_md5": "E0IDqxXnAWKK8NUlfiZ8Mw==",
+    "file_name": "a.jpg",
+    "file_size": 1024,
+    "file_type": "jpg"
   },
   "path": {
     "project_id": "value"

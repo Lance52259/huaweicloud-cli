@@ -31,6 +31,14 @@ hcloud GaussDBforNoSQL CheckWeekPassword --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  weak
+    boolean    Whether the password is a weak password.
+    - true: It is a weak password.
+    - false: It is not a weak password.
+```
 
 ## Output Examples
 
@@ -39,22 +47,6 @@ hcloud GaussDBforNoSQL CheckWeekPassword --cli-profile=profileName --project_id=
 ```json
 {
   "weak": false
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

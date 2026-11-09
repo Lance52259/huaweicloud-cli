@@ -44,8 +44,8 @@ hcloud ER UpdateFlowLog --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "er_id": "value",
@@ -67,6 +67,40 @@ hcloud ER UpdateFlowLog --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  flow_log.id
+    string    流日志ID
+  flow_log.name
+    string    流日志名称
+  flow_log.description
+    string    流日志描述
+  flow_log.project_id
+    string    流日志任务创建者项目ID
+  flow_log.resource_type
+    string    采集的资源类型:attachment
+  flow_log.resource_id
+    string    采集的资源ID
+  flow_log.log_group_id
+    string    日志组ID
+  flow_log.log_stream_id
+    string    日志流ID
+  flow_log.log_store_type
+    string    流日志存储类型
+  flow_log.log_aggregation_interval
+    integer    日志聚合时间，单位s，取值范围：60-600
+  flow_log.created_at
+    string    创建时间
+  flow_log.updated_at
+    string    更新时间
+  flow_log.state
+    string    日志资源状态:pending|available|modifying|deleting|deleted|failed
+  flow_log.enabled
+    boolean    日志开关:true|false
+  request_id
+    string    请求id
+```
 
 ## 输出示例
 

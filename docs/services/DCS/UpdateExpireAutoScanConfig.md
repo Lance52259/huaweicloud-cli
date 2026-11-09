@@ -49,10 +49,10 @@ hcloud DCS UpdateExpireAutoScanConfig --skeleton
 {
   "body": {
     "enable_auto_scan": true,
-    "first_scan_at": "value",
-    "interval": 1,
-    "scan_keys_count": 1,
-    "timeout": 1
+    "first_scan_at": "2023-02-07T15:00:05.000Z",
+    "interval": 86400,
+    "scan_keys_count": 10,
+    "timeout": 172800
   },
   "path": {
     "instance_id": "value",

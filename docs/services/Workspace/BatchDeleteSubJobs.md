@@ -40,7 +40,7 @@ hcloud Workspace BatchDeleteSubJobs --skeleton
 ```json
 {
   "body": {
-    "delete_by_status": "value",
+    "delete_by_status": "string",
     "job_ids": [
       {}
     ]

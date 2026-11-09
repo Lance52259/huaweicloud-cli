@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enable": true,
-    "pass_word": "value",
-    "protocol": "value",
+    "pass_word": "string",
+    "protocol": "private_plain_enable",
     "sasl_enabled_mechanisms": [
       {}
     ],
-    "user_name": "value"
+    "user_name": "string"
   },
   "path": {
     "engine": "value",

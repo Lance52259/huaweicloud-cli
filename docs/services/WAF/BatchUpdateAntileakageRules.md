@@ -78,22 +78,22 @@ hcloud WAF BatchUpdateAntileakageRules --skeleton
 {
   "body": {
     "action": {
-      "category": "value"
+      "category": "block"
     },
-    "category": "value",
+    "category": "code",
     "contents": [
       {}
     ],
-    "description": "value",
+    "description": "string",
     "policy_rule_ids": [
       {
-        "policy_id": "value",
+        "policy_id": "string",
         "rule_ids": [
           {}
         ]
       }
     ],
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -65,15 +65,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
-    "limit": 1,
+    "end_time": "string",
+    "limit": 0,
     "mapper_ids": [
       {}
     ],
-    "mapping_id": "value",
-    "name": "value",
-    "offset": 1,
-    "start_time": "value"
+    "mapping_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "name": "Brute-force attack preprocessing.",
+    "offset": 0,
+    "start_time": "string"
   },
   "path": {
     "project_id": "value",

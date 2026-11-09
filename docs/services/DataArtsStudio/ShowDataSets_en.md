@@ -68,25 +68,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "filter": {
-      "attribute": "value",
-      "condition": "value",
-      "operator": "value",
+      "attribute": "base.DataAsset.sourceType",
+      "condition": "OR",
+      "operator": "IN",
       "value": [
         {}
       ]
     },
-    "limit": 1,
-    "offset": 1,
-    "owner": "value",
-    "query": "value",
+    "limit": 0,
+    "offset": 0,
+    "owner": "string",
+    "query": "string",
     "query_privilege": true,
     "relationship_attributes": [
       {}
     ],
     "sort": [
       {
-        "attribute": "value",
-        "order": "value"
+        "attribute": "string",
+        "order": "string"
       }
     ]
   },

@@ -119,17 +119,17 @@ hcloud ModelArts ListInferServicesByTags --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
+    "limit": 0,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": 1,
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]

@@ -39,17 +39,13 @@ Successful response (HTTP 200) fields:
 ```text
   request_id
     string    Request ID.
-  page_info
-    string    -
   page_info.next_marker
     string    Backward pagination identifier.
   page_info.previous_marker
     string    Forward pagination identifier.
   page_info.current_count
     integer    Number of the resources in the current list.
-  site_network_policy_change_set
-    string    -
-  site_network_policy_change_set.operation_id
+  site_network_policy_change_set.[N].operation_id
     string    Operation type.
     
     - **AddSiteNetworkSite**: Add a site.
@@ -65,15 +61,10 @@ Successful response (HTTP 200) fields:
 ```json
 {
   "page_info": {
-    "current_count": 1,
-    "next_marker": "8EDF12u71N...",
-    "previous_marker": "8EDF12u71N..."
+    "current_count": 1
   },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
   "site_network_policy_change_set": [
-    {
-      "operation_id": "AddSiteNetworkSite"
-    }
+    "string"
   ]
 }
 ```

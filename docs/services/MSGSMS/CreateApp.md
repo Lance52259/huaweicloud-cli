@@ -52,13 +52,13 @@ hcloud MSGSMS CreateApp --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "create_sign_and_template": true,
-    "enterprise_project_id": "value",
-    "enterprise_project_name": "value",
-    "region": "value",
+    "app_name": "auto_test789",
+    "create_sign_and_template": false,
+    "enterprise_project_id": "0",
+    "enterprise_project_name": "default",
+    "region": "cn",
     "show_secret": true,
-    "up_link_addr": "value"
+    "up_link_addr": "https://localhost/rest/callback"
   },
   "path": {
     "project_id": "value"

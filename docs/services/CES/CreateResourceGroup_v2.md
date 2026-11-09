@@ -379,81 +379,81 @@ hcloud CES CreateResourceGroup/v2 --skeleton
     "comb_relation": {
       "conditions": [
         {
-          "enterprise_project_id": "value",
+          "enterprise_project_id": "string",
           "instance_name": {
-            "operator": "value",
-            "resource_name": "value",
+            "operator": "include",
+            "resource_name": "string",
             "resource_name_is_ignore_case": true
           },
           "tag": {
-            "key": "value",
-            "operator": "value",
-            "value": "value"
+            "key": "string",
+            "operator": "include",
+            "value": "string"
           }
         }
       ],
-      "logical_operator": "value"
+      "logical_operator": "ALL"
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": 0,
     "enterprise_project_id_and_tags": [
       {
-        "enterprise_project_id": "value",
+        "enterprise_project_id": "string",
         "tag": {
-          "key": "value",
-          "operator": "value",
-          "value": "value"
+          "key": "string",
+          "operator": "include",
+          "value": "string"
         }
       }
     ],
-    "group_name": "value",
+    "group_name": "rg_test",
     "instances": [
       {
         "instance_names": [
           {
-            "operator": "value",
-            "resource_name": "value",
+            "operator": "include",
+            "resource_name": "string",
             "resource_name_is_ignore_case": true
           }
         ],
-        "logical_operator": "value",
-        "product_name": "value"
+        "logical_operator": "ALL",
+        "product_name": "string"
       }
     ],
-    "product_names": "value",
+    "product_names": "string",
     "product_resources": [
       {
-        "namespace": "value",
+        "namespace": "SYS.ECS",
         "product_instances": [
           {
-            "first_dimension_name": "value",
-            "first_dimension_value": "value",
-            "resource_name": "value"
+            "first_dimension_name": "instance_id",
+            "first_dimension_value": "4270ff17-aba3-4138-89fa-820594c39755",
+            "resource_name": "string"
           }
         ],
-        "product_name": "value"
+        "product_name": "string"
       }
     ],
-    "providers": "value",
-    "resource_level": "value",
+    "providers": "string",
+    "resource_level": "product",
     "resources": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "instance_id",
+            "value": "4270ff17-aba3-4138-89fa-820594c39755"
           }
         ],
-        "namespace": "value"
+        "namespace": "SYS.ECS"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "operator": "value",
-        "value": "value"
+        "key": "string",
+        "operator": "include",
+        "value": "string"
       }
     ],
-    "type": "value"
+    "type": "TAG"
   },
   "path": {
     "project_id": "value"

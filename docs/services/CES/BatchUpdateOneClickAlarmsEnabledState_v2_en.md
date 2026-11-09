@@ -84,12 +84,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_type": "value",
+    "action_type": "string",
     "alarm_enabled": true,
     "alarm_ids": [
       {}
     ],
-    "retain_when_all_disabled": true
+    "retain_when_all_disabled": false
   },
   "path": {
     "one_click_alarm_id": "value",

@@ -55,9 +55,9 @@ hcloud DataArtsStudio PublishApiToInstance --skeleton
 ```json
 {
   "body": {
-    "apig_instance_id": "value",
-    "apig_type": "value",
-    "group_id_in_apig": "value",
+    "apig_instance_id": "APIG",
+    "apig_type": "APIG",
+    "group_id_in_apig": "d1a3400bbe04457587bc32293e7b7c80",
     "roma_app_id": "value"
   },
   "path": {

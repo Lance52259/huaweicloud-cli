@@ -369,41 +369,41 @@ hcloud RocketMQ CreateInstanceByEngine --skeleton
 ```json
 {
   "body": {
-    "arch_type": "value",
+    "arch_type": "string",
     "available_zones": [
       {}
     ],
-    "broker_num": 1,
+    "broker_num": 0,
     "bss_param": {
-      "charging_mode": "value",
+      "charging_mode": "prePaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "order_id": "value",
-      "period_num": 1,
-      "period_type": "value"
+      "order_id": "string",
+      "period_num": 0,
+      "period_type": "month"
     },
-    "description": "value",
+    "description": "string",
     "disk_encrypted_enable": true,
-    "disk_encrypted_key": "value",
+    "disk_encrypted_key": "string",
     "enable_acl": true,
     "enable_publicip": true,
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
-    "ipv6_broker_address": "value",
+    "engine": "string",
+    "engine_version": "string",
+    "enterprise_project_id": "string",
+    "ipv6_broker_address": "string",
     "ipv6_enable": true,
-    "ipv6_namesrv_address": "value",
-    "name": "value",
-    "product_id": "value",
+    "ipv6_namesrv_address": "string",
+    "name": "string",
+    "product_id": "string",
     "proxy_enable": true,
-    "publicip_id": "value",
-    "security_group_id": "value",
+    "publicip_id": "string",
+    "security_group_id": "string",
     "ssl_enable": true,
-    "storage_space": 1,
-    "storage_spec_code": "value",
-    "subnet_id": "value",
-    "tls_mode": "value",
-    "vpc_id": "value"
+    "storage_space": 0,
+    "storage_spec_code": "string",
+    "subnet_id": "string",
+    "tls_mode": "string",
+    "vpc_id": "string"
   },
   "path": {
     "engine": "value",

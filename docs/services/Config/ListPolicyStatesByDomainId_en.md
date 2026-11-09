@@ -71,6 +71,38 @@ hcloud Config ListPolicyStatesByDomainId --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].domain_id
+    string    Specifies the user ID.
+  value.[N].region_id
+    string    Specifies the ID of the region that the resource belongs to.
+  value.[N].resource_id
+    string    Specifies the resource ID.
+  value.[N].resource_name
+    string    Specifies the resource name.
+  value.[N].resource_provider
+    string    Specifies the cloud service name.
+  value.[N].resource_type
+    string    Specifies the resource type.
+  value.[N].trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  value.[N].compliance_state
+    string    Specifies the compliance status.
+  value.[N].policy_assignment_id
+    string    Specifies the policy assignment ID.
+  value.[N].policy_assignment_name
+    string    Specifies the policy assignment name.
+  value.[N].policy_definition_id
+    string    Specifies the policy ID.
+  value.[N].evaluation_time
+    string    Specifies the compliance evaluation time.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

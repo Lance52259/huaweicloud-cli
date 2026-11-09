@@ -68,11 +68,11 @@ hcloud ELB ChangeLoadbalancerTags/v3 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

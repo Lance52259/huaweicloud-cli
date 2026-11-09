@@ -27,6 +27,22 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**: N/A
     **Range**: N/A
     **Default Value**: N/A
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
+    optional    string    body    **Definition**: Scheduling algorithm of the resource pool.
+    **Constraints**: N/A
+    **Range**:
+    - **FIFO**: first in, first out (default)
+    - **Range**: traversal scheduling
+    - **Step**: step-based round-robin scheduling
+    - **Rank**: priority-based scheduling
+    **Default Value**: **FIFO**
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    optional    string    body    **Definition**: Scheduling policy configuration of the resource pool.
+    **Constraints**: This parameter is only valid when the scheduling policy is **Step** or **Rank**.
+    **Range**: A user-defined JSON string. Examples:
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
+    **Default Value**: N/A
   --metadata.annotations.os.modelarts/description
     optional    string    body    **Definition**: Description of a resource pool, specifying the application scenarios of the resource pool. The following special characters are not allowed: !<>=&"'
     **Constraints**: N/A
@@ -99,18 +115,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "metadata": {
       "annotations": {
         "os": {
-          "modelarts/description": "value",
+          "modelarts": {
+            "pool/scheduler": {
+              "queue": {
+                "strategy": {
+                  "config": "string"
+                }
+              }
+            }
+          },
+          "modelarts/description": "string",
           "modelarts/order": {
-            "id": "value"
+            "id": "string"
           }
         }
       }
     },
     "spec": {
       "driver": {
-        "gpuVersion": "value",
-        "npuVersion": "value",
-        "updateStrategy": "value"
+        "gpuVersion": "string",
+        "npuVersion": "string",
+        "updateStrategy": "string"
       },
       "jobFlavors": [
         {}
@@ -119,12 +144,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {
           "azs": [
             {
-              "az": "value",
+              "az": "az1",
               "count": 1
             }
           ],
           "count": 1,
-          "flavor": "value"
+          "flavor": "modelarts.vm.cpu.4ud"
         }
       ],
       "scope": [
@@ -286,8 +311,13 @@ Successful response (HTTP 200) fields:
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
     string    **Definition**: Policy of the resource pool scheduling queue, which is used to define task scheduling rules.
-    **Constraints**: N/A
-    **Range**: N/A
+    **Range**: The value can be **FIFO**, **Range**, **Step**, or **Rank**.
+  metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    string    **Definition**: Scheduling policy configuration of the resource pool.
+    **Constraints**: This parameter is only valid when the scheduling policy is **Step** or **Rank**.
+    **Range**: A user-defined JSON string. Examples:
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
     **Default Value**: N/A
   metadata.annotations.os.modelarts.pool/subpools.count
     string    **Definition**: Number of logical subpools in a resource pool.

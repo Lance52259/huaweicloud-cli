@@ -56,17 +56,17 @@ hcloud DataArtsStudio UpdateSecurityResourcePermissionPolicy --skeleton
   "body": {
     "members": [
       {
-        "member_id": "value",
-        "member_name": "value",
-        "member_type": "value"
+        "member_id": "string",
+        "member_name": "string",
+        "member_type": "USER"
       }
     ],
-    "policy_name": "value",
+    "policy_name": "string",
     "resources": [
       {
-        "resource_id": "value",
-        "resource_name": "value",
-        "resource_type": "value"
+        "resource_id": "string",
+        "resource_name": "string",
+        "resource_type": "DATA_CONNECTION"
       }
     ]
   },

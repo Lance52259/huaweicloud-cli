@@ -230,41 +230,41 @@ hcloud DWS CreateDatabaseUser --skeleton
 ```json
 {
   "body": {
-    "conn_limit": 1,
-    "create_db": true,
-    "create_role": true,
-    "desc": "value",
+    "conn_limit": -1,
+    "create_db": false,
+    "create_role": false,
+    "desc": "",
     "grant_list": [
       {
-        "all_object": true,
+        "all_object": false,
         "column_name": [
           {}
         ],
-        "database": "value",
-        "future": true,
-        "future_object_owners": "value",
-        "obj_name": "value",
+        "database": "gaussdb",
+        "future": false,
+        "future_object_owners": "null",
+        "obj_name": "null",
         "privileges": [
           {
             "grant_with": true,
-            "permission": "value"
+            "permission": "string"
           }
         ],
-        "schema": "value",
-        "type": "value"
+        "schema": "null",
+        "type": "DATABASE"
       }
     ],
     "grant_members": [
       {}
     ],
     "inherit": true,
-    "logical_cluster": "value",
+    "logical_cluster": "v3_logical",
     "login": true,
-    "name": "value",
-    "password": "value",
-    "password_disable": true,
-    "system_admin": true,
-    "type": "value"
+    "name": "user1",
+    "password": "*****",
+    "password_disable": false,
+    "system_admin": false,
+    "type": "user"
   },
   "path": {
     "cluster_id": "value",

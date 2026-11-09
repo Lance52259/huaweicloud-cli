@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "databases": [
       {
-        "character_set": "value",
-        "comment": "value",
-        "name": "value",
+        "character_set": "string",
+        "comment": "string",
+        "name": "string",
         "users": [
           {
-            "host": "value",
-            "name": "value",
+            "host": "string",
+            "name": "string",
             "readonly": true
           }
         ]

@@ -112,39 +112,39 @@ hcloud Workspace BatchAssociateInstances --skeleton
 {
   "body": {
     "assign_model": {
-      "assign_dimension": "value",
-      "desktop_assigin_user_num": 1,
-      "desktop_name_policy_id": "value",
-      "priority_strategy": "value",
-      "user_assigin_desktop_num": 1
+      "assign_dimension": "USER",
+      "desktop_assigin_user_num": 0,
+      "desktop_name_policy_id": "string",
+      "priority_strategy": "USER_NO_DESKTOP",
+      "user_assigin_desktop_num": 0
     },
     "desktops": [
       {
         "attach_user_infos": [
           {
-            "domain": "value",
-            "type": "value",
-            "user_group": "value",
-            "user_id": "value",
-            "user_name": "value"
+            "domain": "string",
+            "type": "USER",
+            "user_group": "string",
+            "user_id": "string",
+            "user_name": "string"
           }
         ],
-        "computer_name": "value",
-        "desktop_id": "value",
+        "computer_name": "string",
+        "desktop_id": "string",
         "is_clear_data": true,
-        "user_email": "value",
-        "user_group": "value",
-        "user_id": "value",
-        "user_name": "value"
+        "user_email": "string",
+        "user_group": "string",
+        "user_id": "string",
+        "user_name": "string"
       }
     ],
     "users": [
       {
-        "domain": "value",
-        "type": "value",
-        "user_group": "value",
-        "user_id": "value",
-        "user_name": "value"
+        "domain": "string",
+        "type": "USER",
+        "user_group": "string",
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

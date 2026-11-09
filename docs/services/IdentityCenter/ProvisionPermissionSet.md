@@ -45,8 +45,8 @@ hcloud IdentityCenter ProvisionPermissionSet --skeleton
 ```json
 {
   "body": {
-    "target_id": "value",
-    "target_type": "value"
+    "target_id": "string",
+    "target_type": "ACCOUNT"
   },
   "path": {
     "instance_id": "value",
@@ -67,6 +67,24 @@ hcloud IdentityCenter ProvisionPermissionSet --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  permission_set_provisioning_status
+    string    包含权限集授权状态详细信息的对象
+  permission_set_provisioning_status.account_id
+    string    指定账户的唯一身份标识.
+  permission_set_provisioning_status.created_date
+    string    权限集创建日期
+  permission_set_provisioning_status.failure_reason
+    string    失败原因
+  permission_set_provisioning_status.permission_set_id
+    string    权限集唯一标识
+  permission_set_provisioning_status.request_id
+    string    请求唯一标识
+  permission_set_provisioning_status.status
+    string    权限集授权状态
+```
 
 ## 输出示例
 

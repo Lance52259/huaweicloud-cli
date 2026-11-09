@@ -84,9 +84,114 @@ hcloud AIDataLake ShowV2EndpointResourceLimit --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].type
+    string    **参数解释**：资源类型。
+    **取值范围**：
+      - CPU：中央处理器。
+      - GPU：图形处理器。
+      - NPU：神经网络处理器。
+  [N].spec_code
+    string    **参数解释**：资源规格编码，标识资源池中具体的资源规格，由系统生成，例如"aidatalake.cpu.x86.general.1c2g"。
+    **取值范围**：由英文字母、数字、小数点和中划线组成，长度为1~64个字符。
+  [N].compute_allocatable
+    string    **参数解释**：可分配资源汇总。
+  [N].compute_allocatable.cpu
+    integer    **参数解释**：cpu剩余量，单位毫核。
+    **取值范围**：小于等于资源池该规格cpu大小。
+  [N].compute_allocatable.mem
+    integer    **参数解释**：内存剩余量，单位MB。
+    **取值范围**：小于等于资源池该规格内存大小。
+  [N].compute_allocatable.accelerator
+    integer    **参数解释**：显卡剩余量，单位卡。
+    **取值范围**：小于等于资源池该规格显卡大小。
+  [N].compute_size
+    string    **参数解释**：资源总量信息。
+  [N].compute_size.cpu
+    integer    **参数解释**：cpu总量，单位毫核。
+    **取值范围**：等于资源池该规格cpu大小。
+  [N].compute_size.mem
+    integer    **参数解释**：内存总量，单位MB。
+    **取值范围**：等于资源池该规格内存大小。
+  [N].compute_size.accelerator
+    integer    **参数解释**：显卡总量，单位卡。
+    **取值范围**：等于资源池该规格显卡数量大小。
+  [N].worker_sizes.[N].cpu
+    integer    **参数解释**：可选资源配置项中的cpu大小，即单个worker的cpu配置大小，单位毫核。
+    **取值范围**：小于等于资源池该规格cpu大小。
+  [N].worker_sizes.[N].mem
+    integer    **参数解释**：可选资源配置项中的内存大小，即单个worker的内存配置大小，单位MB。
+    **取值范围**：小于等于资源池该规格内存大小。
+  [N].worker_sizes.[N].accelerator
+    integer    **参数解释**：可选资源配置项中的显卡数量，即单个worker的显卡配置数量，单位卡。
+    **取值范围**：小于等于资源池该规格显卡大小。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+[
+  "string"
+]
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Ensure the requested resource exists and the parameters are correct."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

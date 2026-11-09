@@ -48,6 +48,86 @@ hcloud GaussDBforNoSQL ListRecycleInstances --cli-profile=profileName --project_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].backup_id
+    string    **Definition**
+    Backup ID
+    **Range**
+    N/A
+  instances.[N].charge_type
+    string    **Definition**
+    Billing mode
+    **Range**
+    - **prePaid**：yearly/monthly
+    - **postPaid**：indicates that the billing mode is pay-per-use.
+  instances.[N].created_at
+    string    **Definition**
+    Instance creation time
+    **Range**
+    N/A
+  instances.[N].data_store.type
+    string    **Definition**
+    Database type
+    **Range**
+    - cassandra: GeminiDB Cassandra instance
+    - mongodb: GeminiDB Mongo instance
+    - influxdb: GeminiDB Influx instance
+    - redis: GeminiDB Redis instance
+  instances.[N].data_store.version
+    string    **Definition**
+    Database version
+    **Range**
+    N/A
+  instances.[N].deleted_at
+    string    **Definition**
+    Instance deletion time
+    **Range**
+    N/A
+  instances.[N].enterprise_project_id
+    string    **Definition**
+    Enterprise project ID. 0 indicates that the default enterprise project is used.
+    **Range**
+    N/A
+  instances.[N].id
+    string    **Definition**
+    Instance ID
+    **Range**
+    N/A
+  instances.[N].mode
+    string    **Definition**
+     Instance type
+     **Range**
+     - **Cluster**: proxy cluster GeminiDB Cassandra, GeminiDB Influx, or GeminiDB Redis instance
+     - **CloudNativeCluster**: GeminiDB Cassandra, Influx, or Redis cluster instance with cloud native storage
+     - **RedisCluster**: Redis Cluster GeminiDB Redis instance with classic storage
+     - **Replication**: primary/standby GeminiDB Redis instance with classic storage
+     - **InfluxdbSingle**: single-node GeminiDB Influx instance with classic storage
+     - **ReplicaSet**: GeminiDB Mongo instance in a replica set
+  instances.[N].name
+    string    **Definition**
+    Instance name
+    **Range**
+    N/A
+  instances.[N].product_type
+    string    **Definition**
+    Product type
+    **Range**
+    This parameter is used for GeminiDB Redis instances with cloud native storage. The value can be:
+      -  Standard
+      -  Capacity
+  instances.[N].retained_until
+    string    **Definition**
+    Retention end time
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -73,14 +153,6 @@ hcloud GaussDBforNoSQL ListRecycleInstances --cli-profile=profileName --project_
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -48,7 +48,7 @@ hcloud CDN UpdateBlackWhiteList/v1 --skeleton
     "ip_list": [
       {}
     ],
-    "type": 1
+    "type": 0
   },
   "path": {
     "domain_id": "value"

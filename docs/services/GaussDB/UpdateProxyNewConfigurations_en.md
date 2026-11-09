@@ -53,9 +53,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "configurations": [
       {
-        "elem_type": "value",
-        "name": "value",
-        "value": "value"
+        "elem_type": "system",
+        "name": "multiStatementType",
+        "value": "Loose"
       }
     ]
   },

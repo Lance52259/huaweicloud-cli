@@ -35,6 +35,12 @@ hcloud ServiceStage ListBranches/v2 --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  branches.[N]
+    array<string>    项目分支。
+```
 
 ## 输出示例
 

@@ -48,9 +48,9 @@ hcloud MetaStudio SaveTtscTenantConfigs --skeleton
 ```json
 {
   "body": {
-    "id": "value",
-    "key": "value",
-    "value": "value"
+    "id": "string",
+    "key": "vocabulary",
+    "value": "true"
   },
   "path": {
     "project_id": "value"

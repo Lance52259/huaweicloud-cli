@@ -57,11 +57,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "user": {
-      "description": "value",
-      "domain_id": "value",
+      "description": "IAMDescription",
+      "domain_id": "d78cbac186b744899480f25bd022f468",
       "enabled": true,
-      "name": "value",
-      "password": "value",
+      "name": "IAMUser",
+      "password": "IAMNewPassword@",
       "pwd_status": true
     }
   },

@@ -64,12 +64,12 @@ hcloud DBSS CountSessionStatistics --skeleton
 ```json
 {
   "body": {
-    "db_id": "value",
+    "db_id": "S9M_WZgB9zc2zyuRqm-M",
     "regenerate": 1,
     "time": {
-      "end_time": "value",
-      "start_time": "value",
-      "time_range": "value"
+      "end_time": "2025-08-08 01:17:49",
+      "start_time": "2025-08-08 01:17:49",
+      "time_range": "WEEK"
     }
   },
   "path": {

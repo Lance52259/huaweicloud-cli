@@ -75,19 +75,65 @@ hcloud ServiceStage ListComponentOverviews/v2 --cli-profile=profileName --cli-js
 成功响应（HTTP 200）字段：
 
 ```text
-  components
-    array    组件部署信息列表。
-  components.application_id
+  count
+    integer    组件个数。
+  components.[N].id
+    string    组件ID。
+  components.[N].application_id
     string    应用ID。
-  components.build
-    string    -
-  components.build.id
+  components.[N].name
+    string    应用组件名称。
+  components.[N].project_id
+    string    项目ID。
+  components.[N].runtime
+    string    运行时类型。
+  components.[N].category
+    string    应用组件类型包括：Webapp、MicroService、Common。
+  components.[N].sub_category
+    string    应用组件子类型。
+    
+    Webapp的子类型有Web、Magento、Wordpress。
+    
+    MicroService的子类型有Java Chassis、Go Chassis、Mesher、SpringCloud。
+    
+    Common的子类型可以为空。
+  components.[N].description
+    string    组件描述。
+  components.[N].status
+    integer    取值0或1。
+    
+    0：表示正常状态。
+    
+    1：表示正在删除。
+  components.[N].source.kind
+    string    来源类型。支持源码code和artifact软件包。
+  components.[N].source.spec.storage
+    string    存储方式，支持软件仓库swr和对象存储obs。
+  components.[N].source.spec.type
+    string    类别，支持package。
+  components.[N].source.spec.url
+    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
+  components.[N].source.spec.webUrl
+    string    软件包/源码仓库地址
+  components.[N].source.spec.auth
+    string    认证方式，支持iam，none，默认是iam。
+  components.[N].source.spec.properties.endpoint
+    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
+  components.[N].source.spec.properties.bucket
+    string    软件包在obs的桶名。
+  components.[N].source.spec.properties.key
+    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
+  components.[N].source.spec.repo_type
+    string    代码仓类型，支持GitHub、GitLab、Gitee、Bitbucket。
+  components.[N].source.spec.repo_url
+    string    代码仓url，如：https://github.com/example/demo.git
+  components.[N].source.spec.repo_ref
+    string    代码分支或者Tag，默认是master。
+  components.[N].source.spec.repo_auth
+    string    授权名称，在授权列表获取。
+  components.[N].build.id
     string    构建ID，查看构建列表获取。
-  components.build.parameters
-    object    构建任务的环境变量。
-  components.build.parameters.artifact_namespace
-    string    构建归档组织，默认cas_{project_id}。
-  components.build.parameters.build_cmd
+  components.[N].build.parameters.build_cmd
     string    编译命令。默认：
     
     1、根目录存在build.sh：./build.sh
@@ -97,158 +143,114 @@ hcloud ServiceStage ListComponentOverviews/v2 --cli-profile=profileName --cli-js
     Java和Tomcat：mvn clean package
     
     Nodejs: npm build
-  components.build.parameters.cluster_id
-    string    指定构建集群的id。
-  components.build.parameters.dockerfile_path
+  components.[N].build.parameters.dockerfile_path
     string    dockerfile地址。默认是根目录./。
-  components.build.parameters.node_label_selector
+  components.[N].build.parameters.artifact_namespace
+    string    构建归档组织，默认cas_{project_id}。
+  components.[N].build.parameters.cluster_id
+    string    指定构建集群的id。
+  components.[N].build.parameters.node_label_selector
     object    key是标签的键，value是标签的值。
-  components.category
-    string    -
-  components.create_time
-    integer    创建时间。
-  components.creator
+  components.[N].creator
     string    创建人。
-  components.description
-    string    组件描述。
-  components.id
-    string    组件ID。
-  components.instances
-    array    组件部署信息列表。
-  components.instances.artifacts
-    string    -
-  components.instances.artifacts.{*}
-    object    -
-  components.instances.artifacts.{*}.auth
-    string    认证方式，支持iam和none，默认为iam。
-  components.instances.artifacts.{*}.properties
-    object    属性。
-  components.instances.artifacts.{*}.properties.{*}
-    string    -
-  components.instances.artifacts.{*}.storage
-    string    存储方式，支持swr、obs。
-  components.instances.artifacts.{*}.type
-    string    类别，虚机部署为package，容器部署为image。
-  components.instances.artifacts.{*}.url
-    string    软件包/镜像地址。对于需要使用组件的源码或者软件包自动生成的镜像，格式为“组件名:v${index}”
-  components.instances.artifacts.{*}.version
-    string    版本号。
-  components.instances.configuration
-    object    应用组件配置，如环境变量。
-  components.instances.create_time
+  components.[N].create_time
     integer    创建时间。
-  components.instances.creator
-    string    创建人。
-  components.instances.description
-    string    实例描述。
-  components.instances.environment_id
-    string    应用组件环境ID。
-  components.instances.external_accesses
-    array    访问方式列表。
-  components.instances.external_accesses.address
-    string    访问地址。
-  components.instances.external_accesses.create_time
-    integer    创建时间。
-  components.instances.external_accesses.forward_port
-    integer    应用组件进程监听端口
-  components.instances.external_accesses.id
-    string    ID。
-  components.instances.external_accesses.protocol
-    string    -
-  components.instances.external_accesses.status
-    string    -
-  components.instances.external_accesses.type
-    string    -
-  components.instances.external_accesses.update_time
+  components.[N].update_time
     integer    修改时间。
-  components.instances.flavor_id
-    string    -
-  components.instances.instance_id
+  components.[N].instances.[N].instance_id
     string    应用组件实例ID。
-  components.instances.instance_name
+  components.[N].instances.[N].instance_name
     string    应用组件实例名称。
-  components.instances.platform_type
-    string    -
-  components.instances.refer_resources
-    array    部署资源列表。
-  components.instances.refer_resources.id
-    string    资源ID。
-  components.instances.refer_resources.parameters
-    object    引用资源参数。
-  components.instances.refer_resources.refer_alias
-    string    -
-  components.instances.refer_resources.type
-    string    -
-  components.instances.status_detail
-    string    -
-  components.instances.status_detail.available_replica
-    integer    正常实例副本数。
-  components.instances.status_detail.enterprise_project_id
-    string    企业项目ID。
-  components.instances.status_detail.fail_detail
-    string    -
-  components.instances.status_detail.last_job_id
-    string    最近Job ID。
-  components.instances.status_detail.last_job_status
-    string    最近Job的状态
-  components.instances.status_detail.replica
-    integer    实例副本数。
-  components.instances.status_detail.status
-    string    -
-  components.instances.update_time
-    integer    修改时间。
-  components.instances.version
+  components.[N].instances.[N].description
+    string    实例描述。
+  components.[N].instances.[N].environment_id
+    string    应用组件环境ID。
+  components.[N].instances.[N].platform_type
+    string    运行平台类型。
+    
+    应用可以在不同的平台上运行，可选用的平台的类型有以下几种：cce、vmapp。
+  components.[N].instances.[N].flavor_id
+    string    资源规格。
+  components.[N].instances.[N].artifacts.{*}.storage
+    string    存储方式，支持swr、obs。
+  components.[N].instances.[N].artifacts.{*}.type
+    string    类别，虚机部署为package，容器部署为image。
+  components.[N].instances.[N].artifacts.{*}.url
+    string    软件包/镜像地址。对于需要使用组件的源码或者软件包自动生成的镜像，格式为“组件名:v${index}”
+  components.[N].instances.[N].artifacts.{*}.auth
+    string    认证方式，支持iam和none，默认为iam。
+  components.[N].instances.[N].artifacts.{*}.version
+    string    版本号。
+  components.[N].instances.[N].artifacts.{*}.properties.{*}
+    string    属性。
+  components.[N].instances.[N].version
     string    应用组件版本号。
-  components.name
-    string    应用组件名称。
-  components.project_id
-    string    项目ID。
-  components.runtime
-    string    -
-  components.source
-    string    -
-  components.source.kind
-    string    -
-  components.source.spec
-    string    -
-  components.source.spec.auth
-    string    认证方式，支持iam，none，默认是iam。
-  components.source.spec.properties
-    string    -
-  components.source.spec.properties.bucket
-    string    软件包在obs的桶名。
-  components.source.spec.properties.endpoint
-    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
-  components.source.spec.properties.key
-    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
-  components.source.spec.repo_auth
-    string    授权名称，在授权列表获取。
-  components.source.spec.repo_ref
-    string    代码分支或者Tag，默认是master。
-  components.source.spec.repo_type
-    string    -
-  components.source.spec.repo_url
-    string    代码仓url，如：https://github.com/example/demo.git
-  components.source.spec.storage
-    string    存储方式，支持软件仓库swr和对象存储obs。
-  components.source.spec.type
-    string    类别，支持package。
-  components.source.spec.url
-    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
-  components.source.spec.webUrl
-    string    软件包/源码仓库地址
-  components.status
-    integer    取值0或1。
-    
-    0：表示正常状态。
-    
-    1：表示正在删除。
-  components.sub_category
-    string    -
-  components.update_time
+  components.[N].instances.[N].configuration
+    object    应用组件配置，如环境变量。
+  components.[N].instances.[N].creator
+    string    创建人。
+  components.[N].instances.[N].create_time
+    integer    创建时间。
+  components.[N].instances.[N].update_time
     integer    修改时间。
-  count
-    integer    组件个数。
+  components.[N].instances.[N].external_accesses.[N].id
+    string    ID。
+  components.[N].instances.[N].external_accesses.[N].protocol
+    string    协议。
+  components.[N].instances.[N].external_accesses.[N].address
+    string    访问地址。
+  components.[N].instances.[N].external_accesses.[N].forward_port
+    integer    应用组件进程监听端口
+  components.[N].instances.[N].external_accesses.[N].type
+    string    类型。
+  components.[N].instances.[N].external_accesses.[N].status
+    string    状态。
+  components.[N].instances.[N].external_accesses.[N].create_time
+    integer    创建时间。
+  components.[N].instances.[N].external_accesses.[N].update_time
+    integer    修改时间。
+  components.[N].instances.[N].refer_resources.[N].id
+    string    资源ID。
+  components.[N].instances.[N].refer_resources.[N].type
+    string    资源类型。
+    
+    基础资源：cce、ecs、as。
+    
+    可选资源：rds、dcs、elb、cse等其他类型。
+  components.[N].instances.[N].refer_resources.[N].refer_alias
+    string    应用别名，dcs时才提供，支持“distributed_session”、“distributed_cache”、“distributed_session, distributed_cache”，
+    
+    默认值是“distributed_session, distributed_cache”。
+  components.[N].instances.[N].refer_resources.[N].parameters
+    object    引用资源参数。
+  components.[N].instances.[N].status_detail.status
+    string    实例状态。
+  components.[N].instances.[N].status_detail.available_replica
+    integer    正常实例副本数。
+  components.[N].instances.[N].status_detail.replica
+    integer    实例副本数。
+  components.[N].instances.[N].status_detail.fail_detail
+    string    失败描述。
+    
+    cluster_deleted,        // 集群被删除
+    
+    cluster_unavailable,    // 集群不可用
+    
+    cluster_inaccessible,   // 集群无法访问
+    
+    namespace_deleted,      // 命名空间被删除
+    
+    namespace_unavailable,  // 命名空间不可用
+    
+    namespace_inaccessible, // 命名空间无法访问
+    
+    resource_deleted,       // 资源已删除
+  components.[N].instances.[N].status_detail.last_job_id
+    string    最近Job ID。
+  components.[N].instances.[N].status_detail.last_job_status
+    string    最近Job的状态
+  components.[N].instances.[N].status_detail.enterprise_project_id
+    string    企业项目ID。
 ```
 
 ## 输出示例
@@ -345,6 +347,16 @@ hcloud ServiceStage ListComponentOverviews/v2 --cli-profile=profileName --cli-js
     }
   ],
   "count": 10
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

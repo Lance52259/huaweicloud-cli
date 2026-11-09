@@ -118,30 +118,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "approval_enabled": true,
-    "description": "value",
-    "ip": "value",
-    "ip_version": "value",
-    "port_id": "value",
+    "approval_enabled": false,
+    "description": "string",
+    "ip": "string",
+    "ip_version": "ipv4",
+    "port_id": "string",
     "ports": [
       {
-        "client_port": 1,
-        "protocol": "value",
-        "server_port": 1
+        "client_port": 0,
+        "protocol": "TCP",
+        "server_port": 0
       }
     ],
-    "server_type": "value",
-    "service_name": "value",
-    "service_type": "value",
-    "snat_network_id": "value",
+    "server_type": "VM",
+    "service_name": "string",
+    "service_type": "gateway",
+    "snat_network_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "tcp_proxy": "value",
-    "vpc_id": "value"
+    "tcp_proxy": "close",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

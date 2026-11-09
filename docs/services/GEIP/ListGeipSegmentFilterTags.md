@@ -18,10 +18,10 @@
 ```text
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
-  --limit.[N]
-    optional    array<integer>    query    每页条数
-  --offset.[N]
-    optional    array<integer>    query    分页起始点
+  --limit
+    optional    array    query    每页条数
+  --offset
+    optional    array    query    分页起始点
   --tags.[N].key
     required    string    body    - 功能说明：标签名称
     - 约束：
@@ -53,16 +53,16 @@ hcloud GEIP ListGeipSegmentFilterTags --skeleton
   "body": {
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
   "query": {
-    "limit.[N]": [
+    "limit": [
       "value1"
     ],
-    "offset.[N]": [
+    "offset": [
       "value1"
     ]
   }
@@ -81,6 +81,30 @@ hcloud GEIP ListGeipSegmentFilterTags --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID标识符。
+  resources.[N].resource_detail
+    object    资源详情。
+  resources.[N].tags.[N].key
+    string    - 功能说明：标签名称
+    - 约束：
+      - 创建的预定义标签如果与已有的预定义标签完全相同，则会覆盖已有的预定义标签；若只有“键”相同，“值”不同，则为新创建的预定义标签。
+      - 键的长度最大36字符，由英文字母、数字、下划线、中划线、中文字符组成。
+      - 单个资源最多可以添加20个标签。
+  resources.[N].tags.[N].value
+    string    - 功能说明：标签值
+    - 约束：
+      - 值的长度最大43字符，由英文字母、数字、下划线、点、中划线、中文字符组成。
+  resources.[N].resource_name
+    string    实例名字。
+  total_count
+    integer    当前列表中资源数量。
+  request_id
+    string    本次请求的编号
+```
 
 ## 输出示例
 

@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "login_captcha": {
       "enabled": true,
-      "trigger_threshold": 1
+      "trigger_threshold": 0
     },
     "sms_login_enabled": true
   },

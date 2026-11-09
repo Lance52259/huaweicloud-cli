@@ -58,8 +58,8 @@ hcloud HSS ChangeClusterEvents --skeleton
     "data_list": [
       {}
     ],
-    "opr": "value",
-    "total_num": 1
+    "opr": "string",
+    "total_num": 0
   },
   "path": {
     "project_id": "value"

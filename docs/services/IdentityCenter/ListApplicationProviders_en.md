@@ -34,6 +34,30 @@ hcloud IdentityCenter ListApplicationProviders --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_providers.[N].application_provider_urn
+    string    Application provider URN.
+  application_providers.[N].display_data
+    string    Display information of an application provider.
+  application_providers.[N].display_data.description
+    string    Description of an application provider.
+  application_providers.[N].display_data.display_name
+    string    Display name of an application provider.
+  application_providers.[N].display_data.icon_url
+    string    Icon of an application provider.
+  application_providers.[N].federation_protocol
+    string    Supported protocols.
+  application_providers.[N].application_provider_id
+    string    Application provider ID.
+  page_info
+    string    Pagination information.
+  page_info.next_marker
+    string    If present, more output is available than that included in the current response. To get the next part of the output, use this value in the request parameter in a subsequent call to the same API. You should repeat calling until the **next_marker** parameter is null in a response.
+  page_info.current_count
+    integer    Number of items returned on this page.
+```
 
 ## Output Examples
 

@@ -73,19 +73,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "boa_version": "value",
-    "cloud_pack_id": "value",
-    "cloud_pack_name": "value",
-    "cloud_pack_version": "value",
-    "description": "value",
-    "fields_sum": 1,
-    "is_built_in": true,
+    "boa_version": "V3",
+    "cloud_pack_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "cloud_pack_name": "name",
+    "cloud_pack_version": "version",
+    "description": "test",
+    "fields_sum": 10,
+    "is_built_in": false,
     "is_template": true,
-    "layout_json": "value",
-    "name": "value",
-    "sections_sum": 1,
-    "tabs_sum": 1,
-    "wizards_sum": 1
+    "layout_json": {},
+    "name": "0657d541-af2c-4e10-a25b-45777da24385",
+    "sections_sum": 20,
+    "tabs_sum": 20,
+    "wizards_sum": 10
   },
   "path": {
     "layout_id": "value",

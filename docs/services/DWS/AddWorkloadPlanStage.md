@@ -135,24 +135,24 @@ hcloud DWS AddWorkloadPlanStage --skeleton
 {
   "body": {
     "workload_plan_stage": {
-      "day": "value",
-      "end_time": "value",
-      "month": "value",
+      "day": "string",
+      "end_time": "string",
+      "month": "string",
       "queue_list": [
         {
-          "queue_name": "value",
+          "queue_name": "queue1",
           "queue_resources": [
             {
-              "resource_description": "value",
-              "resource_name": "value",
-              "resource_value": 1,
-              "value_unit": "value"
+              "resource_description": "string",
+              "resource_name": "string",
+              "resource_value": 0,
+              "value_unit": "string"
             }
           ]
         }
       ],
-      "stage_name": "value",
-      "start_time": "value"
+      "stage_name": "string",
+      "start_time": "string"
     }
   },
   "path": {

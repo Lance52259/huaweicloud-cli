@@ -54,18 +54,18 @@ hcloud KooMessage CreateAimMsgTemplate --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "signature_id": "value",
-    "template_content": "value",
-    "template_desc": "value",
-    "template_name": "value",
-    "template_type": "value",
-    "universal_template": "value",
+    "app_id": "81a72bf6-8555-4bd3-87c3-40faf821e36b",
+    "signature_id": "ccdb9fe4-f1a8-4fcb-9aa5-29e03a55f174",
+    "template_content": "尊敬的华为云会员，详情请咨询4000-955-988 ${1} ",
+    "template_desc": "string",
+    "template_name": "KooMessage",
+    "template_type": "NOTIFY_TYPE",
+    "universal_template": "0",
     "variable_attributes": [
       {
-        "variable_desc": "value",
-        "variable_index": 1,
-        "variable_type": "value"
+        "variable_desc": "string",
+        "variable_index": 0,
+        "variable_type": "PHONE"
       }
     ]
   }

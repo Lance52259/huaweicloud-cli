@@ -52,7 +52,7 @@ hcloud MetaStudio ExecuteTransferAssetAction --skeleton
 ```json
 {
   "body": {
-    "reason": "value"
+    "reason": "缺少关键词"
   },
   "path": {
     "action": "value",

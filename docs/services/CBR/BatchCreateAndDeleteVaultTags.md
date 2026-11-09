@@ -70,17 +70,17 @@ hcloud CBR BatchCreateAndDeleteVaultTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

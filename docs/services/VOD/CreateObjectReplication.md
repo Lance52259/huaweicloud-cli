@@ -60,19 +60,19 @@ hcloud VOD CreateObjectReplication --skeleton
 ```json
 {
   "body": {
-    "callback_url": "value",
-    "category_id": "value",
+    "callback_url": "string",
+    "category_id": {},
     "dest_info": {
-      "bucket": "value",
-      "object": "value",
-      "region": "value"
+      "bucket": "string",
+      "object": "string",
+      "region": "string"
     },
-    "file_type": "value",
-    "session_context": "value",
+    "file_type": "string",
+    "session_context": "string",
     "src_info": {
-      "bucket": "value",
-      "object": "value",
-      "region": "value"
+      "bucket": "string",
+      "object": "string",
+      "region": "string"
     }
   },
   "path": {

@@ -33,6 +33,38 @@ hcloud ER ShowVpcAttachment --cli-profile=profileName --project_id=value --er_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  vpc_attachment.id
+    string    VPC attachment ID
+  vpc_attachment.name
+    string    VPC attachment name
+  vpc_attachment.vpc_id
+    string    VPC id
+  vpc_attachment.virsubnet_id
+    string    VPC subnet ID
+  vpc_attachment.auto_create_vpc_routes
+    boolean    The default value is false. If this parameter is set to true, routes with this enterprise router as the next hop and 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16 as the destinations will be automatically added to the route tables of the VPC.
+  vpc_attachment.state
+    string    VPC attachment status: **pending**, **available**, **modifying**, **deleting**, **deleted**, **failed**, **initiating_request**, **rejected**, and **pending_acceptance**
+  vpc_attachment.created_at
+    string    Creation time
+  vpc_attachment.updated_at
+    string    Update time
+  vpc_attachment.tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  vpc_attachment.tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  vpc_attachment.description
+    string    Supplementary information about the VPC attachment
+  vpc_attachment.project_id
+    string    Project ID
+  vpc_attachment.vpc_project_id
+    string    ID of the project that the VPC belongs to
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

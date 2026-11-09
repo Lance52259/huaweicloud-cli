@@ -20,8 +20,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name_cn": "value",
     "name_en": "value",
     "site_code": "value",
@@ -86,6 +86,20 @@ hcloud CC ListGlobalConnectionBandwidthSites/v3 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  site_infos.[N]
+    array<string>    Site information.
+```
 
 ## Output Examples
 

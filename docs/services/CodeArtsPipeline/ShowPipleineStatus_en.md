@@ -62,6 +62,30 @@ Successful response (HTTP 200) fields:
     array    Pipeline execution status.
   states.children
     array    Subtask running information (empty for a task)
+  states.children.children
+    array    Subtask running information (empty for a task)
+  states.children.detail_url
+    string    URL of job running records.
+  states.children.elapsed_time
+    string    Running duration.
+  states.children.end_time
+    string    Execution end time.
+  states.children.error_code
+    string    Error code.
+  states.children.error_msg
+    string    Error message.
+  states.children.id
+    string    Stage or job ID.
+  states.children.name
+    string    Stage or job name.
+  states.children.outcome
+    string    Running result. The value can be **success**, **error**, or **aborted**.
+  states.children.start_time
+    string    Execution start time.
+  states.children.status
+    string    Running status. The value can be **waiting**, **running**, **verifying**, **suspending**, or **completed**.
+  states.children.type
+    string    Type (stage/job)
   states.detail_url
     string    URL of job running records.
   states.elapsed_time

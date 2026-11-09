@@ -64,17 +64,17 @@ hcloud KPS BatchImportKeypair --skeleton
     "keypair": {
       "key_protection": {
         "encryption": {
-          "kms_key_id": "value",
-          "kms_key_name": "value",
-          "type": "value"
+          "kms_key_id": "string",
+          "kms_key_name": "string",
+          "type": "default"
         },
-        "private_key": "value"
+        "private_key": "string"
       },
-      "name": "value",
-      "public_key": "value",
-      "scope": "value",
-      "type": "value",
-      "user_id": "value"
+      "name": "string",
+      "public_key": "string",
+      "scope": "domain",
+      "type": "ssh",
+      "user_id": "string"
     }
   },
   "path": {

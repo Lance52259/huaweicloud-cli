@@ -34,6 +34,66 @@ hcloud CC DisassociateCentralNetworkConnectionBandwidth/v3 --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  central_network_connection.id
+    string    Instance ID.
+  central_network_connection.name
+    string    Instance name.
+  central_network_connection.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  central_network_connection.domain_id
+    string    ID of the account that the instance belongs to.
+  central_network_connection.enterprise_project_id
+    string    ID of the enterprise project that the resource belongs to.
+  central_network_connection.central_network_id
+    string    Central network ID.
+  central_network_connection.central_network_plane_id
+    string    ID of the central network plane.
+  central_network_connection.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  central_network_connection.bandwidth_type
+    string    Bandwidth type. The bandwidth types are as follows:
+    
+    - **BandwidthPackage**: A global connection bandwidth billed by fixed bandwidth is required, and cross-site connection bandwidths are assigned from the global connection bandwidth.
+    - **TestBandwidth**: The test bandwidth is free. Only the minimum bandwidth is used for testing cross-region connectivity.
+  central_network_connection.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  central_network_connection.state
+    string    Central network connection status.
+    
+    - **AVAILABLE**: The connection is available.
+    - **CREATING**: The connection is being created.
+    - **UPDATING**: The connection is being updated.
+    - **DELETING**: The connection is being deleted.
+    - **FREEZING**: The connection is being frozen.
+    - **UNFREEZING**: The connection is being unfrozen.
+    - **RECOVERING**: The connection is being recovered.
+    - **FAILED**: The operation on the connection failed.
+    - **DELETED**: The connection is deleted.
+    - **APPROVING**: The connection is being approved.
+    - **APPROVED**: The connection is approved.
+    - **UNAPPROVED**: The approval failed.
+  central_network_connection.is_frozen
+    boolean    Whether the resource is frozen.
+  central_network_connection.connection_type
+    string    Type of a central network connection.
+    
+    - **ER-ER**: peering connection between enterprise routers
+    - **ER-GDGW**: connection between an enterprise router and a global DC gateway
+    - **ER-ER_ROUTE_TABLE**: connection between an enterprise router and an enterprise router route table
+  central_network_connection.connection_point_pair.[N]
+    array<string>    Central network connection point.
+  central_network_connection.index
+    integer    Multi-connection index code.
+  central_network_connection.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network_connection.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+```
 
 ## Output Examples
 

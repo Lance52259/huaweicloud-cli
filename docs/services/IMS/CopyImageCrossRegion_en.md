@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "description": "value",
-    "name": "value",
-    "project_name": "value",
-    "region": "value",
-    "vault_id": "value"
+    "agency_name": "ims_copy_image",
+    "description": "test copy",
+    "name": "ims_encrypted_copy3",
+    "project_name": "cn-shenzhen-1",
+    "region": "cn-shenzhen-1",
+    "vault_id": "6yhtb5df-1bc3-4c3f-893e-3e4716yhgt61"
   },
   "path": {
     "image_id": "value"

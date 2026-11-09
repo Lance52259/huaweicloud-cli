@@ -91,25 +91,25 @@ hcloud Meeting AddUser --skeleton
 ```json
 {
   "body": {
-    "account": "value",
-    "country": "value",
-    "deptCode": "value",
-    "desc": "value",
-    "email": "value",
-    "englishName": "value",
+    "account": "Zhangsan123",
+    "country": "chinaPR",
+    "deptCode": "1",
+    "desc": "note information",
+    "email": "string",
+    "englishName": "Zhangsan",
     "function": {
-      "enableRoom": true
+      "enableRoom": false
     },
-    "hidePhone": true,
-    "name": "value",
-    "phone": "value",
-    "pwd": "value",
-    "sendNotify": "value",
-    "signature": "value",
-    "sortLevel": 1,
-    "status": 1,
-    "thirdAccount": "value",
-    "title": "value"
+    "hidePhone": false,
+    "name": "张三",
+    "phone": "+8618911112222",
+    "pwd": "pwd!@#$123456",
+    "sendNotify": "0",
+    "signature": "张三的签名信息",
+    "sortLevel": 10000,
+    "status": 0,
+    "thirdAccount": "Zhangsan@example.com",
+    "title": "Project Manager"
   }
 }
 ```

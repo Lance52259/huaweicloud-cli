@@ -53,11 +53,11 @@ hcloud EC UpdateEquipmentStaticRouteConfig --skeleton
 ```json
 {
   "body": {
-    "interface_name": "value",
-    "next_hop": "value",
+    "interface_name": "string",
+    "next_hop": "string",
     "post_to_cloud": true,
-    "prefix": "value",
-    "priority": 1,
+    "prefix": "string",
+    "priority": 0,
     "track_nqa": true
   },
   "path": {
@@ -83,18 +83,18 @@ hcloud EC UpdateEquipmentStaticRouteConfig --cli-profile=profileName --cli-jsonI
 成功响应（HTTP 200）字段：
 
 ```text
-  interface_name
-    string    接口名字
-  next_hop
-    string    下一跳地址
-  post_to_cloud
-    boolean    发布到企业连接网络
   prefix
     string    目标网络
+  next_hop
+    string    下一跳地址
+  interface_name
+    string    接口名字
   priority
     integer    优先级
   track_nqa
     boolean    自动检测
+  post_to_cloud
+    boolean    发布到企业连接网络
 ```
 
 ## 输出示例

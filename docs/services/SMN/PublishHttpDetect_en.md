@@ -51,13 +51,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "endpoint": "value",
+    "endpoint": "http://172.20.0.51:32000/http_notify",
     "extension": {
       "header": {
         "{*}": "value"
       }
     },
-    "protocol": "value"
+    "protocol": "http"
   },
   "path": {
     "project_id": "value",

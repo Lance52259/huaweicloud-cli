@@ -85,12 +85,12 @@ hcloud VIS UpdateDeviceChannelStrategy --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "periodicity": "value",
-    "random_strategy": "value",
-    "start_time": "value",
-    "state": "value",
-    "total_length": 1
+    "end_time": "12:10",
+    "periodicity": "DAY",
+    "random_strategy": "RANDOM",
+    "start_time": "10:20",
+    "state": "ACTIVE",
+    "total_length": 10
   },
   "path": {
     "channel_id": "value",

@@ -45,7 +45,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "phone_ids": [
       {}
     ],
-    "traffic_type": "value"
+    "traffic_type": ""
   },
   "path": {
     "project_id": "value"

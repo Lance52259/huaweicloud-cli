@@ -34,6 +34,44 @@ hcloud CC DeleteCloudConnectionVpcAttachment/v3 --cli-profile=profileName --clou
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  vpc_attachment.id
+    string    实例ID。
+  vpc_attachment.name
+    string    实例名称。
+  vpc_attachment.description
+    string    实例描述。不支持 <>。
+  vpc_attachment.domain_id
+    string    实例所属账号ID。
+  vpc_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  vpc_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  vpc_attachment.cloud_connection_id
+    string    云连接实例ID。
+  vpc_attachment.cloud_connection_region_id
+    string    云连接实例RegionID。
+  vpc_attachment.cloud_connection_site_code
+    string    云连接实例站点。
+  vpc_attachment.vpc_id
+    string    VPC的ID。
+  vpc_attachment.vpc_project_id
+    string    VPC的项目ID。
+  vpc_attachment.vpc_virsubnet_id
+    string    VPC子网的ID。
+  vpc_attachment.state
+    string    云连接连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+```
 
 ## 输出示例
 

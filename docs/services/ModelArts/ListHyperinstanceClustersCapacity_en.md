@@ -44,12 +44,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
-    "flavor": "value",
+    "availability_zone": "string",
+    "flavor": "string",
     "hyperinstance_cluster_ids": [
       {}
     ],
-    "resource_flavor": "value"
+    "resource_flavor": "string"
   },
   "path": {
     "project_id": "value"

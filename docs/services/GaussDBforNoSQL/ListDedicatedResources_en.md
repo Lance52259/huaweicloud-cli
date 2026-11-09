@@ -37,6 +37,30 @@ hcloud GaussDBforNoSQL ListDedicatedResources --cli-profile=profileName --projec
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].architecture
+    string    Type of dedicated hosts.
+  resources.[N].availability_zone
+    string    AZ information
+  resources.[N].capacity.ram
+    integer    Memory size in GB
+  resources.[N].capacity.vcpus
+    integer    Number of vCPUs
+  resources.[N].capacity.volume
+    integer    Storage size in GB
+  resources.[N].engine_name
+    string    Engine name
+  resources.[N].id
+    string    Dedicated resource ID
+  resources.[N].resource_name
+    string    Name of a dedicated resource
+  resources.[N].status
+    string    Status of a dedicated resource.
+  total_count
+    integer    Total number of records
+```
 
 ## Output Examples
 
@@ -73,14 +97,6 @@ hcloud GaussDBforNoSQL ListDedicatedResources --cli-profile=profileName --projec
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

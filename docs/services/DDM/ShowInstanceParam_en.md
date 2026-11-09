@@ -66,6 +66,38 @@ hcloud DDM ShowInstanceParam --cli-profile=profileName --cli-jsonInput=request.j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configuration_parameter.[N].data_type
+    string    Parameter type.
+  configuration_parameter.[N].description
+    string    Parameter description.
+  configuration_parameter.[N].name
+    string    Parameter name.
+  configuration_parameter.[N].need_restart
+    string    Whether the instance needs to be restarted.
+  configuration_parameter.[N].read_only
+    string    Whether the parameter is read-only.
+  configuration_parameter.[N].value
+    string    Parameter value.
+  configuration_parameter.[N].value_range
+    string    Parameter value range.
+  description
+    string    Parameter group description.
+  id
+    string    Parameter group ID.
+  limit
+    integer    Number of records displayed on each page.
+  name
+    string    Parameter group name.
+  offset
+    integer    Which page the server starts returning items.
+  total
+    integer    Total collections.
+  updated
+    string    Time when DDM instance parameters are last updated.
+```
 
 ## Output Examples
 

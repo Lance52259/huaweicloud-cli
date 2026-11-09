@@ -96,6 +96,44 @@ hcloud CodeArtsRepo ListMembers/v4 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].user_id
+    integer    用户id
+  [N].user_iam_id
+    string    用户iamId
+  [N].user_name
+    string    用户名称
+  [N].user_nick_name
+    string    用户昵称
+  [N].tenant_name
+    string    租户名称
+  [N].tenant_id
+    string    租户id
+  [N].is_repo_creator
+    integer    是否为仓库所有者
+  [N].is_group_creator
+    integer    是否为父代码组所有者
+  [N].is_Project_admin
+    integer    是否为项目管理员
+  [N].project_role_name
+    string    项目角色名称
+  [N].repository_role_name
+    string    仓库角色名称
+  [N].repository_role_Id
+    string    仓库角色id
+  [N].member_source
+    string    成员如果来自成员组，成员组名称
+  [N].member_group_source
+    string    成员如果来自上层代码组，代码组名称
+  [N].member_source_id
+    string    成员来源id —— 代码组id或者成员组id
+  [N].service_license_status
+    integer    成员服务级权限状态： 1-使用中、0-已停用
+  [N].action_enabled
+    boolean    是否有对应权限： true-有权限、false-无权限
+```
 
 ## 输出示例
 

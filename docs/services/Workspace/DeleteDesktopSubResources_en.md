@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "order_id": "value",
-    "sub_resource_type": "value"
+    "order_id": "string",
+    "sub_resource_type": "string"
   },
   "path": {
     "project_id": "value"

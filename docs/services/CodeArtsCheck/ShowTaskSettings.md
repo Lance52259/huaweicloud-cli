@@ -35,20 +35,6 @@ hcloud CodeArtsCheck ShowTaskSettings --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  info.[N].key
-    string    高级选项对应的名称
-  info.[N].value
-    string    高级选项对应的取值
-  info.[N].option_value
-    string    高级选项对应的可选项
-  info.[N].description
-    string    高级选项对应的中文描述
-  total
-    integer    总数
-```
 
 ## 输出示例
 

@@ -161,7 +161,7 @@ hcloud ELB CloneLoadbalancer/v3 --skeleton
 ```json
 {
   "body": {
-    "count": 1,
+    "count": 0,
     "target_loadbalancer_param": {
       "availability_zone_list": [
         {}
@@ -169,16 +169,16 @@ hcloud ELB CloneLoadbalancer/v3 --skeleton
       "elb_virsubnet_ids": [
         {}
       ],
-      "enterprise_project_id": "value",
+      "enterprise_project_id": "string",
       "guaranteed": true,
-      "ipv6_vip_address": "value",
-      "ipv6_vip_virsubnet_id": "value",
-      "l4_flavor_id": "value",
-      "l7_flavor_id": "value",
-      "name": "value",
+      "ipv6_vip_address": "string",
+      "ipv6_vip_virsubnet_id": "string",
+      "l4_flavor_id": "string",
+      "l7_flavor_id": "string",
+      "name": "string",
       "reuse_pool": true,
-      "vip_address": "value",
-      "vip_subnet_cidr_id": "value"
+      "vip_address": "string",
+      "vip_subnet_cidr_id": "string"
     }
   },
   "path": {

@@ -61,7 +61,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "update_user_assignment_info": {
       "action_get": true,
       "action_put": true,
-      "file_system_quota": 1,
+      "file_system_quota": 2147483647,
       "roam_action_get": true,
       "roam_action_put": true
     }

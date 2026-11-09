@@ -21,6 +21,8 @@
     required    string    body    作业类型
   --workspace_id
     required    string    body    工作空间id
+  --frame_extract_config
+    optional    string    body    抽帧作业参数，作业类型是FRAME_EXTRACT时该字段必填
   --frame_extract_config.data_id
     optional    string    body    数据包id，以DPK开头，加7-13位数字
   --frame_extract_config.dataset_id
@@ -35,6 +37,8 @@
     optional    array<string>    body    抽帧topic列表，仅限对应数据包内lidar和camera类型的topic，最多10个
   --frame_extract_config.warehouse_id
     optional    string    body    抽帧结果放入的数据仓库id
+  --scenario_mining_req
+    optional    string    body    场景挖掘作业参数，作业类型是SCENARIO_AUTO_MINING时该字段必填
   --scenario_mining_req.data_id
     optional    string    body    以DPK开头，加7-13位数字
 ```
@@ -57,21 +61,21 @@ hcloud Octopus CreateSystemJob --skeleton
 {
   "body": {
     "frame_extract_config": {
-      "data_id": "value",
-      "dataset_id": "value",
-      "end": 1,
-      "interval": 1,
-      "start": 1,
+      "data_id": "string",
+      "dataset_id": "string",
+      "end": 0,
+      "interval": 0,
+      "start": 0,
       "topics": [
         {}
       ],
-      "warehouse_id": "value"
+      "warehouse_id": "string"
     },
     "scenario_mining_req": {
-      "data_id": "value"
+      "data_id": "string"
     },
-    "type": "value",
-    "workspace_id": "value"
+    "type": "SCENARIO_AUTO_MINING(场景挖掘)",
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -94,14 +98,14 @@ hcloud Octopus CreateSystemJob --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 201）字段：
 
 ```text
-  meta_info
-    string    元数据
-  meta_info.current_time
-    string    请求时间，UTC时间格式，时间为UTC标准时间
   payload
     string    实际返回信息
   payload.item
     integer    资源id
+  meta_info
+    string    元数据
+  meta_info.current_time
+    string    请求时间，UTC时间格式，时间为UTC标准时间
 ```
 
 ## 输出示例

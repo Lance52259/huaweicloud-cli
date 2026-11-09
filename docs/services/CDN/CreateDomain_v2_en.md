@@ -77,20 +77,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "domain": {
-      "business_type": "value",
-      "domain_name": "value",
-      "enterprise_project_id": "value",
-      "service_area": "value",
+      "business_type": "web",
+      "domain_name": "www.example2.com",
+      "enterprise_project_id": "string",
+      "service_area": "mainland_china",
       "sources": [
         {
           "active_standby": 1,
-          "domain_id": "value",
-          "enable_obs_web_hosting": 1,
-          "http_port": 1,
-          "https_port": 1,
-          "ip_or_domain": "value",
-          "obs_bucket_type": "value",
-          "origin_type": "value"
+          "domain_id": "ab1234a*********************g56",
+          "enable_obs_web_hosting": 0,
+          "http_port": 0,
+          "https_port": 0,
+          "ip_or_domain": "10.62.53.75",
+          "obs_bucket_type": "string",
+          "origin_type": "ipaddr"
         }
       ]
     }
@@ -110,6 +110,70 @@ hcloud CDN CreateDomain/v2 --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  domain.id
+    string    Specifies the accelerated domain name ID.
+  domain.domain_name
+    string    Specifies the accelerated domain name.
+  domain.business_type
+    string    Specifies the service type of the domain name. Possible values: **web** (static acceleration), **download** (download acceleration), **video** (streaming media acceleration), and **wholeSite** (whole site acceleration).
+  domain.service_area
+    string    Specifies the scope of the CDN service. Possible values: **mainland_china** (Chinese mainland), **outside_mainland_china** (outside the Chinese mainland), and **global** (global).
+  domain.user_domain_id
+    string    Specifies the domain ID of the domain name's owner.
+  domain.domain_status
+    string    Specifies the status of the accelerated domain name. Possible values: **online** (CDN enabled), **offline** (CDN disabled), **configuring** (being configured) **configure_failed** (configuration failed), **checking** (being reviewed), **check_failed** (rejected after review), and **deleting** (deleting).
+  domain.cname
+    string    Specifies the CNAME record of the accelerated domain name.
+  domain.sources.[N].domain_id
+    string    Domain name ID.
+  domain.sources.[N].ip_or_domain
+    string    Non-intranet IP address or domain name of the origin server.
+  domain.sources.[N].origin_type
+    string    Origin server type. Possible values: **ipaddr** (origin server IP address), **domain** (origin server domain name), and **obs_bucket** (OBS bucket domain name).
+  domain.sources.[N].obs_bucket_type
+    string    OBS bucket type.
+      - **private**: private bucket (Users except those authorized by the bucket ACL do not have the permission to access the bucket.)
+      - **public**: public bucket (Any user can read objects in the bucket.)
+  domain.sources.[N].active_standby
+    integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby).
+  domain.sources.[N].enable_obs_web_hosting
+    integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
+  domain.domain_origin_host.domain_id
+    string    Domain name ID.
+  domain.domain_origin_host.origin_host_type
+    string    Host type. Possible values: **accelerate** (Select the acceleration domain name as the retrieval host domain name), **customize** (Use the user-defined domain name as the retrieval host domain name).
+  domain.domain_origin_host.customize_domain
+    string    Custom domain name of the retrieval host.
+  domain.https_status
+    integer    Whether HTTPS is enabled for acceleration. Possible values:
+    - **0**: disabled
+    - **1**: enabled
+  domain.create_time
+    integer    Specifies the time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  domain.modify_time
+    integer    Specifies the time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  domain.disabled
+    integer    Specifies whether the domain is banned. Possible values: **0** (not banned) and **1** (banned).
+  domain.locked
+    integer    Specifies whether the domain is locked. Possible values: **0** (not locked) and **1** (locked).
+  domain.range_status
+    string    Whether range requests are supported. Possible values:
+    - **on**: supported
+    - **off**: not supported
+  domain.follow_status
+    string    Status of 302 redirect. Possible values:
+    - **on**: enabled
+    - **off**: disabled
+  domain.origin_status
+    string    Origin pull status. Possible values:
+    - **on**: enabled
+    - **off**: disabled
+  domain.auto_refresh_preheat
+    integer    Specifies whether automatic refreshing and preheating are enabled. Possible values: **0** (disabled) and **1** (enabled).
+```
 
 ## Output Examples
 

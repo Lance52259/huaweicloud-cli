@@ -99,13 +99,13 @@ hcloud DNS BatchUpdateRecordSetWithLine --skeleton
   "body": {
     "recordsets": [
       {
-        "description": "value",
-        "id": "value",
+        "description": "string",
+        "id": "string",
         "records": [
           {}
         ],
-        "ttl": 1,
-        "weight": 1
+        "ttl": 0,
+        "weight": 0
       }
     ]
   },

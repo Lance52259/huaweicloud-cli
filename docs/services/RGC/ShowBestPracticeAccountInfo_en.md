@@ -27,6 +27,18 @@ hcloud RGC ShowBestPracticeAccountInfo --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  account_type
+    string    Account type.
+  effective_start_time
+    string    Validity start time.
+  effective_expiration_time
+    string    Validity end time.
+  current_time
+    string    Current time.
+```
 
 ## Output Examples
 

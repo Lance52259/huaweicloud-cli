@@ -76,24 +76,24 @@ hcloud DataArtsStudio ShowEntities --skeleton
 ```json
 {
   "body": {
-    "attributes": "value",
+    "attributes": {},
     "classifications": [
       {}
     ],
     "connection_names": [
       {}
     ],
-    "description": "value",
+    "description": "string",
     "filter_criteria": {
-      "name": "value",
-      "operator": "value",
-      "value": "value"
+      "name": "string",
+      "operator": "string",
+      "value": "string"
     },
     "is_import": true,
-    "limit": 1,
-    "offset": 1,
-    "query": "value",
-    "scroll_id": "value",
+    "limit": 0,
+    "offset": 0,
+    "query": "string",
+    "scroll_id": "string",
     "search_all_attributes": true,
     "security_levels": [
       {}
@@ -102,9 +102,9 @@ hcloud DataArtsStudio ShowEntities --skeleton
       {}
     ],
     "time_range": {
-      "end": "value",
-      "start": "value",
-      "time_type": "value"
+      "end": "string",
+      "start": "string",
+      "time_type": "string"
     },
     "type_names": [
       {}

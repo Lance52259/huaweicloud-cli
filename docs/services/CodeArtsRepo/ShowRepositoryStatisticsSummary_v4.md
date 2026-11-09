@@ -34,6 +34,38 @@ hcloud CodeArtsRepo ShowRepositoryStatisticsSummary/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  branches_count
+    integer    **参数解释：**
+    分支数量。
+    **取值范围：**
+    不涉及。
+  commits_count
+    integer    **参数解释：**
+    提交数量。
+    **取值范围：**
+    不涉及。
+  members_count
+    integer    **参数解释：**
+    成员数量。
+  tags_count
+    integer    **参数解释：**
+    Tag数量。
+    **取值范围：**
+    不涉及。
+  merge_request_count
+    integer    **参数解释：**
+    合并请求数量。
+    **取值范围：**
+    不涉及。
+  note_count
+    integer    **参数解释：**
+    备注数量。
+    **取值范围：**
+    不涉及。
+```
 
 ## 输出示例
 

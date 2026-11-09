@@ -102,27 +102,27 @@ hcloud KVS CreateTable --skeleton
 ```json
 {
   "body": {
-    "bill_mode": "value",
+    "bill_mode": "string",
     "global_secondary_index_schema": [
       {
         "abstract_fields": [
           {}
         ],
-        "index_name": "value",
+        "index_name": "string",
         "provisioned_throughput": {
-          "rcu": 1,
-          "wcu": 1
+          "rcu": 0,
+          "wcu": 0
         },
         "shard_key_fields": [
           {
-            "name": "value",
+            "name": "string",
             "order": true
           }
         ],
-        "shard_mode": "value",
+        "shard_mode": "string",
         "sort_key_fields": [
           {
-            "name": "value",
+            "name": "string",
             "order": true
           }
         ]
@@ -133,10 +133,10 @@ hcloud KVS CreateTable --skeleton
         "abstract_fields": [
           {}
         ],
-        "index_name": "value",
+        "index_name": "string",
         "sort_key_fields": [
           {
-            "name": "value",
+            "name": "string",
             "order": true
           }
         ]
@@ -150,33 +150,33 @@ hcloud KVS CreateTable --skeleton
     "primary_key_schema": {
       "shard_key_fields": [
         {
-          "name": "value",
+          "name": "string",
           "order": true
         }
       ],
-      "shard_mode": "value",
+      "shard_mode": "string",
       "sort_key_fields": [
         {
-          "name": "value",
+          "name": "string",
           "order": true
         }
       ]
     },
     "provisioned_throughput": {
-      "rcu": 1,
-      "wcu": 1
+      "rcu": 0,
+      "wcu": 0
     },
     "sse_specification": {
-      "cmk_id": "value",
+      "cmk_id": "string",
       "enable": true,
-      "sse_algorithm": "value",
-      "sse_type": "value"
+      "sse_algorithm": "string",
+      "sse_type": "string"
     },
-    "table_name": "value",
+    "table_name": "string",
     "ttl_specification": {
       "enable": true,
-      "expire_after_seconds": 1,
-      "field_name": "value"
+      "expire_after_seconds": 0,
+      "field_name": "string"
     }
   },
   "query": {

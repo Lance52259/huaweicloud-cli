@@ -45,6 +45,40 @@ hcloud CodeArtsRepo ShowRepositoryMergeRequestsStatistic/v4 --cli-profile=profil
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    MR ID
+  [N].iid
+    integer    MR No.
+  [N].title
+    string    MR title
+  [N].state
+    string    MR status
+  [N].commits_count
+    integer    Number of MR commits
+  [N].changed_files_count
+    string    Number of changed MR files
+  [N].notes_count.notes_count
+    integer    Total number of review comments
+  [N].notes_count.unresolved_notes_count
+    integer    Number of unresolved review comments
+  [N].notes_count.already_resolved_count
+    integer    Number of resolved review comments
+  [N].notes_count.need_resolved_count
+    integer    Total number of review comments to be resolved
+  [N].changed_lines_count.added_lines
+    integer    Lines of code added in an MR
+  [N].changed_lines_count.removed_lines
+    integer    Lines of code deleted in an MR
+  [N].merge_error
+    string    MR merge exception information
+  [N].json_merge_error
+    object    MR merge exception information
+  [N].votes
+    integer    MR scores
+```
 
 ## Output Examples
 

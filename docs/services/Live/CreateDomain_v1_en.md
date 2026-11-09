@@ -58,12 +58,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain": "value",
-    "domain_type": "value",
-    "enterprise_project_id": "value",
-    "pull_protocol": "value",
-    "region": "value",
-    "service_area": "value"
+    "domain": "string",
+    "domain_type": "pull",
+    "enterprise_project_id": "string",
+    "pull_protocol": "flv_rtmp",
+    "region": "cn-north-1",
+    "service_area": "mainland_china"
   },
   "path": {
     "project_id": "value"

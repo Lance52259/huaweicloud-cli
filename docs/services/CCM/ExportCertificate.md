@@ -129,10 +129,10 @@ hcloud CCM ExportCertificate --skeleton
 ```json
 {
   "body": {
-    "is_compressed": "value",
-    "is_sm_standard": "value",
-    "password": "value",
-    "type": "value"
+    "is_compressed": "string",
+    "is_sm_standard": "string",
+    "password": "string",
+    "type": "string"
   },
   "path": {
     "certificate_id": "value"

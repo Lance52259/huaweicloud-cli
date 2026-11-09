@@ -50,9 +50,9 @@ hcloud MetaStudio UpdateKnowledgeLibrary --skeleton
 ```json
 {
   "body": {
-    "name": "value",
-    "score": 1,
-    "topk": 1
+    "name": "业务咨询",
+    "score": 0.7,
+    "topk": 10
   },
   "path": {
     "knowledge_library_id": "value",

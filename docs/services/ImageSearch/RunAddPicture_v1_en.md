@@ -50,9 +50,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file": "value",
-    "path": "value",
-    "tags": "value"
+    "file": "string",
+    "path": "string",
+    "tags": {}
   },
   "path": {
     "instance_name": "value",

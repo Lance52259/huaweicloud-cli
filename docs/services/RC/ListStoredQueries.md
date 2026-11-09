@@ -37,26 +37,22 @@ hcloud RC ListStoredQueries --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  value.[N].id
+    string    ResourceQL ID
+  value.[N].name
+    string    ResourceQL 名字
+  value.[N].description
+    string    ResourceQL 描述
+  value.[N].expression
+    string    ResourceQL 表达式
+  value.[N].created
+    string    ResourceQL 创建时间
+  value.[N].updated
+    string    ResourceQL 更新时间
   page_info.current_count
     integer    当前页的资源数量
   page_info.next_marker
     string    下一页的marker
-  value
-    array    高级查询列表
-  value.created
-    string    ResourceQL 创建时间
-  value.description
-    string    ResourceQL 描述
-  value.expression
-    string    ResourceQL 表达式
-  value.id
-    string    ResourceQL ID
-  value.name
-    string    ResourceQL 名字
-  value.updated
-    string    ResourceQL 更新时间
 ```
 
 ## 输出示例

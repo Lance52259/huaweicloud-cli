@@ -60,12 +60,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "restart": {
-      "group": "value",
-      "instance": "value",
-      "restartDelayTime": 1,
-      "restartLevel": "value",
-      "restartMode": "value",
-      "type": "value"
+      "group": "\"\"",
+      "instance": "\"\"",
+      "restartDelayTime": 0,
+      "restartLevel": "SERVICE",
+      "restartMode": "IMMEDIATELY",
+      "type": "cdm"
     }
   },
   "path": {

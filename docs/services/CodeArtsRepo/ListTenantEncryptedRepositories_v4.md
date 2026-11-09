@@ -72,6 +72,56 @@ hcloud CodeArtsRepo ListTenantEncryptedRepositories/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  [N].repo_id
+    integer    **参数解释：**
+    代码仓id。
+  [N].repo_name
+    string    **参数解释：**
+    代码仓名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].full_path
+    string    **参数解释：**
+    代码仓全路径。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_name
+    string    **参数解释：**
+    项目名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].owner_id
+    integer    **参数解释：**
+    代码仓所有者id。
+  [N].owner_iam_id
+    string    **参数解释：**
+    代码仓所有者iamId。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].owner_tenant_name
+    string    **参数解释：**
+    代码仓所有者租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].owner_nick_name
+    string    **参数解释：**
+    代码仓所有者昵称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].owner_name
+    string    **参数解释：**
+    代码仓所有者名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

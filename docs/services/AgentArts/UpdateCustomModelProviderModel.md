@@ -101,10 +101,10 @@ hcloud AgentArts UpdateCustomModelProviderModel --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "model": "value",
-    "model_service_name": "value",
-    "protocol": "value",
+    "description": "这是一个模型服务",
+    "model": "qwen2.5-72b",
+    "model_service_name": "my-model-service",
+    "protocol": "openai",
     "type": [
       {}
     ]

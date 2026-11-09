@@ -50,12 +50,12 @@ hcloud AS CreateLifyCycleHook --skeleton
 ```json
 {
   "body": {
-    "default_result": "value",
-    "default_timeout": 1,
-    "lifecycle_hook_name": "value",
-    "lifecycle_hook_type": "value",
-    "notification_metadata": "value",
-    "notification_topic_urn": "value"
+    "default_result": "ABANDON",
+    "default_timeout": 0,
+    "lifecycle_hook_name": "string",
+    "lifecycle_hook_type": "INSTANCE_TERMINATING",
+    "notification_metadata": "string",
+    "notification_topic_urn": "string"
   },
   "path": {
     "project_id": "value",

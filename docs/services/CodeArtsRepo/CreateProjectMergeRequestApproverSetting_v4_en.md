@@ -68,8 +68,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "append_reviewer_ids": [
       {}
     ],
-    "approval_required_approvers": 1,
-    "approval_required_reviewers": 1,
+    "approval_required_approvers": 0,
+    "approval_required_reviewers": 0,
     "approver_ids": [
       {}
     ],
@@ -84,7 +84,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "reviewer_ids": [
       {}
     ],
-    "target": "value"
+    "target": "string"
   },
   "path": {
     "project_id": "value"
@@ -104,6 +104,52 @@ hcloud CodeArtsRepo CreateProjectMergeRequestApproverSetting/v4 --cli-profile=pr
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    string    **Definition**
+    Primary key ID.
+  target
+    string    **Definition**
+    Branch. The asterisk (*) can be used as a wildcard. For example, dev* indicates all branches starting with dev.
+  target_type
+    string    Setting type. Currently, only the branch type is available.
+  is_use_approval
+    boolean    Approval mode or not. Approval mode: true; score mode: false
+  approval_required_reviewers
+    integer    Minimum number of reviewers
+  approval_required_approvers
+    integer    Minimum number of approvers
+  reset_approvals_on_push
+    boolean    Whether to reset approving gate status during push
+  reset_reviewers_on_push
+    boolean    Whether to reset review gate status during push
+  approvers_from_project
+    boolean    Whether to add approvers or reviewers only from the following
+  append_reviewer_ids.[N]
+    array<integer>    ID list of reviewers to be added
+  append_reviewers.[N]
+    array<object>    User information
+  append_approver_ids.[N]
+    array<integer>    ID list of approvers to be added
+  append_approvers.[N]
+    array<object>    User information
+  only_merge_when_pipeline_pass
+    boolean    Whether to enable the pipeline gate
+  assignee_ids.[N]
+    array<integer>    Merger ID list
+  assignees.[N]
+    array<object>    User information
+  approver_ids.[N]
+    array<integer>    Approver ID list
+  approvers.[N]
+    array<object>    User information
+  reviewer_ids.[N]
+    array<integer>    Reviewer ID list
+  reviewers.[N]
+    array<object>    User information
+```
 
 ## Output Examples
 

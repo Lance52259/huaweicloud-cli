@@ -61,11 +61,11 @@ hcloud AOM CreateNotificationTemplate/v2 --skeleton
 ```json
 {
   "body": {
-    "desc": "value",
-    "locale": "value",
-    "name": "value",
-    "source": "value",
-    "templates": "value"
+    "desc": "string",
+    "locale": "string",
+    "name": "string",
+    "source": "string",
+    "templates": "string"
   },
   "path": {
     "project_id": "value"

@@ -75,18 +75,18 @@ hcloud SecMaster ShowMapperList/v1 --skeleton
 ```json
 {
   "body": {
-    "dataclass_id": "value",
-    "datasource_instance_id": "value",
-    "end_time": "value",
+    "dataclass_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "datasource_instance_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "end_time": "string",
     "has_preprocess_rule": true,
-    "limit": 1,
-    "mapping_id": "value",
-    "name": "value",
-    "offset": 1,
-    "project_id": "value",
-    "start_time": "value",
-    "status": "value",
-    "workspace_id": "value"
+    "limit": 0,
+    "mapping_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "name": "暴力破解分类映射",
+    "offset": 0,
+    "project_id": "38173e29-ba56-404e-84d7-71ca33d0e416",
+    "start_time": "string",
+    "status": "enabled",
+    "workspace_id": "38173e29-ba56-404e-84d7-71ca33d0e416"
   },
   "path": {
     "project_id": "value",

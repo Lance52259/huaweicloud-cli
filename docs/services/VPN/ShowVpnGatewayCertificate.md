@@ -36,42 +36,42 @@ hcloud VPN ShowVpnGatewayCertificate --cli-profile=profileName --project_id=valu
 ```text
   certificate
     string    证书
-  certificate.certificate_chain_expire_time
-    string    CA证书过期时间
-  certificate.certificate_chain_serial_number
-    string    CA证书序列号
-  certificate.certificate_chain_subject
-    string    CA证书主题
-  certificate.certificate_expire_time
-    string    证书过期时间，国密证书时为签名证书过期时间
-  certificate.certificate_serial_number
-    string    证书序列号，国密证书时为签名证书序列号
-  certificate.certificate_subject
-    string    证书主题，国密证书时为签名证书主题
-  certificate.created_at
-    string    创建时间
-  certificate.enc_certificate_expire_time
-    string    国密证书的加密证书过期时间
-  certificate.enc_certificate_serial_number
-    string    国密证书的加密证书序列号，
-  certificate.enc_certificate_subject
-    string    国密证书的加密证书主题
   certificate.id
     string    VPN网关证书ID
-  certificate.issuer
-    string    证书颁发者，国密证书时为签名证书颁发者
   certificate.name
     string    VPN网关证书名称
   certificate.project_id
     string    租户的项目ID
-  certificate.signature_algorithm
-    string    证书签名算法，国密证书时为签名证书签名算法
-  certificate.status
-    string    网关证书状态
-  certificate.updated_at
-    string    更新时间
   certificate.vgw_id
     string    VPN网关ID
+  certificate.status
+    string    网关证书状态
+  certificate.issuer
+    string    证书颁发者，国密证书时为签名证书颁发者
+  certificate.signature_algorithm
+    string    证书签名算法，国密证书时为签名证书签名算法
+  certificate.certificate_serial_number
+    string    证书序列号，国密证书时为签名证书序列号
+  certificate.certificate_subject
+    string    证书主题，国密证书时为签名证书主题
+  certificate.certificate_expire_time
+    string    证书过期时间，国密证书时为签名证书过期时间
+  certificate.certificate_chain_serial_number
+    string    CA证书序列号
+  certificate.certificate_chain_subject
+    string    CA证书主题
+  certificate.certificate_chain_expire_time
+    string    CA证书过期时间
+  certificate.enc_certificate_serial_number
+    string    国密证书的加密证书序列号，
+  certificate.enc_certificate_subject
+    string    国密证书的加密证书主题
+  certificate.enc_certificate_expire_time
+    string    国密证书的加密证书过期时间
+  certificate.created_at
+    string    创建时间
+  certificate.updated_at
+    string    更新时间
   request_id
     string    请求id
 ```

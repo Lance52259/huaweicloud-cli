@@ -51,12 +51,12 @@ hcloud DC UpdateDirectConnect --skeleton
 {
   "body": {
     "direct_connect": {
-      "bandwidth": 1,
-      "description": "value",
-      "name": "value",
-      "peer_location": "value",
-      "provider_status": "value",
-      "status": "value"
+      "bandwidth": "10000",
+      "description": "从北京到河北的专线",
+      "name": "bj_to_hebei",
+      "peer_location": "string",
+      "provider_status": "ACTIVE",
+      "status": "PENDING_PAY"
     }
   },
   "path": {
@@ -81,93 +81,39 @@ hcloud DC UpdateDirectConnect --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  direct_connect
-    string    -
-  direct_connect.admin_state_up
-    boolean    管理状态：true或false
-  direct_connect.apply_time
-    string    物理专线的申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connect.auto_renew
-    integer    用于标识包周期产品是否自动续订[（功能暂不支持）](tag:dt)
-  direct_connect.bandwidth
-    integer    物理专线接入带宽，单位Mbps。
-  direct_connect.building_line_product_id
-    string    该参数用于销售线路场景，标识机房内部线路资源产品ID[（功能暂不支持）](tag:dt)
-  direct_connect.change_mode
-    integer    标识续费变更的一种状态[（功能暂不支持）](tag:dt)
-  direct_connect.charge_mode
-    string    计费模式：prepayment/bandwidth/traffic
-  direct_connect.create_time
-    string    物理专线的创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connect.description
-    string    物理专线描述信息
-  direct_connect.device_id
-    string    物理专线连接的设备的标识ID
-  direct_connect.email
-    string    客户邮箱信息[（功能暂不支持）](tag:dt)
-  direct_connect.enterprise_project_id
-    string    实例所属企业项目ID
-  direct_connect.hosting_id
-    string    hosted物理专线对应的hosting物理专线的ID
+  request_id
+    string    操作请求ID
   direct_connect.id
     string    物理专线标识符ID
-  direct_connect.ies_id
-    string    归属的CloudPond站点的ID[（功能暂不支持）](tag:dt)
-  direct_connect.lag_id
-    string    物理专线归属的链路聚合组（lag）的ID
-  direct_connect.last_building_line_product_id
-    string    该参数用于销售线路场景，标识变更前机房内部线路资源产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
-  direct_connect.last_onestop_product_id
-    string    该参数用于销售线路场景，标识变更前的一站式专线产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
-  direct_connect.locales
-    string    -
-  direct_connect.locales.en_us
-    string    区域英文名称。
-  direct_connect.locales.zh_cn
-    string    区域中文名称。
-  direct_connect.location
-    string    专线的接入位置信息
-  direct_connect.modified_bandwidth
-    integer    线路带宽变更后的带宽值[（功能暂不支持）](tag:dt)
+  direct_connect.tenant_id
+    string    实例所属项目ID。
   direct_connect.name
     string    物理专线名字
-  direct_connect.onestop_product_id
-    string    该参数用于销售线路场景，标识一站式专线产品ID[（功能暂不支持）](tag:dt)
-  direct_connect.onestopdc_status
-    string    一站式专线状态[（功能暂不支持）](tag:dt)
-  direct_connect.order_id
-    string    物理专线对应订单号，用于支持包周期计费，识别用户订单
-  direct_connect.peer_location
-    string    物理专线对端所在的物理位置，省/市/街道或IDC名字。
-  direct_connect.peer_port_type
-    string    连接对端的端口类型
-  direct_connect.peer_provider
-    string    专线连接对接的运营商
-  direct_connect.period_num
-    integer    物理专线对应的包周期时间
-  direct_connect.period_type
-    integer    物理专线对应订单号对应包周期的类型
+  direct_connect.description
+    string    物理专线描述信息
   direct_connect.port_type
     string    物理专线接入接口的类型，支持1G 10G 40G 100G
-  direct_connect.product_id
-    string    物理专线订单对应产品标识，用于订制包周期套餐等计费策略
+  direct_connect.bandwidth
+    integer    物理专线接入带宽，单位Mbps。
+  direct_connect.location
+    string    专线的接入位置信息
+  direct_connect.peer_location
+    string    物理专线对端所在的物理位置，省/市/街道或IDC名字。
+  direct_connect.device_id
+    string    物理专线连接的设备的标识ID
+  direct_connect.type
+    string    物理专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
+  direct_connect.hosting_id
+    string    hosted物理专线对应的hosting物理专线的ID
+  direct_connect.charge_mode
+    string    计费模式：prepayment/bandwidth/traffic
   direct_connect.provider
     string    物理专线连接的线路运营商
     [如：中国电信 中国联通 中国移动 中国其他 境外其他专线归属的运营商](tag:hws,hws_hk)
-  direct_connect.provider_status
-    string    物理专线的运营商操作状态，合法值是：ACTIVE， DOWN
-  direct_connect.public_border_group
-    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。[（功能暂不支持）](tag:dt)
-  direct_connect.ratio_95peak
-    integer    95计费保底带宽率[（功能暂不支持）](tag:dt)
-  direct_connect.reason
-    string    如果专线资源的状态是Error的情况下，该参数会显示相关错误信息。[（功能暂不支持）](tag:dt)
-  direct_connect.signed_agreement_status
-    string    专线协议的签署状态
-  direct_connect.signed_agreement_time
-    string    专线协议的签署时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
-  direct_connect.spec_code
-    string    物理专线订单对应产品规格，用于订制包周期套餐等计费策略
+  direct_connect.admin_state_up
+    boolean    管理状态：true或false
+  direct_connect.vlan
+    integer    为托管hosted物理专线分配的vlan。
   direct_connect.status
     string    资源状态，合法值是：
     ACTIVE：专线已经开通完成且线路处于正常状态
@@ -182,24 +128,72 @@ hcloud DC UpdateDirectConnect --cli-profile=profileName --cli-jsonInput=request.
     PAID：已支付
     PENDING_SURVEY：待工勘
     LEASED_LINE_DELIVERY：运营商施工
-  direct_connect.support_feature
-    array    用户专线可支持的特性列表[（功能暂不支持）](tag:dt)
-  direct_connect.tags
-    array    标签信息
-  direct_connect.tags.key
-    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
-  direct_connect.tags.value
-    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
-  direct_connect.tenant_id
-    string    -
-  direct_connect.type
-    string    物理专线的类型，类型包括标准(standard)，运营专线(hosting)，托管专线（hosted）[，一站式标准（onestop_standard），一站式托管（onestop_hosted）](tag:hws)。
+  direct_connect.apply_time
+    string    物理专线的申请时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connect.create_time
+    string    物理专线的创建时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connect.provider_status
+    string    物理专线的运营商操作状态，合法值是：ACTIVE， DOWN
+  direct_connect.peer_port_type
+    string    连接对端的端口类型
+  direct_connect.peer_provider
+    string    专线连接对接的运营商
+  direct_connect.order_id
+    string    物理专线对应订单号，用于支持包周期计费，识别用户订单
+  direct_connect.product_id
+    string    物理专线订单对应产品标识，用于订制包周期套餐等计费策略
+  direct_connect.spec_code
+    string    物理专线订单对应产品规格，用于订制包周期套餐等计费策略
+  direct_connect.period_type
+    integer    物理专线对应订单号对应包周期的类型
+  direct_connect.period_num
+    integer    物理专线对应的包周期时间
   direct_connect.vgw_type
     string    专线要求的网关类型
-  direct_connect.vlan
-    integer    为托管hosted物理专线分配的vlan。
-  request_id
-    string    操作请求ID
+  direct_connect.lag_id
+    string    物理专线归属的链路聚合组（lag）的ID
+  direct_connect.signed_agreement_status
+    string    专线协议的签署状态
+  direct_connect.signed_agreement_time
+    string    专线协议的签署时间。采用UTC时间格式，格式为：yyyy-MM-ddTHH:mm:ss.SSSZ
+  direct_connect.enterprise_project_id
+    string    实例所属企业项目ID
+  direct_connect.tags.[N].key
+    string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
+  direct_connect.tags.[N].value
+    string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
+  direct_connect.locales.en_us
+    string    区域英文名称。
+  direct_connect.locales.zh_cn
+    string    区域中文名称。
+  direct_connect.support_feature.[N]
+    array<string>    用户专线可支持的特性列表[（功能暂不支持）](tag:dt)
+  direct_connect.ies_id
+    string    归属的CloudPond站点的ID[（功能暂不支持）](tag:dt)
+  direct_connect.reason
+    string    如果专线资源的状态是Error的情况下，该参数会显示相关错误信息。[（功能暂不支持）](tag:dt)
+  direct_connect.email
+    string    客户邮箱信息[（功能暂不支持）](tag:dt)
+  direct_connect.onestop_product_id
+    string    该参数用于销售线路场景，标识一站式专线产品ID[（功能暂不支持）](tag:dt)
+  direct_connect.building_line_product_id
+    string    该参数用于销售线路场景，标识机房内部线路资源产品ID[（功能暂不支持）](tag:dt)
+  direct_connect.last_onestop_product_id
+    string    该参数用于销售线路场景，标识变更前的一站式专线产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
+  direct_connect.last_building_line_product_id
+    string    该参数用于销售线路场景，标识变更前机房内部线路资源产品ID，用于在做线路带宽变更时保存上一次的记录。[（功能暂不支持）](tag:dt)
+  direct_connect.modified_bandwidth
+    integer    线路带宽变更后的带宽值[（功能暂不支持）](tag:dt)
+  direct_connect.change_mode
+    integer    标识续费变更的一种状态[（功能暂不支持）](tag:dt)
+  direct_connect.onestopdc_status
+    string    一站式专线状态[（功能暂不支持）](tag:dt)
+  direct_connect.public_border_group
+    string    归属的可用区对应的边界组(public border group)，标识是否homezone局点。[（功能暂不支持）](tag:dt)
+  direct_connect.auto_renew
+    integer    用于标识包周期产品是否自动续订[（功能暂不支持）](tag:dt)
+  direct_connect.ratio_95peak
+    integer    95计费保底带宽率[（功能暂不支持）](tag:dt)
 ```
 
 ## 输出示例

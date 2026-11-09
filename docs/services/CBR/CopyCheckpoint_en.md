@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "replicate": {
       "auto_trigger": true,
-      "cross_account_urn": "value",
-      "destination_project_id": "value",
-      "destination_region": "value",
-      "destination_vault_id": "value",
+      "cross_account_urn": "string",
+      "destination_project_id": "string",
+      "destination_region": "string",
+      "destination_vault_id": "string",
       "enable_acceleration": true,
-      "vault_id": "value"
+      "vault_id": "string"
     }
   },
   "path": {

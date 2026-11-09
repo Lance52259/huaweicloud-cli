@@ -57,9 +57,9 @@ hcloud SMS UpdateTaskStatus --skeleton
 {
   "body": {
     "is_need_consistency_check": true,
-    "operation": "value",
+    "operation": "start",
     "switch_hce": true,
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "task_id": "value"

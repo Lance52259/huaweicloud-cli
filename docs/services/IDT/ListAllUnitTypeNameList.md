@@ -42,8 +42,8 @@ hcloud IDT ListAllUnitTypeNameList --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
-    "params": "value"
+    "applicationId": "string",
+    "params": "string"
   },
   "path": {
     "appName": "value"

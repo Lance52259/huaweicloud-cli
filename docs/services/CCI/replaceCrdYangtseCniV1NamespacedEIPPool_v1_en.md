@@ -176,63 +176,63 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "clusterName": "value",
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "clusterName": "string",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
       "managedFields": [
         {
-          "apiVersion": "value",
-          "fieldsType": "value",
-          "fieldsV1": "value",
-          "manager": "value",
-          "operation": "value",
-          "time": "value"
+          "apiVersion": "string",
+          "fieldsType": "string",
+          "fieldsV1": {},
+          "manager": "string",
+          "operation": "string",
+          "time": "string"
         }
       ],
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
-      "amount": 1,
+      "amount": 0,
       "eipAttributes": {
-        "alias": "value",
+        "alias": "string",
         "bandwidth": {
-          "chargeMode": "value",
-          "id": "value",
-          "name": "value",
-          "shareType": "value",
-          "size": 1
+          "chargeMode": "bandwidth",
+          "id": "string",
+          "name": "string",
+          "shareType": "PER",
+          "size": 0
         },
-        "ipVersion": 1,
-        "networkType": "value"
+        "ipVersion": 4,
+        "networkType": "string"
       },
       "eips": [
         {}
@@ -242,38 +242,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "associates": {
         "{*}": {
           "attachment": {
-            "freeTimestamp": "value",
-            "neutronPortName": "value",
-            "neutronPortNamespace": "value",
-            "nodeName": "value",
-            "podName": "value",
-            "podNamespace": "value"
+            "freeTimestamp": "string",
+            "neutronPortName": "string",
+            "neutronPortNamespace": "string",
+            "nodeName": "string",
+            "podName": "string",
+            "podNamespace": "string"
           },
           "privateIP": {
-            "id": "value",
-            "ipv4": "value",
-            "ipv6": "value",
-            "mac": "value",
-            "status": "value"
+            "id": "string",
+            "ipv4": "string",
+            "ipv6": "string",
+            "mac": "string",
+            "status": "string"
           }
         }
       },
       "eips": [
         {
-          "alias": "value",
-          "associateInstanceID": "value",
-          "associateInstanceType": "value",
-          "bandWidthChargeMode": "value",
-          "bandwidthShareType": "value",
-          "bandwidthSize": 1,
-          "id": "value",
-          "ipv4": "value",
-          "ipv6": "value",
-          "networkType": "value",
-          "status": "value"
+          "alias": "string",
+          "associateInstanceID": "string",
+          "associateInstanceType": "string",
+          "bandWidthChargeMode": "string",
+          "bandwidthShareType": "string",
+          "bandwidthSize": 0,
+          "id": "string",
+          "ipv4": "string",
+          "ipv6": "string",
+          "networkType": "string",
+          "status": "string"
         }
       ],
-      "usage": "value"
+      "usage": "string"
     }
   },
   "query": {

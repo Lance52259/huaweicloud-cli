@@ -48,9 +48,9 @@ hcloud GaussDB ResetGaussMySqlDatabasePassword --skeleton
   "body": {
     "users": [
       {
-        "host": "value",
-        "name": "value",
-        "password": "value"
+        "host": "string",
+        "name": "string",
+        "password": "string"
       }
     ]
   },

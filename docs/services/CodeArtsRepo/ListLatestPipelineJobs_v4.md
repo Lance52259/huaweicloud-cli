@@ -37,6 +37,44 @@ hcloud CodeArtsRepo ListLatestPipelineJobs/v4 --cli-profile=profileName --pipeli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  id
+    integer    流水线ID
+  status
+    string    流水线状态，pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  stages.[N].id
+    integer    阶段ID
+  stages.[N].name
+    string    阶段名称
+  stages.[N].sort_id
+    integer    阶段顺序ID
+  stages.[N].status
+    string    阶段状态, pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  stages.[N].jobs.[N].id
+    integer    任务ID
+  stages.[N].jobs.[N].sha
+    string    提交ID
+  stages.[N].jobs.[N].ref
+    string    分支
+  stages.[N].jobs.[N].status
+    string    阶段状态, pending为排队，running为运行中，success为成功，failed为失败，canceled为取消，skipped为跳过，timedout为超时
+  stages.[N].jobs.[N].name
+    string    任务名称
+  stages.[N].jobs.[N].target_url
+    string    任务链接
+  stages.[N].jobs.[N].created_at
+    string    创建时间
+  stages.[N].jobs.[N].updated_at
+    string    更新时间
+  stages.[N].jobs.[N].started_at
+    string    开始时间
+  stages.[N].jobs.[N].finished_at
+    string    结束时间
+  stages.[N].jobs.[N].third_build_id
+    string    任务在构建系统中的ID
+```
 
 ## 输出示例
 

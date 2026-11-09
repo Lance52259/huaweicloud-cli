@@ -47,8 +47,8 @@ hcloud DataArtsStudio ConfirmMessage --skeleton
 {
   "body": {
     "action": 1,
-    "message_id": "value",
-    "time": "value"
+    "message_id": "82edfd975d5tf2ca5d920bbdf42bf2z9",
+    "time": "2021-01-01T10:00:00.000Z"
   },
   "path": {
     "project_id": "value"

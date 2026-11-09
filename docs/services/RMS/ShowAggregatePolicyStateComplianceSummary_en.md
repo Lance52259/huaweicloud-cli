@@ -43,9 +43,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_id": "value",
-    "aggregator_id": "value",
-    "group_by_key": "value"
+    "account_id": "string",
+    "aggregator_id": "string",
+    "group_by_key": "string"
   },
   "path": {
     "domain_id": "value"
@@ -65,6 +65,20 @@ hcloud RMS ShowAggregatePolicyStateComplianceSummary --cli-profile=profileName -
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  results.[N].resource_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  results.[N].resource_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+  results.[N].assignment_details.compliant_count
+    integer    Specifies the number of compliant resources.
+  results.[N].assignment_details.non_compliant_count
+    integer    Specifies the number of non-compliant resources.
+  results.[N].group_name
+    string    Specifies the group name.
+```
 
 ## Output Examples
 

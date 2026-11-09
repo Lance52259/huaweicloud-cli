@@ -44,9 +44,9 @@ hcloud DAS SwitchSqlLimitingRuleNew --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "engine_type": "value",
-    "item_ids": "value"
+    "action": "open",
+    "engine_type": "mysql",
+    "item_ids": "1270,1271"
   },
   "path": {
     "instance_id": "value",

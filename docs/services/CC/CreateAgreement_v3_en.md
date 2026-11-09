@@ -41,20 +41,24 @@ Successful response (HTTP 201) fields:
 ```text
   request_id
     string    Request ID.
-  agreement
-    string    -
-  agreement.agreement_id
-    string    Specifies the agreement ID.
-  agreement.agreement_status
-    string    -
-  agreement.agreement_type
-    string    -
   agreement.domain_id
     string    domain id
-  agreement.signed_time
-    string    Specifies the time when the agreement is signed.
+  agreement.agreement_id
+    string    Specifies the agreement ID.
+  agreement.agreement_type
+    string    Specifies the agreement type.
+    
+    **DC_OUT_TRAFFIC_FEE_CONFIRM**: outbound traffic billing notification
+  agreement.agreement_status
+    string    Specifies the agreement status.
+    
+    - **SIGNED**: The agreement has been signed.
+    - **UNSIGNED**: The agreement has not been signed.
+    - **NOT_READY**: The agreement has not been released.
   agreement.url
     string    Specifies the agreement URL.
+  agreement.signed_time
+    string    Specifies the time when the agreement is signed.
 ```
 
 ## Output Examples
@@ -70,8 +74,7 @@ Successful response (HTTP 201) fields:
     "domain_id": "string",
     "signed_time": "string",
     "url": "string"
-  },
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
+  }
 }
 ```
 

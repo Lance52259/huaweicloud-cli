@@ -73,20 +73,20 @@ hcloud MPC UpdateTenantStatus --skeleton
 ```json
 {
   "body": {
-    "effect": 1,
+    "effect": 0,
     "resources": [
       {
         "resourceInfos": [
           {
-            "resourceId": "value",
-            "resourceType": "value"
+            "resourceId": "string",
+            "resourceType": "string"
           }
         ],
-        "tenantId": "value"
+        "tenantId": "string"
       }
     ],
-    "scene": "value",
-    "status": 1
+    "scene": "string",
+    "status": 0
   }
 }
 ```

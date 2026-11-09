@@ -69,32 +69,28 @@ hcloud EdgeSec ShowHttpIpGroups --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  items
-    array    Detailed information about the IP address group.
-  items.description
-    string    IP address group remarks
-  items.id
-    string    IP address group ID.
-  items.ips
-    string    IP address/range.
-  items.name
-    string    IP address group name
-  items.rules
-    array    List of policies and rules that use the IP address group.
-  items.rules.policy_id
-    string    Policy ID.
-  items.rules.policy_name
-    string    Policy name.
-  items.rules.rule_id
-    string    Rule ID in the policy.
-  items.rules.rule_name
-    string    Rule name in the policy.
-  items.size
-    string    IP address/address segment size
-  items.timestamp
-    integer    Time when the IP address group was created.
   total
     integer    Total number of IP address groups
+  items.[N].id
+    string    IP address group ID.
+  items.[N].name
+    string    IP address group name
+  items.[N].ips
+    string    IP address/range.
+  items.[N].size
+    string    IP address/address segment size
+  items.[N].description
+    string    IP address group remarks
+  items.[N].timestamp
+    integer    Time when the IP address group was created.
+  items.[N].rules.[N].rule_id
+    string    Rule ID in the policy.
+  items.[N].rules.[N].rule_name
+    string    Rule name in the policy.
+  items.[N].rules.[N].policy_id
+    string    Policy ID.
+  items.[N].rules.[N].policy_name
+    string    Policy name.
 ```
 
 ## Output Examples

@@ -55,13 +55,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "message": "value",
+    "message": "smn message content",
     "oppo": {
       "registration_id": [
         {}
       ]
     },
-    "subject": "value",
+    "subject": "smn_msg_subject",
     "xiaomi": {
       "registration_id": [
         {}

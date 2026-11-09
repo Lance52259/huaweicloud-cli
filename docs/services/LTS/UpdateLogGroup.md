@@ -50,7 +50,7 @@ hcloud LTS UpdateLogGroup --skeleton
         "value": "value"
       }
     ],
-    "ttl_in_days": 1
+    "ttl_in_days": 7
   },
   "path": {
     "log_group_id": "value",

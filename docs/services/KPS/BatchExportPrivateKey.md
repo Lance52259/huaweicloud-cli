@@ -62,13 +62,13 @@ hcloud KPS BatchExportPrivateKey --skeleton
 {
   "body": {
     "keypair": {
-      "fingerprint": "value",
-      "frozen_state": "value",
+      "fingerprint": "string",
+      "frozen_state": "string",
       "is_key_protection": true,
-      "name": "value",
-      "public_key": "value",
-      "scope": "value",
-      "type": "value"
+      "name": "string",
+      "public_key": "string",
+      "scope": "domain",
+      "type": "ssh"
     }
   },
   "path": {

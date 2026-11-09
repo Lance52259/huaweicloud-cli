@@ -46,8 +46,8 @@ hcloud DataArtsStudio UpdateCatalog --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "this is a demo",
+    "name": "demo"
   },
   "path": {
     "catalog_id": "value",

@@ -77,6 +77,58 @@ hcloud DDM ListConfigurationApplyHistories --cli-profile=profileName --project_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  histories.[N].applied_at
+    string    **Parameter Explanation**：
+    
+    Application Date.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  histories.[N].apply_result
+    string    **Parameter Explanation**：
+    
+    Application results.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  histories.[N].error_message
+    string    **Parameter Explanation**：
+    
+    Error information for applying the parameter group to the instance. If the parameter group is applied successfully, an empty response is returned.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  histories.[N].target_id
+    string    **Parameter Explanation**：
+    
+    Parameter group ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  histories.[N].target_name
+    string    **Parameter Explanation**：
+    
+    The name of the parameter group.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  total
+    integer    **Parameter Explanation**：
+    
+    Pagination parameters: Number of records per page.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

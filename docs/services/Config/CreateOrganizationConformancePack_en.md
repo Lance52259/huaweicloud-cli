@@ -56,14 +56,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "excluded_accounts": [
       {}
     ],
-    "name": "value",
-    "template_body": "value",
-    "template_key": "value",
-    "template_uri": "value",
+    "name": "string",
+    "template_body": "string",
+    "template_key": "string",
+    "template_uri": "string",
     "vars_structure": [
       {
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": {}
       }
     ]
   },
@@ -85,6 +85,28 @@ hcloud Config CreateOrganizationConformancePack --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  org_conformance_pack_id
+    string    Organization conformance package ID
+  org_conformance_pack_name
+    string    Organization conformance package name
+  owner_id
+    string    The creator of an organization conformance package
+  organization_id
+    string    Organization ID
+  org_conformance_pack_urn
+    string    The unique identifier of resources in an organization conformance package
+  vars_structure.[N].var_key
+    string    Specifies the name of a parameter.
+  vars_structure.[N].var_value
+    object    Specifies the value of a parameter.
+  created_at
+    string    The creation time of an organization conformance package
+  updated_at
+    string    The update time of an organization conformance package
+```
 
 ## Output Examples
 

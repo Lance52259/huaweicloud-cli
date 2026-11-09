@@ -51,11 +51,11 @@ hcloud DAS CreateTuning --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "node_id": "value",
-    "node_type": "value",
-    "schema_name": "value",
-    "sql_script": "value"
+    "database_name": "string",
+    "node_id": "string",
+    "node_type": "string",
+    "schema_name": "string",
+    "sql_script": "string"
   },
   "path": {
     "connection_id": "value",

@@ -72,6 +72,72 @@ hcloud CodeArtsRepo ListMergeRequestEvaluations/v4 --cli-profile=profileName --c
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    Evaluation ID.
+  merge_request_id
+    integer    **Definition**
+    MR ID.
+  level
+    integer    **Definition**
+    Score.
+  created_at
+    string    **Definition**
+    Creation time.
+  updated_at
+    string    **Definition**
+    Update time.
+  content
+    string    **Definition**
+    Evaluation text.
+  user.id
+    integer    **Definition**
+    User ID.
+  user.name
+    string    **Definition**
+    Username.
+  user.username
+    string    **Definition**
+    Username.
+  user.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  user.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  user.avatar_url
+    string    User profile picture URL
+  user.avatar_path
+    string    User profile picture path
+  user.email
+    string    User email
+  user.name_cn
+    string    Username (CN)
+  user.web_url
+    string    User homepage
+  user.nick_name
+    string    User alias
+  user.tenant_name
+    string    Tenant name
+  user.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  custom_evaluations.[N].id
+    integer    **Definition**:
+    Custom review ID
+  custom_evaluations.[N].evaluation_type_id
+    integer    Review type ID
+  custom_evaluations.[N].level
+    integer    Evaluation level
+  custom_evaluations.[N].name
+    string    Review name
+```
 
 ## Output Examples
 

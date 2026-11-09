@@ -113,9 +113,119 @@ hcloud AIDataLake ListAuraSqlSessions --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  next_marker
+    string    **Parameter Description**: Marker value for the next page query. If empty, indicates the current page is the last page.
+    **Value Range**: N/A.
+  total
+    integer    **Parameter Description**: Total count.
+    **Value Range**: 1~2147483647。
+  sessions.[N].session_id
+    string    **Parameter Description**: Session ID.
+    **Value Range**: Length is 1-36 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  sessions.[N].status
+    string    **Parameter Description**: SQL sessionstatus。
+    **Value Range**:  
+      - RUNNING: Running.
+      - CLOSED: Closed.
+      - WAITING: Waiting.
+      - CREATING: Creating.
+      - FAIL: Failure.
+  sessions.[N].create_time
+    string    **Parameter Description**: sessionCreation time。
+    **Value Range**: N/A.
+  sessions.[N].endpoint_info.id
+    string    **Parameter Description**: Endpoint ID.
+    **Value Range**: Length is 1-64 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+  sessions.[N].endpoint_info.name
+    string    **Parameter Description**: EndpointName.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-128 characters, supports uppercase and lowercase English letters, numbers, and hyphens.
+    **Default Value**: N/A.
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "sessions": [
+    {
+      "create_time": "2025-07-22T08:42:39.000+00:00",
+      "endpoint_info": {
+        "id": "0470d220-aaaa-410e-a417-0d69a0215683",
+        "name": "test2"
+      },
+      "session_id": "284888e2-c36f-4bec-9b24-e5bf0b386ab0",
+      "status": "RUNNING"
+    },
+    {
+      "create_time": "2025-07-22T06:13:47.000+00:00",
+      "endpoint_info": {
+        "id": "0470d220-aaaa-410e-a417-0d69a0215683",
+        "name": "test2"
+      },
+      "session_id": "4e4b2770-702f-48b7-9737-db107cf63e24",
+      "status": "CLOSED"
+    }
+  ],
+  "total": 15
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
+```
 
 ## Common Error Codes
 

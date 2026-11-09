@@ -45,8 +45,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "tag": {
-      "key": "value",
-      "value": "value"
+      "key": "K1",
+      "value": "V1"
     }
   },
   "path": {

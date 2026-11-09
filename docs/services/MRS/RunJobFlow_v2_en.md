@@ -98,7 +98,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Whether to create the default security group for the MRS cluster. The default value is **false**.
     If this parameter is set to **true**, the default security group will be created for the cluster regardless of whether **security_groups_id** is specified.
   --bootstrap_scripts.[N].action_stages.[N]
-    optional    array<string>    body    Time when the bootstrap action script is executed.
+    optional    array<string>    body    Enums:
     - BEFORE_COMPONENT_FIRST_START: before the component starts for the first time
     - AFTER_COMPONENT_FIRST_START: after the component starts for the first time
     - BEFORE_SCALE_IN: before scale-in
@@ -293,8 +293,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Minimum number of nodes left in the node group.
     Value range: [0, 500]
   --node_groups.[N].auto_scaling_policy.resources_plans.[N].effective_days.[N]
-    optional    array<string>    body    Effective date of a resource plan. If this parameter is left blank, it indicates that the resource plan takes effect every day. The options are as follows:
-    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, and SUNDAY
+    optional    array<string>    body    枚举值：
+    - MONDAY
+    - TUESDAY
+    - WEDNESDAY
+    - THURSDAY
+    - FRIDAY
+    - SATURDAY
+    - SUNDAY
   --node_groups.[N].auto_scaling_policy.resources_plans.[N].end_time
     optional    string    body    End time of a resource plan. The value is in the same format as that of **start_time**. The interval between **end_time** and **start_time** must be greater than or equal to 30 minutes.
   --node_groups.[N].auto_scaling_policy.resources_plans.[N].max_capacity
@@ -446,8 +452,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "auto_create_default_security_group": true,
-    "availability_zone": "value",
+    "auto_create_default_security_group": false,
+    "availability_zone": "cn-north-1",
     "bootstrap_scripts": [
       {
         "action_stages": [
@@ -455,60 +461,60 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "active_master": true,
         "before_component_start": true,
-        "fail_action": "value",
-        "name": "value",
+        "fail_action": "continue",
+        "name": "string",
         "nodes": [
           {}
         ],
-        "parameters": "value",
-        "start_time": 1,
-        "state": "value",
-        "uri": "value"
+        "parameters": "string",
+        "start_time": 0,
+        "state": "PENDING",
+        "uri": "string"
       }
     ],
     "charge_info": {
-      "charge_mode": "value",
+      "charge_mode": "postPaid",
       "is_auto_pay": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "day"
     },
-    "cluster_name": "value",
-    "cluster_type": "value",
-    "cluster_version": "value",
+    "cluster_name": "mrs_test",
+    "cluster_type": "ANALYSIS",
+    "cluster_version": "MRS 3.1.0",
     "component_configs": [
       {
-        "component_name": "value",
+        "component_name": "HDFS",
         "configs": [
           {
-            "config_file_name": "value",
-            "key": "value",
-            "value": "value"
+            "config_file_name": "hdfs-site.xml",
+            "key": "dfs.ha.zkfc.port",
+            "value": 25015
           }
         ]
       }
     ],
-    "components": "value",
-    "delete_when_no_steps": true,
-    "eip_address": "value",
-    "eip_id": "value",
-    "enterprise_project_id": "value",
+    "components": "Hadoop,Spark2x,HBase,Hive,Hue,Flink,Oozie,ZooKeeper,Ranger,Tez,Impala,Presto,Kudu",
+    "delete_when_no_steps": false,
+    "eip_address": "10.10.10.10",
+    "eip_id": "2143ed520xxxxxxebedb6e57xxxxxxxx",
+    "enterprise_project_id": "5678ed520xxxxxxebedb6e57xxxxxxxx",
     "external_datasources": [
       {
-        "cluster_id": "value",
-        "component_name": "value",
-        "connector_id": "value",
-        "map_id": 1,
-        "role_type": "value",
-        "source_type": "value",
-        "status": 1
+        "cluster_id": "da1592c2-bb7e-468d-9ac9-83246e95447a",
+        "component_name": "Hive",
+        "connector_id": "c83cd05e-675c-4889-8bb5-b244fc733898",
+        "map_id": 0,
+        "role_type": "hive_metastore",
+        "source_type": "RDS_POSTGRES",
+        "status": 0
       }
     ],
-    "is_dec_project": true,
-    "log_collection": 1,
-    "log_uri": "value",
-    "login_mode": "value",
-    "manager_admin_password": "value",
-    "mrs_ecs_default_agency": "value",
+    "is_dec_project": false,
+    "log_collection": 0,
+    "log_uri": "obs://bucketTest/logs",
+    "login_mode": "PASSWORD",
+    "manager_admin_password": "passwordxxx",
+    "mrs_ecs_default_agency": "MRS_ECS_DEFAULT_AGENCY",
     "node_groups": [
       {
         "assigned_roles": [
@@ -518,96 +524,96 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "auto_scaling_enable": true,
           "exec_scripts": [
             {
-              "action_stage": "value",
+              "action_stage": "before_scale_out",
               "active_master": true,
-              "fail_action": "value",
-              "name": "value",
+              "fail_action": "continue",
+              "name": "string",
               "nodes": [
                 {}
               ],
-              "parameters": "value",
-              "uri": "value"
+              "parameters": "string",
+              "uri": "string"
             }
           ],
-          "max_capacity": 1,
-          "min_capacity": 1,
+          "max_capacity": 0,
+          "min_capacity": 0,
           "resources_plans": [
             {
               "effective_days": [
                 {}
               ],
-              "end_time": "value",
-              "max_capacity": 1,
-              "min_capacity": 1,
-              "period_type": "value",
-              "start_time": "value"
+              "end_time": "string",
+              "max_capacity": 0,
+              "min_capacity": 0,
+              "period_type": "string",
+              "start_time": "string"
             }
           ],
           "rules": [
             {
-              "adjustment_type": "value",
-              "cool_down_minutes": 1,
-              "description": "value",
-              "name": "value",
-              "scaling_adjustment": 1,
+              "adjustment_type": "scale_out",
+              "cool_down_minutes": 0,
+              "description": "string",
+              "name": "string",
+              "scaling_adjustment": 0,
               "trigger": {
-                "comparison_operator": "value",
-                "evaluation_periods": 1,
-                "metric_name": "value",
-                "metric_value": "value"
+                "comparison_operator": "string",
+                "evaluation_periods": 0,
+                "metric_name": "string",
+                "metric_value": "string"
               }
             }
           ]
         },
         "charge_info": {
-          "charge_mode": "value",
+          "charge_mode": "postPaid",
           "is_auto_pay": true,
-          "period_num": 1,
-          "period_type": "value"
+          "period_num": 0,
+          "period_type": "day"
         },
         "data_volume": {
-          "size": 1,
-          "type": "value"
+          "size": 480,
+          "type": "SSD"
         },
         "data_volume_count": 1,
-        "group_name": "value",
-        "node_num": 1,
-        "node_size": "value",
+        "group_name": "master_node_default_group",
+        "node_num": 3,
+        "node_size": "c3.4xlarge.2.linux.bigdata",
         "root_volume": {
-          "size": 1,
-          "type": "value"
+          "size": 480,
+          "type": "SSD"
         }
       }
     ],
-    "node_keypair_name": "value",
-    "node_root_password": "value",
-    "region": "value",
-    "safe_mode": "value",
-    "security_groups_id": "value",
+    "node_keypair_name": "keypair_xxx",
+    "node_root_password": "passwordxxx",
+    "region": "cn-north-1",
+    "safe_mode": "SIMPLE",
+    "security_groups_id": "1234ed520xxxxxxebedb6e57xxxxxxxx",
     "steps": [
       {
         "job_execution": {
           "arguments": [
             {}
           ],
-          "job_name": "value",
-          "job_type": "value",
+          "job_name": "distCp_test",
+          "job_type": "DistCp",
           "properties": {
             "{*}": "value"
           }
         }
       }
     ],
-    "subnet_id": "value",
-    "subnet_name": "value",
+    "subnet_id": "3431ed520xxxxxxebedb6e57xxxxxxxx",
+    "subnet_name": "subnet_name",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "app",
+        "value": "test"
       }
     ],
-    "template_id": "value",
-    "vpc_name": "value"
+    "template_id": "6789ed520xxxxxxebedb6e57xxxxxxxx",
+    "vpc_name": "vpc_name"
   },
   "path": {
     "project_id": "value"
@@ -627,6 +633,12 @@ hcloud MRS RunJobFlow/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  cluster_id
+    string    The cluster ID, which is returned by the system after the cluster is created.
+```
 
 ## Output Examples
 

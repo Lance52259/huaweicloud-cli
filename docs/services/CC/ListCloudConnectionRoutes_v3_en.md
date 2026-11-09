@@ -20,12 +20,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --cloud_connection_id.[N]
-    optional    array<string>    query    Cloud connection IDs.
+  --cloud_connection_id
+    optional    array    query    Cloud connection IDs.
   --id
     optional    string    query    IDs used for queries.
-  --instance_id.[N]
-    optional    array<string>    query    Network instance ID used to query the list of cloud connection routes.
+  --instance_id
+    optional    array    query    Network instance ID used to query the list of cloud connection routes.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
@@ -52,18 +52,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "cloud_connection_id.[N]": [
-      "value1"
+    "cloud_connection_id": [
+      "b3983675-4c10-46b0-b451-ab2280b025d5"
     ],
     "id": "value",
-    "instance_id.[N]": [
+    "instance_id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "region_id": "value"
   }
 }
@@ -81,6 +81,20 @@ hcloud CC ListCloudConnectionRoutes/v3 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  cloud_connection_routes.[N]
+    array<string>    Cloud connection route.
+```
 
 ## Output Examples
 

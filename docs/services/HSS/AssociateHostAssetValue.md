@@ -66,7 +66,7 @@ hcloud HSS AssociateHostAssetValue --skeleton
 ```json
 {
   "body": {
-    "asset_value": "value",
+    "asset_value": "string",
     "host_id_list": [
       {}
     ]

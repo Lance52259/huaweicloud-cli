@@ -68,26 +68,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v1",
+    "kind": "Network",
     "metadata": {
       "labels": {
         "os": {
-          "modelarts/name": "value",
+          "modelarts/name": "",
           "modelarts/workspace": {
-            "id": "value"
+            "id": "string"
           }
         }
       }
     },
     "spec": {
-      "cidr": "value",
+      "cidr": "192.168.20.0/24",
       "connection": {
         "peerConnectionList": [
           {
             "defaultGateWay": true,
-            "peerSubnetId": "value",
-            "peerVpcId": "value"
+            "peerSubnetId": "string",
+            "peerVpcId": "string"
           }
         ]
       }
@@ -127,6 +127,9 @@ Successful response (HTTP 200) fields:
     **Range**: N/A
   metadata.creationTimestamp
     string    **Definition**: Network creation time. For example, **2025-11-01T03:49:41Z**.
+    **Range**: N/A
+  metadata.deletionTimestamp
+    string    **Definition**: Network deletion time. Example: **2025-12-01T03:49:41Z**.
     **Range**: N/A
   metadata.labels.os.modelarts/name
     string    **Definition**: Displayed name of a resource pool.

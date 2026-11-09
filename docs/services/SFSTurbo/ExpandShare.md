@@ -59,10 +59,10 @@ hcloud SFSTurbo ExpandShare --skeleton
   "body": {
     "extend": {
       "bss_param": {
-        "is_auto_pay": 1
+        "is_auto_pay": 0
       },
-      "new_bandwidth": 1,
-      "new_size": 1
+      "new_bandwidth": 0,
+      "new_size": 0
     }
   },
   "path": {

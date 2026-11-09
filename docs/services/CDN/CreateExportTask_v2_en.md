@@ -163,18 +163,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "country": "value",
-    "domain_name": "value",
-    "end_time": 1,
-    "group_by": "value",
-    "interval": 1,
-    "isp": "value",
-    "language": "value",
-    "province": "value",
-    "service_area": "value",
-    "start_time": 1,
-    "stat_type": "value"
+    "action": "reports_detail",
+    "country": "cn",
+    "domain_name": "doupic.com,cdn-1.com,statistics-design-1.com,statistics-design-2.com",
+    "end_time": 1677772800,
+    "group_by": "domain",
+    "interval": 300,
+    "isp": "dianxin",
+    "language": "dianxin",
+    "province": "beijing,shanxi,neimenggu",
+    "service_area": "mainland_china",
+    "start_time": 1677600000,
+    "stat_type": "flux"
   }
 }
 ```
@@ -194,16 +194,6 @@ hcloud CDN CreateExportTask/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## Common Error Codes
 

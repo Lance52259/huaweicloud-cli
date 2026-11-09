@@ -121,9 +121,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {}
     ],
     "intercept": true,
-    "learning_days": 1,
-    "policy_name": "value",
-    "policy_type": "value",
+    "learning_days": 10,
+    "policy_name": "string",
+    "policy_type": "string",
     "specified_dir": true
   },
   "path": {

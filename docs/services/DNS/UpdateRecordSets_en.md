@@ -121,14 +121,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "records": [
       {}
     ],
-    "ttl": 1,
-    "type": "value",
-    "weight": 1
+    "ttl": 0,
+    "type": "string",
+    "weight": 0
   },
   "path": {
     "recordset_id": "value",

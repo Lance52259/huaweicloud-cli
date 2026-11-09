@@ -27,6 +27,18 @@ hcloud RGC ShowBestPracticeAccountInfo --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_type
+    string    账号类型
+  effective_start_time
+    string    有效开始时间
+  effective_expiration_time
+    string    有效过期时间
+  current_time
+    string    当前时间
+```
 
 ## 输出示例
 

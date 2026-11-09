@@ -98,17 +98,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "cluster_scan_info": {
-      "cluster_id": "value",
-      "cluster_name": "value",
-      "cluster_type": "value",
-      "scan_status": "value"
+      "cluster_id": "4axxxxf3-6xxc-4xxc-9xx3-099xxxxxx4c2",
+      "cluster_name": "my-cluster",
+      "cluster_type": "cce",
+      "scan_status": "failed"
     },
     "iac_scan_info": {
-      "chart_name": "value",
-      "file_name": "value",
-      "scan_status": "value"
+      "chart_name": "chartName",
+      "file_name": "fileName",
+      "scan_status": "failed"
     },
-    "task_type": "value"
+    "task_type": "cluster_scan"
   },
   "path": {
     "project_id": "value",

@@ -55,19 +55,19 @@ hcloud GaussDB CreateRestoreTables --skeleton
 ```json
 {
   "body": {
-    "last_table_info": "value",
+    "last_table_info": "string",
     "restore_tables": [
       {
-        "database": "value",
+        "database": "string",
         "tables": [
           {
-            "new_name": "value",
-            "old_name": "value"
+            "new_name": "string",
+            "old_name": "string"
           }
         ]
       }
     ],
-    "restore_time": "value"
+    "restore_time": "string"
   },
   "path": {
     "instance_id": "value",

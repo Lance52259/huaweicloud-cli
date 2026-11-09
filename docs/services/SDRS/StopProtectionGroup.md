@@ -40,7 +40,7 @@ hcloud SDRS StopProtectionGroup --skeleton
 ```json
 {
   "body": {
-    "stop-server-group": "value"
+    "stop-server-group": {}
   },
   "path": {
     "project_id": "value",

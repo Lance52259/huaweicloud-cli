@@ -34,6 +34,26 @@ hcloud IdentityCenter CreateApplicationInstanceCertificate --cli-profile=profile
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  application_instance_certificate
+    string    Application certificate.
+  application_instance_certificate.algorithm
+    string    Certificate generation algorithm.
+  application_instance_certificate.certificate
+    string    Application certificate.
+  application_instance_certificate.certificate_id
+    string    Application certificate ID.
+  application_instance_certificate.expiry_date
+    integer    Certificate expiration time.
+  application_instance_certificate.status
+    string    Certificate status.
+  application_instance_certificate.key_size
+    string    Key size.
+  application_instance_certificate.issue_date
+    integer    Certificate generation time.
+```
 
 ## Output Examples
 

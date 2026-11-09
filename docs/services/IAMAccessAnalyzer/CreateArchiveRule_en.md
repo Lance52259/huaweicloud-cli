@@ -83,10 +83,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             {}
           ]
         },
-        "key": "value"
+        "key": "resource"
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "analyzer_id": "value"
@@ -106,6 +106,14 @@ hcloud IAMAccessAnalyzer CreateArchiveRule --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    string    Unique resource identifier of an archive rule
+  urn
+    string    Unique identifier of an archive rule
+```
 
 ## Output Examples
 

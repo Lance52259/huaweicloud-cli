@@ -52,11 +52,11 @@ hcloud GES CheckMetadata/v1 --skeleton
 ```json
 {
   "body": {
-    "edgesetFormat": "value",
-    "edgesetPath": "value",
-    "schemaPath": "value",
-    "vertexsetFormat": "value",
-    "vertexsetPath": "value"
+    "edgesetFormat": "csv",
+    "edgesetPath": "ges-graphs/demo_movie/edge.csv",
+    "schemaPath": "ges-graphs/demo_movie/schema.xml",
+    "vertexsetFormat": "csv",
+    "vertexsetPath": "ges-graphs/demo_movie/vertex.csv"
   },
   "path": {
     "project_id": "value"

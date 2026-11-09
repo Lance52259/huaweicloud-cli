@@ -88,15 +88,15 @@ hcloud DBSS AddAuditDatabase --skeleton
 {
   "body": {
     "database": {
-      "charset": "value",
-      "db_classification": "value",
-      "instance_name": "value",
-      "ip": "value",
-      "name": "value",
-      "os": "value",
-      "port": "value",
-      "type": "value",
-      "version": "value"
+      "charset": "UTF8",
+      "db_classification": "ECS,ECS",
+      "instance_name": "testaaa",
+      "ip": "1.1.1.1",
+      "name": "test",
+      "os": "LINUX64,WINDOWS64,UNIX",
+      "port": 66,
+      "type": "POSTGRESQL",
+      "version": 7.4
     }
   },
   "path": {

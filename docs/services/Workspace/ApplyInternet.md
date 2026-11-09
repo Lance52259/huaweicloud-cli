@@ -56,16 +56,16 @@ hcloud Workspace ApplyInternet --skeleton
 ```json
 {
   "body": {
-    "bandwidth_size": 1,
-    "eip_charge_mode": "value",
-    "eip_name": "value",
-    "eip_type": "value",
-    "enterprise_project_id": "value",
-    "nat_id": "value",
-    "nat_name": "value",
-    "nat_spec": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "bandwidth_size": 0,
+    "eip_charge_mode": "string",
+    "eip_name": "string",
+    "eip_type": "string",
+    "enterprise_project_id": "string",
+    "nat_id": "string",
+    "nat_name": "string",
+    "nat_spec": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

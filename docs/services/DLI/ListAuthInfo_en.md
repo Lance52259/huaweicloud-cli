@@ -35,6 +35,38 @@ hcloud DLI ListAuthInfo --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  auth_infos.[N].auth_info_name
+    string    Username for logging in to the security cluster
+  auth_infos.[N].certificate_location
+    string    OBS path of the certificate specified during creation
+  auth_infos.[N].create_time
+    integer    Creation timestamp.
+  auth_infos.[N].datasource_type
+    string    Data source type
+  auth_infos.[N].keystore_location
+    string    OBS path of the keystore configuration file.
+  auth_infos.[N].keytab
+    string    OBS path of the keytab configuration file.
+  auth_infos.[N].krb5_conf
+    string    OBS path of the krb5 configuration file.
+  auth_infos.[N].owner
+    string    Username
+  auth_infos.[N].truststore_location
+    string    OBS path of the truststore configuration file.
+  auth_infos.[N].update_time
+    integer    Update timestamp.
+  auth_infos.[N].user_name
+    string    Password for logging in to the security cluster
+  count
+    integer    Number of authentication messages.
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Request message
+```
 
 ## Output Examples
 

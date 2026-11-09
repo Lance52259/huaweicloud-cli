@@ -32,6 +32,44 @@ hcloud CodeArtsRepo ShowGroupGeneralPolicy/v4 --cli-profile=profileName --group_
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  disable_fork
+    boolean    **Definition**
+    Whether to disable fork.
+  forbidden_developer_create_branch
+    boolean    **Definition**
+    Whether to forbid developers to create branches.
+  forbidden_developer_create_tag
+    boolean    **Definition**
+    Whether to forbid developers to create tags.
+  forbidden_committer_create_branch
+    boolean    **Definition**
+    Developers are not allowed to create tags.
+  branch_name_regex
+    string    **Definition**
+    Regular expression of the branch name.
+    **Range**
+    1–1,000 characters.
+  tag_name_regex
+    string    **Definition**
+    Regular expression of the tag name.
+    **Range**
+    1–1,000 characters.
+  generate_pre_merge_ref
+    boolean    **Definition**
+    Generate a merge request for pre-merging.
+  forbidden_gitlab_access
+    boolean    **Definition**
+    Whether to forbid repo access.
+  rebase_disable_trigger_webhook
+    boolean    **Definition**
+    Whether to forbid the MR rebase to trigger the webhook event.
+  open_gpg_verified
+    boolean    **Definition**
+    Whether to enable GPG public key authentication.
+```
 
 ## Output Examples
 

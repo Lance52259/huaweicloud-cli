@@ -65,8 +65,8 @@ hcloud GaussDBforNoSQL CreateGeminiDbDualActive --skeleton
 ```json
 {
   "body": {
-    "destination_instance_id": "value",
-    "destination_region": "value",
+    "destination_instance_id": "a4d8ea2584e047439a667703c0684119in06",
+    "destination_region": "cn-north-4",
     "tables": [
       {}
     ]

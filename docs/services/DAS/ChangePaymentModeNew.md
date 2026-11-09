@@ -54,17 +54,17 @@ hcloud DAS ChangePaymentModeNew --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
+    "engine_type": "mysql",
     "instance_id_list": [
       {}
     ],
-    "open_dead_lock": true,
-    "open_full_sql": true,
-    "open_lock_blocking": true,
-    "open_slow_sql": true,
-    "open_transaction": true,
+    "open_dead_lock": false,
+    "open_full_sql": false,
+    "open_lock_blocking": false,
+    "open_slow_sql": false,
+    "open_transaction": false,
     "payment_mode": true,
-    "resource_type": "value"
+    "resource_type": "hws.resource.type.das.clouddba.storage"
   },
   "path": {
     "project_id": "value"
@@ -90,7 +90,7 @@ hcloud DAS ChangePaymentModeNew --cli-profile=profileName --cli-jsonInput=reques
   success
     boolean    是否成功
   can_set_free_time
-    number    可恢复为免费实例的时间
+    integer    可恢复为免费实例的时间
   error_msg
     string    错误信息
 ```

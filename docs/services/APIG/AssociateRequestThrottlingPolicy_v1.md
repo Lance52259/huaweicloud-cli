@@ -45,7 +45,7 @@ hcloud APIG AssociateRequestThrottlingPolicy/v1 --skeleton
     "publish_ids": [
       {}
     ],
-    "strategy_id": "value"
+    "strategy_id": "0325b671-2d50-4614-9868-22102262695d"
   },
   "query": {
     "publish_ids": "value",

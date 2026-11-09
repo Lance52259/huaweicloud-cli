@@ -34,12 +34,10 @@ hcloud VPN ShowVpnConnectionLog --cli-profile=profileName --project_id=value --v
 Successful response (HTTP 200) fields:
 
 ```text
-  logs
-    array    Specifies the logs.
-  logs.raw_message
-    string    Log information
-  logs.time
+  logs.[N].time
     integer    Specifies a time stamp
+  logs.[N].raw_message
+    string    Log information
   request_id
     string    Specifies a request ID.
 ```

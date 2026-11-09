@@ -17,16 +17,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --condition_expression
-    required    string    body    Condition expression
   --domain_id
     required    string    body    domainId
   --frequency.type
     required    string    body    Time type.
   --notification_frequency
     required    integer    body    Notification frequency, in minutes.
-  --sql_alarm_level
-    required    string    body    Alarm Severity
   --sql_alarm_rule_id
     required    string    body    SQL alarm ID
   --sql_alarm_rule_name
@@ -42,6 +38,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     >Either alarm_action_rule_name or notification_save_rule can be set. If both alarm_action_rule_name and notification_save_rule are set, alarm_action_rule_name is preferred.
   --alarm_rule_alias
     optional    string    body    Rule Name
+  --condition_expression
+    optional    string    body    Condition expression
+  --condition_expressions.[N].alarm_level
+    optional    string    body    -
+  --condition_expressions.[N].condition_expression
+    optional    string    body    -
   --enterprise_project_id
     optional    string    body    -
   --frequency.cron_expr
@@ -61,6 +63,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    boolean    body    Indicates whether to query the pipe character SQL.
   --recovery_policy
     optional    integer    body    Restoration policy period. The default value is 3.
+  --sql_alarm_level
+    optional    string    body    Alarm Severity
   --sql_alarm_rule_description
     optional    string    body    SQL Alarm Description
   --sql_requests.[N].custom_date.end
@@ -113,6 +117,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "alarm_action_rule_name": "value",
     "alarm_rule_alias": "value",
     "condition_expression": "value",
+    "condition_expressions": [
+      {
+        "alarm_level": "value",
+        "condition_expression": "value"
+      }
+    ],
     "domain_id": "value",
     "enterprise_project_id": "value",
     "frequency": {
@@ -186,6 +196,14 @@ Successful response (HTTP 200) fields:
     string    Rule Name
   condition_expression
     string    Condition expression
+  condition_expressions
+    array    -
+  condition_expressions.alarm_level
+    string    -
+  condition_expressions.condition_expression
+    string    -
+  create_time
+    integer    -
   domain_id
     string    domainId
   frequency
@@ -238,9 +256,13 @@ Successful response (HTTP 200) fields:
     string    -
   sql_requests.log_group_name
     string    -
+  sql_requests.log_group_name_alias
+    string    -
   sql_requests.log_stream_id
     string    -
   sql_requests.log_stream_name
+    string    -
+  sql_requests.log_stream_name_alias
     string    -
   sql_requests.search_time_range
     integer    -
@@ -260,6 +282,8 @@ Successful response (HTTP 200) fields:
     integer    -
   trigger_condition_frequency
     integer    -
+  update_time
+    integer    -
   whether_recovery_policy
     boolean    -
 ```
@@ -273,6 +297,13 @@ Successful response (HTTP 200) fields:
   "alarm_action_rule_name": "string",
   "alarm_rule_alias": "string",
   "condition_expression": "string",
+  "condition_expressions": [
+    {
+      "alarm_level": "string",
+      "condition_expression": "string"
+    }
+  ],
+  "create_time": 0,
   "domain_id": "string",
   "frequency": {
     "cron_expr": "string",
@@ -302,8 +333,10 @@ Successful response (HTTP 200) fields:
       "is_time_range_relative": true,
       "log_group_id": "string",
       "log_group_name": "string",
+      "log_group_name_alias": "string",
       "log_stream_id": "string",
       "log_stream_name": "string",
+      "log_stream_name_alias": "string",
       "search_time_range": 0,
       "search_time_range_unit": "string",
       "sql": "string",
@@ -318,6 +351,7 @@ Successful response (HTTP 200) fields:
   ],
   "trigger_condition_count": 0,
   "trigger_condition_frequency": 0,
+  "update_time": 0,
   "whether_recovery_policy": true
 }
 ```

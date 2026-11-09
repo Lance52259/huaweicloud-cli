@@ -41,6 +41,18 @@ hcloud APIG CreateEnvironmentV2/v2 --cli-profile=profileName --project_id=value 
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  create_time
+    string    Creation time.
+  id
+    string    Environment ID.
+  name
+    string    Environment name.
+  remark
+    string    Description.
+```
 
 ## Output Examples
 

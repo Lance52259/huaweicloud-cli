@@ -87,18 +87,18 @@ hcloud DRIS CreateTrafficController --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "ele": 1,
-    "esn": "value",
-    "installation_mode": "value",
-    "lat": 1,
-    "link_id": "value",
-    "lon": 1,
-    "name": "value",
-    "pos_description": "value",
-    "road_name": "value",
-    "secret": "value",
-    "traffic_controller_id": "value"
+    "description": "string",
+    "ele": 1000,
+    "esn": "string",
+    "installation_mode": "string",
+    "lat": 40.1234567,
+    "link_id": "string",
+    "lon": 116.1234567,
+    "name": "string",
+    "pos_description": "K08",
+    "road_name": "1号高速",
+    "secret": "3b935a250c50dc2c6d481d048cefdc3c",
+    "traffic_controller_id": "string"
   },
   "path": {
     "project_id": "value"

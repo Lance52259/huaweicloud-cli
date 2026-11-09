@@ -46,9 +46,9 @@ hcloud eiHealth CreateClusterJob/v1 --skeleton
 ```json
 {
   "body": {
-    "file": "value",
-    "method": "value",
-    "output_dir": "value"
+    "file": "project://bucket/path/to/task/dir/result.json",
+    "method": "hiq_mc",
+    "output_dir": "projectName://bucket/path/to/task/dir"
   },
   "path": {
     "eihealth_project_id": "value",

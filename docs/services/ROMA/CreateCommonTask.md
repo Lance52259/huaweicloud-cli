@@ -55,14 +55,14 @@ hcloud ROMA CreateCommonTask --skeleton
 {
   "body": {
     "task": {
-      "description": "value",
-      "source_datasource_id": "value",
-      "target_datasource_id": "value",
-      "task_name": "value",
-      "task_tag": "value",
-      "task_type": "value"
+      "description": "crate task",
+      "source_datasource_id": "30969b205e8f4392a25fb321112d1753",
+      "target_datasource_id": "30969b205e8f4392a25fb321112d1753",
+      "task_name": "fdi_task_v2mysql-tomysql",
+      "task_tag": "fdi_autotest",
+      "task_type": "TIMING"
     },
-    "task_detail": "value"
+    "task_detail": "string"
   },
   "path": {
     "instance_id": "value",

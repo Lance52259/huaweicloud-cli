@@ -47,13 +47,13 @@ hcloud RAM SearchDistinctPrincipals --skeleton
 ```json
 {
   "body": {
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "principals": [
       {}
     ],
-    "resource_owner": "value",
-    "resource_urn": "value"
+    "resource_owner": "self",
+    "resource_urn": "string"
   }
 }
 ```
@@ -70,6 +70,20 @@ hcloud RAM SearchDistinctPrincipals --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  distinct_shared_principals.[N].id
+    string    资源共享实例的创建者或使用者的账号ID或URN。
+  distinct_shared_principals.[N].updated_at
+    string    最后一次更新资源共享实例的时间。
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

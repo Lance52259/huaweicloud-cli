@@ -59,10 +59,10 @@ hcloud IEC UpdateRoutes --skeleton
   "body": {
     "routes": [
       {
-        "description": "value",
-        "destination": "value",
-        "nexthop": "value",
-        "type": "value"
+        "description": "string",
+        "destination": " 0.0.0.0/0",
+        "nexthop": "string",
+        "type": "ecs"
       }
     ]
   },

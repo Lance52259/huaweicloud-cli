@@ -47,10 +47,10 @@ hcloud CCE CreateAutopilotMaintenanceWindow/v3 --skeleton
 ```json
 {
   "body": {
-    "duration_hours": 1,
-    "start_time": "value",
-    "upgrade_scope": "value",
-    "weekly_period": "value"
+    "duration_hours": 0,
+    "start_time": "string",
+    "upgrade_scope": "string",
+    "weekly_period": "string"
   },
   "path": {
     "cluster_id": "value",

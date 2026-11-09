@@ -44,7 +44,7 @@ hcloud MetaStudio StartDocumentSegment --skeleton
 ```json
 {
   "body": {
-    "document_id": "value"
+    "document_id": "2c908105922c344801923126ddf7001f"
   },
   "path": {
     "project_id": "value"

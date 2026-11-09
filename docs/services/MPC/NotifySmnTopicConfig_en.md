@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "notifications": [
       {
-        "event_name": "value",
-        "msg_type": 1,
-        "status": "value",
-        "topic": "value"
+        "event_name": "string",
+        "msg_type": 0,
+        "status": "on",
+        "topic": "string"
       }
     ]
   },

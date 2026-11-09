@@ -125,10 +125,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "component_id": "value",
-    "limit": 1,
-    "node_id": "value",
-    "offset": 1,
+    "component_id": "dn_6001",
+    "limit": 10,
+    "node_id": "42cbf784585e419d9eb33c005f4ced94no14",
+    "offset": 0,
     "transaction_query_info": {
       "client_addrs": [
         {}
@@ -136,11 +136,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "datnames": [
         {}
       ],
-      "exec_time": "value",
+      "exec_time": 1000,
       "usenames": [
         {}
       ],
-      "xlog_quantity": "value"
+      "xlog_quantity": 999
     }
   },
   "path": {

@@ -42,11 +42,11 @@ hcloud AgentIdentity UpdatePolicyEngine --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -71,28 +71,24 @@ hcloud AgentIdentity UpdatePolicyEngine --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 200）字段：
 
 ```text
-  policy_engine
-    string    -
-  policy_engine.created_at
-    string    -
+  policy_engine.policy_engine_id
+    string    System-generated unique identifier for the policy engine.
+  policy_engine.name
+    string    Customer-assigned immutable name for the policy engine.
+  policy_engine.type
+    string    策略集的类型。GATEWAY - 用于网关的策略集，可绑定到网关实例。TOKEN_VAULT - 用于 TokenVault 的策略集，只能绑定到 TokenVault 实例。
   policy_engine.description
     string    策略集的可读描述。
-  policy_engine.name
-    string    -
-  policy_engine.policy_engine_id
-    string    -
-  policy_engine.tags
-    array    自定义标签列表。
-  policy_engine.tags.key
-    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
-  policy_engine.tags.value
-    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
-  policy_engine.type
-    string    -
-  policy_engine.updated_at
-    string    -
   policy_engine.urn
-    string    -
+    string    The URN of the policy engine.
+  policy_engine.tags.[N].key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,128]。
+  policy_engine.tags.[N].value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,255]。
+  policy_engine.created_at
+    string    Timestamp in RFC 3339 format (UTC)
+  policy_engine.updated_at
+    string    Timestamp in RFC 3339 format (UTC)
 ```
 
 ## 输出示例

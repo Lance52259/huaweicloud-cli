@@ -65,6 +65,38 @@ hcloud RAM ListPermissions --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  permissions.[N].id
+    string    权限ID。
+  permissions.[N].name
+    string    权限名称。
+  permissions.[N].resource_type
+    string    此权限适用的资源类型。
+  permissions.[N].is_resource_type_default
+    boolean    该权限是否是此资源类型的默认权限。
+  permissions.[N].created_at
+    string    权限的创建时间。
+  permissions.[N].updated_at
+    string    上次更新权限的时间。
+  permissions.[N].permission_urn
+    string    权限URN。
+  permissions.[N].permission_type
+    string    权限类型，RAM托管或者租户自定义权限。
+  permissions.[N].default_version
+    boolean    是否是默认版本。
+  permissions.[N].version
+    integer    权限版本。
+  permissions.[N].status
+    string    权限的状态
+  page_info.previous_marker
+    string    上一页的页面标识。
+  page_info.next_marker
+    string    下一页的页面标识。
+  page_info.current_count
+    integer    页面数量。
+```
 
 ## 输出示例
 

@@ -30,6 +30,51 @@ hcloud CodeArtsRepo ShowTenantRepoEncryptionSetting/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  tenant_id
+    string    **参数解释：**
+    租户id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  encryption_type
+    string    **参数解释：**
+    加密类型。
+    **取值范围：**
+    KMS表示开启KMS加密，normal或者null表示未开启KMS加密。
+  default_encryption_enabled
+    boolean    **参数解释：**
+    是否开启租户下默认加密设置。
+  cmk_key_name
+    string    **参数解释：**
+    加密主密钥的名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  cmk_key_id
+    string    **参数解释：**
+    加密主密钥的id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  id
+    integer    **参数解释：**
+    记录id。
+  key_state
+    string    **参数解释：**
+    加密主密钥key的状态。
+    **取值范围：**
+    1表示待激活状态,2 表示启用状态,3 表示禁用状态,4 表示计划删除状态,5 表示等待导入状态。
+  region
+    string    **参数解释：**
+    当前region 。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  region_type
+    string    **参数解释：**
+    region类型。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

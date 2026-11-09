@@ -95,13 +95,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "image": "value",
+    "image": "string",
     "return_idcard_type": true,
     "return_portrait_image": true,
     "return_portrait_location": true,
     "return_text_location": true,
-    "side": "value",
-    "url": "value"
+    "side": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

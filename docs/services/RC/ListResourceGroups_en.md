@@ -32,6 +32,26 @@ hcloud RC ListResourceGroups --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_groups.[N].group_id
+    string    uuid
+  resource_groups.[N].domain_id
+    string    -
+  resource_groups.[N].group_name
+    string    -
+  resource_groups.[N].description
+    string    -
+  resource_groups.[N].created
+    string    -
+  resource_groups.[N].updated
+    string    -
+  page_info.current_count
+    integer    Number of resources on the current page
+  page_info.next_marker
+    string    Marker for the next page
+```
 
 ## Output Examples
 

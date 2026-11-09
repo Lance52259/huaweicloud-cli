@@ -48,7 +48,7 @@ hcloud UCS CreateRule --skeleton
 {
   "body": {
     "metadata": {
-      "name": "value"
+      "name": "string"
     },
     "spec": {
       "contents": [
@@ -61,11 +61,11 @@ hcloud UCS CreateRule --skeleton
           ]
         }
       ],
-      "description": "value",
+      "description": "string",
       "iamUserIDs": [
         {}
       ],
-      "type": "value"
+      "type": "string"
     }
   }
 }

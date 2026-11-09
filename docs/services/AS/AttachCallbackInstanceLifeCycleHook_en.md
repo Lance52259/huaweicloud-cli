@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
-    "lifecycle_action_key": "value",
-    "lifecycle_action_result": "value",
-    "lifecycle_hook_name": "value"
+    "instance_id": "string",
+    "lifecycle_action_key": "23880867-6288-4470-98a8-f8bda096b6c4",
+    "lifecycle_action_result": "ABANDON",
+    "lifecycle_hook_name": "string"
   },
   "path": {
     "project_id": "value",

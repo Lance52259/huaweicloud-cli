@@ -20,8 +20,6 @@
     required    string    path    中心网络的ID。
   --domain_id
     required    string    path    账号ID。
-  --central_network_gdgw_attachment
-    required    object    body    -
   --central_network_gdgw_attachment.enterprise_router_id
     required    string    body    企业路由器的ID。
   --central_network_gdgw_attachment.enterprise_router_project_id
@@ -66,20 +64,20 @@ hcloud CC CreateCentralNetworkGdgwAttachment/v3 --skeleton
     "central_network_gdgw_attachment": {
       "auto_associate_route_enabled": true,
       "auto_propagate_route_enabled": true,
-      "central_network_plane_id": "value",
-      "description": "value",
-      "enterprise_router_id": "value",
-      "enterprise_router_project_id": "value",
-      "enterprise_router_region_id": "value",
-      "global_dc_gateway_id": "value",
-      "global_dc_gateway_project_id": "value",
-      "global_dc_gateway_region_id": "value",
-      "name": "value"
+      "central_network_plane_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "description": "description",
+      "enterprise_router_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "enterprise_router_project_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "enterprise_router_region_id": "region-abc",
+      "global_dc_gateway_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "global_dc_gateway_project_id": "32f7402e18154ce5861c9989df956394",
+      "global_dc_gateway_region_id": "region-abc",
+      "name": "name"
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -96,6 +94,76 @@ hcloud CC CreateCentralNetworkGdgwAttachment/v3 --cli-profile=profileName --cli-
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  central_network_gdgw_attachment.id
+    string    实例ID。
+  central_network_gdgw_attachment.name
+    string    实例名称。
+  central_network_gdgw_attachment.description
+    string    实例描述。不支持 <>。
+  central_network_gdgw_attachment.domain_id
+    string    实例所属账号ID。
+  central_network_gdgw_attachment.state
+    string    中心网络连接状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FREEZING (冻结中)
+    - UNFREEZING (解冻中)
+    - RECOVERING (恢复中)
+    - FAILED (失败)
+    - DELETED (已删除)
+    - APPROVING (审批中)
+    - APPROVED (已审批)
+    - UNAPPROVED (审批未通过)
+  central_network_gdgw_attachment.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_gdgw_attachment.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  central_network_gdgw_attachment.central_network_id
+    string    中心网络ID。
+  central_network_gdgw_attachment.central_network_plane_id
+    string    中心网络平面ID。
+  central_network_gdgw_attachment.global_connection_bandwidth_id
+    string    全域互联带宽ID。
+  central_network_gdgw_attachment.bandwidth_type
+    string    带宽类型包括：
+    - BandwidthPackage (按带宽计费，需要绑定全域互联带宽，并指定分配带宽大小)
+    - TestBandwidth (不收费的测试带宽，仅保留最小带宽，用于测试跨地域连通性）
+  central_network_gdgw_attachment.bandwidth_size
+    integer    带宽值，单位Mbps。
+  central_network_gdgw_attachment.is_frozen
+    boolean    是否冻结。
+  central_network_gdgw_attachment.enterprise_router_id
+    string    企业路由器的ID。
+  central_network_gdgw_attachment.enterprise_router_project_id
+    string    企业路由器的项目ID。
+  central_network_gdgw_attachment.enterprise_router_region_id
+    string    ER路由器的regionID。
+  central_network_gdgw_attachment.enterprise_router_attachment_id
+    string    企业路由器的连接ID。
+  central_network_gdgw_attachment.global_dc_gateway_peer_link_id
+    string    GDGW的连接ID。
+  central_network_gdgw_attachment.global_dc_gateway_id
+    string    Gdgw的ID。
+  central_network_gdgw_attachment.global_dc_gateway_project_id
+    string    Gdgw的项目ID。
+  central_network_gdgw_attachment.global_dc_gateway_region_id
+    string    Gdgw的RegionID。
+  central_network_gdgw_attachment.auto_associate_route_enabled
+    boolean    使能自动创建关联路由
+  central_network_gdgw_attachment.auto_propagate_route_enabled
+    boolean    使能自动创建传播路由
+  central_network_gdgw_attachment.enterprise_router_site_code
+    string    中心网络企业路由器的站点编码。
+  central_network_gdgw_attachment.global_dc_gateway_site_code
+    string    站点编码。
+```
 
 ## 输出示例
 

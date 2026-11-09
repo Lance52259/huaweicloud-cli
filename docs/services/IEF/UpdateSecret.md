@@ -46,7 +46,7 @@ hcloud IEF UpdateSecret --skeleton
 {
   "body": {
     "secret": {
-      "description": "value",
+      "description": "string",
       "secrets": {
         "{*}": "value"
       }

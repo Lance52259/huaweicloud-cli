@@ -53,10 +53,10 @@ hcloud ProjectMan AddMemberV4 --skeleton
 ```json
 {
   "body": {
-    "domain_id": "value",
-    "domain_name": "value",
-    "role_id": 1,
-    "user_id": "value"
+    "domain_id": "4e919d73499648e3b0292cd3cbef806a",
+    "domain_name": "demo_user_name",
+    "role_id": 5,
+    "user_id": "6d9b5b7052b549e79145ef218ec1cb6d"
   },
   "path": {
     "project_id": "value"

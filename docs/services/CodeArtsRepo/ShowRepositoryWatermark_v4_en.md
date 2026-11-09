@@ -34,6 +34,20 @@ hcloud CodeArtsRepo ShowRepositoryWatermark/v4 --cli-profile=profileName --repos
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  watermark
+    boolean    **Definition:**
+    Watermark status.
+    - **true**: The watermark function is enabled.
+    - **false**: The watermark function is disabled.
+  view_watermark
+    boolean    **Definition:**
+    Repository watermark status.
+    - **true**: The watermark function is enabled.
+    - **false**: The watermark function is disabled.
+```
 
 ## Output Examples
 

@@ -148,79 +148,79 @@ hcloud CCI replaceNamespacedService/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "creationTimestamp": "value",
-      "deletionGracePeriodSeconds": 1,
-      "deletionTimestamp": "value",
+      "creationTimestamp": "string",
+      "deletionGracePeriodSeconds": 0,
+      "deletionTimestamp": "string",
       "finalizers": [
         {}
       ],
-      "generateName": "value",
-      "generation": 1,
+      "generateName": "string",
+      "generation": 0,
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value",
+      "name": "string",
+      "namespace": "string",
       "ownerReferences": [
         {
-          "apiVersion": "value",
+          "apiVersion": "string",
           "blockOwnerDeletion": true,
           "controller": true,
-          "kind": "value",
-          "name": "value",
-          "uid": "value"
+          "kind": "string",
+          "name": "string",
+          "uid": "string"
         }
       ],
-      "resourceVersion": "value",
-      "selfLink": "value",
-      "uid": "value"
+      "resourceVersion": "string",
+      "selfLink": "string",
+      "uid": "string"
     },
     "spec": {
       "ports": [
         {
-          "name": "value",
-          "port": 1,
-          "protocol": "value",
-          "targetPort": 1
+          "name": "string",
+          "port": 0,
+          "protocol": "SCTP",
+          "targetPort": 0
         }
       ],
       "selector": {
         "{*}": "value"
       },
-      "sessionAffinity": "value",
+      "sessionAffinity": "ClientIP",
       "sessionAffinityConfig": {
         "clientIP": {
-          "timeoutSeconds": 1
+          "timeoutSeconds": 0
         }
       },
-      "type": "value"
+      "type": "LoadBalancer"
     },
     "status": {
       "conditions": [
         {
-          "lastTransitionTime": "value",
-          "message": "value",
-          "observedGeneration": 1,
-          "reason": "value",
-          "status": "value",
-          "type": "value"
+          "lastTransitionTime": "string",
+          "message": "string",
+          "observedGeneration": 0,
+          "reason": "string",
+          "status": "string",
+          "type": "string"
         }
       ],
       "loadBalancer": {
         "ingress": [
           {
-            "ip": "value",
+            "ip": "string",
             "ports": [
               {
-                "error": "value",
-                "port": 1,
-                "protocol": "value"
+                "error": "string",
+                "port": 0,
+                "protocol": "SCTP"
               }
             ]
           }

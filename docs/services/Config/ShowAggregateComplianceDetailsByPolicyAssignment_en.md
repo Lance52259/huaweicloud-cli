@@ -53,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "account_id": "value",
-    "aggregator_id": "value",
-    "compliance_state": "value",
-    "policy_assignment_name": "value",
-    "resource_id": "value",
-    "resource_name": "value"
+    "account_id": "string",
+    "aggregator_id": "string",
+    "compliance_state": "NonCompliant",
+    "policy_assignment_name": "string",
+    "resource_id": "string",
+    "resource_name": "string"
   },
   "path": {
     "domain_id": "value"
@@ -82,6 +82,38 @@ hcloud Config ShowAggregateComplianceDetailsByPolicyAssignment --cli-profile=pro
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  policy_states.[N].domain_id
+    string    Specifies the user ID.
+  policy_states.[N].region_id
+    string    Specifies the ID of the region that the resource belongs to.
+  policy_states.[N].resource_id
+    string    Specifies the resource ID.
+  policy_states.[N].resource_name
+    string    Specifies the resource name.
+  policy_states.[N].resource_provider
+    string    Specifies the cloud service name.
+  policy_states.[N].resource_type
+    string    Specifies the resource type.
+  policy_states.[N].trigger_type
+    string    Specify the trigger type. The options are "resource" and "period"
+  policy_states.[N].compliance_state
+    string    Specifies the compliance status.
+  policy_states.[N].policy_assignment_id
+    string    Specifies the policy assignment ID.
+  policy_states.[N].policy_assignment_name
+    string    Specifies the policy assignment name.
+  policy_states.[N].policy_definition_id
+    string    Specifies the policy ID.
+  policy_states.[N].evaluation_time
+    string    Specifies the compliance evaluation time.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

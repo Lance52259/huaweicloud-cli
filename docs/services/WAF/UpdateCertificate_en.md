@@ -56,9 +56,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "content": "value",
-    "key": "value",
-    "name": "value"
+    "content": "string",
+    "key": "string",
+    "name": "string"
   },
   "path": {
     "certificate_id": "value",

@@ -69,6 +69,18 @@ hcloud ServiceStage ShowContent/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  path
+    string    文件路径。
+  sha
+    string    commit 哈希。
+  encoding
+    string    编码方式：base64或者text/plain。
+  content
+    string    文件内容。
+```
 
 ## 输出示例
 

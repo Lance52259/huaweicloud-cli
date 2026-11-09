@@ -44,8 +44,8 @@ hcloud DAS SetSlowLogSwitchNew --skeleton
 ```json
 {
   "body": {
-    "engine_type": "value",
-    "retention_hours": 1,
+    "engine_type": "MySQL",
+    "retention_hours": 168,
     "switch_on": true
   },
   "path": {

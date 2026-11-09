@@ -87,9 +87,9 @@ hcloud WAF UpdateValueList --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
-    "type": "value",
+    "description": "string",
+    "name": "string",
+    "type": "url",
     "values": [
       {}
     ]

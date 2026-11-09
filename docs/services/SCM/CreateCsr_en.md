@@ -61,15 +61,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "company_city": "value",
-    "company_country": "value",
-    "company_name": "value",
-    "company_province": "value",
-    "domain_name": "value",
-    "name": "value",
-    "private_key_algo": "value",
-    "sans": "value",
-    "usage": "value"
+    "company_city": "string",
+    "company_country": "string",
+    "company_name": "string",
+    "company_province": "string",
+    "domain_name": "string",
+    "name": "string",
+    "private_key_algo": "string",
+    "sans": "string",
+    "usage": "string"
   }
 }
 ```

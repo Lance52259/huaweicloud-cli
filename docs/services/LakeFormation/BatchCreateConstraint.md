@@ -130,20 +130,20 @@ hcloud LakeFormation BatchCreateConstraint --skeleton
   "body": {
     "check_constraints": [
       {
-        "check_expression": "value",
-        "column_name": "value",
-        "constraint_name": "value",
+        "check_expression": "string",
+        "column_name": "string",
+        "constraint_name": "string",
         "enable_constraint": true,
         "rely_constraint": true,
         "validate_constraint": true
       }
     ],
-    "constraint_type": "value",
+    "constraint_type": "CHECK_CSTR",
     "default_constraints": [
       {
-        "column_name": "value",
-        "constraint_name": "value",
-        "default_value": "value",
+        "column_name": "string",
+        "constraint_name": "string",
+        "default_value": "string",
         "enable_constraint": true,
         "rely_constraint": true,
         "validate_constraint": true
@@ -151,24 +151,24 @@ hcloud LakeFormation BatchCreateConstraint --skeleton
     ],
     "foreign_keys": [
       {
-        "delete_rule": 1,
+        "delete_rule": 0,
         "enable_constraint": true,
-        "foreign_key_column_name": "value",
-        "foreign_key_name": "value",
-        "key_sequence": 1,
-        "parent_key_column_name": "value",
-        "parent_key_database_name": "value",
-        "parent_key_name": "value",
-        "parent_key_table_name": "value",
+        "foreign_key_column_name": "string",
+        "foreign_key_name": "string",
+        "key_sequence": 0,
+        "parent_key_column_name": "string",
+        "parent_key_database_name": "string",
+        "parent_key_name": "string",
+        "parent_key_table_name": "string",
         "rely_constraint": true,
-        "update_rule": 1,
+        "update_rule": 0,
         "validate_constraint": true
       }
     ],
     "not_null_constraints": [
       {
-        "column_name": "value",
-        "constraint_name": "value",
+        "column_name": "string",
+        "constraint_name": "string",
         "enable_constraint": true,
         "rely_constraint": true,
         "validate_constraint": true
@@ -176,20 +176,20 @@ hcloud LakeFormation BatchCreateConstraint --skeleton
     ],
     "primary_keys": [
       {
-        "column_name": "value",
+        "column_name": "string",
         "enable_constraint": true,
-        "key_sequence": 1,
-        "primary_key_name": "value",
+        "key_sequence": 0,
+        "primary_key_name": "string",
         "rely_constraint": true,
         "validate_constraint": true
       }
     ],
     "unique_constraints": [
       {
-        "column_name": "value",
-        "constraint_name": "value",
+        "column_name": "string",
+        "constraint_name": "string",
         "enable_constraint": true,
-        "key_sequence": 1,
+        "key_sequence": 0,
         "rely_constraint": true,
         "validate_constraint": true
       }

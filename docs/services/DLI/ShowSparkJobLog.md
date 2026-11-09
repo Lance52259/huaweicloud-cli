@@ -77,8 +77,8 @@ hcloud DLI ShowSparkJobLog --cli-profile=profileName --cli-jsonInput=request.jso
     integer    日志起始索引。
   id
     string    批处理作业的id。
-  log
-    array    显示当前批处理作业日志。
+  log.[N]
+    array<string>    显示当前批处理作业日志。
   total
     integer    日志的总记录数。
 ```

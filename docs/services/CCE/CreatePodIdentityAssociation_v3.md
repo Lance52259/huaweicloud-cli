@@ -83,13 +83,13 @@ hcloud CCE CreatePodIdentityAssociation/v3 --skeleton
 ```json
 {
   "body": {
-    "agencyName": "value",
-    "namespace": "value",
-    "serviceAccount": "value",
+    "agencyName": "string",
+    "namespace": "string",
+    "serviceAccount": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

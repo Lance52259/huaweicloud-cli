@@ -108,14 +108,14 @@ hcloud iDMEClassicAPI DeleteMultiView --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "item": {
-        "clazz": "value",
-        "id": "value"
+        "clazz": "tenant",
+        "id": -1
       },
-      "masterId": "value",
-      "modifier": "value"
+      "masterId": 1,
+      "modifier": "string"
     }
   },
   "path": {

@@ -68,6 +68,26 @@ hcloud RMS ShowConfigurationAggregatorSourcesStatus --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  aggregated_source_statuses.[N].last_error_code
+    string    Specifies the error code returned when the last resource aggregation for the source account fails.
+  aggregated_source_statuses.[N].last_error_message
+    string    Specifies the error message returned when the last resource aggregation for the source account fails.
+  aggregated_source_statuses.[N].last_update_status
+    string    Specifies the latest status of the source account.
+  aggregated_source_statuses.[N].last_update_time
+    string    Specifies the last update time of the source account.
+  aggregated_source_statuses.[N].source_id
+    string    Specifies the source account ID or organization.
+  aggregated_source_statuses.[N].source_type
+    string    Specifies the source account type, which can be **ACCOUNT** or **ORGANIZATION**.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

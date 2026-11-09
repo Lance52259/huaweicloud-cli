@@ -44,10 +44,10 @@ hcloud CSS AddFavorite/v1 --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "conf1",
     "template": {
-      "desc": "value",
-      "templateName": "value"
+      "desc": "自定义模板",
+      "templateName": "template1"
     }
   },
   "path": {

@@ -55,11 +55,11 @@ hcloud DLF UpdateResource --skeleton
     "dependFiles": [
       {}
     ],
-    "desc": "value",
-    "directory": "value",
-    "location": "value",
-    "name": "value",
-    "type": "value"
+    "desc": "string",
+    "directory": "string",
+    "location": "string",
+    "name": "string",
+    "type": "archive"
   },
   "path": {
     "project_id": "value",

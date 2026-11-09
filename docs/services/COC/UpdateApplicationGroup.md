@@ -49,20 +49,20 @@ hcloud COC UpdateApplicationGroup --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "name",
     "relation_configurations": [
       {
         "parameters": {
           "{*}": "value"
         },
-        "type": "value"
+        "type": "string"
       }
     ],
-    "sync_mode": "value",
+    "sync_mode": "string",
     "sync_rules": [
       {
-        "ep_id": "value",
-        "rule_tags": "value"
+        "ep_id": "string",
+        "rule_tags": "string"
       }
     ]
   },

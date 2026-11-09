@@ -69,9 +69,9 @@ hcloud GaussDBforopenGauss UpgradeInstancesVersion --skeleton
     "instance_ids": [
       {}
     ],
-    "target_version": "value",
-    "upgrade_action": "value",
-    "upgrade_type": "value"
+    "target_version": "string",
+    "upgrade_action": "upgradeAutoCommit",
+    "upgrade_type": "inplace"
   },
   "path": {
     "project_id": "value"

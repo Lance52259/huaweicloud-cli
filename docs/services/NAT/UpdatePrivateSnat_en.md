@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "snat_rule": {
-      "description": "value",
+      "description": "snat rule description",
       "transit_ip_ids": [
         {}
       ]

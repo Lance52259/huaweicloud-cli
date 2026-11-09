@@ -121,7 +121,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "audit_types": [
       {}
     ],
-    "keep_days": 1,
+    "keep_days": 0,
     "reserve_audit_logs": true
   },
   "path": {

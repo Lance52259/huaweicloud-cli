@@ -40,8 +40,8 @@ hcloud CodeArtsArtifact CreateAttention --skeleton
 ```json
 {
   "body": {
-    "attention": "value",
-    "format": "value",
+    "attention": "string",
+    "format": "string",
     "ids": [
       {}
     ]

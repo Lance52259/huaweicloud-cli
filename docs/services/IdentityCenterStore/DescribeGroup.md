@@ -33,6 +33,32 @@ hcloud IdentityCenterStore DescribeGroup --cli-profile=profileName --group_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  description
+    string    包含组描述的字符串
+  display_name
+    string    包含组显示名称的字符串
+  external_id
+    string    外部身份源分配给此资源的标识符
+  external_ids.[N].id
+    string    外部身份提供商颁发给此资源的标识符
+  external_ids.[N].issuer
+    string    外部标识符的颁发者
+  group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  created_at
+    integer    创建时的时间戳
+  created_by
+    string    创建者
+  updated_at
+    integer    更新时的时间戳
+  updated_by
+    string    更新者
+```
 
 ## 输出示例
 

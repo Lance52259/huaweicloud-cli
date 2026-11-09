@@ -22,23 +22,23 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Central network ID.
   --domain_id
     required    string    path    Account ID.
-  --global_dc_gateway_id.[N]
-    optional    array<string>    query    Global DC gateway IDs.
-  --id.[N]
-    optional    array<string>    query    Resource ID. Multiple IDs can be queried.
+  --global_dc_gateway_id
+    optional    array    query    Global DC gateway IDs.
+  --id
+    optional    array    query    Resource ID. Multiple IDs can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
   --marker
     optional    string    query    Pagination query information. You can obtain the **marker** values from the response of the last API call. You can enter the **marker** value of the previous page or the next page. If you enter the **marker** value of the previous page, the previous page will be queried. If you enter the **marker** value of the next page, the next page will be queried. During pagination query, the query criteria, including the filters, sorting criteria, and the **limit** value, cannot be modified.
-  --name.[N]
-    optional    array<string>    query    The resource name used for query. Multiple names can be specified for query.
+  --name
+    optional    array    query    The resource name used for query. Multiple names can be specified for query.
   --sort_dir
     optional    string    query    Whether the resources are sorted in ascending or descending order. **asc** indicates the ascending order and **desc** indicates the descending order.
   --sort_key
     optional    string    query    Field for sorting.
-  --state.[N]
-    optional    array<string>    query    Central network connection status. Multiple statuses can be queried.
+  --state
+    optional    array    query    Central network connection status. Multiple statuses can be queried.
 ```
 
 ## Examples
@@ -58,25 +58,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "global_dc_gateway_id.[N]": [
+    "global_dc_gateway_id": [
       "value1"
     ],
-    "id.[N]": [
-      "value1"
+    "id": [
+      "b30ce6ac-bc8f-02d3-6b43-175b950b0fc3"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "name": [
+      "name"
     ],
-    "sort_dir": "value",
-    "sort_key": "value",
-    "state.[N]": [
-      "value1"
+    "sort_dir": "asc",
+    "sort_key": "id",
+    "state": [
+      "available"
     ]
   }
 }
@@ -94,6 +94,20 @@ hcloud CC ListCentralNetworkGdgwAttachments/v3 --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  central_network_gdgw_attachments.[N]
+    array<string>    Details of the global DC gateway used as an attachment.
+```
 
 ## Output Examples
 

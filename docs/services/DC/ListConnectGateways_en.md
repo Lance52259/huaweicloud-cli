@@ -17,30 +17,30 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --id.[N]
-    optional    array<string>    query    Specifies the resource ID for querying instances.
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --id
+    optional    array    query    Specifies the resource ID for querying instances.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --name.[N]
-    optional    array<string>    query    Specifies the resource name for querying instances. You can specify multiple names.
+  --name
+    optional    array    query    Specifies the resource name for querying instances. You can specify multiple names.
   --offset
     optional    integer    query    Specifies the pagination offset.
   --page_reverse
     optional    boolean    query    Specifies the pagination parameter.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
-  --status.[N]
-    optional    array<string>    query    Specifies the status by which instances are filtered.
+  --status
+    optional    array    query    Specifies the status by which instances are filtered.
 ```
 
 ## Examples
@@ -63,27 +63,29 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
     ],
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "status.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "status": [
       "value1"
     ]
   }
@@ -105,53 +107,49 @@ hcloud DC ListConnectGateways --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 200) fields:
 
 ```text
-  connect_gateways
-    array    -
-  connect_gateways.access_site
-    string    Specifies the access site of the connect gateway.
-  connect_gateways.address_family
+  request_id
+    string    Specifies the request ID.
+  connect_gateways.[N].id
+    string    Specifies the unique ID of the connect gateway.
+  connect_gateways.[N].tenant_id
+    string    Specifies the tenant ID.
+  connect_gateways.[N].name
+    string    Specifies the gateway name.
+  connect_gateways.[N].description
+    string    Provides supplementary information about the connect gateway.
+  connect_gateways.[N].address_family
     string    Specifies the address family.
     
     - **ipv4**: Only IPv4 is supported.
     - **dual**: IPv4 and IPv6 are supported.
-  connect_gateways.bgp_asn
-    integer    Specifies the BGP ASN.
-  connect_gateways.created_time
-    string    Specifies the time when the connect gateway was created.
-  connect_gateways.current_geip_count
-    integer    Specifies the number of global EIPs bound to the connect gateway.
-  connect_gateways.description
-    string    Provides supplementary information about the connect gateway.
-  connect_gateways.gateway_site
-    string    Specifies the gateway location.
-  connect_gateways.gcb_id
-    string    Specifies the global connection bandwidth ID.
-  connect_gateways.id
-    string    Specifies the unique ID of the connect gateway.
-  connect_gateways.name
-    string    Specifies the gateway name.
-  connect_gateways.status
+  connect_gateways.[N].status
     string    Specifies the connect gateway status.
     
     - **DOWN**: The connect gateway is not in use or the associated device goes down.
     - **ACTIVE**: The connect gateway is normal.
     - **ERROR**: The connect gateway is abnormal.
-  connect_gateways.tenant_id
-    string    Specifies the tenant ID.
-  connect_gateways.updated_time
+  connect_gateways.[N].access_site
+    string    Specifies the access site of the connect gateway.
+  connect_gateways.[N].bgp_asn
+    integer    Specifies the BGP ASN.
+  connect_gateways.[N].current_geip_count
+    integer    Specifies the number of global EIPs bound to the connect gateway.
+  connect_gateways.[N].created_time
+    string    Specifies the time when the connect gateway was created.
+  connect_gateways.[N].updated_time
     string    Specifies the time when the connect gateway was updated.
-  page_info
-    string    -
+  connect_gateways.[N].gcb_id
+    string    Specifies the global connection bandwidth ID.
+  connect_gateways.[N].gateway_site
+    string    Specifies the gateway location.
+  total_count
+    integer    Total records count.
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
   page_info.current_count
     integer    Specifies the number of resources in the current list.
   page_info.next_marker
     string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
-  page_info.previous_marker
-    string    Specifies the marker of the previous page. The value is the resource UUID.
-  request_id
-    string    Specifies the request ID.
-  total_count
-    integer    Total records count.
 ```
 
 ## Output Examples

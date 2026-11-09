@@ -37,6 +37,12 @@ hcloud CodeArtsRepo RebaseMergeRequestForOpenApi/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  
+    string    响应信息
+```
 
 ## 输出示例
 

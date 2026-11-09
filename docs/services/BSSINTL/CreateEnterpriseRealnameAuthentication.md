@@ -58,22 +58,22 @@ hcloud BSSINTL CreateEnterpriseRealnameAuthentication --skeleton
 ```json
 {
   "body": {
-    "certificate_type": 1,
-    "corp_name": "value",
-    "customer_id": "value",
+    "certificate_type": "0",
+    "corp_name": "XXX有限公司",
+    "customer_id": "06a7969058802f0c0f01c00b91846780",
     "enterprise_person": {
-      "certifier_role": "value",
-      "legel_id_number": "value",
-      "legel_name": "value"
+      "certifier_role": "legalPerson",
+      "legel_id_number": "3713xx1986xxxxxxxx",
+      "legel_name": "wangmoumou"
     },
-    "identify_type": 1,
-    "reg_address": "value",
-    "reg_country": "value",
+    "identify_type": "1",
+    "reg_address": "香港",
+    "reg_country": "CN",
     "verified_file_url": [
       {}
     ],
-    "verified_number": "value",
-    "xaccount_type": "value"
+    "verified_number": "XXXXXXXXXXXX",
+    "xaccount_type": "XXXXX_IDP"
   }
 }
 ```

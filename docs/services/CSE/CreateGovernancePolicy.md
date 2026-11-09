@@ -54,13 +54,13 @@ hcloud CSE CreateGovernancePolicy --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "string",
     "selector": {
-      "app": "value",
-      "environment": "value",
-      "service": "value"
+      "app": "string",
+      "environment": "string",
+      "service": "string"
     },
-    "spec": "value"
+    "spec": {}
   },
   "path": {
     "kind": "value",

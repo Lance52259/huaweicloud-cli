@@ -58,10 +58,10 @@ hcloud DDM UpdateUser --skeleton
       ],
       "databases": [
         {
-          "name": "value"
+          "name": "db_7350"
         }
       ],
-      "description": "value"
+      "description": "test11"
     }
   },
   "path": {

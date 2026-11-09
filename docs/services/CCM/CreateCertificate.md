@@ -140,18 +140,18 @@ hcloud CCM CreateCertificate --skeleton
 {
   "body": {
     "customized_extension": {
-      "object_identifier": "value",
-      "value": "value"
+      "object_identifier": "string",
+      "value": "string"
     },
     "distinguished_name": {
-      "common_name": "value",
-      "country": "value",
-      "locality": "value",
-      "organization": "value",
-      "organizational_unit": "value",
-      "state": "value"
+      "common_name": "string",
+      "country": "string",
+      "locality": "string",
+      "organization": "string",
+      "organizational_unit": "string",
+      "state": "string"
     },
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "extended_key_usage": {
       "client_auth": true,
       "code_signing": true,
@@ -160,22 +160,22 @@ hcloud CCM CreateCertificate --skeleton
       "smart_card_logon": true,
       "time_stamping": true
     },
-    "issuer_id": "value",
-    "key_algorithm": "value",
+    "issuer_id": "string",
+    "key_algorithm": "string",
     "key_usages": [
       {}
     ],
-    "signature_algorithm": "value",
+    "signature_algorithm": "string",
     "subject_alternative_names": [
       {
-        "type": "value",
-        "value": "value"
+        "type": "string",
+        "value": "string"
       }
     ],
     "validity": {
-      "start_from": 1,
-      "type": "value",
-      "value": 1
+      "start_from": 0,
+      "type": "string",
+      "value": 0
     }
   }
 }

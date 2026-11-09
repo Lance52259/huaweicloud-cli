@@ -50,9 +50,9 @@ hcloud DCS CreateResizeOrder --skeleton
   "body": {
     "auto_open_security_group_rule": true,
     "execute_immediately": true,
-    "new_capacity": 1,
-    "password": "value",
-    "spec_code": "value"
+    "new_capacity": 0,
+    "password": "string",
+    "spec_code": "string"
   },
   "path": {
     "instance_id": "value",

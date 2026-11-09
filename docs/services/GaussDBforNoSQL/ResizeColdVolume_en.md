@@ -58,6 +58,20 @@ hcloud GaussDBforNoSQL ResizeColdVolume --cli-profile=profileName --project_id=v
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    Task ID.
+    **Range**
+    N/A
+  order_id
+    string    **Definition**
+    Order ID. This parameter is returned only when storage space of a yearly/monthly instance is scaled up.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

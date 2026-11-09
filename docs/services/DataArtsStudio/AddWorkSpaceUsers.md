@@ -58,23 +58,23 @@ hcloud DataArtsStudio AddWorkSpaceUsers --skeleton
   "body": {
     "groups": [
       {
-        "id": "value",
-        "name": "value"
+        "id": "string",
+        "name": "string"
       }
     ],
     "roles_ids": [
       {
-        "role_id": "value"
+        "role_id": "string"
       }
     ],
-    "type": 1,
+    "type": 0,
     "user_ids": [
       {
-        "domain_id": "value",
-        "domain_name": "value",
+        "domain_id": "string",
+        "domain_name": "string",
         "is_domain_owner": true,
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

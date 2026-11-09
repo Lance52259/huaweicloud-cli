@@ -42,10 +42,10 @@ hcloud APIG CreateSpecialThrottlingConfiguration/v1 --skeleton
 ```json
 {
   "body": {
-    "call_limits": 1,
-    "object_id": "value",
-    "object_type": "value",
-    "strategy_id": "value"
+    "call_limits": 150,
+    "object_id": "98efd77d-10b5-4eca-8170-ed30a4a286a4",
+    "object_type": "APP",
+    "strategy_id": "a3106cfe-801f-4919-b0d7-d785dc5b47f9"
   }
 }
 ```

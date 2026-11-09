@@ -70,6 +70,40 @@ hcloud APIG ListAppQuotaBindableApps/v2 --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apps.[N].app_id
+    string    App credential ID.
+  apps.[N].app_key
+    string    Credential key.
+  apps.[N].app_quota_id
+    string    App credential quota ID.
+  apps.[N].app_quota_name
+    string    Quota name. Enter 3 to 255 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  apps.[N].bound_time
+    string    Binding time.
+  apps.[N].name
+    string    App credential name.
+  apps.[N].register_time
+    string    Creation time.
+  apps.[N].related_domain_id
+    string    Domain ID related with the app.
+  apps.[N].related_project_id
+    string    Project ID related with the app.
+  apps.[N].remark
+    string    App credential description.
+  apps.[N].status
+    integer    Credential status:
+    - 1: enabled
+    - 2: disabled
+  apps.[N].update_time
+    string    Update time.
+```
 
 ## Output Examples
 

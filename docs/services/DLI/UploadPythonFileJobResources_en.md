@@ -42,7 +42,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "group": "value",
+    "group": "gatk",
     "paths": [
       {}
     ]
@@ -72,21 +72,19 @@ Successful response (HTTP 200) fields:
     integer    The UNIX timestamp when a resource group is uploaded.
   description
     string    Description of a resource group.
-  details
-    array    Details about a group resource package.
-  details.create_time
+  details.[N].create_time
     integer    UNIX time when a resource package is uploaded. The timestamp is expressed in milliseconds.
-  details.is_async
+  details.[N].is_async
     boolean    Whether to upload a resource package asynchronously.
-  details.resource_name
+  details.[N].resource_name
     string    Resource name.
-  details.resource_type
+  details.[N].resource_type
     string    Resource type.
-  details.status
+  details.[N].status
     string    Value UPLOADING indicates that the resource package group is being uploaded. Value READY indicates that the resource package has been uploaded. Value FAILED indicates that the resource package fails to be uploaded.
-  details.underlying_name
+  details.[N].underlying_name
     string    Name of the resource packages in a queue.
-  details.update_time
+  details.[N].update_time
     integer    UNIX time when the uploaded resource package is updated. The timestamp is in milliseconds.
   group_name
     string    Module name.
@@ -98,8 +96,8 @@ Successful response (HTTP 200) fields:
     string    Resource group type. jar: user JAR file; pyFile: user Python file; file: user file
   owner
     string    Owner of a resource package.
-  resources
-    array    List of resource package names contained in the resource group.
+  resources.[N]
+    array<string>    List of resource package names contained in the resource group.
   status
     string    Value UPLOADING indicates that the resource package group is being uploaded. Value READY indicates that the module package has been uploaded. Value FAILED indicates that the module package fails to be uploaded.
   update_time

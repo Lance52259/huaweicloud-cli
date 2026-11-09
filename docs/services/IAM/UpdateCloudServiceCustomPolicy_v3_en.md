@@ -72,9 +72,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "role": {
-      "description": "value",
-      "description_cn": "value",
-      "display_name": "value",
+      "description": "IAMDescription",
+      "description_cn": "中文描述",
+      "display_name": "IAMPolicy",
       "policy": {
         "Statement": [
           {
@@ -88,15 +88,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
                 ]
               }
             },
-            "Effect": "value",
+            "Effect": "Allow",
             "Resource": [
               {}
             ]
           }
         ],
-        "Version": "value"
+        "Version": "1.1"
       },
-      "type": "value"
+      "type": "AX"
     }
   },
   "path": {

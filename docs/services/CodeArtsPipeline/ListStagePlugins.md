@@ -127,16 +127,16 @@ hcloud CodeArtsPipeline ListStagePlugins --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "cloud_id": "value",
-    "comp_extend_type": "value",
-    "comp_id": "value",
-    "comp_name": "value",
-    "deploy_type": "value",
-    "platform": "value",
-    "publish_tab": "value",
-    "strategy_id": "value",
-    "use_condition": "value"
+    "category": "string",
+    "cloud_id": "string",
+    "comp_extend_type": "string",
+    "comp_id": "string",
+    "comp_name": "string",
+    "deploy_type": "string",
+    "platform": "string",
+    "publish_tab": "string",
+    "strategy_id": "string",
+    "use_condition": "string"
   },
   "path": {
     "domain_id": "value"

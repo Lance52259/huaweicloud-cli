@@ -45,7 +45,7 @@ hcloud WorkspaceApp BatchStopServer --skeleton
     "items": [
       {}
     ],
-    "type": "value"
+    "type": "SOFT"
   },
   "path": {
     "project_id": "value"

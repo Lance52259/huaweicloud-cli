@@ -40,19 +40,17 @@ Successful response (HTTP 200) fields:
     string    System prompt. If execution succeeds, the message may be left blank. If the execution fails, the cause of the failure is displayed.
   sql_count
     integer    Total number of SQL templates.
-  sqls
-    array    -
-  sqls.description
+  sqls.[N].description
     string    Description of the SQL template.
-  sqls.group
+  sqls.[N].group
     string    Group name.
-  sqls.owner
+  sqls.[N].owner
     string    Creator of the SQL template.
-  sqls.sql
+  sqls.[N].sql
     string    SQL template text.
-  sqls.sql_id
+  sqls.[N].sql_id
     string    SQL template ID.
-  sqls.sql_name
+  sqls.[N].sql_name
     string    Name of a SQL template.
 ```
 

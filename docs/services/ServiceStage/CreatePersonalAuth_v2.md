@@ -45,9 +45,9 @@ hcloud ServiceStage CreatePersonalAuth/v2 --skeleton
 ```json
 {
   "body": {
-    "host": "value",
-    "name": "value",
-    "token": "value"
+    "host": "string",
+    "name": "string",
+    "token": "string"
   },
   "path": {
     "project_id": "value",
@@ -71,29 +71,27 @@ hcloud ServiceStage CreatePersonalAuth/v2 --cli-profile=profileName --cli-jsonIn
 成功响应（HTTP 200）字段：
 
 ```text
-  authorization
-    string    -
-  authorization.avartar
-    string    头像。
-  authorization.create_time
-    integer    创建时间。
   authorization.name
     string    授权名称。
-  authorization.repo_home
-    string    仓库主页。
-  authorization.repo_host
-    string    仓库地址。
   authorization.repo_type
     string    仓库类型。
     取值范围：github、gitlab、gitee、bitbucket、devcloud。
+  authorization.repo_host
+    string    仓库地址。
+  authorization.repo_home
+    string    仓库主页。
   authorization.repo_user
     string    仓库用户名。
-  authorization.status
-    integer    状态。
+  authorization.avartar
+    string    头像。
   authorization.token_type
     string    授权方式。
+  authorization.create_time
+    integer    创建时间。
   authorization.update_time
     integer    修改时间。
+  authorization.status
+    integer    状态。
 ```
 
 ## 输出示例

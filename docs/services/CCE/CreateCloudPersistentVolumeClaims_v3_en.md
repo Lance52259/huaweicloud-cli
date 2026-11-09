@@ -95,13 +95,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "labels": {
         "{*}": "value"
       },
-      "name": "value"
+      "name": "Example: my-pvc"
     },
     "spec": {
       "accessModes": [
@@ -115,18 +115,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           "{*}": "value"
         }
       },
-      "storageClassName": "value",
-      "storageType": "value",
-      "volumeID": "value",
-      "volumeMode": "value",
-      "volumeName": "value"
+      "storageClassName": "string",
+      "storageType": "string",
+      "volumeID": "string",
+      "volumeMode": "string",
+      "volumeName": "string"
     },
     "status": {
       "accessModes": [
         {}
       ],
-      "capacity": "value",
-      "phase": "value"
+      "capacity": "string",
+      "phase": "string"
     }
   },
   "path": {

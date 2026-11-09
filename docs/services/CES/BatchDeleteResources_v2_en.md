@@ -119,26 +119,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "product_resources": [
       {
-        "namespace": "value",
+        "namespace": "SYS.ECS",
         "product_instances": [
           {
-            "first_dimension_name": "value",
-            "first_dimension_value": "value",
-            "resource_name": "value"
+            "first_dimension_name": "instance_id",
+            "first_dimension_value": "4270ff17-aba3-4138-89fa-820594c39755",
+            "resource_name": "string"
           }
         ],
-        "product_name": "value"
+        "product_name": "string"
       }
     ],
     "resources": [
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "instance_id",
+            "value": "4270ff17-aba3-4138-89fa-820594c39755"
           }
         ],
-        "namespace": "value"
+        "namespace": "SYS.ECS"
       }
     ]
   },

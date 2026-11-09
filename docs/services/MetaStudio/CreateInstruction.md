@@ -80,26 +80,26 @@ hcloud MetaStudio CreateInstruction --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "instruction": "value",
-    "instruction_library_id": "value",
-    "name": "value",
+    "description": "IPTV指令，用于播放电视对应频道的节目",
+    "instruction": "{\"type\":20,\"instruct\":\"CHANNEL\",\"channelName\":\"{channelName}\"}",
+    "instruction_library_id": "80ac485c5fa545a79f741df0aacf739a",
+    "name": "看电视",
     "reply_words_list": [
       {
-        "language": "value",
-        "reply_words": "value"
+        "language": "zh_CN",
+        "reply_words": "已为您打开。\\n已操作完成。"
       }
     ],
     "slot_list": [
       {
-        "description": "value",
+        "description": "频道名称",
         "knowledge_library_list": [
           {
-            "knowledge_library_id": "value",
-            "language": "value"
+            "knowledge_library_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+            "language": "zh_CN"
           }
         ],
-        "name": "value"
+        "name": "channelName"
       }
     ]
   },

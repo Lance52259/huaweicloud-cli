@@ -97,10 +97,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "index": "value",
-    "url": "value"
+    "category": "params",
+    "description": "string",
+    "index": "string",
+    "url": "string"
   },
   "path": {
     "policy_id": "value",

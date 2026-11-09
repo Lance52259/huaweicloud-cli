@@ -63,7 +63,7 @@ hcloud CodeArtsPipeline CreateStrategy --skeleton
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "静态检查模板①号",
     "rules": [
       {
         "id": "value",

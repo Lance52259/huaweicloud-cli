@@ -114,12 +114,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "aop_type": "value",
-    "dataclass_id": "value",
-    "description": "value",
-    "engine_type": "value",
-    "labels": "value",
-    "name": "value"
+    "aop_type": "string",
+    "dataclass_id": "string",
+    "description": "string",
+    "engine_type": "public_engine",
+    "labels": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value",

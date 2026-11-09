@@ -33,6 +33,16 @@ hcloud IdentityCenterStore ListBearerTokens --cli-profile=profileName --identity
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  bearer_tokens.[N].creation_time
+    number    Creation time.
+  bearer_tokens.[N].expiration_time
+    number    Expiration time.
+  bearer_tokens.[N].token_id
+    string    Globally unique ID of an access token.
+```
 
 ## Output Examples
 

@@ -200,13 +200,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "call_identity": "value",
+    "call_identity": "SELF",
     "deployment_targets": {
-      "domain_id_filter_type": "value",
+      "domain_id_filter_type": "UNION",
       "domain_ids": [
         {}
       ],
-      "domain_ids_uri": "value",
+      "domain_ids_uri": "string",
       "organizational_unit_ids": [
         {}
       ],
@@ -216,22 +216,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     },
     "operation_preferences": {
       "failure_tolerance_count": 1,
-      "failure_tolerance_mode": "value",
+      "failure_tolerance_mode": "STRICT_FAILURE_TOLERANCE",
       "failure_tolerance_percentage": 1,
       "max_concurrent_count": 1,
       "max_concurrent_percentage": 1,
-      "region_concurrency_type": "value",
+      "region_concurrency_type": "SEQUENTIAL",
       "region_order": [
         {}
       ]
     },
-    "stack_set_id": "value",
+    "stack_set_id": "string",
     "var_overrides": {
       "use_stack_set_vars": [
         {}
       ],
-      "vars_body": "value",
-      "vars_uri": "value"
+      "vars_body": "string",
+      "vars_uri": "string"
     }
   },
   "path": {

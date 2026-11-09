@@ -438,137 +438,137 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "encryption": {
       "dash_encrypt": {
-        "algorithm": "value",
-        "drm_name": "value",
-        "drm_system_id": "value",
+        "algorithm": "string",
+        "drm_name": "string",
+        "drm_system_id": "string",
         "encrypt_audio": true,
-        "iv": "value",
-        "key": "value",
-        "kid": "value",
-        "manifest": "value",
-        "pssh": "value"
+        "iv": "string",
+        "key": "string",
+        "kid": "string",
+        "manifest": "string",
+        "pssh": "string"
       },
       "hls_encrypt": {
-        "algorithm": "value",
-        "iv": "value",
-        "key": "value",
-        "url": "value"
+        "algorithm": "string",
+        "iv": "string",
+        "key": "string",
+        "url": "string"
       },
       "multidrm": {
-        "content_id": "value",
+        "content_id": "string",
         "drm_list": [
           {}
         ],
-        "emi": 1,
-        "encrypt_audio": 1,
-        "streaming_mode": "value"
+        "emi": 0,
+        "encrypt_audio": 0,
+        "streaming_mode": "DASH"
       },
-      "preview_duration": 1
+      "preview_duration": 0
     },
     "important": true,
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "projectId": "value",
-    "reportUrl": "value",
+    "projectId": "string",
+    "reportUrl": "string",
     "subtitle": {
       "input": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "inputs": [
         {
           "input": {
-            "bucket": "value",
-            "file_name": "value",
-            "location": "value",
-            "object": "value"
+            "bucket": "string",
+            "file_name": "string",
+            "location": "string",
+            "object": "string"
           },
-          "language": "value"
+          "language": "string"
         }
       ],
-      "subtitle_type": 1
+      "subtitle_type": 0
     },
     "thumbnail": {
       "out": {
-        "bucket": "value",
-        "file_name": "value",
-        "location": "value",
-        "object": "value"
+        "bucket": "string",
+        "file_name": "string",
+        "location": "string",
+        "object": "string"
       },
       "params": {
-        "amount": 1,
-        "aspect_ratio": 1,
+        "amount": 0,
+        "aspect_ratio": 0,
         "dots": [
           {}
         ],
         "dots_ms": [
           {}
         ],
-        "duration": 1,
-        "format": 1,
-        "frame_type": "value",
-        "height": 1,
-        "max_length": 1,
-        "output_filename": "value",
-        "start_time": 1,
-        "threshold": 1,
-        "time": 1,
-        "type": "value",
-        "width": 1
+        "duration": 0,
+        "format": 0,
+        "frame_type": "INTRA",
+        "height": 0,
+        "max_length": 0,
+        "output_filename": "string",
+        "start_time": 0,
+        "threshold": 0,
+        "time": 0,
+        "type": "TIME",
+        "width": 0
       },
-      "tar": 1
+      "tar": 0
     },
     "trans_template_id": [
       {}
     ],
-    "transcodingId": "value",
+    "transcodingId": "string",
     "watermarks": [
       {
         "image_watermark": {
-          "base": "value",
-          "dx": "value",
-          "dy": "value",
-          "height": "value",
-          "image_process": "value",
-          "random_time_max": "value",
-          "random_time_min": "value",
-          "referpos": "value",
-          "timeline_duration": "value",
-          "timeline_start": "value",
-          "width": "value"
+          "base": "input",
+          "dx": "string",
+          "dy": "string",
+          "height": "string",
+          "image_process": "string",
+          "random_time_max": "string",
+          "random_time_min": "string",
+          "referpos": "string",
+          "timeline_duration": "string",
+          "timeline_start": "string",
+          "width": "string"
         },
         "input": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "template_id": "value",
-        "text_context": "value",
+        "template_id": "string",
+        "text_context": "string",
         "text_watermark": {
-          "base": "value",
-          "dx": "value",
-          "dy": "value",
-          "font_color": "value",
-          "font_name": "value",
-          "font_size": 1,
-          "random_time_max": "value",
-          "random_time_min": "value",
-          "referpos": "value",
-          "timeline_duration": "value",
-          "timeline_start": "value"
+          "base": "input",
+          "dx": "string",
+          "dy": "string",
+          "font_color": "string",
+          "font_name": "string",
+          "font_size": 0,
+          "random_time_max": "string",
+          "random_time_min": "string",
+          "referpos": "string",
+          "timeline_duration": "string",
+          "timeline_start": "string"
         }
       }
     ]

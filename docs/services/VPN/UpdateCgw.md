@@ -19,6 +19,10 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --customer_gateway_id
     required    string    path    对端网关ID
+  --customer_gateway
+    required    string    body    对端网关对象
+  --customer_gateway.ca_certificate
+    optional    string    body    CA证书
   --customer_gateway.ca_certificate.content
     optional    string    body    对端网关CA证书内容
   --customer_gateway.ca_certificate.id
@@ -46,10 +50,10 @@ hcloud VPN UpdateCgw --skeleton
   "body": {
     "customer_gateway": {
       "ca_certificate": {
-        "content": "value",
-        "id": "value"
+        "content": "string",
+        "id": "string"
       },
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {
@@ -76,42 +80,38 @@ hcloud VPN UpdateCgw --cli-profile=profileName --cli-jsonInput=request.json
 ```text
   customer_gateway
     string    对端网关对象
-  customer_gateway.bgp_asn
-    integer    网关的bgp asn号
-  customer_gateway.ca_certificate
-    string    -
-  customer_gateway.ca_certificate.expire_time
-    string    证书过期时间
-  customer_gateway.ca_certificate.id
-    string    证书ID
-  customer_gateway.ca_certificate.is_updatable
-    boolean    是否能更新内容
-  customer_gateway.ca_certificate.issuer
-    string    证书颁发者
-  customer_gateway.ca_certificate.serial_number
-    string    证书序列号
-  customer_gateway.ca_certificate.signature_algorithm
-    string    签名算法
-  customer_gateway.ca_certificate.subject
-    string    证书主题
-  customer_gateway.created_at
-    string    创建时间
   customer_gateway.id
     string    网关的ID
+  customer_gateway.name
+    string    网关名称
+  customer_gateway.bgp_asn
+    integer    网关的bgp asn号
   customer_gateway.id_type
     string    对端网关标识类型
   customer_gateway.id_value
     string    对端网关标识值
-  customer_gateway.name
-    string    网关名称
-  customer_gateway.tags
-    array    标签
-  customer_gateway.tags.key
-    string    标签的key
-  customer_gateway.tags.value
-    string    标签的value
+  customer_gateway.ca_certificate.id
+    string    证书ID
+  customer_gateway.ca_certificate.serial_number
+    string    证书序列号
+  customer_gateway.ca_certificate.signature_algorithm
+    string    签名算法
+  customer_gateway.ca_certificate.issuer
+    string    证书颁发者
+  customer_gateway.ca_certificate.subject
+    string    证书主题
+  customer_gateway.ca_certificate.expire_time
+    string    证书过期时间
+  customer_gateway.ca_certificate.is_updatable
+    boolean    是否能更新内容
+  customer_gateway.created_at
+    string    创建时间
   customer_gateway.updated_at
     string    更新时间
+  customer_gateway.tags.[N].key
+    string    标签的key
+  customer_gateway.tags.[N].value
+    string    标签的value
   request_id
     string    请求id
 ```

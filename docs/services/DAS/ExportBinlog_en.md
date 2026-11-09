@@ -60,23 +60,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucket_name": "value",
+    "bucket_name": "my-bucket",
     "info": {
       "column_list": [
         {
-          "column_name": "value",
-          "column_value": "value"
+          "column_name": "string",
+          "column_value": "string"
         }
       ],
       "db_names": [
         {}
       ],
-      "end_time": 1,
+      "end_time": 0,
       "file_names": [
         {}
       ],
       "parse_double_insert": true,
-      "start_time": 1,
+      "start_time": 0,
       "tb_names": [
         {}
       ],
@@ -84,7 +84,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ]
     },
-    "task_id": 1
+    "task_id": 1162
   },
   "path": {
     "connection_id": "value",

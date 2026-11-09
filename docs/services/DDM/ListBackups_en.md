@@ -73,29 +73,27 @@ hcloud DDM ListBackups --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 200) fields:
 
 ```text
-  backups
-    array    Backup Info
-  backups.backup_type
+  backups.[N].backup_type
     string    backup type
-  backups.created
+  backups.[N].created
     string    created
-  backups.description
+  backups.[N].description
     string    description
-  backups.file_size
+  backups.[N].file_size
     number    file size
-  backups.id
+  backups.[N].id
     string    Backup ID
-  backups.instance_id
+  backups.[N].instance_id
     string    instance id
-  backups.instance_name
+  backups.[N].instance_name
     string    instance name
-  backups.instance_status
+  backups.[N].instance_status
     string    instance status
-  backups.name
+  backups.[N].name
     string    Backup name
-  backups.status
+  backups.[N].status
     string    status
-  backups.updated
+  backups.[N].updated
     string    updated
   limit
     integer    limit
@@ -110,26 +108,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "backups": [
-    {
-      "backup_type": "string",
-      "created": "string",
-      "description": "string",
-      "file_size": 0,
-      "id": "string",
-      "instance_id": "string",
-      "instance_name": "string",
-      "instance_status": "string",
-      "name": "string",
-      "status": "string",
-      "updated": "string"
-    }
-  ],
-  "limit": 0,
-  "offset": 0,
-  "total": 0
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

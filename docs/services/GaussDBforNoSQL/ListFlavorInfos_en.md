@@ -84,6 +84,32 @@ hcloud GaussDBforNoSQL ListFlavorInfos --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  flavors.[N].availability_zone.[N]
+    array<string>    ID of the AZ that supports this specification
+      - This field is discarded and cannot be used.
+  flavors.[N].az_status
+    object    Status of specifications in an AZ. The value can be:
+      - normal,indicates that the specifications are on sale.
+      - unsupported,not supported.
+      - sellout,indicates that the instance specifications are sold out.
+  flavors.[N].engine_name
+    string    Engine name
+  flavors.[N].engine_version
+    string    Engine version
+  flavors.[N].ram
+    string    Memory size in GB
+  flavors.[N].spec_code
+    string    Resource specification code.Example: geminidb.cassandra.8xlarge.4
+      - geminidb.cassandra indicates GeminiDB Cassandra.
+      - 8xlarge.4 indicates the single-node specifications.
+  flavors.[N].vcpus
+    string    Number of vCPUs
+  total_count
+    integer    Total number of records
+```
 
 ## Output Examples
 
@@ -124,14 +150,6 @@ hcloud GaussDBforNoSQL ListFlavorInfos --cli-profile=profileName --cli-jsonInput
     }
   ],
   "total_count": 2
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

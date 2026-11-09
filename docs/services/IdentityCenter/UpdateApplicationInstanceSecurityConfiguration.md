@@ -22,6 +22,8 @@
     required    string    path    应用程序实例ID，以app-ins-为前缀
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
+  --security_config
+    required    string    body    证书配置
   --security_config.ttl
     required    string    body    证书过期时间
 ```
@@ -44,7 +46,7 @@ hcloud IdentityCenter UpdateApplicationInstanceSecurityConfiguration --skeleton
 {
   "body": {
     "security_config": {
-      "ttl": "value"
+      "ttl": "string"
     }
   },
   "path": {

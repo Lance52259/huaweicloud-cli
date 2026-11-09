@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "handle_type": "value",
+    "handle_type": "ONLY_FOR_EXPAND",
     "volumes": [
       {
-        "id": "value",
-        "size": 1
+        "id": "string",
+        "size": 0
       }
     ]
   },

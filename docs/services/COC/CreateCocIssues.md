@@ -97,29 +97,29 @@ hcloud COC CreateCocIssues --skeleton
 ```json
 {
   "body": {
-    "creator": "value",
-    "description": "value",
-    "enterprise_project": "value",
-    "fount_time": 1,
+    "creator": "647703203b1e250e0085152a",
+    "description": "xxx problem",
+    "enterprise_project": "647703203b1e250e0085152a",
+    "fount_time": 1716968654000,
     "impacted_cloud_services": [
       {}
     ],
-    "issue_contact_person": "value",
-    "level": "value",
+    "issue_contact_person": "647703203b1e250e0085152a",
+    "level": "issues_level_3000",
     "regions": [
       {}
     ],
-    "reproduce_probability": "value",
+    "reproduce_probability": "issues_reproduce_probability_1000",
     "root_cause_cloud_service": [
       {}
     ],
-    "schedule_scenes": "value",
-    "source": "value",
-    "source_id": "value",
-    "ticket_type": "value",
-    "title": "value",
-    "virtual_schedule_role": "value",
-    "virtual_schedule_type": "value"
+    "schedule_scenes": "647703203b1e250e0085152a",
+    "source": "issues_source_1000",
+    "source_id": "647703203b1e250e0085152a",
+    "ticket_type": "issues_type_1000",
+    "title": "xxx problem",
+    "virtual_schedule_role": "647703203b1e250e0085152a",
+    "virtual_schedule_type": "issues_mgmt_virtual_schedule_type_2000"
   }
 }
 ```

@@ -100,8 +100,8 @@ hcloud DDM ResetParameterGroup --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "description",
     "values": {
       "{*}": "value"
     }

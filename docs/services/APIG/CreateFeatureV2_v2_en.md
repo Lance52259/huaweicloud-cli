@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "config": "value",
+    "config": "string",
     "enable": true,
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "instance_id": "value",
@@ -69,6 +69,22 @@ hcloud APIG CreateFeatureV2/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  config
+    string    Parameter configuration.
+  enable
+    boolean    Indicates whether to enable the feature.
+  id
+    string    Feature ID.
+  instance_id
+    string    Gateway ID.
+  name
+    string    Feature name.
+  update_time
+    string    Feature update time.
+```
 
 ## Output Examples
 

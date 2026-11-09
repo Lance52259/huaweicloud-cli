@@ -58,8 +58,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "subnet": {
       "allocation_pools": [
         {
-          "end": "value",
-          "start": "value"
+          "end": "string",
+          "start": "string"
         }
       ],
       "dns_nameservers": [
@@ -68,11 +68,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "enable_dhcp": true,
       "host_routes": [
         {
-          "destination": "value",
-          "nexthop": "value"
+          "destination": "string",
+          "nexthop": "string"
         }
       ],
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

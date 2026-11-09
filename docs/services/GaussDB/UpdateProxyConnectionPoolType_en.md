@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "connection_pool_type": "value"
+    "connection_pool_type": "SESSION"
   },
   "path": {
     "instance_id": "value",

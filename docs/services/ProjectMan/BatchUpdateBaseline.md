@@ -56,7 +56,7 @@ hcloud ProjectMan BatchUpdateBaseline --skeleton
 {
   "body": {
     "attribute": {
-      "baseline": "value"
+      "baseline": "string"
     },
     "ids": [
       {}

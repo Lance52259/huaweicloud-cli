@@ -128,59 +128,66 @@ hcloud VIAS CreateTask --skeleton
 {
   "body": {
     "config": {
-      "common": "value"
+      "common": {
+        "stream_direct": "reverse"
+      }
     },
-    "description": "value",
+    "description": "hello world!",
     "input": {
       "data": [
         {
-          "bucket": "value",
-          "certificate_check": true,
-          "device_id": "value",
-          "headers": "value",
-          "id": "value",
-          "path": "value",
-          "rtsp_path_in_response": "value",
-          "stream_name": "value",
+          "bucket": "obs-iva",
+          "certificate_check": false,
+          "device_id": "46459876132169871364#xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "id": "xxxxxxx-xxxxxxx-xxxxxxx-xxxxx-xxxxxx",
+          "path": "/input/test.mp4",
+          "rtsp_path_in_response": "data/url",
+          "stream_name": "stream-test",
           "stream_type": 1,
-          "url": "value",
-          "video_source_id": "value"
+          "url": "https://livestream.com/live/stream-test",
+          "video_source_id": "string"
         }
       ],
-      "type": "value",
+      "type": "obs",
       "vcn": {
-        "ip": "value",
-        "password": "value",
-        "port": 1,
-        "username": "value"
+        "ip": "10.10.10.10",
+        "password": "xxxxxxxxxx",
+        "port": 60,
+        "username": "user_test"
       }
     },
     "is_saved_as_template": true,
-    "name": "value",
+    "name": "task-test",
     "output": {
       "dis": {
         "data_category": [
           {}
         ],
-        "stream_name": "value"
+        "stream_name": "dis-test"
       },
       "event_center": true,
       "obs": {
-        "bucket": "value",
+        "bucket": "obs-iva",
         "data_category": [
           {}
         ],
-        "path": "value"
+        "path": "output/"
       },
       "webhook": {
         "data_category": [
           {}
         ],
-        "headers": "value",
-        "url": "value"
+        "headers": {
+          "appId": "10000000",
+          "appKey": "24bnaxxxxxxxxxxxxxxxj9sdf"
+        },
+        "url": "https://api.huawei.com/v1/tasks"
       }
     },
-    "resource_order_id": "value",
+    "resource_order_id": "string",
     "schedule": {
       "days_of_month": [
         {}
@@ -190,14 +197,14 @@ hcloud VIAS CreateTask --skeleton
       ],
       "periods": [
         {
-          "begin_at": "value",
-          "end_at": "value"
+          "begin_at": "08:00:00",
+          "end_at": "12:00:00"
         }
       ],
-      "timezone": "value",
-      "type": "value"
+      "timezone": "+08:00",
+      "type": "weekly"
     },
-    "service_version": "value"
+    "service_version": "string"
   },
   "path": {
     "project_id": "value",

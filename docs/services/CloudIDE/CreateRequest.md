@@ -71,15 +71,15 @@ hcloud CloudIDE CreateRequest --skeleton
 ```json
 {
   "body": {
-    "above_text": "value",
-    "context": "value",
-    "docstring": "value",
+    "above_text": "def add(x, y)",
+    "context": "    return x + y",
+    "docstring": "sum two numbers",
     "following_text": "value",
-    "ide_type": "value",
-    "ide_version": "value",
-    "language": "value",
-    "plugin_version": "value",
-    "signature": "value"
+    "ide_type": "pycharm professional",
+    "ide_version": "2022.1.3",
+    "language": "python",
+    "plugin_version": "v0.1.0",
+    "signature": "def add(x, y):"
   },
   "query": {
     "model_id": "value",

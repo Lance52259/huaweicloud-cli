@@ -34,41 +34,39 @@ hcloud DC ShowConnectGateway --cli-profile=profileName --project_id=value --conn
 成功响应（HTTP 200）字段：
 
 ```text
-  connect_gateway
-    string    -
-  connect_gateway.access_site
-    string    网关站点值
+  request_id
+    string    请求ID
+  connect_gateway.id
+    string    唯一ID
+  connect_gateway.tenant_id
+    string    租户项目ID
+  connect_gateway.name
+    string    网关名字
+  connect_gateway.description
+    string    描述信息
   connect_gateway.address_family
     string    地址族信息
     - ipv4: 仅支持ipv4模式
     - dual: 支持ipv4 和 ipv6 模式
-  connect_gateway.bgp_asn
-    integer    BGP类型AS号
-  connect_gateway.created_time
-    string    创建时间
-  connect_gateway.current_geip_count
-    integer    当前绑定的global eip数量
-  connect_gateway.description
-    string    描述信息
-  connect_gateway.gateway_site
-    string    网关位置
-  connect_gateway.gcb_id
-    string    带宽包id
-  connect_gateway.id
-    string    唯一ID
-  connect_gateway.name
-    string    网关名字
   connect_gateway.status
     string    网关状态
     - DOWN 未使用或关联设备状态为DOWN
     - ACTIVE 正常
     - ERROR 异常
-  connect_gateway.tenant_id
-    string    租户项目ID
+  connect_gateway.access_site
+    string    网关站点值
+  connect_gateway.bgp_asn
+    integer    BGP类型AS号
+  connect_gateway.current_geip_count
+    integer    当前绑定的global eip数量
+  connect_gateway.created_time
+    string    创建时间
   connect_gateway.updated_time
     string    更新时间
-  request_id
-    string    请求ID
+  connect_gateway.gcb_id
+    string    带宽包id
+  connect_gateway.gateway_site
+    string    网关位置
 ```
 
 ## 输出示例

@@ -44,8 +44,8 @@ hcloud LakeFormation UpdateRole --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "role_name": "value"
+    "description": "string",
+    "role_name": "string"
   },
   "path": {
     "instance_id": "value",

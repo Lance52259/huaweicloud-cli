@@ -43,12 +43,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
-    "parent_id": "value",
+    "name": "string",
+    "parent_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }
@@ -67,6 +67,18 @@ hcloud Organizations CreateOrganizationalUnit --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  organizational_unit.id
+    string    Unique ID of an OU.
+  organizational_unit.urn
+    string    Uniform resource name of the OU.
+  organizational_unit.name
+    string    OU name.
+  organizational_unit.created_at
+    string    Time when the OU was created.
+```
 
 ## Output Examples
 

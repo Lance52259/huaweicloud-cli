@@ -46,8 +46,8 @@ hcloud DAS DeleteSqlLimitRules --skeleton
 ```json
 {
   "body": {
-    "database_name": "value",
-    "datastore_type": "value",
+    "database_name": "string",
+    "datastore_type": "MySQL",
     "sql_limit_rule_ids": [
       {}
     ]

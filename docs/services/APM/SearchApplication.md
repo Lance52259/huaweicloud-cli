@@ -46,11 +46,11 @@ hcloud APM SearchApplication --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "keyword": "value",
-    "page": 1,
-    "page_size": 1,
-    "region": "value"
+    "business_id": 0,
+    "keyword": "string",
+    "page": 0,
+    "page_size": 0,
+    "region": "string"
   }
 }
 ```

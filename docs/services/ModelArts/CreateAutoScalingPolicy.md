@@ -55,14 +55,14 @@ hcloud ModelArts CreateAutoScalingPolicy --skeleton
 ```json
 {
   "body": {
-    "policy_name": "value",
-    "policy_type": "value",
+    "policy_name": "autoscalingtest001",
+    "policy_type": "cron",
     "rules": [
       {
-        "disable": true,
-        "rule_name": "value",
-        "schedule": "value",
-        "target_replicas": 1
+        "disable": false,
+        "rule_name": "autoscalingrule001",
+        "schedule": "0 0 * * *",
+        "target_replicas": 2
       }
     ]
   },

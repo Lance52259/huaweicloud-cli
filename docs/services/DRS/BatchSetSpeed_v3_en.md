@@ -50,13 +50,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "speed_limits": [
       {
-        "job_id": "value",
+        "job_id": "string",
         "speed_limit": [
           {
-            "begin": "value",
-            "end": "value",
+            "begin": "string",
+            "end": "string",
             "is_utc": true,
-            "speed": "value"
+            "speed": "string"
           }
         ]
       }

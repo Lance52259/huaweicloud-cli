@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "message": "value",
-    "message_id": "value",
-    "topic_full_name": "value",
-    "ttl": 1
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "message": "SGVsbG9Xb3JsZA==",
+    "message_id": "99b32da9-cd17-4cdf-a286-f6e849cbc364",
+    "topic_full_name": "$oc/broadcast/test",
+    "ttl": 1440
   },
   "path": {
     "project_id": "value"

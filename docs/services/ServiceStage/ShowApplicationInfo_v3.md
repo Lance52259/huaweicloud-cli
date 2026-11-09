@@ -34,30 +34,28 @@ hcloud ServiceStage ShowApplicationInfo/v3 --cli-profile=profileName --project_i
 成功响应（HTTP 200）字段：
 
 ```text
-  component_count
-    integer    组件个数。
-  create_time
-    integer    创建时间。
-  creator
-    string    创建人。
-  description
-    string    应用描述。
-  enterprise_project_id
-    string    企业项目ID。
   id
     string    应用ID。
-  labels
-    array    应用标签。
-  labels.key
-    string    标签名称。
-  labels.value
-    string    标签值。
   name
     string    应用名称。
+  component_count
+    integer    组件个数。
+  creator
+    string    创建人。
   project_id
     string    项目ID。
+  enterprise_project_id
+    string    企业项目ID。
+  create_time
+    integer    创建时间。
   update_time
     integer    修改时间。
+  description
+    string    应用描述。
+  labels.[N].key
+    string    标签名称。
+  labels.[N].value
+    string    标签值。
 ```
 
 ## 输出示例
@@ -81,6 +79,26 @@ hcloud ServiceStage ShowApplicationInfo/v3 --cli-profile=profileName --project_i
   "name": "application_name",
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "update_time": 1571110516233
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

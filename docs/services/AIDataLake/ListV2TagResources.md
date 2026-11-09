@@ -28,8 +28,8 @@
       - aidatalake-endpoint-flink：Flink引擎端点。
       - aidatalake-compute：计算资源。
     **默认取值**：不涉及。
-  --engine_types.[N]
-    optional    array<string>    query    **参数解释**：端点引擎类型列表。取值包括：
+  --engine_types
+    optional    array    query    **参数解释**：端点引擎类型列表。取值包括：
       - AuraJob：AuraJob引擎。
       - SparkSql：SparkSql引擎。
       - SparkJob：SparkJob引擎。
@@ -65,16 +65,20 @@
     **取值范围**：目前仅支持 _sys_enterprise_project_id。
     **默认取值**：不涉及。
   --sys_tags.[N].values.[N]
-    optional    array<string>    body    **参数解释**：系统标签的值列表，即企业项目ID列表。企业项目ID可通过[获取企业项目ID](aidatalake_02_0042.xml)获取。
+    optional    array<string>    body    **参数解释**：系统标签的值。企业项目ID，获取方法，请参见[获取企业项目ID](aidatalake_02_0042.xml)。
     **约束限制**：不涉及。
+    **取值范围**：长度为0~255个字符。
+    **默认取值**：不涉及。
   --tags.[N].key
     optional    string    body    **参数解释**：资源标签的键。
     **约束限制**：不涉及。
     **取值范围**：长度1~128的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
     **默认取值**：不涉及。
   --tags.[N].values.[N]
-    optional    array<string>    body    **参数解释**：资源标签的值列表。
-    **约束限制**：最大20个字符串。每个字符串最大255个字符。
+    optional    array<string>    body    **参数解释**：资源标签的值。
+    **约束限制**：不涉及。
+    **取值范围**：长度为0~255个字符。
+    **默认取值**：不涉及。
   --without_any_tag
     optional    boolean    body    **参数解释**：不包含任意一个标签。
     **约束限制**：不涉及。
@@ -103,13 +107,13 @@ hcloud AIDataLake ListV2TagResources --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "resource_name",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "_sys_enterprise_project_id",
         "values": [
           {}
         ]
@@ -117,20 +121,20 @@ hcloud AIDataLake ListV2TagResources --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "tag_key",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value",
-    "resource_type": "value"
+    "resource_type": "aidatalake-workspace"
   },
   "query": {
-    "engine_types.[N]": [
+    "engine_types": [
       "value1"
     ],
     "limit": 1,
@@ -151,9 +155,115 @@ hcloud AIDataLake ListV2TagResources --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    **参数解释**：标签资源ID。
+    **取值范围**：由英文字母、数字和中划线组成，长度不超过64个字符。
+  resources.[N].resource_detail
+    object    **参数解释**：标签资源详情。 资源对象，用于扩展。默认为空。
+  resources.[N].resource_name
+    string    **参数解释**：标签资源名称。
+    **取值范围**：不涉及。
+  resources.[N].tags.[N].key
+    string    **参数解释**：资源标签的键。
+    **约束限制**：不能以空格开头或结尾，也不能以_sys_开头。
+    **取值范围**：长度1~128的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
+    **默认取值**：不涉及。
+  resources.[N].tags.[N].value
+    string    **参数解释**：资源标签的值。
+    **约束限制**：不涉及。
+    **取值范围**：长度0~255的多语言字母、空格、数字、下划线、点、冒号、斜杠、等号、加号、减号、@符号组合。
+    **默认取值**：不涉及。
+  resources.[N].sys_tags.[N].key
+    string    **参数解释**：系统标签键。
+    **约束限制**：不涉及。
+    **取值范围**：目前仅支持 _sys_enterprise_project_id。
+    **默认取值**：不涉及。
+  resources.[N].sys_tags.[N].value
+    string    **参数解释**：系统标签值。企业项目ID，获取方法，请参见[获取企业项目ID](aidatalake_02_0042.xml)。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~64个字符，由英文字母、数字和中划线组成。
+    **默认取值**：不涉及。
+  total_count
+    integer    **参数解释**：资源实例总数。
+    **取值范围**：0~2147483647。
+```
 
 ## 输出示例
 
+### 成功响应示例（HTTP 200）
+
+```json
+{
+  "resources": [
+    {
+      "resource_detail": {},
+      "resource_id": "01049549-82cd-4b2b-9733-ddb94350c125",
+      "resource_name": "resource_name",
+      "sys_tags": [
+        {
+          "key": "_sys_enterprise_project_id",
+          "value": "01049549-82cd-4b2b-9733-ddb94350c125"
+        }
+      ],
+      "tags": [
+        {
+          "key": "key1",
+          "value": "value1"
+        }
+      ]
+    }
+  ],
+  "total_count": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support."
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## 常见错误码
 

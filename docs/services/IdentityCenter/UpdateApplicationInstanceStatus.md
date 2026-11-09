@@ -43,7 +43,7 @@ hcloud IdentityCenter UpdateApplicationInstanceStatus --skeleton
 ```json
 {
   "body": {
-    "status": "value"
+    "status": "ENABLED"
   },
   "path": {
     "application_instance_id": "value",

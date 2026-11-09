@@ -53,9 +53,9 @@ hcloud GaussDB UpdateProxyNewConfigurations --skeleton
   "body": {
     "configurations": [
       {
-        "elem_type": "value",
-        "name": "value",
-        "value": "value"
+        "elem_type": "system",
+        "name": "multiStatementType",
+        "value": "Loose"
       }
     ]
   },

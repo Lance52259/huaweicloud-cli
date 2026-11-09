@@ -56,9 +56,11 @@ hcloud IoTDA CreateCommand --skeleton
 ```json
 {
   "body": {
-    "command_name": "value",
-    "paras": "value",
-    "service_id": "value"
+    "command_name": "ON_OFF",
+    "paras": {
+      "value": "ON"
+    },
+    "service_id": "sensor"
   },
   "path": {
     "device_id": "value",

@@ -50,6 +50,15 @@ hcloud GaussDBforNoSQL RestoreExistingInstance --cli-profile=profileName --proje
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    **Definition**
+    Task ID.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -58,14 +67,6 @@ hcloud GaussDBforNoSQL RestoreExistingInstance --cli-profile=profileName --proje
 ```json
 {
   "job_id": "f85104b5-4a9c-4e0f-9505-fc5409d8f7ae"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

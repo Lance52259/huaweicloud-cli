@@ -53,22 +53,22 @@ hcloud HiLens UpdateSecret/v3 --skeleton
 {
   "body": {
     "secret": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "secrets": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     },
-    "workspace_id": "value"
+    "workspace_id": "string"
   },
   "path": {
     "project_id": "value",

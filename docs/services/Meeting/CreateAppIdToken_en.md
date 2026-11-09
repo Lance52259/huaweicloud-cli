@@ -59,16 +59,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "appId": "value",
-    "clientType": 1,
-    "corpId": "value",
-    "deptCode": "value",
-    "expireTime": 1,
-    "nonce": "value",
-    "userEmail": "value",
-    "userId": "value",
-    "userName": "value",
-    "userPhone": "value"
+    "appId": "string",
+    "clientType": 0,
+    "corpId": "string",
+    "deptCode": "string",
+    "expireTime": 0,
+    "nonce": "string",
+    "userEmail": "string",
+    "userId": "string",
+    "userName": "string",
+    "userPhone": "string"
   }
 }
 ```

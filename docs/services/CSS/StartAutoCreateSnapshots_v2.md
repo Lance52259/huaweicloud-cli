@@ -50,11 +50,11 @@ hcloud CSS StartAutoCreateSnapshots/v2 --skeleton
 ```json
 {
   "body": {
-    "frequency": "value",
-    "indices": "value",
-    "keepday": 1,
-    "period": "value",
-    "prefix": "value"
+    "frequency": "string",
+    "indices": "*",
+    "keepday": 7,
+    "period": "16:00 GMT+08:00",
+    "prefix": "snapshot"
   },
   "path": {
     "cluster_id": "value",

@@ -34,6 +34,23 @@ hcloud CodeArtsRepo ShowProjectTenantSettings/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  default_encryption_enabled
+    boolean    **参数解释：**
+    仓库默认加密设置是否开启。
+  encryption_type
+    string    **参数解释：**
+    租户设置的加密类型。
+    **取值范围：**
+    KMS,normal,null,当为KMS时表示开启了KMS加密。
+  permit_public
+    string    **参数解释：**
+    允许公共访问。
+    **取值范围：**
+    allow 允许 deny 拒绝。
+```
 
 ## 输出示例
 

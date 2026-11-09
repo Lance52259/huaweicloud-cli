@@ -268,251 +268,251 @@ hcloud IEF CreateDevice --skeleton
       "access_config": {
         "auth_type": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "baud_rate": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "certificate": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "data_bits": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "ip": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "parity_bits": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "password": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "port": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "private_key": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "protocol_name": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "protocol_type": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "sec_mode": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "sec_policy": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "serial_port": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "slave_id": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "stop_bits": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "timeout": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "url": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         },
         "username": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         }
       },
-      "access_protocol": "value",
+      "access_protocol": "string",
       "attributes": {
         "{*}": {
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true,
-          "value": "value"
+          "value": "string"
         }
       },
-      "connection_type": "value",
-      "description": "value",
-      "id": "value",
-      "name": "value",
+      "connection_type": "string",
+      "description": "string",
+      "id": "string",
+      "name": "string",
       "property_visitors": {
         "{*}": {
           "access_mode": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "browse_name": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "data_max": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "data_min": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "expected_datatype": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "is_registerswap": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "is_swap": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "node_id": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "original_datatype": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_index": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_num": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "register_type": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "sample_interval": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           },
           "scale_index": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
             "optional": true,
-            "value": "value"
+            "value": "string"
           }
         }
       },
@@ -520,12 +520,12 @@ hcloud IEF CreateDevice --skeleton
         "{*}": {
           "excepted": {
             "metadata": {
-              "type": "value"
+              "type": "string"
             },
-            "value": "value"
+            "value": "string"
           },
           "metadata": {
-            "type": "value"
+            "type": "string"
           },
           "optional": true
         }

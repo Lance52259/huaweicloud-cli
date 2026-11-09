@@ -69,60 +69,40 @@ hcloud EdgeSec ShowHttpOverviews --cli-profile=profileName --cli-jsonInput=reque
 成功响应（HTTP 200）字段：
 
 ```text
-  attack_type
-    string    -
-  attack_type.items
-    array    AttackTypeItem详细信息
-  attack_type.items.key
-    string    攻击事件类型
-  attack_type.items.num
-    integer    数量
-  attack_type.total
-    integer    AttackTypeItem的总数量
-  domain
-    string    -
-  domain.items
-    array    DomainItem详细信息
-  domain.items.key
-    string    域名
-  domain.items.num
-    integer    数量
-  domain.items.web_tag
-    string    网站名称
   domain.total
     integer    DomainItem的总数量
-  geo
-    string    -
-  geo.items
-    array    GeoItem详细信息
-  geo.items.key
-    string    攻击来源区域
-  geo.items.num
+  domain.items.[N].key
+    string    域名
+  domain.items.[N].num
     integer    数量
-  geo.total
-    integer    GeoItem的总数量
-  ip
-    string    -
-  ip.items
-    array    IpItem详细信息
-  ip.items.key
-    string    ip地址
-  ip.items.num
+  domain.items.[N].web_tag
+    string    网站名称
+  attack_type.total
+    integer    AttackTypeItem的总数量
+  attack_type.items.[N].key
+    string    攻击事件类型
+  attack_type.items.[N].num
     integer    数量
   ip.total
     integer    IpItem的总数量
-  url
-    string    -
-  url.items
-    array    UrlItem详细信息
-  url.items.host
-    string    域名
-  url.items.key
-    string    url路径
-  url.items.num
+  ip.items.[N].key
+    string    ip地址
+  ip.items.[N].num
     integer    数量
   url.total
     integer    UrlItem的总数量
+  url.items.[N].key
+    string    url路径
+  url.items.[N].num
+    integer    数量
+  url.items.[N].host
+    string    域名
+  geo.total
+    integer    GeoItem的总数量
+  geo.items.[N].key
+    string    攻击来源区域
+  geo.items.[N].num
+    integer    数量
 ```
 
 ## 输出示例

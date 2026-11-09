@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "secret": "value",
-    "url": "value"
+    "secret": "string",
+    "url": "string"
   },
   "path": {
     "namespace": "value",
@@ -69,6 +69,16 @@ hcloud ServiceStage CreateHook/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Hook ID.
+  type
+    string    Hook type.
+  callback_url
+    string    Callback URL.
+```
 
 ## Output Examples
 

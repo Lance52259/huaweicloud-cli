@@ -48,12 +48,12 @@ hcloud IEF CreateSecret --skeleton
 {
   "body": {
     "secret": {
-      "description": "value",
-      "name": "value",
+      "description": "string",
+      "name": "string",
       "secrets": {
         "{*}": "value"
       },
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {

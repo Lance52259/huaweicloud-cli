@@ -21,14 +21,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID in the path
   --edge_site_id
     optional    string    query    Edge site ID
-  --id.[N]
-    optional    array<string>    query    Filter by ID. Multiple values can be used for query in the format of *id=xxx&id=xxx*.
+  --id
+    optional    array    query    Filter by ID. Multiple values can be used for query in the format of *id=xxx&id=xxx*.
   --limit
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --status.[N]
-    optional    array<string>    query    Query by network device status. Multiple values are supported for query
+  --status
+    optional    array    query    Query by network device status. Multiple values are supported for query
 ```
 
 ## Examples
@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   },
   "query": {
     "edge_site_id": "value",
-    "id.[N]": [
+    "id": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -79,78 +79,78 @@ hcloud CloudPond ListNetworkDevices/v2 --cli-profile=profileName --cli-jsonInput
 Successful response (HTTP 200) fields:
 
 ```text
-  network_devices
-    array    Network device list.
-  network_devices.created_at
-    string    Creation time.
-  network_devices.domain_id
-    string    Account ID
-  network_devices.edge_site_id
-    string    SiteID
-  network_devices.id
+  network_devices.[N].id
     string    Network device resource ID
-  network_devices.location
-    string    -
-  network_devices.location.rack_id
-    string    Rack ID.
-  network_devices.location.start_index
-    integer    Start U space.
-  network_devices.location.unit
-    integer    U spaces.
-  network_devices.market_options
-    string    -
-  network_devices.market_options.charge_mode
-    string    -
-  network_devices.market_options.prepaid_options
-    string    -
-  network_devices.market_options.prepaid_options.order_id
-    string    Order ID
-  network_devices.market_options.prepaid_options.pay_mode
-    string    -
-  network_devices.market_options.prepaid_options.product_id
-    string    Product ID
-  network_devices.market_options.strategies
-    array    The list of sales policies.
-  network_devices.market_options.strategies.effect
-    string    -
-  network_devices.market_options.strategies.scene
-    string    -
-  network_devices.market_options.strategies.status
-    string    -
-  network_devices.name
+  network_devices.[N].domain_id
+    string    Account ID
+  network_devices.[N].edge_site_id
+    string    SiteID
+  network_devices.[N].name
     string    Name
-  network_devices.offering_id
+  network_devices.[N].status
+    string    - **PENDING_PAYMENT**: Pending payment
+    - **DELIVERING**: Delivering
+    - **USING**: Using
+  network_devices.[N].offering_id
     string    Offering ID
-  network_devices.product_info
-    string    -
-  network_devices.product_info.cloud_service_type
-    string    Cloud service type.
-  network_devices.product_info.resource_spec_code
-    string    Resource code.
-  network_devices.product_info.resource_type
-    string    Resource type.
-  network_devices.spec
-    string    -
-  network_devices.spec.id
+  network_devices.[N].spec.id
     string    Network device specification ID.
-  network_devices.spec.name
+  network_devices.[N].spec.name
     string    Network device specification name.
-  network_devices.spec.performance_type
-    string    Usage
-  network_devices.spec.power
+  network_devices.[N].spec.power
     integer    Device power (W).
-  network_devices.spec.unit
+  network_devices.[N].spec.unit
     integer    Device height (U spaces).
-  network_devices.status
+  network_devices.[N].spec.performance_type
+    string    Usage
+  network_devices.[N].market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  network_devices.[N].market_options.prepaid_options.order_id
+    string    Order ID
+  network_devices.[N].market_options.prepaid_options.product_id
+    string    Product ID
+  network_devices.[N].market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  network_devices.[N].market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  network_devices.[N].market_options.strategies.[N].scene
+    string    Resource operations status:
+    **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  network_devices.[N].market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
+  network_devices.[N].product_info.cloud_service_type
+    string    Cloud service type.
+  network_devices.[N].product_info.resource_type
+    string    Resource type.
+  network_devices.[N].product_info.resource_spec_code
+    string    Resource code.
+  network_devices.[N].location
     string    -
-  network_devices.updated_at
+  network_devices.[N].location.rack_id
+    string    Rack ID.
+  network_devices.[N].location.start_index
+    integer    Start U space.
+  network_devices.[N].location.unit
+    integer    U spaces.
+  network_devices.[N].created_at
+    string    Creation time.
+  network_devices.[N].updated_at
     string    Update time
-  page_info
-    string    -
-  page_info.current_count
-    integer    Number of records on the current page
   page_info.next_marker
     string    Next page marker
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

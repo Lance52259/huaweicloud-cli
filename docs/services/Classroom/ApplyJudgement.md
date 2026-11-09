@@ -52,19 +52,19 @@ hcloud Classroom ApplyJudgement --skeleton
 ```json
 {
   "body": {
-    "code_type": "value",
-    "description": "value",
-    "notify_url": "value",
-    "output_type": "value",
-    "runtime_type": "value",
-    "source_code": "value",
+    "code_type": "inline",
+    "description": "string",
+    "notify_url": "string",
+    "output_type": "sysout",
+    "runtime_type": "java",
+    "source_code": "string",
     "testcases": [
       {
-        "input": "value",
-        "output": "value"
+        "input": "string",
+        "output": "string"
       }
     ],
-    "timeout": 1
+    "timeout": 0
   }
 }
 ```

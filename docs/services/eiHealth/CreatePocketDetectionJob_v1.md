@@ -83,28 +83,28 @@ hcloud eiHealth CreatePocketDetectionJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "ligand": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
     "params": {
-      "num_minimization_steps": 1,
-      "num_surface_points": 1,
-      "pocket_detection_time": 1,
-      "pre_equilibrium_time": 1,
-      "probe_radius": 1,
-      "timestep_size": 1
+      "num_minimization_steps": 20000,
+      "num_surface_points": 20,
+      "pocket_detection_time": 50,
+      "pre_equilibrium_time": 100,
+      "probe_radius": 1.4,
+      "timestep_size": 0.002
     },
     "receptor": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     }
   },
   "path": {

@@ -51,9 +51,9 @@ hcloud IoTDA ResetFingerprint --skeleton
 ```json
 {
   "body": {
-    "fingerprint": "value",
-    "fingerprint_type": "value",
-    "force_disconnect": true
+    "fingerprint": "dc0f1016f495157344ac5f1296335cff725ef22f",
+    "fingerprint_type": "PRIMARY",
+    "force_disconnect": false
   },
   "path": {
     "device_id": "value",

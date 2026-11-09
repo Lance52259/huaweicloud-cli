@@ -44,10 +44,10 @@ hcloud CodeArtsRepo AddDeployKeyV2/v3 --skeleton
 ```json
 {
   "body": {
-    "application": "value",
+    "application": "string",
     "can_push": true,
-    "key": "value",
-    "key_title": "value"
+    "key": "string",
+    "key_title": "string"
   },
   "path": {
     "repository_id": 1

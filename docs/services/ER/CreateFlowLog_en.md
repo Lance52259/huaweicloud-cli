@@ -59,13 +59,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "flow_log": {
-      "description": "value",
-      "log_group_id": "value",
-      "log_store_type": "value",
-      "log_stream_id": "value",
-      "name": "value",
-      "resource_id": "value",
-      "resource_type": "value"
+      "description": "string",
+      "log_group_id": "string",
+      "log_store_type": "LTS",
+      "log_stream_id": "string",
+      "name": "string",
+      "resource_id": "string",
+      "resource_type": "attachment"
     }
   },
   "path": {
@@ -87,6 +87,40 @@ hcloud ER CreateFlowLog --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  flow_log.id
+    string    flow log ID
+  flow_log.name
+    string    flow log name
+  flow_log.description
+    string    flow log description
+  flow_log.project_id
+    string    Flow log task creator project ID
+  flow_log.resource_type
+    string    The type of resource collected:attachment
+  flow_log.resource_id
+    string    collected resources ID
+  flow_log.log_group_id
+    string    log group ID
+  flow_log.log_stream_id
+    string    log stream ID
+  flow_log.log_store_type
+    string    log store type
+  flow_log.log_aggregation_interval
+    integer    log aggregation interval, unit s, value range 60-600
+  flow_log.created_at
+    string    created time
+  flow_log.updated_at
+    string    updated time
+  flow_log.state
+    string    Log resource state:pending|available|modifying|deleting|deleted|failed
+  flow_log.enabled
+    boolean    log switch:true|false
+  request_id
+    string    request id
+```
 
 ## Output Examples
 

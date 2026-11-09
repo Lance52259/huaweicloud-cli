@@ -17,30 +17,30 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --ext_fields.[N]
-    optional    array<string>    query    show response ext-fields
-  --fields.[N]
-    optional    array<string>    query    显示字段列表
-  --id.[N]
-    optional    array<string>    query    根据资源ID过滤实例
+  --ext_fields
+    optional    array    query    show response ext-fields
+  --fields
+    optional    array    query    显示字段列表
+  --id
+    optional    array    query    根据资源ID过滤实例
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：1~2000。
   --marker
     optional    string    query    上一页最后一条资源记录的ID，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --name.[N]
-    optional    array<string>    query    根据名字过滤查询，可查询多个名字。
+  --name
+    optional    array    query    根据名字过滤查询，可查询多个名字。
   --offset
     optional    integer    query    分页偏移量
   --page_reverse
     optional    boolean    query    分页参数
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
+  --sort_dir
+    optional    array    query    返回结果按照升序(asc)或降序(desc)排列，默认为asc
   --sort_key
     optional    string    query    排序字段。
-  --status.[N]
-    optional    array<string>    query    根椐资源状态过滤实例
+  --status
+    optional    array    query    根椐资源状态过滤实例
 ```
 
 ## 请求示例
@@ -63,27 +63,29 @@ hcloud DC ListConnectGateways --skeleton
     "project_id": "value"
   },
   "query": {
-    "ext_fields.[N]": [
+    "ext_fields": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "name.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "name": [
+      "resourceA"
     ],
     "offset": 1,
     "page_reverse": true,
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value",
-    "status.[N]": [
+    "sort_key": [
+      "id"
+    ],
+    "status": [
       "value1"
     ]
   }
@@ -105,51 +107,47 @@ hcloud DC ListConnectGateways --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  connect_gateways
-    array    -
-  connect_gateways.access_site
-    string    网关站点值
-  connect_gateways.address_family
+  request_id
+    string    请求ID
+  connect_gateways.[N].id
+    string    唯一ID
+  connect_gateways.[N].tenant_id
+    string    租户项目ID
+  connect_gateways.[N].name
+    string    网关名字
+  connect_gateways.[N].description
+    string    描述信息
+  connect_gateways.[N].address_family
     string    地址族信息
     - ipv4: 仅支持ipv4模式
     - dual: 支持ipv4 和 ipv6 模式
-  connect_gateways.bgp_asn
-    integer    BGP类型AS号
-  connect_gateways.created_time
-    string    创建时间
-  connect_gateways.current_geip_count
-    integer    当前绑定的global eip数量
-  connect_gateways.description
-    string    描述信息
-  connect_gateways.gateway_site
-    string    网关位置
-  connect_gateways.gcb_id
-    string    带宽包id
-  connect_gateways.id
-    string    唯一ID
-  connect_gateways.name
-    string    网关名字
-  connect_gateways.status
+  connect_gateways.[N].status
     string    网关状态
     - DOWN 未使用或关联设备状态为DOWN
     - ACTIVE 正常
     - ERROR 异常
-  connect_gateways.tenant_id
-    string    租户项目ID
-  connect_gateways.updated_time
+  connect_gateways.[N].access_site
+    string    网关站点值
+  connect_gateways.[N].bgp_asn
+    integer    BGP类型AS号
+  connect_gateways.[N].current_geip_count
+    integer    当前绑定的global eip数量
+  connect_gateways.[N].created_time
+    string    创建时间
+  connect_gateways.[N].updated_time
     string    更新时间
-  page_info
-    string    -
+  connect_gateways.[N].gcb_id
+    string    带宽包id
+  connect_gateways.[N].gateway_site
+    string    网关位置
+  total_count
+    integer    总记录数。
+  page_info.previous_marker
+    string    上一页的marker，值为资源的uuid
   page_info.current_count
     integer    当前列表中资源数量
   page_info.next_marker
     string    下一页的marker，值为资源的uuid，为空时表示最后一页
-  page_info.previous_marker
-    string    上一页的marker，值为资源的uuid
-  request_id
-    string    请求ID
-  total_count
-    integer    总记录数。
 ```
 
 ## 输出示例

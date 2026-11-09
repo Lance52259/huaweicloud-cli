@@ -40,7 +40,7 @@ hcloud WorkspaceApp BatchMigrateHostsServer --skeleton
 ```json
 {
   "body": {
-    "host_id": "value",
+    "host_id": "adf123-123fgasdfxxxx-123sadasdf",
     "server_ids": [
       {}
     ]

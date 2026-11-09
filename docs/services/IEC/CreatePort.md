@@ -48,14 +48,14 @@ hcloud IEC CreatePort --skeleton
 {
   "body": {
     "port": {
-      "device_owner": "value",
+      "device_owner": "neutron:VIP_PORT",
       "fixed_ips": [
         {
-          "ip_address": "value",
-          "subnet_id": "value"
+          "ip_address": "192.168.0.4",
+          "subnet_id": "string"
         }
       ],
-      "network_id": "value"
+      "network_id": "14ab4bac-9dce-467d-b4f6-6bd0c645eba0"
     }
   }
 }

@@ -44,8 +44,8 @@ hcloud SMN UpdateSubscription --skeleton
 ```json
 {
   "body": {
-    "remark": "value",
-    "verification_code": "value"
+    "remark": "test remark",
+    "verification_code": "123456"
   },
   "path": {
     "project_id": "value",

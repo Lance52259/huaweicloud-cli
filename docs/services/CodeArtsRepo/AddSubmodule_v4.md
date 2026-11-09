@@ -61,11 +61,11 @@ hcloud CodeArtsRepo AddSubmodule/v4 --skeleton
 ```json
 {
   "body": {
-    "branch_name": "value",
-    "commit_message": "value",
-    "file_path": "value",
-    "subrepo_branch": "value",
-    "subrepo_id": "value"
+    "branch_name": "string",
+    "commit_message": "string",
+    "file_path": "string",
+    "subrepo_branch": "string",
+    "subrepo_id": "string"
   },
   "path": {
     "repository_id": 1
@@ -85,6 +85,16 @@ hcloud CodeArtsRepo AddSubmodule/v4 --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  result
+    string    **参数解释：**
+    创建成功提交ID。
+  status
+    string    **参数解释：**
+    创建返回状态。
+```
 
 ## 输出示例
 

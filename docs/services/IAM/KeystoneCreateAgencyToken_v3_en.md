@@ -67,9 +67,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "auth": {
       "identity": {
         "assume_role": {
-          "agency_name": "value",
-          "domain_id": "value",
-          "domain_name": "value"
+          "agency_name": "IAMAgency",
+          "domain_id": "1331e5cff2a74d76b03da1225910e31d",
+          "domain_name": "IAMDomainA"
         },
         "methods": [
           {}
@@ -77,12 +77,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "d78cbac186b744899480f25bd022f468",
+          "name": "IAMDomain"
         },
         "project": {
-          "id": "value",
-          "name": "value"
+          "id": "aa2d97d7e62c4b7da3ffdfc11551f878",
+          "name": "cn-north-1"
         }
       }
     }

@@ -117,17 +117,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "permission": "value",
+    "permission": "sub",
     "queues": [
       {
-        "broker": "value",
-        "read_queue_num": 1,
-        "write_queue_num": 1
+        "broker": "string",
+        "read_queue_num": 0,
+        "write_queue_num": 0
       }
     ],
-    "read_queue_num": 1,
-    "topic_desc": "value",
-    "write_queue_num": 1
+    "read_queue_num": 0,
+    "topic_desc": "string",
+    "write_queue_num": 0
   },
   "path": {
     "instance_id": "value",

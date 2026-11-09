@@ -35,6 +35,46 @@ hcloud DDM ListFlavors --cli-profile=profileName --project_id=value --engine_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  computeFlavorGroups.[N].computeFlavors.[N].architecture
+    string    Compute resource architecture type. There are two architecture types: x86 and Arm.
+  computeFlavorGroups.[N].computeFlavors.[N].azStatus
+    object    AZ status.
+  computeFlavorGroups.[N].computeFlavors.[N].code
+    string    VM flavor types recorded in DDM.
+  computeFlavorGroups.[N].computeFlavors.[N].cpu
+    string    Number of vCPUs.
+  computeFlavorGroups.[N].computeFlavors.[N].dbType
+    string    Engine type.
+  computeFlavorGroups.[N].computeFlavors.[N].extendFields
+    object    Extension field for storing AZ information.
+  computeFlavorGroups.[N].computeFlavors.[N].groupType
+    string    Compute resource architecture type. There are two architecture types: x86 and Arm.
+  computeFlavorGroups.[N].computeFlavors.[N].iaasCode
+    string    VM flavor type recorded by the IaaS layer.
+  computeFlavorGroups.[N].computeFlavors.[N].id
+    string    Flavor ID.
+  computeFlavorGroups.[N].computeFlavors.[N].maxConnections
+    string    Maximum number of connections.
+  computeFlavorGroups.[N].computeFlavors.[N].mem
+    string    Memory size in GB.
+  computeFlavorGroups.[N].computeFlavors.[N].regionStatus
+    string    Region status.
+  computeFlavorGroups.[N].computeFlavors.[N].serverType
+    string    Compute resource type.
+  computeFlavorGroups.[N].computeFlavors.[N].typeCode
+    string    Resource type code.
+  computeFlavorGroups.[N].groupType
+    string    Compute resource architecture type. There are two architecture types: x86 and Arm.
+  computeFlavorGroups.[N].limit
+    integer    Number of records displayed on each page.
+  computeFlavorGroups.[N].offset
+    integer    Which page the server starts returning items.
+  computeFlavorGroups.[N].total
+    integer    Total number of compute flavors.
+```
 
 ## Output Examples
 

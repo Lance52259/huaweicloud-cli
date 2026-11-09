@@ -71,13 +71,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "resource_name",
+        "value": "apig-test"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -85,13 +85,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": true
+    "without_any_tag": false
   },
   "path": {
     "project_id": "value"
@@ -115,6 +115,28 @@ hcloud APIG ListInstancesByTags/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resouce_detail
+    string    Detailed description of the gateway. Not supported.
+  resources.[N].resource_id
+    string    Gateway ID.
+  resources.[N].resource_name
+    string    Gateway name.
+  resources.[N].tags.[N].key
+    string    Key.
+    
+    Include UTF-8 letters, digits, spaces, or special characters (_.:=+-@).
+    
+    Do not start with \_sys\_ because it is a system label.
+  resources.[N].tags.[N].value
+    string    Value.
+    
+    You can enter letters, digits, and spaces or other special characters (_.:/=+-@) in UTF-8 format.
+  total_count
+    integer    Total number of records.
+```
 
 ## Output Examples
 

@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "handle_type": "value",
+    "handle_type": "ONLY_FOR_EXPAND",
     "volumes": [
       {
-        "id": "value"
+        "id": "string"
       }
     ]
   },

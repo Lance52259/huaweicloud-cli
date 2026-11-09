@@ -23,7 +23,7 @@
   --principal_id
     required    string    query    身份主体的全局唯一标识符（ID）
   --principal_type
-    required    string    query    -
+    required    string    query    身份主体类型
   --limit
     optional    integer    query    每个请求返回的最大结果数。
   --marker
@@ -70,6 +70,18 @@ hcloud IdentityCenter ListApplicationAssignmentsForPrincipal --cli-profile=profi
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  application_assignments.[N]
+    array<string>    -
+  page_info
+    string    分页信息
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

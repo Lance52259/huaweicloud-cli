@@ -46,11 +46,11 @@ hcloud APM ListEnvTags --skeleton
 ```json
 {
   "body": {
-    "business_id": 1,
-    "keyword": "value",
+    "business_id": 0,
+    "keyword": "string",
     "page_enable": true,
-    "page_number": 1,
-    "page_size": 1
+    "page_number": 0,
+    "page_size": 0
   }
 }
 ```

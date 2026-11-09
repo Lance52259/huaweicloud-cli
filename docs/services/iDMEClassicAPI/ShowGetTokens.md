@@ -125,10 +125,10 @@ hcloud iDMEClassicAPI ShowGetTokens --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "auth_type": "value",
-      "doc_id": "value"
+      "auth_type": "string",
+      "doc_id": "string"
     }
   },
   "path": {

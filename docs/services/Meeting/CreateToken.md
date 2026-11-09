@@ -52,9 +52,9 @@ hcloud Meeting CreateToken --skeleton
 ```json
 {
   "body": {
-    "HA2": "value",
-    "account": "value",
-    "clientType": 1,
+    "HA2": "xxxx",
+    "account": "zhangsan@huawei.com",
+    "clientType": 0,
     "createTokenType": 1
   }
 }

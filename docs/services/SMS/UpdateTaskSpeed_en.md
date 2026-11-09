@@ -89,22 +89,22 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agent_cpu_usage": 1,
-    "agent_disk_io": 1,
-    "agent_mem_usage": 1,
-    "agent_time": "value",
-    "compress_rate": 1,
-    "migrate_speed": 1,
+    "agent_cpu_usage": 10,
+    "agent_disk_io": 100,
+    "agent_mem_usage": 100,
+    "agent_time": "2024-09-20T15:30:00",
+    "compress_rate": 0,
+    "migrate_speed": 0,
     "need_migration_test": true,
-    "process_trace": "value",
-    "progress": 1,
-    "remain_time": 1,
-    "replicatesize": 1,
-    "subtask_name": "value",
-    "total_cpu_usage": 1,
-    "total_disk_io": 1,
-    "total_mem_usage": 1,
-    "totalsize": 1
+    "process_trace": "string",
+    "progress": 0,
+    "remain_time": 0,
+    "replicatesize": 0,
+    "subtask_name": "CREATE_CLOUD_SERVER",
+    "total_cpu_usage": 50,
+    "total_disk_io": 1000,
+    "total_mem_usage": 500,
+    "totalsize": 0
   },
   "path": {
     "task_id": "value"

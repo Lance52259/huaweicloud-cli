@@ -30,6 +30,20 @@ hcloud Config ListPolicyStatesStatistics --cli-profile=profileName --domain_id=v
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].total_resource_count
+    integer    资源总数
+  value.[N].non_compliant_resource_count
+    integer    不合规资源数量
+  value.[N].total_policy_count
+    integer    合规规则总数
+  value.[N].non_compliant_policy_count
+    integer    不合规规则数量
+  value.[N].statistic_date
+    string    统计日期
+```
 
 ## 输出示例
 

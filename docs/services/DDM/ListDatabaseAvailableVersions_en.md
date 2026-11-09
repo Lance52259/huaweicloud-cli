@@ -31,6 +31,20 @@ hcloud DDM ListDatabaseAvailableVersions --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  current_favored_version
+    string    Preferred version of the current series. For example, the preferred version of the 3.0.8 series is 3.0.8.5.
+  current_version
+    string    Current version
+  latest_version
+    string    Latest version
+  previous_version
+    string    Previous version of the current instance.
+  versions.[N]
+    array<string>    Available version
+```
 
 ## Output Examples
 

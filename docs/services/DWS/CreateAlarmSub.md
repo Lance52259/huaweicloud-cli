@@ -81,15 +81,15 @@ hcloud DWS CreateAlarmSub --skeleton
 ```json
 {
   "body": {
-    "alarm_detail": "value",
-    "alarm_level": "value",
-    "cluster_id": "value",
-    "enable": 1,
-    "name": "value",
-    "notification_target": "value",
-    "notification_target_name": "value",
-    "notification_target_type": "value",
-    "time_zone": "value"
+    "alarm_detail": "string",
+    "alarm_level": "string",
+    "cluster_id": "string",
+    "enable": 0,
+    "name": "string",
+    "notification_target": "string",
+    "notification_target_name": "string",
+    "notification_target_type": "string",
+    "time_zone": "string"
   },
   "path": {
     "project_id": "value"

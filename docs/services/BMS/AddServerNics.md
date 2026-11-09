@@ -46,13 +46,13 @@ hcloud BMS AddServerNics --skeleton
   "body": {
     "nics": [
       {
-        "ip_address": "value",
+        "ip_address": "string",
         "security_groups": [
           {
-            "id": "value"
+            "id": "string"
           }
         ],
-        "subnet_id": "value"
+        "subnet_id": "string"
       }
     ]
   },

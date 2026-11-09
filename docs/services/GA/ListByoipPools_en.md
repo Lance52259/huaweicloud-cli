@@ -32,6 +32,33 @@ hcloud GA ListByoipPools --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  byoip_pools.[N].id
+    string    Specifies the ID of the BYOIP pool.
+  byoip_pools.[N].cidr
+    string    Specifies the CIDR block of the BYOIP pool.
+  byoip_pools.[N].ip_type
+    string    The IP address type.
+    Value range: **IPV4** and **IPV6**
+  byoip_pools.[N].created_at
+    string    Specifies when the BYOIP pool was created.
+  byoip_pools.[N].updated_at
+    string    Specifies when the BYOIP pool was updated.
+  byoip_pools.[N].area
+    string    Specifies the acceleration area. The value can be one of the following:
+    - **OUTOFCM**: Outside the Chinese mainland
+    - **CM**: Chinese mainland
+  byoip_pools.[N].domain_id
+    string    Specifies the tenant ID.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+```
 
 ## Output Examples
 

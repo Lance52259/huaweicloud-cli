@@ -43,8 +43,8 @@ hcloud GSL SetExceedCutNet --skeleton
 {
   "body": {
     "action": 1,
-    "iccid": "value",
-    "quota": "value"
+    "iccid": "89860622330010641805",
+    "quota": "1024"
   },
   "path": {
     "sim_card_id": 1

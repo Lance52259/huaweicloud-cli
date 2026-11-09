@@ -74,12 +74,12 @@ hcloud FunctionGraph CreateDependencyVersion --skeleton
 ```json
 {
   "body": {
-    "depend_file": "value",
-    "depend_link": "value",
-    "depend_type": "value",
-    "description": "value",
-    "name": "value",
-    "runtime": "value"
+    "depend_file": "UEsDBBQACAgIAGB/kVAAAAAAAAAAAAAAAAA",
+    "depend_link": "https://{bucket}.{obs_endpoint}",
+    "depend_type": "zip",
+    "description": "smn python sdk",
+    "name": "pillow-7.1.2",
+    "runtime": "Java8"
   },
   "path": {
     "project_id": "value"

@@ -185,18 +185,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "after_conf": {
-      "address": "value",
-      "database": "value",
-      "method": "value",
-      "type": "value",
-      "user": "value"
+      "address": "string",
+      "database": "string",
+      "method": "reject",
+      "type": "host",
+      "user": "string"
     },
     "before_conf": {
-      "address": "value",
-      "database": "value",
-      "method": "value",
-      "type": "value",
-      "user": "value"
+      "address": "string",
+      "database": "string",
+      "method": "reject",
+      "type": "host",
+      "user": "string"
     }
   },
   "path": {

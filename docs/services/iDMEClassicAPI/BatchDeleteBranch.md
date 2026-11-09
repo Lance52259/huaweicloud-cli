@@ -141,15 +141,15 @@ hcloud iDMEClassicAPI BatchDeleteBranch --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "masterIds": [
         {
-          "masterId": "value",
-          "version": "value"
+          "masterId": "602425926667476992",
+          "version": "A"
         }
       ],
-      "modifier": "value"
+      "modifier": "test1"
     }
   },
   "path": {

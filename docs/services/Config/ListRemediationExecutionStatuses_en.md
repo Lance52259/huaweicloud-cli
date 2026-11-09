@@ -71,6 +71,30 @@ hcloud Config ListRemediationExecutionStatuses --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].automatic
+    boolean    Whether remediation is automatic.
+  value.[N].resource_id
+    string    Resource ID.
+  value.[N].resource_name
+    string    Resource name.
+  value.[N].resource_provider
+    string    Cloud service name.
+  value.[N].resource_type
+    string    Resource type.
+  value.[N].invocation_time
+    string    The start time of remediation.
+  value.[N].state
+    string    Execution result of remediation.
+  value.[N].message
+    string    Information of remediation execution.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

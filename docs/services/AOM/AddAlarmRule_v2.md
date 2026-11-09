@@ -78,31 +78,31 @@ hcloud AOM AddAlarmRule/v2 --skeleton
     "alarm_actions": [
       {}
     ],
-    "alarm_advice": "value",
-    "alarm_description": "value",
+    "alarm_advice": "string",
+    "alarm_description": "string",
     "alarm_level": 1,
-    "alarm_rule_name": "value",
-    "comparison_operator": "value",
+    "alarm_rule_name": "string",
+    "comparison_operator": "\u003c",
     "dimensions": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
-    "evaluation_periods": 1,
+    "evaluation_periods": 0,
     "insufficient_data_actions": [
       {}
     ],
     "is_turn_on": true,
-    "metric_name": "value",
-    "namespace": "value",
+    "metric_name": "string",
+    "namespace": "string",
     "ok_actions": [
       {}
     ],
-    "period": 1,
-    "statistic": "value",
-    "threshold": "value",
-    "unit": "value"
+    "period": 60000,
+    "statistic": "maximum",
+    "threshold": "string",
+    "unit": "string"
   },
   "path": {
     "project_id": "value"

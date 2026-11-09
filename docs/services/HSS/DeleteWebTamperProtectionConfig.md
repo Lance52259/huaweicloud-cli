@@ -68,7 +68,7 @@ hcloud HSS DeleteWebTamperProtectionConfig --skeleton
     "protection_config_id_list": [
       {}
     ],
-    "type": "value"
+    "type": "container_wtp"
   },
   "path": {
     "project_id": "value"

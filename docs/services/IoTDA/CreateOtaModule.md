@@ -57,11 +57,11 @@ hcloud IoTDA CreateOtaModule --skeleton
 ```json
 {
   "body": {
-    "alias_name": "value",
-    "app_id": "value",
-    "description": "value",
-    "module_name": "value",
-    "product_id": "value"
+    "alias_name": "微控制单元",
+    "app_id": "61f7e74d036aca5be29e1ed4",
+    "description": "微控制单元固件模块",
+    "module_name": "MCU",
+    "product_id": "5ba24f5ebbe8f56f5a14f605"
   },
   "path": {
     "project_id": "value"

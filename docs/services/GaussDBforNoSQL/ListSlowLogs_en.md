@@ -82,6 +82,22 @@ hcloud GaussDBforNoSQL ListSlowLogs --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_log_list.[N].database
+    string    Indicates the database which the slow log belongs to.
+  slow_log_list.[N].query_sample
+    string    Indicates the execution syntax.
+  slow_log_list.[N].start_time
+    string    ndicates the time in the UTC format.
+  slow_log_list.[N].time
+    string    Indicates the execution time.
+  slow_log_list.[N].type
+    string    Indicates the statement type.
+  total_record
+    integer    Indicates the total number of records.
+```
 
 ## Output Examples
 
@@ -99,14 +115,6 @@ hcloud GaussDBforNoSQL ListSlowLogs --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "total_record": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -73,11 +73,11 @@ hcloud EIP ChangeBandwidthToPeriod/v2 --skeleton
       {}
     ],
     "extendParam": {
-      "charge_mode": "value",
+      "charge_mode": "prePaid",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "month"
     }
   },
   "path": {

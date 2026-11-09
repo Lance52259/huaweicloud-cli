@@ -46,9 +46,9 @@ hcloud DataArtsStudio BatchUpdateSecurityDlfDataWareHouses --skeleton
   "body": {
     "fgac_ids": [
       {
-        "dw_id": "value",
+        "dw_id": "string",
         "fgac_flag": true,
-        "fgac_type": "value"
+        "fgac_type": "string"
       }
     ]
   },

@@ -65,13 +65,13 @@ hcloud CC ListGcbResourceByTag/v3 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -79,16 +79,16 @@ hcloud CC ListGcbResourceByTag/v3 --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "request_id": "value",
+    "request_id": "d6bf8eeb1f2b6e503e88f3dc3024c7e7",
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,7 +96,7 @@ hcloud CC ListGcbResourceByTag/v3 --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -123,6 +123,22 @@ hcloud CC ListGcbResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resources.[N].resource_id
+    string    资源ID。
+  resources.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  resources.[N].tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  resources.[N].resource_name
+    string    资源名称，资源没有名称时默认为空字符串。
+  total_count
+    integer    总记录数。
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

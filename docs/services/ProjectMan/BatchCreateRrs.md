@@ -51,20 +51,20 @@ hcloud ProjectMan BatchCreateRrs --skeleton
     "rrs": [
       {
         "dst_program": {
-          "program_id": "value"
+          "program_id": "69a509e07c31497daf0b3b7e2c53e52c"
         },
         "fields": [
           {
-            "field_id": "value",
-            "name": "value",
+            "field_id": "1",
+            "name": "subject",
             "value": [
               {}
             ]
           }
         ],
-        "parent": "value",
+        "parent": "4659741708662824065",
         "src_program": {
-          "program_id": "value"
+          "program_id": "69a509e07c31497daf0b3b7e2c53e52c"
         }
       }
     ]

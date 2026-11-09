@@ -50,9 +50,9 @@ hcloud HSS BatchAddAccounts --skeleton
   "body": {
     "data_list": [
       {
-        "account_id": "value",
-        "account_name": "value",
-        "organization_id": "value"
+        "account_id": "test",
+        "account_name": "test",
+        "organization_id": "test"
       }
     ]
   },

@@ -42,7 +42,7 @@ hcloud IoTEdge BatchAssociateNaToNodes/v2 --skeleton
 ```json
 {
   "body": {
-    "node_ids": "value"
+    "node_ids": {}
   },
   "path": {
     "na_id": "value",

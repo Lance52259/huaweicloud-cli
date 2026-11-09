@@ -42,13 +42,11 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
   message
     string    System prompt. If execution succeeds, the message may be left blank.
-  privileges
-    array    Permission information.
-  privileges.object
+  privileges.[N].object
     string    Objects on which a user has permission. 
     If the object is in the format of "databases.Database name.tables.Table name", the user has the permission on the current table. databases.Database name.tables.Table name.columns.Column name, the user has the permission on table columns.
-  privileges.privileges
-    array    Permission of the user on a specified object.
+  privileges.[N].privileges.[N]
+    array<string>    Permission of the user on a specified object.
   user_name
     string    Name of the user whose permissions are to be queried.
 ```

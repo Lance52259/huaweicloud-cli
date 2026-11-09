@@ -42,14 +42,12 @@ hcloud DLI ListTablePrivileges --cli-profile=profileName --project_id=value --da
     boolean    执行请求是否成功。“true”表示请求执行成功。
   message
     string    系统提示信息，执行成功时，信息可能为空。
-  privileges
-    array    权限信息。
-  privileges.object
+  privileges.[N].object
     string    该用户有权限的对象：
     “databases.数据库名.tables.表名”，用户在当前表上的权限。
     “databases.数据库名.tables.表名.columns.列名”，用户在列上的权限。
-  privileges.privileges
-    array    用户在指定对象上的权限。
+  privileges.[N].privileges.[N]
+    array<string>    用户在指定对象上的权限。
   user_name
     string    被查询的用户名称。
 ```

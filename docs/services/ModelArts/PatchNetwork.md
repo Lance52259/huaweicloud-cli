@@ -56,7 +56,7 @@ hcloud ModelArts PatchNetwork --skeleton
     "metadata": {
       "annotations": {
         "os": {
-          "modelarts/description": "value"
+          "modelarts/description": "string"
         }
       }
     },
@@ -65,8 +65,8 @@ hcloud ModelArts PatchNetwork --skeleton
         "peerConnectionList": [
           {
             "defaultGateWay": true,
-            "peerSubnetId": "value",
-            "peerVpcId": "value"
+            "peerSubnetId": "string",
+            "peerVpcId": "string"
           }
         ]
       }
@@ -107,6 +107,9 @@ hcloud ModelArts PatchNetwork --cli-profile=profileName --cli-jsonInput=request.
     **取值范围**：不涉及。
   metadata.creationTimestamp
     string    **参数解释**：网络的创建时间。例如"2025-11-01T03:49:41Z"。
+    **取值范围**：不涉及。
+  metadata.deletionTimestamp
+    string    **参数解释**：网络的删除时间。例如"2025-12-01T03:49:41Z"。
     **取值范围**：不涉及。
   metadata.labels.os.modelarts/name
     string    **参数解释**：资源池的显示名称。

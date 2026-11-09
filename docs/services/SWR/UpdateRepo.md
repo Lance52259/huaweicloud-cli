@@ -44,8 +44,8 @@ hcloud SWR UpdateRepo --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
+    "category": "linux",
+    "description": "test_description",
     "is_public": true
   },
   "path": {

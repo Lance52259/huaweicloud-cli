@@ -19,12 +19,12 @@
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
   --vgw_id
     required    string    path    vgw_id
-  --address_family.[N]
-    optional    array<string>    query    query by address_family
-  --destination.[N]
-    optional    array<string>    query    query by destination
-  --nexthop.[N]
-    optional    array<string>    query    query by nexthop
+  --address_family
+    optional    array    query    query by address_family
+  --destination
+    optional    array    query    query by destination
+  --nexthop
+    optional    array    query    query by nexthop
 ```
 
 ## 请求示例
@@ -48,13 +48,13 @@ hcloud DC ListVgwRouteTables --skeleton
     "vgw_id": "value"
   },
   "query": {
-    "address_family.[N]": [
+    "address_family": [
       "value1"
     ],
-    "destination.[N]": [
+    "destination": [
       "value1"
     ],
-    "nexthop.[N]": [
+    "nexthop": [
       "value1"
     ]
   }
@@ -78,38 +78,8 @@ hcloud DC ListVgwRouteTables --cli-profile=profileName --cli-jsonInput=request.j
 ```text
   request_id
     string    请求id
-  vgw_routetable
-    array    虚拟网关路由表
-  vgw_routetable.type
-    string    -
-  vgw_routetable.address_family
-    string    -
-  vgw_routetable.description
-    string    路由描述
-  vgw_routetable.destination
-    string    路由子网
-  vgw_routetable.gateway_id
-    string    网关id
-  vgw_routetable.id
-    string    路由id
-  vgw_routetable.nexthop
-    string    下一跳id
-  vgw_routetable.obtain_mode
-    string    路由类型:
-    - customized: 默认路由
-    - specific: 自定义路由
-    - bgp: 动态路由
-  vgw_routetable.status
-    string    路由状态:
-    - ACTIVE: 下发正常
-    - ERROR: 下发失败
-    - PENDING_CREATE: 待下发
-  vgw_routetable.tenant_id
-    string    租户id
-  vgw_routetable.type
-    string    下一跳类型:
-    - vif_peer: 虚拟接口对等体
-    - gdgw: 全域接入网关
+  vgw_routetable.[N]
+    array<string>    路由明细
 ```
 
 ## 输出示例

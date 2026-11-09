@@ -68,28 +68,24 @@ hcloud Config ListStoredQueries --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  value.[N].id
+    string    ResourceQL ID
+  value.[N].name
+    string    ResourceQL 名字
+  value.[N].type
+    string    自定义查询类型，枚举值为“account”和“aggregator”。若取值为“account”，表示单帐号的自定义查询语句；若取值为“aggregator”，表示聚合器的自定义查询语句。默认值为“account”。
+  value.[N].description
+    string    ResourceQL 描述
+  value.[N].expression
+    string    ResourceQL 表达式
+  value.[N].created
+    string    ResourceQL 创建时间
+  value.[N].updated
+    string    ResourceQL 更新时间
   page_info.current_count
     integer    当前页的资源数量
   page_info.next_marker
     string    下一页的marker
-  value
-    array    高级查询列表
-  value.created
-    string    ResourceQL 创建时间
-  value.description
-    string    ResourceQL 描述
-  value.expression
-    string    ResourceQL 表达式
-  value.id
-    string    ResourceQL ID
-  value.name
-    string    ResourceQL 名字
-  value.type
-    string    自定义查询类型，枚举值为“account”和“aggregator”。若取值为“account”，表示单帐号的自定义查询语句；若取值为“aggregator”，表示聚合器的自定义查询语句。默认值为“account”。
-  value.updated
-    string    ResourceQL 更新时间
 ```
 
 ## 输出示例

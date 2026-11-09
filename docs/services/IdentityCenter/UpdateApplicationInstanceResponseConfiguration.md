@@ -22,12 +22,16 @@
     required    string    path    应用程序实例ID，以app-ins-为前缀
   --instance_id
     required    string    path    IAM Identity Center实例的全局唯一标识符（ID）
+  --response_config
+    required    string    body    应用程序属性配置
   --response_config.ttl
     required    string    body    会话过期时间
   --response_config.properties.{*}.source.[N]
     optional    array<string>    body    属性映射值
   --response_config.relay_state
     optional    string    body    中继状态
+  --response_config.subject
+    optional    string    body    Subject属性映射配置
   --response_config.subject.source.[N]
     optional    array<string>    body    属性映射值
 ```
@@ -57,13 +61,13 @@ hcloud IdentityCenter UpdateApplicationInstanceResponseConfiguration --skeleton
           ]
         }
       },
-      "relay_state": "value",
+      "relay_state": "string",
       "subject": {
         "source": [
           {}
         ]
       },
-      "ttl": "value"
+      "ttl": "string"
     }
   },
   "path": {

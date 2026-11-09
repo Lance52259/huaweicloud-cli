@@ -35,8 +35,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - true: Use.
       - false: Do not use.
     **Default Value**: false。
-  --engine_types.[N]
-    optional    array<string>    query    **Parameter Description**: Endpoint engine type list.
+  --engine_types
+    optional    array    query    **Parameter Description**: Endpoint engine type list.
     **Constraints**: N/A.
     **Value Range**: 
       - AuraJob: AuraJob engine.
@@ -78,10 +78,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "path": {
     "project_id": "value",
-    "resource_type": "value"
+    "resource_type": "aidatalake-workspace"
   },
   "query": {
-    "engine_types.[N]": [
+    "engine_types": [
       "value1"
     ],
     "limit": 1,
@@ -103,9 +103,86 @@ hcloud AIDataLake ListV2ProjectTags --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total_count
+    integer    **Parameter Description**: Project tag total record count.
+    **Value Range**: 0~2147483647。
+  tags.[N].key
+    string    **Parameter Description**: Project resource tag key.
+    **Constraints**: N/A.
+    **Value Range**: Length is 1-128 characters.
+    **Default Value**: N/A.
+  tags.[N].values.[N]
+    array<string>    **Parameter Description**: Project resource tag value.
+    **Constraints**: N/A.
+    **Value Range**: Length is 0-255 characters.
+    **Default Value**: N/A.
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "tags": [
+    {
+      "key": "tag_key",
+      "values": [
+        "tag_value"
+      ]
+    }
+  ],
+  "total_count": 0
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

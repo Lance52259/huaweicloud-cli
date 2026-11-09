@@ -51,10 +51,10 @@ hcloud ECS NovaCreateSnapshot --skeleton
 {
   "body": {
     "snapshot": {
-      "display_description": "value",
-      "display_name": "value",
-      "force": true,
-      "volume_id": "value"
+      "display_description": "test",
+      "display_name": "test",
+      "force": false,
+      "volume_id": "ba5730ea-8621-4ae8-b702-ff0ffc12c209"
     }
   },
   "path": {

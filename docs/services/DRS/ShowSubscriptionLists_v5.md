@@ -72,22 +72,22 @@ hcloud DRS ShowSubscriptionLists/v5 --skeleton
 ```json
 {
   "body": {
-    "begin_at": "value",
-    "description": "value",
-    "engine_type": "value",
-    "enterprise_project_id": "value",
+    "begin_at": "string",
+    "description": "string",
+    "engine_type": "string",
+    "enterprise_project_id": "string",
     "instance_ids": [
       {}
     ],
-    "instance_ip": "value",
+    "instance_ip": "string",
     "is_billing": true,
-    "job_type": "value",
-    "name": "value",
-    "net_type": "value",
-    "service_name": "value",
-    "sort_dir": "value",
-    "sort_key": "value",
-    "status": "value",
+    "job_type": "string",
+    "name": "string",
+    "net_type": "string",
+    "service_name": "string",
+    "sort_dir": "string",
+    "sort_key": "string",
+    "status": "string",
     "tags": {
       "{*}": "value"
     }

@@ -202,13 +202,13 @@ hcloud IDT UpdateByConditionClassificationNode --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "condition": {
         "conditions": [
           {
-            "conditionName": "value",
-            "conditionValue": "value",
+            "conditionName": "string",
+            "conditionValue": "string",
             "conditionValues": [
               {}
             ],
@@ -216,17 +216,17 @@ hcloud IDT UpdateByConditionClassificationNode --skeleton
               {}
             ],
             "ignoreStr": true,
-            "joinTableAlias": "value",
-            "joiner": "value",
-            "operator": "value",
-            "preCondition": "value"
+            "joinTableAlias": "string",
+            "joiner": "string",
+            "operator": "string",
+            "preCondition": "string"
           }
         ],
         "decrypt": true,
-        "entityType": "value",
+        "entityType": "string",
         "filter": {
-          "conditionName": "value",
-          "conditionValue": "value",
+          "conditionName": "string",
+          "conditionValue": "string",
           "conditionValues": [
             {}
           ],
@@ -234,96 +234,96 @@ hcloud IDT UpdateByConditionClassificationNode --skeleton
             {}
           ],
           "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value",
-          "preCondition": "value"
+          "joinTableAlias": "string",
+          "joiner": "string",
+          "operator": "string",
+          "preCondition": "string"
         },
         "isNeedTotal": true,
         "isPresentAll": true,
         "needPresentDetail": [
           {}
         ],
-        "orderBy": "value",
-        "orderByTableAlias": "value",
-        "publicData": "value",
-        "sort": "value",
+        "orderBy": "string",
+        "orderByTableAlias": "string",
+        "publicData": "EXCLUDE_PUBLIC_DATA",
+        "sort": "string",
         "sorts": [
           {
-            "orderBy": "value",
-            "sort": "value",
-            "sortInfo": "value",
-            "sortInfoOrderBy": "value"
+            "orderBy": "string",
+            "sort": "string",
+            "sortInfo": "string",
+            "sortInfoOrderBy": "string"
           }
         ]
       },
       "updateDTO": {
-        "classificationFlag": "value",
+        "classificationFlag": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "description": "value",
-        "descriptionEn": "value",
-        "disableFlag": true,
+        "creator": "string",
+        "description": "string",
+        "descriptionEn": "string",
+        "disableFlag": false,
         "disabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "enable": true,
         "enabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "extAttrMap": "value",
+        "extAttrMap": {},
         "extAttrs": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": {}
           }
         ],
-        "id": 1,
+        "id": 0,
         "instantiable": true,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
         "needSetNullAttrs": [
           {}
         ],
         "parentNode": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         },
-        "rdmExtensionType": "value"
+        "rdmExtensionType": "string"
       }
     }
   },

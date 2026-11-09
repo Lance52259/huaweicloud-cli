@@ -116,39 +116,39 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "description_en": "value",
-    "description_fr": "value",
-    "directory": "value",
-    "directory_en": "value",
-    "directory_fr": "value",
+    "description": "string",
+    "description_en": "string",
+    "description_fr": "string",
+    "directory": "Directory group.",
+    "directory_en": "Directory group.",
+    "directory_fr": "Directory group.",
     "display_setting": {
       "columns": [
         {
-          "column_alias": "value",
-          "column_alias_en": "value",
-          "column_name": "value",
+          "column_alias": "string",
+          "column_alias_en": "string",
+          "column_name": "string",
           "display_by_default": true
         }
       ],
-      "format": "value"
+      "format": "TABLE"
     },
     "storage_setting": {
-      "application_data_class_id": "value",
-      "application_index": "value",
-      "application_topic": "value",
+      "application_data_class_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "application_index": "index",
+      "application_topic": "secmaster/dataobject/alert",
       "index_shards": 1,
-      "index_storage_period": 1,
+      "index_storage_period": 8,
       "index_storage_size": 1,
-      "lake_partition_setting": "value",
-      "lake_storage_period": 1,
-      "streaming_bandwidth": 1,
-      "streaming_dataspace_id": "value",
-      "streaming_partition": 1
+      "lake_partition_setting": "DAY",
+      "lake_storage_period": 30,
+      "streaming_bandwidth": 0.1,
+      "streaming_dataspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "streaming_partition": 0
     },
-    "table_alias": "value",
-    "table_alias_en": "value",
-    "table_alias_fr": "value"
+    "table_alias": "string",
+    "table_alias_en": "string",
+    "table_alias_fr": "string"
   },
   "path": {
     "project_id": "value",

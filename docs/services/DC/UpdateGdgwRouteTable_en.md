@@ -22,37 +22,11 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --dry_run
     optional    boolean    body    Specifies whether dry run is allowed.
   --gdgw_routetable.add_routes.[N]
-    optional    object    body    Specifies the routes to be added.
-  --gdgw_routetable.add_routes.[N].description
-    optional    string    body    Provides supplementary information about the route.
-  --gdgw_routetable.add_routes.[N].destination
-    optional    string    body    Specifies the subnet the route is destined for.
-  --gdgw_routetable.add_routes.[N].nexthop
-    optional    string    body    Specifies the next hop ID.
-  --gdgw_routetable.add_routes.[N].type
-    optional    string    body    Specifies the next hop type.
-    
-    - **vif_peer**: virtual interface peer
-    - **gdgw**: global DC gateway
+    optional    array<string>    body    Specifies the routes to be added.
   --gdgw_routetable.del_routes.[N]
-    optional    object    body    Specifies the routes to be deleted.
-  --gdgw_routetable.del_routes.[N].destination
-    optional    string    body    Specifies the subnet the route is destined for.
-  --gdgw_routetable.del_routes.[N].nexthop
-    optional    string    body    Specifies the next hop ID.
-  --gdgw_routetable.del_routes.[N].type
-    optional    string    body    Specifies the next hop type.
-    
-    - **vif_peer**: virtual interface peer
-    - **gdgw**: global DC gateway
+    optional    array<string>    body    Specifies the routes to be deleted.
   --gdgw_routetable.update_routes.[N]
-    optional    object    body    Specifies the routes to be updated. Only the additional information about the routes can be updated. The routes will not be updated for the switch.
-  --gdgw_routetable.update_routes.[N].description
-    optional    string    body    Provides supplementary information about the route.
-  --gdgw_routetable.update_routes.[N].destination
-    optional    string    body    Specifies the subnet the route is destined for.
-  --gdgw_routetable.update_routes.[N].nexthop
-    optional    string    body    Specifies the next hop ID.
+    optional    array<string>    body    Specifies the routes to be updated. Only the additional information about the routes can be updated. The routes will not be updated for the switch.
 ```
 
 ## Examples
@@ -75,26 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "dry_run": true,
     "gdgw_routetable": {
       "add_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "del_routes": [
-        {
-          "destination": "value",
-          "nexthop": "value",
-          "type": "value"
-        }
+        {}
       ],
       "update_routes": [
-        {
-          "description": "value",
-          "destination": "value",
-          "nexthop": "value"
-        }
+        {}
       ]
     }
   },
@@ -120,40 +81,41 @@ hcloud DC UpdateGdgwRouteTable --cli-profile=profileName --cli-jsonInput=request
 Successful response (HTTP 200) fields:
 
 ```text
-  gdgw_routetable
-    array    Specifies the ID of the route table for the global DC gateway.
-  gdgw_routetable.address_family
-    string    -
-  gdgw_routetable.description
-    string    Describes the route.
-  gdgw_routetable.destination
-    string    Specifies the subnet the route is destined for.
-  gdgw_routetable.gateway_id
-    string    Specifies the gateway ID.
-  gdgw_routetable.id
+  request_id
+    string    Specifies the request ID.
+  gdgw_routetable.[N].id
     string    Specifies the route ID.
-  gdgw_routetable.nexthop
+  gdgw_routetable.[N].tenant_id
+    string    Specifies the tenant ID.
+  gdgw_routetable.[N].gateway_id
+    string    Specifies the gateway ID.
+  gdgw_routetable.[N].destination
+    string    Specifies the subnet the route is destined for.
+  gdgw_routetable.[N].nexthop
     string    Specifies the next hop ID.
-  gdgw_routetable.obtain_mode
+  gdgw_routetable.[N].obtain_mode
     string    Specifies the route type.
     
     - **customized**: default route
     - **specific**: custom route
     - **bgp**: BGP route
-  gdgw_routetable.status
+  gdgw_routetable.[N].status
     string    Specifies the route status.
     
     - **ACTIVE**: The route has been delivered.
     - **ERROR**: Failed to deliver the route.
     - **PENDING_CREATE**: The route is to be delivered.
-  gdgw_routetable.tenant_id
-    string    Specifies the tenant ID.
-  gdgw_routetable.type
+  gdgw_routetable.[N].address_family
+    string    Specifies the address family.
+    
+    - **ipv4**: IPv4 addresses
+    - **ipv6**: IPv6 addresses
+  gdgw_routetable.[N].description
+    string    Describes the route.
+  gdgw_routetable.[N].type
     string    Specifies the next hop type.
     - vif_peer: virtual interface peer
     - gdgw: global DC gateway
-  request_id
-    string    Specifies the request ID.
 ```
 
 ## Output Examples

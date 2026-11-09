@@ -33,22 +33,22 @@ hcloud EdgeSec ShowDomainDetail --cli-profile=profileName --domain_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  create_time
-    integer    Time when the domain name is created.
-  description
-    string    Domain name description.
+  id
+    string    Domain name ID.
   domain_name
     string    Domain name.
   enterprise_project_id
     string    Enterprise project ID.
-  id
-    string    Domain name ID.
+  description
+    string    Domain name description.
   policy_id
     string    Policy ID.
   protect_status
     string    Protection status:
     - Protected: on
     - Not protected: off
+  create_time
+    integer    Time when the domain name is created.
   update_time
     integer    Time when the domain name is updated.
 ```

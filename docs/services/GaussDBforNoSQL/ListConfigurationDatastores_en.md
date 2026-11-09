@@ -29,6 +29,43 @@ hcloud GaussDBforNoSQL ListConfigurationDatastores --cli-profile=profileName --p
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  datastores.[N].datastore_name
+    string    **Definition**
+    Database API
+    **Range**
+    - cassandra: GeminiDB Cassandra instance
+    - mongodb: GeminiDB Mongo instance
+    - influxdb: GeminiDB Influx instance
+    - redis: GeminiDB Redis instance
+    - dynamodb: GeminiDB DynamoDB-Compatible instance
+    - hbase: GeminiDB HBase instance
+  datastores.[N].mode
+    string    **Definition**
+    Instance type
+    **Range**
+    - Cluster: GeminiDB Cassandra cluster instance with classic storage
+    - CloudNativeCluster: GeminiDB Cassandra cluster instance with cloud native storage
+    - ReplicaSet: GeminiDB Mongo instance 4.0 in a replica set
+    - Cluster: GeminiDB Influx cluster instance which classic storage
+    - CloudNativeCluster: GeminiDB Influx cluster (performance-enhanced) instance with cloud native storage
+    - EnhancedCluster: GeminiDB Influx cluster (performance-enhanced) instance with classic storage
+    - InfluxdbSingle: single-node GeminiDB Influx instance
+    - Cluster: proxy cluster GeminiDB Redis instance which classic storage
+    - CloudNativeCluster: GeminiDB Redis cluster instance with cloud native storage
+    - RedisCluster: Redis Cluster GeminiDB Redis instance which classic storage. For more information about the Redis Cluster GeminiDB Redis instance, see "Creating an Instance".
+    - Replication: primary/standby GeminiDB Redis instance with classic storage
+  datastores.[N].version
+    string    **Definition**
+    Database API version
+    **Range**
+    - 3.11: GeminiDB Cassandra instance 3.11
+    - 4.0: GeminiDB Mongo instance 4.0
+    - 1.8: GeminiDB Influx instance 1.8
+    - 5.0: GeminiDB Redis instance 5.0
+```
 
 ## Output Examples
 

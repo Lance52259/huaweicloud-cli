@@ -89,6 +89,13 @@ hcloud CodeArtsRepo ListProjectWebhookLogs/v4 --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    **参数解释：**
+    Webhook执行日志数据，带仓库信息。
+```
 
 ## 输出示例
 

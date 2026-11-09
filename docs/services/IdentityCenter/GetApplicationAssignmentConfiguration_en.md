@@ -34,6 +34,12 @@ hcloud IdentityCenter GetApplicationAssignmentConfiguration --cli-profile=profil
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  assignment_required
+    boolean    Whether an application needs to be assigned.
+```
 
 ## Output Examples
 

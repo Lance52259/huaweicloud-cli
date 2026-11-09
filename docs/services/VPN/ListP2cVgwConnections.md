@@ -38,32 +38,30 @@ hcloud VPN ListP2cVgwConnections --cli-profile=profileName --project_id=value --
 成功响应（HTTP 200）字段：
 
 ```text
-  connections
-    array    连接信息
-  connections.client_ip
-    string    客户端IP
-  connections.client_user_name
-    string    客户端用户名称
-  connections.client_virtual_ip
-    string    客户端虚拟IP
-  connections.connection_established_time
-    string    连接建立时间
-  connections.connection_id
+  connections.[N].connection_id
     string    连接ID
-  connections.inbound_bytes
-    integer    入网字节数
-  connections.inbound_packets
+  connections.[N].client_virtual_ip
+    string    客户端虚拟IP
+  connections.[N].client_ip
+    string    客户端IP
+  connections.[N].client_user_name
+    string    客户端用户名称
+  connections.[N].inbound_packets
     integer    入网包数
-  connections.outbound_bytes
-    integer    出网字节数
-  connections.outbound_packets
+  connections.[N].outbound_packets
     integer    出网包数
-  connections.timestamp
+  connections.[N].inbound_bytes
+    integer    入网字节数
+  connections.[N].outbound_bytes
+    integer    出网字节数
+  connections.[N].connection_established_time
+    string    连接建立时间
+  connections.[N].timestamp
     string    时间戳
-  request_id
-    string    请求ID
   total_count
     integer    总计数量
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

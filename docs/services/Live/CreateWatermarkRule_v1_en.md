@@ -72,18 +72,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app": "value",
-    "channel_id": "value",
-    "domain": "value",
+    "app": "string",
+    "channel_id": "string",
+    "domain": "string",
     "location": {
-      "location": "value",
-      "x_offset": 1,
-      "y_offset": 1
+      "location": "TOPLEFT",
+      "x_offset": 0,
+      "y_offset": 0
     },
-    "rule_name": "value",
-    "stream": "value",
-    "template_id": "value",
-    "transcode_template_name": "value"
+    "rule_name": "string",
+    "stream": "string",
+    "template_id": "string",
+    "transcode_template_name": "string"
   },
   "path": {
     "project_id": "value"

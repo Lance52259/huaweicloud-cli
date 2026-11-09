@@ -35,6 +35,44 @@ hcloud TICS ListLeagues --cli-profile=profileName --project_id=value --limit=1 -
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  lists.[N].bcs_channel_name
+    string    BCS通道名称
+  lists.[N].bcs_ip
+    string    BCS浏览器ip
+  lists.[N].bcs_org_name
+    string    BCS组织名称
+  lists.[N].block_chain_id
+    string    BCS服务实例ID
+  lists.[N].block_chain_name
+    string    BCS服务实例名称
+  lists.[N].create_date
+    string    创建日期
+  lists.[N].create_time
+    integer    创建时间
+  lists.[N].creator_id
+    string    创建人id
+  lists.[N].creator_name
+    string    创建人名称
+  lists.[N].expire_time
+    integer    过期时间
+  lists.[N].id
+    string    联盟id
+  lists.[N].league_status
+    string    联盟状态,CREATING.创建中,CREATE_FAILED.创建失败,NORMAL.正常,UPDATING.升级中,UPDATE_FAILED.升级失败,ROLLING.回滚中,ROLL_FAILED.回滚失败,DELETING.删除中,DELETE_FAILED.删除失败,DELETED.已删除
+  lists.[N].name
+    string    联盟名称
+  lists.[N].partners
+    integer    联盟成员数
+  lists.[N].type
+    string    参与类型,OWNER.所有者,PARTNER.参与者
+  lists.[N].version
+    string    联盟版本
+  total
+    integer    总记录数
+```
 
 ## 输出示例
 

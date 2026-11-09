@@ -71,15 +71,15 @@ hcloud ModelArts CreateLogDiagnosisJob --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "description of job",
+    "name": "log diagnosis job 1",
     "obs_info": {
-      "cann_path": "value",
-      "device_path": "value",
-      "host_path": "value",
-      "train_or_infer_path": "value"
+      "cann_path": "obs://bucket/plog/",
+      "device_path": "obs://bucket/device/",
+      "host_path": "obs://bucket/host/",
+      "train_or_infer_path": "obs://bucket/worker-0/"
     },
-    "workspace_id": "value"
+    "workspace_id": "0"
   },
   "path": {
     "project_id": "value"

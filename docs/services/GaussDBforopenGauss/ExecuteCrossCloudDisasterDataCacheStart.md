@@ -54,8 +54,8 @@ hcloud GaussDBforopenGauss ExecuteCrossCloudDisasterDataCacheStart --skeleton
 ```json
 {
   "body": {
-    "disaster_type": "value",
-    "xlog_keep_ratio": 1
+    "disaster_type": "stream",
+    "xlog_keep_ratio": 0
   },
   "path": {
     "instance_id": "value",

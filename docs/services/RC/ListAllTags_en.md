@@ -34,6 +34,18 @@ hcloud RC ListAllTags --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key
+  tags.[N].value.[N]
+    array<string>    Tag value
+  page_info.current_count
+    integer    Number of resources on the current page
+  page_info.next_marker
+    string    Marker for the next page
+```
 
 ## Output Examples
 

@@ -52,13 +52,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "ip_white_list": [
       {
-        "ip_address": "value",
-        "subnet_mask": "value"
+        "ip_address": "string",
+        "subnet_mask": "string"
       }
     ],
     "is_block_all": true,
     "is_enable": true,
-    "operation_type": "value"
+    "operation_type": "ADD_IP"
   },
   "path": {
     "access_policy_id": "value",

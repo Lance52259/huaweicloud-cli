@@ -82,26 +82,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "anti_affinity": true,
-    "arch": "value",
-    "available_zone": "value",
-    "chargemode": 1,
-    "count": 1,
-    "cpu_flavor": "value",
-    "instancename": "value",
-    "region": "value",
+    "arch": "string",
+    "available_zone": "string",
+    "chargemode": 0,
+    "count": 0,
+    "cpu_flavor": "string",
+    "instancename": "string",
+    "region": "string",
     "res_tenant": true,
     "security_group": [
       {}
     ],
-    "specification": "value",
-    "subnet_id": "value",
+    "specification": "string",
+    "subnet_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

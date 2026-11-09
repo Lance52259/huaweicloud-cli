@@ -41,7 +41,7 @@ hcloud CodeArtsArtifact CreateProjectRelatedRepository --skeleton
     "ids": [
       {}
     ],
-    "project_id": "value"
+    "project_id": "035a1e9da3074adfb57acd1da494d736"
   }
 }
 ```

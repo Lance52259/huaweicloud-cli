@@ -32,6 +32,21 @@ hcloud CodeArtsRepo ShowGroupNoteRequiredAttributes/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].note_required_attributes.[N].name
+    string    **Definition**
+    Mandatory field name.
+    Description: Body
+    Severity: Severity
+    Assignee: AssigneeId
+    Comment type: ReviewCategories
+    Comment module: ReviewModules
+  [N].note_required_attributes.[N].is_required
+    boolean    **Definition**
+    Mandatory or not.
+```
 
 ## Output Examples
 

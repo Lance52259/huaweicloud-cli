@@ -185,21 +185,21 @@ hcloud GaussDB UpdateServerlessScalingPolicy --skeleton
       "enlarge_scene": {
         "conditions": [
           {
-            "condition_id": "value",
-            "duration": 1,
-            "interval": 1,
+            "condition_id": "string",
+            "duration": 0,
+            "interval": 0,
             "metric_conditions": [
               {
-                "compare_mode": "value",
-                "metric_name": "value",
-                "metric_value": 1
+                "compare_mode": "string",
+                "metric_name": "string",
+                "metric_value": 0
               }
             ]
           }
         ]
       }
     },
-    "enlarge_step_size": "value"
+    "enlarge_step_size": "string"
   },
   "path": {
     "instance_id": "value",

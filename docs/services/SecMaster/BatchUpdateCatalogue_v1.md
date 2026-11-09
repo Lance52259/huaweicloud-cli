@@ -67,18 +67,18 @@ hcloud SecMaster BatchUpdateCatalogue/v1 --skeleton
   "body": {
     "catalogue_infos": [
       {
-        "id": "value",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
         "is_display": true,
-        "second_alias_en": "value",
-        "second_alias_zh": "value"
+        "second_alias_en": "Situation Overview",
+        "second_alias_zh": "situation"
       }
     ],
     "is_card_area": true,
     "is_navigation": true,
-    "landing_page": "value",
-    "parent_alias_en": "value",
-    "parent_alias_zh": "value",
-    "parent_catalogue": "value"
+    "landing_page": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "parent_alias_en": "Situation Overview",
+    "parent_alias_zh": "situation",
+    "parent_catalogue": "situation"
   },
   "path": {
     "project_id": "value",

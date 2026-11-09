@@ -42,8 +42,6 @@ Successful response (HTTP 200) fields:
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
   name
     string    Name of the catalog mapping on DLI.
-  parameters
-    object    -
   parameters.{*}
     string    -
   status

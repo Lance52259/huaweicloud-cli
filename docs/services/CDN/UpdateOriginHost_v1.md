@@ -46,8 +46,8 @@ hcloud CDN UpdateOriginHost/v1 --skeleton
 {
   "body": {
     "origin_host": {
-      "customize_domain": "value",
-      "origin_host_type": "value"
+      "customize_domain": "string",
+      "origin_host_type": "accelerate"
     }
   },
   "path": {

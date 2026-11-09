@@ -70,6 +70,20 @@ hcloud APIG ListCustomIngressPortDomains/v2 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  domain_infos.[N].domain_name
+    string    Domain names bound to the inbound port.
+  domain_infos.[N].group_id
+    string    ID of the API group to which the inbound port is bound.
+  domain_infos.[N].group_name
+    string    Name of the API group to which the inbound port is bound.
+```
 
 ## Output Examples
 

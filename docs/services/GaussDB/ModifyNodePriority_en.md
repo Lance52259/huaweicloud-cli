@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "priority": 1
+    "priority": 0
   },
   "path": {
     "instance_id": "value",

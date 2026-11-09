@@ -44,8 +44,8 @@ hcloud GaussDBforNoSQL UpdateConfiguration --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "values": {
       "{*}": "value"
     }

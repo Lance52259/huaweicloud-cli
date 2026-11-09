@@ -47,10 +47,10 @@ hcloud CSS UpdateEsListener/v1 --skeleton
 {
   "body": {
     "listener": {
-      "client_ca_tls_container_ref": "value",
-      "default_tls_container_ref": "value"
+      "client_ca_tls_container_ref": "string",
+      "default_tls_container_ref": "string"
     },
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",
@@ -82,7 +82,7 @@ hcloud CSS UpdateEsListener/v1 --cli-profile=profileName --cli-jsonInput=request
   listener.name
     string    监听器的名称。
   listener.protocol_port
-    string    监听器的前端监听端口。
+    integer    监听器的前端监听端口。
   listener.default_tls_container_ref
     string    **参数解释**：
     监听器使用的服务器证书ID。

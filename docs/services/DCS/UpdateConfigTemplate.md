@@ -44,8 +44,8 @@ hcloud DCS UpdateConfigTemplate --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "Test",
+    "name": "Default-Redis-4.0-ha-generic-DRAM",
     "params": {
       "{*}": "value"
     }

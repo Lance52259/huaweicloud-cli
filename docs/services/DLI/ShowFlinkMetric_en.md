@@ -60,6 +60,32 @@ hcloud DLI ShowFlinkMetric --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is successful.
+  message
+    string    Message.
+  metrics.jobs.[N].job_id
+    integer    Job ID.
+  metrics.jobs.[N].metrics.sinks.[N].corrupted_records
+    integer    Number of dirty data records.
+  metrics.jobs.[N].metrics.sinks.[N].name
+    string    Name of the source or sink stream.
+  metrics.jobs.[N].metrics.sinks.[N].records
+    integer    Total number of records.
+  metrics.jobs.[N].metrics.sources.[N].corrupted_records
+    integer    Number of dirty data records.
+  metrics.jobs.[N].metrics.sources.[N].name
+    string    Name of the source or sink stream.
+  metrics.jobs.[N].metrics.sources.[N].records
+    integer    Total number of records.
+  metrics.jobs.[N].metrics.total_read_rate
+    number    Total read rate.
+  metrics.jobs.[N].metrics.total_write_rate
+    number    Total write rate.
+```
 
 ## Output Examples
 

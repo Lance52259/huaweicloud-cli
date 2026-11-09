@@ -51,17 +51,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "algorithm": "value",
+    "algorithm": "string",
     "rules": [
       {
-        "params": "value",
+        "params": {},
         "tag_selectors": [
           {
-            "kind": "value",
-            "pattern": "value"
+            "kind": "string",
+            "pattern": "string"
           }
         ],
-        "template": "value"
+        "template": "date_rule"
       }
     ]
   },

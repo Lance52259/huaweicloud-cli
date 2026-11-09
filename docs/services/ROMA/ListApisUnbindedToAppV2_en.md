@@ -1,0 +1,190 @@
+# ListApisUnbindedToAppV2
+
+This API is used to query the self-developed and purchased APIs to which an app has not been bound in a specified environment.
+
+- Service: ROMA (ROMA)
+- API Version: v2
+- Request: `GET /v2/{{project_id}}/apic/instances/{{instance_id}}/app-auths/unbinded-apis`
+
+## Options
+
+### Global Parameters
+
+See the [global parameters section in README.md](../../README.md#全局参数) for the global parameters (region, authentication, output, --cli-jsonInput, etc.) supported by all cloud service commands.
+
+### Operation Parameters
+
+```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --instance_id
+    required    string    path    Instance ID.
+  --app_id
+    required    string    query    App ID.
+  --env_id
+    required    string    query    Environment ID.
+  --api_id
+    optional    string    query    API ID.
+  --api_name
+    optional    string    query    API name.
+  --group_id
+    optional    string    query    API group ID.
+  --limit
+    optional    integer    query    Number of items displayed on each page.
+  --offset
+    optional    integer    query    Offset from which the query starts. If the offset is less than 0, the value is automatically converted to 0.
+```
+
+## Examples
+
+1. **Generate the JSON skeleton of the operation parameters**
+
+Run `hcloud ROMA ListApisUnbindedToAppV2 --skeleton` to generate the JSON skeleton of the request parameters:
+
+```bash
+hcloud ROMA ListApisUnbindedToAppV2 --skeleton
+```
+
+2. **Fill in parameter values and save the JSON file**
+
+Open the JSON skeleton file, fill in the parameter values you need according to the parameter descriptions, then delete the descriptions and keep only the JSON, and save the file:
+
+```json
+{
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  },
+  "query": {
+    "api_id": "value",
+    "api_name": "value",
+    "app_id": "value",
+    "env_id": "value",
+    "group_id": "value",
+    "limit": 1,
+    "offset": 1
+  }
+}
+```
+
+3. **Call the API using the JSON file**
+
+Call the API using the saved JSON file as input:
+
+```bash
+hcloud ROMA ListApisUnbindedToAppV2 --cli-profile=profileName --cli-jsonInput=request.json
+```
+
+> **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
+
+## Output
+
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N].auth_type
+    string    Security authentication mode.
+  apis.[N].group_id
+    string    ID of the API group to which the API belongs.
+  apis.[N].group_name
+    string    API group name.
+  apis.[N].id
+    string    API ID.
+  apis.[N].name
+    string    API name.
+  apis.[N].publish_id
+    string    Publication record ID.
+  apis.[N].remark
+    string    API description.
+  apis.[N].req_uri
+    string    API request address.
+  apis.[N].run_env_id
+    string    ID of the environment in which the API has been published.
+  apis.[N].run_env_name
+    string    Name of the environment in which the API has been published.
+```
+
+## Output Examples
+
+### Successful response example (HTTP 200)
+
+```json
+{
+  "apis": [
+    {
+      "auth_type": "APP",
+      "group_id": "c77f5e81d9cb4424bf704ef2b0ac7600",
+      "group_name": "api_group_001",
+      "id": "abd9c4b2ff974888b0ba79be7e6b2763",
+      "name": "Api_function",
+      "publish_id": "",
+      "remark": "FunctionGraph backend API",
+      "req_uri": "/test/function",
+      "run_env_id": "",
+      "run_env_name": ""
+    },
+    {
+      "auth_type": "APP",
+      "group_id": "6acd94abe58747ee8a73b10c70817bac",
+      "group_name": "APIGroup_d3da",
+      "id": "11cbec3a7a8345ca981b86d161bc436e",
+      "name": "API_test",
+      "publish_id": "ca2631e233a74a758744ae1e19cc5ad7",
+      "remark": "FunctionGraph backend API",
+      "req_uri": "/appcode",
+      "run_env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
+      "run_env_name": "RELEASE"
+    }
+  ],
+  "size": 2,
+  "total": 2
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "APIG.2012",
+  "error_msg": "Invalid parameter value,parameterName:api_name. Please refer to the support documentation"
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "APIG.1005",
+  "error_msg": "No permissions to request this method"
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "APIG.3004",
+  "error_msg": "App 356de8eb7a8742168586e5daf5339965 does not exist"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "APIG.9999",
+  "error_msg": "System error"
+}
+```
+
+## Common Error Codes
+
+The complete error code table of this service is available in [errors_en.md](errors_en.md).

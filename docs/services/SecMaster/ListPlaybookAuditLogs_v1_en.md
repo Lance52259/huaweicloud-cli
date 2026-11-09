@@ -84,19 +84,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action_id": "value",
-    "action_name": "value",
-    "end_time": "value",
-    "error_msg": "value",
-    "input": "value",
-    "instance_id": "value",
-    "instance_type": "value",
-    "log_level": "value",
-    "output": "value",
-    "parent_instance_id": "value",
-    "start_time": "value",
-    "status": "value",
-    "trigger_type": "value"
+    "action_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "action_name": "DisabledIp",
+    "end_time": "2021-01-31T23:00:00Z",
+    "error_msg": "error_msg",
+    "input": "input",
+    "instance_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "instance_type": "AOP_WORKFLOW, SCRIPT, PLAYBOOK, TASK, DEBUG",
+    "log_level": "DEBUG INFO WARN",
+    "output": "output",
+    "parent_instance_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+    "start_time": "2021-01-30T23:00:00Z",
+    "status": "CREATED, RUNNING, FINISHED, RETRYING, TERMINATING, TERMINATED, FAILED",
+    "trigger_type": "DEBUG, TIMER, EVENT, MANUAL"
   },
   "path": {
     "project_id": "value",

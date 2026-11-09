@@ -53,10 +53,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "allowGustFirst": true,
-    "chairPwd": "value",
+    "chairPwd": "666666",
     "gustFirstNotice": true,
-    "gustPwd": "value",
-    "vmrName": "value"
+    "gustPwd": "123456",
+    "vmrName": "vmrName"
   },
   "path": {
     "id": "value"

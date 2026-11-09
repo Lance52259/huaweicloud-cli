@@ -54,12 +54,12 @@ hcloud ER UpdateEnterpriseRouter --skeleton
   "body": {
     "instance": {
       "auto_accept_shared_attachments": true,
-      "default_association_route_table_id": "value",
-      "default_propagation_route_table_id": "value",
-      "description": "value",
+      "default_association_route_table_id": "94c2b814-99dc-939a-e811-ae84c61ea3ff",
+      "default_propagation_route_table_id": "94c2b814-99dc-939a-e811-ae84c61ea3ff",
+      "description": "this is my first enterprise router",
       "enable_default_association": true,
       "enable_default_propagation": true,
-      "name": "value"
+      "name": "my_er"
     }
   },
   "path": {
@@ -81,6 +81,50 @@ hcloud ER UpdateEnterpriseRouter --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  instance.id
+    string    企业路由器实例的ID
+  instance.name
+    string    企业路由器实例名称
+  instance.description
+    string    企业路由器实例描述信息
+  instance.state
+    string    运行状态
+  instance.tags.[N].key
+    string    标签键，最大长度36个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  instance.tags.[N].value
+    string    标签值，最大长度43个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  instance.charge_mode
+    string    计费模式 按需
+  instance.created_at
+    string    创建时间
+  instance.updated_at
+    string    更新时间
+  instance.enterprise_project_id
+    string    企业项目ID
+  instance.project_id
+    string    项目ID
+  instance.asn
+    integer    企业路由器实例的BGP AS号
+  instance.enable_default_propagation
+    boolean    是否开启默认路由表传播，默认false不开启
+  instance.enable_default_association
+    boolean    是否开启默认路由表关联，默认false不开启
+  instance.default_propagation_route_table_id
+    string    默认传播路由表id
+  instance.default_association_route_table_id
+    string    默认关联路由表id
+  instance.availability_zone_ids.[N]
+    array<string>    企业路由器所在可用区信息
+  instance.auto_accept_shared_attachments
+    boolean    是否自动接受共享连接创建，默认false不开启
+  instance.domain_id
+    string    domain id
+  request_id
+    string    请求ID
+```
 
 ## 输出示例
 

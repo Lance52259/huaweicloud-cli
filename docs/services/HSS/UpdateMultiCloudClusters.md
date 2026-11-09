@@ -54,9 +54,9 @@ hcloud HSS UpdateMultiCloudClusters --skeleton
 ```json
 {
   "body": {
-    "current_expiration_date": 1,
-    "kubeconfig": "value",
-    "upgrade": true
+    "current_expiration_date": 1715356800000,
+    "kubeconfig": "apiVersion: v1\n clusters:\n - cluster:\n certificate-authority-data:\n server: https://0.0.0.0:6443\n name: kubernetes\n contexts:\n - context:\n cluster: kubernetes\n user: kubernetes-admin\n name: kubernetes-admin@kubernetes\n current-context: kubernetes-admin@kubernetes\n kind: Config\n",
+    "upgrade": false
   },
   "path": {
     "cluster_id": "value",

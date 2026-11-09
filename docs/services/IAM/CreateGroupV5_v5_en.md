@@ -32,6 +32,20 @@ hcloud IAM CreateGroupV5/v5 --cli-profile=profileName --group_name=value
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  group.group_id
+    string    Group ID.
+  group.group_name
+    string    User group name. The value can contain 1 to 128 characters, including letters, digits, spaces, underscores (_), hyphens (-), and braces ({ and }).
+  group.created_at
+    string    Time when a group was created.
+  group.urn
+    string    Uniform resource name.
+  group.description
+    string    User group description. The value can contain 0 to 255 characters and cannot contain the following special characters: @, #, %, &, <, >, \\, $, ^, and *.
+```
 
 ## Output Examples
 

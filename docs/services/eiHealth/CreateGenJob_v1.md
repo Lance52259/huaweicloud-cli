@@ -164,13 +164,13 @@ hcloud eiHealth CreateGenJob/v1 --skeleton
 ```json
 {
   "body": {
-    "base_model_id": "value",
+    "base_model_id": "pangu-drug-model",
     "basic_info": {
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "binding_sites": [
       {
@@ -179,19 +179,19 @@ hcloud eiHealth CreateGenJob/v1 --skeleton
           "center": [
             {}
           ],
-          "padding": 1,
+          "padding": 0,
           "size": [
             {}
           ]
         },
-        "docking_type": "value",
-        "engine": "value",
-        "name": "value",
+        "docking_type": "POCKET_DOCKING",
+        "engine": "AUTODOCK_VINA",
+        "name": "target1",
         "receptor": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         },
         "remove_ion": true,
         "remove_ligand": true,
@@ -202,60 +202,60 @@ hcloud eiHealth CreateGenJob/v1 --skeleton
       {}
     ],
     "molecule_file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "num_trials": 1,
+    "num_trials": 500,
     "smiles_list": [
       {}
     ],
     "strong_constraints": [
       {
         "bool": true,
-        "id": "value",
+        "id": "800c744f-0705-448e-bb90-d69b9d243152",
         "interaction": {
           "exclusive": true,
           "interactions": [
             {
-              "amino_acid": "value",
-              "binding_site": "value",
-              "type": "value"
+              "amino_acid": "A:LEU:45",
+              "binding_site": "target1",
+              "type": "hydrogen_bond"
             }
           ],
-          "operator": "value"
+          "operator": "or"
         },
-        "name": "value",
+        "name": "mw",
         "range": [
           {}
         ],
         "struct": {
           "exclusive": true,
-          "operator": "value",
+          "operator": "or",
           "structs": [
             {}
           ]
         },
-        "type": "value"
+        "type": "bool"
       }
     ],
     "weak_constraints": [
       {
         "bool": true,
-        "id": "value",
+        "id": "800c744f-0705-448e-bb90-d69b9d243152",
         "interaction": {
           "exclusive": true,
           "interactions": [
             {
-              "amino_acid": "value",
-              "binding_site": "value",
-              "type": "value"
+              "amino_acid": "A:LEU:45",
+              "binding_site": "target1",
+              "type": "hydrogen_bond"
             }
           ],
-          "operator": "value"
+          "operator": "or"
         },
-        "name": "value",
+        "name": "mw",
         "quantiles": [
           {}
         ],
@@ -264,12 +264,12 @@ hcloud eiHealth CreateGenJob/v1 --skeleton
         ],
         "struct": {
           "exclusive": true,
-          "operator": "value",
+          "operator": "or",
           "structs": [
             {}
           ]
         },
-        "type": "value"
+        "type": "bool"
       }
     ]
   },

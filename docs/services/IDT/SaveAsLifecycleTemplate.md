@@ -324,198 +324,198 @@ hcloud IDT SaveAsLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "branch": {
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "id": 1,
+        "creator": "string",
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "rdmExtensionType": "value",
+        "modifier": "string",
+        "rdmExtensionType": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       },
       "checkOutTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "checkOutUserName": "value",
+      "checkOutUserName": "string",
       "createTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
-      "creator": "value",
-      "description": "value",
-      "descriptionEn": "value",
-      "entityToSave": "value",
-      "extAttrMap": "value",
+      "creator": "string",
+      "description": "string",
+      "descriptionEn": "string",
+      "entityToSave": {},
+      "extAttrMap": {},
       "extAttrs": [
         {
-          "name": "value",
-          "value": "value"
+          "name": "string",
+          "value": {}
         }
       ],
-      "id": 1,
-      "kiaguid": "value",
+      "id": 0,
+      "kiaguid": "string",
       "lastUpdateTime": {
-        "date": 1,
-        "hours": 1,
-        "minutes": 1,
-        "month": 1,
-        "nanos": 1,
-        "seconds": 1,
-        "time": 1,
-        "year": 1
+        "date": 0,
+        "hours": 0,
+        "minutes": 0,
+        "month": 0,
+        "nanos": 0,
+        "seconds": 0,
+        "time": 0,
+        "year": 0
       },
       "lifecyclePhaseList": [
         {
           "createTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "creator": "value",
-          "description": "value",
-          "id": 1,
-          "kiaguid": "value",
+          "creator": "string",
+          "description": "string",
+          "id": 0,
+          "kiaguid": "string",
           "lastUpdateTime": {
-            "date": 1,
-            "hours": 1,
-            "minutes": 1,
-            "month": 1,
-            "nanos": 1,
-            "seconds": 1,
-            "time": 1,
-            "year": 1
+            "date": 0,
+            "hours": 0,
+            "minutes": 0,
+            "month": 0,
+            "nanos": 0,
+            "seconds": 0,
+            "time": 0,
+            "year": 0
           },
-          "modifier": "value",
-          "name": "value",
-          "order": 1,
-          "rdmExtensionType": "value",
-          "securityLevel": "value",
+          "modifier": "string",
+          "name": "string",
+          "order": 0,
+          "rdmExtensionType": "string",
+          "securityLevel": "string",
           "state": {
-            "clazz": "value",
-            "id": 1
+            "clazz": "string",
+            "id": 0
           },
           "stateMachine": [
             {}
           ],
           "template": {
-            "clazz": "value",
-            "id": 1
+            "clazz": "string",
+            "id": 0
           },
           "tenant": {
-            "clazz": "value",
-            "id": 1
+            "clazz": "string",
+            "id": 0
           }
         }
       ],
       "master": {
-        "businessCode": "value",
-        "category": "value",
+        "businessCode": "string",
+        "category": "string",
         "createTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "creator": "value",
-        "disableFlag": true,
+        "creator": "string",
+        "disableFlag": false,
         "disabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
         "enabledTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "id": 1,
+        "id": 0,
         "lastUpdateTime": {
-          "date": 1,
-          "hours": 1,
-          "minutes": 1,
-          "month": 1,
-          "nanos": 1,
-          "seconds": 1,
-          "time": 1,
-          "year": 1
+          "date": 0,
+          "hours": 0,
+          "minutes": 0,
+          "month": 0,
+          "nanos": 0,
+          "seconds": 0,
+          "time": 0,
+          "year": 0
         },
-        "modifier": "value",
-        "name": "value",
-        "nameEn": "value",
-        "rdmExtensionType": "value",
+        "modifier": "string",
+        "name": "string",
+        "nameEn": "string",
+        "rdmExtensionType": "string",
         "tenant": {
-          "clazz": "value",
-          "id": 1
+          "clazz": "string",
+          "id": 0
         }
       },
-      "modifier": "value",
-      "name": "value",
-      "nameEn": "value",
-      "rdmExtensionType": "value",
+      "modifier": "string",
+      "name": "string",
+      "nameEn": "string",
+      "rdmExtensionType": "string",
       "reserved": [
         {}
       ],
-      "securityLevel": "value",
-      "sourceInstanceId": 1,
-      "sourceMasterId": 1,
+      "securityLevel": "string",
+      "sourceInstanceId": 0,
+      "sourceMasterId": 0,
       "tenant": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       },
       "workingCopy": true
     }

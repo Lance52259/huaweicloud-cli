@@ -90,11 +90,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "target_log_group_name": "value"
       }
     ],
-    "management_account_id": "value",
-    "management_project_id": "value",
-    "member_account_id": "value",
+    "management_account_id": "37171f0867224cd59ecbeeb7deb8478c",
+    "management_project_id": "39f98c6849d94b9285e5d75052d60b74",
+    "member_account_id": "72a6744a41a848ed8bd045a7b6dedc78",
     "member_project_id": "value",
-    "organization_id": "value",
+    "organization_id": "o-bibl3pen3vuazdnnj6tdyirnzs3n9bs4",
     "status": "value",
     "update_time": 1,
     "version": "value"

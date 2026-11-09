@@ -52,9 +52,9 @@ hcloud Kafka CreateConnector --skeleton
 ```json
 {
   "body": {
-    "node_cnt": 1,
-    "spec_code": "value",
-    "specification": "value"
+    "node_cnt": 0,
+    "spec_code": "string",
+    "specification": "100MB"
   },
   "path": {
     "instance_id": "value",

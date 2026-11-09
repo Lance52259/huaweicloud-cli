@@ -48,13 +48,13 @@ hcloud SMN UpdateNotifyPolicy --skeleton
   "body": {
     "polling": [
       {
-        "order": 1,
+        "order": 0,
         "subscription_urns": [
           {}
         ]
       }
     ],
-    "protocol": "value"
+    "protocol": "callnotify"
   },
   "path": {
     "notify_policy_id": "value",

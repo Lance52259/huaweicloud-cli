@@ -111,26 +111,26 @@ hcloud AgentArts CreateModelProxy --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "agent_gateway_id": "value",
-    "custom_model_provider_id": "value",
-    "description": "value",
+    "agency_name": "my-agency",
+    "agent_gateway_id": "b2fc0463-8b28-46c5-87ba-6267295ffc57",
+    "custom_model_provider_id": "b2fc0463-8b28-46c5-87ba-6267295ffc57",
+    "description": "string",
     "inbound_authorizer_configuration": {
       "key_auth": {
         "api_keys": [
           {
-            "api_key": "value",
-            "api_key_name": "value"
+            "api_key": "string",
+            "api_key_name": "string"
           }
         ]
       }
     },
-    "inbound_authorizer_type": "value",
-    "name": "value",
+    "inbound_authorizer_type": "iam",
+    "name": "my-model-proxy",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   }

@@ -50,9 +50,18 @@ hcloud IoTEdge UpdateDcDs/v2 --skeleton
 ```json
 {
   "body": {
-    "config": "value",
-    "name": "value",
-    "quality_report": true
+    "config": {
+      "collection_paras": {
+        "default_cycle": 1000
+      },
+      "connection_info": {
+        "endpoint": "opc.tcp://127.0.0.1:53530/OPCUA",
+        "password": "*****",
+        "username": "admin"
+      }
+    },
+    "name": "电力子系统",
+    "quality_report": false
   },
   "path": {
     "ds_id": "value",

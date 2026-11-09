@@ -84,9 +84,9 @@ hcloud DWS UpdateLogicalClusterPlan --skeleton
   "body": {
     "actions": [
       {
-        "id": "value",
-        "strategy": "value",
-        "type": "value"
+        "id": "string",
+        "strategy": "string",
+        "type": "string"
       }
     ]
   },

@@ -43,11 +43,11 @@ hcloud AAD AddBlackWhiteIpList/v1 --skeleton
 ```json
 {
   "body": {
-    "instance_id": "value",
+    "instance_id": "e6e5xxxx-xxxx-xxxx-xxxx-xxxxxxxxcb80",
     "ips": [
       {}
     ],
-    "type": "value"
+    "type": "black"
   },
   "path": {
     "project_id": "value"

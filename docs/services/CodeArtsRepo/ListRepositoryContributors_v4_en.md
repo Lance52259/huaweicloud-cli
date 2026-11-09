@@ -111,6 +111,64 @@ hcloud CodeArtsRepo ListRepositoryContributors/v4 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].email
+    string    **Definition:**
+    Email address.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].commits
+    integer    **Definition:**
+    Commits.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].nick_name
+    string    **Definition:**
+    Alias.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].tenant_name
+    string    **Definition:**
+    Tenant name.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+  [N].user_name
+    string    **Definition:**
+    Username.
+    **Constraints:**
+    N/A.
+    **Value range:**
+    N/A.
+    **Default value:**
+    N/A.
+```
 
 ## Output Examples
 

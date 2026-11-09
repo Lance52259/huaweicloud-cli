@@ -45,16 +45,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "notes": "value",
+    "notes": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "target": {
-      "entity": "value",
-      "type": "value"
+      "entity": "string",
+      "type": "string"
     }
   }
 }
@@ -72,6 +72,34 @@ hcloud Organizations InviteAccount --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  handshake.id
+    string    Unique ID of an invitation (handshake). The originating account creates the ID when initiating the invitation (handshake).
+  handshake.urn
+    string    Uniform resource name of the invitation (handshake).
+  handshake.updated_at
+    string    Date and time when an invitation (handshake) request was accepted, canceled, declined, or expired.
+  handshake.created_at
+    string    Date and time when an invitation (handshake) request was made.
+  handshake.expired_at
+    string    Date and time when an invitation (handshake) request was expired.
+  handshake.management_account_id
+    string    Unique ID of the organization's management account.
+  handshake.management_account_name
+    string    Name of the organization's management account.
+  handshake.organization_id
+    string    Unique ID of an organization.
+  handshake.notes
+    string    Additional information that you want to include in the email to the recipient account owner.
+  handshake.target.type
+    string    Target type. It can be account or email.
+  handshake.target.entity
+    string    If you choose type:account, you must provide the account ID. If you choose type:email, you must specify the email address that is associated with the account.
+  handshake.status
+    string    Current state of the invitation (handshake). It can be pending, accepted, cancelled, declined, or expired.
+```
 
 ## Output Examples
 

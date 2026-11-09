@@ -31,6 +31,36 @@ hcloud RGC ShowControlsForOrganizationalUnit --cli-profile=profileName --control
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  control.manage_account_id
+    string    Management account ID.
+  control.control_identifier
+    string    Governance policy ID.
+  control.name
+    string    Name of a governance policy.
+  control.description
+    string    Description of a governance policy.
+  control.control_objective
+    string    Pre-defined objective that the governance policy helps you enforce.
+  control.behavior
+    string    Type of a governance policy. A governance policy can be preventive, detective, or proactive.
+  control.owner
+    string    Source of a governance policy.
+  control.regional_preference
+    string    Region options. It can be regional or global.
+  regions.[N].region
+    string    Region name.
+  regions.[N].region_configuration_status
+    string    Region status.
+  state
+    string    Status.
+  message
+    string    Status description.
+  version
+    string    Version of the current governance policy.
+```
 
 ## Output Examples
 

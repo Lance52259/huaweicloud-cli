@@ -76,17 +76,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "database_keywords": [
       {}
     ],
-    "end_time": "value",
+    "end_time": "string",
     "keywords": [
       {}
     ],
-    "limit": 1,
-    "line_num": "value",
-    "max_cost_time": 1,
-    "min_cost_time": 1,
-    "node_id": "value",
-    "operate_type": "value",
-    "start_time": "value"
+    "limit": 0,
+    "line_num": "string",
+    "max_cost_time": 0,
+    "min_cost_time": 0,
+    "node_id": "string",
+    "operate_type": "insert",
+    "start_time": "string"
   },
   "path": {
     "instance_id": "value",
@@ -107,6 +107,35 @@ hcloud GaussDBforNoSQL ListMongodbSlowLogs --cli-profile=profileName --cli-jsonI
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  slow_logs.[N].collection
+    string    Database set name
+  slow_logs.[N].cost_time
+    integer    Execution time. Unit: ms
+  slow_logs.[N].database
+    string    Database name
+  slow_logs.[N].docs_returned
+    integer    The number of documents returned by the slow query.
+  slow_logs.[N].docs_scanned
+    integer    Slow query number of documents scanned.
+  slow_logs.[N].line_num
+    string    Serial number of a log line
+  slow_logs.[N].lock_time
+    integer    Wait for lock time. Unit: us
+  slow_logs.[N].log_time
+    string    Log generation time (UTC time).
+    The format is yyyy-mm-ddThh:mm:ssZ. Where T refers to the beginning of a time; Z indicates the time zone offset. For example, the Beijing time offset is +0800.
+  slow_logs.[N].node_id
+    string    ID of a node.
+  slow_logs.[N].node_name
+    string    Node name.
+  slow_logs.[N].operate_type
+    string    Statement type.
+  slow_logs.[N].whole_message
+    string    Execute the statement.
+```
 
 ## Output Examples
 
@@ -130,14 +159,6 @@ hcloud GaussDBforNoSQL ListMongodbSlowLogs --cli-profile=profileName --cli-jsonI
       "whole_message": "{\\\"responseLength\\\": 230, \\\"ts\\\": {\\\"$date\\\": 1605480486800}, \\\"ninserted\\\": 1, \\\"locks\\\": {\\\"oplog\\\": {\\\"acquireCount\\\": {\\\"w\\\": 1}}, \\\"Global\\\": {\\\"acquireCount\\\": {\\\"r\\\": 3, \\\"w\\\": 2}}, \\\"Collection\\\": {\\\"acquireCount\\\": {\\\"w\\\": 2}}, \\\"Database\\\": {\\\"acquireCount\\\": {\\\"w\\\": 3}}}, \\\"numYield\\\": 0, \\\"ns\\\": \\\"geographySpace.tiles\\\"}"
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

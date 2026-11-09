@@ -48,14 +48,14 @@ hcloud DAS BatchSendEmail --skeleton
 ```json
 {
   "body": {
-    "email": "value",
-    "obs_bucket_name": "value",
-    "service_uri": "value",
+    "email": "test@example.com",
+    "obs_bucket_name": "obs-bucket-test",
+    "service_uri": "https://das.cn-north-1.myhuaweicloud.com/das/",
     "task_id_list": [
       {}
     ],
-    "topic": "value",
-    "topic_urn": "value"
+    "topic": "test_topic",
+    "topic_urn": "urn:smn:regionId:8bad8a40e0f7462f8c1676e3f93a8183:test_topic"
   },
   "path": {
     "project_id": "value"

@@ -67,16 +67,16 @@ hcloud MSGSMS CreateSignature --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "apply_desc": "value",
-    "file_id": "value",
-    "is_involved_third": "value",
-    "power_attorney_fileid": "value",
-    "qualification_id": "value",
-    "signature_name": "value",
-    "signature_source": 1,
-    "signature_type": "value",
-    "source_title_content": "value"
+    "app_id": "9e61f59c-1a6b-4ee5-9651-5bca450694b3",
+    "apply_desc": "test",
+    "file_id": "057a76ab-1390-4268-9463-73db98cdc2e1",
+    "is_involved_third": "No",
+    "power_attorney_fileid": "057a76ab-1390-4268-9463-73db98cdc2e2",
+    "qualification_id": "string",
+    "signature_name": "auto_test789",
+    "signature_source": 0,
+    "signature_type": "NOTIFY_TYPE",
+    "source_title_content": "string"
   },
   "path": {
     "project_id": "value"

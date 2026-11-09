@@ -43,12 +43,12 @@ hcloud IMS CreateOrUpdateTags --skeleton
 ```json
 {
   "body": {
-    "image_id": "value",
+    "image_id": "string",
     "image_tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     },
-    "tag": "value"
+    "tag": "string"
   }
 }
 ```

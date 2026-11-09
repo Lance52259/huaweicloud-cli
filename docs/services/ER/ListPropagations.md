@@ -21,25 +21,25 @@
     required    string    path    企业路由器实例ID
   --route_table_id
     required    string    path    路由表ID
-  --attachment_id.[N]
-    optional    array<string>    query    连接ID
+  --attachment_id
+    optional    array    query    连接ID
   --limit
     optional    integer    query    每页返回的个数。
     取值范围：0~2000。
   --marker
     optional    string    query    上一页最后一条记录的企业路由器实例的id，为空时为查询第一页。
     使用说明：必须与limit一起使用。
-  --resource_type.[N]
-    optional    array<string>    query    - vpc：虚拟私有云
+  --resource_type
+    optional    array    query    - vpc：虚拟私有云
     - vpn：vpn网关
     - vgw：云专线的虚拟网关
     - peering：对等连接，通过云连接CC加载不同区域的企业路由器来创建“对等连接（Peering）”连接
-  --sort_dir.[N]
-    optional    array<string>    query    返回结果按照升序或降序排列，默认为asc,降序为desc
-  --sort_key.[N]
-    optional    array<string>    query    按关键字排序，默认按照id排序，可选值:id|name|state
-  --state.[N]
-    optional    array<string>    query    企业路由器实例状态
+  --sort_dir
+    optional    array    query    返回结果按照升序或降序排列，默认为asc,降序为desc
+  --sort_key
+    optional    array    query    按关键字排序，默认按照id排序，可选值:id|name|state
+  --state
+    optional    array    query    企业路由器实例状态
 ```
 
 ## 请求示例
@@ -64,21 +64,21 @@ hcloud ER ListPropagations --skeleton
     "route_table_id": "value"
   },
   "query": {
-    "attachment_id.[N]": [
+    "attachment_id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "resource_type.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_type": [
       "value1"
     ],
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "state.[N]": [
+    "state": [
       "value1"
     ]
   }
@@ -97,6 +97,42 @@ hcloud ER ListPropagations --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  propagations.[N].id
+    string    关联唯一标识
+  propagations.[N].project_id
+    string    项目ID
+  propagations.[N].er_id
+    string    企业路由器id
+  propagations.[N].route_table_id
+    string    路由表唯一标识
+  propagations.[N].attachment_id
+    string    连接唯一标识
+  propagations.[N].resource_type
+    string    连接的类型
+  propagations.[N].resource_id
+    string    连接的资源唯一标识
+  propagations.[N].route_policy.import_policy_id
+    string    入方向Ipv4协议路由策略id
+  propagations.[N].state
+    string    状态
+  propagations.[N].created_at
+    string    资源创建时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  propagations.[N].updated_at
+    string    资源更新时间
+     采用UTC时间
+     格式：YYYY-MM-DDTHH:MM:SS
+  request_id
+    string    请求ID
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页
+  page_info.current_count
+    integer    当前列表中资源数量
+```
 
 ## 输出示例
 

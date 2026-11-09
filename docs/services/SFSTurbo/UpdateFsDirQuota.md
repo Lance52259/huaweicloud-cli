@@ -44,9 +44,9 @@ hcloud SFSTurbo UpdateFsDirQuota --skeleton
 ```json
 {
   "body": {
-    "capacity": 1,
-    "inode": 1,
-    "path": "value"
+    "capacity": 0,
+    "inode": 0,
+    "path": "string"
   },
   "path": {
     "project_id": "value",

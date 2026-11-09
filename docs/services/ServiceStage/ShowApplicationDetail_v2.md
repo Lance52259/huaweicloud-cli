@@ -36,22 +36,22 @@ hcloud ServiceStage ShowApplicationDetail/v2 --cli-profile=profileName --project
 ```text
   component_count
     integer    组件个数。
-  create_time
-    integer    创建时间。
-  creator
-    string    创建人。
-  description
-    string    应用描述。
-  enterprise_project_id
-    string    企业项目ID。
+  unified_model
+    string    是否开启统一模型
   id
     string    应用ID。
   name
     string    应用名称。
+  description
+    string    应用描述。
+  creator
+    string    创建人。
   project_id
     string    项目ID。
-  unified_model
-    string    是否开启统一模型
+  enterprise_project_id
+    string    企业项目ID。
+  create_time
+    integer    创建时间。
   update_time
     integer    修改时间。
 ```
@@ -72,6 +72,26 @@ hcloud ServiceStage ShowApplicationDetail/v2 --cli-profile=profileName --project
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "unified_model": null,
   "update_time": 1571110516233
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

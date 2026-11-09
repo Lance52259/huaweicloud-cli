@@ -108,21 +108,21 @@ hcloud CCE BatchCreateAddonPrecheck/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
       "addonList": [
         {
-          "addonInstanceID": "value",
-          "addonTemplateName": "value",
-          "targetVersion": "value",
-          "type": "value",
+          "addonInstanceID": "string",
+          "addonTemplateName": "string",
+          "targetVersion": "string",
+          "type": "addonStatic",
           "values": {
             "{*}": "value"
           }
         }
       ],
-      "clusterID": "value"
+      "clusterID": "string"
     }
   },
   "path": {

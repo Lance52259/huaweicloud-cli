@@ -17,20 +17,20 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --enterprise_project_id.[N]
-    optional    array<string>    query    Specifies the enterprise project ID for querying instances.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
-  --id.[N]
-    optional    array<string>    query    Specifies the resource ID for querying instances.
+  --enterprise_project_id
+    optional    array    query    Specifies the enterprise project ID for querying instances.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
+  --id
+    optional    array    query    Specifies the resource ID for querying instances.
   --limit
     optional    integer    query    Specifies the number of records returned on each page.
     Value range: 1 to 2000
   --marker
     optional    string    query    Specifies the ID of the last resource record on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with **limit**.
-  --sort_dir.[N]
-    optional    array<string>    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
+  --sort_dir
+    optional    array    query    Specifies the sorting order of returned results. There are two options: **asc** (default) and **desc**.
   --sort_key
     optional    string    query    Specifies the sorting field.
 ```
@@ -55,21 +55,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "enterprise_project_id.[N]": [
+    "enterprise_project_id": [
       "value1"
     ],
-    "fields.[N]": [
+    "fields": [
       "value1"
     ],
-    "id.[N]": [
+    "id": [
       "value1"
     ],
-    "limit": 1,
-    "marker": "value",
-    "sort_dir.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "sort_dir": [
       "value1"
     ],
-    "sort_key": "value"
+    "sort_key": [
+      "id"
+    ]
   }
 }
 ```
@@ -86,6 +88,46 @@ hcloud DC ListLinkAggregationGroup --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+  link_aggregation_groups.[N].id
+    string    Specifies the LAG ID.
+  link_aggregation_groups.[N].tenant_id
+    string    Specifies the project ID.
+  link_aggregation_groups.[N].name
+    string    Specifies the LAG name.
+  link_aggregation_groups.[N].description
+    string    Provides supplementary information about the LAG.
+  link_aggregation_groups.[N].work_mode
+    string    Specifies the negotiation mode of the LAG: static or LACP.
+  link_aggregation_groups.[N].min_up_num
+    integer    Specifies the lower threshold of active links in a LAG. When the number of active links is smaller than the lower threshold, the LAG status changes to **Down**.
+  link_aggregation_groups.[N].device_id
+    string    Specifies the ID of the device on which the LAG is used.
+  link_aggregation_groups.[N].status
+    string    Specifies the LAG status.
+  link_aggregation_groups.[N].admin_state_up
+    boolean    Specifies the administrative status of the LAG.
+  link_aggregation_groups.[N].enterprise_project_id
+    string    Specifies the ID of the enterprise project that the LAG belongs to.
+  link_aggregation_groups.[N].apply_time
+    string    Specifies the time when the LAG was requested. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_groups.[N].create_time
+    string    Specifies the time when the LAG was created. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_groups.[N].delete_time
+    string    Specifies the time when the LAG was deleted. The UTC time format is *yyyy-MM-ddTHH:mm:ss.SSSZ*.
+  link_aggregation_groups.[N].public_border_group
+    string    Specifies the public border group corresponding to the AZ where the LAG is used.
+  page_info.previous_marker
+    string    Specifies the marker of the previous page. The value is the resource UUID.
+  page_info.current_count
+    integer    Specifies the number of resources in the current list.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the resource UUID. If the value is empty, the resource is on the last page.
+```
 
 ## Output Examples
 

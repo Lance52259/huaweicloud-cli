@@ -31,6 +31,18 @@ hcloud IdentityCenterStore GetIdentityStoreSummary --cli-profile=profileName --i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  users
+    integer    Number of created users.
+  users_quota
+    integer    User quota.
+  groups
+    integer    Number of created user groups
+  groups_quota
+    integer    User group quota.
+```
 
 ## Output Examples
 

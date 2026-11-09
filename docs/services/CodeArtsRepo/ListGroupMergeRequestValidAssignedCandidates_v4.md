@@ -38,6 +38,12 @@ hcloud CodeArtsRepo ListGroupMergeRequestValidAssignedCandidates/v4 --cli-profil
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N]
+    array<object>    用户信息
+```
 
 ## 输出示例
 

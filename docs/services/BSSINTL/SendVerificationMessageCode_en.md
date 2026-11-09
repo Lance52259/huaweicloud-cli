@@ -42,10 +42,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "email": "value",
-    "lang": "value",
+    "email": "email@website.com",
+    "lang": "en-us",
     "receiver_type": 1,
-    "timeout": 1
+    "timeout": 5
   }
 }
 ```

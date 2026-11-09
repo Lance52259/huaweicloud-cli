@@ -25,6 +25,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - FLINK_JOB: Custom image based on FlinkJob.
       - AURA_JOB: Custom image based on AuraJobV2.
     **Default Value**: N/A.
+  --category
+    required    string    body    **Parameter Description**: Custom image category.
+    **Value Range**: 
+      - RAY_BASIC: Custom image based on Ray.
+      - SPARK_JOB: Custom image based on SparkJob.
+      - SPARK_SQL: Custom image based on SparkSql.
+      - FLINK_JOB: Custom image based on FlinkJob.
+      - AURA_JOB: Custom image based on AuraJobV2.
   --image_url
     required    string    body    **Parameter Description**: Custom image URL address. Composed of image address, image name,
     **Constraints**: N/A.
@@ -92,18 +100,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "architectures": [
       {}
     ],
-    "base_image_id": "value",
-    "base_image_version_id": "value",
-    "category": "value",
+    "base_image_id": "string",
+    "base_image_version_id": "string",
+    "category": {},
     "container_softwares": [
       {
-        "name": "value",
-        "version": "value"
+        "name": "jdk",
+        "version": "1.8"
       }
     ],
-    "description": "value",
-    "image_url": "value",
-    "type": "value"
+    "description": "string",
+    "image_url": "string",
+    "type": "STABLE"
   }
 }
 ```
@@ -120,9 +128,108 @@ hcloud AIDataLake RegisterV2TenantImage --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  image_id
+    string    **Parameter Description**: Image ID.
+    **Constraints**: N/A.
+    **Value Range**: Length is 32-36 characters, combination of English letters, numbers and hyphens.
+  category
+    string    **Parameter Description**: Image category.
+    **Value Range**: String, length 0-32 characters.
+  category
+    string    **Parameter Description**: Custom image category.
+    **Value Range**: 
+      - RAY_BASIC: Custom image based on Ray.
+      - SPARK_JOB: Custom image based on SparkJob.
+      - SPARK_SQL: Custom image based on SparkSql.
+      - FLINK_JOB: Custom image based on FlinkJob.
+      - AURA_JOB: Custom image based on AuraJobV2.
+  image_registry
+    string    **Parameter Description**: Image domain name.
+    **Value Range**: String, length 0-255 characters.
+  image_namespace
+    string    **Parameter Description**: Image namespace.
+    **Value Range**: String, length 0-64 characters.
+  image_name
+    string    **Parameter Description**: Image name.
+    **Value Range**: String, length 0-128 characters.
+  visibility
+    string    **Parameter Description**: Visibility.
+    **Value Range**: 
+      - PRIVATE: Private. Created by the user.
+      - PUBLIC: Public. Queries all public images, including those created by other users.
+```
 
 ## Output Examples
 
+### Successful response example (HTTP 200)
+
+```json
+{
+  "category": {},
+  "image_id": "string",
+  "image_name": "string",
+  "image_namespace": "string",
+  "image_registry": "string",
+  "visibility": "string"
+}
+```
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

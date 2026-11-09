@@ -81,8 +81,8 @@ hcloud CFW BatchUpdateAclRuleActions --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "object_id": "value",
+    "action": "string",
+    "object_id": "string",
     "rule_ids": [
       {}
     ]

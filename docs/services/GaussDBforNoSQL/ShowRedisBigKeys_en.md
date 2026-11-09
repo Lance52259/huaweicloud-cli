@@ -68,8 +68,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "key_types": [
       {}
     ],
-    "limit": 1,
-    "offset": 1
+    "limit": 0,
+    "offset": 0
   },
   "path": {
     "instance_id": "value",
@@ -90,6 +90,42 @@ hcloud GaussDBforNoSQL ShowRedisBigKeys --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  count
+    integer    **Definition**
+    Total number of big keys
+    **Range**
+    N/A
+  keys.[N].db_id
+    integer    **Definition**
+    Database where a big key is located.
+    **Range**
+    N/A
+  keys.[N].key_name
+    string    **Definition**
+    Big key name.
+    **Range**
+    N/A
+  keys.[N].key_size
+    integer    **Definition**
+    Big key length.
+    **Range**
+    N/A
+  keys.[N].key_type
+    string    **Definition**
+    Big key type.
+    **Range**
+    - exhash is also added to the value range of key_types.
+    - string
+    - hash
+    - list
+    - zset
+    - set
+    - exhash
+    - stream
+```
 
 ## Output Examples
 
@@ -106,22 +142,6 @@ hcloud GaussDBforNoSQL ShowRedisBigKeys --cli-profile=profileName --cli-jsonInpu
       "key_type": "String"
     }
   ]
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

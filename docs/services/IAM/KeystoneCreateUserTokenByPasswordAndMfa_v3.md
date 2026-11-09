@@ -72,27 +72,27 @@ hcloud IAM KeystoneCreateUserTokenByPasswordAndMfa/v3 --skeleton
         "password": {
           "user": {
             "domain": {
-              "name": "value"
+              "name": "IAMDomain"
             },
-            "name": "value",
-            "password": "value"
+            "name": "IAMUser",
+            "password": "IAMPassword"
           }
         },
         "totp": {
           "user": {
-            "id": "value",
-            "passcode": "value"
+            "id": "7116d09f88fa41908676fdd4b039e95b",
+            "passcode": "*********"
           }
         }
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "d78cbac186b744899480f25bd022f468",
+          "name": "IAMDomain"
         },
         "project": {
-          "id": "value",
-          "name": "value"
+          "id": "aa2d97d7e62c4b7da3ffdfc11551f878",
+          "name": "cn-north-1"
         }
       }
     }

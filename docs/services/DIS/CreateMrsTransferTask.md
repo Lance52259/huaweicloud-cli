@@ -102,19 +102,19 @@ hcloud DIS CreateMrsTransferTask --skeleton
 ```json
 {
   "body": {
-    "destination_type": "value",
+    "destination_type": "OBS",
     "mrs_destination_descriptor": {
-      "agency_name": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "file_prefix": "value",
-      "hdfs_prefix_folder": "value",
-      "mrs_cluster_id": "value",
-      "mrs_cluster_name": "value",
-      "mrs_hdfs_path": "value",
-      "obs_bucket_path": "value",
-      "retry_duration": "value",
-      "task_name": "value"
+      "agency_name": "string",
+      "consumer_strategy": "LATEST",
+      "deliver_time_interval": 0,
+      "file_prefix": "string",
+      "hdfs_prefix_folder": "string",
+      "mrs_cluster_id": "string",
+      "mrs_cluster_name": "string",
+      "mrs_hdfs_path": "string",
+      "obs_bucket_path": "string",
+      "retry_duration": "string",
+      "task_name": "string"
     }
   },
   "path": {

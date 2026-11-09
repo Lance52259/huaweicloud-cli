@@ -31,6 +31,46 @@ hcloud DDM ShowConfiguration --cli-profile=profileName --project_id=value --conf
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  configuration_parameters.[N].description
+    string    Parameter description.
+  configuration_parameters.[N].name
+    string    Parameter name.
+  configuration_parameters.[N].readonly
+    boolean    Whether the parameter is read-only. The value can be:
+    
+    false: indicates that the parameter is not read-only.
+    true: indicates that the parameter is read-only.
+  configuration_parameters.[N].restart_required
+    boolean    Whether a restart is required. The value can be:
+    
+    false: indicates that a restart is not required.
+    true: indicates that a restart is required.
+  configuration_parameters.[N].type
+    string    Parameter type. The value can be string, integer, boolean, list, or float.
+  configuration_parameters.[N].value
+    string    Parameter value.
+  configuration_parameters.[N].value_range
+    string    Indicates the parameter value range. If the type is integer, the value is 0 or 1. If the type is boolean, the value is true or false.
+  created
+    string    Creation time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  datastore_name
+    string    Database name.
+  description
+    string    Description.
+  id
+    string    Parameter template ID.
+  name
+    string    Parameter template name.
+  updated
+    string    Update time. The format is yyyy-MM-ddTHH:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time. Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+```
 
 ## Output Examples
 

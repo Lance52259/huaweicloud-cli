@@ -189,47 +189,47 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "vault": {
       "auto_bind": true,
       "auto_expand": true,
-      "backup_policy_id": "value",
+      "backup_policy_id": "string",
       "billing": {
-        "charging_mode": "value",
-        "cloud_type": "value",
-        "consistent_level": "value",
-        "console_url": "value",
+        "charging_mode": "string",
+        "cloud_type": "string",
+        "consistent_level": "string",
+        "console_url": "string",
         "is_auto_pay": true,
         "is_auto_renew": true,
         "is_double_az": true,
         "is_multi_az": true,
-        "object_type": "value",
-        "order_id": "value",
-        "period_num": 1,
-        "period_type": "value",
-        "promotion_info": "value",
-        "protect_type": "value",
-        "purchase_mode": "value",
-        "size": 1
+        "object_type": "string",
+        "order_id": "string",
+        "period_num": 0,
+        "period_type": "year",
+        "promotion_info": "string",
+        "protect_type": "string",
+        "purchase_mode": "string",
+        "size": 0
       },
       "bind_rules": {
         "tags": [
           {
-            "key": "value",
-            "value": "value"
+            "key": "string",
+            "value": "string"
           }
         ]
       },
       "cross_account": true,
       "data_encryption": {
-        "cmkid": "value",
-        "encrypted_algorithm": "value"
+        "cmkid": "string",
+        "encrypted_algorithm": "string"
       },
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "locked": true,
-      "name": "value",
+      "name": "string",
       "parameters": {
         "combined_order": {
-          "combined_order_ecs_num": 1,
-          "combined_order_id": "value",
-          "combined_order_num": 1
+          "combined_order_ecs_num": 0,
+          "combined_order_id": "string",
+          "combined_order_num": 0
         }
       },
       "resources": [
@@ -240,24 +240,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             ],
             "include_volumes": [
               {
-                "id": "value",
-                "os_version": "value"
+                "id": "string",
+                "os_version": "string"
               }
             ]
           },
-          "id": "value",
-          "name": "value",
-          "type": "value"
+          "id": "string",
+          "name": "string",
+          "type": "string"
         }
       ],
       "smn_notify": true,
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "threshold": 1
+      "threshold": 0
     }
   },
   "path": {

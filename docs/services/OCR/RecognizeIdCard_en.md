@@ -133,14 +133,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "detect_interim": true,
     "detect_reproduce": true,
     "detect_tampering": true,
-    "image": "value",
+    "image": "string",
     "return_adjusted_image": true,
     "return_portrait_image": true,
     "return_portrait_location": true,
     "return_text_location": true,
     "return_verification": true,
-    "side": "value",
-    "url": "value"
+    "side": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

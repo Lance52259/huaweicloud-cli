@@ -30,6 +30,12 @@ hcloud IAM DeleteServiceLinkedAgencyV5/v5 --cli-profile=profileName --agency_id=
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  deletion_task_id
+    string    删除任务ID。
+```
 
 ## 输出示例
 

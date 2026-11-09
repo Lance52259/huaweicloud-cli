@@ -50,16 +50,16 @@ hcloud IDT SwitchLifecycleTemplateXdmSearchServDefine --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
+      "id": 0,
       "lifecycleState": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       },
       "lifecycleTemplate": {
-        "clazz": "value",
-        "id": 1
+        "clazz": "string",
+        "id": 0
       }
     }
   },

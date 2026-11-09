@@ -67,9 +67,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "change_mode": "value",
+    "change_mode": "offline",
     "force_backup": true,
-    "target_flavor_id": "value"
+    "target_flavor_id": "string"
   },
   "path": {
     "cluster_id": "value",

@@ -167,12 +167,12 @@ hcloud GaussDB SetHtapQueryQueuesRule --skeleton
 {
   "body": {
     "query_queue_rule": {
-      "enable_query_queue_select": "value",
-      "query_queue_concurrency_limit": 1,
-      "query_queue_cpu_used_pct_limit": 1,
-      "query_queue_max_queued_queries": 1,
-      "query_queue_mem_used_pct_limit": 1,
-      "query_queue_pending_timeout_second": 1
+      "enable_query_queue_select": "string",
+      "query_queue_concurrency_limit": 0,
+      "query_queue_cpu_used_pct_limit": 0,
+      "query_queue_max_queued_queries": 0,
+      "query_queue_mem_used_pct_limit": 0,
+      "query_queue_pending_timeout_second": 0
     }
   },
   "path": {

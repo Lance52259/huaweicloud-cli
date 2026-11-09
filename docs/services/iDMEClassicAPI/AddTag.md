@@ -143,11 +143,11 @@ hcloud iDMEClassicAPI AddTag --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "modifier": "value",
-      "objectId": "value",
-      "tagId": "value"
+      "modifier": "string",
+      "objectId": "1",
+      "tagId": "609779121987260416"
     }
   },
   "path": {

@@ -51,8 +51,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "events": [
           {}
         ],
-        "prefix": "value",
-        "suffix": "value"
+        "prefix": "string",
+        "suffix": "string"
       }
     }
   },

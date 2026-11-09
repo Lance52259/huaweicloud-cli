@@ -34,6 +34,40 @@ hcloud CC ShowCloudConnectionStaticRoute/v3 --cli-profile=profileName --cloud_co
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  static_route.id
+    string    实例ID。
+  static_route.domain_id
+    string    实例所属账号ID。
+  static_route.cloud_connection_id
+    string    云连接实例ID。
+  static_route.segment_id
+    string    云连接的平面Id。
+  static_route.description
+    string    实例描述。不支持 <>。
+  static_route.state
+    string    云连接静态路由状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  static_route.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  static_route.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  static_route.destination
+    string    目的地址。
+  static_route.attachments.[N]
+    array<string>    下一跳连接的列表。
+  static_route.is_blackhole
+    boolean    是否为黑洞路由，默认为false
+```
 
 ## 输出示例
 

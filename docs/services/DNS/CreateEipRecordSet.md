@@ -61,16 +61,16 @@ hcloud DNS CreateEipRecordSet --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "ptrdname": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "ptrdname": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "ttl": 1
+    "ttl": 0
   },
   "path": {
     "floatingip_id": "value",

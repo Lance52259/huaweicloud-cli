@@ -78,6 +78,18 @@ hcloud DDM ShowTmlogInfos --cli-profile=profileName --project_id=value --instanc
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tmlogs.[N].file_list.[N]
+    array<string>    Compressed file list.
+  tmlogs.[N].node_id
+    string    Node ID
+  tmlogs.[N].tmlog_size
+    number    Size of a TMLOG file (MB)
+  total
+    integer    Total number of TMLOG nodes found
+```
 
 ## Output Examples
 

@@ -21,14 +21,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID in the path
   --edge_site_id
     optional    string    query    Edge site ID
-  --id.[N]
-    optional    array<string>    query    Filter by ID. Multiple values can be used for query in the format of *id=xxx&id=xxx*.
+  --id
+    optional    array    query    Filter by ID. Multiple values can be used for query in the format of *id=xxx&id=xxx*.
   --limit
     optional    integer    query    Page size
   --marker
     optional    string    query    Pagination identifier
-  --status.[N]
-    optional    array<string>    query    Query by server status. Multiple values are supported for query.
+  --status
+    optional    array    query    Query by server status. Multiple values are supported for query.
 ```
 
 ## Examples
@@ -52,12 +52,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   },
   "query": {
     "edge_site_id": "value",
-    "id.[N]": [
+    "id": [
       "value1"
     ],
     "limit": 1,
     "marker": "value",
-    "status.[N]": [
+    "status": [
       "value1"
     ]
   }
@@ -79,84 +79,89 @@ hcloud CloudPond ListServers/v2 --cli-profile=profileName --cli-jsonInput=reques
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
+  servers.[N].id
+    string    Resource ID.
+  servers.[N].domain_id
+    string    Account ID
+  servers.[N].edge_site_id
+    string    Site ID
+  servers.[N].name
+    string    Name
+  servers.[N].status
+    string    - **PENDING_PAYMENT**: Pending payment
+    - **DELIVERING**: Delivering
+    - **USING**: Using
+  servers.[N].offering_id
+    string    Offering ID
+  servers.[N].spec.id
+    string    Server specification ID.
+  servers.[N].spec.name
+    string    Server specification name
+  servers.[N].spec.server_type
+    string    Server type.
+    **COMPUTE**: compute server
+    **NETWORK**: network server
+    **BLOCK_STORAGE**: disk storage server
+  servers.[N].spec.flavor_type
+    string    Server resource flavor type.
+  servers.[N].spec.performance_type
+    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
+  servers.[N].spec.power
+    integer    Rack power (w).
+  servers.[N].spec.unit
+    integer    Device height (U spaces).
+  servers.[N].spec.vcpus
+    integer    The number of available vCPU cores.
+  servers.[N].spec.memory
+    integer    Available memory size (GB).
+  servers.[N].spec.storage_capacity
+    integer    Available storage capacity (TiB).
+  servers.[N].spec.cpu_name
+    string    Name
+  servers.[N].spec.cpu_architecture
+    string    CPU architecture
+  servers.[N].market_options.charge_mode
+    string    Billing mode.
+    - **prepaid**: yearly/monthly
+  servers.[N].market_options.prepaid_options.order_id
+    string    Order ID
+  servers.[N].market_options.prepaid_options.product_id
+    string    Product ID
+  servers.[N].market_options.prepaid_options.pay_mode
+    string    Yearly/Monthly payment.
+    - **FULL**: full upfront
+    - **HALF**: half upfront
+    - **PAID_BY_YEAR**: Yearly
+    - **ZERO_PAID_BY_YEAR**: zero upfront, yearly
+  servers.[N].market_options.strategies.[N].status
+    string    O&M status:
+    - **FREEZE**: frozen
+  servers.[N].market_options.strategies.[N].scene
+    string    Resource operations status:
+    **ARREAR**: The account is in arrears.
+    **POLICE**: public security.
+    **ILLEGAL**: violation scenario.
+    **VERIFY**: The resource is frozen because the user fails to pass the real-name authentication.
+  servers.[N].market_options.strategies.[N].effect
+    string    Resource operations:
+    **DELETABLE**: deletable
+    **UNDELETABLE**: unable to delete
+  servers.[N].location
     string    -
-  page_info.current_count
-    integer    Number of records on the current page
+  servers.[N].location.rack_id
+    string    Rack ID.
+  servers.[N].location.start_index
+    integer    Start U space.
+  servers.[N].location.unit
+    integer    U spaces.
+  servers.[N].created_at
+    string    Creation time
+  servers.[N].updated_at
+    string    Update time
   page_info.next_marker
     string    Next page marker
-  servers
-    array    Server list.
-  servers.created_at
-    string    Creation time
-  servers.domain_id
-    string    Account ID
-  servers.edge_site_id
-    string    Site ID
-  servers.id
-    string    Resource ID.
-  servers.location
-    string    -
-  servers.location.rack_id
-    string    Rack ID.
-  servers.location.start_index
-    integer    Start U space.
-  servers.location.unit
-    integer    U spaces.
-  servers.market_options
-    string    -
-  servers.market_options.charge_mode
-    string    -
-  servers.market_options.prepaid_options
-    string    -
-  servers.market_options.prepaid_options.order_id
-    string    Order ID
-  servers.market_options.prepaid_options.pay_mode
-    string    -
-  servers.market_options.prepaid_options.product_id
-    string    Product ID
-  servers.market_options.strategies
-    array    The list of sales policies.
-  servers.market_options.strategies.effect
-    string    -
-  servers.market_options.strategies.scene
-    string    -
-  servers.market_options.strategies.status
-    string    -
-  servers.name
-    string    Name
-  servers.offering_id
-    string    Offering ID
-  servers.spec
-    string    -
-  servers.spec.cpu_architecture
-    string    CPU architecture
-  servers.spec.cpu_name
-    string    Name
-  servers.spec.flavor_type
-    string    Server resource flavor type.
-  servers.spec.id
-    string    Server specification ID.
-  servers.spec.memory
-    integer    Available memory size (GB).
-  servers.spec.name
-    string    Server specification name
-  servers.spec.performance_type
-    string    Types of server specifications, for example, general computing, cloud desktop, and gateway.
-  servers.spec.power
-    integer    Rack power (w).
-  servers.spec.server_type
-    string    -
-  servers.spec.storage_capacity
-    integer    Available storage capacity (TiB).
-  servers.spec.unit
-    integer    Device height (U spaces).
-  servers.spec.vcpus
-    integer    The number of available vCPU cores.
-  servers.status
-    string    -
-  servers.updated_at
-    string    Update time
+  page_info.current_count
+    integer    Number of records on the current page
 ```
 
 ## Output Examples

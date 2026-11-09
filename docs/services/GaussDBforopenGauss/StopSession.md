@@ -88,9 +88,9 @@ hcloud GaussDBforopenGauss StopSession --skeleton
 ```json
 {
   "body": {
-    "component_id": "value",
-    "instance_id": "value",
-    "node_id": "value",
+    "component_id": "dn_6001",
+    "instance_id": "2f4d69e1170c4b129682773743c679e4in14",
+    "node_id": "913966d38e554c8489e0a7cecab4099dno14",
     "session_ids": [
       {}
     ]

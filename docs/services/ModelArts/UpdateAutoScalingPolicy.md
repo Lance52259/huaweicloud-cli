@@ -54,10 +54,10 @@ hcloud ModelArts UpdateAutoScalingPolicy --skeleton
   "body": {
     "rules": [
       {
-        "disable": true,
-        "rule_name": "value",
-        "schedule": "value",
-        "target_replicas": 1
+        "disable": false,
+        "rule_name": "autoscalingrule001",
+        "schedule": "0 0 * * *",
+        "target_replicas": 2
       }
     ]
   },

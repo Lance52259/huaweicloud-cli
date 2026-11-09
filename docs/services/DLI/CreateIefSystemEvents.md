@@ -49,12 +49,12 @@ hcloud DLI CreateIefSystemEvents --skeleton
 {
   "body": {
     "data": {
-      "attributes": "value",
-      "event_type": "value",
-      "name": "value",
-      "operation": "value",
-      "timestamp": 1,
-      "topic": "value"
+      "attributes": "string",
+      "event_type": "string",
+      "name": "string",
+      "operation": "string",
+      "timestamp": 0,
+      "topic": "string"
     }
   },
   "path": {
@@ -75,6 +75,14 @@ hcloud DLI CreateIefSystemEvents --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  is_success
+    boolean    执行请求是否成功。“true”表示请求执行成功。
+  message
+    string    系统提示信息，执行成功时，信息可能为空。
+```
 
 ## 输出示例
 

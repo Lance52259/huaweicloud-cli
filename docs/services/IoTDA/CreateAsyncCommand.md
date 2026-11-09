@@ -64,11 +64,13 @@ hcloud IoTDA CreateAsyncCommand --skeleton
 ```json
 {
   "body": {
-    "command_name": "value",
-    "expire_time": 1,
-    "paras": "value",
-    "send_strategy": "value",
-    "service_id": "value"
+    "command_name": "ON_OFF",
+    "expire_time": 0,
+    "paras": {
+      "value": "ON"
+    },
+    "send_strategy": "immediately",
+    "service_id": "Switch"
   },
   "path": {
     "device_id": "value",

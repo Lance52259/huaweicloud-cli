@@ -55,17 +55,17 @@ hcloud DataArtsStudio ListSecurityUserTablePermission --skeleton
 {
   "body": {
     "proposer": {
-      "id": "value",
-      "name": "value",
-      "type": 1
+      "id": "c0d7abd912d840f0bd3e03eba249a0fc",
+      "name": "lyh",
+      "type": 0
     },
     "table_list": [
       {
-        "cluster_id": "value",
-        "database_name": "value",
-        "datasource_type": "value",
-        "schema_name": "value",
-        "table_name": "value"
+        "cluster_id": "ddba4908-0316-4676-af32-313e9f25f322",
+        "database_name": "dls",
+        "datasource_type": "HIVE",
+        "schema_name": "string",
+        "table_name": "dls_hive_samples_101"
       }
     ]
   },

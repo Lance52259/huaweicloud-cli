@@ -376,10 +376,10 @@ hcloud IEF CreateDeployments --skeleton
   "body": {
     "deployment": {
       "annotations": {
-        "autonomy_edge_selector": "value",
-        "ring_controller": "value"
+        "autonomy_edge_selector": "string",
+        "ring_controller": "string"
       },
-      "replicas": 1,
+      "replicas": 0,
       "template": {
         "affinity": {
           "nodeAffinity": {
@@ -388,15 +388,15 @@ hcloud IEF CreateDeployments --skeleton
                 "preference": {
                   "matchExpressions": [
                     {
-                      "key": "value",
-                      "operator": "value",
+                      "key": "string",
+                      "operator": "string",
                       "values": [
                         {}
                       ]
                     }
                   ]
                 },
-                "weight": 1
+                "weight": 0
               }
             ],
             "requiredDuringSchedulingIgnoredDuringExecution": {
@@ -404,8 +404,8 @@ hcloud IEF CreateDeployments --skeleton
                 {
                   "matchExpressions": [
                     {
-                      "key": "value",
-                      "operator": "value",
+                      "key": "string",
+                      "operator": "string",
                       "values": [
                         {}
                       ]
@@ -422,8 +422,8 @@ hcloud IEF CreateDeployments --skeleton
                   "labelSelector": {
                     "matchExpressions": [
                       {
-                        "key": "value",
-                        "operator": "value",
+                        "key": "string",
+                        "operator": "string",
                         "values": [
                           {}
                         ]
@@ -436,9 +436,9 @@ hcloud IEF CreateDeployments --skeleton
                   "namespaces": [
                     {}
                   ],
-                  "topologyKey": "value"
+                  "topologyKey": "string"
                 },
-                "weight": 1
+                "weight": 0
               }
             ],
             "requiredDuringSchedulingIgnoredDuringExecution": [
@@ -446,8 +446,8 @@ hcloud IEF CreateDeployments --skeleton
                 "labelSelector": {
                   "matchExpressions": [
                     {
-                      "key": "value",
-                      "operator": "value",
+                      "key": "string",
+                      "operator": "string",
                       "values": [
                         {}
                       ]
@@ -460,7 +460,7 @@ hcloud IEF CreateDeployments --skeleton
                 "namespaces": [
                   {}
                 ],
-                "topologyKey": "value"
+                "topologyKey": "string"
               }
             ]
           },
@@ -471,8 +471,8 @@ hcloud IEF CreateDeployments --skeleton
                   "labelSelector": {
                     "matchExpressions": [
                       {
-                        "key": "value",
-                        "operator": "value",
+                        "key": "string",
+                        "operator": "string",
                         "values": [
                           {}
                         ]
@@ -485,9 +485,9 @@ hcloud IEF CreateDeployments --skeleton
                   "namespaces": [
                     {}
                   ],
-                  "topologyKey": "value"
+                  "topologyKey": "string"
                 },
-                "weight": 1
+                "weight": 0
               }
             ],
             "requiredDuringSchedulingIgnoredDuringExecution": [
@@ -495,8 +495,8 @@ hcloud IEF CreateDeployments --skeleton
                 "labelSelector": {
                   "matchExpressions": [
                     {
-                      "key": "value",
-                      "operator": "value",
+                      "key": "string",
+                      "operator": "string",
                       "values": [
                         {}
                       ]
@@ -509,18 +509,18 @@ hcloud IEF CreateDeployments --skeleton
                 "namespaces": [
                   {}
                 ],
-                "topologyKey": "value"
+                "topologyKey": "string"
               }
             ]
           }
         },
         "configs": {
-          "dns_policy": "value",
+          "dns_policy": "string",
           "host_network": true,
           "host_pid": true,
           "migration": true,
-          "restart_policy": "value",
-          "toleration_seconds": 1
+          "restart_policy": "string",
+          "toleration_seconds": 0
         },
         "containers": [
           {
@@ -532,61 +532,61 @@ hcloud IEF CreateDeployments --skeleton
             ],
             "envs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
             ],
-            "image_url": "value",
+            "image_url": "string",
             "liveness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
-            "name": "value",
-            "npu_type": "value",
+            "name": "string",
+            "npu_type": "string",
             "ports": [
               {
-                "container_port": 1,
-                "host_ip": "value",
-                "host_port": 1,
+                "container_port": 0,
+                "host_ip": "string",
+                "host_port": 0,
                 "host_port_range": {
-                  "max_port": 1,
-                  "min_port": 1
+                  "max_port": 0,
+                  "min_port": 0
                 }
               }
             ],
             "privileged": true,
             "readiness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "resources": {
               "limits": {
@@ -596,16 +596,16 @@ hcloud IEF CreateDeployments --skeleton
                 "{*}": "value"
               }
             },
-            "run_as_user": 1,
-            "version": "value",
+            "run_as_user": 0,
+            "version": "string",
             "volumes": [
               {
-                "default_mode": 1,
-                "destination": "value",
-                "name": "value",
+                "default_mode": 0,
+                "destination": "string",
+                "name": "string",
                 "read_only": true,
-                "source": "value",
-                "type": "value"
+                "source": "string",
+                "type": "string"
               }
             ]
           }
@@ -620,61 +620,61 @@ hcloud IEF CreateDeployments --skeleton
             ],
             "envs": [
               {
-                "field_path": "value",
-                "name": "value",
-                "value": "value",
+                "field_path": "string",
+                "name": "string",
+                "value": "string",
                 "value_from": {
                   "configmap": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   },
                   "secret": {
-                    "key": "value",
-                    "name": "value"
+                    "key": "string",
+                    "name": "string"
                   }
                 }
               }
             ],
-            "image_url": "value",
+            "image_url": "string",
             "liveness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
-            "name": "value",
-            "npu_type": "value",
+            "name": "string",
+            "npu_type": "string",
             "ports": [
               {
-                "container_port": 1,
-                "host_ip": "value",
-                "host_port": 1,
+                "container_port": 0,
+                "host_ip": "string",
+                "host_port": 0,
                 "host_port_range": {
-                  "max_port": 1,
-                  "min_port": 1
+                  "max_port": 0,
+                  "min_port": 0
                 }
               }
             ],
             "privileged": true,
             "readiness_probe": {
               "exec": {
-                "command": "value"
+                "command": "string"
               },
               "http_get": {
-                "host": "value",
-                "path": "value",
-                "port": 1,
-                "scheme": "value"
+                "host": "string",
+                "path": "string",
+                "port": 0,
+                "scheme": "string"
               },
-              "initial_delay_seconds": 1,
-              "timeout_seconds": 1
+              "initial_delay_seconds": 0,
+              "timeout_seconds": 0
             },
             "resources": {
               "limits": {
@@ -684,33 +684,33 @@ hcloud IEF CreateDeployments --skeleton
                 "{*}": "value"
               }
             },
-            "run_as_user": 1,
-            "version": "value",
+            "run_as_user": 0,
+            "version": "string",
             "volumes": [
               {
-                "default_mode": 1,
-                "destination": "value",
-                "name": "value",
+                "default_mode": 0,
+                "destination": "string",
+                "name": "string",
                 "read_only": true,
-                "source": "value",
-                "type": "value"
+                "source": "string",
+                "type": "string"
               }
             ]
           }
         ]
       }
     },
-    "description": "value",
-    "group_id": "value",
-    "name": "value",
+    "description": "string",
+    "group_id": "string",
+    "name": "string",
     "node_ids": [
       {}
     ],
-    "source": "value",
+    "source": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

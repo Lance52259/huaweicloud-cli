@@ -65,17 +65,17 @@ hcloud NAT ListPrivateNatsByTags --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": "value",
+    "action": "filter",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -83,16 +83,16 @@ hcloud NAT ListPrivateNatsByTags --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
       }
     ],
-    "offset": "value",
+    "offset": "string",
     "tags": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]
@@ -100,7 +100,7 @@ hcloud NAT ListPrivateNatsByTags --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "key1",
         "values": [
           {}
         ]

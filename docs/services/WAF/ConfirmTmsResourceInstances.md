@@ -78,17 +78,17 @@ hcloud WAF ConfirmTmsResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": 1,
+    "action": "string",
+    "limit": 0,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,16 +96,16 @@ hcloud WAF ConfirmTmsResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "offset": 1,
+    "offset": 0,
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -113,7 +113,7 @@ hcloud WAF ConfirmTmsResourceInstances --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -121,13 +121,13 @@ hcloud WAF ConfirmTmsResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "without_any_tag": "value"
+    "without_any_tag": "string"
   },
   "path": {
     "project_id": "value",

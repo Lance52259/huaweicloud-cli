@@ -100,8 +100,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "proxy_id": "value",
-    "schedule_type": "value"
+    "proxy_id": "string",
+    "schedule_type": "string"
   },
   "path": {
     "instance_id": "value",

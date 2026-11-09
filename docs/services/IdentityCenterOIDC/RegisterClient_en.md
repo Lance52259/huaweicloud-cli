@@ -46,8 +46,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "client_name": "value",
-    "client_type": "value",
+    "client_name": "string",
+    "client_type": "public",
     "grant_types": [
       {}
     ],
@@ -57,7 +57,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "scopes": [
       {}
     ],
-    "token_endpoint_auth_method": "value"
+    "token_endpoint_auth_method": "client_secret_post"
   }
 }
 ```
@@ -74,6 +74,24 @@ hcloud IdentityCenterOIDC RegisterClient --cli-profile=profileName --cli-jsonInp
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  client_info.authorization_endpoint
+    string    Authorization endpoint requested from a client
+  client_info.client_id
+    string    Unique ID of a client application
+  client_info.client_id_issued_at
+    integer    Registration time of the client ID and secret key
+  client_info.client_secret
+    string    Secret string generated for the client to obtain authorization from services in subsequent calls
+  client_info.client_secret_expires_at
+    integer    Expiration time of the client ID and secret key
+  client_info.token_endpoint
+    string    Endpoint from which a client can obtain an access token
+  client_info.scopes.[N]
+    array<string>    List of registered scopes for subsequent authorization of access tokens for a client
+```
 
 ## Output Examples
 

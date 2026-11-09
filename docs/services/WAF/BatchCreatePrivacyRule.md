@@ -97,13 +97,13 @@ hcloud WAF BatchCreatePrivacyRule --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "index": "value",
+    "category": "params",
+    "description": "string",
+    "index": "test",
     "policy_ids": [
       {}
     ],
-    "url": "value"
+    "url": "/admin"
   },
   "path": {
     "project_id": "value"

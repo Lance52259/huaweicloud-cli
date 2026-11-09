@@ -58,6 +58,77 @@ hcloud CDN ShowStatsConfigs/v2 --cli-profile=profileName --config_type=1
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total
+    integer    **参数解释：**
+    统计配置数量
+    **取值范围：**
+    不涉及
+  data.[N].config_type
+    integer    **参数解释：**
+    配置类型
+    **取值范围：**
+    - 0：热点统计
+    - 1：ces上报
+  data.[N].resource_type
+    string    **参数解释：**
+    资源类型
+    **取值范围：**
+    - domain：域名，对应resource_name需配置为域名
+    - account：账号，对应resource_name需配置为账号
+  data.[N].resource_name
+    string    **参数解释：**
+    资源名称
+    > 账号或域名
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    多个域名以英文逗号分隔
+  data.[N].config_info.url.enable
+    boolean    **参数解释：**
+    配置开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：打开
+    - false：关闭
+    **默认取值：**
+    不涉及
+  data.[N].config_info.url.limit
+    integer    **参数解释：**
+    热点统计配置指标的上报数量
+    > 如top_url 100、top_url 1000
+    
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-2000
+    **默认取值：**
+    不涉及
+  data.[N].config_info.url.sort_by_code
+    boolean    **参数解释：**
+    热点统计类指标是否支持按状态码上报
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：热点统计类指标支持按状态码上报
+    - false：热点统计类指标不支持按状态码上报
+    **默认取值：**
+    不涉及
+  data.[N].config_info.ua.enable
+    boolean    **参数解释：**
+    配置开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - true：打开
+    - false：关闭
+    **默认取值：**
+    不涉及
+```
 
 ## 输出示例
 
@@ -83,16 +154,6 @@ hcloud CDN ShowStatsConfigs/v2 --cli-profile=profileName --config_type=1
     }
   ],
   "total": 1
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

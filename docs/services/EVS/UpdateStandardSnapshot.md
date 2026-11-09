@@ -75,9 +75,9 @@ hcloud EVS UpdateStandardSnapshot --skeleton
 {
   "body": {
     "snapshot": {
-      "description": "value",
+      "description": "string",
       "instant_access": true,
-      "name": "value"
+      "name": "string"
     }
   },
   "path": {

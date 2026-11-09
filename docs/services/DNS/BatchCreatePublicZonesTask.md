@@ -55,7 +55,7 @@ hcloud DNS BatchCreatePublicZonesTask --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "string",
     "zone_names": [
       {}
     ]

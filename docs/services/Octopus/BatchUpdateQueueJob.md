@@ -45,8 +45,8 @@ hcloud Octopus BatchUpdateQueueJob --skeleton
     "ids": [
       {}
     ],
-    "priority": 1,
-    "queue_type": "value"
+    "priority": 0,
+    "queue_type": "PROCESSOR(算子作业)"
   },
   "path": {
     "project_id": "value"

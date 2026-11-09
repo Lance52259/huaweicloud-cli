@@ -27,6 +27,16 @@ hcloud RGC ListPredefinedTemplates --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  templates.[N].template_name
+    string    模板名称。
+  templates.[N].template_description
+    string    模板描述。
+  templates.[N].template_category
+    string    模板类别
+```
 
 ## 输出示例
 

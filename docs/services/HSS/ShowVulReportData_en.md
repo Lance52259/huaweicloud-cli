@@ -136,16 +136,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_value": "value",
-    "group_name": "value",
-    "handle_status": "value",
+    "asset_value": "string",
+    "group_name": "string",
+    "handle_status": "string",
     "host_ids": [
       {}
     ],
-    "host_ip": "value",
-    "host_name": "value",
-    "severity_level": "value",
-    "status": "value"
+    "host_ip": "string",
+    "host_name": "string",
+    "severity_level": "string",
+    "status": "string"
   },
   "path": {
     "project_id": "value"

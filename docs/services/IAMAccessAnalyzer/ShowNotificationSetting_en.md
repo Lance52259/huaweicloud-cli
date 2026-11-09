@@ -29,6 +29,34 @@ hcloud IAMAccessAnalyzer ShowNotificationSetting --cli-profile=profileName --not
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Unique identifier of the message notification configuration.
+  urn
+    string    Unique resource identifier of the message notification configuration.
+  analyzer_id
+    string    Unique identifier of an analyzer
+  analyzer_name
+    string    Name of an analyzer
+  analyzer_type
+    string    Type of an access analyzer.
+    - **account**: account-level external access analyzer
+    - **organization**: organization-level external access analyzer
+    - **account_unused_access**: account-level unused access analyzer
+    - **organization_unused_access**: organization-level unused access analyzer
+    - **account_privilege_escalation**: account-level privilege escalation access analyzer
+    - **account_iam_best_practice**: account-level IAM best practice analyzer
+  mc_switch
+    boolean    Whether to enable message notifications.
+  smn_topic_urns.[N]
+    array<string>    URN list of SMN topics configured for message notifications.
+  created_at
+    string    Time when the message notification configuration is created.
+  updated_at
+    string    Time when the message notification configuration was last updated.
+```
 
 ## Output Examples
 

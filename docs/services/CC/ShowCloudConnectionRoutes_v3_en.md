@@ -34,6 +34,30 @@ hcloud CC ShowCloudConnectionRoutes/v3 --cli-profile=profileName --domain_id=val
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  cloud_connection_route.id
+    string    Instance ID.
+  cloud_connection_route.cloud_connection_id
+    string    Cloud connection ID.
+  cloud_connection_route.domain_id
+    string    ID of the account that the instance belongs to.
+  cloud_connection_route.instance_id
+    string    ID of the network instance (VPC or virtual gateway).
+  cloud_connection_route.project_id
+    string    Project ID.
+  cloud_connection_route.region_id
+    string    Region ID.
+  cloud_connection_route.destination
+    string    Destination.
+  cloud_connection_route.type
+    string    Type of the network instance that the next hop of a route points to.
+    - **VPC**: a VPC
+    - **VGW**: a virtual gateway
+```
 
 ## Output Examples
 

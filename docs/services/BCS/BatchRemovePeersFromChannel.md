@@ -44,8 +44,8 @@ hcloud BCS BatchRemovePeersFromChannel --skeleton
 ```json
 {
   "body": {
-    "org_name": "value",
-    "peers": 1
+    "org_name": "string",
+    "peers": 0
   },
   "path": {
     "blockchain_id": "value",

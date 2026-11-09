@@ -20,19 +20,8 @@
     required    string    path    云连接的ID。
   --domain_id
     required    string    path    账号ID。
-  --static_route
-    required    object    body    -
   --static_route.attachments.[N]
-    required    object    body    下一跳连接的列表。
-  --static_route.attachments.[N].attachment_id
-    required    string    body    云连接的attachmentId。
-  --static_route.attachments.[N].attachment_instance_type
-    required    string    body    云连接连接的资源类型。
-    vpc: VPC。
-    vpn: VPN。
-    dc_gateway: 专线网关。
-  --static_route.attachments.[N].priority
-    required    integer    body    路由优先级，0表示备，1表示主。默认为1。
+    required    array<string>    body    下一跳连接的列表。
   --static_route.destination
     required    string    body    目的地址。
   --static_route.is_blackhole
@@ -62,21 +51,17 @@ hcloud CC CreateCloudConnectionStaticRoute/v3 --skeleton
   "body": {
     "static_route": {
       "attachments": [
-        {
-          "attachment_id": "value",
-          "attachment_instance_type": "value",
-          "priority": 1
-        }
+        {}
       ],
-      "description": "value",
-      "destination": "value",
+      "description": "description",
+      "destination": "192.168.0.0/24",
       "is_blackhole": true,
-      "segment_id": "value"
+      "segment_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b"
     }
   },
   "path": {
-    "cloud_connection_id": "value",
-    "domain_id": "value"
+    "cloud_connection_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   }
 }
 ```
@@ -93,6 +78,40 @@ hcloud CC CreateCloudConnectionStaticRoute/v3 --cli-profile=profileName --cli-js
 
 ## 响应结构
 
+成功响应（HTTP 202）字段：
+
+```text
+  request_id
+    string    请求ID。
+  static_route.id
+    string    实例ID。
+  static_route.domain_id
+    string    实例所属账号ID。
+  static_route.cloud_connection_id
+    string    云连接实例ID。
+  static_route.segment_id
+    string    云连接的平面Id。
+  static_route.description
+    string    实例描述。不支持 <>。
+  static_route.state
+    string    云连接静态路由状态。
+    - AVAILABLE (可用)
+    - CREATING (创建中)
+    - UPDATING (更新中)
+    - DELETING (删除中)
+    - FAILED (失败)
+    - DELETED (已删除)
+  static_route.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  static_route.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  static_route.destination
+    string    目的地址。
+  static_route.attachments.[N]
+    array<string>    下一跳连接的列表。
+  static_route.is_blackhole
+    boolean    是否为黑洞路由，默认为false
+```
 
 ## 输出示例
 

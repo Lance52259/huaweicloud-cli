@@ -58,12 +58,12 @@ hcloud LTS CreateConsumerGroup --skeleton
 ```json
 {
   "body": {
-    "consumer_group_name": "value",
-    "create_time": 1,
-    "log_group_id": "value",
-    "log_stream_id": "value",
-    "project_id": "value",
-    "timeout": 1
+    "consumer_group_name": "test-2",
+    "create_time": 1718847791023,
+    "log_group_id": "0b1dbc7d-c0ee-4260-a3f6-0f4ed101f773",
+    "log_stream_id": "37183f21-43f4-4ea1-a6f5-8f3d6e963eaa",
+    "project_id": "2a473356cca5487f8373be891bffc1cf",
+    "timeout": 300
   },
   "path": {
     "group_id": "value",

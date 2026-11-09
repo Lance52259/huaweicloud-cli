@@ -45,8 +45,8 @@ hcloud Workspace DeleteDesktopSubResources --skeleton
     "desktop_ids": [
       {}
     ],
-    "order_id": "value",
-    "sub_resource_type": "value"
+    "order_id": "string",
+    "sub_resource_type": "string"
   },
   "path": {
     "project_id": "value"

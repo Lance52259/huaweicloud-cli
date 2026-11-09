@@ -70,24 +70,20 @@ hcloud VPN ListVpnUsersInGroup --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    当前列表中资源数量
-  page_info.next_marker
-    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
-  request_id
-    string    请求ID
+  users.[N].id
+    string    用户ID
+  users.[N].name
+    string    用户名称
+  users.[N].description
+    string    用户描述
   total_count
     integer    总数
-  users
-    array    用户列表信息
-  users.description
-    string    用户描述
-  users.id
-    string    用户ID
-  users.name
-    string    用户名称
+  page_info.next_marker
+    string    下一页的marker，值为上一次查询响应中最后一个资源的创建时间
+  page_info.current_count
+    integer    当前列表中资源数量
+  request_id
+    string    请求ID
 ```
 
 ## 输出示例

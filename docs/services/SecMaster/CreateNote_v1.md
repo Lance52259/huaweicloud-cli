@@ -53,10 +53,10 @@ hcloud SecMaster CreateNote/v1 --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "note_type": "value",
-    "type": "value",
-    "war_room_id": "value"
+    "content": "评论测试",
+    "note_type": "note",
+    "type": "textMessage",
+    "war_room_id": "123"
   },
   "path": {
     "project_id": "value",

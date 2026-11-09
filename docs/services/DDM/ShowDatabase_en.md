@@ -33,6 +33,51 @@ hcloud DDM ShowDatabase --cli-profile=profileName --project_id=value --ddm_dbnam
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  database.created
+    integer    Time when the schema is created.
+  database.dataVips.[N]
+    array<string>    IP address and port number for connecting to the schema.
+  database.databases.[N].created
+    integer    Creation time.
+  database.databases.[N].dbslot
+    integer    Number of shards.
+  database.databases.[N].id
+    string    RDS instance id
+  database.databases.[N].idName
+    string    RDS instance name.
+  database.databases.[N].name
+    string    Shard name
+  database.databases.[N].status
+    string    Status
+  database.databases.[N].updated
+    integer    Last update time.
+  database.name
+    string    Schema name.
+  database.shard_mode
+    string    Sharding mode of the schema. The value can be:
+    
+    - cluster: indicates that the schema is in sharded mode. 
+    - single: indicates that the schema is in unsharded mode.
+  database.shard_number
+    integer    Number of shards in the same working mode.
+  database.shard_unit
+    integer    Number of shards per RDS instance This parameter is optional.
+  database.status
+    string    Status.
+  database.updated
+    integer    Time when the DDM instance is last updated.
+  database.used_rds.[N].error_msg
+    string    Response message. This parameter is not returned if no abnormality occurs.
+  database.used_rds.[N].id
+    string    Node ID of the associated RDS instance
+  database.used_rds.[N].name
+    string    Name of the associated RDS instance.
+  database.used_rds.[N].status
+    string    Status of the associated RDS instance.
+```
 
 ## Output Examples
 

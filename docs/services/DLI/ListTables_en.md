@@ -85,31 +85,29 @@ Successful response (HTTP 200) fields:
     string    System prompt. If execution succeeds, the message may be left blank.
   table_count
     integer    Total number of tables.
-  tables
-    array    Table information.
-  tables.create_time
+  tables.[N].create_time
     integer    Time when a table is created. The timestamp is in milliseconds.
-  tables.current-page
+  tables.[N].current-page
     integer    Current page number. The minimum value is 1.
-  tables.data_location
+  tables.[N].data_location
     string    Data storage location, which can be MANAGED, EXTERNAL, or VIEW. EXTERNAL includes the OBS table and CloudTable table.
-  tables.data_type
+  tables.[N].data_type
     string    Type of the data to be added to the OBS table. The options are as follows: Parquet, ORC, CSV, JSON, Carbon, and Avro. This parameter is available only in the OBS table.
-  tables.last_access_time
+  tables.[N].last_access_time
     integer    Last update time. The timestamp is in milliseconds.
-  tables.location
+  tables.[N].location
     string    Storage path on the OBS table.
-  tables.owner
+  tables.[N].owner
     string    Table owner.
-  tables.page-size
+  tables.[N].page-size
     integer    Paging size. The minimum value is 1 and the maximum value is 100.
-  tables.partition_columns
-    array    Partition field. This parameter is valid only for OBS partition tables.
-  tables.table_name
+  tables.[N].partition_columns.[N]
+    array<string>    Partition field. This parameter is valid only for OBS partition tables.
+  tables.[N].table_name
     string    Table name.
-  tables.table_size
+  tables.[N].table_size
     integer    Size of a DLI table. Set this parameter to **0** for non-DLI tables.
-  tables.table_type
+  tables.[N].table_type
     string    Type of a table. Table types include the following:
     EXTERNAL: indicates an OBS table.
     MANAGED: indicates a DLI table.
@@ -126,20 +124,7 @@ Successful response (HTTP 200) fields:
   "message": "message",
   "table_count": 1,
   "tables": [
-    {
-      "create_time": 0,
-      "current-page": 0,
-      "data_location": "OBS",
-      "data_type": "csv",
-      "last_access_time": 0,
-      "location": "s3a://DLI/sqldata/data.txt",
-      "owner": "test",
-      "page-size": 1,
-      "partition_columns": "[\"a0\"]",
-      "table_name": "obs_t",
-      "table_size": 0,
-      "table_type": "EXTERNAL"
-    }
+    "string"
   ]
 }
 ```

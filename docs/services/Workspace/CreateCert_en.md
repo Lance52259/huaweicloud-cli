@@ -67,25 +67,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "crl_configuration": {
-      "crl_url": "value",
+      "crl_url": "ldap:///CN=hcfactory-AD01-HCFACTORY-CA,CN=AD01-hcfactory,CN=CDP,CN=Public%20Key%20Services,CN=Services,CN=Configuration,DC=hcfactory,DC=huawei,DC=com?certificateRevocationList?base?objectClass=cRLDistributionPoint",
       "enable": true,
-      "type": "value",
-      "valid_day": 1
+      "type": "SYSTEM",
+      "valid_day": 3650
     },
     "distinguished_name": {
-      "common_name": "value",
-      "country": "value",
-      "locality": "value",
-      "organization": "value",
-      "organizational_unit": "value",
-      "state": "value"
+      "common_name": "api_test",
+      "country": "CN",
+      "locality": "DongGuan",
+      "organization": "Huawei",
+      "organizational_unit": "Workspace",
+      "state": "GuangDong"
     },
-    "key_algorithm": "value",
-    "signature_algorithm": "value",
+    "key_algorithm": "RSA-3072",
+    "signature_algorithm": "SHA-256",
     "validity": {
-      "start_from": "value",
-      "type": "value",
-      "value": 1
+      "start_from": "string",
+      "type": "YEAR",
+      "value": 0
     }
   },
   "path": {

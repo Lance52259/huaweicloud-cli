@@ -52,13 +52,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "service_items": [
       {
-        "description": "value",
-        "dest_port": "value",
-        "protocol": 1,
-        "source_port": "value"
+        "description": "this is a service item",
+        "dest_port": "22",
+        "protocol": 0,
+        "source_port": "80"
       }
     ],
-    "set_id": "value"
+    "set_id": "789b00b6-9013-4245-9c41-6227e60f8a3f"
   },
   "path": {
     "project_id": "value"

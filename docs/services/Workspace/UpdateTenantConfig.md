@@ -47,13 +47,13 @@ hcloud Workspace UpdateTenantConfig --skeleton
 {
   "body": {
     "function_config": {
-      "id": "value",
-      "name": "value",
-      "status": "value",
+      "id": "string",
+      "name": "string",
+      "status": "ON",
       "values": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }

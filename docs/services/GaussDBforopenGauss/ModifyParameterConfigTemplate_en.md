@@ -53,7 +53,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": 8.218,
     "values": {
       "{*}": "value"
     }

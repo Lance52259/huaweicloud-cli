@@ -122,9 +122,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "order_by": "value",
       "span": true,
       "span_field": "value",
-      "table_direction": "value",
+      "table_direction": "H",
       "title": "value",
-      "view_type": "value"
+      "view_type": "trend"
     }
   }
 }

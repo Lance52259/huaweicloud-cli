@@ -66,26 +66,26 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apply_begin_time": 1,
-    "apply_end_time": 1,
-    "apply_user_name": "value",
+    "apply_begin_time": 1699113600999,
+    "apply_end_time": 1700323199999,
+    "apply_user_name": "",
     "apply_user_name_filter": [
       {}
     ],
-    "deploy_begin_time": 1,
-    "deploy_end_time": 1,
+    "deploy_begin_time": 1699113600999,
+    "deploy_end_time": 1699113600999,
     "deploy_status_filter": [
       {}
     ],
-    "deploy_user_name": "value",
+    "deploy_user_name": "",
     "deploy_user_name_filter": [
       {}
     ],
-    "key_word": "value",
-    "limit": 1,
-    "offset": 1,
-    "order_column": "value",
-    "sorted_direction": "value"
+    "key_word": "",
+    "limit": 10,
+    "offset": 0,
+    "order_column": "apply_timestamp",
+    "sorted_direction": "desc"
   },
   "path": {
     "project_id": "value"

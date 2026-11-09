@@ -122,38 +122,40 @@ hcloud VAS UpdateTask --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "hello world!",
     "input": {
       "data": [
         {
-          "bucket": "value",
-          "certificate_check": true,
-          "device_id": "value",
-          "headers": "value",
-          "id": "value",
-          "node_id": "value",
-          "path": "value",
-          "rtsp_path_in_response": "value",
-          "stream_name": "value",
+          "bucket": "obs-iva",
+          "certificate_check": false,
+          "device_id": "46459876132169871364#abb6541c6d546c65ffee16ebaf5ce9ca",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "id": "dd8xxxxx-xxxx-xxxx-xxxx-xxxxxx2f5bcb",
+          "node_id": "841xxxxx-xxxx-xxxx-xxxx-xxxxxxf714fb",
+          "path": "/input/test.mp4",
+          "rtsp_path_in_response": "data/url",
+          "stream_name": "stream-test",
           "stream_type": 1,
-          "url": "value"
+          "url": "https://livestream.com/live/stream-test"
         }
       ],
-      "type": "value",
+      "type": "obs",
       "vcn": {
-        "ip": "value",
-        "password": "value",
-        "port": 1,
-        "username": "value"
+        "ip": "10.10.10.10",
+        "password": "password@test",
+        "port": 60,
+        "username": "user_test"
       }
     },
-    "name": "value",
+    "name": "task-test",
     "output": {
       "dis": {
         "data_category": [
           {}
         ],
-        "stream_name": "value"
+        "stream_name": "dis-test"
       },
       "hosting": {
         "data_category": [
@@ -164,28 +166,33 @@ hcloud VAS UpdateTask --skeleton
         "data_category": [
           {}
         ],
-        "mount_source_path": "value"
+        "mount_source_path": "/usr/local/"
       },
       "obs": {
-        "bucket": "value",
+        "bucket": "obs-iva",
         "data_category": [
           {}
         ],
-        "path": "value"
+        "path": "output/"
       },
       "webhook": {
         "data_category": [
           {}
         ],
-        "headers": "value",
-        "url": "value"
+        "headers": {
+          "appId": "10000000",
+          "appKey": "24bnaxxxxxxxxxxxxxxxj9sdf"
+        },
+        "url": "https://api.huawei.com/v1/tasks"
       }
     },
     "service_config": {
-      "common": "value"
+      "common": {
+        "stream_direct": "reverse"
+      }
     },
     "timing": {
-      "date": "value",
+      "date": "2020-01-01",
       "days_of_month": [
         {}
       ],
@@ -193,19 +200,19 @@ hcloud VAS UpdateTask --skeleton
         {}
       ],
       "frequency": {
-        "begin_at": "value",
-        "duration": 1,
-        "end_at": "value",
-        "interval": 1
+        "begin_at": "08:00:00",
+        "duration": 5,
+        "end_at": "20:00:00",
+        "interval": 5
       },
       "periods": [
         {
-          "begin_at": "value",
-          "end_at": "value"
+          "begin_at": "08:00:00",
+          "end_at": "12:00:00"
         }
       ],
-      "timezone": "value",
-      "type": "value"
+      "timezone": "+08:00",
+      "type": "daily"
     }
   },
   "path": {

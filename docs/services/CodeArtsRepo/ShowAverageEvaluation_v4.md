@@ -37,6 +37,78 @@ hcloud CodeArtsRepo ShowAverageEvaluation/v4 --cli-profile=profileName --merge_r
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  average_evaluation_level
+    number    **参数解释：**
+    评价平均分。
+  evaluations.[N].id
+    integer    **参数解释：**
+    评价id。
+  evaluations.[N].merge_request_id
+    integer    **参数解释：**
+    合并请求id。
+  evaluations.[N].level
+    integer    **参数解释：**
+    分数。
+  evaluations.[N].created_at
+    string    **参数解释：**
+    创建时间。
+  evaluations.[N].updated_at
+    string    **参数解释：**
+    更新时间。
+  evaluations.[N].content
+    string    **参数解释：**
+    评价文本内容。
+  evaluations.[N].user.id
+    integer    **参数解释：**
+    用户id。
+  evaluations.[N].user.name
+    string    **参数解释：**
+    用户名称。
+  evaluations.[N].user.username
+    string    **参数解释：**
+    用户名。
+  evaluations.[N].user.state
+    string    **参数解释：**
+    用户状态。
+    **取值范围：**
+    - active: 可用账户。
+    - blocked: 被锁定用户。
+    - error: 未查询到该用户。
+  evaluations.[N].user.service_license_status
+    integer    服务级权限状态 0：停用 1：启用
+  evaluations.[N].user.avatar_url
+    string    用户头像url
+  evaluations.[N].user.avatar_path
+    string    用户头像路径
+  evaluations.[N].user.email
+    string    用户邮箱
+  evaluations.[N].user.name_cn
+    string    用户中文名称
+  evaluations.[N].user.web_url
+    string    用户个人首页
+  evaluations.[N].user.nick_name
+    string    用户昵称
+  evaluations.[N].user.tenant_name
+    string    租户名称
+  evaluations.[N].user.error_message
+    string    **参数解释：**
+    部分查询接口校验到传参里的用户权限不足或不存在时，返回该用户但该字段不为空用于提示。
+  custom_evaluations.[N].evaluation_type_id
+    integer    **参数解释：**
+    自定义评价维度id。
+  custom_evaluations.[N].name
+    string    **参数解释：**
+    自定义评价维度名称。
+  custom_evaluations.[N].level
+    number    **参数解释：**
+    自定义评价维度平均分。
+```
 
 ## 输出示例
 

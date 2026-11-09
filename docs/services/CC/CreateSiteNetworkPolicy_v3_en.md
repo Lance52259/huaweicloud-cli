@@ -20,8 +20,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --site_network_id
     required    string    path    Site network ID.
-  --site_network_policy
-    required    object    body    -
   --site_network_policy.created_at
     required    string    body    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
   --site_network_policy.domain_id
@@ -63,19 +61,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "site_network_policy": {
-      "created_at": "value",
-      "description": "value",
-      "domain_id": "value",
-      "id": "value",
-      "name": "value",
-      "topology": "value",
-      "updated_at": "value",
+      "created_at": "string",
+      "description": "description",
+      "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
+      "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
+      "name": "name",
+      "topology": "mesh",
+      "updated_at": "string",
       "version": 1
     }
   },
   "path": {
-    "domain_id": "value",
-    "site_network_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "site_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5"
   }
 }
 ```
@@ -97,24 +95,27 @@ Successful response (HTTP 201) fields:
 ```text
   request_id
     string    Request ID.
-  site_network_policy
-    string    -
   site_network_policy.id
-    string    -
+    string    Instance ID.
   site_network_policy.name
-    string    -
+    string    Instance name.
   site_network_policy.description
     string    Resource description. Angle brackets (<>) are not allowed.
   site_network_policy.version
-    string    -
+    integer    Version identifier.
   site_network_policy.created_at
     string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
   site_network_policy.updated_at
     string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
   site_network_policy.domain_id
-    string    -
+    string    ID of the account that the instance belongs to.
   site_network_policy.topology
-    string    -
+    string    Site network topology.
+    
+    - **p2p**: point-to-point topology
+    - **mesh**: mesh topology
+    - **star**: star topology
+    - **hybrid**: hybrid topology
 ```
 
 ## Output Examples
@@ -123,17 +124,7 @@ Successful response (HTTP 201) fields:
 
 ```json
 {
-  "request_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-  "site_network_policy": {
-    "created_at": "string",
-    "description": "description",
-    "domain_id": "521bb3d98bed4c6c9ee8669bd0620f76",
-    "id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
-    "name": "name",
-    "topology": "mesh",
-    "updated_at": "string",
-    "version": 1
-  }
+  "site_network_policy": {}
 }
 ```
 

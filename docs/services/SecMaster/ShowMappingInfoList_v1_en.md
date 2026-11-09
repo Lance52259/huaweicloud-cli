@@ -63,12 +63,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_time": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "start_time": "value",
-    "status": "value"
+    "end_time": "string",
+    "limit": 0,
+    "name": "Brute-force attack categorical mapping.",
+    "offset": 0,
+    "start_time": "string",
+    "status": "enabled"
   },
   "path": {
     "project_id": "value",

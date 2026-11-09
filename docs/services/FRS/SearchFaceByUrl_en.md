@@ -62,8 +62,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "filter": "value",
-    "image_url": "value",
+    "filter": "string",
+    "image_url": "string",
     "return_fields": [
       {}
     ],
@@ -72,8 +72,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "{*}": "value"
       }
     ],
-    "threshold": 1,
-    "top_n": 1
+    "threshold": 0,
+    "top_n": 0
   },
   "path": {
     "face_set_name": "value",

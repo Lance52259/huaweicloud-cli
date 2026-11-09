@@ -50,14 +50,14 @@ hcloud VOD CreateObjectRetrieval --skeleton
 ```json
 {
   "body": {
-    "callback_url": "value",
-    "days": 1,
+    "callback_url": "string",
+    "days": 0,
     "obs_info": {
-      "bucket": "value",
-      "object": "value",
-      "region": "value"
+      "bucket": "string",
+      "object": "string",
+      "region": "string"
     },
-    "session_context": "value"
+    "session_context": "string"
   },
   "path": {
     "project_id": "value"

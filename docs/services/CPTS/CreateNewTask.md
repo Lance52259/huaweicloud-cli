@@ -52,10 +52,10 @@ hcloud CPTS CreateNewTask --skeleton
       {}
     ],
     "enable_full_link": true,
-    "name": "value",
-    "operate_mode": 1,
-    "parallel": true,
-    "project_id": 1
+    "name": "TestTask",
+    "operate_mode": 2,
+    "parallel": false,
+    "project_id": 393862
   },
   "path": {
     "project_id": "value"

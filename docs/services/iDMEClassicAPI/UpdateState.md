@@ -159,15 +159,15 @@ hcloud iDMEClassicAPI UpdateState --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": [
       {
-        "id": "value",
+        "id": "1",
         "lifecycleState": {
-          "clazz": "value",
-          "id": "value"
+          "clazz": "tenant",
+          "id": -1
         },
-        "modifier": "value"
+        "modifier": "test1"
       }
     ]
   },

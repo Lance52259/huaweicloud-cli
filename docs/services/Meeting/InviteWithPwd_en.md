@@ -49,12 +49,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "callNum": "value",
-    "confID": "value",
-    "isNotOverlayPidName": true,
-    "numBelongsType": 1,
-    "orgID": "value",
-    "pwd": "value"
+    "callNum": "+99111252013982656",
+    "confID": "914067448",
+    "isNotOverlayPidName": "0",
+    "numBelongsType": "0",
+    "orgID": "string",
+    "pwd": "123458"
   },
   "query": {
     "conferenceID": "value"

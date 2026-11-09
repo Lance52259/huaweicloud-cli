@@ -49,7 +49,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "certificate_ids": [
       {}
     ],
-    "verified_client_certificate_enabled": true
+    "verified_client_certificate_enabled": false
   },
   "path": {
     "domain_id": "value",

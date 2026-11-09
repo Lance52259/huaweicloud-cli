@@ -50,10 +50,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "l7policy": {
       "admin_state_up": true,
-      "description": "value",
-      "name": "value",
-      "redirect_listener_id": "value",
-      "redirect_pool_id": "value"
+      "description": "string",
+      "name": "string",
+      "redirect_listener_id": "string",
+      "redirect_pool_id": "string"
     }
   },
   "path": {

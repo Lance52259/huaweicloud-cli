@@ -46,13 +46,13 @@ hcloud GES UploadFromObs/v1 --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "encryption": {
       "enable": true,
-      "masterKeyId": "value"
+      "masterKeyId": "string"
     },
-    "metadataPath": "value",
-    "name": "value"
+    "metadataPath": "string",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

@@ -48,14 +48,14 @@ hcloud APM SearchBusinessTopology --skeleton
 ```json
 {
   "body": {
-    "direction": "value",
-    "end_time": "value",
+    "direction": "string",
+    "end_time": "string",
     "env_tag_list": [
       {}
     ],
     "filter_user": true,
-    "start_time": "value",
-    "target_business_id": 1
+    "start_time": "string",
+    "target_business_id": 0
   }
 }
 ```

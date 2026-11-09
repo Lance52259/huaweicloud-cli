@@ -44,10 +44,10 @@ hcloud APIG CreatePrepayResize/v2 --skeleton
 ```json
 {
   "body": {
-    "instance_id": "value",
-    "product_id": "value",
+    "instance_id": "string",
+    "product_id": "string",
     "resize_info": {
-      "spec_id": "value"
+      "spec_id": "string"
     }
   },
   "path": {

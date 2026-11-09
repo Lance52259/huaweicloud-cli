@@ -94,16 +94,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "incident_levels": [
       {}
     ],
-    "incident_num": "value",
-    "limit": 1,
+    "incident_num": "string",
+    "limit": 0,
     "notification_level": [
       {}
     ],
-    "occur_end_time": 1,
-    "occur_start_time": 1,
-    "offset": 1,
-    "recover_end_time": 1,
-    "recover_start_time": 1,
+    "occur_end_time": 0,
+    "occur_start_time": 0,
+    "offset": 0,
+    "recover_end_time": 0,
+    "recover_start_time": 0,
     "region_code_list": [
       {}
     ],
@@ -111,10 +111,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "status": [
       {}
     ],
-    "title": "value",
-    "triggered_end_time": 1,
-    "triggered_start_time": 1,
-    "war_room_num": "value",
+    "title": "string",
+    "triggered_end_time": 0,
+    "triggered_start_time": 0,
+    "war_room_num": "string",
     "war_room_nums": [
       {}
     ]

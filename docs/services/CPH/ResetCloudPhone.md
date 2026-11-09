@@ -44,12 +44,12 @@ hcloud CPH ResetCloudPhone --skeleton
 ```json
 {
   "body": {
-    "image_id": "value",
+    "image_id": "string",
     "phones": [
       {
-        "factory_reset_enabled": true,
-        "phone_id": "value",
-        "property": "value"
+        "factory_reset_enabled": false,
+        "phone_id": "string",
+        "property": "string"
       }
     ]
   },

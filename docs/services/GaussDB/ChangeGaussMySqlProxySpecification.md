@@ -44,7 +44,7 @@ hcloud GaussDB ChangeGaussMySqlProxySpecification --skeleton
 ```json
 {
   "body": {
-    "flavor_ref": "value"
+    "flavor_ref": "string"
   },
   "path": {
     "instance_id": "value",

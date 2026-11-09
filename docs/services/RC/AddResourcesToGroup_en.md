@@ -61,6 +61,12 @@ hcloud RC AddResourcesToGroup --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    List of successfully added resources
+```
 
 ## Output Examples
 

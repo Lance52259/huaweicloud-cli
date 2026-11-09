@@ -108,55 +108,55 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone": "value",
+    "availability_zone": "string",
     "band_width": {
       "band_width_charge_mode": 1,
-      "band_width_id": "value",
-      "band_width_share_type": 1,
-      "band_width_size": 1
+      "band_width_id": "388a04fb-c039-42d2-91e4-077444003e25",
+      "band_width_share_type": 0,
+      "band_width_size": 100
     },
     "extend_param": {
-      "enterprise_project_id": "value"
+      "enterprise_project_id": "0"
     },
-    "image_id": "value",
-    "keypair_name": "value",
+    "image_id": "20060220200717f201120a2300000e91",
+    "keypair_name": "keypair",
     "nics": [
       {
         "ipv6_bandwidth": {
-          "band_width_id": "value"
+          "band_width_id": "388a04fb-c039-42d2-91e4-077444003e25"
         },
         "ipv6_enable": true,
-        "subnet_id": "value"
+        "subnet_id": "63d1b76c-eab0-45b0-904e-5d4c82259bfb"
       }
     ],
     "phone_count_per_ip": 1,
     "phone_data_volume": {
-      "size": 1,
-      "volume_type": "value"
+      "size": 10,
+      "volume_type": "GPSSD"
     },
-    "phone_model_name": "value",
+    "phone_model_name": "kg1.cp.c20.d64SSD.e1v1",
     "ports": [
       {
-        "internet_accessible": "value",
-        "listen_port": 1,
-        "name": "value"
+        "internet_accessible": "true",
+        "listen_port": 0,
+        "name": "string"
       }
     ],
-    "property": "value",
+    "property": "string",
     "public_ip": {
       "count": 1,
       "eip": {
-        "type": "value"
+        "type": "5_bgp"
       },
       "ids": [
         {}
       ]
     },
     "server_share_data_volume": {
-      "size": 1,
-      "volume_type": "value"
+      "size": 100,
+      "volume_type": "GPSSD"
     },
-    "tenant_vpc_id": "value"
+    "tenant_vpc_id": "fca063f6-b942-42a8-9004-e5545f58d6a2"
   },
   "path": {
     "project_id": "value",

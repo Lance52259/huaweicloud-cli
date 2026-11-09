@@ -53,8 +53,8 @@ hcloud GaussDBforopenGauss CopyConfiguration --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "config_id": "value",

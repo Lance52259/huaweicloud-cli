@@ -18,7 +18,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --roles.[N]
-    required    array<string>    body    Currently, only obs_adm, dis_adm, ctable_adm, vpc_netadm, smn_adm, and te_admin are supported.
+    required    array<string>    body    Role list.
 ```
 
 ## Examples
@@ -60,6 +60,14 @@ hcloud DLI CreateDliAgency --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

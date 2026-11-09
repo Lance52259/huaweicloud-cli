@@ -73,14 +73,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "server": {
-      "description": "value",
-      "hostname": "value",
-      "name": "value",
+      "description": "new server test",
+      "hostname": "new-server",
+      "name": "string",
       "security_options": {
         "secure_boot_enabled": true,
         "tpm_enabled": true
       },
-      "user_data": "value"
+      "user_data": "IyEvYmluL2Jhc2gKZWNobyB1c2VyX3Rlc3QgPiAvaG9tZS91c2VyLnR4dA=="
     }
   },
   "path": {

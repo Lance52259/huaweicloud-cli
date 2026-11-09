@@ -55,14 +55,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "dnat_rule": {
-      "description": "value",
-      "gateway_id": "value",
-      "internal_service_port": "value",
-      "network_interface_id": "value",
-      "private_ip_address": "value",
-      "protocol": "value",
-      "transit_ip_id": "value",
-      "transit_service_port": "value"
+      "description": "dnat rule description",
+      "gateway_id": "0adefb29-a6c2-48a5-8637-2be67fa03fec",
+      "internal_service_port": "80",
+      "network_interface_id": "dae9393a-b536-491c-a5a2-72edc1104707",
+      "private_ip_address": "192.168.1.1",
+      "protocol": "tcp",
+      "transit_ip_id": "3faa719d-6d18-4ccb-a5c7-33e65a09663e",
+      "transit_service_port": "80"
     }
   },
   "path": {

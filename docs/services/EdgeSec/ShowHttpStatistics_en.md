@@ -66,9 +66,9 @@ hcloud EdgeSec ShowHttpStatistics --cli-profile=profileName --cli-jsonInput=requ
 Successful response (HTTP 200) fields:
 
 ```text
-  attack_category
+  [N].attack_category
     string    Attack type.
-  stat_num
+  [N].stat_num
     integer    Statistical quantity.
 ```
 

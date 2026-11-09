@@ -58,9 +58,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "db_ids": [
           {}
         ],
-        "desc": "value",
+        "desc": "string",
         "enabled": true,
-        "sql": "value"
+        "sql": "string"
       }
     ]
   },

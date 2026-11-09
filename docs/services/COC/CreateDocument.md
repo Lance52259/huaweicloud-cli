@@ -52,15 +52,15 @@ hcloud COC CreateDocument --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
-    "name": "value",
-    "risk_level": "value",
+    "content": "string",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "name": "string",
+    "risk_level": "LOW",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   }

@@ -46,10 +46,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "project": {
-      "description": "value",
-      "domain_id": "value",
-      "name": "value",
-      "parent_id": "value"
+      "description": "IAMDescription",
+      "domain_id": "d1294857fdf64251994892b344f53e88",
+      "name": "cn-north-1_IAMProject",
+      "parent_id": "aa2d97d7e62c4b7da3ffdfc11551f878"
     }
   }
 }

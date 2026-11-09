@@ -63,7 +63,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "Static check template 1",
     "rules": [
       {
         "id": "value",

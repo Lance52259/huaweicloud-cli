@@ -326,26 +326,26 @@ hcloud iDMEClassicAPI SaveAsUsingPost --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
-      "createTime": "value",
-      "creator": "value",
-      "entityToReturn": "value",
-      "entityToSave": "value",
-      "id": "value",
-      "lastUpdateTime": "value",
-      "modifier": "value",
+      "createTime": "2023-12-02T03:03:07.695+0000",
+      "creator": "test1",
+      "entityToReturn": {},
+      "entityToSave": {},
+      "id": 1,
+      "lastUpdateTime": "2023-12-02T03:03:07.695+0000",
+      "modifier": "test1",
       "needSetNullAttrs": [
         {}
       ],
-      "rdmExtensionType": "value",
-      "sourceEntityNumber": "value",
-      "sourceInstanceId": "value",
+      "rdmExtensionType": "PersistableModel",
+      "sourceEntityNumber": "DM00003456",
+      "sourceInstanceId": 1,
       "tenant": {
-        "clazz": "value",
-        "id": "value"
+        "clazz": "tenant",
+        "id": -1
       },
-      "uniqueKey": "value"
+      "uniqueKey": "saveAs接口另存"
     }
   },
   "path": {

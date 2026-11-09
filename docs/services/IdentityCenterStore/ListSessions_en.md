@@ -33,6 +33,22 @@ hcloud IdentityCenterStore ListSessions --cli-profile=profileName --identity_sto
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  session_list.[N].creation_time
+    integer    Session creation time.
+  session_list.[N].ip_address
+    string    IP address of a user.
+  session_list.[N].session_id
+    string    Session ID.
+  session_list.[N].session_not_valid_after
+    integer    Session expiration time.
+  session_list.[N].user_agent
+    string    User client information.
+  session_list.[N].user_id
+    string    Unique user ID.
+```
 
 ## Output Examples
 

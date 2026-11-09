@@ -50,12 +50,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "database_name_like": "value",
+    "database_name_like": "",
     "instance_ids": [
       {}
     ],
     "instance_name_like": "value",
-    "restore_time": 1,
+    "restore_time": "",
     "table_name_like": "value"
   },
   "path": {

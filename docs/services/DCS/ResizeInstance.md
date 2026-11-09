@@ -83,18 +83,18 @@ hcloud DCS ResizeInstance --skeleton
       {}
     ],
     "bss_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": true
     },
-    "change_type": "value",
+    "change_type": "createReplication",
     "execute_immediately": true,
-    "new_capacity": 1,
+    "new_capacity": 4,
     "node_list": [
       {}
     ],
     "reserved_ip": [
       {}
     ],
-    "spec_code": "value"
+    "spec_code": "redis.cluster.xu1.large.64"
   },
   "path": {
     "instance_id": "value",

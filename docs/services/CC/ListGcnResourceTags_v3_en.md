@@ -33,18 +33,14 @@ hcloud CC ListGcnResourceTags/v3 --cli-profile=profileName --central_network_id=
 Successful response (HTTP 200) fields:
 
 ```text
-  sys_tags
-    array    All tags.
-  sys_tags.key
+  tags.[N].key
     string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
-  sys_tags.value
+  tags.[N].value
     string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
-  tags
-    array    All tags.
-  tags.key
-    string    -
-  tags.value
-    string    -
+  sys_tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  sys_tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
 ```
 
 ## Output Examples
@@ -52,20 +48,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "sys_tags": [
-    {
-      "key": "key",
-      "value": "value"
-    }
-  ],
-  "tags": [
-    {
-      "key": "key",
-      "value": "value"
-    }
-  ]
-}
+"string"
 ```
 
 ## Common Error Codes

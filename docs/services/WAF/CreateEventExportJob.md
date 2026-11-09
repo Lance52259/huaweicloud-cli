@@ -239,15 +239,15 @@ hcloud WAF CreateEventExportJob --skeleton
     "nurls": [
       {}
     ],
-    "recent": "value",
+    "recent": "1week",
     "rules": [
       {}
     ],
-    "sip": "value",
+    "sip": "string",
     "sips": [
       {}
     ],
-    "url": "value",
+    "url": "string",
     "urls": [
       {}
     ]

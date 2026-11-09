@@ -44,12 +44,12 @@ hcloud TMS UpdatePredefineTags --skeleton
 {
   "body": {
     "new_tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     },
     "old_tag": {
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   }
 }

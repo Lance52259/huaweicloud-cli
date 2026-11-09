@@ -55,6 +55,12 @@ hcloud CodeArtsRepo ExportTenantRepositories/v4 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  
+    string    -
+```
 
 ## Output Examples
 

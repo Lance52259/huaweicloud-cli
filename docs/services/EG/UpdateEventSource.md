@@ -60,18 +60,18 @@ hcloud EG UpdateEventSource --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "first event source",
     "detail": {
-      "access_key": "value",
+      "access_key": "string",
       "enable_acl": true,
-      "group": "value",
-      "instance_id": "value",
-      "namesrv_address": "value",
-      "secret_key": "value",
+      "group": "string",
+      "instance_id": "string",
+      "namesrv_address": "string",
+      "secret_key": "string",
       "ssl_enable": true,
-      "subnet_id": "value",
-      "topic": "value",
-      "vpc_id": "value"
+      "subnet_id": "string",
+      "topic": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

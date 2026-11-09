@@ -95,40 +95,40 @@ hcloud eiHealth CreateTargetOptJob/v1 --skeleton
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "ligand": {
       "file": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
-      "force_field": "value"
+      "force_field": "string"
     },
     "md_params": {
       "step_params": {
-        "energy_minimization_steps": 1,
-        "npt": 1,
-        "nvt": 1,
-        "simulation_time": 1
+        "energy_minimization_steps": 10000,
+        "npt": 500,
+        "nvt": 200,
+        "simulation_time": 50
       },
-      "temperature": 1,
-      "timestep_size": 1
+      "temperature": 300,
+      "timestep_size": 2
     },
     "receptor": {
       "balanced_charge": true,
       "file": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
-      "force_field": "value",
-      "ion_concentration": 1,
-      "ion_type": "value",
-      "water_model": "value"
+      "force_field": "string",
+      "ion_concentration": 0.15,
+      "ion_type": "string",
+      "water_model": "string"
     }
   },
   "path": {

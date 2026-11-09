@@ -53,11 +53,11 @@ hcloud DDS AddShardingNode --skeleton
 {
   "body": {
     "is_auto_pay": true,
-    "num": "value",
-    "spec_code": "value",
-    "type": "value",
+    "num": "string",
+    "spec_code": "string",
+    "type": "mongos",
     "volume": {
-      "size": "value"
+      "size": "string"
     }
   },
   "path": {

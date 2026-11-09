@@ -44,11 +44,11 @@ hcloud DNS UpdateLineGroups --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "lines": [
       {}
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "linegroup_id": "value"

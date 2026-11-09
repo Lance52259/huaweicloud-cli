@@ -32,6 +32,74 @@ hcloud IdentityCenter ListApplicationTemplates --cli-profile=profileName --appli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  application_templates.[N].application
+    string    Display information of an application template.
+  application_templates.[N].application.application_id
+    string    Application ID. Its prefix is **app-**.
+  application_templates.[N].application.display
+    string    Display information of an application.
+  application_templates.[N].application.display.description
+    string    Application description.
+  application_templates.[N].application.display.display_name
+    string    Application display name.
+  application_templates.[N].application.display.icon
+    string    Application icon.
+  application_templates.[N].application.application_type
+    string    Application type.
+  application_templates.[N].response_config
+    string    Application attribute configuration.
+  application_templates.[N].response_config.properties.{*}.source.[N]
+    array<string>    Attribute mapping value.
+  application_templates.[N].response_config.subject
+    string    Subject attribute mapping configuration.
+  application_templates.[N].response_config.subject.source.[N]
+    array<string>    Attribute mapping value.
+  application_templates.[N].response_config.relay_state
+    string    Relay state.
+  application_templates.[N].response_config.ttl
+    string    Session expiration time.
+  application_templates.[N].response_schema_config
+    string    Mapping configuration of application attributes.
+  application_templates.[N].response_schema_config.properties.{*}.attr_name_format
+    string    Additional attribute format.
+  application_templates.[N].response_schema_config.properties.{*}.include
+    string    Included or not.
+  application_templates.[N].response_schema_config.subject
+    string    Schema configuration for subject attribute mapping.
+  application_templates.[N].response_schema_config.subject.name_id_format
+    string    NameID format.
+  application_templates.[N].response_schema_config.subject.include
+    string    Included or not.
+  application_templates.[N].response_schema_config.supported_name_id_formats.[N]
+    array<string>    Subject NameID format supported by an application.
+  application_templates.[N].sso_protocol
+    string    Supported protocols.
+  application_templates.[N].security_config
+    string    Certificate configuration.
+  application_templates.[N].security_config.ttl
+    string    Certificate expiration time.
+  application_templates.[N].service_provider_config
+    string    Service provider configuration.
+  application_templates.[N].service_provider_config.audience
+    string    SAML audience.
+  application_templates.[N].service_provider_config.require_request_signature
+    boolean    Whether a signature is required.
+  application_templates.[N].service_provider_config.consumers.[N].binding
+    string    SAML transmission protocol.
+  application_templates.[N].service_provider_config.consumers.[N].default_value
+    boolean    Whether the recipient is the default recipient.
+  application_templates.[N].service_provider_config.consumers.[N].location
+    string    SAML ACS Url
+  application_templates.[N].service_provider_config.start_url
+    string    Application startup URL.
+  application_templates.[N].template_id
+    string    Unique ID of an application template.
+  application_templates.[N].template_version
+    string    Application template version.
+```
 
 ## Output Examples
 

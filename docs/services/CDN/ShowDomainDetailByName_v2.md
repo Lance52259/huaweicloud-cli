@@ -37,18 +37,12 @@ hcloud CDN ShowDomainDetailByName/v2 --cli-profile=profileName --domain_name=val
 成功响应（HTTP 200）字段：
 
 ```text
-  domain
-    string    -
-  domain.business_type
-    string    域名业务类型，若为web，则表示类型为网站加速；若为download，则表示业务类型为文件下载加速；若为video，则表示业务类型为点播加速；若为wholeSite，则表示类型为全站加速。
-  domain.cname
-    string    加速域名对应的CNAME。
-  domain.create_time
-    integer    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
-  domain.disabled
-    integer    封禁状态（0代表未禁用；1代表禁用）。
+  domain.id
+    string    加速域名ID。
   domain.domain_name
     string    加速域名。
+  domain.business_type
+    string    域名业务类型，若为web，则表示类型为网站加速；若为download，则表示业务类型为文件下载加速；若为video，则表示业务类型为点播加速；若为wholeSite，则表示类型为全站加速。
   domain.domain_status
     string    加速域名状态。取值意义：
     - online表示“已开启”
@@ -58,44 +52,46 @@ hcloud CDN ShowDomainDetailByName/v2 --cli-profile=profileName --domain_name=val
     - checking表示“审核中”
     - check_failed表示“审核未通过”
     - deleting表示“删除中”。
+  domain.cname
+    string    加速域名对应的CNAME。
+  domain.sources.[N].origin_type
+    string    源站类型。
+    - ipaddr：源站IP；
+    - domain：源站域名；
+    - obs_bucket：OBS桶域名；
+    - third_bucket：第三方桶。
+  domain.sources.[N].origin_addr
+    string    源站IP或者域名。
+  domain.sources.[N].priority
+    integer    源站优先级，70：主，30：备。
+  domain.sources.[N].obs_web_hosting_status
+    string    是否开启OBS静态网站托管，源站类型为obs_bucket时传递，off：关闭，on：开启。
+  domain.sources.[N].http_port
+    integer    HTTP端口，默认80,端口取值取值范围1-65535。
+  domain.sources.[N].https_port
+    integer    HTTPS端口，默认443,端口取值取值范围1-65535。
+  domain.sources.[N].host_name
+    string    回源HOST，默认加速域名。
+  domain.sources.[N].obs_bucket_type
+    string    OBS桶类型。
+      - private: 私有桶（除桶ACL授权外的其他用户无桶的访问权限）。
+      - public: 公有桶（任何用户都可以对桶内对象进行读操作）。
   domain.https_status
     integer    是否开启HTTPS加速。
     0：代表未开启HTTPS加速；
     1：代表开启HTTPS加速，且回源方式为协议跟随；
     2：代表开启HTTPS加速，且回源方式为HTTP；
     3：代表开启HTTPS加速，且回源方式为HTTPS。
-  domain.id
-    string    加速域名ID。
+  domain.create_time
+    integer    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  domain.update_time
+    integer    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+  domain.disabled
+    integer    封禁状态（0代表未禁用；1代表禁用）。
   domain.locked
     integer    锁定状态（0代表未锁定；1代表锁定）。
   domain.service_area
     string    华为云CDN提供的加速服务范围，包含：mainland_china中国大陆、outside_mainland_china中国大陆境外、global全球。
-  domain.sources
-    array    源站配置。
-  domain.sources.host_name
-    string    回源HOST，默认加速域名。
-  domain.sources.http_port
-    integer    HTTP端口，默认80,端口取值取值范围1-65535。
-  domain.sources.https_port
-    integer    HTTPS端口，默认443,端口取值取值范围1-65535。
-  domain.sources.obs_bucket_type
-    string    OBS桶类型。
-      - private: 私有桶（除桶ACL授权外的其他用户无桶的访问权限）。
-      - public: 公有桶（任何用户都可以对桶内对象进行读操作）。
-  domain.sources.obs_web_hosting_status
-    string    是否开启OBS静态网站托管，源站类型为obs_bucket时传递，off：关闭，on：开启。
-  domain.sources.origin_addr
-    string    源站IP或者域名。
-  domain.sources.origin_type
-    string    源站类型。
-    - ipaddr：源站IP；
-    - domain：源站域名；
-    - obs_bucket：OBS桶域名；
-    - third_bucket：第三方桶。
-  domain.sources.priority
-    integer    源站优先级，70：主，30：备。
-  domain.update_time
-    integer    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
 ```
 
 ## 输出示例
@@ -128,16 +124,6 @@ hcloud CDN ShowDomainDetailByName/v2 --cli-profile=profileName --domain_name=val
       }
     ],
     "update_time": 1532405346365
-  }
-}
-```
-### 错误响应示例（HTTP 400）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
   }
 }
 ```

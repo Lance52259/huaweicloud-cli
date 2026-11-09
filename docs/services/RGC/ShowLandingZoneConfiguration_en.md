@@ -27,6 +27,42 @@ hcloud RGC ShowLandingZoneConfiguration --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  common_configuration.home_region
+    string    Name of the home region.
+  common_configuration.cloud_trail_type
+    boolean    CTS configuration status.
+  common_configuration.identity_center_status
+    string    Whether to set IAM Identity Center for the landing zone.
+  common_configuration.organization_structure_type
+    string    Organization type. It can be **STANDARD** or **NON_STANDARD**.
+  logging_configuration.logging_bucket_name
+    string    Name of a log aggregation bucket.
+  logging_configuration.access_logging_bucket.retention_days
+    integer    Retention days of a bucket.
+  logging_configuration.access_logging_bucket.enable_multi_az
+    boolean    Whether multi-AZ storage is allowed.
+  logging_configuration.logging_bucket.retention_days
+    integer    Retention days of a bucket.
+  logging_configuration.logging_bucket.enable_multi_az
+    boolean    Whether multi-AZ storage is allowed.
+  organization_structure.[N].organizational_unit_name
+    string    Name of a registered OU.
+  organization_structure.[N].organizational_unit_type
+    string    Type of the registered OU. It can be a foundational OU or a custom OU.
+  organization_structure.[N].accounts.[N].account_name
+    string    Name of an enrolled account.
+  organization_structure.[N].accounts.[N].account_id
+    string    A unique identifier of an enrolled account.
+  organization_structure.[N].accounts.[N].account_type
+    string    Type of an enrolled account. It can be LOGGING or SECURITY.
+  regions.[N].region
+    string    Region name.
+  regions.[N].region_configuration_status
+    string    Region status.
+```
 
 ## Output Examples
 

@@ -52,13 +52,13 @@ hcloud CFW ChangeEipStatus --skeleton
   "body": {
     "ip_infos": [
       {
-        "id": "value",
-        "public_ip": "value",
-        "public_ipv6": "value"
+        "id": "string",
+        "public_ip": "string",
+        "public_ipv6": "string"
       }
     ],
-    "object_id": "value",
-    "status": 1
+    "object_id": "string",
+    "status": 0
   },
   "path": {
     "project_id": "value"

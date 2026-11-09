@@ -46,11 +46,11 @@ hcloud Workspace CreateScript --skeleton
 ```json
 {
   "body": {
-    "content": "value",
-    "description": "value",
-    "name": "value",
-    "type": "value",
-    "version": "value"
+    "content": "string",
+    "description": "xxx",
+    "name": "Script01",
+    "type": "POWERSHELL",
+    "version": "string"
   },
   "path": {
     "project_id": "value"

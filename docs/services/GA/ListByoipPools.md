@@ -32,6 +32,33 @@ hcloud GA ListByoipPools --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  byoip_pools.[N].id
+    string    自带IP地址池ID。
+  byoip_pools.[N].cidr
+    string    自带IP地址池的IP网段。
+  byoip_pools.[N].ip_type
+    string    IP地址类型。
+    取值范围：IPV4、IPV6
+  byoip_pools.[N].created_at
+    string    创建时间。
+  byoip_pools.[N].updated_at
+    string    更新时间。
+  byoip_pools.[N].area
+    string    地区，取值：
+    - OUTOFCM：中国大陆以外
+    - CM：中国大陆
+  byoip_pools.[N].domain_id
+    string    租户ID。
+  page_info.next_marker
+    string    下一页的marker，为空时表示最后一页。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

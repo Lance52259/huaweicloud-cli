@@ -203,45 +203,45 @@ hcloud COC BatchCreateApplicationView --skeleton
   "body": {
     "application_list": [
       {
-        "description": "value",
-        "level": "value",
-        "name": "value",
-        "parent_name": "value"
+        "description": "text",
+        "level": 1,
+        "name": "name",
+        "parent_name": "name"
       }
     ],
     "component_list": [
       {
-        "name": "value",
-        "parent_name": "value"
+        "name": "string",
+        "parent_name": "string"
       }
     ],
     "group_list": [
       {
-        "application_name": "value",
+        "application_name": "string",
         "cmdb_resource_id_list": [
           {}
         ],
-        "component_name": "value",
-        "name": "value",
-        "parent_name": "value",
-        "region_id": "value",
-        "related_domain_id": "value",
+        "component_name": "string",
+        "name": "string",
+        "parent_name": "string",
+        "region_id": "string",
+        "related_domain_id": "string",
         "relation_configurations": [
           {
             "parameters": {
               "{*}": "value"
             },
-            "type": "value"
+            "type": "string"
           }
         ],
-        "sync_mode": "value",
+        "sync_mode": "MANUAL",
         "sync_rules": [
           {
-            "ep_id": "value",
-            "rule_tags": "value"
+            "ep_id": "string",
+            "rule_tags": "string"
           }
         ],
-        "vendor": "value"
+        "vendor": "string"
       }
     ]
   }

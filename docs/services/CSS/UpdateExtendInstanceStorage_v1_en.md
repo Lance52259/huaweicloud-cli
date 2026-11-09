@@ -31,15 +31,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     
     You can only add instances, rather than increase storage capacity, on nodes of the **ess-master** and **ess-client** types.
   --is_auto_pay
-    optional    integer    body    Whether to enable automatic payment from your Huawei Cloud account. This parameter takes effect only for yearly/monthly clusters.
-    
-    
-    
-    - **1**: Yes. (Discounts and coupons are automatically selected. The fee will be automatically deducted from your Huawei Cloud account.) If the automatic payment fails, an unpaid order will be generated, and you need to manually complete the payment. (During manual payment, you can still modify the discounts and coupons that were automatically selected.)
-    
-    
-    
-    - **0**: No. (The customer needs to manually pay for the bill. Discounts and coupons can be used.) The default value is **0**.
+    optional    integer    body    -
 ```
 
 ## Examples
@@ -61,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "grow": [
       {
-        "disksize": 1,
-        "nodesize": 1,
-        "type": "value"
+        "disksize": 0,
+        "nodesize": 0,
+        "type": "string"
       }
     ],
-    "is_auto_pay": 1
+    "is_auto_pay": 0
   },
   "path": {
     "cluster_id": "value",

@@ -44,7 +44,7 @@ hcloud KooPhone BatchPrepareInstances --skeleton
     "instance_ids": [
       {}
     ],
-    "user_id": "value"
+    "user_id": "string"
   }
 }
 ```

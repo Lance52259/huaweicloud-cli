@@ -31,6 +31,34 @@ hcloud RGC ListControlViolations --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  control_violations.[N].account_id
+    string    ID of an enrolled account.
+  control_violations.[N].account_name
+    string    Name of an enrolled account.
+  control_violations.[N].display_name
+    string    Display name of a governance policy.
+  control_violations.[N].name
+    string    Name of a governance policy.
+  control_violations.[N].control_id
+    string    Governance policy ID.
+  control_violations.[N].parent_organizational_unit_id
+    string    ID of a registered parent OU.
+  control_violations.[N].parent_organizational_unit_name
+    string    Name of a registered parent OU.
+  control_violations.[N].region
+    string    Region name.
+  control_violations.[N].resource
+    string    Non-compliant resources of a governance policy.
+  control_violations.[N].resource_name
+    string    Name of a non-compliant resource.
+  control_violations.[N].resource_type
+    string    Type of non-compliant resources of a governance policy.
+  control_violations.[N].service
+    string    Cloud service name.
+```
 
 ## Output Examples
 

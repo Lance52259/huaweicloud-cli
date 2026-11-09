@@ -52,11 +52,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "parameters": {
       "delete_untagged": true,
       "dry_run": true,
-      "workers": 1
+      "workers": 0
     },
     "schedule": {
-      "cron": "value",
-      "type": "value"
+      "cron": "string",
+      "type": "None"
     }
   },
   "path": {

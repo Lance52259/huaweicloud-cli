@@ -95,17 +95,17 @@ hcloud DWS CreateEventSub --skeleton
 ```json
 {
   "body": {
-    "category": "value",
+    "category": "management、monitor",
     "enable": 1,
-    "name": "value",
-    "notification_target": "value",
-    "notification_target_name": "value",
-    "notification_target_type": "value",
-    "severity": "value",
-    "source_id": "value",
-    "source_type": "value",
-    "tag": "value",
-    "time_zone": "value"
+    "name": "string",
+    "notification_target": "string",
+    "notification_target_name": "string",
+    "notification_target_type": "SMN",
+    "severity": "normal、warning",
+    "source_id": "string",
+    "source_type": "cluster、backup",
+    "tag": "string",
+    "time_zone": "string"
   },
   "path": {
     "project_id": "value"

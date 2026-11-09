@@ -138,15 +138,15 @@ hcloud GaussDB SetInstanceScheduleEvents --skeleton
   "body": {
     "event_instances": [
       {
-        "event_id": "value"
+        "event_id": "c01a5645eb2c4fb6a9373542f5366e50ev07"
       }
     ],
     "event_schedule_window": {
-      "end_time": "value",
-      "planned_day": "value",
-      "start_time": "value"
+      "end_time": "“01:00”",
+      "planned_day": "SELECT",
+      "start_time": "“00:00”"
     },
-    "operation_type": "value"
+    "operation_type": "string"
   },
   "path": {
     "project_id": "value"

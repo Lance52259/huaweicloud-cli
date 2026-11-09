@@ -65,21 +65,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_ids": "value",
-    "assignee": "value",
-    "assignee_role": "value",
-    "assignee_scene": "value",
-    "attachment": "value",
-    "current_cloud_service_id": "value",
-    "description": "value",
-    "enterprise_project_id": "value",
+    "alarm_ids": "string",
+    "assignee": "string",
+    "assignee_role": "string",
+    "assignee_scene": "string",
+    "attachment": "string",
+    "current_cloud_service_id": "string",
+    "description": "string",
+    "enterprise_project_id": "string",
     "is_change_event": true,
     "is_service_interrupt": true,
-    "level_id": "value",
-    "mtm_region": "value",
-    "mtm_type": "value",
-    "source_id": "value",
-    "title": "value"
+    "level_id": "string",
+    "mtm_region": "string",
+    "mtm_type": "string",
+    "source_id": "string",
+    "title": "string"
   }
 }
 ```

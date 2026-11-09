@@ -37,6 +37,12 @@ hcloud CodeArtsRepo RebaseMergeRequestForOpenApi/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  
+    string    Response information.
+```
 
 ## Output Examples
 

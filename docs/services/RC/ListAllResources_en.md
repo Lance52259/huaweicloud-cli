@@ -30,12 +30,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    Resource name
   --region_id
     optional    string    query    Region ID
-  --sort_key.[N]
-    optional    array<string>    query    sort key list, only createdAt and updatedAt are supported
-  --sort_value.[N]
-    optional    array<string>    query    sort key list, only asc and desc are supported
-  --tags.[N]
-    optional    array<string>    query    Tag list
+  --sort_key
+    optional    array    query    sort key list, only createdAt and updatedAt are supported
+  --sort_value
+    optional    array    query    sort key list, only asc and desc are supported
+  --tags
+    optional    array    query    Tag list
   --type
     optional    string    query    Resource type (provider.type)
 ```
@@ -64,13 +64,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "marker": "value",
     "name": "value",
     "region_id": "value",
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ],
-    "sort_value.[N]": [
+    "sort_value": [
       "value1"
     ],
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "type": "value"
@@ -90,6 +90,16 @@ hcloud RC ListAllResources --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N]
+    array<string>    Resource list
+  page_info.current_count
+    integer    Number of resources on the current page
+  page_info.next_marker
+    string    Marker for the next page
+```
 
 ## Output Examples
 

@@ -52,15 +52,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "hms": {
-      "client_id": "value",
-      "client_secret": "value"
+      "client_id": "158****142",
+      "client_secret": "b4de0cfa***************8410"
     },
     "oppo": {
-      "app_key": "value",
-      "master_secret": "value"
+      "app_key": "158***142",
+      "master_secret": "b4de0cfa3721***********45c1d628a8410"
     },
     "xiaomi": {
-      "app_secret": "value"
+      "app_secret": "158***142"
     }
   },
   "path": {

@@ -88,6 +88,20 @@ hcloud CodeArtsRepo ListMergeRequestReviewers/v4 --cli-profile=profileName --cli
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  required_reviewers_list.[N]
+    array<object>    **Definition**
+    Mandatory reviewer list.
+    **Range**
+    N/A.
+  optional_reviewers_list.[N]
+    array<object>    **Definition**
+    Optional reviewer list.
+    **Range**
+    N/A.
+```
 
 ## Output Examples
 

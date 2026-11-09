@@ -48,7 +48,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "role_id": 1,
+    "role_id": 7,
     "user_ids": [
       {}
     ]

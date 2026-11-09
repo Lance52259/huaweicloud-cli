@@ -64,6 +64,48 @@ hcloud IdentityCenter ListApplications --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  applications.[N].application_urn
+    string    应用程序URN
+  applications.[N].application_provider_urn
+    string    应用程序提供商URN
+  applications.[N].assignment_config
+    string    应用程序是否需要分配
+  applications.[N].assignment_config.assignment_required
+    boolean    应用程序是否需要分配
+  applications.[N].created_date
+    integer    应用程序创建时间
+  applications.[N].description
+    string    应用程序描述
+  applications.[N].instance_urn
+    string    IAM身份中心实例URN
+  applications.[N].name
+    string    应用程序显示名称
+  applications.[N].portal_options
+    string    门户选项设置
+  applications.[N].portal_options.visible
+    boolean    应用程序在门户是否可见
+  applications.[N].portal_options.visibility
+    string    应用程序在门户可见性
+  applications.[N].portal_options.sign_in_options
+    string    门户登录选项
+  applications.[N].portal_options.sign_in_options.origin
+    string    IAM身份中心跳转应用程序的方式
+  applications.[N].portal_options.sign_in_options.application_url
+    string    接受应用程序身份验证请求的Url
+  applications.[N].status
+    string    应用程序状态
+  applications.[N].application_account
+    string    华为云账号
+  page_info
+    string    分页信息
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

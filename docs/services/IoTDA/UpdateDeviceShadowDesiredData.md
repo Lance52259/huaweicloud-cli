@@ -60,8 +60,10 @@ hcloud IoTDA UpdateDeviceShadowDesiredData --skeleton
   "body": {
     "shadow": [
       {
-        "desired": "value",
-        "service_id": "value",
+        "desired": {
+          "temperature": "60"
+        },
+        "service_id": "WaterMeter",
         "version": 1
       }
     ]

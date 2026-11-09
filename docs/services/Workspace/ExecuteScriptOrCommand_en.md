@@ -54,18 +54,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command": "value",
-    "command_type": "value",
-    "execution_timeout": 1,
-    "gray_count": 1,
-    "gray_fail_threshold": 1,
+    "command": "string",
+    "command_type": "string",
+    "execution_timeout": 0,
+    "gray_count": 0,
+    "gray_fail_threshold": 0,
     "gray_resource_ids": [
       {}
     ],
     "resource_ids": [
       {}
     ],
-    "resource_type": "value",
+    "resource_type": "string",
     "script_ids": [
       {}
     ]

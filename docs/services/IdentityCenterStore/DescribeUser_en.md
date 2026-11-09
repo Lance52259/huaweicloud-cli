@@ -33,6 +33,110 @@ hcloud IdentityCenterStore DescribeUser --cli-profile=profileName --identity_sto
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  addresses.[N].country
+    string    Country or region.
+  addresses.[N].formatted
+    string    Formatted address information.
+  addresses.[N].locality
+    string    Location.
+  addresses.[N].postal_code
+    string    Postal code.
+  addresses.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary address.
+  addresses.[N].region
+    string    Region.
+  addresses.[N].street_address
+    string    Street.
+  addresses.[N].type
+    string    Address type.
+  display_name
+    string    Display name of a user.
+  emails.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary email address.
+  emails.[N].type
+    string    Email address type.
+  emails.[N].value
+    string    Email address.
+  emails.[N].verification_status
+    string    Verification status of an email address.
+  external_id
+    string    Identifier assigned by an external identity source to a resource.
+  external_ids.[N].id
+    string    Resource ID issued by an external identity provider.
+  external_ids.[N].issuer
+    string    Issuer of an external ID.
+  identity_store_id
+    string    Globally unique ID of an identity source.
+  locale
+    string    Geographical area or location of a user.
+  name
+    string    User's name.
+  name.family_name
+    string    Family name of a user.
+  name.formatted
+    string    Formatted name to be displayed.
+  name.given_name
+    string    Given name of a user.
+  name.honorific_prefix
+    string    Prefix of a user's name.
+  name.honorific_suffix
+    string    Suffix of a user's name.
+  name.middle_name
+    string    Middle name of a user.
+  nickname
+    string    User alias.
+  phone_numbers.[N].primary
+    boolean    Boolean value, indicating whether this is a user's primary phone number.
+  phone_numbers.[N].type
+    string    Phone number type.
+  phone_numbers.[N].value
+    string    Phone number.
+  preferred_language
+    string    User's preferred language.
+  profile_url
+    string    URL associated with a user.
+  timezone
+    string    User time zone.
+  title
+    string    User title.
+  user_id
+    string    Globally unique ID of an IAM Identity Center user in the identity source.
+  user_name
+    string    Username, which uniquely identifies a user.
+  user_type
+    string    User type.
+  created_at
+    integer    Timestamp when a user is created.
+  created_by
+    string    Creator.
+  updated_at
+    integer    Timestamp when a user is updated.
+  updated_by
+    string    Updater.
+  email_verified
+    boolean    Boolean value, indicating whether the email address of a user is verified.
+  enabled
+    boolean    Boolean value, indicating whether a user is enabled.
+  enterprise
+    string    User work information.
+  enterprise.cost_center
+    string    Cost Center.
+  enterprise.department
+    string    Department.
+  enterprise.division
+    string    Division.
+  enterprise.employee_number
+    string    Employee ID.
+  enterprise.manager
+    string    Manager.
+  enterprise.manager.value
+    string    Manager information.
+  enterprise.organization
+    string    Organization.
+```
 
 ## Output Examples
 

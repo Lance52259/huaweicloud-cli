@@ -54,10 +54,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "desktop_ids": [
       {}
     ],
-    "flavor_id": "value",
-    "handle_type": "value",
-    "mode": "value",
-    "product_id": "value"
+    "flavor_id": "string",
+    "handle_type": "ONLY_FOR_EXPAND",
+    "mode": "string",
+    "product_id": "string"
   },
   "path": {
     "pool_id": "value",

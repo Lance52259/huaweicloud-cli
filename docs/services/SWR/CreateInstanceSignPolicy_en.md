@@ -82,40 +82,40 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "enabled": true,
-    "name": "value",
+    "name": "string",
     "scope_rules": [
       {
-        "repo_scope_mode": "value",
+        "repo_scope_mode": "string",
         "scope_selectors": {
           "{*}": [
             {
-              "decoration": "value",
-              "extras": "value",
-              "kind": "value",
-              "pattern": "value"
+              "decoration": "string",
+              "extras": "string",
+              "kind": "string",
+              "pattern": "string"
             }
           ]
         },
         "tag_selectors": [
           {
-            "decoration": "value",
-            "extras": "value",
-            "kind": "value",
-            "pattern": "value"
+            "decoration": "string",
+            "extras": "string",
+            "kind": "string",
+            "pattern": "string"
           }
         ]
       }
     ],
-    "signature_algorithm": "value",
-    "signature_key": "value",
-    "signature_method": "value",
+    "signature_algorithm": "ECDSA_SHA_384",
+    "signature_key": "string",
+    "signature_method": "KMS",
     "trigger": {
       "trigger_settings": {
-        "cron": "value"
+        "cron": "string"
       },
-      "type": "value"
+      "type": "manual"
     }
   },
   "path": {

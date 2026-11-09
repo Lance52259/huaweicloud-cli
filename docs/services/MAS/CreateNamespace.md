@@ -72,30 +72,30 @@ hcloud MAS CreateNamespace --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "enterprise_project_id": "value",
-    "id": "value",
+    "description": "string",
+    "enterprise_project_id": "string",
+    "id": "string",
     "multi_active_zone": [
       {
         "available_zone": [
           {}
         ],
-        "description": "value",
-        "id": "value",
+        "description": "string",
+        "id": "string",
         "is_master": true,
-        "name": "value",
-        "namespace_id": "value",
-        "region": "value",
-        "region_name": "value",
-        "spec": "value",
-        "type": 1
+        "name": "string",
+        "namespace_id": "string",
+        "region": "string",
+        "region_name": "string",
+        "spec": {},
+        "type": 0
       }
     ],
-    "name": "value",
-    "project_id": "value",
-    "tenant_id": "value",
-    "type": 1,
-    "user_id": "value"
+    "name": "string",
+    "project_id": "string",
+    "tenant_id": "string",
+    "type": 0,
+    "user_id": "string"
   },
   "path": {
     "project_id": "value"

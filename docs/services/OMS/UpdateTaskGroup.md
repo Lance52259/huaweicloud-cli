@@ -46,9 +46,9 @@ hcloud OMS UpdateTaskGroup --skeleton
   "body": {
     "bandwidth_policy": [
       {
-        "end": "value",
-        "max_bandwidth": 1,
-        "start": "value"
+        "end": "23:59",
+        "max_bandwidth": 5242880,
+        "start": "00:00"
       }
     ]
   },

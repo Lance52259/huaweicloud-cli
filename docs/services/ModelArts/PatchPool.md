@@ -27,6 +27,22 @@
     **约束限制**：不涉及。
     **取值范围**：不涉及。
     **默认取值**：不涉及。
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
+    optional    string    body    **参数解释**：资源池的调度算法。
+    **约束限制**：不涉及。
+    **取值范围**：可选值如下：
+    - FIFO：先进先出，默认值
+    - Range：遍历调度
+    - Step: 阶梯轮询
+    - Rank: 分级调度
+    **默认取值**：FIFO。
+  --metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    optional    string    body    **参数解释**：资源池的调度策略配置。
+    **约束限制**：仅当调度策略为Step或Rank时生效。
+    **取值范围**：Json字符串，自行配置，示例如下：
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
+    **默认取值**：不涉及。
   --metadata.annotations.os.modelarts/description
     optional    string    body    **参数解释**：资源池描述信息，用于说明资源池用于某种指定场景。不能包含特殊字符!<>=&"'。
     **约束限制**：不涉及。
@@ -99,18 +115,27 @@ hcloud ModelArts PatchPool --skeleton
     "metadata": {
       "annotations": {
         "os": {
-          "modelarts/description": "value",
+          "modelarts": {
+            "pool/scheduler": {
+              "queue": {
+                "strategy": {
+                  "config": "string"
+                }
+              }
+            }
+          },
+          "modelarts/description": "string",
           "modelarts/order": {
-            "id": "value"
+            "id": "string"
           }
         }
       }
     },
     "spec": {
       "driver": {
-        "gpuVersion": "value",
-        "npuVersion": "value",
-        "updateStrategy": "value"
+        "gpuVersion": "string",
+        "npuVersion": "string",
+        "updateStrategy": "string"
       },
       "jobFlavors": [
         {}
@@ -119,12 +144,12 @@ hcloud ModelArts PatchPool --skeleton
         {
           "azs": [
             {
-              "az": "value",
+              "az": "az1",
               "count": 1
             }
           ],
           "count": 1,
-          "flavor": "value"
+          "flavor": "modelarts.vm.cpu.4ud"
         }
       ],
       "scope": [
@@ -286,8 +311,13 @@ hcloud ModelArts PatchPool --cli-profile=profileName --cli-jsonInput=request.jso
     **默认取值**：不涉及。
   metadata.annotations.os.modelarts.pool/scheduler.queue.strategy
     string    **参数解释**：资源池调度队列的策略，用于定义任务调度的规则。
-    **约束限制**：不涉及。
-    **取值范围**：不涉及。
+    **取值范围**：枚举：FIFO、Range、Step、Rank。
+  metadata.annotations.os.modelarts.pool/scheduler.queue.strategy.config
+    string    **参数解释**：资源池的调度策略配置。
+    **约束限制**：仅当调度策略为Step或Rank时生效。
+    **取值范围**：Json字符串，自行配置，示例如下：
+    - Step: {"step_config":{"timeout":300}}
+    - Rank: {"rank_config":[{"max_priority":3,"min_priority":3,"rank_strategy":"Step","step_config":{"timeout":300}},{"max_priority":2,"min_priority":1,"rank_strategy":"Range"}]}
     **默认取值**：不涉及。
   metadata.annotations.os.modelarts.pool/subpools.count
     string    **参数解释**：资源池包含的逻辑子池的数量。

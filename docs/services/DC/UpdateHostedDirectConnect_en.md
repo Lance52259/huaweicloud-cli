@@ -47,14 +47,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "hosted_connect": {
-      "bandwidth": 1,
-      "description": "value",
-      "name": "value",
-      "peer_location": "value"
+      "bandwidth": 0,
+      "description": "Direct connect to IDC",
+      "name": "DirectConnect-001",
+      "peer_location": "**Haidian District, Beijing**"
     }
   },
   "path": {
-    "hosted_connect_id": "value",
+    "hosted_connect_id": "a3bad420-33b8-4e26-9e9b-bdf67aa8e72b",
     "project_id": "value"
   }
 }
@@ -75,34 +75,30 @@ hcloud DC UpdateHostedDirectConnect --cli-profile=profileName --cli-jsonInput=re
 Successful response (HTTP 200) fields:
 
 ```text
-  hosted_connect
-    string    -
-  hosted_connect.admin_state_up
-    boolean    Specifies the administrative status, which can be **true** or **false**.
-  hosted_connect.apply_time
-    string    Specifies when the hosted connection was requested. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
-  hosted_connect.bandwidth
-    integer    Specifies the bandwidth of the hosted connection, in Mbit/s.
-  hosted_connect.create_time
-    string    Specifies when the hosted connection was created. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
-  hosted_connect.description
-    string    Provides supplementary information about the hosted connection.
-  hosted_connect.hosting_id
-    string    Specifies the ID of the operations connection on which the hosted connection is created.
+  request_id
+    string    Specifies the request ID.
   hosted_connect.id
     string    Specifies the hosted connection ID.
-  hosted_connect.location
-    string    Specifies information about the Direct Connect location.
+  hosted_connect.tenant_id
+    string    Specifies the ID of the project that the instance belongs to.
   hosted_connect.name
     string    Specifies the name of the hosted connection.
+  hosted_connect.description
+    string    Provides supplementary information about the hosted connection.
+  hosted_connect.bandwidth
+    integer    Specifies the bandwidth of the hosted connection, in Mbit/s.
+  hosted_connect.location
+    string    Specifies information about the Direct Connect location.
   hosted_connect.peer_location
     string    Specifies the location of the on-premises facility at the other end of the hosted connection, specific to the street or data center name in a city.
-  hosted_connect.port_type
-    string    Specifies the type of the port used by the hosted connection. The value can be **1G**, **10G**, **40G**, or **100G**.
+  hosted_connect.hosting_id
+    string    Specifies the ID of the operations connection on which the hosted connection is created.
   hosted_connect.provider
     string    Specifies the provider of the leased line.
-  hosted_connect.provider_status
-    string    Specifies the carrier status of the hosted connection. The value can be **ACTIVE** or **DOWN**.
+  hosted_connect.admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  hosted_connect.vlan
+    integer    Specifies the VLAN that will be allocated to the hosted connection.
   hosted_connect.status
     string    Specifies the status of the hosted connection.
     
@@ -113,14 +109,16 @@ Successful response (HTTP 200) fields:
     - **PENDING_DELETE**: The hosted connection is being deleted.
     - **PENDING_UPDATE**: The hosted connection is being updated.
     - **PENDING_CREATE**: The hosted connection is being created.
-  hosted_connect.tenant_id
-    string    -
+  hosted_connect.apply_time
+    string    Specifies when the hosted connection was requested. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connect.create_time
+    string    Specifies when the hosted connection was created. The UTC time format is yyyy-MM-ddTHH:mm:ss.SSSZ.
+  hosted_connect.provider_status
+    string    Specifies the carrier status of the hosted connection. The value can be **ACTIVE** or **DOWN**.
+  hosted_connect.port_type
+    string    Specifies the type of the port used by the hosted connection. The value can be **1G**, **10G**, **40G**, or **100G**.
   hosted_connect.type
     string    Specifies the type of the connection. The value can be **standard** (a standard connection), **hosting** (an operations connection)[, **onestop_standard** (a full-service standard connection), **onestop_hosted** (a full-service operations connection),](tag:hws) or **hosted** (a hosted connection).
-  hosted_connect.vlan
-    integer    Specifies the VLAN that will be allocated to the hosted connection.
-  request_id
-    string    Specifies the request ID.
 ```
 
 ## Output Examples

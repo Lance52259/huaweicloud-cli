@@ -89,13 +89,13 @@ hcloud OCR RecognizeMyanmarIdcard --skeleton
 {
   "body": {
     "convert_unicode": true,
-    "image": "value",
+    "image": "string",
     "return_confidence": true,
     "return_idcard_type": true,
     "return_portrait_image": true,
     "return_portrait_location": true,
     "return_translation": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

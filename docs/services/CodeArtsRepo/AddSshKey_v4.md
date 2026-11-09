@@ -37,6 +37,28 @@ hcloud CodeArtsRepo AddSshKey/v4 --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 201）字段：
+
+```text
+  id
+    integer    **参数解释：**
+    密钥id。
+  title
+    string    **参数解释：**
+    密钥名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  key
+    string    **参数解释：**
+    公钥。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  created_at
+    string    **参数解释：**
+    创建时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+```
 
 ## 输出示例
 

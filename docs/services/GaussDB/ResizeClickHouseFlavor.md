@@ -52,8 +52,8 @@ hcloud GaussDB ResizeClickHouseFlavor --skeleton
 {
   "body": {
     "delay": true,
-    "flavor_ref": "value",
-    "instance_id": "value"
+    "flavor_ref": "string",
+    "instance_id": "string"
   },
   "path": {
     "instance_id": "value",

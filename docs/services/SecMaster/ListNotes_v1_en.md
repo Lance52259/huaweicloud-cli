@@ -59,13 +59,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "from_date": "value",
-    "limit": 1,
-    "offset": 1,
-    "order": "value",
-    "sort_by": "value",
-    "to_date": "value",
-    "war_room_id": "value"
+    "from_date": "2022-04-11T03:19:11Z+0800",
+    "limit": 10,
+    "offset": 0,
+    "order": "DESC",
+    "sort_by": "create_time",
+    "to_date": "2022-04-11T03:19:11Z+0800",
+    "war_room_id": "123"
   },
   "path": {
     "project_id": "value",

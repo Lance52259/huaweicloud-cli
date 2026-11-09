@@ -38,23 +38,21 @@ hcloud DDM ListAvailableRds --cli-profile=profileName --project_id=value --insta
 Successful response (HTTP 200) fields:
 
 ```text
-  data_nodes
-    array    Available backend DN information
-  data_nodes.engine_name
+  data_nodes.[N].engine_name
     string    engine name
-  data_nodes.engine_version
+  data_nodes.[N].engine_version
     string    engine version
-  data_nodes.id
+  data_nodes.[N].id
     string    instance id
-  data_nodes.name
+  data_nodes.[N].name
     string    instance name
-  data_nodes.port
+  data_nodes.[N].port
     integer    port
-  data_nodes.private_ip
+  data_nodes.[N].private_ip
     string    private ip
-  data_nodes.status
+  data_nodes.[N].status
     string    instance status
-  data_nodes.time_zone
+  data_nodes.[N].time_zone
     string    tiem zone
   limit
     integer    **Parameter Explanation**：
@@ -87,23 +85,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "data_nodes": [
-    {
-      "engine_name": "string",
-      "engine_version": "string",
-      "id": "string",
-      "name": "string",
-      "port": 0,
-      "private_ip": "string",
-      "status": "string",
-      "time_zone": "string"
-    }
-  ],
-  "limit": 10,
-  "offset": 1,
-  "total": 11
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

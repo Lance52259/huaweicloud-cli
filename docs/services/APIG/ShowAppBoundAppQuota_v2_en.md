@@ -33,6 +33,28 @@ hcloud APIG ShowAppBoundAppQuota/v2 --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  app_quota_id
+    string    Credential quota ID.
+  bound_app_num
+    integer    Number of applications bound to the quota policy.
+  call_limits
+    integer    Maximum number of times a credential quota can be called.
+  create_time
+    string    Creation time.
+  name
+    string    Quota name. Enter 3 to 255 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  remark
+    string    Parameter description.
+  reset_time
+    string    Time when the quota is reset for the first time. If this parameter is not specified, the time is calculated based on the first calling time by default.
+  time_interval
+    integer    Time limit of a quota.
+  time_unit
+    string    Time unit. The options are SECOND, MINUTE, HOUR, and DAY.
+```
 
 ## Output Examples
 

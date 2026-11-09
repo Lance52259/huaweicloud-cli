@@ -40,6 +40,30 @@ hcloud CloudPond ListEdgeSiteMetrics/v1 --cli-profile=profileName --domain_id=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  metric_data.[N].name
+    string    Metrics.
+    - **cpu_used**: Number of used vCPU cores by site ID or flavor.
+    - **cpu_available_total**: Total number of vCPU cores available by site_id or flavor.
+    - **cpu_total**: Total number of vCPU cores (including the cores reserved for HA) by site ID or flavor.
+    - **memory_used**: Used memory by site ID or flavor. The unit is GB.
+    - **memory_available_total**: Total memory available by site ID or flavor. The unit is GB.
+    - **memory_total**: Total memory (including the memory reserved for HA) by site ID and flavor. The unit is GB.
+    - **capacity_used**: Used block storage by site ID or storage type. The unit is GiB.
+    - **capacity_available_total**: Total block storage available (storage subscribed by users) by site ID or storage type. The unit is GiB.
+    - **capacity_total**: Maximum block storage subscribed (it may be greater than the enabled storage) by site ID or storage type. The unit is GiB.
+    - **available**: Number of remaining available racks of corresponding flavor by flavor capacity.
+  metric_data.[N].value
+    integer    Monitored value.
+  metric_data.[N].read_at
+    string    Time when the record was last modified.
+  metric_data.[N].dimension.name
+    string    Dimension name.
+  metric_data.[N].dimension.value
+    string    Dimension value.
+```
 
 ## Output Examples
 

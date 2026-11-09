@@ -50,8 +50,8 @@ hcloud Workspace BatchChangeDesktopNetwork --skeleton
     "security_group_ids": [
       {}
     ],
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"

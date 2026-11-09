@@ -47,16 +47,16 @@ hcloud Organizations InviteAccount --skeleton
 ```json
 {
   "body": {
-    "notes": "value",
+    "notes": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "target": {
-      "entity": "value",
-      "type": "value"
+      "entity": "string",
+      "type": "string"
     }
   }
 }
@@ -74,6 +74,34 @@ hcloud Organizations InviteAccount --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  handshake.id
+    string    邀请（握手）的唯一标识符（ID）。源账号在发起邀请（握手）时创建ID。
+  handshake.urn
+    string    邀请（握手）的统一资源名称。
+  handshake.updated_at
+    string    邀请（握手）请求被接受、取消、拒绝或到期的日期和时间。
+  handshake.created_at
+    string    提出邀请（握手）请求的日期和时间。
+  handshake.expired_at
+    string    邀请（握手）过期的日期和时间。
+  handshake.management_account_id
+    string    组织管理账号的唯一标识符（ID）。
+  handshake.management_account_name
+    string    组织管理账号的名称。
+  handshake.organization_id
+    string    组织的唯一标识符（ID）。
+  handshake.notes
+    string    给收件账号所有者的邮件中的附加信息。
+  handshake.target.type
+    string    目标类型，account：账户id，name：账户名称。
+  handshake.target.entity
+    string    如果指定 'type:account'，则必须提供账号ID作为实体。如果指定 'type:name'，则必须指定账号名称作为实体。
+  handshake.status
+    string    邀请（握手）的当前状态, pending：邀请中；accepted：接受邀请；cancelled：取消邀请；declined：拒绝邀请；expired：邀请过期。
+```
 
 ## 输出示例
 

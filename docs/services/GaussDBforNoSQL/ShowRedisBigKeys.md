@@ -47,8 +47,8 @@ hcloud GaussDBforNoSQL ShowRedisBigKeys --skeleton
     "key_types": [
       {}
     ],
-    "limit": 1,
-    "offset": 1
+    "limit": 0,
+    "offset": 0
   },
   "path": {
     "instance_id": "value",

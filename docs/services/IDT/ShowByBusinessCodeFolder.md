@@ -44,9 +44,9 @@ hcloud IDT ShowByBusinessCodeFolder --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "businessCode": "value",
+      "businessCode": "string",
       "decrypt": true
     }
   },

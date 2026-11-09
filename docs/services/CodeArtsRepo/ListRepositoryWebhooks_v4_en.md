@@ -75,6 +75,13 @@ hcloud CodeArtsRepo ListRepositoryWebhooks/v4 --cli-profile=profileName --cli-js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    **Definition**
+    Webhook data.
+```
 
 ## Output Examples
 

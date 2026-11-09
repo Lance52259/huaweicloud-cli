@@ -62,18 +62,18 @@ hcloud DLI CreateFlinkSqlJobGraph --skeleton
 ```json
 {
   "body": {
-    "cu_number": 1,
-    "flink_version": "value",
-    "graph_type": "value",
-    "job_type": "value",
-    "manager_cu_number": 1,
-    "operator_config": "value",
-    "parallel_number": 1,
-    "sql_body": "value",
+    "cu_number": 0,
+    "flink_version": 1.1,
+    "graph_type": "simple_graph",
+    "job_type": "string",
+    "manager_cu_number": 0,
+    "operator_config": "string",
+    "parallel_number": 0,
+    "sql_body": "string",
     "static_estimator": true,
-    "static_estimator_config": "value",
-    "tm_cus": 1,
-    "tm_slot_num": 1
+    "static_estimator_config": "string",
+    "tm_cus": 0,
+    "tm_slot_num": 0
   },
   "path": {
     "job_id": "value",
@@ -94,6 +94,18 @@ hcloud DLI CreateFlinkSqlJobGraph --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  error_code
+    string    -
+  is_success
+    boolean    -
+  message
+    string    -
+  stream_graph
+    string    静态流图的描述信息
+```
 
 ## 输出示例
 
@@ -104,7 +116,7 @@ hcloud DLI CreateFlinkSqlJobGraph --cli-profile=profileName --cli-jsonInput=requ
   "error_code": "",
   "is_success": true,
   "message": "",
-  "stream_graph": "{\n  \"nodes\" : [ {\n    \"id\" : 1,\n    \"operator_id\" : \"bc764cd8ddf7a0cff126f51c16239658\",\n    \"type\" : \"Source\",\n    \"contents\" : \"kafkaSource\",\n    \"parallelism\" : 1\n  }, {\n    \"id\" : 2,\n    \"operator_id\" : \"0a448493b4782967b150582570326227\",\n    \"type\" : \"select\",\n    \"contents\" : \"car_id, car_owner, car_brand, car_speed\",\n    \"parallelism\" : 1,\n    \"predecessors\" : [ {\n      \"id\" : 1\n    } ]\n  }, {\n    \"id\" : 4,\n    \"operator_id\" : \"6d2677a0ecc3fd8df0b72ec675edf8f4\",\n    \"type\" : \"Sink\",\n    \"contents\" : \"kafkaSink\",\n    \"parallelism\" : 1,\n    \"predecessors\" : [ {\n      \"id\" : 2\n    } ]\n  } ]\n}"
+  "stream_graph": "{\n  \"nodes\" : [ { \"id\" : 1, \"operator_id\" : \"bc764cd8ddf7a0cff126f51c16239658\", \"type\" : \"Source\", \"contents\" : \"kafkaSource\", \"parallelism\" : 1 }, { \"id\" : 2, \"operator_id\" : \"0a448493b4782967b150582570326227\", \"type\" : \"select\", \"contents\" : \"car_id, car_owner, car_brand, car_speed\", \"parallelism\" : 1, \"predecessors\" : [ { \"id\" : 1 } ] }, { \"id\" : 4, \"operator_id\" : \"6d2677a0ecc3fd8df0b72ec675edf8f4\", \"type\" : \"Sink\", \"contents\" : \"kafkaSink\", \"parallelism\" : 1, \"predecessors\" : [ { \"id\" : 2 } ] } ]\n}"
 }
 ```
 ### 错误响应示例（HTTP 400）

@@ -99,28 +99,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "extend_param": {
-      "charge_mode": "value",
-      "is_auto_pay": "value",
-      "is_auto_renew": "value",
+      "charge_mode": "prePaid",
+      "is_auto_pay": "true",
+      "is_auto_renew": "true",
       "period_num": 1,
-      "period_type": "value"
+      "period_type": "month"
     },
     "instance": {
-      "admin_user_name": "value",
-      "admin_user_password": "value",
+      "admin_user_name": "root",
+      "admin_user_password": "xxx",
       "available_zones": [
         {}
       ],
-      "engine_id": "value",
-      "enterprise_project_id": "value",
-      "flavor_id": "value",
-      "name": "value",
-      "node_num": 1,
-      "param_group_id": "value",
-      "security_group_id": "value",
-      "subnet_id": "value",
-      "time_zone": "value",
-      "vpc_id": "value"
+      "engine_id": "2325a707-0361-8be6-dd01-13474bbac437",
+      "enterprise_project_id": "0",
+      "flavor_id": "8f2e696c-a9c1-30bd-af90-25522bc67606",
+      "name": "ddm-test-001",
+      "node_num": 4,
+      "param_group_id": "035b70ed-319b-4086-9fd7-xxxxxxxx",
+      "security_group_id": "035b70ed-319b-4086-9fd7-62a2e8548b2e",
+      "subnet_id": "f942f970-1a02-4eee-8927-xxxxxxxx",
+      "time_zone": "UTC+08:00",
+      "vpc_id": "e1d886ec-cfe7-4cd4-b748-fc55a10b4172"
     }
   },
   "path": {
@@ -141,6 +141,16 @@ hcloud DDM CreateInstance --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    DDM instance ID This parameter is returned only when a pay-per-use instance is created.
+  job_id
+    string    Job ID. This parameter is returned only when a pay-per-use instance is created.
+  order_id
+    string    Order ID. This parameter is returned only when a yearly/monthly instance is created.
+```
 
 ## Output Examples
 

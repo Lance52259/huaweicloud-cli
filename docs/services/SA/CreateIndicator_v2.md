@@ -125,62 +125,62 @@ hcloud SA CreateIndicator/v2 --skeleton
 {
   "body": {
     "data_object": {
-      "confidence": 1,
-      "create_time": "value",
+      "confidence": 4,
+      "create_time": "2021-01-30T23:00:00Z+0800",
       "data_object": {
         "indicator_type": {
-          "category": "value",
-          "id": "value",
-          "indicator_type": "value",
-          "layoutId": "value"
+          "category": "ipv4",
+          "id": "ab814b2dfab9fe8c0676587301a636d3",
+          "indicator_type": "indicator_type",
+          "layoutId": "0a80be98-1179-3d53-b33f-4c2929f35034"
         },
-        "value": "value"
+        "value": "ip"
       },
       "data_source": {
-        "domain_id": "value",
-        "product_feature": "value",
-        "product_name": "value",
-        "project_id": "value",
-        "region_id": "value",
-        "source_type": 1
+        "domain_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "product_feature": "test",
+        "product_name": "test",
+        "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "source_type": 3
       },
       "dataclass": {
-        "id": "value",
-        "name": "value"
+        "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+        "name": "名称"
       },
-      "dataclass_id": "value",
+      "dataclass_id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
       "defanged": true,
       "environment": {
-        "domain_id": "value",
-        "project_id": "value",
-        "region_id": "value",
-        "vendor_type": "value"
+        "domain_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "region_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "vendor_type": "MyXXX"
       },
-      "first_report_time": "value",
-      "granular_marking": "value",
-      "id": "value",
+      "first_report_time": "2021-01-30T23:00:00Z+0800",
+      "granular_marking": "1",
+      "id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
       "indicator_type": {
-        "category": "value",
-        "id": "value",
-        "indicator_type": "value",
-        "layoutId": "value"
+        "category": "ipv4",
+        "id": "ab814b2dfab9fe8c0676587301a636d3",
+        "indicator_type": "indicator_type",
+        "layoutId": "0a80be98-1179-3d53-b33f-4c2929f35034"
       },
-      "labels": "value",
-      "last_report_time": "value",
-      "layout_id": "value",
-      "name": "value",
-      "project_id": "value",
-      "status": "value",
-      "type": "value",
-      "update_time": "value",
-      "value": "value",
-      "verdict": "value",
-      "workspace_id": "value"
+      "labels": "OPEN",
+      "last_report_time": "2021-01-30T23:00:00Z+0800",
+      "layout_id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
+      "name": "指标名称",
+      "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "status": "OPEN",
+      "type": "DATA_SOURCE",
+      "update_time": "2021-01-30T23:00:00Z+0800",
+      "value": "{}",
+      "verdict": "BLACK",
+      "workspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca620"
     },
     "format_version": 1,
-    "name": "value",
-    "trigger_flag": true,
-    "type": "value"
+    "name": "指标名称",
+    "trigger_flag": false,
+    "type": "DATA_SOURCE"
   },
   "path": {
     "project_id": "value",

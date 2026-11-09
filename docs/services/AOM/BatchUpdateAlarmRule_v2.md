@@ -112,28 +112,28 @@ hcloud AOM BatchUpdateAlarmRule/v2 --skeleton
     "alarm_rules": [
       {
         "alarm_rule_enable": true,
-        "alarm_rule_id": 1,
-        "alarm_rule_name": "value",
-        "alarm_rule_type": "value",
-        "enterprise_project_id": "value"
+        "alarm_rule_id": 0,
+        "alarm_rule_name": "string",
+        "alarm_rule_type": "string",
+        "enterprise_project_id": "string"
       }
     ],
     "update_action_rules": [
       {
-        "alarm_rule_id": 1,
-        "alarm_rule_name": "value",
-        "alarm_rule_type": "value",
-        "bind_notification_rule_id": "value",
-        "frequency": "value",
+        "alarm_rule_id": 0,
+        "alarm_rule_name": "string",
+        "alarm_rule_type": "string",
+        "bind_notification_rule_id": "string",
+        "frequency": "string",
         "notification_enable": true,
-        "notification_type": "value",
+        "notification_type": "string",
         "notify_resolved": true,
         "notify_triggered": true,
         "route_group_enable": true,
-        "route_group_rule": "value"
+        "route_group_rule": "string"
       }
     ],
-    "update_type": "value"
+    "update_type": "string"
   },
   "path": {
     "project_id": "value"

@@ -34,6 +34,54 @@ hcloud CC DeleteCloudConnectionErAttachment/v3 --cli-profile=profileName --cloud
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  request_id
+    string    Request ID.
+  er_attachment.id
+    string    Instance ID.
+  er_attachment.name
+    string    Instance name.
+  er_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  er_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  er_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  er_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  er_attachment.cloud_connection_id
+    string    Cloud connection ID.
+  er_attachment.cloud_connection_region_id
+    string    Region ID of the cloud connection.
+  er_attachment.cloud_connection_site_code
+    string    Cloud connection site.
+  er_attachment.er_id
+    string    Enterprise router ID.
+  er_attachment.er_route_table_id
+    string    ID of an enterprise router route table.
+  er_attachment.er_project_id
+    string    Project ID of the enterprise router.
+  er_attachment.er_region_id
+    string    Region ID of the enterprise router.
+  er_attachment.er_site_code
+    string    Enterprise router site code.
+  er_attachment.er_attachment_id
+    string    Enterprise router attachment ID.
+  er_attachment.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  er_attachment.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  er_attachment.state
+    string    Cloud connection attachment status.
+    - **AVAILABLE**
+    - **CREATING**
+    - **UPDATING**
+    - **DELETING**
+    - **FAILED**
+    - **DELETED**
+```
 
 ## Output Examples
 

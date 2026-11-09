@@ -137,7 +137,7 @@ hcloud HiLens ShowNodes/v3 --cli-profile=profileName --cli-jsonInput=request.jso
   nodes.[N].host_ips.[N]
     array<string>    主机IP列表
   nodes.[N].tags
-        设备标签对列表
+    object    设备标签对列表
   nodes.[N].deployment_num
     integer    节点中部署的数量
 ```

@@ -75,40 +75,6 @@ hcloud CodeArtsCheck ListTemplateRules --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  info.[N].rule_id
-    string    规则id
-  info.[N].rule_language
-    string    规则所属语言
-  info.[N].rule_name
-    string    规则名称
-  info.[N].rule_severity
-    string    规则问题级别
-  info.[N].rule_tages
-    string    规则标签
-  info.[N].checked
-    string    规则状态0：未启用，1：已启用
-  info.[N].rule_config_list.[N].id
-    integer    规则配置ID
-  info.[N].rule_config_list.[N].rule_id
-    integer    规则ID
-  info.[N].rule_config_list.[N].default_value
-    string    默认值
-  info.[N].rule_config_list.[N].option_value
-    string    当前
-  info.[N].rule_config_list.[N].option_key
-    string    当前规则配置项key
-  info.[N].rule_config_list.[N].option_name
-    string    当前规则配置项名称
-  info.[N].rule_config_list.[N].template_id
-    string    规则集id
-  info.[N].rule_config_list.[N].description
-    string    描述
-  total
-    integer    总数
-```
 
 ## 输出示例
 

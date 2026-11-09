@@ -73,23 +73,23 @@ hcloud DeH CreateDedicatedHost --skeleton
 ```json
 {
   "body": {
-    "auto_placement": "value",
-    "availability_zone": "value",
+    "auto_placement": "off",
+    "availability_zone": "string",
     "extend_param": {
-      "charging_mode": "value",
-      "enterprise_project_id": "value",
+      "charging_mode": "string",
+      "enterprise_project_id": "string",
       "is_auto_pay": true,
       "is_auto_renew": true,
-      "period_num": 1,
-      "period_type": "value"
+      "period_num": 0,
+      "period_type": "string"
     },
-    "host_type": "value",
-    "name": "value",
-    "quantity": 1,
+    "host_type": "string",
+    "name": "string",
+    "quantity": 0,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

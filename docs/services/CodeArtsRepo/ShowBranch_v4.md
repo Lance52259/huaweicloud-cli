@@ -43,6 +43,78 @@ hcloud CodeArtsRepo ShowBranch/v4 --cli-profile=profileName --repository_id=1 --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    分支名
+  commit.id
+    string    id
+  commit.message
+    string    消息
+  commit.parent_ids.[N]
+    array<string>    父节点提交ID
+  commit.authored_date
+    string    创建该分支的时间
+  commit.author_name
+    string    创建者名称
+  commit.author_email
+    string    创建者邮箱
+  commit.committed_date
+    string    代码提交的日期和时间
+  commit.committer_name
+    string    提交者名称
+  commit.committer_email
+    string    提交者邮箱
+  commit.open_gpg_verified
+    boolean    是否打开gpg校验
+  commit.verification_status
+    integer    验证状态
+  commit.gpg_primary_key_id
+    string    GPG公钥的标识符
+  commit.name
+    string    用户名
+  commit.gpg_nick_name
+    string    昵称
+  commit.gpg_tenant_name
+    string    租户名
+  commit.gpg_user_name
+    string    特定GPG用户相关的信息
+  commit.short_id
+    string    短id
+  commit.created_at
+    string    创建时间
+  commit.title
+    string    标题
+  commit.author_avatar_url
+    string    author_avatar_url
+  commit.committer_avatar_url
+    string    committer_avatar_url
+  commit.relate_url.[N].related_id
+    string    关联工作项ID
+  commit.relate_url.[N].related_url
+    string    关联工作URL
+  commit.nick_name
+    string    标题
+  commit.tenant_name
+    string    tenant_name
+  commit.user_name
+    string    用户名
+  commit.author_id
+    integer    作者id
+  merged
+    boolean    用户id
+  protected
+    boolean    是否为保护分支
+  developers_can_push
+    boolean    开发者是否可以推送
+  developers_can_merge
+    boolean    开发者是否可以合并
+  can_push
+    boolean    是否可以推送
+  default
+    boolean    是否为默认分支
+```
 
 ## 输出示例
 

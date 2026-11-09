@@ -61,20 +61,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "compliance_state": "value",
-    "evaluation_hash": "value",
-    "evaluation_time": "value",
-    "policy_assignment_id": "value",
-    "policy_assignment_name": "value",
+    "compliance_state": "NonCompliant",
+    "evaluation_hash": "string",
+    "evaluation_time": "string",
+    "policy_assignment_id": "string",
+    "policy_assignment_name": "string",
     "policy_resource": {
-      "domain_id": "value",
-      "region_id": "value",
-      "resource_id": "value",
-      "resource_name": "value",
-      "resource_provider": "value",
-      "resource_type": "value"
+      "domain_id": "string",
+      "region_id": "string",
+      "resource_id": "string",
+      "resource_name": "string",
+      "resource_provider": "string",
+      "resource_type": "string"
     },
-    "trigger_type": "value"
+    "trigger_type": "resource"
   },
   "path": {
     "domain_id": "value"
@@ -97,18 +97,8 @@ hcloud RMS UpdatePolicyState --cli-profile=profileName --cli-jsonInput=request.j
 Successful response (HTTP 200) fields:
 
 ```text
-  compliance_state
-    string    Specifies the compliance status.
   domain_id
     string    Specifies the user ID.
-  evaluation_time
-    string    Specifies the compliance evaluation time.
-  policy_assignment_id
-    string    Specifies the policy assignment ID.
-  policy_assignment_name
-    string    Specifies the policy assignment name.
-  policy_definition_id
-    string    Specifies the policy ID.
   region_id
     string    Specifies the ID of the region that the resource belongs to.
   resource_id
@@ -121,6 +111,16 @@ Successful response (HTTP 200) fields:
     string    Specifies the resource type.
   trigger_type
     string    Specify the trigger type. The options are "resource" and "period"
+  compliance_state
+    string    Specifies the compliance status.
+  policy_assignment_id
+    string    Specifies the policy assignment ID.
+  policy_assignment_name
+    string    Specifies the policy assignment name.
+  policy_definition_id
+    string    Specifies the policy ID.
+  evaluation_time
+    string    Specifies the compliance evaluation time.
 ```
 
 ## Output Examples

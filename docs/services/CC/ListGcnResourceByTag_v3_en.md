@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -70,7 +70,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -79,8 +79,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "without_any_tag": true
   },
   "query": {
-    "limit": "value",
-    "offset": "value"
+    "limit": 10,
+    "offset": 10
   }
 }
 ```
@@ -97,6 +97,26 @@ hcloud CC ListGcnResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Instance ID.
+  resources.[N].resource_detail
+    object    Resource details.
+  resources.[N].tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  resources.[N].tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  resources.[N].sys_tags.[N].key
+    string    Tag key. The key can contain a maximum of 128 Unicode characters, including letters, digits, hyphens (-), and underscores (_).
+  resources.[N].sys_tags.[N].value
+    string    Tag value. The value can contain a maximum of 255 Unicode characters, including letters, digits, hyphens (-), underscores (_), and periods (.).
+  resources.[N].resource_name
+    string    Instance name.
+  total_count
+    integer    The number of resources in the list.
+```
 
 ## Output Examples
 

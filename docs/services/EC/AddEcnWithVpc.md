@@ -52,10 +52,10 @@ hcloud EC AddEcnWithVpc --skeleton
     "local_subnet_list": [
       {}
     ],
-    "region_id": "value",
-    "region_project_id": "value",
-    "subnet_id": "value",
-    "vpc_id": "value"
+    "region_id": "string",
+    "region_project_id": "string",
+    "subnet_id": "string",
+    "vpc_id": "string"
   },
   "path": {
     "domain_id": "value",
@@ -79,22 +79,22 @@ hcloud EC AddEcnWithVpc --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  created_at
-    string    创建时间
   id
     string    企业连接网络关联虚拟私有云ID
-  local_subnet_list
-    array    本端子网列表
-  region_id
-    string    区域ID
-  remote_subnet_list
-    array    对端子网列表
-  status
-    string    状态
-  subnet_id
-    string    子网ID
   vpc_id
     string    虚拟私有云ID
+  subnet_id
+    string    子网ID
+  local_subnet_list.[N]
+    array<string>    本端子网列表
+  remote_subnet_list.[N]
+    array<string>    对端子网列表
+  region_id
+    string    区域ID
+  status
+    string    状态
+  created_at
+    string    创建时间
 ```
 
 ## 输出示例

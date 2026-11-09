@@ -197,22 +197,22 @@ hcloud CES UpdateResourceGroupAssociationAlarmTemplate/v2 --skeleton
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "effective_timezone": "value",
-    "enterprise_project_id": "value",
+    "effective_timezone": "GMT-08:00",
+    "enterprise_project_id": "a9d919b7-0456-4bb8-b470-6a23b64f4f7e",
     "notice_type_notification_template_list": [
       {
-        "alarm_notification_template_id": "value",
-        "alarm_notification_template_name": "value",
-        "notice_type": "value"
+        "alarm_notification_template_id": "string",
+        "alarm_notification_template_name": "string",
+        "notice_type": "sms"
       }
     ],
-    "notification_begin_time": "value",
+    "notification_begin_time": "00:00",
     "notification_enabled": true,
-    "notification_end_time": "value",
-    "notification_manner": "value",
+    "notification_end_time": "23:59",
+    "notification_manner": "NOTIFICATION_GROUP",
     "notification_policy_ids": [
       {}
     ],
@@ -221,7 +221,7 @@ hcloud CES UpdateResourceGroupAssociationAlarmTemplate/v2 --skeleton
         "notification_list": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
     "template_ids": [

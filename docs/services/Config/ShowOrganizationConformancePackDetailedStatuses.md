@@ -74,6 +74,28 @@ hcloud Config ShowOrganizationConformancePackDetailedStatuses --cli-profile=prof
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  statuses.[N].domain_id
+    string    成员帐号ID。
+  statuses.[N].conformance_pack_id
+    string    合规规则包ID。
+  statuses.[N].conformance_pack_name
+    string    合规规则包名称。
+  statuses.[N].state
+    string    合规规则包部署状态
+  statuses.[N].error_message
+    string    部署或删除组织合规规则包错误时的错误信息
+  statuses.[N].created_at
+    string    创建时间。
+  statuses.[N].updated_at
+    string    更新时间。
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

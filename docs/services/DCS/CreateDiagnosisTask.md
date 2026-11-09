@@ -49,8 +49,8 @@ hcloud DCS CreateDiagnosisTask --skeleton
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "end_time": "value",
+    "begin_time": 1618922659000,
+    "end_time": 1618922679000,
     "node_ip_list": [
       {}
     ]

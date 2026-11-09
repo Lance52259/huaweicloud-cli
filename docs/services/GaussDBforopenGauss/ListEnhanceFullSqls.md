@@ -305,42 +305,42 @@ hcloud GaussDBforopenGauss ListEnhanceFullSqls --skeleton
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "client_addr": "value",
-    "client_port": "value",
+    "begin_time": "2025-01-01T16:01:10+0800",
+    "client_addr": "192.168.0.10",
+    "client_port": "8890",
     "compare_conditions": [
       {
         "enable_equal": true,
-        "max": 1,
-        "min": 1,
-        "name": "value",
-        "value": 1
+        "max": 0,
+        "min": 0,
+        "name": "query",
+        "value": 0
       }
     ],
-    "db_name": "value",
-    "end_time": "value",
+    "db_name": "postgres",
+    "end_time": "2025-01-20T16:01:10+0800",
     "is_slow_sql": true,
-    "limit": 1,
+    "limit": 10,
     "multi_queries": [
       {
-        "condition": "value",
+        "condition": "AND",
         "is_fuzzy": true,
-        "name": "value",
+        "name": "query",
         "values": [
           {}
         ]
       }
     ],
-    "node_id": "value",
-    "order": "value",
-    "order_by": "value",
-    "query": "value",
-    "schema_name": "value",
-    "sql_exec_id": "value",
-    "sql_id": "value",
-    "trace_id": "value",
-    "transaction_id": "value",
-    "username": "value"
+    "node_id": "b470c6297bb24c258e3eccf8dcaaa3f0no14",
+    "order": "DESC",
+    "order_by": "begin_time",
+    "query": "select * from gaussdb",
+    "schema_name": "$user.public",
+    "sql_exec_id": "1945836514000776938",
+    "sql_id": "3801186389",
+    "trace_id": "d3eef567-4be6-424c-860f-75684457bf72",
+    "transaction_id": "0",
+    "username": "root"
   },
   "path": {
     "instance_id": "value",

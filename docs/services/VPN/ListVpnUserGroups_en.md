@@ -38,32 +38,28 @@ hcloud VPN ListVpnUserGroups --cli-profile=profileName --project_id=value --vpn_
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  request_id
-    string    Specifies a request ID.
+  user_groups.[N].id
+    string    Specifies a user group ID.
+  user_groups.[N].name
+    string    Specifies a user group name.
+  user_groups.[N].description
+    string    Specifies the user group description.
+  user_groups.[N].type
+    string    Specifies the user group type.
+  user_groups.[N].user_number
+    integer    Specifies the number of users.
+  user_groups.[N].created_at
+    string    Specifies the creation time.
+  user_groups.[N].updated_at
+    string    Specifies the update time.
   total_count
     integer    Indicates the total number of resources.
-  user_groups
-    array    Specifies the user group list information.
-  user_groups.created_at
-    string    Specifies the creation time.
-  user_groups.description
-    string    Specifies the user group description.
-  user_groups.id
-    string    Specifies a user group ID.
-  user_groups.name
-    string    Specifies a user group name.
-  user_groups.type
-    string    Specifies the user group type.
-  user_groups.updated_at
-    string    Specifies the update time.
-  user_groups.user_number
-    integer    Specifies the number of users.
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

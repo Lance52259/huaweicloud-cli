@@ -48,10 +48,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "active_version_id": "value",
-    "description": "value",
+    "active_version_id": "active_version_id",
+    "description": "This is a description.",
     "enabled": true,
-    "name": "value"
+    "name": "Name."
   },
   "path": {
     "playbook_id": "value",

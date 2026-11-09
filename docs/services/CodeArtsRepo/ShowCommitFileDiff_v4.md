@@ -83,6 +83,59 @@ hcloud CodeArtsRepo ShowCommitFileDiff/v4 --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].old_path
+    string    **参数解释：**
+    旧文件名称。
+    **取值范围：**
+    字符串长度不少于1，不超过10000。
+  [N].new_path
+    string    **参数解释：**
+    新文件名称。
+    **取值范围：**
+    字符串长度不少于1，不超过10000。
+  [N].a_mode
+    string    **参数解释：**
+    旧文件权限。
+  [N].b_mode
+    string    **参数解释：**
+    新文件权限。
+  [N].new_file
+    boolean    **参数解释：**
+    是否为新文件。
+    **取值范围：**
+    - true，新文件。
+    - false，非新文件
+  [N].renamed_file
+    boolean    **参数解释：**
+    是否为重命名文件。
+    **取值范围：**
+    - true，重命名文件。
+    - false，非重命名文件
+  [N].deleted_file
+    boolean    **参数解释：**
+    是否为被删除文件。
+    **取值范围：**
+    - true，被删除文件。
+    - false，非被删除文件
+  [N].diff
+    string    **参数解释：**
+    差异信息。
+  [N].too_large
+    boolean    **参数解释：**
+    是否为大文件。
+    **取值范围：**
+    - true，大文件。
+    - false，非大文件
+  [N].added_lines
+    integer    **参数解释：**
+    增加行数。
+  [N].removed_lines
+    integer    **参数解释：**
+    删除行数。
+```
 
 ## 输出示例
 

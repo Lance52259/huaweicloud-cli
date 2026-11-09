@@ -43,8 +43,8 @@ hcloud Organizations MoveAccount --skeleton
 ```json
 {
   "body": {
-    "destination_parent_id": "value",
-    "source_parent_id": "value"
+    "destination_parent_id": "string",
+    "source_parent_id": "string"
   },
   "path": {
     "account_id": "value"

@@ -56,16 +56,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "nic": {
-      "ip_address": "value",
-      "port_id": "value",
+      "ip_address": "",
+      "port_id": "",
       "security_groups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
-      "subnet_id": "value"
+      "subnet_id": ""
     },
-    "vpc_id": "value"
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value",

@@ -68,18 +68,18 @@ hcloud HSS SwitchContainerProtectStatus --skeleton
 ```json
 {
   "body": {
-    "charging_mode": "value",
+    "charging_mode": "packet_cycle",
     "host_id_list": [
       {}
     ],
-    "resource_id": "value",
+    "resource_id": "xxx",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "version": "value"
+    "version": "hss.version.container.enterprise"
   },
   "path": {
     "project_id": "value"

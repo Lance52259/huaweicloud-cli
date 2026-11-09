@@ -31,6 +31,38 @@ hcloud DDM ShowDdmJobResult --cli-profile=profileName --project_id=value --job_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  job.created_time
+    string    Creation time in the "yyyy-mm-ddThh:mm:ssZ" format.
+    
+    T is the separator between the calendar and the hourly notation of time.
+    Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  job.end_time
+    string    End time. The format is yyyy-mm-ddThh:mm:ssZ.
+    
+    T is the separator between the calendar and the hourly notation of time.
+    Z indicates the time zone offset. For example, in the Beijing time zone, the offset is +0800.
+  job.id
+    string    Task ID.
+  job.instance.id
+    string    Instance ID.
+  job.instance.name
+    string    Instance name.
+  job.name
+    string    Task ID.
+  job.process
+    string    Task execution progress.
+    
+    The execution progress (such as "60%", indicating the task execution progress is 60%) is displayed only when the task is being executed. Otherwise, "" is returned.
+  job.status
+    string    Task execution status. The value can be:
+    
+    Running: The task is being executed.
+    Completed: The task is successfully executed.
+    Failed: The task fails to be executed.
+```
 
 ## Output Examples
 

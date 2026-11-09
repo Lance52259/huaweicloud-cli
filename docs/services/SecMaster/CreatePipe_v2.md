@@ -188,49 +188,49 @@ hcloud SecMaster CreatePipe/v2 --skeleton
 ```json
 {
   "body": {
-    "category": "value",
-    "description": "value",
-    "directory": "value",
+    "category": "STREAMING_TO_INDEX",
+    "description": "Pipe description",
+    "directory": "主机告警规则目录分组",
     "display_setting": {
       "columns": [
         {
-          "column_alias": "value",
-          "column_name": "value",
+          "column_alias": "string",
+          "column_name": "string",
           "display_by_default": true
         }
       ],
-      "format": "value"
+      "format": "TABLE"
     },
-    "pipe_alias": "value",
-    "pipe_name": "value",
+    "pipe_alias": "pipe_alias",
+    "pipe_name": "pipe_name",
     "schema": {
       "columns": [
         {
-          "array": true,
-          "column_data_type": "value",
-          "column_data_type_setting": "value",
-          "column_name": "value",
-          "column_type": "value",
-          "column_type_setting": "value",
-          "default_value": "value",
-          "depth": 1,
+          "array": false,
+          "column_data_type": "INTEGER",
+          "column_data_type_setting": "10,3",
+          "column_name": "name",
+          "column_type": "PHYSICAL",
+          "column_type_setting": "string",
+          "default_value": "0",
+          "depth": 0,
           "nullable": true,
-          "own_name": "value",
-          "parent_name": "value"
+          "own_name": "own_name",
+          "parent_name": "parent_name"
         }
       ],
-      "time_filter": "value",
-      "watermark_column": "value",
-      "watermark_interval": 1
+      "time_filter": "event_time",
+      "watermark_column": "event_time",
+      "watermark_interval": 0
     },
     "storage_setting": {
       "data_transformation_cu": 1,
       "index_shards": 1,
-      "index_storage_period": 1,
+      "index_storage_period": 8,
       "index_storage_size": 1,
-      "lake_storage_period": 1,
-      "streaming_bandwidth": 1,
-      "streaming_dataspace_id": "value"
+      "lake_storage_period": 180,
+      "streaming_bandwidth": 0.1,
+      "streaming_dataspace_id": "00000000-0000-0000-0000-000000000000"
     }
   },
   "path": {

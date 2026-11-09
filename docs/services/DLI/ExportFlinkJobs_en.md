@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "job_selected": [
       {}
     ],
-    "obs_dir": "value"
+    "obs_dir": "obs-test"
   },
   "path": {
     "project_id": "value"
@@ -66,6 +66,16 @@ hcloud DLI ExportFlinkJobs --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    string    Whether the request is executed. Value **true** indicates that the request is successfully executed.
+  message
+    string    Message content.
+  zip_file.[N]
+    array<string>    Name of the .zip file of the jobs exported from OBS.
+```
 
 ## Output Examples
 

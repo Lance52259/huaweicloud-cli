@@ -98,19 +98,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "merge_requests_events": true,
-    "name": "value",
+    "name": "string",
     "note_events": true,
     "note_plain_text_filter": [
       {}
     ],
     "push_events": true,
-    "push_events_branch_regex_filter": "value",
+    "push_events_branch_regex_filter": "string",
     "tag_push_events": true,
-    "token": "value",
-    "token_type": "value",
-    "url": "value"
+    "token": "string",
+    "token_type": "string",
+    "url": "string"
   },
   "path": {
     "group_id": 1
@@ -130,6 +130,131 @@ hcloud CodeArtsRepo AddGroupWebhook/v4 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  url
+    string    **Definition**
+    Webhook URL.
+    **Range**
+    Mandatory. Max. 500 characters.
+  push_events
+    boolean    **Definition**
+    Whether to enable the push event.
+  push_events_branch_regex_filter
+    string    **Definition**
+    Regular expression for push event branches filtering.
+    **Range**
+    Mandatory. Max. 500 characters.
+  note_plain_text_filter.[N]
+    array<string>    **Definition**
+    Filtering rules of event comment text.
+    **Range**
+    0–50 characters for each string. Max. 10 strings.
+  tag_push_events
+    boolean    **Definition**
+    Whether to enable the tag push event.
+  merge_requests_events
+    boolean    **Definition**
+    Whether to enable the MR event.
+  note_events
+    boolean    **Definition**
+    Whether to enable the comment event.
+  token
+    string    **Definition**
+    Token value. When it is used as the return value, the mask is used to replace the actual value.
+    **Range**
+    Mandatory. Max. 2,000 characters.
+  token_type
+    string    **Definition**
+    Token type. The default value is X-Repo-Token.
+    **Range**
+    Mandatory. Max. 200 characters.
+  name
+    string    **Definition**
+    Name.
+    **Range**
+    Mandatory. Max. 200 characters.
+  description
+    string    **Definition**
+    Description.
+    **Range**
+    Mandatory. Max. 200 characters.
+  event_cfgs.[N].event_type
+    string    **Definition**
+    Event type.
+    **Range**
+    1 to 255 bytes.
+  event_cfgs.[N].cfgs
+    string    **Definition**
+    Configuration information.
+    **Range**
+    1 to 255 bytes.
+  project_cfgs.[N].branch_type
+    integer    **Definition**
+    Branch type.
+    **Range**
+    - **0**: Text.
+    - **1**: Wildcard.
+    - **2**: Regular expression.
+  project_cfgs.[N].branch
+    string    **Definition**
+    Branch name configuration.
+    **Range**
+    1 to 255 bytes.
+  project_cfgs.[N].project_type
+    integer    **Definition**
+    Repository name type.
+    **Range**
+    - **0**: Text.
+    - **1**: Wildcard.
+    - **2**: Regular expression.
+  project_cfgs.[N].project
+    string    **Definition**
+    Repository name configuration.
+    **Range**
+    1 to 255 bytes.
+  branch_cfgs.[N].branch_type
+    integer    **Definition**
+    Branch type.
+    **Range**
+    - **0**: Text.
+    - **1**: Wildcard.
+    - **2**: Regular expression.
+  branch_cfgs.[N].branch
+    string    **Definition**
+    Branch name configuration.
+    **Range**
+    1 to 255 bytes.
+  branch_cfgs.[N].project_type
+    integer    **Definition**
+    Repository name type.
+    **Range**
+    - **0**: Text.
+    - **1**: Wildcard.
+    - **2**: Regular expression.
+  branch_cfgs.[N].project
+    string    **Definition**
+    Repository name configuration.
+    **Range**
+    1 to 255 bytes.
+  id
+    integer    **Definition**
+    Webhook ID.
+  created_at
+    string    **Definition**
+    Creation time.
+    **Definition**
+    yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+  updated_at
+    string    **Definition**
+    Update time.
+    **Definition**
+    yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+  service
+    string    **Definition**
+    Internal service name.
+```
 
 ## Output Examples
 

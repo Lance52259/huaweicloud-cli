@@ -96,41 +96,41 @@ hcloud DataArtsStudio UpdateSubject --skeleton
   "body": {
     "entity": {
       "attributes": {
-        "alias": "value",
-        "createBy": "value",
-        "createTime": "value",
-        "dataOwner": "value",
+        "alias": "string",
+        "createBy": "string",
+        "createTime": "string",
+        "dataOwner": "string",
         "dataOwnerList": [
           {}
         ],
-        "description": "value",
+        "description": "string",
         "l1": true,
         "l2": true,
         "l3": true,
-        "level": "value",
-        "name": "value",
-        "nameEng": "value",
-        "ordinal": 1,
-        "owner": "value",
+        "level": "string",
+        "name": "string",
+        "nameEng": "string",
+        "ordinal": 0,
+        "owner": "string",
         "parent": {
-          "id": "value"
+          "id": "string"
         },
-        "parentId": "value",
-        "path": "value",
-        "qualifiedName": "value",
+        "parentId": "string",
+        "path": "string",
+        "qualifiedName": "string",
         "self_defined_fields": [
           {
-            "fd_name_ch": "value",
-            "fd_name_en": "value",
-            "fd_value": "value",
+            "fd_name_ch": "string",
+            "fd_name_en": "string",
+            "fd_value": "string",
             "not_null": true
           }
         ],
-        "tenantId": "value",
-        "updateBy": "value",
-        "updateTime": "value"
+        "tenantId": "string",
+        "updateBy": "string",
+        "updateTime": "string"
       },
-      "typeName": "value"
+      "typeName": "string"
     }
   },
   "path": {

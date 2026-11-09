@@ -112,17 +112,17 @@ hcloud Moderation RunCreateAudioStreamModerationJob --skeleton
 ```json
 {
   "body": {
-    "callback": "value",
+    "callback": "string",
     "categories": [
       {}
     ],
     "data": {
-      "language": "value",
+      "language": "string",
       "return_all_results": true,
-      "url": "value"
+      "url": "string"
     },
-    "event_type": "value",
-    "seed": "value"
+    "event_type": "string",
+    "seed": "string"
   },
   "path": {
     "project_id": "value"

@@ -32,6 +32,14 @@ hcloud Config ListTagsForResource --cli-profile=profileName --resource_id=value 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  tags.[N].key
+    string    Tag key. A tag key can contain up to 128 Unicode characters and must complay with the character set specifications in section 3.1.
+  tags.[N].value
+    string    Tag value. A tag value can contain up to 255 Unicode characters and must comply with the character set specifications in section 3.2.
+```
 
 ## Output Examples
 

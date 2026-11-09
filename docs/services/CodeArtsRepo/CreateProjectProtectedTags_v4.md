@@ -96,7 +96,7 @@ hcloud CodeArtsRepo CreateProjectProtectedTags/v4 --skeleton
   "body": {
     "actions": [
       {
-        "action": "value",
+        "action": "read",
         "enable": true,
         "related_role_ids": [
           {}
@@ -115,7 +115,7 @@ hcloud CodeArtsRepo CreateProjectProtectedTags/v4 --skeleton
         ]
       }
     ],
-    "name": "value"
+    "name": "string"
   },
   "path": {
     "project_id": "value"
@@ -135,6 +135,68 @@ hcloud CodeArtsRepo CreateProjectProtectedTags/v4 --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  name
+    string    **参数解释：**
+    保护tag名称。
+    **取值范围**
+    字符串长度不少于1，不超过1000。
+  actions.[N].action
+    string    **参数解释：**
+    事件名称。
+    **取值范围：read 查询,create-delete 增删,create 创建**
+    字符串长度不少于1，不超过1000。
+  actions.[N].enable
+    boolean    **参数解释：**
+    是否启用。
+  actions.[N].user_ids.[N]
+    array<integer>    **参数解释：**
+    用户ID列表。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    Integer
+    **默认取值：**
+    不涉及。
+  actions.[N].user_names.[N]
+    array<string>    **参数解释：**
+    用户name列表。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  actions.[N].user_team_ids.[N]
+    array<integer>    **参数解释：**
+    成员组ID列表。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  actions.[N].user_team_names.[N]
+    array<string>    **参数解释：**
+    成员组name列表。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  actions.[N].related_role_ids.[N]
+    array<string>    **参数解释：**
+    关联角色ID列表。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+```
 
 ## 输出示例
 

@@ -29,6 +29,16 @@ hcloud RGC ShowManagedCoreAccount --cli-profile=profileName --account_type=value
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  account_id
+    string    纳管账号ID。
+  account_name
+    string    纳管账号名称。
+  core_resource_mappings.{*}
+    string    核心资源映射。
+```
 
 ## 输出示例
 

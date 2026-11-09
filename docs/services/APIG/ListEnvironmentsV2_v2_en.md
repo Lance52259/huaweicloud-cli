@@ -67,6 +67,22 @@ hcloud APIG ListEnvironmentsV2/v2 --cli-profile=profileName --cli-jsonInput=requ
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  envs.[N].create_time
+    string    Creation time.
+  envs.[N].id
+    string    Environment ID.
+  envs.[N].name
+    string    Environment name.
+  envs.[N].remark
+    string    Description.
+```
 
 ## Output Examples
 

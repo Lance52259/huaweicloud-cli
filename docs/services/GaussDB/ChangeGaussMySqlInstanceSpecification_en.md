@@ -47,9 +47,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "is_auto_pay": "value",
+    "is_auto_pay": "string",
     "resize_flavor": {
-      "spec_code": "value"
+      "spec_code": "string"
     }
   },
   "path": {

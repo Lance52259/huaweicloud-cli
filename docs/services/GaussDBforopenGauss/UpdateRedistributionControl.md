@@ -79,8 +79,8 @@ hcloud GaussDBforopenGauss UpdateRedistributionControl --skeleton
     "redis_join_tables": [
       {}
     ],
-    "redis_parallel_jobs": 1,
-    "redis_resource_level": "value"
+    "redis_parallel_jobs": 0,
+    "redis_resource_level": "string"
   },
   "path": {
     "instance_id": "value",

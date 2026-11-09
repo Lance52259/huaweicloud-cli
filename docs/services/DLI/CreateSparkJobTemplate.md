@@ -48,12 +48,12 @@ hcloud DLI CreateSparkJobTemplate --skeleton
 ```json
 {
   "body": {
-    "body": "value",
-    "description": "value",
-    "group": "value",
-    "language": "value",
-    "name": "value",
-    "type": "value"
+    "body": "string",
+    "description": "string",
+    "group": "string",
+    "language": "string",
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "project_id": "value"

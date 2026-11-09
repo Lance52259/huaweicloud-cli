@@ -31,6 +31,16 @@ hcloud APIG ListApiGroupsQuantitiesV2/v2 --cli-profile=profileName --project_id=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  offsell_nums
+    integer    Number of API groups that have not been listed on KooGallery.
+    
+    Currently, this parameter is not supported.
+  onsell_nums
+    integer    Number of API groups that have been listed on KooGallery.
+```
 
 ## Output Examples
 

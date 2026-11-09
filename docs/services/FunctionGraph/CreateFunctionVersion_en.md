@@ -44,9 +44,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "digest": "value",
-    "version": "value"
+    "description": "string",
+    "digest": "string",
+    "version": "string"
   },
   "path": {
     "function_urn": "value",

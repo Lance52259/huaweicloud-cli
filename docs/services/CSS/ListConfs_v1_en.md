@@ -39,29 +39,29 @@ Successful response (HTTP 200) fields:
 
 ```text
   confs.[N].name
-    string    Configuration file name.
+    string    -
   confs.[N].status
-    string    Configuration file status.
+    string    -
   confs.[N].confContent
-    string    Configuration file content.
+    string    -
   confs.[N].setting.workers
-    integer    Number of working threads in the Filters and Outputs phases of parallel pipelines. The default value is the number of CPU cores.
-  confs.[N].setting.batch_size
-    integer    Maximum number of events that a worker thread collects from inputs before attempting to execute its filters and outputs. A larger value is more effective but increases memory overhead. The default value is 125.
-  confs.[N].setting.batch_delay_ms
-    integer    Minimum waiting time of an event to be scheduled by the pipeline. The unit is millisecond.
-  confs.[N].setting.queue_type
-    string    An internal queue model for event buffering. **memory** indicates a memory-based traditional queue, and **persisted** indicates a disk-based ACKed persistent queue. The default value is **memory**.
-  confs.[N].setting.queue_check_point_writes
-    integer    Maximum number of written events before forcing a checkpoint when persistent queues are enabled. The default value is **1024**.
-  confs.[N].setting.queue_max_bytes_mb
-    integer    Total capacity of the persistent queue in unit of MB. Make sure the capacity of your disk drive is greater than the value you specify here. The default value is **1024 MB**.
+    integer    -
+  confs.[N].setting.batchSize
+    integer    -
+  confs.[N].setting.batchDelayMs
+    integer    -
+  confs.[N].setting.queueType
+    string    -
+  confs.[N].setting.queueCheckPointWrites
+    integer    -
+  confs.[N].setting.queueMaxBytesMb
+    integer    -
   confs.[N].updateAt
-    string    Update time.
+    string    -
   confs.[N].desc
-    string    Configuration File Description.
+    string    -
   confs.[N].sensitiveWordsShielding
-    boolean    Whether to hide sensitive words.
+    boolean    -
   totalSize
     integer    -
 ```

@@ -54,9 +54,9 @@ hcloud ROMA UpdateAppConfigV2 --skeleton
 ```json
 {
   "body": {
-    "config_type": "value",
-    "config_value": "value",
-    "description": "value"
+    "config_type": "variable",
+    "config_value": "string",
+    "description": "string"
   },
   "path": {
     "app_config_id": "value",

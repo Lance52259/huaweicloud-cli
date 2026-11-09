@@ -50,11 +50,9 @@ Successful response (HTTP 200) fields:
     **Parameter Range**：
     
      Greater than or equal to 0.
-  restorable_time_intervals
-    array    restorable time intervals
-  restorable_time_intervals.end_time
+  restorable_time_intervals.[N].end_time
     string    end time
-  restorable_time_intervals.start_time
+  restorable_time_intervals.[N].start_time
     string    start time
   total
     integer    **Parameter Explanation**：
@@ -71,17 +69,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "limit": 10,
-  "offset": 1,
-  "restorable_time_intervals": [
-    {
-      "end_time": "string",
-      "start_time": "string"
-    }
-  ],
-  "total": 11
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

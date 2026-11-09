@@ -81,6 +81,99 @@ hcloud CodeArtsRepo ListItemCommits/v4 --cli-profile=profileName --cli-jsonInput
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**:
+    Association ID
+    **Value range**:
+    N/A
+  [N].title
+    string    **Definition**:
+    Merge request title
+    **Value range**:
+    N/A
+  [N].result
+    integer    **Definition**:
+    Repository status
+    **Value range**:
+    - 1: association succeeded
+    - 2: association failed
+    - 3: transfer succeeded
+  [N].type
+    string    **Definition**:
+    Associated commit type
+    **Value range**:
+    - commit: commit
+    - branch: branch
+    - mergerequest: merge request
+  [N].message
+    string    **Definition**:
+    Cause of the association failure
+    **Value range**:
+    N/A
+  [N].item_id
+    string    **Definition**:
+    Work item ID
+    **Value range**:
+    N/A
+  [N].repository_id
+    string    **Definition**:
+    Repository ID
+    **Value range**:
+    N/A
+  [N].branch_name
+    string    **Definition**:
+    Branch name
+    **Value range**:
+    N/A
+  [N].user_name
+    string    **Definition**:
+    Username
+    **Value range**:
+    N/A
+  [N].commit_id
+    string    **Definition**:
+    Commit ID
+    **Value range**:
+    N/A
+  [N].commit_short_id
+    string    **Definition**:
+    Short commit ID
+    **Value range**:
+    N/A
+  [N].commit_msg
+    string    **Definition**:
+    Commit message
+    **Value range**:
+    N/A
+  [N].commit_url
+    string    **Definition**:
+    Commit access address
+    **Value range**:
+    N/A
+  [N].iam_id
+    string    **Definition**:
+    iamId.
+    **Value range**:
+    N/A
+  [N].create_at
+    string    **Definition**:
+    Creation time
+    **Value range**:
+    N/A
+  [N].update_at
+    string    **Definition**:
+    Update time
+    **Value range**:
+    N/A
+  [N].item_url
+    string    **Definition**:
+    Work item access address
+    **Value range**:
+    N/A
+```
 
 ## Output Examples
 

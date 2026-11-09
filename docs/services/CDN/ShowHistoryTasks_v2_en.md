@@ -83,6 +83,30 @@ hcloud CDN ShowHistoryTasks/v2 --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  total
+    integer    Total number of tasks.
+  tasks.[N].id
+    string    Task ID.
+  tasks.[N].task_type
+    string    Task type. Possible values: **refresh** and **preheating**.
+  tasks.[N].status
+    string    Refreshing task result. Possible values: **task_done**: The task is completed. **task_inprocess**: The task is being processed.
+  tasks.[N].processing
+    integer    Number of URLs that are being processed.
+  tasks.[N].succeed
+    integer    Number of URLs processed.
+  tasks.[N].failed
+    integer    Number of URLs that failed to be processed.
+  tasks.[N].total
+    integer    Total number of URLs in the task.
+  tasks.[N].create_time
+    integer    Time when the task was created. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+  tasks.[N].file_type
+    string    Content type. The default value is **file**. Possible values: **file** and **directory**.
+```
 
 ## Output Examples
 

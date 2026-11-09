@@ -34,6 +34,34 @@ hcloud RC ListProviders --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resource_providers.[N].provider
+    string    Cloud service name
+  resource_providers.[N].display_name
+    string    Cloud service display name, which can be set via the X-Language header in the request
+  resource_providers.[N].category_display_name
+    string    Cloud service category display name, which can be set via the X-Language header in the request
+  resource_providers.[N].resource_types.[N].name
+    string    Resource type name
+  resource_providers.[N].resource_types.[N].display_name
+    string    Resource type display name, which can be set via X-Language in the request
+  resource_providers.[N].resource_types.[N].global
+    boolean    Whether the resource is a global type
+  resource_providers.[N].resource_types.[N].regions.[N]
+    array<string>    regionId
+  resource_providers.[N].resource_types.[N].console_endpoint_id
+    string    Console endpoint ID
+  resource_providers.[N].resource_types.[N].console_list_url
+    string    Console list page URL
+  resource_providers.[N].resource_types.[N].console_detail_url
+    string    Console detail page URL
+  resource_providers.[N].resource_types.[N].track
+    string    Whether the resource is collected by default, "tracked" means collected by default, "untracked" means not collected by default
+  total_count
+    integer    Total number of currently supported cloud services
+```
 
 ## Output Examples
 

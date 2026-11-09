@@ -58,8 +58,8 @@ hcloud DBSS CreateAuditDbAgent --skeleton
 ```json
 {
   "body": {
-    "cpu_threshold": 1,
-    "mem_threshold": 1
+    "cpu_threshold": 0,
+    "mem_threshold": 0
   },
   "path": {
     "agent_id": "value",

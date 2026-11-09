@@ -49,10 +49,10 @@ hcloud AAD UpdateLtsConfig/v1 --skeleton
   "body": {
     "enabled": true,
     "lts_id_info": {
-      "eps_id": "value",
-      "lts_attack_stream_id": "value",
-      "lts_group_id": "value",
-      "region": "value"
+      "eps_id": 0,
+      "lts_attack_stream_id": "189f7711-bc57-46ff-a69d-17168d95c970",
+      "lts_group_id": "9189f77-bc57-46ff-a69d-17168d95c970",
+      "region": "cn-test-1"
     }
   },
   "query": {

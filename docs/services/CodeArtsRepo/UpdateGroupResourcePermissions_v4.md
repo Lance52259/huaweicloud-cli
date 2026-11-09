@@ -70,11 +70,11 @@ hcloud CodeArtsRepo UpdateGroupResourcePermissions/v4 --skeleton
         "permissions": [
           {
             "enabled": true,
-            "permission_id": 1
+            "permission_id": 0
           }
         ],
-        "role_id": "value",
-        "role_name": "value"
+        "role_id": "string",
+        "role_name": "string"
       }
     ]
   },
@@ -97,6 +97,14 @@ hcloud CodeArtsRepo UpdateGroupResourcePermissions/v4 --cli-profile=profileName 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    integer    返回状态码
+  message
+    string    返回信息
+```
 
 ## 输出示例
 

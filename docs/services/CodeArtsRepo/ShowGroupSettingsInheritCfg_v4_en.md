@@ -32,6 +32,99 @@ hcloud CodeArtsRepo ShowGroupSettingsInheritCfg/v4 --cli-profile=profileName --g
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  can_update
+    boolean    **Definition**
+    Whether it is available.
+  id
+    integer    **Definition**
+    Record ID.
+  product_id
+    string    **Definition**
+    Project ID.
+    **Range**
+    1–1,000 characters.
+  namespace_id
+    integer    **Definition**
+    Repository group ID.
+  parent_id
+    integer    **Definition**
+    Parent ID.
+  ownership
+    integer    **Definition**
+    Order ID.
+  pbi
+    integer    **Definition**
+    Order ID.
+  protected_branches
+    integer    **Definition**
+    Protected branch policy.
+  protected_tags
+    integer    **Definition**
+    Tag protection policy.
+  push_rules
+    integer    **Definition**
+    Push rule policy.
+  change_requests
+    integer    **Definition**
+    CR policy.
+  custom_ctrl_items
+    integer    **Definition**
+    Order ID.
+  reviews
+    integer    **Definition**
+    Order ID.
+  issues
+    integer    **Definition**
+    Issue inheritance mode.
+  cr_evaluation
+    integer    **Definition**
+    Order ID.
+  e2e_settings
+    integer    **Definition**
+    E2E policy.
+  committer_settings
+    integer    **Definition**
+    Commit policy.
+  webhook_settings
+    integer    **Definition**
+    Webhook policy.
+  stream_event_settings
+    integer    **Definition**
+    Order ID.
+  pipeline_settings
+    integer    **Definition**
+    Order ID.
+  issue_templates
+    integer    **Definition**
+    Issue template inheritance mode.
+  cr_comment_templates
+    integer    **Definition**:
+    Order ID
+  merge_requests
+    integer    **Definition**
+    Order ID.
+  mr_branch_policies
+    integer    **Definition**
+    Merge request policy.
+  repository_settings
+    integer    **Definition**
+    Repository policy.
+  deploy_keys
+    integer    **Definition**:
+    Deploy key policy
+  watermark
+    integer    **Definition**
+    Watermark policy.
+  created_at
+    string    **Definition**
+    Creation time.
+  update_at
+    string    **Definition**
+    Update time.
+```
 
 ## Output Examples
 

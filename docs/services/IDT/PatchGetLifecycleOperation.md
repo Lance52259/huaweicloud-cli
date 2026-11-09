@@ -44,7 +44,7 @@ hcloud IDT PatchGetLifecycleOperation --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
       "decrypt": true,
       "ids": [

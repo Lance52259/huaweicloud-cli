@@ -25,8 +25,6 @@
     required    string    body    仿真器名称,取值范围:A,B,C,D,E
   --version
     required    string    body    版本
-  --file
-    optional    object    body    文件
   --file.filename
     optional    string    body    文件名
   --file.sha256
@@ -71,23 +69,23 @@ hcloud Octopus CreateSimSmScenarios --skeleton
 {
   "body": {
     "description": {
-      "content": "value"
+      "content": "string"
     },
     "file": {
-      "filename": "value",
-      "sha256": "value"
+      "filename": "string",
+      "sha256": "string"
     },
-    "gen_scenario": "value",
-    "map": "value",
-    "map_filename": "value",
-    "model": "value",
-    "model_filename": "value",
-    "name": "value",
-    "priority": 1,
-    "simulator": "value",
-    "user_id": "value",
-    "user_name": "value",
-    "version": "value"
+    "gen_scenario": "string",
+    "map": "string",
+    "map_filename": "string",
+    "model": "string",
+    "model_filename": "string",
+    "name": "string",
+    "priority": 120,
+    "simulator": "string",
+    "user_id": "string",
+    "user_name": "string",
+    "version": "vtd"
   },
   "path": {
     "project_id": "value"
@@ -110,29 +108,49 @@ hcloud Octopus CreateSimSmScenarios --cli-profile=profileName --cli-jsonInput=re
 成功响应（HTTP 201）字段：
 
 ```text
+  url
+    string    地址
+  id
+    integer    ID
   created_at
     number    创建时间
-  description
-    string    -
+  updated_at
+    number    更新时间
+  labels.[N].name
+    string    标签名称
+  labels.[N].url
+    string    标签地址
+  labels.[N].id
+    integer    标签ID
+  labels.[N].family
+    integer    * `0` - Customized
+    * `1` - Odd China
+    * `2` - Open Odd
+    * `3` - Odd Nhtsa
+    * `4` - Open Label
+  labels.[N].root
+    integer    根标签
+  labels.[N].tag_type
+    string    标签类型
+  labels.[N].parent_names.[N]
+    array<string>    父标签名称
+  gen_scenario
+    string    泛化场景
+  road_scenario
+    string    路采场景
   description.content
     string    内容
-  file
-    object    文件
+  file.url
+    string    地址
+  file.sha256
+    string    文件sha256值
   file.created_at
     number    创建时间
-  file.expire
-    integer    默认失效时间为600秒.
-  file.filename
-    string    文件名
-  file.get_url
-    string    GET地址
-  file.post
-    object    POST地址
-  file.post.fields
-    string    -
+  file.updated_at
+    number    更新时间
+  file.post.url
+    string    POST地址
   file.post.fields.key
-    string    -
-  file.post.fields.policy
     string    -
   file.post.fields.x-amz-algorithm
     string    -
@@ -140,66 +158,44 @@ hcloud Octopus CreateSimSmScenarios --cli-profile=profileName --cli-jsonInput=re
     string    -
   file.post.fields.x-amz-date
     string    -
+  file.post.fields.policy
+    string    -
   file.post.fields.x-amz-signature
     string    -
-  file.post.url
-    string    POST地址
   file.put_url
     string    PUT地址
+  file.get_url
+    string    GET地址
+  file.expire
+    integer    默认失效时间为600秒.
   file.ready
     boolean    文件状态
-  file.sha256
-    string    文件sha256值
-  file.updated_at
-    number    更新时间
-  file.url
-    string    地址
-  gen_scenario
-    string    泛化场景
-  id
-    integer    ID
-  labels
-    array    标签
-  labels.family
-    string    -
-  labels.id
-    integer    标签ID
-  labels.name
-    string    标签名称
-  labels.parent_names
-    array    父标签名称
-  labels.root
-    integer    根标签
-  labels.tag_type
-    string    标签类型
-  labels.url
-    string    标签地址
-  map
-    string    地图
-  map_filename
-    string    地图文件名
-  model
-    string    模型
-  model_filename
-    string    模型文件名
-  name
-    string    名称
-  priority
-    string    -
-  road_scenario
-    string    路采场景
+  file.filename
+    string    文件名
   simulator
     string    仿真器名称,取值范围:A,B,C,D,E
-  updated_at
-    number    更新时间
-  url
-    string    地址
+  version
+    string    版本
+  map_filename
+    string    地图文件名
+  model_filename
+    string    模型文件名
   user_id
     string    用户id
   user_name
     string    用户名
-  version
-    string    -
+  name
+    string    名称
+  priority
+    integer    * `120` - S
+    * `100` - A
+    * `80` - B
+    * `60` - C
+    * `40` - D
+  map
+    string    地图
+  model
+    string    模型
 ```
 
 ## 输出示例

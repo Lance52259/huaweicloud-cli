@@ -23,8 +23,8 @@
     取值范围：1~2000。
   --marker
     optional    string    query    翻页信息，从上次API调用返回的翻页数据中获取，可填写前一页marker或者后一页marker，填入前一页previous_marker就向前翻页，后一页next_marker就向后翻页。 翻页过程中，查询条件不能修改，包括过滤条件、排序条件、limit。
-  --quota_type.[N]
-    optional    array<string>    query    根据配额类型查询，可查询多个类型。
+  --quota_type
+    optional    array    query    根据配额类型查询，可查询多个类型。
 ```
 
 ## 请求示例
@@ -44,13 +44,13 @@ hcloud CC ListSiteNetworkQuotas/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "quota_type.[N]": [
-      "value1"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
+    "quota_type": [
+      "site_networks_per_account"
     ]
   }
 }
@@ -68,6 +68,14 @@ hcloud CC ListSiteNetworkQuotas/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  quotas.[N]
+    array<string>    分支网络租户配额详情。
+```
 
 ## 输出示例
 

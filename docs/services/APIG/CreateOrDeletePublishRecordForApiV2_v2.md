@@ -53,10 +53,10 @@ hcloud APIG CreateOrDeletePublishRecordForApiV2/v2 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "api_id": "value",
-    "env_id": "value",
-    "remark": "value"
+    "action": "online",
+    "api_id": "57e7248244ee457cb0ddb64b012f4cbe",
+    "env_id": "DEFAULT_ENVIRONMENT_RELEASE_ID",
+    "remark": "发布到生产环境"
   },
   "path": {
     "instance_id": "value",

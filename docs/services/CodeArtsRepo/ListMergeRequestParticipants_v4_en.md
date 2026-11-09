@@ -72,6 +72,12 @@ hcloud CodeArtsRepo ListMergeRequestParticipants/v4 --cli-profile=profileName --
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N]
+    array<object>    User information
+```
 
 ## Output Examples
 

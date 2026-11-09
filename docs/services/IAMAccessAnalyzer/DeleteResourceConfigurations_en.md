@@ -18,7 +18,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --analyzer_id
     required    string    path    Unique identifier of an analyzer
   --resources.[N]
-    required    array<string>    body    List of resources to be deleted.
+    required    array<string>    body    Unique identifier of a resource
 ```
 
 ## Examples

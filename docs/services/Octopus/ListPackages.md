@@ -35,8 +35,8 @@
     optional    boolean    query    是否是opendata数据包
   --id
     optional    string    query    模糊查询：数据包ID
-  --ids.[N]
-    optional    array<string>    query    批量查询：数据包ID
+  --ids
+    optional    array    query    批量查询：数据包ID
   --limit
     optional    integer    query    返回个数上限
   --mode
@@ -59,8 +59,8 @@
     optional    string    query    数据包状态，配合is_recycle字段使用。
     is_recycle=true时，状态有NOT_RECYCLED，RECYCLED，DELETING，FAILED，DELETED。
     is_recycle=false时，状态有CREATED，SCANNING，NORMAL，ABNORMAL，PRE_DESENSITIZATION，IN_DESENSITIZATION，DESENSITIZATION_SUCCESS，DESENSITIZATION_FAILED
-  --tags.[N]
-    optional    array<integer>    query    标签筛选，最大长度10
+  --tags
+    optional    array    query    标签筛选，最大长度10
   --vehicle_name
     optional    string    query    车辆名称
   --workspace_id
@@ -95,7 +95,7 @@ hcloud Octopus ListPackages --skeleton
     "end_at": 1,
     "has_opendata": true,
     "id": "value",
-    "ids.[N]": [
+    "ids": [
       "value1"
     ],
     "is_recycle": true,
@@ -109,7 +109,7 @@ hcloud Octopus ListPackages --skeleton
     "start_at": 1,
     "station": "value",
     "status": "value",
-    "tags.[N]": [
+    "tags": [
       "value1"
     ],
     "vehicle_name": "value",
@@ -133,64 +133,62 @@ hcloud Octopus ListPackages --cli-profile=profileName --cli-jsonInput=request.js
 成功响应（HTTP 200）字段：
 
 ```text
+  payload
+    string    实际返回信息
+  payload.list.[N].id
+    string    数据包id
+  payload.list.[N].user_id
+    string    用户id
+  payload.list.[N].project_id
+    string    项目id
+  payload.list.[N].dcl_id
+    string    导入任务id
+  payload.list.[N].status
+    string    数据包状态
+  payload.list.[N].name
+    string    数据包名称
+  payload.list.[N].data_type
+    string    数据包类型
+  payload.list.[N].vehicle_id
+    integer    车辆id
+  payload.list.[N].vehicle_name
+    string    车辆名
+  payload.list.[N].calibration_id
+    integer    标定id(数据包yaml没有写此项 ，则不返回此项)
+  payload.list.[N].storage_size
+    integer    数据包大小
+  payload.list.[N].recycled_time
+    integer    放入回收站时间，UTC标准时间毫秒时间戳(数据包没有放入回收站 ，则不返回此项)
+  payload.list.[N].create_at
+    integer    数据包创建时间，UTC标准时间毫秒时间戳
+  payload.list.[N].update_at
+    integer    数据包更新时间，UTC标准时间毫秒时间戳
+  payload.list.[N].can_replay
+    boolean    是否能够回放
+  payload.list.[N].data_source
+    string    传输方式
+  payload.list.[N].topic_types.[N]
+    array<string>    传感器类型
+  payload.list.[N].replay_job_status
+    integer    回放作业状态
+  payload.list.[N].processor_job_ids.[N]
+    array<integer>    数据包处理作业id
+  payload.list.[N].processor_ids.[N]
+    array<integer>    数据包处理算子id
+  payload.list.[N].workspace_id
+    string    工作空间id
+  payload.page_info
+    string    分页信息
+  payload.page_info.offset
+    integer    查询偏移量
+  payload.page_info.limit
+    integer    返回个数上限
+  payload.page_info.total
+    integer    资源总数
   meta_info
     string    元数据
   meta_info.current_time
     string    请求时间，UTC时间格式，时间为UTC标准时间
-  payload
-    string    实际返回信息
-  payload.list
-    array    数据包列表信息
-  payload.list.calibration_id
-    integer    标定id(数据包yaml没有写此项 ，则不返回此项)
-  payload.list.can_replay
-    boolean    是否能够回放
-  payload.list.create_at
-    integer    数据包创建时间，UTC标准时间毫秒时间戳
-  payload.list.data_source
-    string    传输方式
-  payload.list.data_type
-    string    数据包类型
-  payload.list.dcl_id
-    string    导入任务id
-  payload.list.id
-    string    数据包id
-  payload.list.name
-    string    数据包名称
-  payload.list.processor_ids
-    array    数据包处理算子id
-  payload.list.processor_job_ids
-    array    数据包处理作业id
-  payload.list.project_id
-    string    项目id
-  payload.list.recycled_time
-    integer    放入回收站时间，UTC标准时间毫秒时间戳(数据包没有放入回收站 ，则不返回此项)
-  payload.list.replay_job_status
-    integer    回放作业状态
-  payload.list.status
-    string    数据包状态
-  payload.list.storage_size
-    integer    数据包大小
-  payload.list.topic_types
-    array    传感器类型
-  payload.list.update_at
-    integer    数据包更新时间，UTC标准时间毫秒时间戳
-  payload.list.user_id
-    string    用户id
-  payload.list.vehicle_id
-    integer    车辆id
-  payload.list.vehicle_name
-    string    车辆名
-  payload.list.workspace_id
-    string    工作空间id
-  payload.page_info
-    string    分页信息
-  payload.page_info.limit
-    integer    返回个数上限
-  payload.page_info.offset
-    integer    查询偏移量
-  payload.page_info.total
-    integer    资源总数
 ```
 
 ## 输出示例

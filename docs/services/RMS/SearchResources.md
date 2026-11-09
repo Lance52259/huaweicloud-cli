@@ -21,25 +21,25 @@ Returns a list of Resources
   --type
     required    string    body    资源类型
   --ep_id.[N]
-    optional    array<string>    body    企业项目id列表
+    optional    array<string>    body    企业项目id
   --limit
     optional    integer    body    分页限制
   --marker
     optional    string    body    分页参数
   --name.[N]
-    optional    array<string>    body    名称列表
+    optional    array<string>    body    名称
   --project_id.[N]
-    optional    array<string>    body    项目id列表
+    optional    array<string>    body    项目id
   --properties.[N].field
     optional    string    body    搜索字段
   --properties.[N].value.[N]
-    optional    array<string>    body    搜索值列表
+    optional    array<string>    body    搜索值
   --region_id.[N]
-    optional    array<string>    body    区域id列表
+    optional    array<string>    body    区域id
   --tags.[N].key
     optional    string    body    标签key
   --tags.[N].value.[N]
-    optional    array<string>    body    标签值列表
+    optional    array<string>    body    标签值
 ```
 
 ## 请求示例
@@ -62,8 +62,8 @@ hcloud RMS SearchResources --skeleton
     "ep_id": [
       {}
     ],
-    "limit": 1,
-    "marker": "value",
+    "limit": 0,
+    "marker": "string",
     "name": [
       {}
     ],
@@ -72,7 +72,7 @@ hcloud RMS SearchResources --skeleton
     ],
     "properties": [
       {
-        "field": "value",
+        "field": "string",
         "value": [
           {}
         ]
@@ -83,13 +83,13 @@ hcloud RMS SearchResources --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "value": [
           {}
         ]
       }
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "domain_id": "value"
@@ -112,48 +112,40 @@ hcloud RMS SearchResources --cli-profile=profileName --cli-jsonInput=request.jso
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  resources.[N].id
+    string    资源id
+  resources.[N].name
+    string    资源名称
+  resources.[N].provider
+    string    云服务名称
+  resources.[N].type
+    string    资源类型
+  resources.[N].region_id
+    string    区域id
+  resources.[N].project_id
+    string    Openstack中的项目id
+  resources.[N].project_name
+    string    Openstack中的项目名称
+  resources.[N].ep_id
+    string    企业项目id
+  resources.[N].ep_name
+    string    企业项目名称
+  resources.[N].checksum
+    string    资源详情校验码
+  resources.[N].created
+    string    资源创建时间
+  resources.[N].updated
+    string    资源更新时间
+  resources.[N].provisioning_state
+    string    资源操作状态
+  resources.[N].tags.{*}
+    string    资源Tag
+  resources.[N].properties.{*}
+    object    资源详细属性
   page_info.current_count
     integer    当前页的资源数量
   page_info.next_marker
     string    下一页的marker
-  resources
-    array    资源列表
-  resources.checksum
-    string    资源详情校验码
-  resources.created
-    string    资源创建时间
-  resources.ep_id
-    string    企业项目id
-  resources.ep_name
-    string    企业项目名称
-  resources.id
-    string    资源id
-  resources.name
-    string    资源名称
-  resources.project_id
-    string    Openstack中的项目id
-  resources.project_name
-    string    Openstack中的项目名称
-  resources.properties
-    object    资源详细属性
-  resources.properties.{*}
-    object    资源详细属性
-  resources.provider
-    string    云服务名称
-  resources.provisioning_state
-    string    资源操作状态
-  resources.region_id
-    string    区域id
-  resources.tags
-    object    资源Tag
-  resources.tags.{*}
-    string    -
-  resources.type
-    string    资源类型
-  resources.updated
-    string    资源更新时间
 ```
 
 ## 输出示例

@@ -104,9 +104,9 @@ hcloud CDN ShowTopUrl/v2 --skeleton
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
     "stat_type": "value"
@@ -136,37 +136,32 @@ hcloud CDN ShowTopUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
     - mainland_china：中国大陆
     - outside_mainland_china：中国大陆境外
     - global：全球
-  top_url_summary
-    array    **参数解释：**
-    数据详情
+  top_url_summary.[N].url
+    string    **参数解释：**
+    URL名称
     **取值范围：**
     不涉及
-  top_url_summary.end_time
+  top_url_summary.[N].value
     integer    **参数解释：**
-    查询结束时间戳
+    对应查询类型的值
     **取值范围：**
-    不涉及
-  top_url_summary.start_time
+    若值为流量，流量单位：Byte
+  top_url_summary.[N].start_time
     integer    **参数解释：**
     查询起始时间戳
     **取值范围：**
     不涉及
-  top_url_summary.stat_type
+  top_url_summary.[N].end_time
+    integer    **参数解释：**
+    查询结束时间戳
+    **取值范围：**
+    不涉及
+  top_url_summary.[N].stat_type
     string    **参数解释：**
     统计指标类型
     **取值范围：**
     - flux：流量
     - req_num：请求总数
-  top_url_summary.url
-    string    **参数解释：**
-    URL名称
-    **取值范围：**
-    不涉及
-  top_url_summary.value
-    integer    **参数解释：**
-    对应查询类型的值
-    **取值范围：**
-    若值为流量，流量单位：Byte
 ```
 
 ## 输出示例
@@ -177,24 +172,8 @@ hcloud CDN ShowTopUrl/v2 --cli-profile=profileName --cli-jsonInput=request.json
 {
   "service_area": "string",
   "top_url_summary": [
-    {
-      "end_time": 0,
-      "start_time": 0,
-      "stat_type": "string",
-      "url": "string",
-      "value": 0
-    }
+    "string"
   ]
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

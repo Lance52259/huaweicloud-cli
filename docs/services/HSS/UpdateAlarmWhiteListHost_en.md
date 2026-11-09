@@ -84,7 +84,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "instance_ids": [
       {}
     ],
-    "rule_id": "value",
+    "rule_id": "string",
     "scope": true
   },
   "path": {

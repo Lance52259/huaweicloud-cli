@@ -46,9 +46,9 @@ hcloud SecMaster ListTableHistograms/v2 --skeleton
 ```json
 {
   "body": {
-    "from": 1,
-    "query": "value",
-    "to": 1
+    "from": 0,
+    "query": "* | select id, count",
+    "to": 0
   },
   "path": {
     "project_id": "value",

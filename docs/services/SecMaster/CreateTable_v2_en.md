@@ -314,50 +314,50 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "create_policy": "value",
-    "data_classification": "value",
-    "description": "value",
-    "description_en": "value",
-    "description_fr": "value",
-    "directory": "value",
-    "directory_en": "value",
-    "directory_fr": "value",
+    "category": "INDEX",
+    "create_policy": "DEFAULT",
+    "data_classification": "FACTUAL_DATA",
+    "description": "string",
+    "description_en": "string",
+    "description_fr": "string",
+    "directory": "Directory group.",
+    "directory_en": "Directory group.",
+    "directory_fr": "Directory group.",
     "display_setting": {
       "columns": [
         {
-          "column_alias": "value",
-          "column_name": "value",
+          "column_alias": "string",
+          "column_name": "string",
           "display_by_default": true
         }
       ],
-      "format": "value"
+      "format": "TABLE"
     },
-    "format": "value",
+    "format": "JSON",
     "schema": {
       "columns": [
         {
           "array": true,
-          "column_data_type": "value",
-          "column_data_type_setting": "value",
+          "column_data_type": "ROW",
+          "column_data_type_setting": "string",
           "column_display_setting": {
-            "display_description": "value",
-            "display_name": "value",
-            "group_name": "value",
-            "group_sequence_number": 1,
-            "intra_group_sequence_number": 1,
+            "display_description": "string",
+            "display_name": "string",
+            "group_name": "string",
+            "group_sequence_number": 0,
+            "intra_group_sequence_number": 0,
             "mapping_required": true,
-            "value_qualified": "value",
-            "value_type": "value"
+            "value_qualified": "string",
+            "value_type": "string"
           },
-          "column_name": "value",
-          "column_sequence_number": 1,
-          "column_type": "value",
-          "column_type_setting": "value",
-          "depth": 1,
+          "column_name": "name",
+          "column_sequence_number": 0,
+          "column_type": "METADATA",
+          "column_type_setting": "string",
+          "depth": 0,
           "nullable": true,
-          "own_name": "value",
-          "parent_name": "value"
+          "own_name": "own_name",
+          "parent_name": "parent_name"
         }
       ],
       "partition": [
@@ -366,30 +366,30 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       "primary_key": [
         {}
       ],
-      "time_filter": "value",
-      "watermark_column": "value",
-      "watermark_interval": 1
+      "time_filter": "event_time",
+      "watermark_column": "event_time",
+      "watermark_interval": 0
     },
     "storage_setting": {
-      "application_data_class_id": "value",
-      "application_index": "value",
-      "application_topic": "value",
+      "application_data_class_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "application_index": "index",
+      "application_topic": "secmaster/dataobject/alert",
       "index_replicas": 1,
       "index_shards": 1,
-      "index_storage_period": 1,
+      "index_storage_period": 8,
       "index_storage_size": 1,
-      "lake_expiration_status": "value",
-      "lake_partition_setting": "value",
-      "lake_storage_period": 1,
-      "streaming_bandwidth": 1,
-      "streaming_dataspace_id": "value",
-      "streaming_partition": 1,
-      "streaming_retention_size": 1
+      "lake_expiration_status": "NOT_EXPIRED",
+      "lake_partition_setting": "DAY",
+      "lake_storage_period": 30,
+      "streaming_bandwidth": 0.1,
+      "streaming_dataspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+      "streaming_partition": 0,
+      "streaming_retention_size": 0
     },
-    "table_alias": "value",
-    "table_alias_en": "value",
-    "table_alias_fr": "value",
-    "table_name": "value"
+    "table_alias": "test112",
+    "table_alias_en": "string",
+    "table_alias_fr": "string",
+    "table_name": "test11"
   },
   "path": {
     "project_id": "value",

@@ -64,17 +64,17 @@ hcloud ROMA UpdateProperty --skeleton
 ```json
 {
   "body": {
-    "data_type": "value",
-    "description": "value",
-    "enum_dict": "value",
-    "enum_list": "value",
-    "max": "value",
-    "max_length": 1,
-    "min": "value",
-    "property_name": "value",
-    "required": 1,
-    "step": "value",
-    "unit": "value"
+    "data_type": "integer",
+    "description": "string",
+    "enum_dict": {},
+    "enum_list": "string",
+    "max": "string",
+    "max_length": 0,
+    "min": "string",
+    "property_name": "string",
+    "required": 0,
+    "step": "string",
+    "unit": "string"
   },
   "path": {
     "instance_id": "value",

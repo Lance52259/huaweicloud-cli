@@ -42,7 +42,7 @@ hcloud DataArtsStudio UpdateSecurityMemberPermissionExpireTime --skeleton
 ```json
 {
   "body": {
-    "expire_time": 1,
+    "expire_time": 1762185600000,
     "ids": [
       {}
     ]

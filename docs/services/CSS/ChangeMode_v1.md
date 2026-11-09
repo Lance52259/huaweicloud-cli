@@ -50,7 +50,7 @@ hcloud CSS ChangeMode/v1 --skeleton
 ```json
 {
   "body": {
-    "admin_pwd": "value",
+    "admin_pwd": "string",
     "authority_enable": true,
     "https_enable": true
   },

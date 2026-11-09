@@ -25,14 +25,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --marker
     optional    string    query    ID of the last enterprise router on the previous page. If this parameter is left blank, the first page is queried.
     This parameter must be used together with limit.
-  --resource_id.[N]
-    optional    array<string>    query    Resource id corresponding to the attachments
+  --resource_id
+    optional    array    query    Resource id corresponding to the attachments
   --resource_type
     optional    string    query    The type of resource collected
-  --sort_dir.[N]
-    optional    array<string>    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
-  --sort_key.[N]
-    optional    array<string>    query    Sort by ID, name, or state. By default, ID is used.
+  --sort_dir
+    optional    array    query    Sorting order, including **asc** (ascending order) and **desc** (descending order). The default value is **asc**.
+  --sort_key
+    optional    array    query    Sort by ID, name, or state. By default, ID is used.
 ```
 
 ## Examples
@@ -56,16 +56,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "project_id": "value"
   },
   "query": {
-    "limit": 1,
-    "marker": "value",
-    "resource_id.[N]": [
+    "limit": 10,
+    "marker": "7f7f738f-453c-40b1-be26-28e7b9e390c1",
+    "resource_id": [
       "value1"
     ],
     "resource_type": "value",
-    "sort_dir.[N]": [
+    "sort_dir": [
       "value1"
     ],
-    "sort_key.[N]": [
+    "sort_key": [
       "value1"
     ]
   }
@@ -84,6 +84,46 @@ hcloud ER ListFlowLogs --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  flow_logs.[N].id
+    string    flow log ID
+  flow_logs.[N].name
+    string    flow log name
+  flow_logs.[N].description
+    string    flow log description
+  flow_logs.[N].project_id
+    string    Flow log task creator project ID
+  flow_logs.[N].resource_type
+    string    The type of resource collected:attachment
+  flow_logs.[N].resource_id
+    string    collected resources ID
+  flow_logs.[N].log_group_id
+    string    log group ID
+  flow_logs.[N].log_stream_id
+    string    log stream ID
+  flow_logs.[N].log_store_type
+    string    log store type
+  flow_logs.[N].log_aggregation_interval
+    integer    log aggregation interval, unit s, value range 60-600
+  flow_logs.[N].created_at
+    string    created time
+  flow_logs.[N].updated_at
+    string    updated time
+  flow_logs.[N].state
+    string    Log resource state:pending|available|modifying|deleting|deleted|failed
+  flow_logs.[N].enabled
+    boolean    log switch:true|false
+  request_id
+    string    request ID
+  total_count
+    integer    Total count
+  page_info.next_marker
+    string    Marker of the next page. If the value is empty, the resource is on the last page.
+  page_info.current_count
+    integer    Number of resources in the list
+```
 
 ## Output Examples
 

@@ -29,6 +29,89 @@ hcloud CodeArtsRepo ListProjectProtectedTags/v4 --cli-profile=profileName --proj
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    保护分支唯一标识。
+  [N].source
+    string    **参数解释：**
+    来源。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].project_id
+    string    **参数解释：**
+    项目id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].updated_at
+    string    **参数解释：**
+    更新时间。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].name
+    string    **参数解释：**
+    保护分支名称
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].action
+    string    **参数解释：**
+    动作。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].enable
+    boolean    **参数解释：**
+    是否开启。
+  [N].actions.[N].levels
+    string    **参数解释：**
+    权限点。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].level_names
+    string    **参数解释：**
+    权限名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].users.[N]
+    array<object>    用户信息
+  [N].actions.[N].user_teams.[N].id
+    integer    **参数解释：**
+    用户组ID。
+    **取值范围：**
+    1-2147483647
+  [N].actions.[N].user_teams.[N].name
+    string    **参数解释：**
+    用户组名称。
+    **取值范围：**
+    不涉及。
+  [N].actions.[N].roles.[N].id
+    integer    **参数解释：**
+    角色唯一标识。
+  [N].actions.[N].roles.[N].name
+    string    **参数解释：**
+    角色名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].roles.[N].related_role_id
+    string    **参数解释：**
+    角色id。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].roles.[N].chinese_name
+    string    **参数解释：**
+    角色中文名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].addition_switchers.[N].name
+    string    **参数解释：**
+    强制操作名称。
+    **取值范围：**
+    字符串长度不少于1，不超过1000。
+  [N].actions.[N].addition_switchers.[N].enable
+    boolean    **参数解释：**
+    强制操作是否开启。
+```
 
 ## 输出示例
 

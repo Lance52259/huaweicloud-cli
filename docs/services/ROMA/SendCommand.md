@@ -50,15 +50,15 @@ hcloud ROMA SendCommand --skeleton
 ```json
 {
   "body": {
-    "command_id": 1,
+    "command_id": 0,
     "is_sync": true,
     "requests": [
       {
-        "parameter_name": "value",
-        "parameter_value": "value"
+        "parameter_name": "string",
+        "parameter_value": "string"
       }
     ],
-    "service_id": 1
+    "service_id": 0
   },
   "path": {
     "device_id": 1,

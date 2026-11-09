@@ -56,10 +56,10 @@ hcloud ELB UpdateL7rule/v2 --skeleton
   "body": {
     "rule": {
       "admin_state_up": true,
-      "compare_type": "value",
+      "compare_type": "string",
       "invert": true,
-      "key": "value",
-      "value": "value"
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

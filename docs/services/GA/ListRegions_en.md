@@ -27,6 +27,20 @@ hcloud GA ListRegions --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  regions.[N].region_id
+    string    Specifies the region ID.
+  regions.[N].area
+    string    Specifies the acceleration area. The value can be one of the following:
+    - **OUTOFCM**: Outside the Chinese mainland
+    - **CM**: Chinese mainland
+  regions.[N].supported_endpoint_types.[N]
+    array<string>    Specifies the endpoint type.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

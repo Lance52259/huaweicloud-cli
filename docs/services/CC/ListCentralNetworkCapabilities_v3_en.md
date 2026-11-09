@@ -18,8 +18,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --domain_id
     required    string    path    Account ID.
-  --capability.[N]
-    optional    array<string>    query    Capabilities. Multiple capabilities can be queried.
+  --capability
+    optional    array    query    Capabilities. Multiple capabilities can be queried.
   --limit
     optional    integer    query    Number of records returned on each page.
     The value ranges from 1 to 2000.
@@ -44,14 +44,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
-    "capability.[N]": [
-      "value1"
+    "capability": [
+      "central-network.is-support"
     ],
-    "limit": 1,
-    "marker": "value"
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0"
   }
 }
 ```
@@ -68,6 +68,20 @@ hcloud CC ListCentralNetworkCapabilities/v3 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  capabilities.[N]
+    array<string>    Details about central network capabilities.
+```
 
 ## Output Examples
 

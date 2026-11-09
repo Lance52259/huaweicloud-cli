@@ -57,20 +57,20 @@ hcloud Meeting SaveLayout --skeleton
 {
   "body": {
     "restPicLayout": {
-      "imageType": "value",
-      "layOutName": "value",
-      "picNum": 1,
+      "imageType": "string",
+      "layOutName": "string",
+      "picNum": 0,
       "subscriberInPics": [
         {
           "id": [
             {}
           ],
-          "index": 1,
-          "share": 1
+          "index": 0,
+          "share": 0
         }
       ],
-      "switchTime": 1,
-      "uuid": "value"
+      "switchTime": 0,
+      "uuid": "string"
     }
   },
   "query": {

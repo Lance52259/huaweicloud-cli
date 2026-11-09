@@ -72,16 +72,16 @@ hcloud VPC CreateFirewall/v3 --skeleton
     "dry_run": true,
     "firewall": {
       "admin_state_up": true,
-      "description": "value",
-      "enterprise_project_id": "value",
-      "name": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "type": "value"
+      "type": "string"
     }
   },
   "path": {

@@ -75,9 +75,9 @@ Successful response (HTTP 200) fields:
   tasks.[N].message
     string    Output information.
   tasks.[N].create_at
-    string    Creation time.
+    integer    Creation time.
   tasks.[N].update_at
-    string    Update time.
+    integer    Update time.
   template_id
     string    **Definition**: Task template ID.
     **Range**: N/A

@@ -31,6 +31,14 @@ hcloud MRS ShowTagStatus/v2 --cli-profile=profileName --project_id=value --clust
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  default_tags_enable
+    boolean    默认标签是否已开启
+  status
+    string    标签处理状态
+```
 
 ## Output Examples
 

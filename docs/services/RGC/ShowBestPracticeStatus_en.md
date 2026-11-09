@@ -27,6 +27,18 @@ hcloud RGC ShowBestPracticeStatus --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  operation_id
+    string    Operation ID.
+  status
+    string    Status such as ongoing, succeeded, or failed.
+  percentage_complete
+    integer    Check progress.
+  error_messages.[N]
+    array<string>    Error message.
+```
 
 ## Output Examples
 

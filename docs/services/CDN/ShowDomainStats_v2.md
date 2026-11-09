@@ -171,12 +171,12 @@ hcloud CDN ShowDomainStats/v2 --skeleton
 {
   "query": {
     "action": "value",
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain",
     "interval": 1,
-    "service_area": "value",
+    "service_area": "mainland_china",
     "start_time": 1,
     "stat_type": "value"
   }
@@ -198,17 +198,6 @@ hcloud CDN ShowDomainStats/v2 --cli-profile=profileName --cli-jsonInput=request.
 成功响应（HTTP 200）字段：
 
 ```text
-  action
-    string    **参数解释：**
-    查询数据类型
-    **取值范围：**
-    - summary：汇总数据
-    - detail：明细数据
-  end_time
-    integer    **参数解释：**
-    查询结束时间戳
-    **取值范围：**
-    不涉及
   group_by
     string    **参数解释：**
     数据分组方式
@@ -216,6 +205,28 @@ hcloud CDN ShowDomainStats/v2 --cli-profile=profileName --cli-jsonInput=request.
     domain：按域名分组
     **默认取值：**
     不分组
+  start_time
+    integer    **参数解释：**
+    查询起始时间戳
+    **取值范围：**
+    不涉及
+  end_time
+    integer    **参数解释：**
+    查询结束时间戳
+    **取值范围：**
+    不涉及
+  stat_type
+    string    **参数解释：**
+    统计指标类型
+    **取值范围：**
+    - flux：流量
+    - req_num：请求总数
+  action
+    string    **参数解释：**
+    查询数据类型
+    **取值范围：**
+    - summary：汇总数据
+    - detail：明细数据
   interval
     integer    **参数解释：**
     查询时间粒度
@@ -226,24 +237,11 @@ hcloud CDN ShowDomainStats/v2 --cli-profile=profileName --cli-jsonInput=request.
     **默认取值：**
     默认取对应时间跨度的最小间隔
     > 时间跨度小于等于7天，最小时间间隔为300；时间跨度大于7天，最小时间间隔为3600
-  result
+  result.{*}
     object    **参数解释：**
     按指定的分组方式组织的数据
     **取值范围：**
     不涉及
-  result.{*}
-    object    -
-  start_time
-    integer    **参数解释：**
-    查询起始时间戳
-    **取值范围：**
-    不涉及
-  stat_type
-    string    **参数解释：**
-    统计指标类型
-    **取值范围：**
-    - flux：流量
-    - req_num：请求总数
 ```
 
 ## 输出示例
@@ -261,16 +259,6 @@ hcloud CDN ShowDomainStats/v2 --cli-profile=profileName --cli-jsonInput=request.
   },
   "start_time": 0,
   "stat_type": "string"
-}
-```
-### 错误响应示例（HTTP default）
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

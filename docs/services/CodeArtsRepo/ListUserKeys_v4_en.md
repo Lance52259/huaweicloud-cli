@@ -38,6 +38,31 @@ hcloud CodeArtsRepo ListUserKeys/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  keys.[N].id
+    integer    **Definition**:
+    Key ID
+  keys.[N].title
+    string    **Definition**:
+    Secret name
+    **Value range**:
+    1–1,000 characters.
+  keys.[N].key
+    string    **Definition**
+    Public key.
+    **Range**
+    1–1,000 characters.
+  keys.[N].created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+  total
+    integer    **Definition**
+    Number of results.
+```
 
 ## Output Examples
 

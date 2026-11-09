@@ -142,15 +142,15 @@ hcloud AgentArts CreateOpsModelDeployment --skeleton
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "ma_instance_count": 1,
-    "ma_instance_flavor": "value",
-    "ma_pool_id": "value",
-    "ma_pool_type": "value",
-    "model_name": "value",
-    "model_service_name": "value",
-    "product_id": "value",
-    "secret_name": "value"
+    "agency_name": "string",
+    "ma_instance_count": 0,
+    "ma_instance_flavor": "string",
+    "ma_pool_id": "string",
+    "ma_pool_type": "string",
+    "model_name": "string",
+    "model_service_name": "string",
+    "product_id": "string",
+    "secret_name": "string"
   }
 }
 ```

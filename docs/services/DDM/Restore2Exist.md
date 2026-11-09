@@ -48,15 +48,15 @@ hcloud DDM Restore2Exist --skeleton
   "body": {
     "data_node_relations": [
       {
-        "source_instance_id": "value",
-        "target_instance_id": "value"
+        "source_instance_id": "string",
+        "target_instance_id": "string"
       }
     ],
     "source": {
-      "restore_time": 1
+      "restore_time": 0
     },
     "target": {
-      "instance_id": "value"
+      "instance_id": "string"
     }
   },
   "path": {

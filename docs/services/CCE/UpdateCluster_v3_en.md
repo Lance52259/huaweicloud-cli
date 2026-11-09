@@ -176,14 +176,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "metadata": {
-      "alias": "value"
+      "alias": "string"
     },
     "spec": {
-      "agencyName": "value",
+      "agencyName": "string",
       "containerNetwork": {
         "cidrs": [
           {
-            "cidr": "value"
+            "cidr": "string"
           }
         ]
       },
@@ -191,17 +191,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         {}
       ],
       "deletionProtection": true,
-      "description": "value",
+      "description": "string",
       "enableAutoResizing": true,
       "eniNetwork": {
         "subnets": [
           {
-            "subnetID": "value"
+            "subnetID": "string"
           }
         ]
       },
       "hostNetwork": {
-        "SecurityGroup": "value"
+        "SecurityGroup": "string"
       },
       "secretConfig": {
         "disableDefaultAddonCredSecret": true,

@@ -122,46 +122,46 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "encryption": {
       "dash_encrypt": {
-        "algorithm": "value",
-        "drm_name": "value",
-        "drm_system_id": "value",
+        "algorithm": "string",
+        "drm_name": "string",
+        "drm_system_id": "string",
         "encrypt_audio": true,
-        "iv": "value",
-        "key": "value",
-        "kid": "value",
-        "manifest": "value",
-        "pssh": "value"
+        "iv": "string",
+        "key": "string",
+        "kid": "string",
+        "manifest": "string",
+        "pssh": "string"
       },
       "hls_encrypt": {
-        "algorithm": "value",
-        "iv": "value",
-        "key": "value",
-        "url": "value"
+        "algorithm": "string",
+        "iv": "string",
+        "key": "string",
+        "url": "string"
       },
       "multidrm": {
-        "content_id": "value",
+        "content_id": "string",
         "drm_list": [
           {}
         ],
-        "emi": 1,
-        "encrypt_audio": 1,
-        "streaming_mode": "value"
+        "emi": 0,
+        "encrypt_audio": 0,
+        "streaming_mode": "DASH"
       },
-      "preview_duration": 1
+      "preview_duration": 0
     },
     "input": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

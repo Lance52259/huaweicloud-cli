@@ -72,6 +72,239 @@ hcloud CodeArtsRepo ListCommitAssociatedMergeRequests/v4 --cli-profile=profileNa
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].id
+    integer    **Definition**
+    MR ID.
+  [N].iid
+    integer    **Definition**
+    MR No.
+  [N].title
+    string    **Definition**
+    MR title.
+  [N].description
+    string    **Definition**
+    MR detailed description.
+  [N].state
+    string    **Definition**
+    MR status.
+  [N].created_at
+    string    **Definition**
+    Time when an MR was created.
+  [N].updated_at
+    string    **Definition**
+    Time when an MR was last updated.
+  [N].merged_by.id
+    integer    **Definition**
+    User ID.
+  [N].merged_by.name
+    string    **Definition**
+    Username.
+  [N].merged_by.username
+    string    **Definition**
+    Username.
+  [N].merged_by.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].merged_by.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].merged_by.avatar_url
+    string    User profile picture URL
+  [N].merged_by.avatar_path
+    string    User profile picture path
+  [N].merged_by.email
+    string    User email
+  [N].merged_by.name_cn
+    string    Username (CN)
+  [N].merged_by.web_url
+    string    User homepage
+  [N].merged_by.nick_name
+    string    User alias
+  [N].merged_by.tenant_name
+    string    Tenant name
+  [N].merged_by.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].merged_at
+    string    **Definition**
+    Time when an MR was merged.
+  [N].closed_by.id
+    integer    **Definition**
+    User ID.
+  [N].closed_by.name
+    string    **Definition**
+    Username.
+  [N].closed_by.username
+    string    **Definition**
+    Username.
+  [N].closed_by.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].closed_by.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].closed_by.avatar_url
+    string    User profile picture URL
+  [N].closed_by.avatar_path
+    string    User profile picture path
+  [N].closed_by.email
+    string    User email
+  [N].closed_by.name_cn
+    string    Username (CN)
+  [N].closed_by.web_url
+    string    User homepage
+  [N].closed_by.nick_name
+    string    User alias
+  [N].closed_by.tenant_name
+    string    Tenant name
+  [N].closed_by.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].closed_at
+    string    **Definition**
+    Time when an MR was closed.
+  [N].target_branch
+    string    **Definition**
+    MR target branch name.
+  [N].source_branch
+    string    **Definition**
+    MR source branch name.
+  [N].user_notes_count
+    integer    **Definition**
+    Number of review comments of an MR.
+  [N].upvotes
+    integer    **Definition**
+    Number of positive scores of an MR.
+  [N].downvotes
+    integer    **Definition**
+    Number of negative scores of an MR.
+  [N].author.id
+    integer    **Definition**
+    User ID.
+  [N].author.name
+    string    **Definition**
+    Username.
+  [N].author.username
+    string    **Definition**
+    Username.
+  [N].author.state
+    string    **Definition**:
+    User status
+    **Value range**:
+    - active: available account
+    - blocked: locked user
+    - error: The user is not found
+  [N].author.service_license_status
+    integer    Service-level permission status. 0: disabled; 1: enabled
+  [N].author.avatar_url
+    string    User profile picture URL
+  [N].author.avatar_path
+    string    User profile picture path
+  [N].author.email
+    string    User email
+  [N].author.name_cn
+    string    Username (CN)
+  [N].author.web_url
+    string    User homepage
+  [N].author.nick_name
+    string    User alias
+  [N].author.tenant_name
+    string    Tenant name
+  [N].author.error_message
+    string    **Definition**
+    When some query APIs detect that the user permission in the transfer parameter is insufficient or the user does not exist, the user is returned but the field is not empty for information.
+  [N].assignee.[N]
+    array<object>    User information
+  [N].source_repository_id
+    integer    **Definition**
+    Unique identifier of a source repository.
+  [N].target_repository_id
+    integer    **Definition**
+    Unique identifier of a target repository.
+  [N].labels.[N]
+    array<string>    **Definition**
+    List of labels associated with an MR.
+  [N].work_in_progress
+    boolean    **Definition**
+    Whether an MR is in progress.
+  [N].milestone.id
+    integer    Milestone ID
+  [N].milestone.iid
+    integer    Milestone IID
+  [N].milestone.repository_id
+    integer    Repository ID.
+  [N].milestone.title
+    string    Milestone title
+  [N].milestone.description
+    string    Milestone description
+  [N].milestone.state
+    string    Status
+  [N].milestone.created_at
+    string    Creation time
+  [N].milestone.updated_at
+    string    Update time.
+  [N].milestone.due_date
+    string    Expiration time
+  [N].milestone.start_date
+    string    Start time
+  [N].milestone.repository_path
+    string    Repository path
+  [N].milestone.web_url
+    string    Homepage URL
+  [N].merge_when_pipeline_succeeds
+    boolean    **Definition**
+    Whether to automatically merge the request when the CI/CD pipeline is successful.
+  [N].merge_status
+    string    **Definition**
+    Merge status of an MR.
+  [N].sha
+    string    **Definition**
+    Commit hash of an MR.
+  [N].merge_commit_sha
+    string    **Definition**
+    Hash value of the merge commit.
+  [N].discussion_locked
+    boolean    **Definition**
+    Whether the MR discussion is locked.
+  [N].force_remove_source_branch
+    boolean    **Definition**
+    Whether the source branch is forcibly deleted.
+  [N].should_remove_source_branch
+    boolean    **Definition**
+    Whether the source branch should be deleted.
+  [N].allow_collaboration
+    boolean    **Definition**
+    Whether collaborators can participate.
+  [N].allow_maintainer_to_push
+    boolean    **Definition**
+    Whether the maintainer can push code.
+  [N].web_url
+    string    **Definition**
+    URL of an MR.
+  [N].time_stats.time_estimate
+    integer    Estimated MR time consumption
+  [N].time_stats.total_time_spent
+    integer    Total MR time consumption
+  [N].time_stats.human_time_estimate
+    string    Estimated MR manual time consumption
+  [N].time_stats.human_total_time_spent
+    string    Total MR manual time consumption
+  [N].squash
+    boolean    **Definition**
+    Whether to squash commits into one when merging.
+  [N].merge_request_type
+    string    **Definition**
+    MR type.
+```
 
 ## Output Examples
 

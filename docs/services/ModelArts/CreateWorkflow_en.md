@@ -262,17 +262,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "assets": [
       {
-        "content_id": "value",
-        "expired_at": "value",
-        "name": "value",
-        "subscription_id": "value",
-        "type": "value"
+        "content_id": "string",
+        "expired_at": "string",
+        "name": "string",
+        "subscription_id": "string",
+        "type": "string"
       }
     ],
     "data": [
       {
-        "name": "value",
-        "type": "value",
+        "name": "training_set",
+        "type": "dataset",
         "used_steps": [
           {}
         ],
@@ -285,14 +285,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "conditions": [
           {
-            "attribute": "value",
-            "operator": "value",
-            "value": "value"
+            "attribute": "string",
+            "operator": "string",
+            "value": {}
           }
         ],
         "delay": true,
-        "name": "value",
-        "type": "value",
+        "name": "eval_dataset",
+        "type": "dataset",
         "used_steps": [
           {}
         ],
@@ -301,54 +301,54 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         }
       }
     ],
-    "description": "value",
-    "exeml_template_id": "value",
+    "description": "this is a demo workflow",
+    "exeml_template_id": "string",
     "extend": {
       "{*}": "value"
     },
     "gallery_subscription": {
-      "content_id": "value",
-      "expired_at": "value",
-      "version_id": "value"
+      "content_id": "string",
+      "expired_at": "string",
+      "version_id": "string"
     },
     "labels": [
       {}
     ],
-    "last_modified_at": "value",
+    "last_modified_at": "string",
     "latest_execution": {
-      "created_at": "value",
+      "created_at": "string",
       "current_steps": [
         {}
       ],
-      "duration": 1,
-      "execution_id": "value",
+      "duration": 0,
+      "execution_id": "string",
       "running_steps": [
         {}
       ],
-      "status": "value"
+      "status": "string"
     },
-    "name": "value",
+    "name": "MyWorkflow",
     "package": {
-      "consume_limit": 1,
-      "created_at": "value",
-      "current_consume": 1,
-      "current_date": "value",
+      "consume_limit": 0,
+      "created_at": "string",
+      "current_consume": 0,
+      "current_date": "string",
       "limit_enable": true,
       "order": {
-        "id": "value",
+        "id": "string",
         "sku": {
-          "code": "value",
-          "period": "value",
-          "price": 1,
-          "queries_limit": 1
+          "code": "string",
+          "period": "string",
+          "price": 0,
+          "queries_limit": 0
         },
-        "sku_count": "value"
+        "sku_count": "string"
       },
-      "package_id": "value",
-      "pool_id": "value",
-      "service_id": "value",
-      "status": "value",
-      "workflow_id": "value"
+      "package_id": "string",
+      "pool_id": "string",
+      "service_id": "string",
+      "status": "string",
+      "workflow_id": "string"
     },
     "param_ready": true,
     "parameters": [
@@ -356,53 +356,53 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "constraint": {
           "{*}": "value"
         },
-        "default": "value",
+        "default": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
         "delay": true,
-        "description": "value",
+        "description": "Algorithm ID",
         "enum": [
           {}
         ],
-        "example": "value",
-        "format": "value",
-        "name": "value",
-        "type": "value",
+        "example": "c5cbaab2-c54b-453d-a898-5583eda0a8e5",
+        "format": "string",
+        "name": "training_algo_id",
+        "type": "str",
         "used_steps": [
           {}
         ],
-        "value": "value"
+        "value": "c5cbaab2-c54b-453d-a898-5583eda0a8e5"
       }
     ],
     "policy": {
-      "scene_id": "value",
+      "scene_id": "string",
       "scenes": [
         {
-          "id": "value",
-          "name": "value",
+          "id": "string",
+          "name": "string",
           "steps": [
             {}
           ]
         }
       ],
-      "use_scene": "value"
+      "use_scene": "string"
     },
-    "run_count": 1,
+    "run_count": 0,
     "smn_switch": true,
-    "source": "value",
-    "source_workflow_id": "value",
+    "source": "string",
+    "source_workflow_id": "0cc9e131-86e7-445b-8134-0cdb74b431e1",
     "steps": [
       {
         "conditions": [
           {
-            "left": "value",
-            "right": "value",
-            "type": "value"
+            "left": {},
+            "right": {},
+            "type": "string"
           }
         ],
-        "created_at": "value",
+        "created_at": "string",
         "depend_steps": [
           {}
         ],
-        "description": "value",
+        "description": "string",
         "else_then_steps": [
           {}
         ],
@@ -411,52 +411,55 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         ],
         "inputs": [
           {
-            "data": "value",
-            "name": "value",
-            "type": "value",
-            "value": "value"
+            "data": {
+              "dataset_id": "0id4B4KncfMOALhLk9y",
+              "version_id": "fjnFcNxLkZzocqW8VlK"
+            },
+            "name": "training_set",
+            "type": "**dataset**: dataset",
+            "value": {}
           }
         ],
-        "name": "value",
+        "name": "MyStep",
         "outputs": [
           {
             "config": {
               "{*}": "value"
             },
-            "name": "value",
-            "type": "value"
+            "name": "processed_dataset",
+            "type": "obs"
           }
         ],
         "policy": {
-          "max_execution_minutes": "value",
-          "poll_interval_seconds": "value"
+          "max_execution_minutes": "string",
+          "poll_interval_seconds": "string"
         },
         "properties": {
           "{*}": "value"
         },
-        "title": "value",
-        "type": "value"
+        "title": "string",
+        "type": "job"
       }
     ],
     "storages": [
       {
-        "name": "value",
-        "path": "value",
-        "type": "value"
+        "name": "storage_test",
+        "path": "test-storage/train",
+        "type": "obs"
       }
     ],
     "sub_graphs": [
       {
-        "name": "value",
+        "name": "string",
         "steps": [
           {}
         ]
       }
     ],
-    "subscription_id": "value",
-    "user_name": "value",
+    "subscription_id": "string",
+    "user_name": "ei_modelarts_z00424192_01",
     "with_subscription": true,
-    "workspace_id": "value"
+    "workspace_id": "7e051a7091194862a4009cc81423de8b"
   },
   "path": {
     "project_id": "value"

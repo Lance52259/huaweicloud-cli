@@ -56,16 +56,16 @@ hcloud DLI RunDataAuthorizationAction --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "grant",
     "privileges": [
       {
-        "object": "value",
+        "object": "databases.db1.tables.tb2.columns.column1",
         "privileges": [
           {}
         ]
       }
     ],
-    "user_name": "value"
+    "user_name": "user2"
   },
   "path": {
     "project_id": "value"

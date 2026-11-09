@@ -77,7 +77,7 @@ hcloud OptVerse CreateArtifacts/v1 --skeleton
     "filenames": [
       {}
     ],
-    "stage_name": "value"
+    "stage_name": "requirement_analyzer"
   },
   "path": {
     "chat_id": "value",

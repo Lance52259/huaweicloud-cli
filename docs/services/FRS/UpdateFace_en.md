@@ -56,9 +56,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "external_fields": "value",
-    "external_image_id": "value",
-    "face_id": "value"
+    "external_fields": {},
+    "external_image_id": "string",
+    "face_id": "string"
   },
   "path": {
     "face_set_name": "value",

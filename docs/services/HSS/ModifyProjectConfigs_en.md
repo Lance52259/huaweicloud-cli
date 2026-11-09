@@ -61,8 +61,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "cascade": true,
     "config_info_list": [
       {
-        "config_name": "value",
-        "config_value": "value"
+        "config_name": "password_min_len",
+        "config_value": 8
       }
     ]
   },

@@ -82,15 +82,15 @@ hcloud Moderation RunTextModeration --skeleton
 ```json
 {
   "body": {
-    "biz_type": "value",
+    "biz_type": "my_custom_type",
     "categories": [
       {}
     ],
     "data": {
-      "language": "value",
-      "text": "value"
+      "language": "zh",
+      "text": "待检测文本"
     },
-    "event_type": "value",
+    "event_type": "comment",
     "glossary_names": [
       {}
     ],

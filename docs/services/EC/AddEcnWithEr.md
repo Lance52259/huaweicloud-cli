@@ -45,9 +45,9 @@ hcloud EC AddEcnWithEr --skeleton
 ```json
 {
   "body": {
-    "er_id": "value",
-    "region_id": "value",
-    "region_project_id": "value"
+    "er_id": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+    "region_id": "cn-north-4",
+    "region_project_id": "aa33debb912d4035b5977f673d80066c"
   },
   "path": {
     "domain_id": "value",
@@ -71,18 +71,18 @@ hcloud EC AddEcnWithEr --cli-profile=profileName --cli-jsonInput=request.json
 成功响应（HTTP 201）字段：
 
 ```text
-  created_at
-    string    创建时间
-  er_id
-    string    企业路由器ID
-  health_status
-    string    健康状态
   id
     string    企业连接网络关联企业路由器ID
+  er_id
+    string    企业路由器ID
   region_id
     string    区域ID
   status
     string    状态
+  health_status
+    string    健康状态
+  created_at
+    string    创建时间
 ```
 
 ## 输出示例

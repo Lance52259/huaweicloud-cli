@@ -52,12 +52,12 @@ hcloud ProjectMan AssociateIssues --skeleton
 ```json
 {
   "body": {
-    "associate_issue_type": "value",
-    "associated_ids": "value",
+    "associate_issue_type": "string",
+    "associated_ids": "string",
     "is_replace": true,
-    "link_field_code": "value",
-    "operation_flag": 1,
-    "source_issue_type": "value"
+    "link_field_code": "string",
+    "operation_flag": 0,
+    "source_issue_type": "string"
   },
   "path": {
     "issue_id": "value",

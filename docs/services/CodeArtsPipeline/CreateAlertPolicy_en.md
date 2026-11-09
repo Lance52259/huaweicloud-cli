@@ -141,9 +141,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "rules": [
       {
         "isEnabled": true,
-        "ruleType": "value",
-        "severity": "value",
-        "thresholdValue": 1
+        "ruleType": "CONCURRENCY",
+        "severity": "WARNING",
+        "thresholdValue": 10
       }
     ]
   },

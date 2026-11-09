@@ -44,6 +44,13 @@ hcloud AIDataLake RestartSparkSqlCluster --cli-profile=profileName --endpoint_na
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  operation_id
+    string    **Parameter Description**: Restart operation ID, used to identify this restart operation.
+    **Value Range**: Can only consist of English letters, numbers and hyphens, with length is 1-64 characters.
+```
 
 ## Output Examples
 

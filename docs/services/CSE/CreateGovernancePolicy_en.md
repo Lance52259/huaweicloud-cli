@@ -54,13 +54,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "string",
     "selector": {
-      "app": "value",
-      "environment": "value",
-      "service": "value"
+      "app": "string",
+      "environment": "string",
+      "service": "string"
     },
-    "spec": "value"
+    "spec": {}
   },
   "path": {
     "kind": "value",

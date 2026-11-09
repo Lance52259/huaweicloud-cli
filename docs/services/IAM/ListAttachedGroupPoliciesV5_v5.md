@@ -34,6 +34,22 @@ hcloud IAM ListAttachedGroupPoliciesV5/v5 --cli-profile=profileName --group_id=v
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  attached_policies.[N].policy_name
+    string    身份策略名称，长度为1到128个字符，只包含字母、数字、"_"、"+"、"="、"."、"@"和"-"的字符串。
+  attached_policies.[N].policy_id
+    string    身份策略ID，长度为1到64个字符，只包含字母、数字和"-"的字符串。
+  attached_policies.[N].urn
+    string    统一资源名称。
+  attached_policies.[N].attached_at
+    string    身份策略的附加时间。
+  page_info.next_marker
+    string    如果存在，则表示还有后续的条目未显示在当前返回体中。请使用该值作为下一次请求的分页标记参数以获得下一页信息。请反复调用该接口直至该字段不存在。
+  page_info.current_count
+    integer    本页返回条目数量。
+```
 
 ## 输出示例
 

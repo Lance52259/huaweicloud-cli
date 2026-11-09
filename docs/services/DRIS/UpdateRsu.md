@@ -62,12 +62,12 @@ hcloud DRIS UpdateRsu --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "intersection_id": "value",
-    "ip": "value",
-    "name": "value",
-    "position_description": "value",
-    "related_edge_num": 1
+    "description": "TEST",
+    "intersection_id": "1-301",
+    "ip": "127.0.0.1",
+    "name": "RSU001",
+    "position_description": "K08",
+    "related_edge_num": 0
   },
   "path": {
     "project_id": "value",

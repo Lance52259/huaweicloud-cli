@@ -54,16 +54,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "jobs": [
       {
-        "create_time": 1,
-        "exceptions": "value",
-        "job_id": 1,
-        "metrics": "value",
-        "plan": "value",
-        "status": "value"
+        "create_time": "1591104868201",
+        "exceptions": "string",
+        "job_id": 99270,
+        "metrics": "string",
+        "plan": "string",
+        "status": "job_submit_fail"
       }
     ],
-    "message_id": "value",
-    "msg_confirm_topic": "value"
+    "message_id": "string",
+    "msg_confirm_topic": "string"
   },
   "path": {
     "project_id": "value"
@@ -83,6 +83,14 @@ hcloud DLI UpdateFlinkJobStatusReport --cli-profile=profileName --cli-jsonInput=
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_success
+    boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+```
 
 ## Output Examples
 

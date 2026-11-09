@@ -84,59 +84,63 @@ hcloud IoTEdge CreatePushChannel/v2 --skeleton
 ```json
 {
   "body": {
-    "channel": "value",
-    "channel_id": "value",
-    "description": "value",
-    "endpoint": "value",
+    "channel": "MQTT|IoTDB|InfluxDB2|Pulsar",
+    "channel_id": "123456",
+    "description": "这是一个推送通道",
+    "endpoint": "ssl://127.0.0.1:8080|https://127.0.0.1:8080|http://127.0.0.1:8080|127.0.0.1:8080|pulsar+ssl://127.0.0.1:6651",
     "influxdb2_channel_detail": {
       "connection_info": {
-        "token": "value",
-        "trust_certs": "value",
+        "token": "string",
+        "trust_certs": [
+          ""
+        ],
         "verify_hostname": true
       },
       "push_info": {
         "device_data": {
-          "bucket": "value",
-          "format": "value",
-          "organization": "value"
+          "bucket": "edge",
+          "format": "iotda_1.0",
+          "organization": "edge"
         }
       }
     },
     "iotdb_channel_detail": {
       "connection_info": {
-        "password": "value",
-        "username": "value"
+        "password": "string",
+        "username": "string"
       },
       "push_info": {
         "device_data": {
-          "format": "value",
-          "storage_group": "value"
+          "format": "iotda_1.0",
+          "storage_group": "edge"
         }
       }
     },
     "mqtt_channel_detail": {
       "connection_info": {
-        "password": "value",
-        "trust_certs": "value",
-        "username": "value",
+        "password": "string",
+        "trust_certs": [
+          ""
+        ],
+        "username": "string",
         "verify_hostname": true
       },
       "push_info": {
         "device_data": {
-          "format": "value",
+          "format": "iotda_1.0",
           "qos": 1,
-          "topic": "value"
+          "topic": "$oc/gateway/properties/report"
         }
       }
     },
-    "name": "value",
+    "name": "规则1",
     "pulsar_channel_detail": {
       "connection_info": {
-        "token": "value"
+        "token": "string"
       },
       "push_info": {
         "device_data": {
-          "topic": "value"
+          "topic": "string"
         }
       }
     }

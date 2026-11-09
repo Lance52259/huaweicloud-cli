@@ -44,9 +44,9 @@ hcloud DAS CreateBinlogTask --skeleton
 ```json
 {
   "body": {
-    "backup_id": "value",
-    "binlog_type": "value",
-    "file_name": "value"
+    "backup_id": "backup-12345",
+    "binlog_type": "latest",
+    "file_name": "mysql-bin.000001"
   },
   "path": {
     "connection_id": "value",

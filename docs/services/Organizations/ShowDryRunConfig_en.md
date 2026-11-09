@@ -32,6 +32,28 @@ hcloud Organizations ShowDryRunConfig --cli-profile=profileName --policy_type=va
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  root.root_id
+    string    Unique ID of a root.
+  root.status
+    string    Dry run status. It can be enabled, pending_enable, disabled, or pending_disable.
+  root.bucket_name
+    string    Name of a user bucket.
+  root.region_id
+    string    Region where a user bucket is located.
+  root.bucket_prefix
+    string    Prefix of a user bucket.
+  root.agency_name
+    string    Agency name. The Organizations service uses this agency to write dry-run logs to the OBS bucket.
+  root.policy_type
+    string    Type of a dry-run policy. service_control_policy indicates a service control policy.
+  root.created_at
+    string    Time when policy dry run is enabled.
+  root.updated_at
+    string    Time when policy dry run configurations are updated.
+```
 
 ## Output Examples
 

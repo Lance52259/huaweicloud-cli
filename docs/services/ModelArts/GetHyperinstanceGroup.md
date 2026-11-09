@@ -42,10 +42,10 @@ hcloud ModelArts GetHyperinstanceGroup --cli-profile=profileName --project_id=va
     string    **参数解释**：hyperinstance-group名称。
     **默认取值**：不涉及。
   npu_count_limit
-    string    **参数解释**：npu数量限制。
+    integer    **参数解释**：npu数量限制。
     **默认取值**：不涉及。
   npu_count
-    string    **参数解释**：npu数量。
+    integer    **参数解释**：npu数量。
     **默认取值**：不涉及。
   hyperinstance_cluster_id
     string    **参数解释**：超节点集群ID。

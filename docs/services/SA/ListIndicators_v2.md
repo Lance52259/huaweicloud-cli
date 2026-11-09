@@ -60,16 +60,16 @@ hcloud SA ListIndicators/v2 --skeleton
 ```json
 {
   "body": {
-    "condition": "value",
-    "dataclass_id": "value",
+    "condition": "{conditions: [{name: \"title\", data: [\"title\", \"=\", \"事件\"]}], logics: [\"title\"]}",
+    "dataclass_id": "28f61af50fc9452aa0ed5ea25c3cc3d3",
     "ids": [
       {}
     ],
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "sort_by": "value",
-    "type": "value"
+    "limit": 10,
+    "name": "指标名称",
+    "offset": 0,
+    "sort_by": "create_time",
+    "type": "DATA_SOURCE"
   },
   "path": {
     "project_id": "value",

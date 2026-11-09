@@ -63,11 +63,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "location": {
-      "location": "value",
-      "x_offset": 1,
-      "y_offset": 1
+      "location": "TOPLEFT",
+      "x_offset": 0,
+      "y_offset": 0
     },
-    "rule_name": "value"
+    "rule_name": "string"
   },
   "path": {
     "id": "value",

@@ -59,7 +59,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "zone_ids": [
       {}
     ],
-    "zone_type": "value"
+    "zone_type": "string"
   }
 }
 ```

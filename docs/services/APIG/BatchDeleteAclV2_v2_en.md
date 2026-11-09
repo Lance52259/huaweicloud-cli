@@ -70,6 +70,20 @@ hcloud APIG BatchDeleteAclV2/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  failure.[N].acl_id
+    string    ID of an access control policy that fails to be deleted.
+  failure.[N].acl_name
+    string    Name of the access control policy.
+  failure.[N].error_code
+    string    Error code.
+  failure.[N].error_msg
+    string    Error message.
+  success_count
+    integer    Number of access control policies that have been successfully deleted.
+```
 
 ## Output Examples
 

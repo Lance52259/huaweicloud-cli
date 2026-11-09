@@ -46,13 +46,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "availability_zone_id": "value",
-    "flavor_id": "value",
-    "resource_counts": 1,
+    "availability_zone_id": "string",
+    "flavor_id": "string",
+    "resource_counts": 0,
     "volumes": [
       {
-        "size": 1,
-        "type": "value"
+        "size": 0,
+        "type": "string"
       }
     ]
   },

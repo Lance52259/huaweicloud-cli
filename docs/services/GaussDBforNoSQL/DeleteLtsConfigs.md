@@ -45,7 +45,7 @@ hcloud GaussDBforNoSQL DeleteLtsConfigs --skeleton
     "instance_ids": [
       {}
     ],
-    "log_type": "value"
+    "log_type": "slow_log"
   },
   "path": {
     "project_id": "value"

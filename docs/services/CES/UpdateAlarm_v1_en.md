@@ -252,28 +252,28 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
-    "alarm_description": "value",
-    "alarm_level": 1,
-    "alarm_name": "value",
-    "alarm_type": "value",
+    "alarm_description": "string",
+    "alarm_level": 0,
+    "alarm_name": "string",
+    "alarm_type": "EVENT.SYS",
     "condition": {
-      "comparison_operator": "value",
+      "comparison_operator": "\u003e=",
       "count": 1,
-      "filter": "value",
-      "period": 1,
-      "suppress_duration": 1,
-      "unit": "value",
-      "value": 1
+      "filter": "average",
+      "period": 300,
+      "suppress_duration": 86400,
+      "unit": "%",
+      "value": 0
     },
     "insufficientdata_actions": [
       {
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ],
     "ok_actions": [
@@ -281,7 +281,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         "notificationList": [
           {}
         ],
-        "type": "value"
+        "type": "notification"
       }
     ]
   },

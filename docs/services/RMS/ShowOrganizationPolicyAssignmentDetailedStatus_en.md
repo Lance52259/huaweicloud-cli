@@ -71,6 +71,30 @@ hcloud RMS ShowOrganizationPolicyAssignmentDetailedStatus --cli-profile=profileN
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  value.[N].domain_id
+    string    Specifies the account ID.
+  value.[N].policy_assignment_id
+    string    Specifies the assignment ID.
+  value.[N].policy_assignment_name
+    string    Specifies the assignment name.
+  value.[N].member_account_policy_assignment_status
+    string    Specifies the status of the assignment in a member account in an organization.
+  value.[N].error_code
+    string    Specifies the error code returned when an assignment fails to be created or updated.
+  value.[N].error_message
+    string    Specifies the error message returned when an assignment fails to be created or updated.
+  value.[N].created_at
+    string    Specifies the creation time.
+  value.[N].updated_at
+    string    Specifies the update time.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

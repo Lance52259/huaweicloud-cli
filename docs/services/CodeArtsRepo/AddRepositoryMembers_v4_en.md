@@ -68,11 +68,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "users": [
       {
-        "repository_role_Id": "value",
-        "tenant_id": "value",
-        "tenant_name": "value",
-        "user_iam_id": "value",
-        "user_name": "value"
+        "repository_role_Id": "string",
+        "tenant_id": "string",
+        "tenant_name": "string",
+        "user_iam_id": "string",
+        "user_name": "string"
       }
     ]
   },
@@ -94,6 +94,48 @@ hcloud CodeArtsRepo AddRepositoryMembers/v4 --cli-profile=profileName --cli-json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].status
+    string    **Definition**
+    Whether batch member addition is successful.
+    **Constraints**
+    - success: all members are added successfully.
+    - error: not all members are added.
+  [N].result.[N].user_iam_id
+    string    **Definition**
+    IAM user ID.
+    **Constraints**
+    N/A.
+  [N].result.[N].user_name
+    string    **Definition**
+    Username.
+    **Constraints**
+    N/A.
+  [N].result.[N].tenant_name
+    string    **Definition**
+    Tenant name.
+    **Constraints**
+    - N/A.
+  [N].result.[N].user_nick_name
+    string    **Definition**
+    User alias.
+    **Constraints**
+    - N/A.
+  [N].result.[N].status
+    string    **Definition**
+    Role ID.
+    **Constraints**
+    **Constraints**
+    - success: adding succeeded.
+    - error: adding failed.
+  [N].result.[N].message
+    string    **Definition**
+    Member adding result.
+    **Constraints**
+    - N/A.
+```
 
 ## Output Examples
 

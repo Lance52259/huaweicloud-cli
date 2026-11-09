@@ -32,6 +32,66 @@ hcloud CC ShowSiteNetwork/v3 --cli-profile=profileName --domain_id=value --site_
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    请求ID。
+  site_network.id
+    string    实例ID。
+  site_network.name
+    string    实例名称。
+  site_network.description
+    string    实例描述。不支持 <>。
+  site_network.created_at
+    string    实例创建时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  site_network.updated_at
+    string    实例更新时间。UTC时间格式，yyyy-MM-ddTHH:mm:ss。
+  site_network.domain_id
+    string    实例所属账号ID。
+  site_network.state
+    string    分支网络状态。
+    - AVAILABLE (可用)
+    - UPDATING (处理中)
+    - FAILED (失败)
+    - CREATING (创建中
+    - DELETING (删除中)
+    - DELETED (已删除)
+    - NON-COMPLETE (配置未完成)
+    - RESTORING (恢复中)
+  site_network.enterprise_project_id
+    string    实例所属企业项目ID。
+  site_network.apply_policy_id
+    string    应用策略ID。
+  site_network.tags.[N].key
+    string    标签键，最大长度128个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，中文。
+  site_network.tags.[N].value
+    string    标签值，最大长度255个unicode字符，格式为大小写字母，数字，中划线“-”，下划线“_”，点“.”，中文。
+  site_network.topology
+    string    拓扑结构。
+    - p2p（点对点拓扑）
+    - mesh （网状拓扑）
+    - star （星形拓扑）
+    - hybrid （混合拓扑）
+  site_network.connections.[N]
+    array<string>    分支连接。
+  site_network.sites.[N]
+    array<string>    分支信息。
+  site_network.hub_site.region_id
+    string    RegionID。
+  site_network.hub_site.project_id
+    string    实例所属项目ID。
+  site_network.hub_site.gateway_type
+    string    网关的类型。GDGW：全球接入网关。
+  site_network.hub_site.gateway_id
+    string    网关的ID。
+  site_network.hub_site.site_code
+    string    站点编码。
+  site_network.hub_site.asn
+    integer    网络实例BGP协议的AS号。
+  site_network.spoke_sites.[N]
+    array<string>    分支信息。
+```
 
 ## 输出示例
 

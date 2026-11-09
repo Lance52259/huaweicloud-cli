@@ -72,10 +72,10 @@ hcloud KMS CreateKeyPolicy --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "keyspace_id": "value",
-    "policy": "value",
-    "policy_name": "value"
+    "description": "string",
+    "keyspace_id": "9af20007-2435-4780-a2ee-e381b72d6bb8",
+    "policy": "{ \t\"version\": \"v1.0\", \t\"allowed_access_point\": [ \t\t\"9af20007-2435-4780-a2ee-e381b72d6bb8\" \t], \t\"validity_period\": { \t\t\"start_time\": \"2026-05-25T20:00:49Z\", \t\t\"end_time\": \"2026-05-25T20:00:49Z\" \t} }",
+    "policy_name": "first"
   },
   "path": {
     "project_id": "value"

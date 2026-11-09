@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "deploy_type": 1,
-    "description": "value",
-    "name": "value",
-    "os": "value",
-    "project_id": "value"
+    "deploy_type": 0,
+    "description": "Environment description",
+    "name": "string",
+    "os": "linux",
+    "project_id": "string"
   },
   "path": {
     "application_id": "value"

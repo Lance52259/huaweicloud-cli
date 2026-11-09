@@ -108,10 +108,10 @@ hcloud CCE ResizeCluster/v3 --skeleton
 {
   "body": {
     "extendParam": {
-      "decMasterFlavor": "value",
-      "isAutoPay": "value"
+      "decMasterFlavor": "string",
+      "isAutoPay": "string"
     },
-    "flavorResize": "value",
+    "flavorResize": "string",
     "skippedTasks": [
       {}
     ]

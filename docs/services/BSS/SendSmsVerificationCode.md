@@ -45,15 +45,15 @@ hcloud BSS SendSmsVerificationCode --skeleton
 ```json
 {
   "body": {
-    "language": "value",
-    "mobile_phone": "value",
+    "language": "zh-cn",
+    "mobile_phone": "",
     "sm_template_args": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "",
+        "value": ""
       }
     ],
-    "timeout": 1
+    "timeout": "1"
   }
 }
 ```

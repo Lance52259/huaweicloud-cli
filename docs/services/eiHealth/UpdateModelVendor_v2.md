@@ -109,14 +109,14 @@ hcloud eiHealth UpdateModelVendor/v2 --skeleton
 {
   "body": {
     "auth_info": {
-      "ak": "value",
-      "api_key": "value",
-      "sk": "value"
+      "ak": "string",
+      "api_key": "string",
+      "sk": "string"
     },
-    "auth_type": "value",
-    "description": "value",
-    "name": "value",
-    "name_en": "value"
+    "auth_type": "api_key",
+    "description": "model vendor desc",
+    "name": "name",
+    "name_en": "name_en"
   },
   "path": {
     "project_id": "value",

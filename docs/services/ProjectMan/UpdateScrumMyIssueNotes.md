@@ -88,12 +88,12 @@ hcloud ProjectMan UpdateScrumMyIssueNotes --skeleton
 ```json
 {
   "body": {
-    "id": 1,
-    "innerText": "value",
-    "noteId": 1,
-    "notes": "value",
-    "projectUUId": "value",
-    "type": "value"
+    "id": 123,
+    "innerText": "string",
+    "noteId": 0,
+    "notes": "string",
+    "projectUUId": "5192de5eb435430c8cd41c6ae6028848",
+    "type": "scrum"
   }
 }
 ```

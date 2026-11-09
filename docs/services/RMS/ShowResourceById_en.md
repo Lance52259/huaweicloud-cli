@@ -63,6 +63,40 @@ hcloud RMS ShowResourceById --cli-profile=profileName --cli-jsonInput=request.js
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    Specifies the resource ID.
+  name
+    string    Specifies the resource name.
+  provider
+    string    Specifies the provider name.
+  type
+    string    Specifies the resource type.
+  region_id
+    string    Specifies the region ID.
+  project_id
+    string    Specifies the project ID in OpenStack.
+  project_name
+    string    Specifies the project name in OpenStack.
+  ep_id
+    string    Specifies the enterprise project ID.
+  ep_name
+    string    Specifies the enterprise project name.
+  checksum
+    string    Specifies the resource checksum.
+  created
+    string    Specifies the time when the resource is created.
+  updated
+    string    Specifies the time when the resource is updated.
+  provisioning_state
+    string    Specifies the status of the operation that causes the resource change.
+  tags.{*}
+    string    Specifies the resource tag.
+  properties.{*}
+    object    Specifies the resource properties.
+```
 
 ## Output Examples
 

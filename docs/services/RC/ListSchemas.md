@@ -35,20 +35,14 @@ hcloud RC ListSchemas --cli-profile=profileName
 成功响应（HTTP 200）字段：
 
 ```text
-  page_info
-    string    -
+  value.[N].type
+    string    资源类型
+  value.[N].schema.{*}
+    string    schema 内容
   page_info.current_count
     integer    当前页的资源数量
   page_info.next_marker
     string    下一页的marker
-  value
-    array    schemas 接口
-  value.schema
-    object    schema 内容
-  value.schema.{*}
-    string    -
-  value.type
-    string    资源类型
 ```
 
 ## 输出示例

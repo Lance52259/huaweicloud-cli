@@ -165,15 +165,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enable_ip_group": true,
-    "group_id": "value",
+    "group_id": "string",
     "ip_list": [
       {
-        "description": "value",
-        "ip": "value"
+        "description": "Elastic Load Balancing description",
+        "ip": "10.10.0.235"
       }
     ],
-    "name": "value",
-    "type": "value"
+    "name": "string",
+    "type": "string"
   },
   "path": {
     "group_id": "value",
@@ -195,6 +195,18 @@ hcloud DDM SwitchIpGroup --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  enable_ipgroup
+    boolean    **Parameter Explanation**：
+    
+    Whether to enable the elastic load balancing IP group.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

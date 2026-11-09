@@ -414,52 +414,52 @@ hcloud ELB CreateMasterSlavePool/v3 --skeleton
       "any_port_enable": true,
       "connection_drain": {
         "enable": true,
-        "timeout": 1
+        "timeout": 0
       },
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "healthmonitor": {
-        "delay": 1,
-        "domain_name": "value",
-        "expected_codes": "value",
-        "http_method": "value",
-        "max_retries": 1,
-        "max_retries_down": 1,
-        "monitor_port": 1,
-        "name": "value",
-        "timeout": 1,
-        "type": "value",
-        "url_path": "value"
+        "delay": 0,
+        "domain_name": "string",
+        "expected_codes": "string",
+        "http_method": "string",
+        "max_retries": 0,
+        "max_retries_down": 0,
+        "monitor_port": 0,
+        "name": "string",
+        "timeout": 0,
+        "type": "string",
+        "url_path": "string"
       },
-      "ip_version": "value",
-      "lb_algorithm": "value",
-      "listener_id": "value",
-      "loadbalancer_id": "value",
+      "ip_version": "string",
+      "lb_algorithm": "string",
+      "listener_id": "string",
+      "loadbalancer_id": "string",
       "members": [
         {
-          "address": "value",
+          "address": "string",
           "admin_state_up": true,
-          "name": "value",
-          "protocol_port": 1,
-          "role": "value",
-          "subnet_cidr_id": "value"
+          "name": "string",
+          "protocol_port": 0,
+          "role": "master",
+          "subnet_cidr_id": "string"
         }
       ],
-      "name": "value",
-      "project_id": "value",
-      "protocol": "value",
-      "public_border_group": "value",
+      "name": "string",
+      "project_id": "string",
+      "protocol": "string",
+      "public_border_group": "string",
       "quic_cid_hash_strategy": {
-        "len": 1,
-        "offset": 1
+        "len": 0,
+        "offset": 0
       },
       "session_persistence": {
-        "cookie_name": "value",
-        "persistence_timeout": 1,
-        "type": "value"
+        "cookie_name": "string",
+        "persistence_timeout": 0,
+        "type": "SOURCE_IP"
       },
-      "type": "value",
-      "vpc_id": "value"
+      "type": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

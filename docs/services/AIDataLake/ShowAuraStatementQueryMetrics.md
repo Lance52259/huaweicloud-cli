@@ -44,6 +44,97 @@ hcloud AIDataLake ShowAuraStatementQueryMetrics --cli-profile=profileName --sess
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].session_id
+    string    **参数解释**：会话ID。
+    **取值范围**：长度为1~36个字符，支持大小写英文字母、数字、连字符。
+  [N].statement_id
+    string    **参数解释**：语句ID。
+    **取值范围**：不涉及。
+  [N].start_time
+    string    **参数解释**：语句开始时间。
+    **取值范围**：不涉及。
+  [N].duration
+    integer    **参数解释**：语句运行时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].schema_name
+    string    **参数解释**：语句执行时的Schema名称。
+    **取值范围**：不涉及。
+  [N].query
+    string    **参数解释**：查询语句。
+    **取值范围**：不涉及。
+  [N].query_plan
+    string    **参数解释**：语句计划信息。
+    **取值范围**：不涉及。
+  [N].estimate_total_time
+    integer    **参数解释**：预计语句运行时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].estimate_left_time
+    integer    **参数解释**：预计语句剩余时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].startup_coordinator_duration
+    integer    **参数解释**：cn启动时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].create_session_duration
+    integer    **参数解释**：创建会话时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].enqueue_statement_duration
+    integer    **参数解释**：语句加入任务队列时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].queue_duration
+    integer    **参数解释**：语句排队时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].write_resultset_duration
+    integer    **参数解释**：语句写结果集时长（单位：ms）。
+    **取值范围**：不涉及。
+  [N].parse_time
+    integer    **参数解释**：执行前解析时间（单位：ms）。
+    **取值范围**：不涉及。
+  [N].estimate_memory
+    integer    **参数解释**：预计使用内存（单位：MB）。
+    **取值范围**：不涉及。
+  [N].status
+    string    **参数解释**：语句状态，WLM状态。
+    **取值范围**：不涉及。
+  [N].error_info
+    string    **参数解释**：语句报错信息。
+    **取值范围**：不涉及。
+  [N].dn_time_skew_percent
+    integer    **参数解释**：DN时长偏斜百分比（单位：%）。
+    **取值范围**：不涉及。
+  [N].dn_max_peak_memory
+    integer    **参数解释**：DN最大峰值内存（单位：MB）。
+    **取值范围**：不涉及。
+  [N].dn_average_peak_memory
+    integer    **参数解释**：DN平均峰值内存（单位：MB）。
+    **取值范围**：不涉及。
+  [N].dn_spill_skew_percent
+    integer    **参数解释**：dn下盘倾斜率（单位：%）。
+    **取值范围**：不涉及。
+  [N].dn_write_disk_total_size
+    integer    **参数解释**：dn落盘总大小（单位：MB）。
+    **取值范围**：不涉及。
+  [N].dn_spill_obs_total_size
+    integer    **参数解释**：dn溢写OBS总大小（单位：MB）。
+    **取值范围**：不涉及。
+  [N].cn_spill_obs_size
+    integer    **参数解释**：cn溢写OBS大小（单位：MB）。
+    **取值范围**：不涉及。
+  [N].disk_cache_hit_ratio
+    number    **参数解释**：磁盘缓存命中率。
+    **取值范围**：不涉及。
+  [N].obs_io_req_avg_latency
+    integer    **参数解释**：OBS IO请求平均延迟（单位：us）。
+    **取值范围**：不涉及。
+  [N].obs_io_req_latency_gt_1s
+    integer    **参数解释**：OBS IO请求延迟大于1秒的次数。
+    **取值范围**：不涉及。
+  [N].obs_io_req_latency_gt_10s
+    integer    **参数解释**：OBS IO请求延迟大于10秒的次数。
+    **取值范围**：不涉及。
+```
 
 ## 输出示例
 
@@ -81,6 +172,57 @@ hcloud AIDataLake ShowAuraStatementQueryMetrics --cli-profile=profileName --sess
     "write_resultset_duration": 0
   }
 ]
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "AIDataLake.00092031",
+  "error_msg": "Invalid parameter name",
+  "solution_msg": "Please enter parameters in the correct format."
+}
+```
+### 错误响应示例（HTTP 401）
+
+```json
+{
+  "error_code": "APIG.1002",
+  "error_msg": "Incorrect token or token resolution failed"
+}
+```
+### 错误响应示例（HTTP 403）
+
+```json
+{
+  "error_code": "AIDataLake.00090030",
+  "error_msg": "Unauthorized requests.",
+  "solution_msg": "Check permissions and retry after authorization."
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "AIDataLake.00090009",
+  "error_msg": "The resource not exists.",
+  "solution_msg": "Please try to use correct info."
+}
+```
+### 错误响应示例（HTTP 408）
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "common.00000500",
+  "error_msg": "internal error"
+}
 ```
 
 ## 常见错误码

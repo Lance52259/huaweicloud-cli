@@ -68,26 +68,26 @@ hcloud ModelArts CreateNetwork --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "v1",
+    "kind": "Network",
     "metadata": {
       "labels": {
         "os": {
-          "modelarts/name": "value",
+          "modelarts/name": "",
           "modelarts/workspace": {
-            "id": "value"
+            "id": "string"
           }
         }
       }
     },
     "spec": {
-      "cidr": "value",
+      "cidr": "192.168.20.0/24",
       "connection": {
         "peerConnectionList": [
           {
             "defaultGateWay": true,
-            "peerSubnetId": "value",
-            "peerVpcId": "value"
+            "peerSubnetId": "string",
+            "peerVpcId": "string"
           }
         ]
       }
@@ -127,6 +127,9 @@ hcloud ModelArts CreateNetwork --cli-profile=profileName --cli-jsonInput=request
     **取值范围**：不涉及。
   metadata.creationTimestamp
     string    **参数解释**：网络的创建时间。例如"2025-11-01T03:49:41Z"。
+    **取值范围**：不涉及。
+  metadata.deletionTimestamp
+    string    **参数解释**：网络的删除时间。例如"2025-12-01T03:49:41Z"。
     **取值范围**：不涉及。
   metadata.labels.os.modelarts/name
     string    **参数解释**：资源池的显示名称。

@@ -91,25 +91,29 @@ hcloud IoTDA CreateBatchTask --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "document": "value",
-    "document_source": "value",
-    "need_confirm": true,
+    "app_id": "Ev8FVvCfOdQDzrFrxSOemiw_aMca",
+    "document": {
+      "package_ids": [
+        "32822e5744a45ede319d2c50"
+      ]
+    },
+    "document_source": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "need_confirm": false,
     "targets": [
       {}
     ],
     "targets_filter": {
       "{*}": "value"
     },
-    "task_ext_info": "value",
-    "task_mode": "value",
-    "task_name": "value",
+    "task_ext_info": {},
+    "task_mode": "GATEWAY",
+    "task_name": "BatchCommandTask",
     "task_policy": {
-      "retry_count": 1,
-      "retry_interval": 1,
-      "schedule_time": "value"
+      "retry_count": 5,
+      "retry_interval": 60,
+      "schedule_time": "20151212T121212Z"
     },
-    "task_type": "value"
+    "task_type": "softwareUpgrade"
   },
   "path": {
     "project_id": "value"

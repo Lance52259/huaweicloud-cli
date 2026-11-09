@@ -63,7 +63,7 @@ hcloud WAF BatchUpdateBotMRuleAction --skeleton
 ```json
 {
   "body": {
-    "defense_action": 1,
+    "defense_action": 101,
     "rule_ids": [
       {}
     ]

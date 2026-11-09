@@ -96,64 +96,64 @@ hcloud CCI createNamespacedHorizontalPodAutoscaler/v2 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "metadata": {
       "annotations": {
         "{*}": "value"
       },
-      "generateName": "value",
+      "generateName": "string",
       "labels": {
         "{*}": "value"
       },
-      "name": "value",
-      "namespace": "value"
+      "name": "string",
+      "namespace": "string"
     },
     "spec": {
       "behavior": {
         "scaleDown": {
           "policies": [
             {
-              "periodSeconds": 1,
-              "type": "value",
-              "value": 1
+              "periodSeconds": 0,
+              "type": "string",
+              "value": 0
             }
           ],
-          "selectPolicy": "value",
-          "stabilizationWindowSeconds": 1
+          "selectPolicy": "string",
+          "stabilizationWindowSeconds": 0
         },
         "scaleUp": {
           "policies": [
             {
-              "periodSeconds": 1,
-              "type": "value",
-              "value": 1
+              "periodSeconds": 0,
+              "type": "string",
+              "value": 0
             }
           ],
-          "selectPolicy": "value",
-          "stabilizationWindowSeconds": 1
+          "selectPolicy": "string",
+          "stabilizationWindowSeconds": 0
         }
       },
-      "maxReplicas": 1,
+      "maxReplicas": 0,
       "metrics": [
         {
           "resource": {
-            "name": "value",
+            "name": "string",
             "target": {
-              "averageUtilization": 1,
-              "averageValue": "value",
-              "type": "value",
-              "value": "value"
+              "averageUtilization": 0,
+              "averageValue": "string",
+              "type": "string",
+              "value": "string"
             }
           },
-          "type": "value"
+          "type": "string"
         }
       ],
-      "minReplicas": 1,
+      "minReplicas": 0,
       "scaleTargetRef": {
-        "apiVersion": "value",
-        "kind": "value",
-        "name": "value"
+        "apiVersion": "string",
+        "kind": "string",
+        "name": "string"
       }
     }
   }

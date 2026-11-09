@@ -21,7 +21,7 @@
   --resource_type
     required    string    path    资源类型，可以为“信任委托”（trust agency）或“IAM用户”（user）或“身份提供商”（provider）。
   --[N]
-    required    array<string>    body    待删除的标签键。
+    optional    array<string>    body    待删除的标签键。
 ```
 
 ## 请求示例

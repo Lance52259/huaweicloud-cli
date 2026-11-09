@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --p2c_vgw_id
     required    string    path    Specifies the ID of a P2C VPN gateway instance.
+  --vpn_server
+    required    string    body    Specifies the vpn server.
   --vpn_server.client_cidr
     required    string    body    Specifies a client CIDR block.
   --vpn_server.local_subnets.[N]
@@ -69,32 +71,32 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "vpn_server": {
-      "client_auth_type": "value",
+      "client_auth_type": "CERT",
       "client_ca_certificates": [
         {
-          "content": "value",
-          "name": "value"
+          "content": "-----BEGIN CERTIFICATE-----\nXXXXXXXXXXXXXXXXXXXXXXXXXXX\n-----END CERTIFICATE-----",
+          "name": "client_ca_8sux3d"
         }
       ],
-      "client_cidr": "value",
+      "client_cidr": "172.16.0.1/24",
       "dns_servers": [
         {}
       ],
-      "idp_name": "value",
+      "idp_name": "string",
       "local_subnets": [
         {}
       ],
       "server_certificate": {
-        "id": "value",
-        "source": "value"
+        "id": "scsxxx9545502xxx",
+        "source": "CCM"
       },
       "ssl_options": {
-        "encryption_algorithm": "value",
-        "is_compressed": true,
-        "port": 1,
-        "protocol": "value"
+        "encryption_algorithm": "AES-128-GCM",
+        "is_compressed": false,
+        "port": 443,
+        "protocol": "TCP"
       },
-      "tunnel_protocol": "value"
+      "tunnel_protocol": "SSL"
     }
   },
   "path": {
@@ -119,12 +121,10 @@ hcloud VPN CreateVpnServer --cli-profile=profileName --cli-jsonInput=request.jso
 Successful response (HTTP 201) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
-  vpn_server
-    object    -
   vpn_server.id
     string    Specifies the ID of a VPN server.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

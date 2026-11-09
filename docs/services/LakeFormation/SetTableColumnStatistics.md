@@ -123,63 +123,63 @@ hcloud LakeFormation SetTableColumnStatistics --skeleton
     "merge": true,
     "table_column_statistics": {
       "column_statistics_desc": {
-        "last_analyzed_time": "value"
+        "last_analyzed_time": "string"
       },
       "column_statistics_objects": [
         {
           "binary_statistics_data": {
-            "average_length": 1,
-            "maximum_length": 1,
-            "number_of_null": 1
+            "average_length": 0,
+            "maximum_length": 0,
+            "number_of_null": 0
           },
           "boolean_statistics_data": {
-            "number_of_false": 1,
-            "number_of_null": 1,
-            "number_of_true": 1
+            "number_of_false": 0,
+            "number_of_null": 0,
+            "number_of_true": 0
           },
-          "column_name": "value",
-          "column_type": "value",
-          "data_type": "value",
+          "column_name": "string",
+          "column_type": "string",
+          "data_type": "binaryStats",
           "date_statistics_data": {
-            "bit_vector": "value",
-            "maximum_value": "value",
-            "minimum_value": "value",
-            "number_of_distinct_value": 1,
-            "number_of_null": 1
+            "bit_vector": "string",
+            "maximum_value": "string",
+            "minimum_value": "string",
+            "number_of_distinct_value": 0,
+            "number_of_null": 0
           },
           "decimal_statistics_data": {
-            "bit_vector": "value",
+            "bit_vector": "string",
             "maximum_value": {
-              "scale": 1,
-              "unscaled": "value"
+              "scale": 0,
+              "unscaled": "string"
             },
             "minimum_value": {
-              "scale": 1,
-              "unscaled": "value"
+              "scale": 0,
+              "unscaled": "string"
             },
-            "number_of_distinct_value": 1,
-            "number_of_null": 1
+            "number_of_distinct_value": 0,
+            "number_of_null": 0
           },
           "double_statistics_data": {
-            "bit_vector": "value",
-            "maximum_value": 1,
-            "minimum_value": 1,
-            "number_of_distinct_value": 1,
-            "number_of_null": 1
+            "bit_vector": "string",
+            "maximum_value": 0,
+            "minimum_value": 0,
+            "number_of_distinct_value": 0,
+            "number_of_null": 0
           },
           "long_statistics_data": {
-            "bit_vector": "value",
-            "maximum_value": 1,
-            "minimum_value": 1,
-            "number_of_distinct_value": 1,
-            "number_of_null": 1
+            "bit_vector": "string",
+            "maximum_value": 0,
+            "minimum_value": 0,
+            "number_of_distinct_value": 0,
+            "number_of_null": 0
           },
           "string_statistics_data": {
-            "average_length": 1,
-            "bit_vector": "value",
-            "maximum_length": 1,
-            "number_of_distinct_value": 1,
-            "number_of_null": 1
+            "average_length": 0,
+            "bit_vector": "string",
+            "maximum_length": 0,
+            "number_of_distinct_value": 0,
+            "number_of_null": 0
           }
         }
       ]

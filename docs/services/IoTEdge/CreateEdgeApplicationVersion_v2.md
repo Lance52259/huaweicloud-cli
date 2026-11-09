@@ -168,109 +168,109 @@ hcloud IoTEdge CreateEdgeApplicationVersion/v2 --skeleton
 ```json
 {
   "body": {
-    "arch": "value",
-    "args": "value",
-    "command": "value",
+    "arch": {},
+    "args": {},
+    "command": {},
     "container_settings": {
       "configs": {
         "container_port_list": [
           {
-            "container_port": 1,
-            "host_ip": "value",
-            "host_port": 1
+            "container_port": 0,
+            "host_ip": "string",
+            "host_port": 0
           }
         ],
         "host_network": true,
         "privileged": true,
-        "restart_policy": "value"
+        "restart_policy": "string"
       },
-      "envs": "value",
+      "envs": {},
       "ext_devices": [
         {
-          "cgroup_permissions": "value",
-          "destination": "value",
-          "source": "value"
+          "cgroup_permissions": "string",
+          "destination": "string",
+          "source": "string"
         }
       ],
-      "image_url": "value",
-      "npu_type": "value",
+      "image_url": "string",
+      "npu_type": "D310",
       "resources": {
         "limits": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         },
         "requests": {
-          "cpu": 1,
-          "gpu": 1,
-          "memory": 1,
-          "npu": 1
+          "cpu": 0,
+          "gpu": 0,
+          "memory": 0,
+          "npu": 0
         }
       },
-      "vnpu_template": "value",
+      "vnpu_template": "vir01",
       "volumes": [
         {
-          "destination": "value",
-          "name": "value",
+          "destination": "string",
+          "name": "string",
           "read_only": true,
-          "source": "value",
-          "type": "value"
+          "source": "string",
+          "type": "string"
         }
       ]
     },
     "deploy_multi_instance": true,
-    "deploy_type": "value",
-    "description": "value",
-    "inputs": "value",
+    "deploy_type": "docker",
+    "description": "string",
+    "inputs": {},
     "liveness_probe": {
-      "exec_command": "value",
-      "failure_threshold": 1,
+      "exec_command": "string",
+      "failure_threshold": 0,
       "http_get": {
-        "host": "value",
-        "path": "value",
-        "port": 1,
-        "scheme": "value"
+        "host": "string",
+        "path": "string",
+        "port": 0,
+        "scheme": "HTTP"
       },
-      "initial_delay_seconds": 1,
-      "period_seconds": 1,
+      "initial_delay_seconds": 0,
+      "period_seconds": 0,
       "tcp_socket": {
-        "port": 1
+        "port": 0
       },
-      "timeout_seconds": 1
+      "timeout_seconds": 0
     },
-    "outputs": "value",
+    "outputs": {},
     "pre_upgrade_probe": {
-      "interval": 1,
-      "path": "value",
-      "port": 1,
-      "protocol": "value",
+      "interval": 0,
+      "path": "string",
+      "port": 0,
+      "protocol": "HTTP",
       "timeout_config": {
-        "failure_threshold": 1,
-        "timeout": 1
+        "failure_threshold": 0,
+        "timeout": 0
       }
     },
     "readiness_probe": {
-      "exec_command": "value",
-      "failure_threshold": 1,
+      "exec_command": "string",
+      "failure_threshold": 0,
       "http_get": {
-        "host": "value",
-        "path": "value",
-        "port": 1,
-        "scheme": "value"
+        "host": "string",
+        "path": "string",
+        "port": 0,
+        "scheme": "HTTP"
       },
-      "initial_delay_seconds": 1,
-      "period_seconds": 1,
+      "initial_delay_seconds": 0,
+      "period_seconds": 0,
       "tcp_socket": {
-        "port": 1
+        "port": 0
       },
-      "timeout_seconds": 1
+      "timeout_seconds": 0
     },
-    "sdk_version": "value",
-    "services": "value",
-    "supplier": "value",
-    "tpl_id": "value",
-    "version": "value"
+    "sdk_version": "string",
+    "services": {},
+    "supplier": "华为",
+    "tpl_id": "sys_general_opcua",
+    "version": "1.0.0"
   },
   "path": {
     "edge_app_id": "value",

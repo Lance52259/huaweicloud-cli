@@ -37,28 +37,26 @@ hcloud EdgeSec CreateHttpIpGroup --cli-profile=profileName --ips=value --name=va
 Successful response (HTTP 200) fields:
 
 ```text
-  description
-    string    IP address group remarks
   id
     string    IP address group ID.
-  ips
-    string    IP address/range.
   name
     string    IP address group name
-  rules
-    array    List of policies and rules that use the IP address group.
-  rules.policy_id
-    string    Policy ID.
-  rules.policy_name
-    string    Policy name.
-  rules.rule_id
-    string    Rule ID in the policy.
-  rules.rule_name
-    string    Rule name in the policy.
+  ips
+    string    IP address/range.
   size
     string    IP address/address segment size
+  description
+    string    IP address group remarks
   timestamp
     integer    Time when the IP address group was created.
+  rules.[N].rule_id
+    string    Rule ID in the policy.
+  rules.[N].rule_name
+    string    Rule name in the policy.
+  rules.[N].policy_id
+    string    Policy ID.
+  rules.[N].policy_name
+    string    Policy name.
 ```
 
 ## Output Examples

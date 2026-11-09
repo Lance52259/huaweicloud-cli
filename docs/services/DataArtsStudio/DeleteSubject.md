@@ -48,7 +48,7 @@ hcloud DataArtsStudio DeleteSubject --skeleton
 ```json
 {
   "body": {
-    "del_types": "value",
+    "del_types": "PHYSICAL_TABLE",
     "ids": [
       {}
     ]

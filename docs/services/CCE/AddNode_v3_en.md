@@ -459,19 +459,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "nodeList": [
       {
-        "serverID": "value",
+        "serverID": "string",
         "spec": {
           "extendParam": {
             "alpha": {
-              "cce/NodeImageID": "value"
+              "cce/NodeImageID": "string"
             }
           },
           "hostnameConfig": {
-            "type": "value"
+            "type": "privateIp"
           },
           "initializedConditions": [
             {}
@@ -480,75 +480,75 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
             "labels": {
               "{*}": "value"
             },
-            "maxPods": 1,
-            "nicMultiqueue": "value",
-            "nicThreshold": "value",
+            "maxPods": 0,
+            "nicMultiqueue": "string",
+            "nicThreshold": "string",
             "taints": [
               {
-                "effect": "value",
-                "key": "value",
-                "value": "value"
+                "effect": "NoSchedule",
+                "key": "string",
+                "value": "string"
               }
             ]
           },
           "lifecycle": {
-            "postInstall": "value",
-            "preInstall": "value",
+            "postInstall": "string",
+            "preInstall": "string",
             "waitPostInstallFinish": true
           },
           "login": {
             "removeSSHKey": true,
             "removeUserPassword": true,
-            "sshKey": "value",
+            "sshKey": "string",
             "userPassword": {
-              "password": "value",
-              "username": "value"
+              "password": "string",
+              "username": "string"
             }
           },
-          "name": "value",
-          "os": "value",
+          "name": "string",
+          "os": "string",
           "runtimeConfig": {
-            "containerBaseSize": 1,
-            "dockerBaseSize": 1,
+            "containerBaseSize": 0,
+            "dockerBaseSize": 0,
             "runtime": {
-              "name": "value",
-              "runtimeClass": "value"
+              "name": "docker",
+              "runtimeClass": "runc"
             }
           },
-          "securityReinforcementType": "value",
+          "securityReinforcementType": "null",
           "serverConfig": {
             "rootVolume": {
-              "cmkID": "value",
-              "imageID": "value"
+              "cmkID": "string",
+              "imageID": "string"
             },
             "userTags": [
               {
-                "key": "value",
-                "value": "value"
+                "key": "string",
+                "value": "string"
               }
             ]
           },
           "volumeConfig": {
-            "lvmConfig": "value",
+            "lvmConfig": "string",
             "storage": {
               "storageGroups": [
                 {
                   "cceManaged": true,
-                  "name": "value",
+                  "name": "string",
                   "selectorNames": [
                     {}
                   ],
                   "virtualSpaces": [
                     {
                       "lvmConfig": {
-                        "lvType": "value",
-                        "path": "value"
+                        "lvType": "string",
+                        "path": "string"
                       },
-                      "name": "value",
+                      "name": "string",
                       "runtimeConfig": {
-                        "lvType": "value"
+                        "lvType": "string"
                       },
-                      "size": "value"
+                      "size": "string"
                     }
                   ]
                 }
@@ -556,20 +556,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
               "storageSelectors": [
                 {
                   "matchLabels": {
-                    "count": "value",
-                    "iops": "value",
-                    "metadataCmkid": "value",
-                    "metadataEncrypted": "value",
-                    "size": "value",
-                    "throughput": "value",
-                    "volumeType": "value"
+                    "count": "string",
+                    "iops": "string",
+                    "metadataCmkid": "string",
+                    "metadataEncrypted": "string",
+                    "size": "string",
+                    "throughput": "string",
+                    "volumeType": "string"
                   },
-                  "name": "value",
-                  "storageType": "value"
+                  "name": "string",
+                  "storageType": "string"
                 }
               ]
             },
-            "volumeResetPolicy": "value"
+            "volumeResetPolicy": "reset_managed_volumes"
           }
         }
       }

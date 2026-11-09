@@ -58,8 +58,8 @@ hcloud MetaStudio BatchConfirmLiveCommands --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "command": "value",
+    "action": "confirm",
+    "command": "REWRITE_PLAY_SCRIPT",
     "command_ids": [
       {}
     ]

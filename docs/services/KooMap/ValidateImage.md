@@ -42,12 +42,12 @@ hcloud KooMap ValidateImage --skeleton
 ```json
 {
   "body": {
-    "coordination": "value",
+    "coordination": "string",
     "data_ids": [
       {}
     ],
-    "production_level": "value",
-    "task_name": "value"
+    "production_level": "string",
+    "task_name": "string"
   }
 }
 ```

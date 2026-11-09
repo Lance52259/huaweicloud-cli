@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "vpc_igw": {
       "enable_ipv6": true,
-      "name": "value"
+      "name": "ds"
     }
   },
   "path": {

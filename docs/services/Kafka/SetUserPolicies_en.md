@@ -116,13 +116,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "create",
     "policies": [
       {
-        "access_policy": "value",
-        "pattern_type": "value",
-        "resource_name": "value",
-        "resource_type": "value"
+        "access_policy": "all",
+        "pattern_type": "LITERAL",
+        "resource_name": "string",
+        "resource_type": "string"
       }
     ]
   },

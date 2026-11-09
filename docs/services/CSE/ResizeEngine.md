@@ -44,7 +44,7 @@ hcloud CSE ResizeEngine --skeleton
 ```json
 {
   "body": {
-    "flavor": "value",
+    "flavor": "string",
     "inputs": {
       "{*}": "value"
     }

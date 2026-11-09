@@ -68,119 +68,105 @@ hcloud EdgeSec ShowHttpCcRules --cli-profile=profileName --cli-jsonInput=request
 成功响应（HTTP 200）字段：
 
 ```text
-  items
-    array    cc规则列表
-  items.action
-    string    -
-  items.action.category
+  total
+    integer    策略下cc规则数量
+  items.[N].id
+    string    规则id
+  items.[N].name
+    string    规则名称
+  items.[N].priority
+    integer    cc规则优先级，越大优先级越高，默认1
+  items.[N].policy_id
+    string    规则所在策略id
+  items.[N].policy_name
+    string    规则所在策略名称
+  items.[N].timestamp
+    integer    创建规则时间戳
+  items.[N].description
+    string    规则描述
+  items.[N].status
+    integer    规则开关状态
+  items.[N].mode
+    integer    规则类型（0：标准/1：高级）
+  items.[N].total_num
+    integer    所有用户的周期内请求次数
+  items.[N].limit_num
+    integer    单个用户的周期内请求次数
+  items.[N].limit_period
+    integer    限速周期
+  items.[N].lock_time
+    integer    锁定时长
+  items.[N].tag_type
+    string    防护模式
+  items.[N].tag_index
+    string    防护模式标签
+  items.[N].tag_condition.category
+    string    防护规则字段
+  items.[N].tag_condition.index
+    string    子字段，当字段类型（category）选择“params”、“cookie”、“header”时，请根据实际需求配置子字段且该参数必填。
+  items.[N].tag_condition.contents.[N]
+    array<string>    条件列表逻辑匹配内容。当logic_operation参数不以any或者all结尾时，需要传该参数。
+  items.[N].tag_condition.logic_operation
+    string    条件列表匹配逻辑。 
+     -  如果字段类型category是url， 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、 not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal或者len_not_equal 
+     - 如果字段类型category是ip或者ipv6，匹配逻辑可以为： equal、not_equal、equal_any或者not_equal_all 
+     - 如果字段类型category是params、cookie或者header, 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal、len_not_equal、、num_greater、num_less、num_equal、num_not_equal、exist或者not_exist
+  items.[N].tag_condition.value_list_id
+    string    引用表id。当logic_operation参数以any或者all结尾时，需要传该参数。此外，引用表类型要与category类型保持一致。
+  items.[N].tag_condition.size
+    integer    若防护规则涉及阈值，即使用该字段
+  items.[N].tag_condition.check_all_indexes_logic
+    integer    - 1：所有子字段
+    - 2：任意子字段
+  items.[N].unlock_num
+    integer    放行次数
+  items.[N].domain_aggregation
+    boolean    是否聚合域名
+  items.[N].conditions.[N].category
+    string    防护规则字段
+  items.[N].conditions.[N].index
+    string    子字段，当字段类型（category）选择“params”、“cookie”、“header”时，请根据实际需求配置子字段且该参数必填。
+  items.[N].conditions.[N].contents.[N]
+    array<string>    条件列表逻辑匹配内容。当logic_operation参数不以any或者all结尾时，需要传该参数。
+  items.[N].conditions.[N].logic_operation
+    string    条件列表匹配逻辑。 
+     -  如果字段类型category是url， 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、 not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal或者len_not_equal 
+     - 如果字段类型category是ip或者ipv6，匹配逻辑可以为： equal、not_equal、equal_any或者not_equal_all 
+     - 如果字段类型category是params、cookie或者header, 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal、len_not_equal、、num_greater、num_less、num_equal、num_not_equal、exist或者not_exist
+  items.[N].conditions.[N].value_list_id
+    string    引用表id。当logic_operation参数以any或者all结尾时，需要传该参数。此外，引用表类型要与category类型保持一致。
+  items.[N].conditions.[N].size
+    integer    若防护规则涉及阈值，即使用该字段
+  items.[N].conditions.[N].check_all_indexes_logic
+    integer    - 1：所有子字段
+    - 2：任意子字段
+  items.[N].action.category
     string    操作类型。 
      - “block”：拦截。 
      - “pass”：放行。 
      - “log”：仅记录
-  items.action.detail
-    string    -
-  items.action.detail.redirect_url
-    string    返回页面重定向的url
-  items.action.detail.response
-    string    -
-  items.action.detail.response.content
-    string    内容
-  items.action.detail.response.content_type
-    string    内容类型
-  items.action.followed_action_id
+  items.[N].action.followed_action_id
     string    攻击惩罚规则id，只有当category参数值为block时才可配置该参数
-  items.conditions
-    array    条件列表参数较为复杂，存在级联关系，建议同时使用控制台上的添加误报屏蔽规则，单击F12键查看路径后缀为/cc-rule，方法为POST的请求参数，便于理解参数的填写
-  items.conditions.category
-    string    防护规则字段
-  items.conditions.check_all_indexes_logic
-    integer    - 1：所有子字段
-    - 2：任意子字段
-  items.conditions.contents
-    array    条件列表逻辑匹配内容。当logic_operation参数不以any或者all结尾时，需要传该参数。
-  items.conditions.index
-    string    子字段，当字段类型（category）选择“params”、“cookie”、“header”时，请根据实际需求配置子字段且该参数必填。
-  items.conditions.logic_operation
-    string    条件列表匹配逻辑。 
-     -  如果字段类型category是url， 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、 not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal或者len_not_equal 
-     - 如果字段类型category是ip或者ipv6，匹配逻辑可以为： equal、not_equal、equal_any或者not_equal_all 
-     - 如果字段类型category是params、cookie或者header, 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal、len_not_equal、、num_greater、num_less、num_equal、num_not_equal、exist或者not_exist
-  items.conditions.size
-    integer    若防护规则涉及阈值，即使用该字段
-  items.conditions.value_list_id
-    string    引用表id。当logic_operation参数以any或者all结尾时，需要传该参数。此外，引用表类型要与category类型保持一致。
-  items.description
-    string    规则描述
-  items.domain_aggregation
-    boolean    是否聚合域名
-  items.id
-    string    规则id
-  items.limit_num
-    integer    单个用户的周期内请求次数
-  items.limit_period
-    integer    限速周期
-  items.lock_time
-    integer    锁定时长
-  items.mode
-    integer    规则类型（0：标准/1：高级）
-  items.name
-    string    规则名称
-  items.period_type
-    string    period每日生效时间类型，目前只有day
-  items.policy_id
-    string    规则所在策略id
-  items.policy_name
-    string    规则所在策略名称
-  items.priority
-    integer    cc规则优先级，越大优先级越高，默认1
-  items.producer
+  items.[N].action.detail.redirect_url
+    string    返回页面重定向的url
+  items.[N].action.detail.response.content_type
+    string    内容类型
+  items.[N].action.detail.response.content
+    string    内容
+  items.[N].producer
     integer    创建来源
-  items.start
-    integer    customize生效时间区间开始
-  items.status
-    integer    规则开关状态
-  items.tag_condition
-    string    -
-  items.tag_condition.category
-    string    防护规则字段
-  items.tag_condition.check_all_indexes_logic
-    integer    - 1：所有子字段
-    - 2：任意子字段
-  items.tag_condition.contents
-    array    条件列表逻辑匹配内容。当logic_operation参数不以any或者all结尾时，需要传该参数。
-  items.tag_condition.index
-    string    子字段，当字段类型（category）选择“params”、“cookie”、“header”时，请根据实际需求配置子字段且该参数必填。
-  items.tag_condition.logic_operation
-    string    条件列表匹配逻辑。 
-     -  如果字段类型category是url， 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、 not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal或者len_not_equal 
-     - 如果字段类型category是ip或者ipv6，匹配逻辑可以为： equal、not_equal、equal_any或者not_equal_all 
-     - 如果字段类型category是params、cookie或者header, 匹配逻辑可以为：contain、 not_contain、 equal、 not_equal、 prefix、 not_prefix、 suffix、 not_suffix、 contain_any、 not_contain_all、 equal_any、not_equal_all、 equal_any、 not_equal_all、 prefix_any、 not_prefix_all、 suffix_any、 not_suffix_all、 len_greater、 len_less、len_equal、len_not_equal、、num_greater、num_less、num_equal、num_not_equal、exist或者not_exist
-  items.tag_condition.size
-    integer    若防护规则涉及阈值，即使用该字段
-  items.tag_condition.value_list_id
-    string    引用表id。当logic_operation参数以any或者all结尾时，需要传该参数。此外，引用表类型要与category类型保持一致。
-  items.tag_index
-    string    防护模式标签
-  items.tag_type
-    string    防护模式
-  items.terminal
-    integer    customize生效时间区间结束
-  items.time_mode
+  items.[N].time_mode
     string    生效模式
-  items.time_range
-    array    period每日生效时间区间
-  items.time_range.end
-    integer    period每日生效时间区间结束
-  items.time_range.st
+  items.[N].start
+    integer    customize生效时间区间开始
+  items.[N].terminal
+    integer    customize生效时间区间结束
+  items.[N].period_type
+    string    period每日生效时间类型，目前只有day
+  items.[N].time_range.[N].st
     integer    period每日生效时间区间开始
-  items.timestamp
-    integer    创建规则时间戳
-  items.total_num
-    integer    所有用户的周期内请求次数
-  items.unlock_num
-    integer    放行次数
-  total
-    integer    策略下cc规则数量
+  items.[N].time_range.[N].end
+    integer    period每日生效时间区间结束
 ```
 
 ## 输出示例

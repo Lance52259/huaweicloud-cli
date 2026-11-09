@@ -69,7 +69,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "host_id_list": [
       {}
     ],
-    "operate_type": "value"
+    "operate_type": "ignore"
   },
   "path": {
     "project_id": "value"

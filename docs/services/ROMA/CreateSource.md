@@ -50,11 +50,11 @@ hcloud ROMA CreateSource --skeleton
 ```json
 {
   "body": {
-    "contain_device_info": 1,
-    "device_id": 1,
-    "is_base64": 1,
-    "product_id": 1,
-    "topic": "value"
+    "contain_device_info": 0,
+    "device_id": 0,
+    "is_base64": 0,
+    "product_id": 0,
+    "topic": "string"
   },
   "path": {
     "instance_id": "value",

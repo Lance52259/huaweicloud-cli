@@ -85,7 +85,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "agent_id_list": [
       {}
     ],
-    "close_protection_type": "value",
+    "close_protection_type": "string",
     "host_id_list": [
       {}
     ]

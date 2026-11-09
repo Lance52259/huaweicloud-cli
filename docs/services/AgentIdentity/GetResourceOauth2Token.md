@@ -55,16 +55,16 @@ hcloud AgentIdentity GetResourceOauth2Token --skeleton
     "custom_parameters": {
       "{*}": "value"
     },
-    "custom_state": "value",
+    "custom_state": "string",
     "force_authentication": true,
-    "oauth2_flow": "value",
-    "resource_credential_provider_name": "value",
-    "resource_oauth2_return_url": "value",
+    "oauth2_flow": "USER_FEDERATION",
+    "resource_credential_provider_name": "string",
+    "resource_oauth2_return_url": "string",
     "scopes": [
       {}
     ],
-    "session_uri": "value",
-    "workload_access_token": "value"
+    "session_uri": "string",
+    "workload_access_token": "string"
   }
 }
 ```
@@ -88,12 +88,12 @@ hcloud AgentIdentity GetResourceOauth2Token --cli-profile=profileName --cli-json
     string    OAuth2.0 access token to use (embedded with RAR authorization details claims if rich_authorization_details were requested)
   authorization_url
     string    URL to initiate authorization (provided when user authorization is required, includes encoded RAR details for user consent)
-  expires_at
-    string    Absolute expiration time of the access token in RFC 3339 format, UTC timezone.
   session_status
     string    Status of the user's authorization session (determines next steps in OAuth2 flow)
   session_uri
     string    Unique identifier for the user's authentication session (matches request session_uri)
+  expires_at
+    string    Absolute expiration time of the access token in RFC 3339 format, UTC timezone.
 ```
 
 ## 输出示例

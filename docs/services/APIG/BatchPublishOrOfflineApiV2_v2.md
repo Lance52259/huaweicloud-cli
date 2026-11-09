@@ -55,9 +55,9 @@ hcloud APIG BatchPublishOrOfflineApiV2/v2 --skeleton
     "apis": [
       {}
     ],
-    "env_id": "value",
-    "group_id": "value",
-    "remark": "value"
+    "env_id": "string",
+    "group_id": "string",
+    "remark": "string"
   },
   "path": {
     "instance_id": "value",

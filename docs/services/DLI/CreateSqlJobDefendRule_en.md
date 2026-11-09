@@ -46,13 +46,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "category": "value",
-    "engine_rules": "value",
+    "category": "static",
+    "engine_rules": {
+      "hint": 10
+    },
     "queue_names": [
       {}
     ],
-    "rule_id": "value",
-    "rule_name": "value"
+    "rule_id": "static_0001",
+    "rule_name": "bigdata_queue"
   },
   "path": {
     "project_id": "value"

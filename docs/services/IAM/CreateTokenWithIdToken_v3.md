@@ -49,16 +49,16 @@ hcloud IAM CreateTokenWithIdToken/v3 --skeleton
   "body": {
     "auth": {
       "id_token": {
-        "id": "value"
+        "id": "string"
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         },
         "project": {
-          "id": "value",
-          "name": "value"
+          "id": "string",
+          "name": "string"
         }
       }
     }

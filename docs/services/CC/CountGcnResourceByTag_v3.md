@@ -51,13 +51,13 @@ hcloud CC CountGcnResourceByTag/v3 --skeleton
   "body": {
     "matches": [
       {
-        "key": "value",
+        "key": "key",
         "value": "value"
       }
     ],
     "sys_tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -65,7 +65,7 @@ hcloud CC CountGcnResourceByTag/v3 --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "key",
         "values": [
           {}
         ]
@@ -88,6 +88,12 @@ hcloud CC CountGcnResourceByTag/v3 --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  total_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

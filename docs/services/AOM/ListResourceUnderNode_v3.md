@@ -54,18 +54,18 @@ hcloud AOM ListResourceUnderNode/v3 --skeleton
 ```json
 {
   "body": {
-    "ci_id": "value",
+    "ci_id": "string",
     "ci_ids": [
       {}
     ],
-    "ci_region": "value",
+    "ci_region": "string",
     "ci_relationships": true,
-    "ci_type": "value",
+    "ci_type": " \"ci_type\": \"environment\"",
     "keywords": {
       "{*}": "value"
     },
-    "limit": 1,
-    "marker": "value"
+    "limit": 0,
+    "marker": "string"
   },
   "path": {
     "rf_resource_type": "value",

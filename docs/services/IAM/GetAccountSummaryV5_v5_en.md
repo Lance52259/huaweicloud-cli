@@ -28,6 +28,46 @@ hcloud IAM GetAccountSummaryV5/v5 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attached_policies_per_agency_quota
+    integer    Maximum number of identity policies that can be attached to an agency or trust agency.
+  attached_policies_per_group_quota
+    integer    Maximum number of identity policies that can be attached to a group.
+  attached_policies_per_user_quota
+    integer    Maximum number of identity policies that can be attached to an IAM user.
+  policies_quota
+    integer    Maximum number of custom identity policies.
+  policy_size_quota
+    integer    Maximum characters in the policy documents of identity and trust policies, excluding spaces.
+  versions_per_policy_quota
+    integer    Maximum number of versions that can be retained for a custom identity policy at a time.
+  policies
+    integer    Number of custom identity policies created by the account.
+  agencies
+    integer    Total number of agencies and trust agencies created by the account.
+  agencies_quota
+    integer    Maximum number of agencies and trust agencies that can be created by the account.
+  users
+    integer    Number of IAM users created by the account, including the root user.
+  users_quota
+    integer    Maximum number of IAM users that can be created by the account, including the root user.
+  groups
+    integer    Number of groups created by the account.
+  groups_quota
+    integer    Maximum number of groups that can be created by the account.
+  root_user_mfa_enabled
+    integer    Number of enabled MFA devices bound to the root user.
+  oidc_provider
+    integer    Number of OIDC identity providers created by the account.
+  oidc_provider_quota
+    integer    Maximum number of OIDC identity providers that can be created by the account.
+  saml_provider
+    integer    Number of SAML identity providers created by the account.
+  saml_provider_quota
+    integer    Maximum number of SAML identity providers that can be created by the account.
+```
 
 ## Output Examples
 

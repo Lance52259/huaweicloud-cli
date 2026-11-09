@@ -68,6 +68,36 @@ hcloud Config CollectResourcesPolicyStatesSummary --cli-profile=profileName --cl
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  value.[N].compliance_state
+    string    规则合规状态
+  value.[N].resource.resource_id
+    string    资源id
+  value.[N].resource.resource_name
+    string    资源名称
+  value.[N].resource.resource_provider
+    string    云服务名称
+  value.[N].resource.resource_type
+    string    资源类型
+  value.[N].resource.region_id
+    string    区域id
+  value.[N].resource.domain_id
+    string    资源所属用户ID
+  value.[N].results.resource_details.compliant_count
+    integer    合规数量
+  value.[N].results.resource_details.non_compliant_count
+    integer    不合规数量
+  value.[N].results.assignment_details.compliant_count
+    integer    合规数量
+  value.[N].results.assignment_details.non_compliant_count
+    integer    不合规数量
+  page_info.current_count
+    integer    当前页的资源数量
+  page_info.next_marker
+    string    下一页的marker
+```
 
 ## 输出示例
 

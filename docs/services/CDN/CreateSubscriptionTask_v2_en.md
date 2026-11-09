@@ -101,11 +101,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain_name": "value",
-    "emails": "value",
-    "name": "value",
-    "period_type": 1,
-    "report_type": "value"
+    "domain_name": "doupic.com,cdn-1.com,statistics-design-1.com,statistics-design-2.com",
+    "emails": "user1@email.com,user2@email.com",
+    "name": "CDN-Daily-Report",
+    "period_type": 0,
+    "report_type": "0,1,2,3,4,5"
   }
 }
 ```
@@ -125,16 +125,6 @@ hcloud CDN CreateSubscriptionTask/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
-}
-```
 
 ## Common Error Codes
 

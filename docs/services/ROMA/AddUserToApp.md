@@ -55,7 +55,7 @@ hcloud ROMA AddUserToApp --skeleton
   "body": {
     "users": [
       {
-        "id": "value",
+        "id": "string",
         "roles": [
           {}
         ]

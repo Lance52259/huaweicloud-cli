@@ -72,18 +72,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dx": "value",
-    "dy": "value",
-    "height": "value",
-    "image_process": "value",
-    "md5": "value",
-    "name": "value",
-    "position": "value",
-    "timeline_duration": "value",
-    "timeline_start": "value",
-    "type": "value",
-    "watermark_type": "value",
-    "width": "value"
+    "dx": "string",
+    "dy": "string",
+    "height": "string",
+    "image_process": "ORIGINAL",
+    "md5": "string",
+    "name": "string",
+    "position": "TOPRIGHT",
+    "timeline_duration": "string",
+    "timeline_start": "string",
+    "type": "string",
+    "watermark_type": "IMAGE",
+    "width": "string"
   },
   "path": {
     "project_id": "value"

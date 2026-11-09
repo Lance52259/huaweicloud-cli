@@ -74,7 +74,7 @@ hcloud GaussDBforopenGauss DeleteSqlLimitTask --skeleton
 ```json
 {
   "body": {
-    "node_id": "value"
+    "node_id": "string"
   },
   "path": {
     "instance_id": "value",

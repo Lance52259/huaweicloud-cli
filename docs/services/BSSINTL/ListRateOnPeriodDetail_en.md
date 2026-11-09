@@ -73,21 +73,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "product_infos": [
       {
-        "available_zone": "value",
-        "cloud_service_type": "value",
-        "fee_installment_mode": "value",
-        "id": "value",
-        "period_num": 1,
-        "period_type": 1,
-        "region": "value",
-        "resource_size": 1,
-        "resource_spec": "value",
-        "resource_type": "value",
-        "size_measure_id": 1,
-        "subscription_num": 1
+        "available_zone": "xxxxx",
+        "cloud_service_type": "xxxxx",
+        "fee_installment_mode": "HALF_PAY",
+        "id": "xxxxx",
+        "period_num": 0,
+        "period_type": 0,
+        "region": "xxxxx",
+        "resource_size": 0,
+        "resource_spec": "xxxxx",
+        "resource_type": "xxxxx",
+        "size_measure_id": 14,
+        "subscription_num": 0
       }
     ],
-    "project_id": "value"
+    "project_id": "xxxxx"
   }
 }
 ```

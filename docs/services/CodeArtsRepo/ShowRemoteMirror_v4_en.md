@@ -34,6 +34,43 @@ hcloud CodeArtsRepo ShowRemoteMirror/v4 --cli-profile=profileName --repository_i
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    integer    **Definition**
+    Repository image configuration ID.
+  repository_id
+    integer    **Definition**
+    Repository ID.
+  update_status
+    string    **Definition**
+    Synchronization status.
+  last_update_at
+    string    **Definition**
+    Last modification time.
+  url
+    string    **Definition**
+    Image address.
+  last_successful_update_at
+    string    **Definition**
+    Last successful synchronization time.
+  number_of_failures
+    integer    **Definition**
+    Number of synchronization failures.
+  mirroring_enabled
+    boolean    **Definition**
+    Enable scheduled synchronization.
+  is_private
+    boolean    **Definition**
+    Private image.
+  endpoint_uuid
+    string    **Definition**
+    Endpoint UUID.
+  last_error
+    string    **Definition**
+    Last failure information.
+```
 
 ## Output Examples
 

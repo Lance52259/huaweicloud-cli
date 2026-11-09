@@ -52,16 +52,16 @@ hcloud IDT PatchReviseLifecycleTemplate --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": [
       {
-        "creator": "value",
+        "creator": "string",
         "customLinkSet": [
           {}
         ],
-        "masterId": 1,
-        "modifier": "value",
-        "workCopyType": "value",
+        "masterId": 0,
+        "modifier": "string",
+        "workCopyType": "BOTH",
         "workingCopy": true
       }
     ]

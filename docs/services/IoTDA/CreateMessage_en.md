@@ -80,24 +80,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "encoding": "value",
-    "message": "value",
-    "message_id": "value",
-    "name": "value",
-    "payload_format": "value",
+    "encoding": "none",
+    "message": "HelloWorld",
+    "message_id": "99b32da9-cd17-4cdf-a286-f6e849cbc364",
+    "name": "messageName",
+    "payload_format": "standard",
     "properties": {
-      "correlation_data": "value",
-      "response_topic": "value",
+      "correlation_data": "d4922d8a-6c8e-4396-852c-164aefa6638q",
+      "response_topic": "/device/message/response",
       "user_properties": [
         {
-          "prop_key": "value",
-          "prop_value": "value"
+          "prop_key": "propKey1",
+          "prop_value": "propValue1"
         }
       ]
     },
-    "topic": "value",
-    "topic_full_name": "value",
-    "ttl": 1
+    "topic": "messageDown",
+    "topic_full_name": "/device/message/down",
+    "ttl": 1440
   },
   "path": {
     "device_id": "value",

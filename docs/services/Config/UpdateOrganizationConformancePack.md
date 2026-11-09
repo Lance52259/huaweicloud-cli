@@ -50,11 +50,11 @@ hcloud Config UpdateOrganizationConformancePack --skeleton
     "excluded_accounts": [
       {}
     ],
-    "name": "value",
+    "name": "string",
     "vars_structure": [
       {
-        "var_key": "value",
-        "var_value": "value"
+        "var_key": "string",
+        "var_value": {}
       }
     ]
   },
@@ -80,26 +80,24 @@ hcloud Config UpdateOrganizationConformancePack --cli-profile=profileName --cli-
 成功响应（HTTP 200）字段：
 
 ```text
-  created_at
-    string    组织合规规则包创建时间。
   org_conformance_pack_id
     string    组织合规规则包ID。
   org_conformance_pack_name
     string    组织合规规则包名称。
-  org_conformance_pack_urn
-    string    组织合规规则包资源唯一标识。
-  organization_id
-    string    组织ID
   owner_id
     string    组织合规规则包创建者。
+  organization_id
+    string    组织ID
+  org_conformance_pack_urn
+    string    组织合规规则包资源唯一标识。
+  vars_structure.[N].var_key
+    string    参数名称。
+  vars_structure.[N].var_value
+    object    参数的值。
+  created_at
+    string    组织合规规则包创建时间。
   updated_at
     string    组织合规规则包更新时间。
-  vars_structure
-    array    合规规则包参数。
-  vars_structure.var_key
-    string    参数名称。
-  vars_structure.var_value
-    object    参数的值。
 ```
 
 ## 输出示例

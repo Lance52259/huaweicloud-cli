@@ -33,6 +33,40 @@ hcloud ER RejectAttachment --cli-profile=profileName --project_id=value --attach
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  attachment.name
+    string    Attachment name
+  attachment.id
+    string    Attachment ID
+  attachment.description
+    string    Supplementary information
+  attachment.state
+    string    Attachment status: **pending**, **available**, **modifying**, **deleting**, **deleted**, **failed**, **pending_acceptance**, **rejected**, and **initiating_request**
+  attachment.created_at
+    string    Creation time
+  attachment.updated_at
+    string    Update time
+  attachment.tags.[N].key
+    string    Tag key. The value can contain a maximum of 36 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), and underscores (_).
+  attachment.tags.[N].value
+    string    Tag value. The value can contain a maximum of 43 Unicode characters, including uppercase letters, lowercase letters, digits, hyphens (-), underscores (_), periods (.).
+  attachment.project_id
+    string    Project ID
+  attachment.resource_id
+    string    Attached resource ID on its own service console
+  attachment.resource_type
+    string    The following types of attachments are available:
+    - **vgw**: Virtual gateway attachment
+    - **vpn**: VPN gateway attachment
+    - **peering**: peering connection attachment. A cloud connection is used to connect enterprise routers from different regions.
+    - **connect**: connect attachment
+  attachment.resource_project_id
+    string    ID of the project that the resource belongs to
+  request_id
+    string    Request ID
+```
 
 ## Output Examples
 

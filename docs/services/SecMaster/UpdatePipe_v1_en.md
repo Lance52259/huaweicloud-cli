@@ -46,9 +46,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "shards": 1,
-    "storage_period": 1
+    "description": "string",
+    "shards": 0,
+    "storage_period": 0
   },
   "path": {
     "pipe_id": "value",

@@ -78,32 +78,32 @@ hcloud CBH CreateCbh/v1 --skeleton
 {
   "body": {
     "server": {
-      "availability_zone": "value",
-      "bastion_type": "value",
-      "comment": "value",
-      "enterprise_project_id": "value",
-      "flavor_ref": "value",
-      "hx_password": "value",
-      "instance_name": "value",
+      "availability_zone": "string",
+      "bastion_type": "string",
+      "comment": "string",
+      "enterprise_project_id": "string",
+      "flavor_ref": "string",
+      "hx_password": "string",
+      "instance_name": "string",
       "ipv6_enable": true,
       "nics": [
         {
-          "ip_address": "value",
-          "subnet_id": "value"
+          "ip_address": "string",
+          "subnet_id": "string"
         }
       ],
       "public_ip": {
-        "id": "value",
-        "public_eip": "value"
+        "id": "string",
+        "public_eip": "string"
       },
-      "region": "value",
+      "region": "string",
       "security_groups": [
         {
-          "id": "value"
+          "id": "string"
         }
       ],
-      "slave_availability_zone": "value",
-      "vpc_id": "value"
+      "slave_availability_zone": "string",
+      "vpc_id": "string"
     }
   },
   "path": {

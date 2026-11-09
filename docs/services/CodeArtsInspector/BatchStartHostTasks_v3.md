@@ -42,7 +42,7 @@ hcloud CodeArtsInspector BatchStartHostTasks/v3 --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "start",
     "hosts": [
       {}
     ]

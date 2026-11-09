@@ -21,6 +21,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    header    Specifies an idempotence identifier.
   --vpn_server_id
     required    string    path    Specifies the ID of a VPN server.
+  --user_group
+    required    string    body    Specifies the user group.
   --user_group.name
     required    string    body    Specifies a user group name.
   --user_group.description
@@ -45,8 +47,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "user_group": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {
@@ -71,12 +73,10 @@ hcloud VPN CreateVpnUserGroup --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 201) fields:
 
 ```text
-  request_id
-    string    Specifies a request ID.
-  user_group
-    object    Specifies the user group.
   user_group.id
     string    Specifies the ID of a VPN user group.
+  request_id
+    string    Specifies a request ID.
 ```
 
 ## Output Examples

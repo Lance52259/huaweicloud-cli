@@ -46,9 +46,9 @@ hcloud KooMap UpdateCommonWorkspace --skeleton
 ```json
 {
   "body": {
-    "star": 1,
-    "workspace_description": "value",
-    "workspace_name": "value"
+    "star": 0,
+    "workspace_description": "string",
+    "workspace_name": "string"
   },
   "path": {
     "workspace_id": "value"

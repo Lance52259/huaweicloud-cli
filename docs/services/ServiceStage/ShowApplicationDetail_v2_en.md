@@ -36,22 +36,22 @@ Successful response (HTTP 200) fields:
 ```text
   component_count
     integer    Number of components.
-  create_time
-    integer    Creation time.
-  creator
-    string    Creator.
-  description
-    string    App description.
-  enterprise_project_id
-    string    Enterprise project ID.
+  unified_model
+    string    Whether to enable the unified model.
   id
     string    Application ID.
   name
     string    Application name.
+  description
+    string    App description.
+  creator
+    string    Creator.
   project_id
     string    Project ID.
-  unified_model
-    string    Whether to enable the unified model.
+  enterprise_project_id
+    string    Enterprise project ID.
+  create_time
+    integer    Creation time.
   update_time
     integer    Update time.
 ```
@@ -72,6 +72,26 @@ Successful response (HTTP 200) fields:
   "project_id": "4c5fac143bc3459fae56789ead33a78a",
   "unified_model": null,
   "update_time": 1571110516233
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

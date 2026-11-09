@@ -90,32 +90,32 @@ hcloud ServiceStage ChangeComponent/v2 --skeleton
   "body": {
     "build": {
       "parameters": {
-        "artifact_namespace": "value",
-        "build_cmd": "value",
-        "cluster_id": "value",
-        "dockerfile_path": "value",
-        "node_label_selector": "value"
+        "artifact_namespace": "string",
+        "build_cmd": "string",
+        "cluster_id": "string",
+        "dockerfile_path": "string",
+        "node_label_selector": {}
       }
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "source": {
-      "kind": "value",
+      "kind": "code",
       "spec": {
-        "auth": "value",
+        "auth": "string",
         "properties": {
-          "bucket": "value",
-          "endpoint": "value",
-          "key": "value"
+          "bucket": "string",
+          "endpoint": "string",
+          "key": "string"
         },
-        "repo_auth": "value",
-        "repo_ref": "value",
-        "repo_type": "value",
-        "repo_url": "value",
-        "storage": "value",
-        "type": "value",
-        "url": "value",
-        "webUrl": "value"
+        "repo_auth": "string",
+        "repo_ref": "string",
+        "repo_type": "GitHub",
+        "repo_url": "string",
+        "storage": "swr",
+        "type": "package",
+        "url": "string",
+        "webUrl": "string"
       }
     }
   },
@@ -142,16 +142,62 @@ hcloud ServiceStage ChangeComponent/v2 --cli-profile=profileName --cli-jsonInput
 成功响应（HTTP 200）字段：
 
 ```text
+  id
+    string    应用组件ID。
+  name
+    string    应用组件名称
+  status
+    integer    取值0或1。
+    
+    0：表示正常状态。
+    
+    1：表示正在删除。
+  runtime
+    string    运行时类型。
+  category
+    string    应用组件类型包括：Webapp、MicroService、Common。
+  sub_category
+    string    应用组件子类型。
+    
+    Webapp的子类型有Web、Magento、Wordpress。
+    
+    MicroService的子类型有Java Chassis、Go Chassis、Mesher、SpringCloud。
+    
+    Common的子类型可以为空。
+  description
+    string    描述。
+  project_id
+    string    项目ID。
   application_id
     string    应用ID。
-  build
-    string    -
+  source.kind
+    string    来源类型。支持源码code和artifact软件包。
+  source.spec.storage
+    string    存储方式，支持软件仓库swr和对象存储obs。
+  source.spec.type
+    string    类别，支持package。
+  source.spec.url
+    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
+  source.spec.webUrl
+    string    软件包/源码仓库地址
+  source.spec.auth
+    string    认证方式，支持iam，none，默认是iam。
+  source.spec.properties.endpoint
+    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
+  source.spec.properties.bucket
+    string    软件包在obs的桶名。
+  source.spec.properties.key
+    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
+  source.spec.repo_type
+    string    代码仓类型，支持GitHub、GitLab、Gitee、Bitbucket。
+  source.spec.repo_url
+    string    代码仓url，如：https://github.com/example/demo.git
+  source.spec.repo_ref
+    string    代码分支或者Tag，默认是master。
+  source.spec.repo_auth
+    string    授权名称，在授权列表获取。
   build.id
     string    构建ID，查看构建列表获取。
-  build.parameters
-    object    构建任务的环境变量。
-  build.parameters.artifact_namespace
-    string    构建归档组织，默认cas_{project_id}。
   build.parameters.build_cmd
     string    编译命令。默认：
     
@@ -162,70 +208,20 @@ hcloud ServiceStage ChangeComponent/v2 --cli-profile=profileName --cli-jsonInput
     Java和Tomcat：mvn clean package
     
     Nodejs: npm build
-  build.parameters.cluster_id
-    string    指定构建集群的id。
   build.parameters.dockerfile_path
     string    dockerfile地址。默认是根目录./。
+  build.parameters.artifact_namespace
+    string    构建归档组织，默认cas_{project_id}。
+  build.parameters.cluster_id
+    string    指定构建集群的id。
   build.parameters.node_label_selector
     object    key是标签的键，value是标签的值。
-  category
-    string    -
+  pipeline_ids.[N]
+    array<string>    流水线Id列表，最多10个。
   create_time
     integer    创建时间。
   creator
     string    创建者
-  description
-    string    描述。
-  id
-    string    应用组件ID。
-  name
-    string    应用组件名称
-  pipeline_ids
-    array    流水线Id列表，最多10个。
-  project_id
-    string    项目ID。
-  runtime
-    string    -
-  source
-    string    -
-  source.kind
-    string    -
-  source.spec
-    string    -
-  source.spec.auth
-    string    认证方式，支持iam，none，默认是iam。
-  source.spec.properties
-    string    -
-  source.spec.properties.bucket
-    string    软件包在obs的桶名。
-  source.spec.properties.endpoint
-    string    obs的终端地址，比如：https://obs.region_name.external_domain_name.com。
-  source.spec.properties.key
-    string    obs桶中的对象，一般是软件包名，有文件夹的话要加上文件夹的路径。比如test.jar或者demo/test.jar。
-  source.spec.repo_auth
-    string    授权名称，在授权列表获取。
-  source.spec.repo_ref
-    string    代码分支或者Tag，默认是master。
-  source.spec.repo_type
-    string    -
-  source.spec.repo_url
-    string    代码仓url，如：https://github.com/example/demo.git
-  source.spec.storage
-    string    存储方式，支持软件仓库swr和对象存储obs。
-  source.spec.type
-    string    类别，支持package。
-  source.spec.url
-    string    软件包源码地址，如https://{IP}:20202/xxx/xxx.jar。
-  source.spec.webUrl
-    string    软件包/源码仓库地址
-  status
-    integer    取值0或1。
-    
-    0：表示正常状态。
-    
-    1：表示正在删除。
-  sub_category
-    string    -
   update_time
     integer    修改时间。
 ```
@@ -270,6 +266,36 @@ hcloud ServiceStage ChangeComponent/v2 --cli-profile=profileName --cli-jsonInput
   "status": 0,
   "sub_category": "Web",
   "update_time": 0
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

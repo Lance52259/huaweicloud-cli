@@ -17,10 +17,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --customer_gateway
+    required    string    body    Specifies a customer gateway.
   --customer_gateway.id_value
     required    string    body    Specifies the identifier of a customer gateway.
   --customer_gateway.bgp_asn
     optional    integer    body    Specifies the BGP ASN of the gateway.
+  --customer_gateway.ca_certificate
+    optional    string    body    Specifies a CA Certificate.
   --customer_gateway.ca_certificate.content
     optional    string    body    Specifies the content in the CA certificate of the customer gateway
   --customer_gateway.ca_certificate.id
@@ -53,18 +57,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "customer_gateway": {
-      "bgp_asn": 1,
+      "bgp_asn": 0,
       "ca_certificate": {
-        "content": "value",
-        "id": "value"
+        "content": "string",
+        "id": "string"
       },
-      "id_type": "value",
-      "id_value": "value",
-      "name": "value",
+      "id_type": "ip",
+      "id_value": "string",
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     }
@@ -87,6 +91,46 @@ hcloud VPN CreateCgw --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  customer_gateway
+    string    Specifies a customer gateway.
+  customer_gateway.id
+    string    Specifies a gateway ID.
+  customer_gateway.name
+    string    Specifies a gateway name.
+  customer_gateway.bgp_asn
+    integer    Specifies the BGP ASN of the gateway.
+  customer_gateway.id_type
+    string    Specifies the identifier type of a customer gateway.
+  customer_gateway.id_value
+    string    Specifies the identifier of a customer gateway.
+  customer_gateway.ca_certificate.id
+    string    Specifies a certificate ID.
+  customer_gateway.ca_certificate.serial_number
+    string    Specifies the certificate serial number.
+  customer_gateway.ca_certificate.signature_algorithm
+    string    Specifies the signature algorithm.
+  customer_gateway.ca_certificate.issuer
+    string    Specifies the certificate issuer.
+  customer_gateway.ca_certificate.subject
+    string    Specifies the certificate subject.
+  customer_gateway.ca_certificate.expire_time
+    string    Specifies the time when the certificate expires.
+  customer_gateway.ca_certificate.is_updatable
+    boolean    Specifies whether the certificate content can be updated.
+  customer_gateway.created_at
+    string    Specifies the creation time.
+  customer_gateway.updated_at
+    string    Specifies the update time.
+  customer_gateway.tags.[N].key
+    string    Specifies a tag key.
+  customer_gateway.tags.[N].value
+    string    Specifies a tag value.
+  request_id
+    string    Specifies a request ID.
+```
 
 ## Output Examples
 

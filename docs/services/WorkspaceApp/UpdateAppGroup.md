@@ -46,9 +46,9 @@ hcloud WorkspaceApp UpdateAppGroup --skeleton
 ```json
 {
   "body": {
-    "app_server_group_id": "value",
-    "description": "value",
-    "name": "value"
+    "app_server_group_id": "1",
+    "description": "XXX公司 软件开发应用组",
+    "name": "流程开发应用组"
   },
   "path": {
     "app_group_id": "value",

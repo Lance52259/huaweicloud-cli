@@ -75,7 +75,7 @@ hcloud RocketMQ SendDlqMessage --skeleton
     "msg_id_list": [
       {}
     ],
-    "topic": "value"
+    "topic": "string"
   },
   "path": {
     "engine": "value",

@@ -45,12 +45,12 @@ hcloud UCS CreateClusterPolicyInstance --skeleton
 ```json
 {
   "body": {
-    "constraintTemplateID": "value",
-    "enforcementAction": "value",
+    "constraintTemplateID": "string",
+    "enforcementAction": "string",
     "namespaces": [
       {}
     ],
-    "parameters": "value"
+    "parameters": {}
   },
   "path": {
     "clusterid": "value"

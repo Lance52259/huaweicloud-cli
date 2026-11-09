@@ -140,27 +140,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agent_id": "value",
-    "agent_status": "value",
-    "asset_value": "value",
+    "agent_id": "bdcb6303b37c61342792f186e38d580b4b073e0024864019eaf982f30c9384db",
+    "agent_status": "string",
+    "asset_value": "common",
     "export_headers": [
       {}
     ],
-    "export_size": 1,
-    "group_name": "value",
-    "host_id": "value",
+    "export_size": 0,
+    "group_name": "Server group name.",
+    "host_id": "string",
     "host_id_list": [
       {}
     ],
-    "host_name": "value",
-    "limit": 1,
-    "offset": 1,
-    "os_type": "value",
-    "private_ip": "value",
-    "protect_status": "value",
-    "public_ip": "value",
-    "rasp_protect_status": "value",
-    "wtp_status": "value"
+    "host_name": "string",
+    "limit": 0,
+    "offset": 0,
+    "os_type": "Linux",
+    "private_ip": "string",
+    "protect_status": "string",
+    "public_ip": "string",
+    "rasp_protect_status": "opened",
+    "wtp_status": "opened"
   },
   "path": {
     "project_id": "value"

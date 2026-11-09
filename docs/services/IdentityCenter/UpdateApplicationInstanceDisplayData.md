@@ -45,8 +45,8 @@ hcloud IdentityCenter UpdateApplicationInstanceDisplayData --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value"
+    "description": "string",
+    "display_name": "string"
   },
   "path": {
     "application_instance_id": "value",

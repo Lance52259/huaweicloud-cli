@@ -49,10 +49,10 @@ hcloud DAS ChangeSqlSwitch --skeleton
 ```json
 {
   "body": {
-    "datastore_type": "value",
-    "retention_days": 1,
-    "status": 1,
-    "type": "value"
+    "datastore_type": "string",
+    "retention_days": 0,
+    "status": 0,
+    "type": "string"
   },
   "path": {
     "instance_id": "value",

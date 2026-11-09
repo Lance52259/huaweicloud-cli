@@ -63,11 +63,11 @@ hcloud MetaStudio CreateKnowledgeLibrary --skeleton
 ```json
 {
   "body": {
-    "knowledge_type": "value",
-    "language": "value",
-    "name": "value",
-    "score": 1,
-    "topk": 1
+    "knowledge_type": "QUESTION_ANSWER",
+    "language": "zh_CN",
+    "name": "业务咨询",
+    "score": 0.7,
+    "topk": 10
   },
   "path": {
     "project_id": "value"

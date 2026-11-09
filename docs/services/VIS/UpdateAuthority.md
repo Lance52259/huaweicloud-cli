@@ -44,8 +44,8 @@ hcloud VIS UpdateAuthority --skeleton
 ```json
 {
   "body": {
-    "bucket": "value",
-    "operation": "value"
+    "bucket": "bucketName",
+    "operation": "ON"
   },
   "path": {
     "project_id": "value"

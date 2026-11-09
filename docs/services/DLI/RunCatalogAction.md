@@ -45,9 +45,9 @@ hcloud DLI RunCatalogAction --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "description": "value",
-    "name": "value",
+    "action": "bind",
+    "description": "string",
+    "name": "string",
     "parameters": {
       "{*}": "value"
     }

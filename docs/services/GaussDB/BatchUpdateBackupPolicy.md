@@ -172,16 +172,16 @@ hcloud GaussDB BatchUpdateBackupPolicy --skeleton
 {
   "body": {
     "backup_policy": {
-      "begin_time": "value",
-      "end_time": "value",
+      "begin_time": "17:00",
+      "end_time": "18:00",
       "policies": [
         {
-          "period": "value",
-          "policy_type": "value",
-          "retention_days": 1
+          "period": "* * 1,2,3,4,5,6,7",
+          "policy_type": "base",
+          "retention_days": 7
         }
       ],
-      "retention_num_backup_level1": 1
+      "retention_num_backup_level1": 0
     },
     "instance_ids": [
       {}

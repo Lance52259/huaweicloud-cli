@@ -58,13 +58,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "origin": {
       "sources": [
         {
-          "active_standby": 1,
-          "domain_id": "value",
-          "enable_obs_web_hosting": 1,
-          "http_port": 1,
-          "https_port": 1,
-          "ip_or_domain": "value",
-          "origin_type": "value"
+          "active_standby": 0,
+          "domain_id": "ab1234a*********************g56",
+          "enable_obs_web_hosting": 0,
+          "http_port": 0,
+          "https_port": 0,
+          "ip_or_domain": "string",
+          "origin_type": "ipaddr"
         }
       ]
     }

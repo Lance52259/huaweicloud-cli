@@ -44,9 +44,9 @@ hcloud ProjectMan UpdateIpdThirdParty --skeleton
 ```json
 {
   "body": {
-    "id": "value",
-    "title": "value",
-    "url": "value"
+    "id": "string",
+    "title": "string",
+    "url": "string"
   },
   "path": {
     "issue_id": "value",

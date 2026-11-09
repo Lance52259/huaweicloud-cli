@@ -45,7 +45,7 @@ hcloud DAS BatchSetHealthReportConfig --skeleton
     "instance_ids": [
       {}
     ],
-    "template_id": "value"
+    "template_id": "string"
   },
   "path": {
     "project_id": "value"

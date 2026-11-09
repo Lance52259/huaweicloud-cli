@@ -48,12 +48,12 @@ hcloud ROMA InstallMultiTasks --skeleton
 ```json
 {
   "body": {
-    "auto_mapping": true,
+    "auto_mapping": false,
     "ext_info": {
-      "server_id": "value"
+      "server_id": 1111
     },
-    "source_datasource_id": "value",
-    "target_datasource_id": "value",
+    "source_datasource_id": "30969b205e8f4392a25fb321112d1753",
+    "target_datasource_id": "30969b205e8f4392a25fb321112d1753",
     "task_id": "value"
   },
   "path": {

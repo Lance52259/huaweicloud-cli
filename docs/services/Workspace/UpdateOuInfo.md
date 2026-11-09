@@ -44,9 +44,9 @@ hcloud Workspace UpdateOuInfo --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "id": "value",
-    "ou_name": "value"
+    "description": "string",
+    "id": "string",
+    "ou_name": "string"
   },
   "path": {
     "ou_id": "value",

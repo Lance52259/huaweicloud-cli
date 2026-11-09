@@ -110,23 +110,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "anp_proxy": "value",
-    "certificate_expiration_date": 1,
-    "container_name": "value",
-    "current_expiration_date": 1,
-    "dns_config": "value",
-    "dns_policy": "value",
-    "hostguard_proxy": "value",
-    "image_arch": "value",
-    "image_repo": "value",
-    "image_repo_password": "value",
-    "image_repo_type": "value",
-    "image_repo_username": "value",
-    "kube_config": "value",
-    "name": "value",
-    "organization": "value",
-    "provider": "value",
-    "server": "value"
+    "anp_proxy": "10.10.10.10",
+    "certificate_expiration_date": 1715356800000,
+    "container_name": "pod",
+    "current_expiration_date": 1715356800000,
+    "dns_config": "10.10.10.10;20.20.20.20",
+    "dns_policy": "default",
+    "hostguard_proxy": "10.10.10.10",
+    "image_arch": "x86",
+    "image_repo": "harbor.com",
+    "image_repo_password": 123456,
+    "image_repo_type": "Other",
+    "image_repo_username": "me",
+    "kube_config": "apiVersion: v1\n clusters:\n - cluster:\n certificate-authority-data:\n server: https://0.0.0.0:6443\n name: kubernetes\n contexts:\n - context:\n cluster: kubernetes\n user: kubernetes-admin\n name: kubernetes-admin@kubernetes\n current-context: kubernetes-admin@kubernetes\n kind: Config",
+    "name": "cluster1",
+    "organization": "user",
+    "provider": "tencent",
+    "server": "https://0.0.0.0"
   },
   "path": {
     "project_id": "value"

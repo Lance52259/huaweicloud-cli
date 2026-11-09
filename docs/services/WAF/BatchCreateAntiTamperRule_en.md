@@ -64,12 +64,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "hostname": "value",
+    "description": "string",
+    "hostname": "string",
     "policy_ids": [
       {}
     ],
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

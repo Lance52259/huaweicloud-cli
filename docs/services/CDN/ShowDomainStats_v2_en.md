@@ -170,12 +170,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "query": {
     "action": "value",
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
-    "group_by": "value",
+    "enterprise_project_id": "all",
+    "group_by": "domain",
     "interval": 1,
-    "service_area": "value",
+    "service_area": "mainland_china",
     "start_time": 1,
     "stat_type": "value"
   }
@@ -197,17 +197,6 @@ hcloud CDN ShowDomainStats/v2 --cli-profile=profileName --cli-jsonInput=request.
 Successful response (HTTP 200) fields:
 
 ```text
-  action
-    string    **Definition**
-    Type of data to be queried.
-    **Range**
-    - **summary**: summary data
-    - **detail**: detailed data
-  end_time
-    integer    **Definition**
-    End timestamp of the query.
-    **Range**
-    N/A
   group_by
     string    **Definition**
     Data grouping method.
@@ -215,6 +204,28 @@ Successful response (HTTP 200) fields:
     **domain**: by domain name
     **Default Value**
     Data is not grouped by default.
+  start_time
+    integer    **Definition**
+    Start timestamp of the query.
+    **Range**
+    N/A
+  end_time
+    integer    **Definition**
+    End timestamp of the query.
+    **Range**
+    N/A
+  stat_type
+    string    **Definition**
+    Metric type.
+    **Range**
+    - **flux**: traffic
+    - **req_num**: number of requests
+  action
+    string    **Definition**
+    Type of data to be queried.
+    **Range**
+    - **summary**: summary data
+    - **detail**: detailed data
   interval
     integer    **Definition**
     Query interval.
@@ -225,24 +236,11 @@ Successful response (HTTP 200) fields:
     **Default Value**
     By default, the minimum interval supported for the specified time range is used.
     > The minimum interval is 300 if the query time range is not greater than 7 days, and 3600 if the range is greater than 7 days.
-  result
+  result.{*}
     object    **Definition**
     Data organized using the specified grouping method
     **Range**
     N/A
-  result.{*}
-    object    -
-  start_time
-    integer    **Definition**
-    Start timestamp of the query.
-    **Range**
-    N/A
-  stat_type
-    string    **Definition**
-    Metric type.
-    **Range**
-    - **flux**: traffic
-    - **req_num**: number of requests
 ```
 
 ## Output Examples
@@ -260,16 +258,6 @@ Successful response (HTTP 200) fields:
   },
   "start_time": 0,
   "stat_type": "string"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

@@ -95,7 +95,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
     "service_area": "value",
     "start_time": 1,
@@ -117,6 +117,20 @@ hcloud CDN ListCdnDomainTopPath/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  top_path_summary.[N].path
+    string    **Definition**
+    Top 100 paths.
+    **Range**
+    N/A
+  top_path_summary.[N].value
+    integer    **Definition**
+    Access times of the top 100 paths.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -134,16 +148,6 @@ hcloud CDN ListCdnDomainTopPath/v2 --cli-profile=profileName --cli-jsonInput=req
       "value": 47677117273000
     }
   ]
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

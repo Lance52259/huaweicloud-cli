@@ -60,7 +60,7 @@
     optional    integer    body    终端节点访问的端口。
     终端节点提供给用户，作为访问终端节点服务的端口，范围1-65535。
   --ports.[N].protocol
-    optional    string    body    端口映射协议，支持TCP。
+    optional    string    body    端口映射协议，支持TCP、UDP。
   --ports.[N].server_port
     optional    integer    body    终端节点服务的端口。
     终端节点服务绑定了后端资源，作为提供服务的端口，范围1-65535。
@@ -124,30 +124,30 @@ hcloud VPCEP CreateEndpointService --skeleton
 ```json
 {
   "body": {
-    "approval_enabled": true,
-    "description": "value",
-    "ip": "value",
-    "ip_version": "value",
-    "port_id": "value",
+    "approval_enabled": false,
+    "description": "string",
+    "ip": "string",
+    "ip_version": "ipv4",
+    "port_id": "string",
     "ports": [
       {
-        "client_port": 1,
-        "protocol": "value",
-        "server_port": 1
+        "client_port": 0,
+        "protocol": "TCP",
+        "server_port": 0
       }
     ],
-    "server_type": "value",
-    "service_name": "value",
-    "service_type": "value",
-    "snat_network_id": "value",
+    "server_type": "VM",
+    "service_name": "string",
+    "service_type": "gateway",
+    "snat_network_id": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "tcp_proxy": "value",
-    "vpc_id": "value"
+    "tcp_proxy": "close",
+    "vpc_id": "string"
   },
   "path": {
     "project_id": "value"
@@ -224,7 +224,7 @@ hcloud VPCEP CreateEndpointService --cli-profile=profileName --cli-jsonInput=req
     integer    终端节点服务的端口。
     终端节点服务绑定了后端资源，作为提供服务的端口，范围1-65535。
   ports.[N].protocol
-    string    端口映射协议，支持TCP。
+    string    端口映射协议，支持TCP、UDP。
   tcp_proxy
     string    用于控制将哪些信息（如客户端的源IP、源端口、marker_id等）携带到服务端。
     支持携带的客户端信息包括如下两种类型：

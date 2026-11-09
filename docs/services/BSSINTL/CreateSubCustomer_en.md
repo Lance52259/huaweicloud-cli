@@ -63,16 +63,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "domain_area": "value",
-    "domain_name": "value",
-    "email": "value",
+    "domain_area": "HK",
+    "domain_name": "test",
+    "email": "xxx@huawei.com",
     "include_association_result": true,
-    "indirect_partner_id": "value",
-    "is_close_market_ms": "value",
-    "password": "value",
-    "verification_code": "value",
-    "xaccount_id": "value",
-    "xaccount_type": "value"
+    "indirect_partner_id": "a0d736359ada40aab6502d1a828c1809",
+    "is_close_market_ms": "true",
+    "password": "xxxxxxx",
+    "verification_code": "253xxx",
+    "xaccount_id": "35reyxxxx",
+    "xaccount_type": "xxx_IDP"
   }
 }
 ```

@@ -53,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_key": "value",
-    "app_secret": "value",
-    "name": "value",
-    "related_domain_id": "value",
-    "related_project_id": "value",
-    "remark": "value"
+    "app_key": "app_key_sample",
+    "app_secret": "ap************le",
+    "name": "app_001",
+    "related_domain_id": "c90f12a0f1ee43bc90a1f4d17bce35bc",
+    "related_project_id": "a10f12a0f1ee43bc90a1f4d17bce35aa",
+    "remark": "APP1"
   },
   "path": {
     "app_id": "value",
@@ -80,6 +80,48 @@ hcloud APIG UpdateAppV2/v2 --cli-profile=profileName --cli-jsonInput=request.jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  id
+    string    ID.
+  name
+    string    Name.
+  remark
+    string    Description.
+  app_key
+    string    Key of an app credential.
+  app_secret
+    string    AppSecret.
+  app_type
+    string    App type.
+    - apig: APIG credential
+    
+    The default value is apig. Other types are not supported currently.
+  creator
+    string    Creator of the app.
+    - USER: The app is created by an API user.
+    - MARKET: The app is allocated by KooGallery.
+    
+    The value MARKET is currently not supported.
+  register_time
+    string    Registration time.
+  related_domain_id
+    string    Domain ID related with the app.
+  related_project_id
+    string    Project ID related with the app.
+  roma_app_type
+    string    ROMA application type.
+    - subscription: subscription application
+    - integration: integration application
+    
+    Currently, this parameter is not supported.
+  status
+    integer    Status.
+      - 1: valid
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

@@ -120,16 +120,16 @@ hcloud EVS CreateStandardSnapshot --skeleton
 {
   "body": {
     "snapshot": {
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "incremental": true,
       "instant_access": true,
-      "name": "value",
-      "retention_days": 1,
+      "name": "string",
+      "retention_days": 0,
       "tags": {
         "{*}": "value"
       },
-      "volume_id": "value"
+      "volume_id": "string"
     }
   },
   "path": {

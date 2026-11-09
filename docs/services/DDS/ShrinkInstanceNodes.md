@@ -49,7 +49,7 @@ hcloud DDS ShrinkInstanceNodes --skeleton
     "node_list": [
       {}
     ],
-    "num": 1
+    "num": 0
   },
   "path": {
     "instance_id": "value",

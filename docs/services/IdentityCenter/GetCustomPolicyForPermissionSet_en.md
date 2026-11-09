@@ -34,6 +34,12 @@ hcloud IdentityCenter GetCustomPolicyForPermissionSet --cli-profile=profileName 
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  custom_policy
+    string    Custom identity policy attached to a permission set.
+```
 
 ## Output Examples
 

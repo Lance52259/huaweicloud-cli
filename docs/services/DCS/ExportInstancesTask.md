@@ -68,24 +68,24 @@ hcloud DCS ExportInstancesTask --skeleton
 ```json
 {
   "body": {
-    "available_zone": "value",
-    "cache_mode": "value",
-    "capacity": "value",
-    "charging_mode": "value",
-    "cpu_type": "value",
-    "engine": "value",
-    "engine_version": "value",
-    "enterprise_project_id": "value",
+    "available_zone": "string",
+    "cache_mode": "string",
+    "capacity": "string",
+    "charging_mode": "string",
+    "cpu_type": "string",
+    "engine": "string",
+    "engine_version": "string",
+    "enterprise_project_id": "string",
     "included_instances": [
       {}
     ],
-    "instance_id": "value",
-    "ip": "value",
-    "name": "value",
-    "product_type": "value",
-    "region": "value",
-    "status": "value",
-    "tags": "value"
+    "instance_id": "string",
+    "ip": "string",
+    "name": "string",
+    "product_type": "generic",
+    "region": "string",
+    "status": "string",
+    "tags": "string"
   },
   "path": {
     "project_id": "value"

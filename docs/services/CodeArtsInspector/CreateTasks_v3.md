@@ -81,16 +81,16 @@ hcloud CodeArtsInspector CreateTasks/v3 --skeleton
       "malicious_link": true,
       "picture_check": true,
       "port_scan": true,
-      "scan_mode": "value",
+      "scan_mode": "fast",
       "text_check": true,
       "weak_pwd_scan": true
     },
-    "task_name": "value",
-    "task_period": "value",
-    "task_type": "value",
-    "timer": "value",
-    "trigger_time": "value",
-    "url": "value"
+    "task_name": "测试任务1",
+    "task_period": "everyday",
+    "task_type": "normal",
+    "timer": "2021-09-18 16:26:24",
+    "trigger_time": "2021-09-18 16:26:24",
+    "url": "https://127.0.0.1:8080"
   },
   "path": {
     "project_id": "value"

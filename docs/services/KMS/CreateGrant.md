@@ -66,15 +66,15 @@ hcloud KMS CreateGrant --skeleton
 ```json
 {
   "body": {
-    "grantee_principal": "value",
-    "grantee_principal_type": "value",
-    "key_id": "value",
-    "name": "value",
+    "grantee_principal": "string",
+    "grantee_principal_type": "user",
+    "key_id": "string",
+    "name": "string",
     "operations": [
       {}
     ],
-    "retiring_principal": "value",
-    "sequence": "value"
+    "retiring_principal": "string",
+    "sequence": "string"
   },
   "path": {
     "project_id": "value"

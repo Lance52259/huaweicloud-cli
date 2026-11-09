@@ -62,6 +62,26 @@ hcloud Organizations ListDelegatedAdministrators --cli-profile=profileName --cli
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  delegated_administrators.[N].delegation_enabled_at
+    string    将账号设置为委托管理员的日期。
+  delegated_administrators.[N].account_id
+    string    账号的唯一标识符（ID）。
+  delegated_administrators.[N].account_urn
+    string    账号的统一资源名称。
+  delegated_administrators.[N].join_method
+    string    账号加入组织的方式,invited：邀请加入，created：创建加入。
+  delegated_administrators.[N].joined_at
+    string    账号成为组织一部分的日期。
+  delegated_administrators.[N].account_name
+    string    账号名称
+  page_info.next_marker
+    string    如果存在，则表示可用的输出比当前响应中包含的输出多。在对操作的后续调用中，在标签请求参数中使用此值，以获取输出的下一部分。您应该重复此操作，直到next_marker响应元素返回为null。
+  page_info.current_count
+    integer    本页返回条目数量
+```
 
 ## 输出示例
 

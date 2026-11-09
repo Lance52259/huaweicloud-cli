@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "call_limits": 1,
-    "name": "value",
-    "remark": "value",
-    "reset_time": "value",
-    "time_interval": 1,
-    "time_unit": "value"
+    "call_limits": 0,
+    "name": "string",
+    "remark": "string",
+    "reset_time": "string",
+    "time_interval": 0,
+    "time_unit": "SECOND"
   },
   "path": {
     "app_quota_id": "value",
@@ -81,6 +81,28 @@ hcloud APIG UpdateAppQuota/v2 --cli-profile=profileName --cli-jsonInput=request.
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  app_quota_id
+    string    Credential quota ID.
+  bound_app_num
+    integer    Number of applications bound to the quota policy.
+  call_limits
+    integer    Maximum number of times a credential quota can be called.
+  create_time
+    string    Creation time.
+  name
+    string    Quota name. Enter 3 to 255 characters, starting with a letter. Only letters, digits, and underscores (_) are allowed.
+  remark
+    string    Parameter description.
+  reset_time
+    string    Time when the quota is reset for the first time. If this parameter is not specified, the time is calculated based on the first calling time by default.
+  time_interval
+    integer    Time limit of a quota.
+  time_unit
+    string    Time unit. The options are SECOND, MINUTE, HOUR, and DAY.
+```
 
 ## Output Examples
 

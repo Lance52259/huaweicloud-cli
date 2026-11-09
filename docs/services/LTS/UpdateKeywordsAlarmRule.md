@@ -65,6 +65,36 @@
     optional    integer    body    当字段type为"DAILY"或者"WEEKLY"时取该字段
   --keywords_alarm_rule_description
     optional    string    body    关键词告警信息描述
+  --keywords_requests.[N].conditions.[N].alarm_level
+    optional    string    body    **参数解释：**
+    告警级别。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    -   Info：提示
+    -   Minor：次要
+    -   Major：重要
+    -   Critical：紧急
+    **默认取值：**
+    不涉及。
+  --keywords_requests.[N].conditions.[N].condition
+    optional    string    body    **参数解释：**
+    触发条件，即满足该条件时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  --keywords_requests.[N].conditions.[N].number
+    optional    integer    body    **参数解释：**
+    匹配条数。当关键词搜索结果的日志条数达到设定的条数时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --keywords_requests.[N].custom_date.end
     optional    integer    body    **参数解释：**
     查询结束时间相对于告警计划执行时间的偏移量数值。
@@ -189,6 +219,13 @@ hcloud LTS UpdateKeywordsAlarmRule --skeleton
     "keywords_requests": [
       {
         "condition": "value",
+        "conditions": [
+          {
+            "alarm_level": "CRITICAL",
+            "condition": "cpu_usage \u003e 80",
+            "number": 5
+          }
+        ],
         "custom_date": {
           "end": 1,
           "end_unit": "value",
@@ -210,8 +247,8 @@ hcloud LTS UpdateKeywordsAlarmRule --skeleton
     "recovery_policy": 1,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "",
+        "value": ""
       }
     ],
     "trigger_condition_count": 1,
@@ -278,6 +315,41 @@ hcloud LTS UpdateKeywordsAlarmRule --cli-profile=profileName --cli-jsonInput=req
     array    关键词详细信息
   keywords_requests.condition
     string    条件
+  keywords_requests.conditions
+    array    **参数解释：**
+    支持根据不同条件触发不同级别的告警。当使用该参数时，将优先使用该参数中的条件触发告警，无视keywords_alarm_level参数以及keywords_requests中的condition、number参数。
+    **约束限制：**
+    不涉及。
+  keywords_requests.conditions.alarm_level
+    string    **参数解释：**
+    告警级别。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    -   Info：提示
+    -   Minor：次要
+    -   Major：重要
+    -   Critical：紧急
+    **默认取值：**
+    不涉及。
+  keywords_requests.conditions.condition
+    string    **参数解释：**
+    触发条件，即满足该条件时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  keywords_requests.conditions.number
+    integer    **参数解释：**
+    匹配条数。当关键词搜索结果的日志条数达到设定的条数时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   keywords_requests.custom_date
     string    **参数解释：**
     根据与告警执行时间的相对时间自定义告警查询时间区间。（暂不开放，后续aom上线该功能后一起开放）
@@ -327,6 +399,11 @@ hcloud LTS UpdateKeywordsAlarmRule --cli-profile=profileName --cli-jsonInput=req
     - second
     **默认取值：**
     minute
+  keywords_requests.eps_id
+    string    **参数解释：**
+    企业项目ID。
+    **取值范围：**
+    不涉及。
   keywords_requests.is_time_range_relative
     boolean    **参数解释：**
     是否是相对时间。（暂不开放，后续aom上线该功能后一起开放）
@@ -343,16 +420,41 @@ hcloud LTS UpdateKeywordsAlarmRule --cli-profile=profileName --cli-jsonInput=req
     string    日志组id
   keywords_requests.log_group_name
     string    日志组名称
+  keywords_requests.log_group_name_alias
+    string    **参数解释：**
+    日志组别名。
+    **取值范围：**
+    不涉及。
   keywords_requests.log_stream_id
     string    日志流id
   keywords_requests.log_stream_name
     string    日志流名称
+  keywords_requests.log_stream_name_alias
+    string    **参数解释：**
+    日志流别名。
+    **取值范围：**
+    不涉及。
   keywords_requests.number
     integer    行数
   keywords_requests.search_time_range
     integer    查询执行任务时最近数据的时间范围，最大值为60
   keywords_requests.search_time_range_unit
     string    查询时间单位
+  keywords_requests.time_range
+    string    **参数解释：**
+    时间范围配置。
+    **约束限制：**
+    此参数在请求实体中，采用json字符串格式。
+  keywords_requests.time_range.end_time
+    integer    搜索结束时间（UTC时间，毫秒级）。
+  keywords_requests.time_range.end_time_lt
+    boolean    搜索是否包含结束时间点，默认为false。
+  keywords_requests.time_range.sql_time_zone
+    string    时区信息，默认为“UTC”。
+  keywords_requests.time_range.start_time
+    integer    搜索起始时间（UTC时间，毫秒级）
+  keywords_requests.time_range.start_time_gt
+    boolean    搜索是否包含起始时间点，默认为false。
   notification_frequency
     integer    通知频率,单位(分钟)
   projectId
@@ -427,21 +529,38 @@ hcloud LTS UpdateKeywordsAlarmRule --cli-profile=profileName --cli-jsonInput=req
   "keywords_requests": [
     {
       "condition": "\u003e=",
+      "conditions": [
+        {
+          "alarm_level": "CRITICAL",
+          "condition": "cpu_usage \u003e 80",
+          "number": 5
+        }
+      ],
       "custom_date": {
         "end": 0,
         "end_unit": "string",
         "start": 0,
         "start_unit": "string"
       },
+      "eps_id": "string",
       "is_time_range_relative": true,
       "keywords": "string",
       "log_group_id": "string",
       "log_group_name": "string",
+      "log_group_name_alias": "string",
       "log_stream_id": "string",
       "log_stream_name": "string",
+      "log_stream_name_alias": "string",
       "number": 0,
       "search_time_range": 0,
-      "search_time_range_unit": "string"
+      "search_time_range_unit": "string",
+      "time_range": {
+        "end_time": 0,
+        "end_time_lt": true,
+        "sql_time_zone": "string",
+        "start_time": 0,
+        "start_time_gt": true
+      }
     }
   ],
   "notification_frequency": 0,

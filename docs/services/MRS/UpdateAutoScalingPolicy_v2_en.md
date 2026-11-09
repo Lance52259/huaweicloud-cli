@@ -32,8 +32,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    Minimum number of nodes left in the node group.
     Value range: [0, 500]
   --auto_scaling_policy.resources_plans.[N].effective_days.[N]
-    optional    array<string>    body    Effective date of a resource plan. If this parameter is left blank, it indicates that the resource plan takes effect every day. The options are as follows:
-    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, and SUNDAY
+    optional    array<string>    body    枚举值：
+    - MONDAY
+    - TUESDAY
+    - WEDNESDAY
+    - THURSDAY
+    - FRIDAY
+    - SATURDAY
+    - SUNDAY
   --auto_scaling_policy.resources_plans.[N].end_time
     optional    string    body    End time of a resource plan. The value is in the same format as that of **start_time**. The interval between **end_time** and **start_time** must be greater than or equal to 30 minutes.
   --auto_scaling_policy.resources_plans.[N].max_capacity
@@ -115,44 +121,44 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "auto_scaling_policy": {
       "auto_scaling_enable": true,
-      "max_capacity": 1,
-      "min_capacity": 1,
+      "max_capacity": 0,
+      "min_capacity": 0,
       "resources_plans": [
         {
           "effective_days": [
             {}
           ],
-          "end_time": "value",
-          "max_capacity": 1,
-          "min_capacity": 1,
-          "period_type": "value",
-          "start_time": "value"
+          "end_time": "string",
+          "max_capacity": 0,
+          "min_capacity": 0,
+          "period_type": "string",
+          "start_time": "string"
         }
       ],
       "rules": [
         {
-          "adjustment_type": "value",
-          "cool_down_minutes": 1,
-          "description": "value",
-          "name": "value",
-          "scaling_adjustment": 1,
+          "adjustment_type": "scale_out",
+          "cool_down_minutes": 0,
+          "description": "string",
+          "name": "string",
+          "scaling_adjustment": 0,
           "trigger": {
-            "comparison_operator": "value",
-            "evaluation_periods": 1,
-            "metric_name": "value",
-            "metric_value": "value"
+            "comparison_operator": "string",
+            "evaluation_periods": 0,
+            "metric_name": "string",
+            "metric_value": "string"
           }
         }
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "app",
+          "value": "test"
         }
       ]
     },
-    "node_group_name": "value",
-    "resource_pool_name": "value"
+    "node_group_name": "task_node_default_group",
+    "resource_pool_name": "default"
   },
   "path": {
     "cluster_id": "value",

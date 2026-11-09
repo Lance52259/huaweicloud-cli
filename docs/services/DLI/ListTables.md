@@ -85,31 +85,29 @@ hcloud DLI ListTables --cli-profile=profileName --cli-jsonInput=request.json
     string    系统提示信息，执行成功时，信息可能为空。
   table_count
     integer    表的总个数。
-  tables
-    array    表的信息。
-  tables.create_time
+  tables.[N].create_time
     integer    表创建时间。是单位为“毫秒”的时间戳。
-  tables.current-page
+  tables.[N].current-page
     integer    当前页码，最小为1。
-  tables.data_location
+  tables.[N].data_location
     string    数据存储位置，分为MANAGED，EXTERNAL和VIEW，其中EXTERNAL包括OBS表、CLoudTable表。
-  tables.data_type
+  tables.[N].data_type
     string    所列OBS表数据的类型，目前支持：parquet、ORC、CSV、JSON、Carbon、Avro格式。只有OBS表有该参数，其他表没有该参数。
-  tables.last_access_time
+  tables.[N].last_access_time
     integer    最近更新时间。是单位为“毫秒”的时间戳。
-  tables.location
+  tables.[N].location
     string    OBS表上的存储路径。
-  tables.owner
+  tables.[N].owner
     string    表创建者。
-  tables.page-size
+  tables.[N].page-size
     integer    分页大小，最小为1，最大为100。
-  tables.partition_columns
-    array    分区字段。只有OBS分区表有该参数，其他表没有该参数。
-  tables.table_name
+  tables.[N].partition_columns.[N]
+    array<string>    分区字段。只有OBS分区表有该参数，其他表没有该参数。
+  tables.[N].table_name
     string    表名称。
-  tables.table_size
+  tables.[N].table_size
     integer    DLI表的大小。非DLI表该参数值为0。
-  tables.table_type
+  tables.[N].table_type
     string    表类型：
     OBS表为EXTERNAL
     DLI表为MANAGED
@@ -126,20 +124,7 @@ hcloud DLI ListTables --cli-profile=profileName --cli-jsonInput=request.json
   "message": "message",
   "table_count": 1,
   "tables": [
-    {
-      "create_time": 0,
-      "current-page": 0,
-      "data_location": "OBS",
-      "data_type": "csv",
-      "last_access_time": 0,
-      "location": "s3a://DLI/sqldata/data.txt",
-      "owner": "test",
-      "page-size": 1,
-      "partition_columns": "[\"a0\"]",
-      "table_name": "obs_t",
-      "table_size": 0,
-      "table_type": "EXTERNAL"
-    }
+    "string"
   ]
 }
 ```

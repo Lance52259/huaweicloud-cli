@@ -47,13 +47,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "filter_polices": [
           {
-            "name": "value",
+            "name": "string",
             "string_equals": [
               {}
             ]
           }
         ],
-        "subscription_urn": "value"
+        "subscription_urn": "string"
       }
     ]
   },

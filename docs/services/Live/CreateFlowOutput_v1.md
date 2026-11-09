@@ -74,19 +74,19 @@ hcloud Live CreateFlowOutput/v1 --skeleton
     "cidr_whitelist": [
       {}
     ],
-    "description": "value",
-    "destination": "value",
+    "description": "这是个srt-listener的输出",
+    "destination": "10.1.2.30",
     "encryption": {
-      "algorithm": "value",
-      "key_type": "value",
-      "passphrase": "value"
+      "algorithm": "aes128",
+      "key_type": "speke",
+      "passphrase": "string"
     },
-    "min_latency": 1,
-    "name": "value",
-    "output_status": "value",
-    "port": 1,
-    "protocol": "value",
-    "stream_id": "value"
+    "min_latency": 2000,
+    "name": "output_name_xxx",
+    "output_status": "ENABLED",
+    "port": 2025,
+    "protocol": "srt-caller",
+    "stream_id": "m=request"
   },
   "path": {
     "project_id": "value"

@@ -78,6 +78,44 @@ hcloud CodeArtsRepo ListMergeRequestCommits/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    string    commit id
+  [N].short_id
+    string    commit 短id
+  [N].title
+    string    提交标题
+  [N].message
+    string    提交信息
+  [N].author_name
+    string    commit 作者名称
+  [N].name
+    string    用户名
+  [N].user_name
+    string    用户名
+  [N].tenant_name
+    string    租户名
+  [N].nick_name
+    string    昵称
+  [N].authored_date
+    string    最初commit 提交日期（本地提交日期）
+  [N].committed_date
+    string    commit提交日期（推送至仓库日期）
+  [N].committer_name
+    string    commit 提交者名称
+  [N].gpg_primary_key_id
+    string    pgp key id
+  [N].open_gpg_verified
+    boolean    gpg公钥验证是否开启
+  [N].verification_status
+    boolean    gpg公钥验证是否通过
+  [N].parent_ids.[N]
+    array<string>    提交父commit节点
+  [N].created_at
+    string    commit 数据库记录创建时间
+```
 
 ## 输出示例
 

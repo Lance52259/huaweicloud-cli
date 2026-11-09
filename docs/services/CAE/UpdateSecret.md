@@ -53,11 +53,11 @@ hcloud CAE UpdateSecret --skeleton
 ```json
 {
   "body": {
-    "api_version": "value",
-    "kind": "value",
+    "api_version": "string",
+    "kind": "Secret",
     "spec": {
-      "name": "value",
-      "version_id": "value"
+      "name": "password",
+      "version_id": "v1"
     }
   },
   "path": {

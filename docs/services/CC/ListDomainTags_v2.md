@@ -34,6 +34,16 @@ hcloud CC ListDomainTags/v2 --cli-profile=profileName --domain_id=value --resour
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  tags.[N].key
+    string    键
+  tags.[N].values.[N]
+    array<string>    相同键的值列表
+  request_id
+    string    请求ID。
+```
 
 ## 输出示例
 

@@ -44,7 +44,7 @@ hcloud ROMA UpdateSpecialThrottlingConfigurationV2 --skeleton
 ```json
 {
   "body": {
-    "call_limits": 1
+    "call_limits": 150
   },
   "path": {
     "instance_id": "value",

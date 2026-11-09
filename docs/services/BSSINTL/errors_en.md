@@ -41,7 +41,6 @@ This file is the model error code table for all operations of the service BSSINT
 | CBC.4008 |  | Invalid verification code. | Check the verification code status or try again. |
 | CBC.4009 |  | The verification code is available, but the number of verification failures is greater than 3. | Check the verification code status or try again. |
 | CBC.4015 |  | The number of verification code sending times has reached the upper limit. | Try again later or contact customer service. |
-| CBC.5001 |  | You are not a partner yet. | The account is not a partner. Please change the account or apply to become a Huawei partner user. |
 | CBC.50010059 |  | Customer association not supported for distributors. | Customer association not supported for distributors. |
 | CBC.50010085 |  | Customer association not allowed. The account of this partner has been restricted. | Customer association not allowed. The account of this partner has been restricted. |
 | CBC.50010086 |  | Customer association not allowed. This partner is a Huawei Cloud reseller, and the account of its associated distributor has been restricted. | Customer association not allowed. This partner is a Huawei Cloud reseller, and the account of its associated distributor has been restricted. |

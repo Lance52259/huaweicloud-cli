@@ -105,38 +105,38 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "editing_settings": {
-      "format": "value",
-      "height": 1,
-      "reference": "value",
-      "resolution_adaptation": "value",
-      "resolution_upsample": "value",
-      "width": 1
+      "format": "MP4",
+      "height": 0,
+      "reference": "NONE",
+      "resolution_adaptation": "OPEN",
+      "resolution_upsample": "ON",
+      "width": 0
     },
     "inputs": [
       {
         "input": {
-          "bucket": "value",
-          "file_name": "value",
-          "location": "value",
-          "object": "value"
+          "bucket": "string",
+          "file_name": "string",
+          "location": "string",
+          "object": "string"
         },
-        "timeline_end": "value",
-        "timeline_start": "value"
+        "timeline_end": "string",
+        "timeline_start": "string"
       }
     ],
     "metadata": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "string",
+        "value": "string"
       }
     ],
     "output": {
-      "bucket": "value",
-      "file_name": "value",
-      "location": "value",
-      "object": "value"
+      "bucket": "string",
+      "file_name": "string",
+      "location": "string",
+      "object": "string"
     },
-    "user_data": "value"
+    "user_data": "string"
   },
   "path": {
     "project_id": "value"

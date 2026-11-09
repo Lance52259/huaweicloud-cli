@@ -34,6 +34,26 @@ hcloud ServiceStage DeleteEnvironment/v3 --cli-profile=profileName --project_id=
 
 ## 输出示例
 
+### 错误响应示例（HTTP 404）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
+}
+```
 
 ## 常见错误码
 

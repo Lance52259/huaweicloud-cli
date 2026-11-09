@@ -53,11 +53,11 @@ hcloud GaussDBforNoSQL SetAutoEnlargePolicy --skeleton
       {}
     ],
     "policy": {
-      "size": 1,
-      "step": 1,
-      "threshold": 1
+      "size": 0,
+      "step": 0,
+      "threshold": 0
     },
-    "switch_option": "value"
+    "switch_option": "string"
   },
   "path": {
     "project_id": "value"

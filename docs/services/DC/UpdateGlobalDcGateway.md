@@ -45,9 +45,9 @@ hcloud DC UpdateGlobalDcGateway --skeleton
 {
   "body": {
     "global_dc_gateway": {
-      "address_family": "value",
-      "description": "value",
-      "name": "value"
+      "address_family": "dual",
+      "description": "global-dc-gateway-description",
+      "name": "global-dc-gateway-name"
     }
   },
   "path": {
@@ -72,56 +72,50 @@ hcloud DC UpdateGlobalDcGateway --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  global_dc_gateway
-    string    -
-  global_dc_gateway.address_family
-    string    网关的地址簇，IPv4或者ipv6和IPv4双栈
-    - ipv4
-    - dual
-  global_dc_gateway.admin_state_up
-    boolean    该GDGW的管理状态，true为激活状态、false为冻结状态
-  global_dc_gateway.available_peer_link_count
-    integer    该全域接入网关上GDGW允许创建关联连接（PeerLink）的数量
-  global_dc_gateway.bgp_asn
-    integer    DGW对应BGP的ASN编号
-  global_dc_gateway.created_time
-    string    创建时间。
-  global_dc_gateway.current_peer_link_count
-    integer    全域接入网关(GDGW)上关联连接的数量，表示DGW挂载ER的数量
+  global_dc_gateway.id
+    string    专线全域接入网关（global-dc-gateway）ID
+  global_dc_gateway.tenant_id
+    string    项目ID。
+  global_dc_gateway.name
+    string    global-dc-gateway名字。
   global_dc_gateway.description
     string    描述信息
+  global_dc_gateway.reason
+    string    失败原因
   global_dc_gateway.enterprise_project_id
     string    global-dc-gateway所属的企业项目ID。
   global_dc_gateway.global_center_network_id
     string    DGW加载的全球中心网络实例的ID
-  global_dc_gateway.id
-    string    专线全域接入网关（global-dc-gateway）ID
-  global_dc_gateway.locales
-    string    -
+  global_dc_gateway.bgp_asn
+    integer    DGW对应BGP的ASN编号
+  global_dc_gateway.region_id
+    string    DGW所属Region
+  global_dc_gateway.location_name
+    string    DGW创建网关设备归属的位置
   global_dc_gateway.locales.en_us
     string    区域英文名称。
   global_dc_gateway.locales.zh_cn
     string    区域中文名称。
-  global_dc_gateway.location_name
-    string    DGW创建网关设备归属的位置
-  global_dc_gateway.name
-    string    global-dc-gateway名字。
-  global_dc_gateway.reason
-    string    失败原因
-  global_dc_gateway.region_id
-    string    DGW所属Region
-  global_dc_gateway.status
-    string    -
-  global_dc_gateway.tags
-    array    global-dc-gateway关联TAG。
-  global_dc_gateway.tags.key
+  global_dc_gateway.current_peer_link_count
+    integer    全域接入网关(GDGW)上关联连接的数量，表示DGW挂载ER的数量
+  global_dc_gateway.available_peer_link_count
+    integer    该全域接入网关上GDGW允许创建关联连接（PeerLink）的数量
+  global_dc_gateway.tags.[N].key
     string    标签键，取值可以包含任意语种字母、数字、空格，以及_.:=+-@特殊字符，但首尾不能含有空格，不能以_sys_开头。
-  global_dc_gateway.tags.value
+  global_dc_gateway.tags.[N].value
     string    标签值，格式为取值可以包含任意语种字母、数字、空格，以及_.:/=+-@特殊字符。
-  global_dc_gateway.tenant_id
-    string    项目ID。
+  global_dc_gateway.admin_state_up
+    boolean    该GDGW的管理状态，true为激活状态、false为冻结状态
+  global_dc_gateway.status
+    string    GDGW资源状态，DOWN (未连接状态), PENDING_UPDATE（连接状态更新中），ACTIVE (已连接状态), ERROR (出错)。
+  global_dc_gateway.created_time
+    string    创建时间。
   global_dc_gateway.updated_time
     string    更新时间。
+  global_dc_gateway.address_family
+    string    网关的地址簇，IPv4或者ipv6和IPv4双栈
+    - ipv4
+    - dual
   request_id
     string    请求ID。
 ```
@@ -132,35 +126,7 @@ hcloud DC UpdateGlobalDcGateway --cli-profile=profileName --cli-jsonInput=reques
 
 ```json
 {
-  "global_dc_gateway": {
-    "address_family": "ipv4",
-    "admin_state_up": true,
-    "available_peer_link_count": 5,
-    "bgp_asn": "65001",
-    "created_time": "2022-04-27T01:54:50.632Z",
-    "current_peer_link_count": 2,
-    "description": "global-dc-gateway-to-bj-region",
-    "enterprise_project_id": "3cc6930f-f1d1-4172-a572-336eac9d2689",
-    "global_center_network_id": "9ee69ef0-f1d1-4172-a572-336eac9d2689",
-    "id": "deddb081-a65b-4d3f-881a-c6a60114e9ad",
-    "locales": {
-      "en_us": "hangzhou-Odin",
-      "zh_cn": "杭州奥丁"
-    },
-    "location_name": "北京-中金",
-    "name": "global-dc-gateway-name",
-    "reason": "global-dc-gateway-to-bj-region",
-    "region_id": "cn-north4",
-    "status": "ACTIVE",
-    "tags": [
-      {
-        "key": "key",
-        "value": "value"
-      }
-    ],
-    "tenant_id": "cef6293371db41929ffd7459d5fd6e01",
-    "updated_time": "2022-04-28T01:54:50.632Z"
-  },
+  "global_dc_gateway": "string",
   "request_id": "55ed3599-d48a-4573-b6e7-0af2817dd229"
 }
 ```

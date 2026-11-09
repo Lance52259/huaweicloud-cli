@@ -48,8 +48,8 @@ hcloud AOS UpdateTemplateMetadata --skeleton
 ```json
 {
   "body": {
-    "template_description": "value",
-    "template_id": "value"
+    "template_description": "string",
+    "template_id": "string"
   },
   "path": {
     "project_id": "value",

@@ -148,31 +148,31 @@ hcloud RDS CreateSubscription --skeleton
         },
         "job_schedule": {
           "daily_frequency": {
-            "active_end_time": "value",
-            "active_start_time": "value",
-            "freq_interval_unit": "value",
-            "freq_subday_interval": 1,
-            "freq_subday_type": "value"
+            "active_end_time": "23:59:59",
+            "active_start_time": "01:00:59",
+            "freq_interval_unit": "minute",
+            "freq_subday_interval": "10",
+            "freq_subday_type": "once"
           },
           "duration": {
-            "active_end_date": "value",
-            "active_start_date": "value"
+            "active_end_date": "2099-12-31",
+            "active_start_date": "2023-01-01"
           },
           "frequency": {
-            "freq_interval": 1,
-            "freq_interval_day_monthly": 1,
-            "freq_interval_monthly": "value",
+            "freq_interval": "5",
+            "freq_interval_day_monthly": "31",
+            "freq_interval_monthly": "weekday",
             "freq_interval_weekly": [
               {}
             ],
-            "freq_relative_interval_monthly": "value",
-            "freq_type": "value"
+            "freq_relative_interval_monthly": "fourth",
+            "freq_type": "daily"
           },
-          "id": "value",
+          "id": "7be09cc4-c269-4f3a-9539-aaf2b40d79a0",
           "job_schedule_type": "value",
           "one_time_occurrence": {
-            "active_start_date": "value",
-            "active_start_time": "value"
+            "active_start_date": "2023-01-01",
+            "active_start_time": "01:00:59"
           }
         },
         "local_subscription": {
@@ -182,11 +182,11 @@ hcloud RDS CreateSubscription --skeleton
         "publication_subscription": {
           "subscription_instance_id": "value",
           "user_info": {
-            "login_user_name": "value",
-            "login_user_password": "value",
-            "server_ip": "value",
-            "server_name": "value",
-            "server_port": 1
+            "login_user_name": "rdsuser",
+            "login_user_password": "password",
+            "server_ip": "192.168.0.1",
+            "server_name": "MSSQL-DAF72D40\\MSSQL2017STD",
+            "server_port": "1433"
           }
         },
         "subscription_database": "value",

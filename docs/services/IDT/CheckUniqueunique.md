@@ -46,11 +46,11 @@ hcloud IDT CheckUniqueunique --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
-      "key": "value",
-      "value": "value"
+      "id": 0,
+      "key": "string",
+      "value": "string"
     }
   },
   "path": {

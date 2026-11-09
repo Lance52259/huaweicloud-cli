@@ -56,11 +56,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "ip_list": [
       {
-        "description": "value",
-        "ip": "value"
+        "description": "string",
+        "ip": "string"
       }
     ],
-    "type": "value"
+    "type": "black"
   },
   "path": {
     "instance_id": "value",

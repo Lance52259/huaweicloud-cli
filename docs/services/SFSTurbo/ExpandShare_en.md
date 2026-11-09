@@ -59,10 +59,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "extend": {
       "bss_param": {
-        "is_auto_pay": 1
+        "is_auto_pay": 0
       },
-      "new_bandwidth": 1,
-      "new_size": 1
+      "new_bandwidth": 0,
+      "new_size": 0
     }
   },
   "path": {

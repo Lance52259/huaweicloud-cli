@@ -82,6 +82,16 @@ hcloud APIG ListApisNotBoundWithSignatureKeyV2/v2 --cli-profile=profileName --cl
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N]
+    array<string>    API list.
+```
 
 ## Output Examples
 

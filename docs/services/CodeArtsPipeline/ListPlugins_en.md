@@ -93,10 +93,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "business_type": [
       {}
     ],
-    "maintainer": "value",
-    "plugin_attribution": "value",
-    "plugin_name": "value",
-    "regex_name": "value"
+    "maintainer": "string",
+    "plugin_attribution": "official",
+    "plugin_name": "string",
+    "regex_name": "string"
   },
   "path": {
     "domain_id": "value"

@@ -46,11 +46,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "certificate_id": "value",
+    "certificate_id": "string",
     "host_ids": [
       {}
     ],
-    "policy_id": "value"
+    "policy_id": "string"
   },
   "path": {
     "project_id": "value"

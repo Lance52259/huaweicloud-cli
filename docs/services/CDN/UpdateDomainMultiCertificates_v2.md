@@ -64,20 +64,20 @@ hcloud CDN UpdateDomainMultiCertificates/v2 --skeleton
 {
   "body": {
     "https": {
-      "access_origin_way": 1,
-      "cert_name": "value",
-      "certificate": "value",
-      "certificate_type": 1,
-      "domain_name": "value",
+      "access_origin_way": 0,
+      "cert_name": "string",
+      "certificate": "string",
+      "certificate_type": 0,
+      "domain_name": "string",
       "force_redirect_config": {
-        "redirect_type": "value",
-        "switch": 1
+        "redirect_type": "string",
+        "switch": 0
       },
-      "force_redirect_https": 1,
-      "http2": 1,
-      "https_switch": 1,
-      "private_key": "value",
-      "scm_certificate_id": "value"
+      "force_redirect_https": 0,
+      "http2": 0,
+      "https_switch": 0,
+      "private_key": "string",
+      "scm_certificate_id": "string"
     }
   },
   "query": {
@@ -98,6 +98,42 @@ hcloud CDN UpdateDomainMultiCertificates/v2 --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  https.domain_name
+    string    域名列表。
+  https.https_switch
+    integer    https开关(0："关闭"；1："设置证书")。
+  https.access_origin_way
+    integer    回源方式:1："回源跟随"；2："HTTP"(默认)，3：https（自建）。
+  https.force_redirect_https
+    integer    强制跳转HTTPS（0：不强制；1：强制） 。
+  https.force_redirect_config.switch
+    integer    强制跳转开关。1打开。0关闭。
+  https.force_redirect_config.redirect_type
+    string    强制跳转类型。http：强制跳转HTTP。https：强制跳转HTTPS。
+  https.http2
+    integer    http2.0（0：关闭；1：开启）
+  https.cert_name
+    string    证书名称。
+  https.certificate
+    string    证书内容。
+  https.certificate_type
+    integer    证书类型。取值意义：
+    - 0：自有证书
+    - 2：SCM证书
+  https.expiration_time
+    integer    证书过期时间。
+  status
+    string    执行结果，success，fail
+  result.[N].domain_name
+    string    域名名称
+  result.[N].status
+    string    执行结果，success，fail
+  result.[N].reason
+    string    失败原因
+```
 
 ## 输出示例
 

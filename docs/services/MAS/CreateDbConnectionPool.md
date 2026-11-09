@@ -67,20 +67,20 @@ hcloud MAS CreateDbConnectionPool --skeleton
     "{*}": {
       "datasource": {
         "{*}": {
-          "cloud": "value",
-          "region": "value",
-          "schema": "value",
-          "server": "value"
+          "cloud": "string",
+          "region": "string",
+          "schema": "string",
+          "server": "string"
         }
       },
       "router": {
         "nodes": {
           "{*}": {
-            "azs": "value",
-            "cloud": "value",
-            "load_balance": "value",
-            "master": "value",
-            "region": "value",
+            "azs": "string",
+            "cloud": "string",
+            "load_balance": "string",
+            "master": "string",
+            "region": "string",
             "slaves": [
               {}
             ]
@@ -89,7 +89,7 @@ hcloud MAS CreateDbConnectionPool --skeleton
         "retry": {
           "{*}": "value"
         },
-        "route-algorithm": "value"
+        "route-algorithm": "string"
       }
     }
   },

@@ -76,37 +76,37 @@ hcloud AgentArts ListOpsTrace --skeleton
 ```json
 {
   "body": {
-    "end_time": 1,
+    "end_time": "1754364381000",
     "filter": [
       {
-        "name": "value",
-        "operator": "value",
-        "value": "value"
+        "name": "UserId",
+        "operator": "equal",
+        "value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66"
       }
     ],
-    "filter_sign": "value",
-    "input": "value",
+    "filter_sign": "and",
+    "input": "123",
     "label": {
       "{*}": "value"
     },
     "label_filter": [
       {
-        "label_name": "value",
-        "label_value": "value",
-        "operator": "value"
+        "label_name": "trace_id",
+        "label_value": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+        "operator": "equal"
       }
     ],
-    "like": 1,
-    "output": "value",
+    "like": 0,
+    "output": "456",
     "page_no": 1,
-    "page_size": 1,
-    "resource_id": "value",
-    "resource_type": "value",
-    "session_id": "value",
-    "span_type": "value",
-    "start_time": 1,
-    "status_code": "value",
-    "trace_id": "value"
+    "page_size": 10,
+    "resource_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "resource_type": "agent",
+    "session_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66",
+    "span_type": "root",
+    "start_time": "1719804381000",
+    "status_code": "STATUS_CODE_OK",
+    "trace_id": "000b2b01-6279-4c7a-a4e5-08fdca69cc66"
   }
 }
 ```

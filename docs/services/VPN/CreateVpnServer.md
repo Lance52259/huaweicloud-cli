@@ -21,6 +21,8 @@
     optional    string    header    幂等性标识
   --p2c_vgw_id
     required    string    path    P2C VPN网关实例ID
+  --vpn_server
+    required    string    body    服务端请求对象
   --vpn_server.client_cidr
     required    string    body    客户端网段
   --vpn_server.local_subnets.[N]
@@ -69,32 +71,32 @@ hcloud VPN CreateVpnServer --skeleton
 {
   "body": {
     "vpn_server": {
-      "client_auth_type": "value",
+      "client_auth_type": "CERT",
       "client_ca_certificates": [
         {
-          "content": "value",
-          "name": "value"
+          "content": "-----BEGIN CERTIFICATE-----\nXXXXXXXXXXXXXXXXXXXXXXXXXXX\n-----END CERTIFICATE-----",
+          "name": "client_ca_8sux3d"
         }
       ],
-      "client_cidr": "value",
+      "client_cidr": "172.16.0.1/24",
       "dns_servers": [
         {}
       ],
-      "idp_name": "value",
+      "idp_name": "string",
       "local_subnets": [
         {}
       ],
       "server_certificate": {
-        "id": "value",
-        "source": "value"
+        "id": "scsxxx9545502xxx",
+        "source": "CCM"
       },
       "ssl_options": {
-        "encryption_algorithm": "value",
-        "is_compressed": true,
-        "port": 1,
-        "protocol": "value"
+        "encryption_algorithm": "AES-128-GCM",
+        "is_compressed": false,
+        "port": 443,
+        "protocol": "TCP"
       },
-      "tunnel_protocol": "value"
+      "tunnel_protocol": "SSL"
     }
   },
   "path": {
@@ -119,12 +121,10 @@ hcloud VPN CreateVpnServer --cli-profile=profileName --cli-jsonInput=request.jso
 成功响应（HTTP 201）字段：
 
 ```text
-  request_id
-    string    请求id
-  vpn_server
-    object    VPN服务端
   vpn_server.id
     string    VPN服务端 ID
+  request_id
+    string    请求id
 ```
 
 ## 输出示例

@@ -89,9 +89,9 @@ hcloud GaussDBforopenGauss ListSqlRecommendRules --skeleton
 ```json
 {
   "body": {
-    "recommend_count": 1,
-    "recommend_type": "value",
-    "use_ops_tunnel": true
+    "recommend_count": 10,
+    "recommend_type": "all",
+    "use_ops_tunnel": false
   },
   "path": {
     "instance_id": "value",

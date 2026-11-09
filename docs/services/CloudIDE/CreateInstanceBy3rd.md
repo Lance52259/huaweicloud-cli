@@ -64,22 +64,22 @@ hcloud CloudIDE CreateInstanceBy3rd --skeleton
 ```json
 {
   "body": {
-    "arch": "value",
-    "cpu_memory": "value",
-    "description": "value",
-    "instance_name": "value",
-    "instance_user_domain_id": "value",
-    "instance_user_id": "value",
-    "is_temporary": true,
+    "arch": "x86",
+    "cpu_memory": "2U4G",
+    "description": "test",
+    "instance_name": "test",
+    "instance_user_domain_id": "6251b1ee539f4c02ad4b83daeda81633",
+    "instance_user_id": "0dc311a468024ad5bf18591c8361272a",
+    "is_temporary": false,
     "plugins": [
       {
-        "attribute": "value",
-        "name": "value"
+        "attribute": "string",
+        "name": "string"
       }
     ],
-    "pvc_quantity": "value",
-    "refresh_time": "value",
-    "stack_id": "value"
+    "pvc_quantity": "5GB",
+    "refresh_time": "30",
+    "stack_id": "all"
   },
   "query": {
     "instance_label": "value"

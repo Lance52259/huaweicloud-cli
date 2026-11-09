@@ -51,8 +51,8 @@ hcloud SFSTurbo UpdateObsTargetPolicy --skeleton
         "events": [
           {}
         ],
-        "prefix": "value",
-        "suffix": "value"
+        "prefix": "string",
+        "suffix": "string"
       }
     }
   },

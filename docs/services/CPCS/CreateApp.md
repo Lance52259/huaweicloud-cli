@@ -48,12 +48,12 @@ hcloud CPCS CreateApp --skeleton
 ```json
 {
   "body": {
-    "app_name": "value",
-    "description": "value",
-    "subnet_id": "value",
-    "subnet_name": "value",
-    "vpc_id": "value",
-    "vpc_name": "value"
+    "app_name": "string",
+    "description": "string",
+    "subnet_id": "string",
+    "subnet_name": "string",
+    "vpc_id": "string",
+    "vpc_name": "string"
   },
   "path": {
     "project_id": "value"

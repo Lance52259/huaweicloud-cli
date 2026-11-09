@@ -49,7 +49,7 @@ hcloud Workspace UpdateSubnetBandwidthControlList --skeleton
     "add_control_list": [
       {}
     ],
-    "control_mode": "value",
+    "control_mode": "BLACK",
     "remove_control_list": [
       {}
     ]

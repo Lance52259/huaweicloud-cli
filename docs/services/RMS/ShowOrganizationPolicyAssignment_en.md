@@ -32,6 +32,46 @@ hcloud RMS ShowOrganizationPolicyAssignment --cli-profile=profileName --organiza
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  owner_id
+    string    Specifies the organization assignment creator.
+  organization_id
+    string    Specifies the organization ID.
+  organization_policy_assignment_urn
+    string    Specifies the unique ID of the organization assignment.
+  organization_policy_assignment_id
+    string    Specifies the organization assignment ID.
+  organization_policy_assignment_name
+    string    Specifies the organization assignment name.
+  excluded_accounts.[N]
+    array<string>    Specifies the accounts excluded from the assignment.
+  description
+    string    Specifies the description information.
+  period
+    string    Specifies the trigger period.
+  policy_filter.region_id
+    string    Specifies the region ID.
+  policy_filter.resource_provider
+    string    Specifies the provider name.
+  policy_filter.resource_type
+    string    Specifies the resource type.
+  policy_filter.resource_id
+    string    Specifies the resource ID.
+  policy_filter.tag_key
+    string    Specifies the tag key.
+  policy_filter.tag_value
+    string    Specifies the tag value.
+  parameters.{*}.value
+    object    Specifies the value of the policy assignment parameter.
+  policy_definition_id
+    string    Specifies the policy ID.
+  created_at
+    string    Specifies the creation time.
+  updated_at
+    string    Specifies the update time.
+```
 
 ## Output Examples
 

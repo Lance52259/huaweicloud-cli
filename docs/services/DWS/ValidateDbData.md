@@ -51,7 +51,7 @@ hcloud DWS ValidateDbData --skeleton
     "data": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "cluster_id": "value",

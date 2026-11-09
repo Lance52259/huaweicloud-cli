@@ -45,9 +45,9 @@ hcloud RMS UpdateStoredQuery --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "expression": "value",
-    "name": "value"
+    "description": "string",
+    "expression": "string",
+    "name": "string"
   },
   "path": {
     "domain_id": "value",
@@ -71,16 +71,16 @@ hcloud RMS UpdateStoredQuery --cli-profile=profileName --cli-jsonInput=request.j
 成功响应（HTTP 200）字段：
 
 ```text
-  created
-    string    ResourceQL 创建时间
-  description
-    string    ResourceQL 描述
-  expression
-    string    ResourceQL 表达式
   id
     string    ResourceQL ID
   name
     string    ResourceQL 名字
+  description
+    string    ResourceQL 描述
+  expression
+    string    ResourceQL 表达式
+  created
+    string    ResourceQL 创建时间
   updated
     string    ResourceQL 更新时间
 ```

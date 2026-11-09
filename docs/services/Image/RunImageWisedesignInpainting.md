@@ -59,8 +59,8 @@ hcloud Image RunImageWisedesignInpainting --skeleton
 ```json
 {
   "body": {
-    "image_base64": "value",
-    "image_url": "value",
+    "image_base64": "/9j/4AAQSkZJRgABAgEASABIAAD/4RFZRXhpZgAATU0AKgAAAAgABwESAA...",
+    "image_url": "",
     "polygon_coord": [
       {}
     ]

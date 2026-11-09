@@ -144,37 +144,37 @@ hcloud MetaStudio CreatePhotoDigitalHumanVideo --skeleton
   "body": {
     "authorize_use_human_image": true,
     "background_music_config": {
-      "music_asset_id": "value",
-      "volume": 1
+      "music_asset_id": "a5d295cdb345c11bd9f36bc22ced3a7b",
+      "volume": 0
     },
     "callback_config": {
-      "auth_type": "value",
-      "callback_url": "value",
-      "key": "value"
+      "auth_type": "NONE",
+      "callback_url": "string",
+      "key": "string"
     },
-    "human_image": "value",
-    "id_card_image1": "value",
-    "id_card_image2": "value",
+    "human_image": "/9j/4AAQSkZJRgABAQEAYABg...",
+    "id_card_image1": "/9j/4AAQSkZJRgABAQEAYABg...",
+    "id_card_image2": "/9j/4AAQSkZJRgABAQEAYABg...",
     "output_asset_config": {
-      "asset_name": "value"
+      "asset_name": "string"
     },
     "review_config": {
       "no_need_review": true
     },
-    "script_id": "value",
+    "script_id": "2340518bf885433b88e135dd744d5b27",
     "shoot_scripts": [
       {}
     ],
     "video_config": {
-      "bitrate": 1,
-      "codec": "value",
-      "frame_rate": "value"
+      "bitrate": 0,
+      "codec": "H264",
+      "frame_rate": "24"
     },
     "voice_config": {
-      "pitch": 1,
-      "speed": 1,
-      "voice_asset_id": "value",
-      "volume": 1
+      "pitch": 0,
+      "speed": 0,
+      "voice_asset_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+      "volume": 0
     }
   },
   "path": {

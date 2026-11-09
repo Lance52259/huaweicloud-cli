@@ -55,12 +55,12 @@ hcloud RabbitMQ CreateQueue --skeleton
 {
   "body": {
     "auto_delete": true,
-    "dead_letter_exchange": "value",
-    "dead_letter_routing_key": "value",
+    "dead_letter_exchange": "string",
+    "dead_letter_routing_key": "string",
     "durable": true,
-    "lazy_mode": "value",
-    "message_ttl": 1,
-    "name": "value"
+    "lazy_mode": "string",
+    "message_ttl": 0,
+    "name": "string"
   },
   "path": {
     "instance_id": "value",

@@ -72,24 +72,24 @@ hcloud VPC CreateAddressGroup/v3 --skeleton
 {
   "body": {
     "address_group": {
-      "description": "value",
-      "enterprise_project_id": "value",
+      "description": "string",
+      "enterprise_project_id": "string",
       "ip_extra_set": [
         {
-          "ip": "value",
-          "remarks": "value"
+          "ip": "string",
+          "remarks": "string"
         }
       ],
       "ip_set": [
         {}
       ],
-      "ip_version": 1,
-      "max_capacity": 1,
-      "name": "value",
+      "ip_version": 0,
+      "max_capacity": 0,
+      "name": "string",
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ]
     },

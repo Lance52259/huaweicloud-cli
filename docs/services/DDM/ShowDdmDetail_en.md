@@ -45,6 +45,396 @@ hcloud DDM ShowDdmDetail --cli-profile=profileName --project_id=value --instance
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].actions.[N].action
+    string    **Parameter Explanation**：
+    
+    Lock
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].admin_user_name
+    string    **Parameter Explanation**：
+    
+    Administrator account.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].alias
+    string    **Parameter Explanation**：
+    
+    Instance alias.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].bpdomain_id
+    string    **Parameter Explanation**：
+    
+    bpdomain_id。
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].cluster_mode
+    string    **Parameter Explanation**：
+    
+    Cluster mode.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].create_at
+    string    **Parameter Explanation**：
+    
+    Creation time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].create_fail_error_code
+    string    **Parameter Explanation**：
+    
+    Create failure reason code.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].datastore_type
+    string    **Parameter Explanation**：
+    
+    Database type.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].datastore_version
+    string    **Parameter Explanation**：
+    
+    Database version.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].degrade_version_available
+    boolean    **Parameter Explanation**：
+    
+    whether version can be downgraded
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].delete_at
+    string    **Parameter Explanation**：
+    
+    Delete the time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].eip_binding_info
+    object    **Parameter Explanation**：
+    
+    Bind the eip information.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].enable_ssl
+    integer    **Parameter Explanation**：
+    
+    if support SSL.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].extend_map.{*}
+    string    **Parameter Explanation**：
+    
+    Other information.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].frozen_time
+    string    **Parameter Explanation**：
+    
+    Freeze the time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].endpoint
+    string    **Parameter Explanation**：
+    
+    Group IP.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].extend_map.{*}
+    string    **Parameter Explanation**：
+    
+    Other information.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].id
+    string    **Parameter Explanation**：
+    
+    Group ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].ipv6_endpoint
+    string    **Parameter Explanation**：
+    
+    ipv6。
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].is_default_group
+    boolean    **Parameter Explanation**：
+    
+    if is default group
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].load_balance
+    boolean    **Parameter Explanation**：
+    
+    Load balancing.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].name
+    string    **Parameter Explanation**：
+    
+    Name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].node_count
+    integer    **Parameter Explanation**：
+    
+    Number of nodes.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].actions.[N].action
+    string    **Parameter Explanation**：
+    
+    Lock
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].az_code
+    string    **Parameter Explanation**：
+    
+    Availability zone code.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].id
+    string    **Parameter Explanation**：
+    
+    Node ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].name
+    string    **Parameter Explanation**：
+    
+    Name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].status
+    string    **Parameter Explanation**：
+    
+    Status.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].nodes.[N].subnet_id
+    string    **Parameter Explanation**：
+    
+    Subnet ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].groups.[N].role
+    string    **Parameter Explanation**：
+    
+    Role.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].id
+    string    **Parameter Explanation**：
+    
+    Instance ID, this parameter serves as the unique identifier for the instance.
+    
+    **Parameter Range**：
+    
+    It can only consist of English letters and numbers, with the suffix "in09" and a total length of 36 characters.
+  instances.[N].is_frozen
+    boolean    **Parameter Explanation**：
+    
+    if be frozen
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].name
+    string    **Parameter Explanation**：
+    
+    Instance name.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].new_version_available
+    boolean    **Parameter Explanation**：
+    
+    whether version upgrade
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].only_default_group
+    boolean    **Parameter Explanation**：
+    
+    whether only the default group
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].order_id
+    string    **Parameter Explanation**：
+    
+    Order ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].pay_model
+    string    **Parameter Explanation**：
+    
+    Payment model.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].period
+    integer    **Parameter Explanation**：
+    
+    Cycle.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].port
+    string    **Parameter Explanation**：
+    
+    Port.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].project_id
+    string    **Parameter Explanation**:
+    
+    The project ID of the tenant in a specific Region.
+    
+    For the method to obtain it, please refer to [Obtain Project ID](https://support.huaweicloud.com/api-ddm/ddm_api_01_0063.html).
+    
+    **Constraints**:
+    
+    Not applicable.
+    
+    **Value Range**:
+    
+    Can only consist of English letters and numbers, and the length is 32 characters.
+    
+    **Default Value**:
+    
+    Not applicable.
+  instances.[N].public_ip
+    string    **Parameter Explanation**：
+    
+    Public IP.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].rollback_version_available
+    boolean    **Parameter Explanation**：
+    
+    whether version can be rolled back
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].status
+    string    **Parameter Explanation**：
+    
+    Status.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].tags_info
+    object    **Parameter Explanation**：
+    
+    Label information.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].time_zone
+    string    **Parameter Explanation**：
+    
+    Time zone.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].update_at
+    string    **Parameter Explanation**：
+    
+    Update time.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+  instances.[N].user_id
+    string    **Parameter Explanation**：
+    
+    Account ID.
+    
+    **Parameter Range**：
+    
+    Not applicable.
+```
 
 ## Output Examples
 

@@ -36,16 +36,62 @@ hcloud CloudPond ShowNetworkDevice/v2 --cli-profile=profileName --domain_id=valu
 成功响应（HTTP 200）字段：
 
 ```text
-  network_device
-    string    -
-  network_device.created_at
-    string    创建时间
+  network_device.id
+    string    网络设备资源ID
   network_device.domain_id
     string    账号ID
   network_device.edge_site_id
     string    站点ID
-  network_device.id
-    string    网络设备资源ID
+  network_device.name
+    string    名称
+  network_device.status
+    string    - PENDING_PAYMENT：待支付
+    - DELIVERING：交付中
+    - USING：使用中
+  network_device.offering_id
+    string    商品ID
+  network_device.spec.id
+    string    网络设备规格ID
+  network_device.spec.name
+    string    网络设备规格名称。
+  network_device.spec.power
+    integer    设备功率。单位：w
+  network_device.spec.unit
+    integer    设备高度。U位数。
+  network_device.spec.performance_type
+    string    用途
+  network_device.market_options.charge_mode
+    string    计费模式。
+    - prepaid：包周期
+  network_device.market_options.prepaid_options.order_id
+    string    订单ID
+  network_device.market_options.prepaid_options.product_id
+    string    产品ID
+  network_device.market_options.prepaid_options.pay_mode
+    string    包周期付款类型
+    - FULL: 全预付
+    - HALF：半预付
+    - PAID_BY_YEAR：按年付费
+    - ZERO_PAID_BY_YEAR：零预付-按年
+  network_device.market_options.strategies.[N].status
+    string    运维状态说明：
+    - FREEZE - 已冻结
+  network_device.market_options.strategies.[N].scene
+    string    资源运营状态场景：
+    ARREAR：欠费场景
+    POLICE：公安场景
+    ILLEGAL：违规场景
+    VERIFY：客户未实名认证冻结场景
+  network_device.market_options.strategies.[N].effect
+    string    资源运营功能：
+    DELETABLE：可删除
+    UNDELETABLE：不可删除
+  network_device.product_info.cloud_service_type
+    string    云服务类型
+  network_device.product_info.resource_type
+    string    资源类型
+  network_device.product_info.resource_spec_code
+    string    资源编码
   network_device.location
     string    -
   network_device.location.rack_id
@@ -54,52 +100,8 @@ hcloud CloudPond ShowNetworkDevice/v2 --cli-profile=profileName --domain_id=valu
     integer    起始U位
   network_device.location.unit
     integer    U位数
-  network_device.market_options
-    string    -
-  network_device.market_options.charge_mode
-    string    -
-  network_device.market_options.prepaid_options
-    string    -
-  network_device.market_options.prepaid_options.order_id
-    string    订单ID
-  network_device.market_options.prepaid_options.pay_mode
-    string    -
-  network_device.market_options.prepaid_options.product_id
-    string    产品ID
-  network_device.market_options.strategies
-    array    销售策略列表
-  network_device.market_options.strategies.effect
-    string    -
-  network_device.market_options.strategies.scene
-    string    -
-  network_device.market_options.strategies.status
-    string    -
-  network_device.name
-    string    名称
-  network_device.offering_id
-    string    商品ID
-  network_device.product_info
-    string    -
-  network_device.product_info.cloud_service_type
-    string    云服务类型
-  network_device.product_info.resource_spec_code
-    string    资源编码
-  network_device.product_info.resource_type
-    string    资源类型
-  network_device.spec
-    string    -
-  network_device.spec.id
-    string    网络设备规格ID
-  network_device.spec.name
-    string    网络设备规格名称。
-  network_device.spec.performance_type
-    string    用途
-  network_device.spec.power
-    integer    设备功率。单位：w
-  network_device.spec.unit
-    integer    设备高度。U位数。
-  network_device.status
-    string    -
+  network_device.created_at
+    string    创建时间
   network_device.updated_at
     string    更新时间
 ```

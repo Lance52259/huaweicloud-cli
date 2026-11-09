@@ -99,12 +99,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "end_offset": 1,
-    "level": "value",
-    "limit": 1,
-    "offset": 1,
-    "sort": "value",
-    "start_offset": 1
+    "end_offset": 0,
+    "level": "",
+    "limit": 0,
+    "offset": 0,
+    "sort": "",
+    "start_offset": 0
   },
   "path": {
     "job_run_id": "value",

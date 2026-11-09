@@ -59,21 +59,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
           {}
         ],
         "token": {
-          "id": "value"
+          "id": "MIIatAYJKoZIhvcNAQcCoIIapTCCGqECAQExDTALB..."
         }
       },
       "scope": {
         "domain": {
-          "id": "value",
-          "name": "value"
+          "id": "0b95b78b67fa045b38104c12fb...",
+          "name": "IAMDomain"
         },
         "project": {
           "domain": {
-            "id": "value",
-            "name": "value"
+            "id": "0b95b78b67fa045b38104c12fb...",
+            "name": "IAMDomain"
           },
-          "id": "value",
-          "name": "value"
+          "id": "0b95b78b67fa045b38104c12fb...",
+          "name": "string"
         }
       }
     }

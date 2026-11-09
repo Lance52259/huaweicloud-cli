@@ -54,12 +54,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       {
         "databases": [
           {
-            "name": "value",
+            "name": "string",
             "readonly": true
           }
         ],
-        "host": "value",
-        "name": "value"
+        "host": "string",
+        "name": "string"
       }
     ]
   },

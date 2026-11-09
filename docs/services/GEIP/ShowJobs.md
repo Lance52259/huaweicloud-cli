@@ -19,11 +19,12 @@
   --X-Apig-AppCode
     required    string    header    the jwt token. get it from API-GW service
   --domain_id
-    required    string    path    -
+    required    string    path    租户账号ID，获取租户账号ID请参见[租户账号ID](https://support.huaweicloud.com/api-iam/iam_17_0002.html)
   --job_id
     required    string    path    job_id
-  --fields.[N]
-    optional    array<string>    query    -
+  --fields
+    optional    array    query    - 功能说明：展示字段
+    - 约束：若选择了展示字段，则响应体只会返回选中的字段返回
 ```
 
 ## 请求示例
@@ -47,7 +48,7 @@ hcloud GEIP ShowJobs --skeleton
     "job_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -66,6 +67,30 @@ hcloud GEIP ShowJobs --cli-profile=profileName --cli-jsonInput=request.json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  request_id
+    string    本次请求的编号
+  job
+    string    job对象
+  job.id
+    string    Job的ID
+  job.action
+    string    处理规则
+  job.status
+    string    状态
+  job.error_task
+    string    error_task
+  job.error_code
+    string    error_code
+  job.error_message
+    string    error_message
+  job.start_time
+    string    起始时间
+  job.end_time
+    string    结束时间
+```
 
 ## 输出示例
 

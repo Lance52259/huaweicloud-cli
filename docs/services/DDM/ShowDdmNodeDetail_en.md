@@ -57,15 +57,7 @@ Successful response (HTTP 200) fields:
 ### Successful response example (HTTP 200)
 
 ```json
-{
-  "az_code": "string",
-  "group_id": "string",
-  "id": "string",
-  "name": "string",
-  "private_ip": "string",
-  "status": "string",
-  "subnet_id": "string"
-}
+"string"
 ```
 ### Error response example (HTTP 400)
 

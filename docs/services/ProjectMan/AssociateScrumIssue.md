@@ -83,9 +83,9 @@ hcloud ProjectMan AssociateScrumIssue --skeleton
     "associatedIssueIdList": [
       {}
     ],
-    "attachProjectUUId": "value",
-    "issueId": 1,
-    "projectUUId": "value",
+    "attachProjectUUId": "45fba8eff9f3492585ce846767028f73",
+    "issueId": 71058791,
+    "projectUUId": "45fba8eff9f3492585ce846767028f73",
     "unassociatedIssueIdList": [
       {}
     ]

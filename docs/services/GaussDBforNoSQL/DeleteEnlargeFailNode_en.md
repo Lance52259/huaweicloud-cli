@@ -33,6 +33,12 @@ hcloud GaussDBforNoSQL DeleteEnlargeFailNode --cli-profile=profileName --project
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  job_id
+    string    Task ID.
+```
 
 ## Output Examples
 
@@ -41,22 +47,6 @@ hcloud GaussDBforNoSQL DeleteEnlargeFailNode --cli-profile=profileName --project
 ```json
 {
   "job_id": "4008c8914b624785a02ab7966d4d"
-}
-```
-### Error response example (HTTP 400)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
-### Error response example (HTTP 500)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

@@ -42,6 +42,68 @@ hcloud CodeArtsRepo ListFileBlameLines/v4 --cli-profile=profileName --repository
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].commit.id
+    string    id
+  [N].commit.message
+    string    Message
+  [N].commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  [N].commit.authored_date
+    string    Time when the branch was created.
+  [N].commit.author_name
+    string    Creator name
+  [N].commit.author_email
+    string    Creator's email.
+  [N].commit.committed_date
+    string    Code commit date and time
+  [N].commit.committer_name
+    string    Committer name
+  [N].commit.committer_email
+    string    Committer email
+  [N].commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  [N].commit.verification_status
+    integer    Verification status
+  [N].commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  [N].commit.name
+    string    Username
+  [N].commit.gpg_nick_name
+    string    Alias
+  [N].commit.gpg_tenant_name
+    string    Tenant name
+  [N].commit.gpg_user_name
+    string    Information about a specific GPG user
+  [N].avatar_url
+    string    **Definition**
+    Profile picture link.
+    **Range**
+    N/A
+  [N].lines.[N].lineNO
+    integer    **Definition**
+    Number of lines in the file.
+  [N].lines.[N].content
+    string    **Definition**
+    Code line content.
+  [N].nick_name
+    string    **Definition**
+    Alias
+    **Range**
+    N/A
+  [N].tenant_name
+    string    **Definition**
+    Tenant name.
+    **Range**
+    N/A
+  [N].user_name
+    string    **Definition**
+    Username.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 

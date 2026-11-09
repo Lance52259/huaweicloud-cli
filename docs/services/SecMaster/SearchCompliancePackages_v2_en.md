@@ -71,12 +71,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "limit": 1,
-    "name": "value",
-    "offset": 1,
-    "state": 1,
-    "type": 1
+    "description": "OS configuration baseline description.",
+    "limit": 10,
+    "name": "OS Configuration Baseline",
+    "offset": 10,
+    "state": "OS configuration baseline description.",
+    "type": "OS configuration baseline description."
   },
   "path": {
     "project_id": "value",

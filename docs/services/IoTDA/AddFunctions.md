@@ -54,10 +54,10 @@ hcloud IoTDA AddFunctions --skeleton
 ```json
 {
   "body": {
-    "app_id": "value",
-    "description": "value",
-    "product_id": "value",
-    "urn": "value"
+    "app_id": "0ab87ceecbfc49acbcc8d5acdef3c68c",
+    "description": "xxx",
+    "product_id": "5ba24f5ebbe8f56f5a14f605",
+    "urn": "urn:fss:cn-north-4:46b6f338fc3445b8846c71dfb1fbd9e8:function:java:codecFunc"
   },
   "path": {
     "project_id": "value"

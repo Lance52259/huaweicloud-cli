@@ -50,13 +50,13 @@ hcloud KooMessage ListAimTemplateReports --skeleton
 ```json
 {
   "body": {
-    "begin_time": "value",
-    "end_time": "value",
+    "begin_time": "2019-10-12T07:20:50.52Z",
+    "end_time": "2019-10-12T07:20:50.52Z",
     "factory_type": [
       {}
     ],
-    "limit": 1,
-    "offset": 1,
+    "limit": 10,
+    "offset": 10,
     "tpl_ids": [
       {}
     ]

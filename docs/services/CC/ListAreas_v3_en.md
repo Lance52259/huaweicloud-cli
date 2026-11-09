@@ -35,6 +35,20 @@ hcloud CC ListAreas/v3 --cli-profile=profileName --domain_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  page_info.next_marker
+    string    Backward pagination identifier.
+  page_info.previous_marker
+    string    Forward pagination identifier.
+  page_info.current_count
+    integer    Number of the resources in the current list.
+  areas.[N]
+    array<string>    Supported geographic region.
+```
 
 ## Output Examples
 

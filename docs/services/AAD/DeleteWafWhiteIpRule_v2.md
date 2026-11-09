@@ -41,11 +41,11 @@ hcloud AAD DeleteWafWhiteIpRule/v2 --skeleton
 ```json
 {
   "body": {
-    "domain_name": "value",
+    "domain_name": "example.com:8080",
     "ids": [
       {}
     ],
-    "overseas_type": 1
+    "overseas_type": 0
   }
 }
 ```

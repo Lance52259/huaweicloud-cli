@@ -85,19 +85,19 @@ hcloud ModelArts CreateNetworkParameterDiagnosisJob --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "name": "value",
+    "end_time": "2025-03-25T21:47:00Z",
+    "name": "InspectionJob-1",
     "nodes": [
       {}
     ],
-    "offering": "value",
-    "pool_name": "value",
+    "offering": "STANDARD",
+    "pool_name": "pool-1",
     "server_ids": [
       {}
     ],
-    "start_time": "value",
-    "train_job_id": "value",
-    "workspace_id": "value"
+    "start_time": "2025-03-25T21:47:00Z",
+    "train_job_id": "train-job-id",
+    "workspace_id": "0"
   },
   "path": {
     "project_id": "value"

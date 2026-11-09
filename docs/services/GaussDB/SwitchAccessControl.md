@@ -47,7 +47,7 @@ hcloud GaussDB SwitchAccessControl --skeleton
 ```json
 {
   "body": {
-    "open_access_control": true
+    "open_access_control": false
   },
   "path": {
     "instance_id": "value",

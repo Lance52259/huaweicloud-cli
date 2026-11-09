@@ -54,10 +54,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "acl_name": "value",
-    "acl_type": "value",
-    "acl_value": "value",
-    "entity_type": "value"
+    "acl_name": "test001",
+    "acl_type": "PERMIT",
+    "acl_value": "192.168.1.5,192.168.10.1",
+    "entity_type": "IP"
   },
   "path": {
     "instance_id": "value",
@@ -78,6 +78,27 @@ hcloud APIG CreateAclStrategyV2/v2 --cli-profile=profileName --cli-jsonInput=req
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  acl_name
+    string    Name.
+  acl_type
+    string    Type.
+    - PERMIT (whitelist)
+    - DENY (blacklist)
+  acl_value
+    string    Access control objects.
+  entity_type
+    string    Object type.
+    - IP
+    - DOMAIN
+    - DOMAIN_ID
+  id
+    string    ID.
+  update_time
+    string    Update time.
+```
 
 ## Output Examples
 

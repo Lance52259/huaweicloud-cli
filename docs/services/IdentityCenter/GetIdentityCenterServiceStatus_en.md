@@ -30,6 +30,14 @@ hcloud IdentityCenter GetIdentityCenterServiceStatus --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  serviceStatus
+    string    IAM Identity Center service instance status.
+  serviceStatusReasons.[N]
+    array<string>    Reason why the IAM Identity Center service instance is in a state.
+```
 
 ## Output Examples
 

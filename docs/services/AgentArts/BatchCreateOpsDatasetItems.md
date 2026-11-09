@@ -135,15 +135,15 @@ hcloud AgentArts BatchCreateOpsDatasetItems --skeleton
           {
             "fields": [
               {
-                "content_type": "value",
-                "id": "value",
-                "key": "value",
+                "content_type": "text",
+                "id": "string",
+                "key": "input",
                 "required": true,
-                "type": "value",
-                "value": "value"
+                "type": "string",
+                "value": "这是用户的输入内容"
               }
             ],
-            "turn_id": "value"
+            "turn_id": "string"
           }
         ]
       }

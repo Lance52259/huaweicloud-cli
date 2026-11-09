@@ -75,6 +75,71 @@ hcloud GA ListEndpoints --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  endpoints.[N].id
+    string    Specifies the endpoint ID.
+  endpoints.[N].resource_id
+    string    Specifies the endpoint ID.
+  endpoints.[N].endpoint_group_id
+    string    Specifies the endpoint group ID.
+  endpoints.[N].resource_type
+    string    -
+  endpoints.[N].resource_type
+    string    The endpoint type. Value range:
+    - **EIP**: EIPs in your account
+    - **ECS**: ECSs on a private network in your account
+    - **ELB**: Load balancers on a private network in your account
+    - **CUSTOM_IP**: Public IP addresses outside the cloud
+    - **CUSTOM_DOMAIN_NAME**: Public domain names outside the cloud
+    - **CUSTOM_EIP**: EIPs in the current region
+  endpoints.[N].status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  endpoints.[N].weight
+    integer    Specifies the weight of the endpoint based on which the listener distributes traffic.
+  endpoints.[N].health_state
+    string    Specifies the health check result of the endpoint. The value can be one of the following:
+    - **INITIAL**: Initial
+    - **HEALTHY**: Healthy
+    - **UNHEALTHY**: Unhealthy
+    - **NO_MONITOR**: Not monitored
+  endpoints.[N].created_at
+    string    Specifies when the endpoint was added.
+  endpoints.[N].updated_at
+    string    Specifies when the endpoint was updated.
+  endpoints.[N].domain_id
+    string    Specifies the tenant ID.
+  endpoints.[N].ip_address
+    string    Specifies the IP address of the endpoint.
+  endpoints.[N].frozen_info.status
+    integer    Specifies the status of a cloud service or resource. The value can be one of the following:
+    - **0**: unfrozen/normal (The cloud service will recover after being unfrozen.)
+    - **1**: frozen (Resources and data will be retained, but the cloud service cannot be used.)
+    - **2**: deleted/terminated (Both resources and data will be cleared.)
+  endpoints.[N].frozen_info.effect
+    integer    Specifies the status of the resource after being frozen. The value can be one of the following:
+    - **1** (default): The resource is frozen and can be released.
+    - **2**: The resource is frozen and cannot be released.
+    - **3**: The resource is frozen and cannot be renewed.
+  endpoints.[N].frozen_info.scene.[N]
+    array<string>    Specifies the service scenarios. The value can be one of the following:
+    - **ARREAR**: The cloud service is in arrears, including expiration of yearly/monthly resources and fee deduction failure of pay-per-use resources.
+    - **POLICE**: The cloud service is frozen for public security.
+    - **ILLEGAL**: The cloud service is frozen due to violation of laws and regulations.
+    - **VERIFY**: The cloud service is frozen because the user fails to pass the real-name authentication.
+    - **PARTNER**: A partner freezes their customer's resources.
+  page_info.next_marker
+    string    Specifies the marker of the next page. If this parameter is left empty, the resource is on the last page.
+  page_info.current_count
+    integer    Specifies the number of resources on the current list.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

@@ -113,71 +113,71 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "condition": "value",
+    "condition": "string",
     "count_filters": [
       {
         "filters": [
           {
-            "field": "value",
-            "group": "value",
-            "match_type": "value",
-            "name": "value",
-            "operator": "value",
-            "priority_type": "value",
+            "field": "title",
+            "group": "g1",
+            "match_type": "up",
+            "name": "title_like",
+            "operator": "in",
+            "priority_type": "up",
             "values": [
               {}
             ]
           }
         ],
-        "name": "value"
+        "name": "filterName"
       }
     ],
     "fields": [
       {}
     ],
     "group_by_filter": {
-      "field": "value",
-      "group": "value",
-      "match_type": "value",
-      "name": "value",
-      "operator": "value",
-      "priority_type": "value",
+      "field": "title",
+      "group": "g1",
+      "match_type": "up",
+      "name": "title_like",
+      "operator": "in",
+      "priority_type": "up",
       "values": [
         {}
       ]
     },
     "int_filters": [
       {
-        "field": "value",
-        "group": "value",
-        "match_type": "value",
-        "name": "value",
-        "operator": "value",
-        "priority_type": "value",
+        "field": "title",
+        "group": "g1",
+        "match_type": "up",
+        "name": "title_like",
+        "operator": "in",
+        "priority_type": "up",
         "values": [
           {}
         ]
       }
     ],
     "sort_filter": {
-      "field": "value",
-      "group": "value",
-      "match_type": "value",
-      "name": "value",
-      "operator": "value",
-      "priority_type": "value",
+      "field": "title",
+      "group": "g1",
+      "match_type": "up",
+      "name": "title_like",
+      "operator": "in",
+      "priority_type": "up",
       "values": [
         {}
       ]
     },
     "string_filters": [
       {
-        "field": "value",
-        "group": "value",
-        "match_type": "value",
-        "name": "value",
-        "operator": "value",
-        "priority_type": "value",
+        "field": "title",
+        "group": "g1",
+        "match_type": "up",
+        "name": "title_like",
+        "operator": "in",
+        "priority_type": "up",
         "values": [
           {}
         ]

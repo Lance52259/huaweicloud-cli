@@ -119,8 +119,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "new_dns_name": "value",
-    "vpc_id": "value"
+    "new_dns_name": "string",
+    "vpc_id": "string"
   },
   "path": {
     "instance_id": "value",

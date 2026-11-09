@@ -74,17 +74,17 @@ hcloud IEC CreateSubnet --skeleton
 {
   "body": {
     "subnet": {
-      "cidr": "value",
+      "cidr": "string",
       "dhcp_enable": true,
       "dnsList": [
         {}
       ],
-      "gateway_ip": "value",
-      "name": "value",
-      "primary_dns": "value",
-      "secondary_dns": "value",
-      "site_id": "value",
-      "vpc_id": "value"
+      "gateway_ip": "string",
+      "name": "string",
+      "primary_dns": "4.4.4.4",
+      "secondary_dns": "4.4.4.4",
+      "site_id": "string",
+      "vpc_id": "string"
     }
   }
 }

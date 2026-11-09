@@ -38,6 +38,12 @@ hcloud GA DeleteTags --cli-profile=profileName --resource_id=value --resource_ty
 
 ## Output
 
+Successful response (HTTP 204) fields:
+
+```text
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

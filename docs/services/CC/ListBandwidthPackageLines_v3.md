@@ -46,12 +46,12 @@ hcloud CC ListBandwidthPackageLines/v3 --skeleton
 ```json
 {
   "path": {
-    "domain_id": "value"
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa"
   },
   "query": {
     "level": "value",
-    "limit": 1,
-    "marker": "value",
+    "limit": 10,
+    "marker": "f4bb2b35-438d-42a1-a281-76f30794a0b0",
     "name": "value"
   }
 }
@@ -69,6 +69,50 @@ hcloud CC ListBandwidthPackageLines/v3 --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  bandwidth_package_lines.[N].local_region_id
+    string    RegionID。
+  bandwidth_package_lines.[N].remote_region_id
+    string    RegionID。
+  bandwidth_package_lines.[N].local_site_code
+    string    站点编码。
+  bandwidth_package_lines.[N].remote_site_code
+    string    站点编码。
+  bandwidth_package_lines.[N].support_levels.[N]
+    array<string>    支持的等级列表。
+  bandwidth_package_lines.[N].spec_codes.[N].level
+    string    带宽包等级。
+  bandwidth_package_lines.[N].spec_codes.[N].name_cn
+    string    实例名称。
+  bandwidth_package_lines.[N].spec_codes.[N].name_en
+    string    实例名称。
+  bandwidth_package_lines.[N].spec_codes.[N].spec_code
+    string    带宽包实例的规格编码。
+  bandwidth_package_lines.[N].spec_codes.[N].max_bandwidth
+    integer    最大带宽。
+  bandwidth_package_lines.[N].spec_codes.[N].min_bandwidth
+    integer    最小带宽。
+  bandwidth_package_lines.[N].spec_codes.[N].support_billing_modes.[N]
+    array<integer>    带宽包实例在大陆站或国际站的计费方式。
+    1：大陆站包周期。
+    2：国际站包周期。
+    3：大陆站按需计费。
+    4：国际站按需计费。
+    5：大陆站按95方式计费。
+    6：国际站按95方式计费。
+    7：大陆站按日95方式计费。
+    8：国际站按日95方式计费。
+  request_id
+    string    请求ID。
+  page_info.next_marker
+    string    向后分页标识符。
+  page_info.previous_marker
+    string    向前分页标识符。
+  page_info.current_count
+    integer    当前列表中资源数量。
+```
 
 ## 输出示例
 

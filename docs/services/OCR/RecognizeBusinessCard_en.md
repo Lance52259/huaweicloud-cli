@@ -77,9 +77,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "detect_direction": true,
-    "image": "value",
+    "image": "string",
     "return_adjusted_image": true,
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

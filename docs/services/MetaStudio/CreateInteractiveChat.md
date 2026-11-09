@@ -59,10 +59,10 @@ hcloud MetaStudio CreateInteractiveChat --skeleton
 ```json
 {
   "body": {
-    "language": "value",
-    "message": "value",
-    "role_id": "value",
-    "session_id": "value"
+    "language": "zh_CN",
+    "message": "你好",
+    "role_id": "39b9cedccec1f19b33d8f7ce1a6d35b9",
+    "session_id": "72780062ed8546d3954d030905375528"
   },
   "path": {
     "project_id": "value"

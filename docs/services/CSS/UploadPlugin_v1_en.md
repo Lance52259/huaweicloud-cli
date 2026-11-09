@@ -42,8 +42,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "bucketName": "value",
-    "pluginObject": "value"
+    "bucketName": "string",
+    "pluginObject": "string"
   },
   "path": {
     "clusterId": "value",

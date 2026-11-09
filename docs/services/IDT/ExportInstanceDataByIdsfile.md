@@ -120,24 +120,24 @@ hcloud IDT ExportInstanceDataByIdsfile --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "instanceIds": [
       {}
     ],
     "isTotal": true,
-    "modelName": "value",
-    "modelNo": "value",
+    "modelName": "string",
+    "modelNo": "string",
     "pageVO": {
-      "curPage": 1,
-      "pageSize": 1,
-      "totalPages": 1,
-      "totalRows": 1
+      "curPage": 0,
+      "pageSize": 0,
+      "totalPages": 0,
+      "totalRows": 0
     },
     "queryVO": {
       "conditions": [
         {
-          "conditionName": "value",
-          "conditionValue": "value",
+          "conditionName": "string",
+          "conditionValue": "string",
           "conditionValues": [
             {}
           ],
@@ -145,17 +145,17 @@ hcloud IDT ExportInstanceDataByIdsfile --skeleton
             {}
           ],
           "ignoreStr": true,
-          "joinTableAlias": "value",
-          "joiner": "value",
-          "operator": "value",
-          "preCondition": "value"
+          "joinTableAlias": "string",
+          "joiner": "string",
+          "operator": "string",
+          "preCondition": "string"
         }
       ],
       "decrypt": true,
-      "entityType": "value",
+      "entityType": "string",
       "filter": {
-        "conditionName": "value",
-        "conditionValue": "value",
+        "conditionName": "string",
+        "conditionValue": "string",
         "conditionValues": [
           {}
         ],
@@ -163,30 +163,30 @@ hcloud IDT ExportInstanceDataByIdsfile --skeleton
           {}
         ],
         "ignoreStr": true,
-        "joinTableAlias": "value",
-        "joiner": "value",
-        "operator": "value",
-        "preCondition": "value"
+        "joinTableAlias": "string",
+        "joiner": "string",
+        "operator": "string",
+        "preCondition": "string"
       },
       "isNeedTotal": true,
       "isPresentAll": true,
       "needPresentDetail": [
         {}
       ],
-      "orderBy": "value",
-      "orderByTableAlias": "value",
-      "publicData": "value",
-      "sort": "value",
+      "orderBy": "string",
+      "orderByTableAlias": "string",
+      "publicData": "EXCLUDE_PUBLIC_DATA",
+      "sort": "string",
       "sorts": [
         {
-          "orderBy": "value",
-          "sort": "value",
-          "sortInfo": "value",
-          "sortInfoOrderBy": "value"
+          "orderBy": "string",
+          "sort": "string",
+          "sortInfo": "string",
+          "sortInfoOrderBy": "string"
         }
       ]
     },
-    "timeZone": "value"
+    "timeZone": "string"
   },
   "path": {
     "appName": "value"

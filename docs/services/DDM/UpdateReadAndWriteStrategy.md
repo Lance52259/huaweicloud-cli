@@ -40,7 +40,7 @@ hcloud DDM UpdateReadAndWriteStrategy --skeleton
 ```json
 {
   "body": {
-    "read_weight": "value"
+    "read_weight": {}
   },
   "path": {
     "instance_id": "value",

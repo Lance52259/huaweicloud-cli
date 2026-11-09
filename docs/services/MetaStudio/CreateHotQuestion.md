@@ -57,9 +57,9 @@ hcloud MetaStudio CreateHotQuestion --skeleton
 ```json
 {
   "body": {
-    "hot_question": "value",
-    "language": "value",
-    "robot_id": "value"
+    "hot_question": "你叫什么名字",
+    "language": "zh_CN",
+    "robot_id": "39b9cedccec1f19b33d8f7ce1a6d35b9"
   },
   "path": {
     "project_id": "value"

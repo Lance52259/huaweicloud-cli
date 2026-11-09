@@ -58,10 +58,10 @@ hcloud Kafka ResetMessageOffset --skeleton
 ```json
 {
   "body": {
-    "message_offset": 1,
-    "partition": 1,
-    "timestamp": 1,
-    "topic": "value"
+    "message_offset": 0,
+    "partition": 0,
+    "timestamp": 0,
+    "topic": "string"
   },
   "path": {
     "group": "value",

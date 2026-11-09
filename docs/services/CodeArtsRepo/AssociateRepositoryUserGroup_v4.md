@@ -41,6 +41,16 @@ hcloud CodeArtsRepo AssociateRepositoryUserGroup/v4 --cli-profile=profileName --
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  status
+    string    **参数解释：**
+    关联结果。
+    **取值范围：**
+    - success，关联成功。
+    - error,关联失败。
+```
 
 ## 输出示例
 

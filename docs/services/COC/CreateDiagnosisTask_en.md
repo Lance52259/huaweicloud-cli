@@ -47,7 +47,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "resource_ids": [
       {}
     ],
-    "type": "value"
+    "type": "string"
   }
 }
 ```

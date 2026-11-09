@@ -183,25 +183,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "chart_id": "value",
-    "description": "value",
-    "name": "value",
-    "namespace": "value",
+    "chart_id": "af4b699e-018c-11ec-b8b0-0255ac100b05",
+    "description": "",
+    "name": "testwww",
+    "namespace": "monitoring",
     "parameters": {
-      "dry_run": true,
-      "include_hooks": true,
-      "name_template": "value",
-      "no_hooks": true,
-      "recreate": true,
+      "dry_run": false,
+      "include_hooks": false,
+      "name_template": "string",
+      "no_hooks": false,
+      "recreate": false,
       "release_version": 1,
-      "replace": true,
-      "reset_values": true
+      "replace": false,
+      "reset_values": false
     },
     "values": {
-      "imagePullPolicy": "value",
-      "imageTag": "value"
+      "imagePullPolicy": "IfNotPresent",
+      "imageTag": "v2"
     },
-    "version": "value"
+    "version": "1.0.0"
   },
   "path": {
     "cluster_id": "value"

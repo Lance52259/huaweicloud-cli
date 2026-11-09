@@ -226,35 +226,35 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "choose_stages": [
       {}
     ],
-    "description": "value",
+    "description": "Version release.",
     "execution_plan_id": "value",
     "sources": [
       {
         "params": {
           "alias": "value",
           "build_params": {
-            "build_type": "value",
-            "event_type": "value",
+            "build_type": "branch",
+            "event_type": "Manual",
             "tag": "value",
-            "target_branch": "value"
+            "target_branch": "master"
           },
           "change_request_ids": [
             {}
           ],
-          "codehub_id": "value",
-          "default_branch": "value",
+          "codehub_id": 2111679719,
+          "default_branch": "master",
           "endpoint_id": "value",
-          "git_type": "value",
-          "git_url": "value"
+          "git_type": "codehub",
+          "git_url": "https://example.com/CloudPipelinezycs00001/2000.git"
         },
-        "type": "value"
+        "type": "code"
       }
     ],
     "sub_hook": true,
     "variables": [
       {
-        "name": "value",
-        "value": "value"
+        "name": "dfssda",
+        "value": "fsaafsd"
       }
     ]
   },

@@ -47,12 +47,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "firewall_policy": {
-      "audited": true,
-      "description": "value",
+      "audited": false,
+      "description": "description-01",
       "firewall_rules": [
         {}
       ],
-      "name": "value"
+      "name": "name-01"
     }
   },
   "path": {

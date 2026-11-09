@@ -149,6 +149,342 @@ hcloud GaussDBforNoSQL ListInstances --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instances.[N].actions.[N]
+    array<string>    **Definition**
+    Operation that is executed on the instance. Example values:
+    - CREATE
+    - REBOOT
+    - RESTORE
+    **Range**
+    N/A
+  instances.[N].availability_zone
+    string    **Definition**
+    AZ
+    **Range**
+    N/A
+  instances.[N].backup_space_usage.backup_usage
+    integer    **Definition**
+    Backup storage usage volume
+    **Range**
+    N/A
+  instances.[N].backup_strategy.keep_days
+    integer    **Definition**
+    Backup retention days
+    **Range**
+    N/A
+  instances.[N].backup_strategy.start_time
+    string    **Definition**
+    Backup time window. Automated backup will be triggered during the backup time window. The current time is the UTC time.
+    **Range**
+    N/A
+  instances.[N].ccm_cert_info.cert_id
+    string    **Definition**
+    Certificate ID
+    **Range**
+    Obtain the certificate ID by calling the API for querying CCM certificates.
+  instances.[N].ccm_cert_info.cert_type
+    string    **Definition**
+    Certificate type
+    **Range**
+    - PCA: CCM PCA certificate
+    - SSL: CCM SSL certificate
+  instances.[N].created
+    string    **Definition**
+    Instance creation time
+    **Range**
+    N/A
+  instances.[N].datastore.patch_available
+    boolean    **Definition**
+    Whether the current instance can be patched
+    **Range**
+    - true: A database can be upgraded through a patching API.
+    - false: A database cannot be upgraded through a patching API.
+  instances.[N].datastore.type
+    string    **Definition**
+    Database API
+    **Range**
+    cassandra: GeminiDB Cassandra instance
+    mongodb: GeminiDB Mongo instance
+    influxdb: GeminiDB Influx instance
+    redis: GeminiDB Redis instance
+  instances.[N].datastore.version
+    string    **Definition**
+    Database version
+    **Range**
+    N/A
+  instances.[N].datastore.whole_version
+    string    **Definition**
+    Whole version of a GeminiDB Cassandra and Redis instance
+    **Range**
+    N/A
+  instances.[N].db_user_name
+    string    **Definition**
+    Default username
+    **Range**
+    N/A
+  instances.[N].dedicated_resource_id
+    string    **Definition**
+    Dedicated resource ID. This parameter is returned only when the instance belongs to a dedicated resource pool.
+    **Range**
+    N/A
+  instances.[N].disk_encryption_id
+    string    **Definition**
+    Key ID used for disk encryption
+    **Range**
+    N/A
+  instances.[N].dr_instance_id
+    string    **Definition**
+    DR instance ID
+    **Range**
+    N/A
+  instances.[N].dual_active_info.destination_instance_id
+    string    **Definition**
+    ID of the peer instance in the active-active pair
+    **Range**
+    N/A
+  instances.[N].dual_active_info.destination_instance_name
+    string    **Definition**
+    Name of the peer instance in the active-active pair
+    **Range**
+    N/A
+  instances.[N].dual_active_info.destination_instance_node_num
+    integer    **Definition**
+    Number of nodes in the peer instance in the active-active pair
+    **Range**
+    N/A
+  instances.[N].dual_active_info.destination_instance_spec_code
+    string    **Definition**
+    Specifications of the peer instance in the active-active pair
+    **Range**
+    N/A
+  instances.[N].dual_active_info.destination_region
+    string    **Definition**
+    Peer region of the active-active pair
+    **Range**
+    N/A
+  instances.[N].dual_active_info.role
+    string    **Definition**
+    Active-active role
+    **Range**
+    N/A
+  instances.[N].dual_active_info.status
+    string    **Definition**
+    Active-active status
+    **Range**
+    - normal: The active-active status is normal.
+    - abnormal: The active-active status is abnormal.
+  instances.[N].engine
+    string    **Definition**
+    Storage engine
+    **Range**
+    rocksDB
+  instances.[N].enterprise_project_id
+    string    **Definition**
+    Enterprise project ID
+    **Range**
+    0: default enterprise project
+  instances.[N].groups.[N].id
+    string    **Definition**
+    Group ID
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].availability_zone
+    string    **Definition**
+    AZ
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].id
+    string    **Definition**
+    Node ID
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].name
+    string    **Definition**
+    Node name
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].private_ip
+    string    **Definition**
+    Private IP address of a node
+    **Constraints**
+    This parameter value is available after an ECS is created. Otherwise, the value is "".
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].public_ip
+    string    **Definition**
+    Bound EIP
+    **Constraints**
+    This parameter is valid only for nodes bound with EIPs.
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].role
+    string    **Definition**
+    Node role
+    **Constraints**
+    This parameter is available only for GeminiDB MongoAPI replica set instances.
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].spec_code
+    string    **Definition**
+    Resource specification code. For the code, see the value of parameter flavors.spec_code in Querying Instance Specifications.
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].status
+    string    **Definition**
+    Node status
+    **Range**
+    - normal: A node is normal.
+    - abnormal: A node is abnormal.
+    - creating: A node is being created.
+    - createfail: A node failed to be created.
+    - deleted: A node is deleted.
+    - resizefailed: Node specifications failed to be changed.
+    - enlargefail: Nodes failed to be added.
+  instances.[N].groups.[N].nodes.[N].subnet_id
+    string    **Definition**
+    ID of the subnet where the instance node is deployed
+    **Range**
+    N/A
+  instances.[N].groups.[N].nodes.[N].support_reduce
+    boolean    **Definition**
+    Whether instance nodes can be deleted
+    **Range**
+    - true: Instance nodes can be deleted.
+    - false: Instance nodes cannot be deleted.
+  instances.[N].groups.[N].status
+    string    **Definition**
+    Group status
+    **Range**
+    - normal: A group is normal.
+    - abnormal: A group is abnormal.
+    - creating: A group is being created.
+    - createfail: A group failed to be created.
+    - deleted: A group is deleted.
+    - resizefailed: The group specifications failed to be modified.
+    - enlargefail: A group failed to be scaled out.
+  instances.[N].groups.[N].volume.gift_size
+    string    **Definition**
+    Free storage (GB)
+    **Range**
+    N/A
+  instances.[N].groups.[N].volume.size
+    string    **Definition**
+    Storage (GB)
+    **Range**
+    N/A
+  instances.[N].groups.[N].volume.used
+    string    **Definition**
+    Used storage (GB)
+    **Range**
+    N/A
+  instances.[N].id
+    string    **Definition**
+    Instance ID
+    **Range**
+    N/A
+  instances.[N].lb_ip_address
+    string    **Definition**
+    Load balancer IP address
+    **Range**
+    N/A
+  instances.[N].lb_port
+    string    **Definition**
+    Load balancer port
+    **Range**
+    N/A
+  instances.[N].maintenance_window
+    string    **Definition**
+    Maintenance time window
+    **Range**
+    N/A
+  instances.[N].mode
+    string    **Definition**
+    Instance type
+    **Range**
+    This parameter is the same as the corresponding request parameter.
+  instances.[N].name
+    string    **Definition**
+    Instance name
+    **Range**
+    N/A
+  instances.[N].pay_mode
+    string    **Definition**
+    Billing mode
+    **Range**
+    - 0: The instance is billed on a pay-per-use basis.
+    - 1: The instance is billed on a yearly/monthly basis.
+  instances.[N].port
+    string    **Definition**
+    Database port
+    **Range**
+    N/A
+  instances.[N].product_type
+    string    **Definition**
+    Product type used for GeminiDB Redis instances with cloud native storage
+    **Range**
+    - Standard
+    - Capacity
+    - Performance
+  instances.[N].region
+    string    **Definition**
+    Region where an instance is deployed
+    **Range**
+    N/A
+  instances.[N].security_group_id
+    string    **Definition**
+    Security group ID
+    **Range**
+    N/A
+  instances.[N].ssl
+    string    **Definition**
+    Indicates that SSL is enabled or not.
+    **Constraints**
+    - 1: indicate that SSL is enabled.
+    - 0: indicate that SSL is disabled.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  instances.[N].status
+    string    **Definition**
+    Instance status
+    **Range**
+    - normal: An instance is available.
+    - abnormal: An instance is abnormal.
+    - creating: An instance is being created.
+    - frozen: An instance is frozen.
+    - data_disk_full: An instance disk is full.
+    - createfail: An instance failed to be created.
+    - enlargefail: Instance nodes failed to be added.
+  instances.[N].subnet_id
+    string    **Definition**
+    Subnet ID
+    **Range**
+    One GeminiDB Cassandra instance may use multiple subnets. For the subnet ID, see Table 10.
+  instances.[N].time_zone
+    string    **Definition**
+    Time zone
+    **Range**
+    N/A
+  instances.[N].updated
+    string    **Definition**
+    Time when an instance is updated
+    **Range**
+    N/A
+  instances.[N].vpc_id
+    string    **Definition**
+    VPC ID
+    **Range**
+    N/A
+  total_count
+    integer    **Definition**
+    Total number of records.
+    **Range**
+    N/A
+```
 
 ## Output Examples
 
@@ -235,14 +571,6 @@ hcloud GaussDBforNoSQL ListInstances --cli-profile=profileName --cli-jsonInput=r
     }
   ],
   "total_count": 1
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
 }
 ```
 

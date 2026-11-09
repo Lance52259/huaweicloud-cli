@@ -100,8 +100,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "name": "value",
+    "description": "description",
+    "name": "description",
     "values": {
       "{*}": "value"
     }
@@ -125,6 +125,18 @@ hcloud DDM ResetParameterGroup --cli-profile=profileName --cli-jsonInput=request
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  need_restart
+    boolean    **Parameter Explanation**：
+    
+    Whether need to restart
+    
+    **Parameter Range**：
+    
+    false、true。
+```
 
 ## Output Examples
 

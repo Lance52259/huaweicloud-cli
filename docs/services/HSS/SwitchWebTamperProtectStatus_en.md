@@ -56,15 +56,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "charging_mode": "value",
-    "operate_type": "value",
+    "charging_mode": "packet_cycle",
+    "operate_type": "close",
     "protection_config_id_list": [
       {}
     ],
     "resource_id_list": [
       {}
     ],
-    "type": "value"
+    "type": "container_wtp"
   },
   "path": {
     "project_id": "value"

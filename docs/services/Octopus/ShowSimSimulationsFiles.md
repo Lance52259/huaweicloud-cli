@@ -46,18 +46,18 @@ hcloud Octopus ShowSimSimulationsFiles --cli-profile=profileName --project_id=va
 ```text
   algorithm_log_url
     string    算法日志下载地址
-  algorithm_meta_url
-    string    算法pb文件元数据下载地址
   algorithm_pb_url
     string    算法pb文件下载地址
-  evaluation_log_url
-    string    评测日志下载地址
-  evaluation_url
-    string    评测pb文件下载地址
-  osi_meta_url
-    string    仿真pb文件元数据下载地址
+  algorithm_meta_url
+    string    算法pb文件元数据下载地址
   sim_osi_url
     string    仿真pb文件下载地址
+  osi_meta_url
+    string    仿真pb文件元数据下载地址
+  evaluation_url
+    string    评测pb文件下载地址
+  evaluation_log_url
+    string    评测日志下载地址
 ```
 
 ## 输出示例

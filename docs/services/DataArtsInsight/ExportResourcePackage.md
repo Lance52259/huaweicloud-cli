@@ -46,12 +46,12 @@ hcloud DataArtsInsight ExportResourcePackage --skeleton
 ```json
 {
   "body": {
-    "expire_days": 1,
-    "name": "value",
+    "expire_days": 30,
+    "name": "未命名资源包",
     "resources": [
       {
-        "resource_id": "value",
-        "resource_type": "value"
+        "resource_id": "12awedqweqweqwe",
+        "resource_type": "datasource"
       }
     ]
   },

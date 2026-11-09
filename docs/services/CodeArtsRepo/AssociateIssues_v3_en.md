@@ -42,12 +42,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "branch": "value",
-    "project_id": "value",
+    "branch": "string",
+    "project_id": "string",
     "related_id": [
       {}
     ],
-    "repo_id": "value"
+    "repo_id": "string"
   }
 }
 ```

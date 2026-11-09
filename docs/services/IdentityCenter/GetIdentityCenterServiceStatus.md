@@ -30,6 +30,14 @@ hcloud IdentityCenter GetIdentityCenterServiceStatus --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  serviceStatus
+    string    IAM身份中心服务实例状态
+  serviceStatusReasons.[N]
+    array<string>    IAM身份中心服务实例状态呈现原因
+```
 
 ## 输出示例
 

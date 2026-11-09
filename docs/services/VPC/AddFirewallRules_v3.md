@@ -130,37 +130,37 @@ hcloud VPC AddFirewallRules/v3 --skeleton
     "firewall": {
       "egress_rules": [
         {
-          "action": "value",
-          "description": "value",
-          "destination_address_group_id": "value",
-          "destination_ip_address": "value",
-          "destination_port": "value",
+          "action": "string",
+          "description": "string",
+          "destination_address_group_id": "string",
+          "destination_ip_address": "string",
+          "destination_port": "string",
           "enabled": true,
-          "ip_version": 1,
-          "name": "value",
-          "protocol": "value",
-          "source_address_group_id": "value",
-          "source_ip_address": "value",
-          "source_port": "value"
+          "ip_version": 0,
+          "name": "string",
+          "protocol": "string",
+          "source_address_group_id": "string",
+          "source_ip_address": "string",
+          "source_port": "string"
         }
       ],
       "ingress_rules": [
         {
-          "action": "value",
-          "description": "value",
-          "destination_address_group_id": "value",
-          "destination_ip_address": "value",
-          "destination_port": "value",
+          "action": "string",
+          "description": "string",
+          "destination_address_group_id": "string",
+          "destination_ip_address": "string",
+          "destination_port": "string",
           "enabled": true,
-          "ip_version": 1,
-          "name": "value",
-          "protocol": "value",
-          "source_address_group_id": "value",
-          "source_ip_address": "value",
-          "source_port": "value"
+          "ip_version": 0,
+          "name": "string",
+          "protocol": "string",
+          "source_address_group_id": "string",
+          "source_ip_address": "string",
+          "source_port": "string"
         }
       ],
-      "insert_after_rule": "value"
+      "insert_after_rule": "string"
     }
   },
   "path": {

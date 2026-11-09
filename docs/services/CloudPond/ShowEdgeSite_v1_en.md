@@ -33,6 +33,76 @@ hcloud CloudPond ShowEdgeSite/v1 --cli-profile=profileName --domain_id=value --s
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  edge_site
+    string    [Edge site ](tag: hws)information
+  edge_site.id
+    string    Edge site ID
+  edge_site.domain_id
+    string    Edge site account ID
+  edge_site.name
+    string    Edge site name
+  edge_site.description
+    string    Edge site description
+  edge_site.region_id
+    string    Edge site region ID
+  edge_site.project_id
+    string    Edge site project ID
+  edge_site.availability_zone_id
+    string    Edge site AZ ID
+  edge_site.status
+    string    Edge site deployment status
+  edge_site.location.name
+    string    Location name (discarded). This parameter will be invalid and will not be returned for new sites.
+  edge_site.location.zone_code
+    string    Area where the site is located.
+  edge_site.location.address
+    string    Deployment location.
+  edge_site.location.description
+    string    Location description
+  edge_site.location.country
+    string    Country of the site (gradually taken offline and replaced by **zone_code**).
+  edge_site.location.province
+    string    Province or state of the location.
+  edge_site.location.city
+    string    City or district of the location.
+  edge_site.location.district
+    string    District or county of the location.
+  edge_site.location.condition
+    string    District or county of the location.
+  edge_site.location.condition.environment
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.space
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.transport
+    integer    Equipment room conditions at the location.
+    The value can be:
+    - **0**: None of the above.
+    - **1**: This is a modular data center.
+    - **2** The data center has earned national or industry-level certifications.
+  edge_site.location.condition.installation
+    string    Rack installation.
+    The value can be:
+    - **UNCLEAR**: Unknown. A detailed evaluation is required.
+    - **UNSUPPORT**: Rack installation is not allowed. Devices need to be installed in existing racks.
+    - **SUPPORT**: Rack installation is allowed. New racks can be added to a rack group.
+  edge_site.enterprise_project_id
+    string    ID of the enterprise project that the edge site belongs to.
+  edge_site.created_at
+    string    Time when an edge site was created
+  edge_site.updated_at
+    string    Time when an edge site was updated
+```
 
 ## Output Examples
 

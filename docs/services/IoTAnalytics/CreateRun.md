@@ -42,7 +42,7 @@ hcloud IoTAnalytics CreateRun --skeleton
 ```json
 {
   "body": {
-    "computing_resource_id": "value",
+    "computing_resource_id": "string",
     "conf": [
       {}
     ]

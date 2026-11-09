@@ -48,11 +48,11 @@ hcloud GaussDB SetGaussMySqlProxyWeight --skeleton
 ```json
 {
   "body": {
-    "master_weight": 1,
+    "master_weight": 0,
     "readonly_nodes": [
       {
-        "id": "value",
-        "weight": 1
+        "id": "string",
+        "weight": 0
       }
     ]
   },

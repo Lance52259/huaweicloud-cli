@@ -51,15 +51,15 @@ hcloud BCC CreateResourcesLevel --skeleton
 ```json
 {
   "body": {
-    "apply_rule": "value",
+    "apply_rule": "[{\"key\": \"A\", \"value\":\"a\"}]",
     "apply_type": 1,
-    "compliance_rule_id": "value",
-    "description": "value",
+    "compliance_rule_id": "682fe7f470a2df0dea9dbed9",
+    "description": "test",
     "providers": [
       {}
     ],
-    "resource_level": 1,
-    "resource_level_name": "value"
+    "resource_level": 2,
+    "resource_level_name": "金融一般"
   },
   "path": {
     "domain_id": "value"

@@ -57,13 +57,13 @@ hcloud DAS ShowExecutionPlan --skeleton
 {
   "body": {
     "curpage": 1,
-    "database_name": "value",
-    "ignore_limit": true,
-    "node_id": "value",
-    "node_type": "value",
-    "perpage": 1,
-    "schema_name": "value",
-    "sql_script": "value",
+    "database_name": "test_db",
+    "ignore_limit": false,
+    "node_id": "node-123",
+    "node_type": "master",
+    "perpage": 10,
+    "schema_name": "public",
+    "sql_script": "SELECT * FROM users",
     "use_default_search_path": true
   },
   "path": {

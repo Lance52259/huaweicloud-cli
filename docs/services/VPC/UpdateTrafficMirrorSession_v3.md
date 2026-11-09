@@ -66,15 +66,15 @@ hcloud VPC UpdateTrafficMirrorSession/v3 --skeleton
 {
   "body": {
     "traffic_mirror_session": {
-      "description": "value",
-      "enabled": "value",
-      "name": "value",
-      "packet_length": 1,
-      "priority": 1,
-      "traffic_mirror_filter_id": "value",
-      "traffic_mirror_target_id": "value",
-      "traffic_mirror_target_type": "value",
-      "virtual_network_id": 1
+      "description": "string",
+      "enabled": "string",
+      "name": "string",
+      "packet_length": 0,
+      "priority": 0,
+      "traffic_mirror_filter_id": "string",
+      "traffic_mirror_target_id": "string",
+      "traffic_mirror_target_type": "string",
+      "virtual_network_id": 0
     }
   },
   "path": {

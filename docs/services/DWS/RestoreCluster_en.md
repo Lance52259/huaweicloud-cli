@@ -113,24 +113,24 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "restore": {
-      "availability_zone": "value",
-      "enterprise_project_id": "value",
+      "availability_zone": "ap-southeast-1",
+      "enterprise_project_id": "aca4e50a-266f-4786-827c-f8d6cc3fbada",
       "ipv6_enable": true,
-      "name": "value",
-      "number_of_cn": 1,
-      "port": 1,
+      "name": "dws-1",
+      "number_of_cn": 0,
+      "port": 8000,
       "public_ip": {
-        "band_width": 1,
-        "eip_address": "value",
-        "eip_id": "value",
-        "error_message": "value",
-        "ip_type": "value",
-        "public_bind_type": "value",
-        "status": "value"
+        "band_width": 0,
+        "eip_address": "string",
+        "eip_id": "string",
+        "error_message": "string",
+        "ip_type": "string",
+        "public_bind_type": "auto_assign",
+        "status": "string"
       },
-      "security_group_id": "value",
-      "subnet_id": "value",
-      "vpc_id": "value"
+      "security_group_id": "dc3ec145-9029-4b39-b5a3-ace5a01f772b",
+      "subnet_id": "374eca02-cfc4-4de7-8ab5-dbebf7d9a720",
+      "vpc_id": "85b20d7e-9eb7-4b2a-98f3-3c8843ea3574"
     }
   },
   "path": {

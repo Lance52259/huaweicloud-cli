@@ -78,15 +78,15 @@ hcloud GaussDB ShowSlowLogStatistics --skeleton
 ```json
 {
   "body": {
-    "database": "value",
-    "end_time": "value",
-    "limit": 1,
-    "node_id": "value",
-    "offset": 1,
-    "order": "value",
-    "sort": "value",
-    "start_time": "value",
-    "type": "value"
+    "database": "string",
+    "end_time": "string",
+    "limit": 0,
+    "node_id": "string",
+    "offset": 0,
+    "order": "string",
+    "sort": "string",
+    "start_time": "string",
+    "type": "string"
   },
   "path": {
     "instance_id": "value",

@@ -52,14 +52,14 @@ hcloud RDS BatchRestorePostgreSqlTables --skeleton
       {
         "databases": [
           {
-            "database": "value",
+            "database": "",
             "schemas": [
               {
-                "schema": "value",
+                "schema": "",
                 "tables": [
                   {
                     "new_name": "value",
-                    "old_name": "value"
+                    "old_name": ""
                   }
                 ]
               }
@@ -67,7 +67,7 @@ hcloud RDS BatchRestorePostgreSqlTables --skeleton
           }
         ],
         "instance_id": "value",
-        "restore_time": 1
+        "restore_time": ""
       }
     ]
   },

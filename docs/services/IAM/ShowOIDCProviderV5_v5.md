@@ -33,66 +33,24 @@ hcloud IAM ShowOIDCProviderV5/v5 --cli-profile=profileName --provider_id=value
 成功响应（HTTP 200）字段：
 
 ```text
-  oidc_provider
-    object    **参数解释**：
-    OIDC 提供商。
-    
-    **取值范围**：
-    不涉及。
-  oidc_provider.client_ids
-    array    **参数解释**：
-    客户端 ID 列表。
-    
-    **取值范围**：
-    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
-  oidc_provider.created_at
-    string    **参数解释**：
-    提供商创建时间。
-    
-    **取值范围**：
-    不涉及
-  oidc_provider.description
-    string    **参数解释**：
-    身份提供商描述。
-    
-    **取值范围**：
-    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
-  oidc_provider.name
-    string    **参数解释**：
-    OIDC 身份提供商的名称。
-    
-    **取值范围**：
-    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
   oidc_provider.provider_id
     string    **参数解释**：
     OIDC 身份提供商的 ID。
     
     **取值范围**：
     字符串长度在 1 到 64 之间，并且只能包含：字母、数字、中划线（-）。
-  oidc_provider.tags
-    array    **参数解释**：
-    自定义标签列表。
-    
-    **取值范围**：
-    数组长度不涉及。
-  oidc_provider.tags.tag_key
+  oidc_provider.name
     string    **参数解释**：
-    标签键。
+    OIDC 身份提供商的名称。
     
     **取值范围**：
-    字符串长度在 1 到 64 之间，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号；首尾不能包含空格，且不能以"_sys_"开头。
-  oidc_provider.tags.tag_value
+    字符串长度在 1 到 64 之间，并且只能包含：字母、数字、下划线（_）、中划线（-）。
+  oidc_provider.description
     string    **参数解释**：
-    标签值。
+    身份提供商描述。
     
     **取值范围**：
-    字符串长度在 0 到 128 之间，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号，可以为空字符串。
-  oidc_provider.thumbprints
-    array    **参数解释**：
-    OIDC 身份提供商的服务器证书指纹列表。
-    
-    **取值范围**：
-    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
+    字符串长度不超过 255，并且不能包含特定字符"@"、"#"、"%"、"&"、"<"、">"、"\"、"$"、"^"和"*"。
   oidc_provider.url
     string    **参数解释**：
     OIDC 身份提供商的 URL。
@@ -105,6 +63,36 @@ hcloud IAM ShowOIDCProviderV5/v5 --cli-profile=profileName --provider_id=value
     
     **取值范围**：
     字符串长度在 16 到 1500 之间，并且只能包含：字母、数字、字符"/"、"="、"_"、":"、"-"。
+  oidc_provider.client_ids.[N]
+    array<string>    **参数解释**：
+    客户端 ID 列表。
+    
+    **取值范围**：
+    数组长度在 1 到 100 之间；数组元素为字符串，长度在 1 到 255 之间。
+  oidc_provider.thumbprints.[N]
+    array<string>    **参数解释**：
+    OIDC 身份提供商的服务器证书指纹列表。
+    
+    **取值范围**：
+    数组长度在 1 到 5 之间；数组元素为长度为 64 的字符串，并且只能包含字母、数字。
+  oidc_provider.tags.[N].tag_key
+    string    **参数解释**：
+    标签键。
+    
+    **取值范围**：
+    字符串长度在 1 到 64 之间，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号；首尾不能包含空格，且不能以"_sys_"开头。
+  oidc_provider.tags.[N].tag_value
+    string    **参数解释**：
+    标签值。
+    
+    **取值范围**：
+    字符串长度在 0 到 128 之间，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号，可以为空字符串。
+  oidc_provider.created_at
+    string    **参数解释**：
+    提供商创建时间。
+    
+    **取值范围**：
+    不涉及
 ```
 
 ## 输出示例

@@ -140,8 +140,8 @@ hcloud CES CreateResourceGroup/v1 --skeleton
 ```json
 {
   "body": {
-    "enterprise_project_id": "value",
-    "group_name": "value",
+    "enterprise_project_id": 0,
+    "group_name": "string",
     "relation_ids": [
       {}
     ],
@@ -149,22 +149,22 @@ hcloud CES CreateResourceGroup/v1 --skeleton
       {
         "dimensions": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "namespace": "value",
-        "relation_id": "value"
+        "namespace": "SYS.ECS",
+        "relation_id": "string"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "operator": "value",
-        "value": "value"
+        "key": "string",
+        "operator": "include",
+        "value": "string"
       }
     ],
-    "type": "value"
+    "type": "TAG"
   },
   "path": {
     "project_id": "value"

@@ -52,12 +52,12 @@ hcloud DataArtsStudio BatchBindMigrationResourceToWorkspace --skeleton
   "body": {
     "banding_resource_list": [
       {
-        "resource_id": "value",
-        "resource_name": "value",
+        "resource_id": "b1bb2f10-705b-4124-91b7-b890450cc094",
+        "resource_name": "migration_60071039_0618",
         "workspaces": [
           {
-            "action": "value",
-            "id": "value"
+            "action": "band",
+            "id": "48a90d06914342709b3d7e24ae17de6f"
           }
         ]
       }

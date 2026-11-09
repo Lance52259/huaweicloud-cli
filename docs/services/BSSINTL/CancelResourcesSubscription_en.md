@@ -59,9 +59,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "resource_ids": [
       {}
     ],
-    "unsubscribe_reason": "value",
-    "unsubscribe_reason_type": 1,
-    "unsubscribe_type": 1
+    "unsubscribe_reason": "It's not easy to use.",
+    "unsubscribe_reason_type": "1",
+    "unsubscribe_type": "1"
   }
 }
 ```

@@ -54,13 +54,13 @@ hcloud IVS DetectExtentionByNameAndId --skeleton
     "data": {
       "req_data": [
         {
-          "verification_id": "value",
-          "verification_name": "value"
+          "verification_id": "string",
+          "verification_name": "string"
         }
       ]
     },
     "meta": {
-      "uuid": "value"
+      "uuid": "string"
     }
   }
 }

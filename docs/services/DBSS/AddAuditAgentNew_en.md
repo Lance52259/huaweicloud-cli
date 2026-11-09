@@ -70,15 +70,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agent_id": "value",
-    "agent_ip": "value",
-    "agent_nic": "value",
-    "agent_os": "value",
-    "agent_type": "value",
-    "cpu_threshold": 1,
-    "db_id": "value",
-    "mem_threshold": 1,
-    "mode": 1
+    "agent_id": "string",
+    "agent_ip": "string",
+    "agent_nic": "string",
+    "agent_os": "LINUX64_X86",
+    "agent_type": "DB",
+    "cpu_threshold": 80,
+    "db_id": "Gadr-Y4B51p4J06s5s5B",
+    "mem_threshold": 80,
+    "mode": 0
   },
   "path": {
     "instance_id": "value",

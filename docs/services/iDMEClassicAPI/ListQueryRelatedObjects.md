@@ -305,12 +305,12 @@ hcloud iDMEClassicAPI ListQueryRelatedObjects --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "04219627d6794f37ae26e8aba250415d",
     "params": {
       "isNeedTotal": true,
       "latestOnly": true,
-      "objectId": "value",
-      "role": "value"
+      "objectId": "614786412419489792",
+      "role": "Source"
     }
   },
   "path": {

@@ -64,17 +64,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "string",
     "resource": {
-      "availability_zone": "value",
-      "availability_zone_mode": "value",
-      "enterprise_project_id": "value",
-      "flavor_ref": "value",
-      "instance_id": "value",
-      "instance_num": 1,
-      "mode": "value",
-      "node_num": 1,
-      "subnet_id": "value"
+      "availability_zone": "string",
+      "availability_zone_mode": "string",
+      "enterprise_project_id": "string",
+      "flavor_ref": "string",
+      "instance_id": "string",
+      "instance_num": 0,
+      "mode": "string",
+      "node_num": 0,
+      "subnet_id": "string"
     }
   },
   "path": {

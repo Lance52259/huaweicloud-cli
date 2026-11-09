@@ -67,10 +67,10 @@ hcloud Image CreateVideoCoverAnalysisTask --skeleton
     "config": {
       "common": {
         "inference": {
-          "gif_long_side": 1,
-          "gif_rateden": 1,
-          "gif_ratenum": 1,
-          "gif_short_side": 1
+          "gif_long_side": true,
+          "gif_rateden": "zh",
+          "gif_ratenum": " ",
+          "gif_short_side": true
         }
       }
     },

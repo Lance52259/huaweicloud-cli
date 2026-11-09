@@ -33,6 +33,66 @@ hcloud DDM ListInstances --cli-profile=profileName --project_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  instance_num
+    integer    Number of DDM instances of a tenant.
+  instances.[N].access_ip
+    string    Address for accessing the DDM instance
+  instances.[N].access_port
+    string    Port for accessing the DDM instance.
+  instances.[N].available_zone
+    string    AZ name.
+  instances.[N].core_count
+    string    Number of CPUs.
+  instances.[N].created
+    string    Time when the DDM instance was created. The time must be in the format of "yyyy-mm-dd Thh:mm:ssZ".
+    
+    T indicates the separator between the calendar and the hourly notation of time. Z indicates Coordinated Universal Time (UTC).
+  instances.[N].enable_ssl
+    boolean    Whether the instance enable SSL.
+  instances.[N].engine_version
+    string    Engine version (core version).
+  instances.[N].enterprise_project_id
+    string    Enterprise project ID.
+  instances.[N].error_msg
+    string    Response message. This parameter is not returned if no abnormality occurs.
+  instances.[N].flavor_ref
+    string    Resource specification code of the new node class.
+  instances.[N].id
+    string    DDM instance ID.
+  instances.[N].name
+    string    Instance name.
+  instances.[N].node_count
+    integer    Number of nodes.
+  instances.[N].node_status
+    string    Node status
+  instances.[N].order_id
+    string    Order ID of the yearly/monthly DDM instance.
+  instances.[N].project_id
+    string    Project ID of a tenant in a region.
+  instances.[N].ram_capacity
+    string    Memory size in GB.
+  instances.[N].security_group_id
+    string    Security group ID.
+  instances.[N].status
+    string    DDM instance status.
+  instances.[N].subnet_id
+    string    Subnet ID.
+  instances.[N].updated
+    string    Time when the DDM instance is last updated, which is in the same format as created.
+  instances.[N].vpc_id
+    string    VPC ID.
+  page_no
+    integer    Current page.
+  page_size
+    integer    Data records on the current page.
+  total_page
+    integer    Total number of pages.
+  total_record
+    integer    Total number of records.
+```
 
 ## Output Examples
 

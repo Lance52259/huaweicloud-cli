@@ -66,10 +66,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "name": "value",
+    "name": "Static check template 1",
     "rules": [
       {
-        "id": "value",
+        "id": "3e000ae59d934d859c6c3ba3d435c5fc",
         "is_valid": true
       }
     ]

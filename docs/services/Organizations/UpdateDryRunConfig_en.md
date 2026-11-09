@@ -49,13 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_name": "value",
-    "bucket_name": "value",
-    "bucket_prefix": "value",
-    "policy_type": "value",
-    "region_id": "value",
-    "root_id": "value",
-    "status": "value"
+    "agency_name": "string",
+    "bucket_name": "string",
+    "bucket_prefix": "string",
+    "policy_type": "service_control_policy",
+    "region_id": "string",
+    "root_id": "string",
+    "status": "enabled"
   }
 }
 ```
@@ -72,6 +72,28 @@ hcloud Organizations UpdateDryRunConfig --cli-profile=profileName --cli-jsonInpu
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  root.root_id
+    string    Unique ID of a root.
+  root.status
+    string    Dry run status. It can be enabled, pending_enable, disabled, or pending_disable.
+  root.bucket_name
+    string    Name of a user bucket.
+  root.region_id
+    string    Region where a user bucket is located.
+  root.bucket_prefix
+    string    Prefix of a user bucket.
+  root.agency_name
+    string    Agency name. The Organizations service uses this agency to write dry-run logs to the OBS bucket.
+  root.policy_type
+    string    Type of a dry-run policy. service_control_policy indicates a service control policy.
+  root.created_at
+    string    Time when policy dry run is enabled.
+  root.updated_at
+    string    Time when policy dry run configurations are updated.
+```
 
 ## Output Examples
 

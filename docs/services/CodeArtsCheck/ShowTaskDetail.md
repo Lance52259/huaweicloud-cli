@@ -29,68 +29,6 @@ hcloud CodeArtsCheck ShowTaskDetail --cli-profile=profileName --task_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  task_id
-    string    任务id
-  task_name
-    string    任务名字
-  creator_id
-    string    创建者id
-  git_url
-    string    代码仓地址
-  git_branch
-    string    代码仓分支,如果是MR模式，为源分支
-  last_check_time
-    string    上一次检查时间
-  code_line_total
-    integer    代码总行数
-  code_line
-    integer    代码有效行数
-  code_quality
-    number    代码质量
-  issue_count
-    integer    问题数
-  risk_coefficient
-    number    危险系数
-  duplication_ratio
-    string    重复比例
-  complexity_count
-    integer    复杂度
-  duplicated_lines
-    integer    重复行数
-  comment_lines
-    integer    注释行数
-  comment_ratio
-    string    注释比例
-  duplicated_blocks
-    integer    重复块
-  last_exec_time
-    string    上次执行时间
-  check_type
-    string    检查类型
-  created_at
-    string    创建时间
-  cyclomatic_complexity_per_method
-    string    代码平均复杂度
-  cyclomatic_complexity_per_file
-    string    代码平均复杂度(文件)
-  critical_count
-    string    致命问题数
-  major_count
-    string    严重问题数
-  minor_count
-    string    一般问题数
-  suggestion_count
-    string    提示问题数
-  is_access
-    string    门禁质量是否通过
-  trigger_type
-    string    任务触发方式
-  file_duplication_ratio
-    string    文件重复率
-```
 
 ## 输出示例
 

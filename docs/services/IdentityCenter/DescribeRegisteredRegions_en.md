@@ -30,6 +30,12 @@ hcloud IdentityCenter DescribeRegisteredRegions --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  regions.[N].region_id
+    string    Region ID.
+```
 
 ## Output Examples
 

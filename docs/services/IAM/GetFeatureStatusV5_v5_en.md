@@ -30,6 +30,12 @@ hcloud IAM GetFeatureStatusV5/v5 --cli-profile=profileName --feature_name=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  feature_status
+    string    Function status.
+```
 
 ## Output Examples
 

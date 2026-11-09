@@ -57,21 +57,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "alarm_level": "value",
+    "alarm_level": "string",
     "enable": true,
     "profile": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": {}
       }
     ],
     "profile_targets": {
       "target_ids": [
         {}
       ],
-      "target_type": "value"
+      "target_type": "string"
     },
-    "security_level": "value"
+    "security_level": "string"
   },
   "path": {
     "profile_id": "value",

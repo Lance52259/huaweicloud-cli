@@ -48,9 +48,9 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "description": "value",
-    "limit": 1,
-    "policy_name": "value"
+    "description": "description",
+    "limit": 1000,
+    "policy_name": "policyName"
   },
   "path": {
     "policy_id": "value",

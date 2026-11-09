@@ -53,7 +53,7 @@ hcloud ModelArts NotifyTrainingJobInformation --skeleton
 ```json
 {
   "body": {
-    "type": "value"
+    "type": "string"
   },
   "path": {
     "project_id": "value",

@@ -80,19 +80,19 @@ hcloud ModelArts BatchUpdatePoolNodes --skeleton
 ```json
 {
   "body": {
-    "action": "value",
+    "action": "true",
     "driver": {
-      "updateStrategy": "value",
-      "version": "value"
+      "updateStrategy": "string",
+      "version": "string"
     },
-    "haRedundantEffect": "value",
+    "haRedundantEffect": "string",
     "nodeNames": [
       {}
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },

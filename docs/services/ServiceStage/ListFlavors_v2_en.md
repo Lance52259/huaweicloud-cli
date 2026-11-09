@@ -32,24 +32,22 @@ hcloud ServiceStage ListFlavors/v2 --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  flavors
-    array    Resource specifications.
-  flavors.custom
-    boolean    Whether resource specifications are customized.
-  flavors.flavor_id
-    string    -
-  flavors.label
-    string    Label.
-  flavors.memory_size
-    string    Memory limit.
-  flavors.memory_size_init
-    string    Initial memory value.
-  flavors.num_cpu
-    string    CPU limit.
-  flavors.num_cpu_init
-    string    Initial CPU value.
-  flavors.storage_size
+  flavors.[N].flavor_id
+    string    Resource specifications.
+  flavors.[N].storage_size
     string    Storage size.
+  flavors.[N].num_cpu
+    string    CPU limit.
+  flavors.[N].num_cpu_init
+    string    Initial CPU value.
+  flavors.[N].memory_size
+    string    Memory limit.
+  flavors.[N].memory_size_init
+    string    Initial memory value.
+  flavors.[N].label
+    string    Label.
+  flavors.[N].custom
+    boolean    Whether resource specifications are customized.
 ```
 
 ## Output Examples

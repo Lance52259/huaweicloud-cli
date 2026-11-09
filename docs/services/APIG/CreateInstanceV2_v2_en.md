@@ -17,8 +17,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ```text
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
-  --InstanceCreateReq
-    required    object    body    -
   --available_zone_ids.[N]
     optional    array<string>    body    AZs.
     
@@ -158,34 +156,33 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "InstanceCreateReq": "value",
     "available_zone_ids": [
       {}
     ],
-    "bandwidth_charging_mode": "value",
-    "bandwidth_size": 1,
-    "description": "value",
-    "eip_id": "value",
-    "enterprise_project_id": "value",
-    "ingress_bandwidth_charging_mode": "value",
-    "ingress_bandwidth_size": 1,
-    "instance_id": "value",
-    "instance_name": "value",
+    "bandwidth_charging_mode": "bandwidth",
+    "bandwidth_size": 0,
+    "description": "string",
+    "eip_id": "41f961ab-2bdd-4ca7-9b59-cfc4fcef10c9",
+    "enterprise_project_id": "string",
+    "ingress_bandwidth_charging_mode": "bandwidth",
+    "ingress_bandwidth_size": 0,
+    "instance_id": "string",
+    "instance_name": "string",
     "ipv6_enable": true,
-    "loadbalancer_provider": "value",
-    "maintain_begin": "value",
-    "maintain_end": "value",
-    "security_group_id": "value",
-    "spec_id": "value",
-    "subnet_id": "value",
+    "loadbalancer_provider": "elb",
+    "maintain_begin": "string",
+    "maintain_end": "string",
+    "security_group_id": "4b95a790-5cfc-463d-8de5-42199e55371c",
+    "spec_id": "BASIC",
+    "subnet_id": "a3bd29e4-d5bc-414c-a79a-1f35ee4ead88",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "vpc_id": "value",
-    "vpcep_service_name": "value"
+    "vpc_id": "0402ea19-5457-4032-9d1b-eb48b98f6c66",
+    "vpcep_service_name": "apig_vpcep1"
   },
   "path": {
     "project_id": "value"
@@ -205,6 +202,16 @@ hcloud APIG CreateInstanceV2/v2 --cli-profile=profileName --cli-jsonInput=reques
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  instance_id
+    string    Gateway ID.
+  job_id
+    string    Task ID.
+  message
+    string    Information about the gateway creation task.
+```
 
 ## Output Examples
 

@@ -47,8 +47,8 @@ hcloud Workspace ExportUserGroupsNew --skeleton
     "group_ids": [
       {}
     ],
-    "language": "value",
-    "name": "value"
+    "language": "zh_CN",
+    "name": "string"
   },
   "path": {
     "project_id": "value"

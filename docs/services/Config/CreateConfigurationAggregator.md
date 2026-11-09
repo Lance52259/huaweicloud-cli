@@ -23,7 +23,7 @@
   --aggregator_type
     required    string    body    聚合器类型（ACCOUNT | ORGANIZATION）。
   --account_aggregation_sources.domain_ids.[N]
-    optional    array<string>    body    帐号列表。
+    optional    array<string>    body    domain_id。
   --tags.[N].key
     optional    string    body    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
   --tags.[N].value
@@ -52,12 +52,12 @@ hcloud Config CreateConfigurationAggregator --skeleton
         {}
       ]
     },
-    "aggregator_name": "value",
-    "aggregator_type": "value",
+    "aggregator_name": "string",
+    "aggregator_type": "string",
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ]
   },
@@ -79,6 +79,28 @@ hcloud Config CreateConfigurationAggregator --cli-profile=profileName --cli-json
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  aggregator_name
+    string    资源聚合器名称。
+  aggregator_id
+    string    资源聚合器ID。
+  aggregator_urn
+    string    资源聚合器标识符。
+  aggregator_type
+    string    聚合器类型。
+  account_aggregation_sources.domain_ids.[N]
+    array<string>    domain_id。
+  updated_at
+    string    资源聚合器更新时间。
+  created_at
+    string    资源聚合器创建时间。
+  tags.[N].key
+    string    键。最大长度128个unicode字符。 key符合3.1 KEY字符集规范。
+  tags.[N].value
+    string    值。每个值最大长度255个unicode字符。value符合3.2 VALUE字符集规范。
+```
 
 ## 输出示例
 

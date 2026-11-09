@@ -77,17 +77,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "destination_type": "value",
+    "destination_type": "OBS",
     "dli_destination_descriptor": {
-      "agency_name": "value",
-      "consumer_strategy": "value",
-      "deliver_time_interval": 1,
-      "dli_database_name": "value",
-      "dli_table_name": "value",
-      "file_prefix": "value",
-      "obs_bucket_path": "value",
-      "retry_duration": "value",
-      "task_name": "value"
+      "agency_name": "string",
+      "consumer_strategy": "LATEST",
+      "deliver_time_interval": 0,
+      "dli_database_name": "string",
+      "dli_table_name": "string",
+      "file_prefix": "string",
+      "obs_bucket_path": "string",
+      "retry_duration": "string",
+      "task_name": "string"
     }
   },
   "path": {

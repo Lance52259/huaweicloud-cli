@@ -52,8 +52,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "command": "value",
-    "content": "value",
+    "command": "string",
+    "content": "obs://obs-bucket-name/obs-file-path/file.apk",
     "phone_ids": [
       {}
     ],

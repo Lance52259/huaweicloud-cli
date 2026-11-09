@@ -73,34 +73,28 @@ hcloud VPN ShowVpnGatewayRoutingTable --cli-profile=profileName --cli-jsonInput=
 Successful response (HTTP 200) fields:
 
 ```text
-  page_info
-    string    -
-  page_info.current_count
-    integer    Specifies the number of resources in the list.
-  page_info.next_marker
-    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
-  routing_table
-    array    Specifies the routing table.
-  routing_table.as_path
-    string    BGP route AS path
-  routing_table.destination
+  routing_table.[N].destination
     string    destination subnet
-  routing_table.med
-    integer    BGP route med value
-  routing_table.nexthop
+  routing_table.[N].nexthop
     string    nexthop IP address
-  routing_table.nexthop_resource
-    string    -
-  routing_table.nexthop_resource.id
-    string    nexthop resource id
-  routing_table.nexthop_resource.type
-    string    nexthop resource type
-  routing_table.origin
-    string    BGP route origin
-  routing_table.outbound_interface_ip
+  routing_table.[N].outbound_interface_ip
     string    outbound interface IP address
+  routing_table.[N].origin
+    string    BGP route origin
+  routing_table.[N].as_path
+    string    BGP route AS path
+  routing_table.[N].med
+    integer    BGP route med value
+  routing_table.[N].nexthop_resource.id
+    string    nexthop resource id
+  routing_table.[N].nexthop_resource.type
+    string    nexthop resource type
   total_count
     integer    Specifies the routing total count of gateway
+  page_info.next_marker
+    string    Specifies the marker of the next page. The value is the time when the last resource in the last query response was created.
+  page_info.current_count
+    integer    Specifies the number of resources in the list.
 ```
 
 ## Output Examples

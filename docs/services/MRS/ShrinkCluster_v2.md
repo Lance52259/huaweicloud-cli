@@ -52,10 +52,10 @@ hcloud MRS ShrinkCluster/v2 --skeleton
 ```json
 {
   "body": {
-    "az_code": "value",
-    "count": 1,
+    "az_code": "xx-xxxx-xx-a",
+    "count": 0,
     "force_delete": true,
-    "node_group_name": "value",
+    "node_group_name": "node_group_1",
     "resource_ids": [
       {}
     ]

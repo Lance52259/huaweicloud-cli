@@ -60,22 +60,22 @@ hcloud DGC ImportJob --skeleton
   "body": {
     "approvers": [
       {
-        "approverName": "value"
+        "approverName": "string"
       }
     ],
-    "executeUser": "value",
-    "jobsParam": "value",
-    "params": "value",
-    "path": "value",
+    "executeUser": "string",
+    "jobsParam": {},
+    "params": {},
+    "path": "string",
     "resources": [
       {
-        "name": "value",
-        "replace": "value",
-        "type": "value"
+        "name": "string",
+        "replace": "string",
+        "type": "DWS_CONNECTION"
       }
     ],
-    "sameNamePolicy": "value",
-    "targetStatus": "value"
+    "sameNamePolicy": "SKIP",
+    "targetStatus": "SAVED"
   },
   "path": {
     "project_id": "value"

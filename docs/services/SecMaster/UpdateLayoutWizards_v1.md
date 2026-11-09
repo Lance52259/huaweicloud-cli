@@ -77,22 +77,22 @@ hcloud SecMaster UpdateLayoutWizards/v1 --skeleton
       {
         "binding_button": [
           {
-            "button_id": "value",
-            "button_name": "value"
+            "button_id": "123",
+            "button_name": "test"
           }
         ],
-        "boa_version": "value",
-        "create_time": "value",
-        "creator_id": "value",
-        "description": "value",
-        "id": "value",
+        "boa_version": "V3",
+        "create_time": "2021-01-30T23:00:00Z+0800",
+        "creator_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "description": "information",
+        "id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
         "is_binding": true,
-        "layout_id": "value",
-        "name": "value",
-        "project_id": "value",
-        "update_time": "value",
-        "wizard_json": "value",
-        "workspace_id": "value"
+        "layout_id": "909494e3-558e-46b6-a9eb-07a8e18ca620",
+        "name": "MyXXX",
+        "project_id": "909494e3-558e-46b6-a9eb-07a8e18ca62f",
+        "update_time": "2021-01-30T23:00:00Z+0800",
+        "wizard_json": "{\"items\":[{\"business_id\":\"db9d9381-bf87-40d5-9e83-ae262842cc25\",\"business_type\":\"dataclass\",\"case_sensitived\":false,\"cloud_pack\":\"\",\"cloud_system\":\"\",\"create_time\":\"2021-09-14T17:00:45Z+0800\",\"default_value\":\"\",\"description\":\"\",\"display_type\":\"button\",\"extra_json\":\"{\\\"style\\\":{\\\"id\\\":\\\"Process\\\",\\\"label\\\":\\\"test\\\"},\\\"method\\\":{\\\"approve_role\\\":\\\"SOC_SOAR_Checker\\\",\\\"create_time\\\":\\\"2021-09-14T16:47:27Z+0800\\\",\\\"creator_id\\\":\\\"4185bbd2-9d18-4362-92cb-46df0b24fe4e\\\",\\\"dataclass_id\\\":\\\"db9d9381-bf87-40d5-9e83-ae262842cc25\\\",\\\"dataclass_name\\\":\\\"PyHttpTest\\\",\\\"description\\\":\\\"\\\",\\\"edit_role\\\":\\\"4185bbd2-9d18-4362-92cb-46df0b24fe4e\\\",\\\"enabled\\\":true,\\\"favorite\\\":{\\\"id\\\":\\\"\\\",\\\"parent_id\\\":\\\"\\\",\\\"sort_order\\\":0,\\\"type\\\":null},\\\"id\\\":\\\"efc24955-622d-4c29-9200-3e6fede82634\\\",\\\"name\\\":\\\"PYHTTPFLOW\\\",\\\"owner_id\\\":\\\"\\\",\\\"project_id\\\":\\\"4185bbd2-9d18-4362-92cb-46df0b24fe4e\\\",\\\"update_time\\\":\\\"2021-09-14T17:00:07Z+0800\\\",\\\"use_role\\\":\\\"4185bbd2-9d18-4362-92cb-46df0b24fe4e\\\",\\\"version\\\":\\\"v1\\\",\\\"version_id\\\":\\\"a0610bd3-345f-48be-86de-1d515e2f4c84\\\",\\\"workspace_id\\\":\\\"85929f39-a8ae-4cb0-84e8-1c372c81dd23\\\"},\\\"inputParams\\\":[],\\\"outputParams\\\":[]}\",\"field_key\":\"but\",\"field_name\":\"button\",\"field_tooltip\":\"\",\"field_type\":\"Any\",\"id\":\"3bf72d2a-c150-4573-967a-cd5fb592dc44\",\"iu_type\":null,\"json_schema\":\"\",\"name\":\"\",\"readonly\":false,\"required\":false,\"searchable\":false,\"update_time\":\"2021-09-14T17:00:45Z+0800\",\"used_by\":\"dataclass\",\"visible\":true,\"typeName\":\"test\",\"elementId\":\"layout_canvas_element_0\",\"index\":0,\"startCol\":0,\"endCol\":2,\"height\":1}]}",
+        "workspace_id": "909494e3-558e-46b6-a9eb-07a8e18ca620"
       }
     ]
   },

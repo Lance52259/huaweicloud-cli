@@ -31,6 +31,68 @@ hcloud DLI ShowQueue --cli-profile=profileName --project_id=value --queue_name=v
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  chargingMode
+    integer    Billing mode of a queue. Value 1 indicates that queues are billed based on the used CUH. Value 2 indicates that queues are billed based on yearly/monthly packages.
+  create_time
+    integer    Time when the queue is created. The timestamp is expressed in milliseconds.
+  cu_scale_in_limit
+    integer    Lower limit of the CU value for elastic scaling of the current queue.
+  cu_scale_out_limit
+    integer    Upper limit of the CU value for elastic scaling of the current queue.
+  cu_spec
+    integer    Specifications of a queue. For a queue whose billing mode is yearly/monthly, this parameter indicates the CU value of the yearly/monthly part. For a pay-per-use queue, this parameter indicates the initial value when a user purchases a queue.
+  cuCount
+    integer    Minimum number of CUs that are bound to a queue. Currently, the value can only be 16, 64, or 256.
+  default_flink_jar_version
+    string    The default Flink JAR version of the queue.
+  default_flink_sql_version
+    string    The default Flink SQL version of the queue.
+  default_hetu_engine_version
+    string    The default HetuEngine version of the queue.
+  default_spark_version
+    string    The default Spark version of the queue.
+  description
+    string    Queue description.
+  elastic_resource_pool_name
+    string    Name of a new elastic resource pool. The name can contain only digits, lowercase letters, and underscores (_), but cannot contain only digits or start with an underscore (_). Length range: 1 to 128 characters.
+  enterprise_project_id
+    string    Specifies the enterprise project ID. 0 indicates the default enterprise project. 
+     Note: 
+     Users who have enabled the Enterprise Management service can set this parameter to bind a specified project.
+  is_success
+    boolean    Whether the request is successfully executed. Value true indicates that the request is executed.
+  message
+    string    System prompt. If execution succeeds, the message may be left blank.
+  owner
+    string    User who creates a queue.
+  queue_id
+    integer    Queue id.
+  queueName
+    string    Queue name. The queue name is case-insensitive. The uppercase letters will be automatically converted to lowercase letters.
+  queueType
+    string    Queue type. The value can be sql, general, or all. If this parameter is not specified, the default value sql is used.
+  resource_id
+    string    Resource ID of a queue.
+  resource_mode
+    integer    Queue type. 
+     0: shared queue 
+     1: dedicated queue
+  resource_type
+    string    Resource type. 
+     Value vm indicates a ECF cluster. 
+     Value container indicates a container cluster (Kubernetes).
+  support_flink_jar_versions.[N]
+    array<string>    Flink JAR version supported by the queue.
+  support_flink_sql_versions.[N]
+    array<string>    Flink SQL version supported by the queue.
+  support_hetu_engine_versions.[N]
+    array<string>    HetuEngine version supported by the queue.
+  support_spark_versions.[N]
+    array<string>    Spark version supported by the queue.
+```
 
 ## Output Examples
 

@@ -48,11 +48,11 @@ hcloud ProjectMan UpdateProgramVersion --skeleton
 ```json
 {
   "body": {
-    "begin_time": 1,
-    "description": "value",
-    "end_time": 1,
-    "program_version_name": "value",
-    "status_id": "value"
+    "begin_time": 1639238400000,
+    "description": "创建版本样例",
+    "end_time": 1639238400000,
+    "program_version_name": "创建版本样例",
+    "status_id": "1"
   },
   "path": {
     "program_id": "value",

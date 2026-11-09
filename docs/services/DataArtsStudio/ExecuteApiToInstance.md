@@ -53,8 +53,8 @@ hcloud DataArtsStudio ExecuteApiToInstance --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "time": "value"
+    "action": "UNPUBLISH",
+    "time": "2021-01-01T10:00:00.000Z"
   },
   "path": {
     "api_id": "value",

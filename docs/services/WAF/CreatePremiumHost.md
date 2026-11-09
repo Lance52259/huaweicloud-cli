@@ -146,38 +146,38 @@ hcloud WAF CreatePremiumHost --skeleton
   "body": {
     "block_page": {
       "custom_page": {
-        "content": "value",
-        "content_type": "value",
-        "status_code": "value"
+        "content": "string",
+        "content_type": "text/html",
+        "status_code": "string"
       },
-      "redirect_url": "value",
-      "template": "value"
+      "redirect_url": "string",
+      "template": "string"
     },
-    "certificateid": "value",
-    "certificatename": "value",
-    "description": "value",
+    "certificateid": "string",
+    "certificatename": "string",
+    "description": "string",
     "forward_header_map": {
       "{*}": "value"
     },
-    "hostname": "value",
-    "listener_id": "value",
-    "loadbalancer_id": "value",
-    "mode": "value",
-    "policyid": "value",
-    "protocol_port": 1,
+    "hostname": "string",
+    "listener_id": "string",
+    "loadbalancer_id": "string",
+    "mode": "string",
+    "policyid": "string",
+    "protocol_port": 0,
     "proxy": true,
     "server": [
       {
-        "address": "value",
-        "back_protocol": "value",
-        "front_protocol": "value",
-        "port": 1,
-        "type": "value",
-        "vpc_id": "value",
-        "weight": 1
+        "address": "string",
+        "back_protocol": "HTTP",
+        "front_protocol": "HTTP",
+        "port": 0,
+        "type": "ipv4",
+        "vpc_id": "string",
+        "weight": 0
       }
     ],
-    "web_tag": "value"
+    "web_tag": "string"
   },
   "path": {
     "project_id": "value"

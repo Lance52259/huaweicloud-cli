@@ -71,15 +71,15 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "biz_type": "value",
+    "biz_type": "my_custom_type",
     "categories": [
       {}
     ],
     "data": {
-      "language": "value",
-      "text": "value"
+      "language": "zh",
+      "text": "asdfasdfasdf"
     },
-    "event_type": "value",
+    "event_type": "comment",
     "glossary_names": [
       {}
     ],

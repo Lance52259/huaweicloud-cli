@@ -116,27 +116,27 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_value": "value",
+    "asset_value": "important",
     "export_headers": [
       {}
     ],
-    "export_size": 1,
-    "group_name": "value",
-    "handle_cycle": "value",
-    "host_ip": "value",
-    "host_name": "value",
+    "export_size": 0,
+    "group_name": "group1",
+    "handle_cycle": "all",
+    "host_ip": "1.1.1.1",
+    "host_name": "myhost",
     "is_affect_business": true,
-    "label": "value",
-    "repair_priority": "value",
+    "label": "Restart required.",
+    "repair_priority": "Critical",
     "specific_vuls": [
       {
-        "host_id": "value",
-        "vul_id": "value"
+        "host_id": "29fbd337-xxxx-xxxx-97b9-xxxxxxxxxxxxx",
+        "vul_id": "EulerOS-SA-2024-1351"
       }
     ],
-    "status": "value",
-    "type": "value",
-    "vul_name": "value"
+    "status": "vul_status_ignored",
+    "type": "linux_vul",
+    "vul_name": "EulerOS-SA-2024-1351"
   },
   "path": {
     "project_id": "value"

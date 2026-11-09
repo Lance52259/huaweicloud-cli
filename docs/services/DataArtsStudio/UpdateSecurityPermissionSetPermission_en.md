@@ -46,7 +46,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "dw_id": "value",
+    "dw_id": "string",
     "permission_actions": [
       {}
     ]

@@ -72,19 +72,19 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "member_groups": [
       {
-        "dict_code": "value",
-        "member_group_name": "value",
-        "member_group_remark": "value",
-        "member_group_weight": 1,
+        "dict_code": "string",
+        "member_group_name": "string",
+        "member_group_remark": "string",
+        "member_group_weight": 0,
         "microservice_labels": [
           {
-            "label_name": "value",
-            "label_value": "value"
+            "label_name": "clusterid",
+            "label_value": "c429700c-5dc4-482a-9c0e-99f6c0635113"
           }
         ],
-        "microservice_port": 1,
-        "microservice_version": "value",
-        "reference_vpc_channel_id": "value"
+        "microservice_port": 80,
+        "microservice_version": "string",
+        "reference_vpc_channel_id": "string"
       }
     ]
   },
@@ -108,6 +108,16 @@ hcloud APIG CreateMemberGroup/v2 --cli-profile=profileName --cli-jsonInput=reque
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  member_groups.[N]
+    array<string>    Backend server groups of the VPC channel.
+```
 
 ## Output Examples
 

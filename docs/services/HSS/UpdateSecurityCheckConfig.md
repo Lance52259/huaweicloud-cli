@@ -64,18 +64,18 @@ hcloud HSS UpdateSecurityCheckConfig --skeleton
 ```json
 {
   "body": {
-    "check_period_type": "value",
+    "check_period_type": "day",
     "content": [
       {}
     ],
-    "day_period": 1,
+    "day_period": 0,
     "host_id_list": [
       {}
     ],
-    "hour": 1,
+    "hour": 0,
     "operate_all": true,
     "status": true,
-    "task_id": 1,
+    "task_id": 0,
     "week_period": [
       {}
     ]

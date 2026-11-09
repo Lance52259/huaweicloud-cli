@@ -67,11 +67,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "asset_id": "value",
-    "days": 1,
-    "restore_mode": "value",
-    "restore_tier": "value",
-    "storage_mode": "value"
+    "asset_id": "string",
+    "days": 0,
+    "restore_mode": "TEMP",
+    "restore_tier": "EXPEDITED",
+    "storage_mode": "STANDARD"
   },
   "path": {
     "project_id": "value"

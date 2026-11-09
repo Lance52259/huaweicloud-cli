@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "profile_id": "value"
+    "profile_id": 4
   },
   "path": {
     "instance_id": "value",

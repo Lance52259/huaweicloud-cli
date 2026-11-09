@@ -73,16 +73,16 @@ hcloud AgentArts UpdateCoreGateway --skeleton
 ```json
 {
   "body": {
-    "description": "value",
+    "description": "string",
     "log_delivery_configuration": {
       "enabled": true
     },
     "protocol_configuration": {
       "mcp": {
         "search_configuration": {
-          "score_threshold": "value",
-          "search_type": "value",
-          "top_n": 1
+          "score_threshold": "string",
+          "search_type": "semantic",
+          "top_n": 0
         },
         "session_configuration": {
           "enabled": true
@@ -91,8 +91,8 @@ hcloud AgentArts UpdateCoreGateway --skeleton
     },
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },

@@ -66,22 +66,22 @@ hcloud APM ListAlarmData --skeleton
 ```json
 {
   "body": {
-    "alarm_end_time": "value",
-    "alarm_level": "value",
-    "alarm_start_time": "value",
-    "app_name": "value",
-    "business_id": 1,
-    "collector_id": 1,
+    "alarm_end_time": "string",
+    "alarm_level": "string",
+    "alarm_start_time": "string",
+    "app_name": "string",
+    "business_id": 0,
+    "collector_id": 0,
     "env_list": [
       {}
     ],
-    "ip_address": "value",
-    "keyword": "value",
-    "monitor_item_id": 1,
-    "page": 1,
-    "page_size": 1,
-    "region": "value",
-    "status": "value"
+    "ip_address": "string",
+    "keyword": "string",
+    "monitor_item_id": 0,
+    "page": 0,
+    "page_size": 0,
+    "region": "string",
+    "status": "string"
   }
 }
 ```

@@ -44,8 +44,8 @@ hcloud ImageSearch RunModifyPicture/v1 --skeleton
 ```json
 {
   "body": {
-    "path": "value",
-    "tags": "value"
+    "path": "string",
+    "tags": {}
   },
   "path": {
     "instance_name": "value",

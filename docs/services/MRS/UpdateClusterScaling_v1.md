@@ -96,28 +96,28 @@ hcloud MRS UpdateClusterScaling/v1 --skeleton
 {
   "body": {
     "parameters": {
-      "instances": 1,
-      "node_group": "value",
-      "node_id": "value",
-      "order_id": "value",
-      "scale_type": "value",
+      "instances": 0,
+      "node_group": "string",
+      "node_id": "string",
+      "order_id": "string",
+      "scale_type": "scale_in",
       "scale_without_start": true,
       "server_ids": [
         {}
       ],
-      "skip_bootstrap_scripts": "value",
+      "skip_bootstrap_scripts": "string",
       "task_node_info": {
-        "data_volume_count": 1,
-        "data_volume_size": 1,
-        "data_volume_type": "value",
-        "node_size": "value"
+        "data_volume_count": 0,
+        "data_volume_size": 0,
+        "data_volume_type": "SATA",
+        "node_size": "string"
       }
     },
-    "plan_id": "value",
+    "plan_id": "string",
     "previous_values": {
       "{*}": "value"
     },
-    "service_id": "value"
+    "service_id": "string"
   },
   "path": {
     "cluster_id": "value",

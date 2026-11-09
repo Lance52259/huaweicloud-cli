@@ -22,8 +22,6 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID.
   --gdgw_attachment_id
     required    string    path    ID of the global DC gateway attachment on the central network.
-  --central_network_gdgw_attachment
-    required    object    body    -
   --central_network_gdgw_attachment.description
     optional    string    body    Resource description. Angle brackets (<>) are not allowed.
   --central_network_gdgw_attachment.name
@@ -48,14 +46,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "central_network_gdgw_attachment": {
-      "description": "value",
-      "name": "value"
+      "description": "description",
+      "name": "name"
     }
   },
   "path": {
-    "central_network_id": "value",
-    "domain_id": "value",
-    "gdgw_attachment_id": "value"
+    "central_network_id": "b3983675-4c10-46b0-b451-ab2280b025d5",
+    "domain_id": "f87a4b574ba18fbc43fcbdccdcdf48944caa",
+    "gdgw_attachment_id": [
+      "90fb5ae0-38a2-11ed-a261-0242ac120002"
+    ]
   }
 }
 ```
@@ -72,6 +72,78 @@ hcloud CC UpdateCentralNetworkGdgwAttachment/v3 --cli-profile=profileName --cli-
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  request_id
+    string    Request ID.
+  central_network_gdgw_attachment.id
+    string    Instance ID.
+  central_network_gdgw_attachment.name
+    string    Instance name.
+  central_network_gdgw_attachment.description
+    string    Resource description. Angle brackets (<>) are not allowed.
+  central_network_gdgw_attachment.domain_id
+    string    ID of the account that the instance belongs to.
+  central_network_gdgw_attachment.state
+    string    Central network connection status.
+    
+    - **AVAILABLE**: The connection is available.
+    - **CREATING**: The connection is being created.
+    - **UPDATING**: The connection is being updated.
+    - **DELETING**: The connection is being deleted.
+    - **FREEZING**: The connection is being frozen.
+    - **UNFREEZING**: The connection is being unfrozen.
+    - **RECOVERING**: The connection is being recovered.
+    - **FAILED**: The operation on the connection failed.
+    - **DELETED**: The connection is deleted.
+    - **APPROVING**: The connection is being approved.
+    - **APPROVED**: The connection is approved.
+    - **UNAPPROVED**: The approval failed.
+  central_network_gdgw_attachment.created_at
+    string    Time when the resource was created. The UTC time is in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network_gdgw_attachment.updated_at
+    string    Time when the resource was updated. The UTC time must be in the *yyyy-MM-ddTHH:mm:ss* format.
+  central_network_gdgw_attachment.central_network_id
+    string    Central network ID.
+  central_network_gdgw_attachment.central_network_plane_id
+    string    ID of the central network plane.
+  central_network_gdgw_attachment.global_connection_bandwidth_id
+    string    Global connection bandwidth ID.
+  central_network_gdgw_attachment.bandwidth_type
+    string    Bandwidth type. The bandwidth types are as follows:
+    
+    - **BandwidthPackage**: A global connection bandwidth billed by fixed bandwidth is required, and cross-site connection bandwidths are assigned from the global connection bandwidth.
+    - **TestBandwidth**: The test bandwidth is free. Only the minimum bandwidth is used for testing cross-region connectivity.
+  central_network_gdgw_attachment.bandwidth_size
+    integer    Bandwidth capacity, in Mbit/s.
+  central_network_gdgw_attachment.is_frozen
+    boolean    Whether the resource is frozen.
+  central_network_gdgw_attachment.enterprise_router_id
+    string    Enterprise router ID.
+  central_network_gdgw_attachment.enterprise_router_project_id
+    string    Project ID of the enterprise router.
+  central_network_gdgw_attachment.enterprise_router_region_id
+    string    Region ID of an enterprise router.
+  central_network_gdgw_attachment.enterprise_router_attachment_id
+    string    Attachment ID of the enterprise router.
+  central_network_gdgw_attachment.global_dc_gateway_peer_link_id
+    string    Peer link ID of the global DC gateway.
+  central_network_gdgw_attachment.global_dc_gateway_id
+    string    Global DC gateway ID.
+  central_network_gdgw_attachment.global_dc_gateway_project_id
+    string    Project ID of the global DC gateway.
+  central_network_gdgw_attachment.global_dc_gateway_region_id
+    string    Region ID of the global DC gateway.
+  central_network_gdgw_attachment.auto_associate_route_enabled
+    boolean    Whether to enable Default Route Table Association.
+  central_network_gdgw_attachment.auto_propagate_route_enabled
+    boolean    Whether to enable Default Route Table Propagation.
+  central_network_gdgw_attachment.enterprise_router_site_code
+    string    Site code of the enterprise router on a central network.
+  central_network_gdgw_attachment.global_dc_gateway_site_code
+    string    Site code.
+```
 
 ## Output Examples
 

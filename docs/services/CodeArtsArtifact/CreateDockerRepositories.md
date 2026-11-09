@@ -42,10 +42,10 @@ hcloud CodeArtsArtifact CreateDockerRepositories --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "display_name": "value",
-    "format": "value",
-    "type": "value"
+    "description": "string",
+    "display_name": "string",
+    "format": "string",
+    "type": "string"
   }
 }
 ```

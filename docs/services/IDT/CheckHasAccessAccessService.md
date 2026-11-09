@@ -48,14 +48,14 @@ hcloud IDT CheckHasAccessAccessService --skeleton
 ```json
 {
   "body": {
-    "applicationId": "value",
+    "applicationId": "string",
     "params": {
-      "id": 1,
+      "id": 0,
       "operations": [
         {}
       ],
-      "rdmExtensionType": "value",
-      "userId": "value"
+      "rdmExtensionType": "string",
+      "userId": "string"
     }
   },
   "path": {

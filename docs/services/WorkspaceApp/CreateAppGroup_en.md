@@ -53,11 +53,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_server_group_id": "value",
-    "app_type": "value",
-    "authorization_type": "value",
-    "description": "value",
-    "name": "value"
+    "app_server_group_id": "1",
+    "app_type": "SESSION_DESKTOP_APP",
+    "authorization_type": "APP_GROUP",
+    "description": "Software development and application team of *XXX* Company.",
+    "name": "Process development application group."
   },
   "path": {
     "project_id": "value"

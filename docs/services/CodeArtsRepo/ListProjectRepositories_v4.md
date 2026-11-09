@@ -97,6 +97,63 @@ hcloud CodeArtsRepo ListProjectRepositories/v4 --cli-profile=profileName --cli-j
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].id
+    integer    **参数解释：**
+    仓库ID
+    **约束限制：**
+    不涉及。
+  [N].name
+    string    **参数解释：**
+    仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].namespace
+    string    **参数解释：**
+    命名空间。
+    **约束限制：**
+    不涉及。
+  [N].path
+    string    **参数解释：**
+    仓库路径。
+    **约束限制：**
+    不涉及。
+  [N].develop_mode
+    string    **参数解释：**
+    开发模式。
+    枚举值：normal：合并请求模式；CR：变更请求模式。
+    **约束限制：**
+    不涉及。
+  [N].visibility
+    string    **参数解释：**
+    仓库可见性。
+    枚举值：private：私有；internal：内部公开；public：公开。
+    **约束限制：**
+    不涉及。
+  [N].security
+    string    **参数解释：**
+    安全级别。
+    枚举值：product_internal：项目内公开；tenant_internal：租户内公开。
+    **约束限制：**
+    不涉及。
+  [N].name_with_namespace
+    string    **参数解释：**
+    包含命名空间的仓库名称。
+    **约束限制：**
+    不涉及。
+  [N].archived
+    boolean    **参数解释：**
+    是否归档。true：已归档；false：未归档。
+    **约束限制：**
+    不涉及。
+  [N].status
+    string    **参数解释：**
+    仓库状态。
+    **约束限制：**
+    不涉及。
+```
 
 ## 输出示例
 

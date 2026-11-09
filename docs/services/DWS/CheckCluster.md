@@ -286,41 +286,41 @@ hcloud DWS CheckCluster --skeleton
       "availability_zones": [
         {}
       ],
-      "cross_spec_restore": "value",
-      "datastore_version": "value",
-      "db_name": "value",
-      "db_password": "value",
-      "db_port": "value",
-      "dss_pool_id": "value",
-      "enterprise_project_id": "value",
-      "flavor": "value",
-      "name": "value",
-      "num_cn": 1,
-      "num_node": 1,
-      "old_cluster_hostname": "value",
+      "cross_spec_restore": "string",
+      "datastore_version": "string",
+      "db_name": "string",
+      "db_password": "string",
+      "db_port": "string",
+      "dss_pool_id": "string",
+      "enterprise_project_id": "string",
+      "flavor": "string",
+      "name": "string",
+      "num_cn": 0,
+      "num_node": 0,
+      "old_cluster_hostname": "string",
       "public_ip": {
-        "eip_id": "value",
-        "public_bind_type": "value"
+        "eip_id": "string",
+        "public_bind_type": "bind_existing"
       },
       "restore_point": {
-        "back_ref": "value",
-        "cluster_id": "value",
-        "restore_time": 1
+        "back_ref": "string",
+        "cluster_id": "string",
+        "restore_time": 0
       },
-      "security_group_id": "value",
-      "subnet_id": "value",
+      "security_group_id": "string",
+      "subnet_id": "string",
       "tag_list": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
       "volume": {
-        "capacity": 1,
-        "iops": 1,
-        "volume": "value"
+        "capacity": 0,
+        "iops": 0,
+        "volume": "string"
       },
-      "vpc_id": "value"
+      "vpc_id": "string"
     }
   },
   "path": {

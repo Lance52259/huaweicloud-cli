@@ -20,8 +20,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Maximum number of results on a page.
   --marker
     optional    string    query    Pagination marker.
-  --states.[N]
-    optional    array<string>    query    List of one or more states that you want to include in the response. If this parameter is not present, all requests are included in the response.
+  --states
+    optional    array    query    List of one or more states that you want to include in the response. If this parameter is not present, all requests are included in the response.
 ```
 
 ## Examples
@@ -43,7 +43,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "query": {
     "limit": 1,
     "marker": "value",
-    "states.[N]": [
+    "states": [
       "value1"
     ]
   }
@@ -62,6 +62,32 @@ hcloud Organizations ListCreateAccountStatuses --cli-profile=profileName --cli-j
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  create_account_statuses.[N].account_id
+    string    Unique ID of the newly created account if any.
+  create_account_statuses.[N].account_name
+    string    Account name.
+  create_account_statuses.[N].completed_at
+    string    Date and time when the account was created and the request was completed.
+  create_account_statuses.[N].created_at
+    string    Date and time when the CreateAccount request was made.
+  create_account_statuses.[N].id
+    string    Unique ID of a request. You can get this value from the response to the initial CreateAccount request.
+  create_account_statuses.[N].state
+    string    Status of the asynchronous request for creating an account.
+  create_account_statuses.[N].failure_reason
+    string    Reason for a request failure.
+  create_account_statuses.[N].failure_detail_msg.error_msg
+    string    Error message.
+  create_account_statuses.[N].failure_detail_msg.encoded_authorization_message
+    string    Encoded authorization message.
+  page_info.next_marker
+    string    Marker for the next set of results. If present, more output is available than is included in the current response. Use this value in the marker request parameter in a subsequent call to the operation to get the next part of the output. You should repeat this until the next_marker response element comes back as null.
+  page_info.current_count
+    integer    Number of items returned on the current page.
+```
 
 ## Output Examples
 

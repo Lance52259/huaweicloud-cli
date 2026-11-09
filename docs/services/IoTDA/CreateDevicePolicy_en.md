@@ -58,14 +58,14 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_id": "value",
-    "policy_name": "value",
+    "app_id": "jeQDJQZltU8iKgFFoW060F5SGZka",
+    "policy_name": "myPolicy",
     "statement": [
       {
         "actions": [
           {}
         ],
-        "effect": "value",
+        "effect": "ALLOW",
         "resources": [
           {}
         ]

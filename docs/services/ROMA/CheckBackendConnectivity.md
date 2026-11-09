@@ -44,9 +44,9 @@ hcloud ROMA CheckBackendConnectivity --skeleton
 ```json
 {
   "body": {
-    "backend_address": "value",
-    "backend_type": "value",
-    "vpc_channel_id": "value"
+    "backend_address": "string",
+    "backend_type": "backend_address",
+    "vpc_channel_id": "string"
   },
   "path": {
     "instance_id": "value",

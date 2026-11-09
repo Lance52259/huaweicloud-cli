@@ -70,17 +70,17 @@ hcloud NAT UpdateNatGatewayDnatRule --skeleton
 {
   "body": {
     "dnat_rule": {
-      "description": "value",
-      "external_service_port": 1,
-      "external_service_port_range": "value",
-      "floating_ip_id": "value",
-      "global_eip_id": "value",
-      "internal_service_port": 1,
-      "internal_service_port_range": "value",
-      "nat_gateway_id": "value",
-      "port_id": "value",
-      "private_ip": "value",
-      "protocol": "value"
+      "description": "dnat rule description",
+      "external_service_port": 0,
+      "external_service_port_range": "string",
+      "floating_ip_id": "string",
+      "global_eip_id": "string",
+      "internal_service_port": 0,
+      "internal_service_port_range": "string",
+      "nat_gateway_id": "string",
+      "port_id": "string",
+      "private_ip": "string",
+      "protocol": "tcp"
     }
   },
   "path": {

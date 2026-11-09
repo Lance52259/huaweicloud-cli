@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "gcb_id": "value",
+    "gcb_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
     "global_eips": [
       {
-        "global_eip_id": "value",
-        "type": "value"
+        "global_eip_id": "2646b256-3cfe-421b-ae8b-9fd7c4114284",
+        "type": "IP_ADDRESS"
       }
     ]
   },
@@ -74,30 +74,28 @@ hcloud DC BindGlobalEips --cli-profile=profileName --cli-jsonInput=request.json
 Successful response (HTTP 201) fields:
 
 ```text
-  global_eips
-    string    -
-  global_eips.address_family
-    string    Specifies the address family of the global EIP.
-  global_eips.cidr
-    string    Specifies the global EIP and its subnet mask.
-  global_eips.created_time
-    string    Specifies the time when the global EIP was bound.
-  global_eips.error_message
-    string    Specifies the cause of the failure to bind the global EIP.
-  global_eips.gcb_id
-    string    Specifies the global connection bandwidth ID.
+  request_id
+    string    Specifies the request ID.
   global_eips.global_eip_id
     string    Specifies the global EIP ID.
   global_eips.global_eip_segment_id
     string    Specifies the ID of the global EIP range.
-  global_eips.ie_vtep_ip
-    string    Specifies the VTEP IP address of the CloudPond cluster.
   global_eips.status
     string    Specifies whether the global EIP has been bound.
   global_eips.type
     string    Specifies the global EIP type. The value can be **IP_ADDRESS** or **IP_SEGMENT**.
-  request_id
-    string    Specifies the request ID.
+  global_eips.error_message
+    string    Specifies the cause of the failure to bind the global EIP.
+  global_eips.cidr
+    string    Specifies the global EIP and its subnet mask.
+  global_eips.address_family
+    string    Specifies the address family of the global EIP.
+  global_eips.ie_vtep_ip
+    string    Specifies the VTEP IP address of the CloudPond cluster.
+  global_eips.created_time
+    string    Specifies the time when the global EIP was bound.
+  global_eips.gcb_id
+    string    Specifies the global connection bandwidth ID.
 ```
 
 ## Output Examples

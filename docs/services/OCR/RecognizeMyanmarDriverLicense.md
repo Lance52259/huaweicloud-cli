@@ -67,8 +67,8 @@ hcloud OCR RecognizeMyanmarDriverLicense --skeleton
 {
   "body": {
     "convert_unicode": true,
-    "image": "value",
-    "url": "value"
+    "image": "string",
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -104,12 +104,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "query": {
-    "domain_name": "value",
+    "domain_name": "www.test1.com",
     "end_time": 1,
-    "enterprise_project_id": "value",
+    "enterprise_project_id": "all",
     "service_area": "value",
     "start_time": 1,
-    "stat_type": "value"
+    "stat_type": "uv"
   }
 }
 ```
@@ -126,6 +126,18 @@ hcloud CDN ListDomainClientStats/v2 --cli-profile=profileName --cli-jsonInput=re
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  service_area
+    string    **Definition**
+    Service area.
+    **Range**
+    - **mainland_china**: Chinese mainland
+    - **outside_mainland_china**: outside the Chinese mainland
+  result.[N].{*}
+    object    -
+```
 
 ## Output Examples
 
@@ -187,16 +199,6 @@ hcloud CDN ListDomainClientStats/v2 --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "service_area": "mainland_china"
-}
-```
-### Error response example (HTTP default)
-
-```json
-{
-  "error": {
-    "error_code": "CDN.0001",
-    "error_msg": "Parameter error."
-  }
 }
 ```
 

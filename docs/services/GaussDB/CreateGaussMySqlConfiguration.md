@@ -53,11 +53,11 @@ hcloud GaussDB CreateGaussMySqlConfiguration --skeleton
 {
   "body": {
     "datastore": {
-      "type": "value",
-      "version": "value"
+      "type": "string",
+      "version": "string"
     },
-    "description": "value",
-    "name": "value",
+    "description": "string",
+    "name": "string",
     "parameter_values": {
       "{*}": "value"
     }

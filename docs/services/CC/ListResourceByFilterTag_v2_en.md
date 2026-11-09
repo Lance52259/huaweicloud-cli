@@ -59,18 +59,18 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "action": "value",
-    "limit": 1,
+    "action": "filter",
+    "limit": 0,
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
-    "offset": 1,
+    "offset": 0,
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -96,6 +96,24 @@ hcloud CC ListResourceByFilterTag/v2 --cli-profile=profileName --cli-jsonInput=r
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].resource_id
+    string    Resource ID.
+  resources.[N].resource_name
+    string    Resource name.
+  resources.[N].resource_detail
+    string    Resource details.
+  resources.[N].tags.[N].key
+    string    Tag key.
+  resources.[N].tags.[N].value
+    string    Tag value.
+  request_id
+    string    Request ID.
+  total_count
+    integer    Total number of resources that meet the query criteria.
+```
 
 ## Output Examples
 

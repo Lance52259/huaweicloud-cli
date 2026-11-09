@@ -44,11 +44,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "object_id": "value",
+    "object_id": "string",
     "scan_protocol_configs": [
       {
-        "action": 1,
-        "protocol_type": 1
+        "action": 0,
+        "protocol_type": 0
       }
     ]
   },

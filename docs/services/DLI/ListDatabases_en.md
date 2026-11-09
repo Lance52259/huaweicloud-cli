@@ -75,21 +75,19 @@ Successful response (HTTP 200) fields:
 ```text
   database_count
     integer    Total number of databases.
-  databases
-    array    Response parameters for querying database information
-  databases.database_name
+  databases.[N].database_name
     string    Database name.
-  databases.description
+  databases.[N].description
     string    Description information about a database.
-  databases.enterprise_project_id
+  databases.[N].enterprise_project_id
     string    Enterprise project ID. The value **0** indicates the default enterprise project. For details about how to set enterprise projects, see the Enterprise Management User Guide.
     Notes:
     Users who have enabled Enterprise Management can set this parameter to bind a specified project.
-  databases.owner
+  databases.[N].owner
     string    Creator.
-  databases.resource_id
+  databases.[N].resource_id
     string    Resource ID
-  databases.table_number
+  databases.[N].table_number
     integer    Number of tables in a database.
   is_success
     boolean    Whether the request is executed. Value true indicates that the request is successfully executed.
@@ -105,14 +103,7 @@ Successful response (HTTP 200) fields:
 {
   "database_count": 1,
   "databases": [
-    {
-      "database_name": "db1",
-      "description": "this is for test",
-      "enterprise_project_id": "string",
-      "owner": "tenant1",
-      "resource_id": "string",
-      "table_number": 15
-    }
+    "string"
   ],
   "is_success": true,
   "message": "message"

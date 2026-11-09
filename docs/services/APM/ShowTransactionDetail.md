@@ -42,9 +42,9 @@ hcloud APM ShowTransactionDetail --skeleton
 ```json
 {
   "body": {
-    "end_time": "value",
-    "start_time": "value",
-    "tx_name": "value"
+    "end_time": "string",
+    "start_time": "string",
+    "tx_name": "string"
   }
 }
 ```

@@ -36,27 +36,25 @@ hcloud DC CreateVifPeerDetection --cli-profile=profileName --project_id=value
 ```text
   request_id
     string    请求id
-  vif_peer_detection
-    string    -
-  vif_peer_detection.domain_id
-    string    账号id
-  vif_peer_detection.end_time
-    string    探测结束时间
   vif_peer_detection.id
     string    虚拟接口对等体连通性探测实例uuid
-  vif_peer_detection.loss_ratio
-    integer    丢包率
+  vif_peer_detection.vif_peer_id
+    string    虚拟接口对等体实例uuid
   vif_peer_detection.project_id
     string    租户id
+  vif_peer_detection.domain_id
+    string    账号id
   vif_peer_detection.start_time
     string    探测开始时间
+  vif_peer_detection.end_time
+    string    探测结束时间
   vif_peer_detection.status
     string    探测状态，取值范围：
     - processing: 探测处理中
     - complete: 探测完成
     - error: 探测异常退出
-  vif_peer_detection.vif_peer_id
-    string    虚拟接口对等体实例uuid
+  vif_peer_detection.loss_ratio
+    integer    丢包率
 ```
 
 ## 输出示例

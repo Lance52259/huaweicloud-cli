@@ -42,11 +42,9 @@ hcloud DLI ListQueueProperties --cli-profile=profileName --project_id=value --qu
     boolean    -
   message
     string    -
-  properties
-    array    -
-  properties.key
+  properties.[N].key
     string    返回属性值对应的key值: computeEngine.maxInstances, 队列能启动的最大spark driver数量; computeEngine.maxPrefetchInstance, 队列预先启动的最大spark driver数量; job.maxConcurrent,单个spark driver能同时运行的最大任务数量; multipleSc.support,是否支持设置多个spark driver; job.saveJobResultToJobBucket, 是否使用作业桶保存SQL查询结果，true代表开启; computeEngine.spark.nativeEnabled, 是否使用DLI Native;
-  properties.value
+  properties.[N].value
     string    -
 ```
 

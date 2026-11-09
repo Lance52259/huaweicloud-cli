@@ -39,20 +39,21 @@ hcloud DC CreateAgreement --cli-profile=profileName --domain_id=value --agreemen
 Successful response (HTTP 201) fields:
 
 ```text
-  agreement
-    object    -
-  agreement.agreement_id
-    string    Specifies the agreement ID.
-  agreement.agreement_status
-    string    -
-  agreement.agreement_type
-    string    -
   agreement.domain_id
     string    domain id
+  agreement.agreement_id
+    string    Specifies the agreement ID.
+  agreement.agreement_type
+    string    Specifies the agreement type. **DC_OUT_TRAFFIC_FEE_CONFIRM**: outbound traffic billing notification
+  agreement.agreement_status
+    string    Specifies the agreement status.
+    
+    - **SIGNED**: The agreement has been signed.
+    - **UNSIGNED**: The agreement has not been signed.
+  agreement.url
+    string    Specifies the agreement URL.
   agreement.signed_time
     string    Specifies the time when the agreement is signed.
-  agreement.url
-    string    -
 ```
 
 ## Output Examples

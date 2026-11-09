@@ -209,13 +209,13 @@ hcloud eiHealth CreateOptmJob/v1 --skeleton
 ```json
 {
   "body": {
-    "base_model_id": "value",
+    "base_model_id": "pangu-drug-model",
     "basic_info": {
       "labels": [
         {}
       ],
-      "name": "value",
-      "upstream_job_info": "value"
+      "name": "demo-job",
+      "upstream_job_info": "{\"job_id\":\"demo-job-id\",\"job_name\":\"demo-job-name\"}"
     },
     "binding_site": {
       "add_hydrogen": true,
@@ -223,19 +223,19 @@ hcloud eiHealth CreateOptmJob/v1 --skeleton
         "center": [
           {}
         ],
-        "padding": 1,
+        "padding": 0,
         "size": [
           {}
         ]
       },
-      "docking_type": "value",
-      "engine": "value",
-      "name": "value",
+      "docking_type": "POCKET_DOCKING",
+      "engine": "AUTODOCK_VINA",
+      "name": "target1",
       "receptor": {
-        "data": "value",
-        "format": "value",
-        "source": "value",
-        "url": "value"
+        "data": "raw_data",
+        "format": "PDB",
+        "source": "EXTRANET",
+        "url": "https://files.rcsb.org/download/1TQN.pdb"
       },
       "remove_ion": true,
       "remove_ligand": true,
@@ -248,19 +248,19 @@ hcloud eiHealth CreateOptmJob/v1 --skeleton
           "center": [
             {}
           ],
-          "padding": 1,
+          "padding": 0,
           "size": [
             {}
           ]
         },
-        "docking_type": "value",
-        "engine": "value",
-        "name": "value",
+        "docking_type": "POCKET_DOCKING",
+        "engine": "AUTODOCK_VINA",
+        "name": "target1",
         "receptor": {
-          "data": "value",
-          "format": "value",
-          "source": "value",
-          "url": "value"
+          "data": "raw_data",
+          "format": "PDB",
+          "source": "EXTRANET",
+          "url": "https://files.rcsb.org/download/1TQN.pdb"
         },
         "remove_ion": true,
         "remove_ligand": true,
@@ -271,59 +271,59 @@ hcloud eiHealth CreateOptmJob/v1 --skeleton
       {}
     ],
     "molecule_file": {
-      "data": "value",
-      "format": "value",
-      "source": "value",
-      "url": "value"
+      "data": "raw_data",
+      "format": "PDB",
+      "source": "EXTRANET",
+      "url": "https://files.rcsb.org/download/1TQN.pdb"
     },
-    "num_trials": 1,
-    "sampler_mixin_weight": 1,
-    "smiles": "value",
+    "num_trials": 500,
+    "sampler_mixin_weight": 0.7,
+    "smiles": "CN(C)CCN(C)C1=NC(OCC(F)(F)F)=C(NC2=NC=CC(=N2)C2=CN(C)C3=C2C=CC=C3)C=C1NC(=O)C=C",
     "strong_constraints": [
       {
         "bool": true,
-        "id": "value",
+        "id": "800c744f-0705-448e-bb90-d69b9d243152",
         "interaction": {
           "exclusive": true,
           "interactions": [
             {
-              "amino_acid": "value",
-              "binding_site": "value",
-              "type": "value"
+              "amino_acid": "A:LEU:45",
+              "binding_site": "target1",
+              "type": "hydrogen_bond"
             }
           ],
-          "operator": "value"
+          "operator": "or"
         },
-        "name": "value",
+        "name": "mw",
         "range": [
           {}
         ],
         "struct": {
           "exclusive": true,
-          "operator": "value",
+          "operator": "or",
           "structs": [
             {}
           ]
         },
-        "type": "value"
+        "type": "bool"
       }
     ],
     "weak_constraints": [
       {
         "bool": true,
-        "id": "value",
+        "id": "800c744f-0705-448e-bb90-d69b9d243152",
         "interaction": {
           "exclusive": true,
           "interactions": [
             {
-              "amino_acid": "value",
-              "binding_site": "value",
-              "type": "value"
+              "amino_acid": "A:LEU:45",
+              "binding_site": "target1",
+              "type": "hydrogen_bond"
             }
           ],
-          "operator": "value"
+          "operator": "or"
         },
-        "name": "value",
+        "name": "mw",
         "quantiles": [
           {}
         ],
@@ -332,12 +332,12 @@ hcloud eiHealth CreateOptmJob/v1 --skeleton
         ],
         "struct": {
           "exclusive": true,
-          "operator": "value",
+          "operator": "or",
           "structs": [
             {}
           ]
         },
-        "type": "value"
+        "type": "bool"
       }
     ]
   },

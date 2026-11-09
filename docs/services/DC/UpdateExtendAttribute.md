@@ -68,15 +68,15 @@ hcloud DC UpdateExtendAttribute --skeleton
 {
   "body": {
     "extend_attribute": {
-      "detect_multiplier": 1,
-      "ha_mode": "value",
-      "ha_type": "value",
-      "ipv6_local_disclaim": 1,
-      "ipv6_remote_disclaim": 1,
-      "local_disclaim": 1,
-      "min_rx_interval": 1,
-      "min_tx_interval": 1,
-      "remote_disclaim": 1
+      "detect_multiplier": 5,
+      "ha_mode": "auto_single",
+      "ha_type": "nqa",
+      "ipv6_local_disclaim": 500,
+      "ipv6_remote_disclaim": 500,
+      "local_disclaim": 500,
+      "min_rx_interval": 1000,
+      "min_tx_interval": 1000,
+      "remote_disclaim": 500
     }
   },
   "path": {
@@ -101,10 +101,12 @@ hcloud DC UpdateExtendAttribute --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  extend_attribute
-    string    -
-  extend_attribute.detect_multiplier
-    integer    检测的重试次数
+  request_id
+    string    请求ID
+  extend_attribute.ha_type
+    string    虚拟接口的可用性检测类型。取值范围：
+    - nqa：网络质量分析
+    - bfd：双向转发检测
   extend_attribute.ha_mode
     string    虚拟接口可用性检测的配置模式。取值范围：
     - auto_single：自动单跳bfd
@@ -112,16 +114,8 @@ hcloud DC UpdateExtendAttribute --cli-profile=profileName --cli-jsonInput=reques
     - static_single：静态单跳bfd
     - static_multi：静态多跳bfd
     - enhance_nqa：增强型nqa
-  extend_attribute.ha_type
-    string    虚拟接口的可用性检测类型。取值范围：
-    - nqa：网络质量分析
-    - bfd：双向转发检测
-  extend_attribute.ipv6_local_disclaim
-    integer    检测的本端的标识，用于静态ipv6 BFD
-  extend_attribute.ipv6_remote_disclaim
-    integer    检测的远端的标识，用于静态ipv6 BFD
-  extend_attribute.local_disclaim
-    integer    检测的本端的标识，用于静态BFD
+  extend_attribute.detect_multiplier
+    integer    检测的重试次数
   extend_attribute.min_rx_interval
     integer    检测的接收时长间隔，单位为毫秒。
       - 当ha_type为nqa时，实际生效的时间间隔为按秒为单位将输入的数值向上取整，例如输入1500毫秒，实际时间间隔为2秒；
@@ -132,8 +126,12 @@ hcloud DC UpdateExtendAttribute --cli-profile=profileName --cli-jsonInput=reques
       - 当ha_type为bfd时，实际生效的时间间隔为按毫秒为单位的输入数值。最小值为200毫秒，最大值为1000毫秒。
   extend_attribute.remote_disclaim
     integer    检测的远端的标识，用于静态BFD
-  request_id
-    string    请求ID
+  extend_attribute.local_disclaim
+    integer    检测的本端的标识，用于静态BFD
+  extend_attribute.ipv6_remote_disclaim
+    integer    检测的远端的标识，用于静态ipv6 BFD
+  extend_attribute.ipv6_local_disclaim
+    integer    检测的本端的标识，用于静态ipv6 BFD
 ```
 
 ## 输出示例

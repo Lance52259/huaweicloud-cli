@@ -88,25 +88,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "app_key": "value",
-    "app_secret": "value",
-    "body": "value",
-    "domain": "value",
+    "app_key": "string",
+    "app_secret": "string",
+    "body": "string",
+    "domain": "string",
     "header": {
       "{*}": [
         {}
       ]
     },
-    "method": "value",
-    "mode": "value",
-    "path": "value",
+    "method": "GET",
+    "mode": "string",
+    "path": "string",
     "query": {
       "{*}": [
         {}
       ]
     },
-    "scheme": "value",
-    "stage": "value"
+    "scheme": "string",
+    "stage": "string"
   },
   "path": {
     "api_id": "value",
@@ -128,6 +128,19 @@ hcloud APIG DebugApiV2/v2 --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  latency
+    integer    Debugging duration in milliseconds.
+  log
+    string    Debugging logs.
+  request
+    string    Body of the debugging request.
+  response
+    string    Body of the debugging response, with a maximum of 2,097,152 bytes. Any content beyond this threshold will be truncated.
+    > Any content beyond the length limit will be truncated, and text [TRUNCATED] will be added to the response body.
+```
 
 ## Output Examples
 

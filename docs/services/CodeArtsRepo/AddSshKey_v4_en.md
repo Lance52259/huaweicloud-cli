@@ -37,6 +37,28 @@ hcloud CodeArtsRepo AddSshKey/v4 --cli-profile=profileName
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  id
+    integer    **Definition**:
+    Key ID
+  title
+    string    **Definition**:
+    Secret name
+    **Value range**:
+    1–1,000 characters.
+  key
+    string    **Definition**
+    Public key.
+    **Range**
+    1–1,000 characters.
+  created_at
+    string    **Definition**
+    Creation time.
+    **Range**
+    1–1,000 characters.
+```
 
 ## Output Examples
 

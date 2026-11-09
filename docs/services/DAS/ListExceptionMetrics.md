@@ -52,15 +52,15 @@ hcloud DAS ListExceptionMetrics --skeleton
 ```json
 {
   "body": {
-    "aggregation_mode": "value",
-    "end_time": 1,
-    "engine_type": "value",
-    "interval": "value",
+    "aggregation_mode": "AVG",
+    "end_time": 1764125285765,
+    "engine_type": "mysql",
+    "interval": "TIME_1S",
     "metric_names": [
       {}
     ],
-    "node_id": "value",
-    "start_time": 1
+    "node_id": "cdcf7dc01d554062abaff5f735506b9dno07",
+    "start_time": 1764121685765
   },
   "path": {
     "instance_id": "value",

@@ -56,13 +56,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "instance_id": "value",
+    "instance_id": "string",
     "is_open_api": true,
-    "logic_db_name": "value",
-    "project_id": "value",
-    "switch_route_begin_time": "value",
-    "switch_route_end_time": "value",
-    "task_id": "value"
+    "logic_db_name": "string",
+    "project_id": "string",
+    "switch_route_begin_time": "string",
+    "switch_route_end_time": "string",
+    "task_id": "string"
   },
   "path": {
     "db_name": "value",

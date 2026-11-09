@@ -32,6 +32,22 @@ hcloud Organizations EnablePolicyType --cli-profile=profileName --policy_type=va
 
 ## Output
 
+Successful response (HTTP 202) fields:
+
+```text
+  root.id
+    string    Unique ID of a root.
+  root.urn
+    string    Uniform resource name of the root.
+  root.name
+    string    Root name.
+  root.policy_types.[N].status
+    string    Status of the policy type associated with a root. To attach a policy of a specified type to a root or an OU or account in the root, the policy must be available in the organization and enabled for the root.
+  root.policy_types.[N].type
+    string    Name of a policy type. It can be service_control_policy or tag_policy.
+  root.created_at
+    string    Time when a root was created.
+```
 
 ## Output Examples
 

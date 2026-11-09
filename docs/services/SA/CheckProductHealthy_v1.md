@@ -48,11 +48,11 @@ hcloud SA CheckProductHealthy/v1 --skeleton
 ```json
 {
   "body": {
-    "company_name": "value",
-    "domain_id": "value",
-    "product_name": "value",
-    "project_id": "value",
-    "region": "value"
+    "company_name": "xxx",
+    "domain_id": "dfaf9864b95c448797b5dc0f0xxxxxxx",
+    "product_name": "xxx",
+    "project_id": "2b31ed520xxxxxxebedb6e57xxxxxxxx",
+    "region": "xx-xx-1"
   },
   "path": {
     "project_id": "value"

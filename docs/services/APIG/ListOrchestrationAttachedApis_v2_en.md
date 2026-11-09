@@ -76,6 +76,51 @@ hcloud APIG ListOrchestrationAttachedApis/v2 --cli-profile=profileName --cli-jso
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  size
+    integer    Length of the returned resource list.
+  total
+    integer    Number of resources that match the query conditions.
+  apis.[N].api_id
+    string    API ID.
+  apis.[N].api_name
+    string    API name. 
+    Start with a letter or digit with 3 to 255 characters. Only letters, digits, and these special characters are allowed: -_./:()
+  apis.[N].attached_time
+    string    Binding time.
+  apis.[N].auth_type
+    string    API authentication mode. Options: 
+    - NONE
+    - APP
+    - IAM
+    - AUTHORIZER
+  apis.[N].group_id
+    string    ID of the API group to which an API belongs.
+  apis.[N].group_name
+    string    Name of the API group to which the API belongs.
+  apis.[N].match_mode
+    string    API matching mode. Options: 
+    
+    
+    - SWA: prefix match
+    
+    
+    - NORMAL: normal match (absolute match)
+    
+    
+    Default: NORMAL
+  apis.[N].req_method
+    string    Request method.
+  apis.[N].req_uri
+    string    Request address. It can contain request parameters enclosed with braces ({}). For example, /getUserInfo/{userId}. Special characters, such as asterisks (*), slashes (/), percent signs (%), hyphens (-), underscores (_), and periods (.), are allowed. It can contain a maximum of 512 characters and must comply with the URI specifications. 
+    
+    Environment variables are supported. Each must start with a letter and can consist of 3 to 32 characters. Only letters, digits, hyphens (-), and underscores (_) are allowed. 
+    
+    
+    > The address must comply with the URI specifications.
+```
 
 ## Output Examples
 

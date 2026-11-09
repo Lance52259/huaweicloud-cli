@@ -44,9 +44,9 @@ hcloud eiHealth ImportImage/v1 --skeleton
 ```json
 {
   "body": {
-    "image_id": "value",
-    "source_project_id": "value",
-    "tag": "value"
+    "image_id": "f3db389c-a252-47f2-b94e-ffeffd3d72cb",
+    "source_project_id": "fce1376b-72f9-4d15-9f95-9b533cb96fda",
+    "tag": "test"
   },
   "path": {
     "eihealth_project_id": "value",

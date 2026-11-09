@@ -63,8 +63,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "enabled": true,
-    "interval": 1,
-    "keep_days": 1
+    "interval": 0,
+    "keep_days": 0
   },
   "path": {
     "instance_id": "value",
@@ -88,14 +88,6 @@ hcloud GaussDBforNoSQL SetRedisPitrPolicy --cli-profile=profileName --cli-jsonIn
 
 ## Output Examples
 
-### Error response example (HTTP default)
-
-```json
-{
-  "error_code": "DBS.200001",
-  "error_msg": "Parameter error."
-}
-```
 
 ## Common Error Codes
 

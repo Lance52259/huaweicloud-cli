@@ -32,6 +32,39 @@ hcloud CodeArtsRepo ShowGroupInheritSetting/v4 --cli-profile=profileName --group
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  [N].name
+    string    **Definition**:
+    Source type
+    **Constraints**:
+    N/A
+    **Value range**:
+    - protected_branches: Protected branch settings
+    - protected_tags: Protected tag settings
+    - repository_settings: Repository settings
+    - push_rules: Commit rule settings
+    - merge_requests: Merge request settings
+    - e2e_settings: E2E settings
+    - watermark: Watermark settings
+    - webhook_settings: Webhook settings
+    - mr_branch_policies: Merge branch policy settings
+    - reviews: review settings
+    - deploy_keys: deployment parameter settings
+    **Default value**:
+    N/A
+  [N].inherit_mod
+    string    **Definition**:
+    Inheritance settings
+    **Constraints**:
+    N/A
+    **Value range**:
+    - force_inherit: force inherit configuration
+    - custom: use current configuration
+    **Default value**:
+    N/A
+```
 
 ## Output Examples
 

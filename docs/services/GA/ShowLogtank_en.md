@@ -29,6 +29,38 @@ hcloud GA ShowLogtank --cli-profile=profileName --logtank_id=value
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  logtank.id
+    string    Specifies the log ID.
+  logtank.domain_id
+    string    Specifies the tenant ID.
+  logtank.project_id
+    string    Specifies the project ID.
+  logtank.resource_type
+    string    The type of the resource interconnected with LTS.
+    Range:
+    **LISTENER**: Listeners
+  logtank.resource_id
+    string    Specifies the ID of the resource for which LTS is enabled.
+  logtank.log_group_id
+    string    Specifies the log group ID.
+  logtank.log_stream_id
+    string    Specifies the log stream ID.
+  logtank.status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  logtank.created_at
+    string    Specifies the time when the log was created.
+  logtank.updated_at
+    string    Specifies the time when the log was updated.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

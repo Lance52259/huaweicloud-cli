@@ -74,21 +74,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "sys_tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "_sys_enterprise_project_id",
+        "value": "01049549-82cd-4b2b-9733-ddb94350c125"
       }
     ],
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "key1",
+        "value": "value1"
       }
     ]
   },
   "path": {
     "project_id": "value",
-    "resource_id": "value",
-    "resource_type": "value"
+    "resource_id": "0b5633ba2b904511ad514346f4d23d4b",
+    "resource_type": "aidatalake-workspace"
   }
 }
 ```
@@ -108,6 +108,60 @@ hcloud AIDataLake BatchCreateV2ResourceTags --cli-profile=profileName --cli-json
 
 ## Output Examples
 
+### Error response example (HTTP 400)
+
+```json
+{
+  "error_code": "AIDataLake.00010151",
+  "error_msg": "Parameter value is invalid.",
+  "solution_msg": "Please input valid parameter value."
+}
+```
+### Error response example (HTTP 401)
+
+```json
+{
+  "error_code": "AIDataLake.01011003",
+  "error_msg": "auth token not exists in header",
+  "solution_msg": "Please check if auth token is included in the request header."
+}
+```
+### Error response example (HTTP 403)
+
+```json
+{
+  "error_code": "AIDataLake.01011005",
+  "error_msg": "current account has no permission",
+  "solution_msg": "Please connect administrators to add permission."
+}
+```
+### Error response example (HTTP 404)
+
+```json
+{
+  "error_code": "AIDataLake.00010009",
+  "error_msg": "No resources found.",
+  "solution_msg": "Enter correct resource and project IDs."
+}
+```
+### Error response example (HTTP 408)
+
+```json
+{
+  "error_code": "common.00000408",
+  "error_msg": "timeout exception occurred",
+  "solution_msg": "Try again later. If the problem persists, contact technical support"
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "AIDataLake.01010001",
+  "error_msg": "Internal system error",
+  "solution_msg": "Contact operations for analysis."
+}
+```
 
 ## Common Error Codes
 

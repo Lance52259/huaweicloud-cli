@@ -44,6 +44,74 @@ hcloud CodeArtsRepo ShowFile/v4 --cli-profile=profileName --repository_id=1 --fi
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  name
+    string    File name
+  path
+    string    File path
+  size
+    integer    File size
+  encoding
+    string    File encoding format
+  ref
+    string    Branch name, tag name, or commit ID
+  blob_id
+    string    File identifier
+  file_type
+    string    File type
+  commit.id
+    string    id
+  commit.message
+    string    Message
+  commit.parent_ids.[N]
+    array<string>    Parent node commit ID
+  commit.authored_date
+    string    Time when the branch was created.
+  commit.author_name
+    string    Creator name
+  commit.author_email
+    string    Creator's email.
+  commit.committed_date
+    string    Code commit date and time
+  commit.committer_name
+    string    Committer name
+  commit.committer_email
+    string    Committer email
+  commit.open_gpg_verified
+    boolean    Whether to enable the GPG verification
+  commit.verification_status
+    integer    Verification status
+  commit.gpg_primary_key_id
+    string    Identifier of the GPG public key
+  commit.name
+    string    Username
+  commit.gpg_nick_name
+    string    Alias
+  commit.gpg_tenant_name
+    string    Tenant name
+  commit.gpg_user_name
+    string    Information about a specific GPG user
+  content
+    string    File content
+  is_limited
+    boolean    **Definition**
+    Whether a file is restricted.
+    **Range**
+    - false: the file is not restricted.
+    - true: the file is restricted.
+  content_sha256
+    string    SHA256 value
+  last_commit_id
+    string    Latest commit ID
+  nick_name
+    string    User alias
+  tenant_name
+    string    Tenant name
+  user_name
+    string    Username
+```
 
 ## Output Examples
 

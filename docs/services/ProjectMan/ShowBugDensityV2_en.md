@@ -46,17 +46,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "date_range": "value",
+    "date_range": "1590940800000,1593446400000",
     "dividend": {
       "custom_fields": [
         {
-          "name": "value",
-          "options": "value"
+          "name": "Issue Type",
+          "options": "Online issues and test issues"
         }
       ]
     },
-    "divisor": "value",
-    "metric_type": "value"
+    "divisor": {},
+    "metric_type": "bug_density"
   },
   "path": {
     "project_id": "value"

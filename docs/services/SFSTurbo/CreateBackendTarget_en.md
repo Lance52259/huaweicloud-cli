@@ -69,23 +69,23 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "file_system_path": "value",
+    "file_system_path": "string",
     "obs": {
       "attributes": {
-        "dir_mode": 1,
-        "file_mode": 1,
-        "gid": 1,
-        "uid": 1
+        "dir_mode": 0,
+        "file_mode": 0,
+        "gid": 0,
+        "uid": 0
       },
-      "bucket": "value",
-      "endpoint": "value",
+      "bucket": "string",
+      "endpoint": "string",
       "policy": {
         "auto_export_policy": {
           "events": [
             {}
           ],
-          "prefix": "value",
-          "suffix": "value"
+          "prefix": "string",
+          "suffix": "string"
         }
       }
     }

@@ -46,7 +46,7 @@ hcloud MetaStudio UpdateKnowledgeQuestion --skeleton
 ```json
 {
   "body": {
-    "question": "value"
+    "question": "你叫什么名字"
   },
   "path": {
     "project_id": "value",

@@ -19,6 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --vgw_id
     required    string    path    Specifies a VPN gateway instance ID.
+  --certificate
+    required    string    body    Specifies the certificate.
   --certificate.certificate
     required    string    body    Specifies the certificate content
   --certificate.certificate_chain
@@ -51,12 +53,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "certificate": {
-      "certificate": "value",
-      "certificate_chain": "value",
-      "enc_certificate": "value",
-      "enc_private_key": "value",
-      "name": "value",
-      "private_key": "value"
+      "certificate": "string",
+      "certificate_chain": "string",
+      "enc_certificate": "string",
+      "enc_private_key": "string",
+      "name": "string",
+      "private_key": "string"
     }
   },
   "path": {
@@ -83,36 +85,36 @@ Successful response (HTTP 201) fields:
 ```text
   certificate
     string    Specifies the certificate.
-  certificate.certificate_chain_expire_time
-    string    Specifies the time when the CA certificate expires.
-  certificate.certificate_chain_serial_number
-    string    Specifies the serial number of the CA certificate.
-  certificate.certificate_chain_subject
-    string    Specifies the CA certificate subject.
-  certificate.certificate_expire_time
-    string    Specifies the certificate expiration time
+  certificate.id
+    string    Specifies the certificate ID of the VPN gateway.
+  certificate.name
+    string    Specifies the certificate name of the VPN gateway.
+  certificate.vgw_id
+    string    Specifies a VPN gateway ID.
+  certificate.issuer
+    string    Specifies the certificate issue
+  certificate.signature_algorithm
+    string    Specifies the certificate signature algorithm
   certificate.certificate_serial_number
     string    Specifies the certificate serial number
   certificate.certificate_subject
     string    Specifies the certificate subject
-  certificate.created_at
-    string    Specifies the creation time.
-  certificate.enc_certificate_expire_time
-    string    Specifies the time when an SM encryption certificate expires.
+  certificate.certificate_expire_time
+    string    Specifies the certificate expiration time
+  certificate.certificate_chain_serial_number
+    string    Specifies the serial number of the CA certificate.
+  certificate.certificate_chain_subject
+    string    Specifies the CA certificate subject.
+  certificate.certificate_chain_expire_time
+    string    Specifies the time when the CA certificate expires.
   certificate.enc_certificate_serial_number
     string    Specifies the serial number of an SM encryption certificate.
   certificate.enc_certificate_subject
     string    Specifies the subject of an SM encryption certificate.
-  certificate.id
-    string    Specifies the certificate ID of the VPN gateway.
-  certificate.issuer
-    string    Specifies the certificate issue
-  certificate.name
-    string    Specifies the certificate name of the VPN gateway.
-  certificate.signature_algorithm
-    string    Specifies the certificate signature algorithm
-  certificate.vgw_id
-    string    Specifies a VPN gateway ID.
+  certificate.enc_certificate_expire_time
+    string    Specifies the time when an SM encryption certificate expires.
+  certificate.created_at
+    string    Specifies the creation time.
   request_id
     string    Specifies a request ID.
 ```

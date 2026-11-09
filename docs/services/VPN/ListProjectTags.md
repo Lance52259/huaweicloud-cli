@@ -34,12 +34,10 @@ hcloud VPN ListProjectTags --cli-profile=profileName --project_id=value --resour
 成功响应（HTTP 200）字段：
 
 ```text
-  tags
-    array    资源标签
-  tags.key
+  tags.[N].key
     string    标签的键
-  tags.values
-    array    标签的值列表
+  tags.[N].values.[N]
+    array<string>    标签的值列表
 ```
 
 ## 输出示例

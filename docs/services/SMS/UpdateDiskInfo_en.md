@@ -173,81 +173,81 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "btrfs_list": [
       {
-        "data_profile": "value",
-        "default_subvol_mountpath": "value",
-        "default_subvol_name": "value",
-        "default_subvolid": "value",
-        "device": "value",
-        "g_vol_used_size": 1,
-        "global_reserve1": "value",
-        "label": "value",
-        "metadata_profile": "value",
-        "name": "value",
-        "nodesize": 1,
-        "sectorsize": 1,
-        "size": 1,
+        "data_profile": "string",
+        "default_subvol_mountpath": "string",
+        "default_subvol_name": "string",
+        "default_subvolid": "string",
+        "device": "string",
+        "g_vol_used_size": 0,
+        "global_reserve1": "string",
+        "label": "string",
+        "metadata_profile": "string",
+        "name": "/dev/vdb1",
+        "nodesize": 0,
+        "sectorsize": 0,
+        "size": 0,
         "subvolumn": [
           {
-            "is_snapshot": "value",
-            "parent_id": "value",
-            "subvol_id": "value",
-            "subvol_mount_path": "value",
-            "subvol_name": "value",
-            "uuid": "value"
+            "is_snapshot": "string",
+            "parent_id": "string",
+            "subvol_id": "string",
+            "subvol_mount_path": "string",
+            "subvol_name": "string",
+            "uuid": "string"
           }
         ],
-        "system_profile": "value",
-        "uuid": "value"
+        "system_profile": "string",
+        "uuid": "string"
       }
     ],
     "disks": [
       {
-        "device_use": "value",
-        "inode_size": 1,
-        "name": "value",
+        "device_use": "string",
+        "inode_size": 0,
+        "name": "string",
         "os_disk": true,
-        "partition_style": "value",
+        "partition_style": "string",
         "physical_volumes": [
           {
-            "device_use": "value",
-            "file_system": "value",
+            "device_use": "string",
+            "file_system": "NTFS",
             "index": 1,
-            "inode_nums": 1,
-            "inode_size": 1,
-            "mount_point": "value",
-            "name": "value",
-            "size": 1,
-            "size_per_cluster": 1,
-            "used_size": 1,
-            "uuid": "value"
+            "inode_nums": 0,
+            "inode_size": 0,
+            "mount_point": "null",
+            "name": "(Reserved)",
+            "size": 0,
+            "size_per_cluster": 0,
+            "used_size": 0,
+            "uuid": "\\\\?\\Volume{f03444e4-7874-11e5-80b3-806e6f6e6963}\\"
           }
         ],
-        "relation_name": "value",
-        "size": 1,
-        "used_size": 1
+        "relation_name": "string",
+        "size": 0,
+        "used_size": 0
       }
     ],
     "volumegroups": [
       {
-        "components": "value",
-        "free_size": 1,
+        "components": "/dev/vdd",
+        "free_size": 0,
         "logical_volumes": [
           {
-            "block_count": 1,
-            "block_size": 1,
-            "device_use": "value",
-            "file_system": "value",
-            "free_size": 1,
-            "inode_nums": 1,
-            "inode_size": 1,
-            "mount_point": "value",
-            "name": "value",
-            "size": 1,
-            "used_size": 1
+            "block_count": 0,
+            "block_size": 0,
+            "device_use": "string",
+            "file_system": "ext4",
+            "free_size": 0,
+            "inode_nums": 0,
+            "inode_size": 128,
+            "mount_point": "/mnt/data1",
+            "name": "/dev/mapper/l1170-lvg",
+            "size": 0,
+            "used_size": 0
           }
         ],
-        "name": "value",
-        "size": 1
+        "name": "l1170",
+        "size": 0
       }
     ]
   },

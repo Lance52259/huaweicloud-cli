@@ -49,13 +49,13 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "expired_time": "value",
-    "shared_conn_id": "value",
-    "timezone": "value",
+    "expired_time": "2023-05-10T11:36:00.200Z",
+    "shared_conn_id": "string",
+    "timezone": "Asia/Shanghai,Etc/GMT+8",
     "users": [
       {
-        "user_id": "value",
-        "user_name": "value"
+        "user_id": "string",
+        "user_name": "string"
       }
     ]
   },

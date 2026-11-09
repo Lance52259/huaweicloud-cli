@@ -61,8 +61,8 @@ hcloud ModelArts BatchBindPoolNodes --skeleton
     "drain": true,
     "nodes": [
       {
-        "name": "value",
-        "quotaName": "value"
+        "name": "string",
+        "quotaName": "string"
       }
     ]
   },

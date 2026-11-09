@@ -29,6 +29,22 @@ hcloud RGC ShowControlOperate --cli-profile=profileName --operation_control_stat
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  control_operation.operation_control_status_id
+    string    本次操作控制策略的ID。
+  control_operation.operation_type
+    string    操作类型，启用控制策略或禁用控制策略。
+  control_operation.status
+    string    控制策略实施的状态 SUCCEEDED | FAILED | IN_PROGRESS。
+  control_operation.message
+    string    控制策略实施失败的错误信息。
+  control_operation.start_time
+    string    操作开始的时间。
+  control_operation.end_time
+    string    操作结束的时间。
+```
 
 ## 输出示例
 

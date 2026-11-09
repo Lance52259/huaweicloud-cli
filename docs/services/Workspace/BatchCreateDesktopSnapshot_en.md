@@ -52,16 +52,16 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "data_disk_snapshot": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     },
     "desktop_ids": [
       {}
     ],
-    "disk_type": "value",
+    "disk_type": "SYSTEM_DISK",
     "system_disk_snapshot": {
-      "description": "value",
-      "name": "value"
+      "description": "string",
+      "name": "string"
     }
   },
   "path": {

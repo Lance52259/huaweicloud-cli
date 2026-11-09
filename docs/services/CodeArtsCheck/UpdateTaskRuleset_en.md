@@ -44,10 +44,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "if_use": "value",
-    "language": "value",
-    "rule_set_id": "value",
-    "status": "value"
+    "if_use": "1",
+    "language": "cpp",
+    "rule_set_id": "7be4cf0bec9d4bfd8d07077c77329884",
+    "status": "1"
   },
   "path": {
     "task_id": "value"

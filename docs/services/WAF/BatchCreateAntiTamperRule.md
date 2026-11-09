@@ -64,12 +64,12 @@ hcloud WAF BatchCreateAntiTamperRule --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "hostname": "value",
+    "description": "string",
+    "hostname": "string",
     "policy_ids": [
       {}
     ],
-    "url": "value"
+    "url": "string"
   },
   "path": {
     "project_id": "value"

@@ -61,21 +61,21 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "operate_type": "value",
+    "operate_type": "UPGRADE",
     "product_list": [
       {
-        "resource_id": "value",
+        "resource_id": "29862637-8c2f-4e99-a7bf-abb725500c25",
         "resource_size": 1,
-        "resource_spec_code": "value",
-        "resource_type": "value"
+        "resource_spec_code": "secmaster.professional",
+        "resource_type": "xxx.resource.type.secmaster.typical"
       }
     ],
-    "promotion_info": "value",
-    "scene": "value",
+    "promotion_info": "0",
+    "scene": "PREPAID",
     "tag_list": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "dept",
+        "value": "dev"
       }
     ]
   },

@@ -170,8 +170,8 @@ hcloud HSS UpdateWebTamperProtectionConfig --skeleton
     "container_wtp_info": {
       "cluster_label_list": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "app_name",
+          "value": "test_app"
         }
       ]
     },
@@ -185,19 +185,19 @@ hcloud HSS UpdateWebTamperProtectionConfig --skeleton
     ],
     "protect_directory_info_list": [
       {
-        "backup_directory": "value",
+        "backup_directory": "/var/temp/wtp_backup",
         "exclude_child_directory_list": [
           {}
         ],
         "exclude_file_list": [
           {}
         ],
-        "protect_directory": "value"
+        "protect_directory": "/root/www"
       }
     ],
-    "protect_mode": "value",
-    "protection_config_id": "value",
-    "type": "value"
+    "protect_mode": "alarm",
+    "protection_config_id": "string",
+    "type": "container_wtp"
   },
   "path": {
     "project_id": "value"

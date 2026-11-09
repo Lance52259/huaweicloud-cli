@@ -34,6 +34,18 @@ hcloud IAM UpdateAccessKeyV5/v5 --cli-profile=profileName --access_key_id=value 
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  access_key.user_id
+    string    IAM用户ID。
+  access_key.access_key_id
+    string    永久访问密钥ID，即AK。
+  access_key.created_at
+    string    访问密钥创建时间。
+  access_key.status
+    string    访问密钥状态，可以为“启用”（active）或“停用”（inactive）。
+```
 
 ## 输出示例
 

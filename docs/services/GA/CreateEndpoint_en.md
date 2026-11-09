@@ -51,10 +51,10 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "endpoint": {
-      "ip_address": "value",
-      "resource_id": "value",
-      "resource_type": "value",
-      "weight": 1
+      "ip_address": "208.182.11.121",
+      "resource_id": "1923923e-fe8a-484f-bdbc-e11559b1f48f",
+      "resource_type": "EIP",
+      "weight": 10
     }
   },
   "path": {
@@ -75,6 +75,67 @@ hcloud GA CreateEndpoint --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 201) fields:
+
+```text
+  endpoint.id
+    string    Specifies the endpoint ID.
+  endpoint.resource_id
+    string    Specifies the endpoint ID.
+  endpoint.endpoint_group_id
+    string    Specifies the endpoint group ID.
+  endpoint.resource_type
+    string    -
+  endpoint.resource_type
+    string    The endpoint type. Value range:
+    - **EIP**: EIPs in your account
+    - **ECS**: ECSs on a private network in your account
+    - **ELB**: Load balancers on a private network in your account
+    - **CUSTOM_IP**: Public IP addresses outside the cloud
+    - **CUSTOM_DOMAIN_NAME**: Public domain names outside the cloud
+    - **CUSTOM_EIP**: EIPs in the current region
+  endpoint.status
+    string    Specifies the provisioning status. The value can be one of the following:
+    - **ACTIVE**: The resource is running.
+    - **PENDING**: The status is to be determined.
+    - **ERROR**: Failed to create the resource.
+    - **DELETING**: The resource is being deleted.
+  endpoint.weight
+    integer    Specifies the weight of the endpoint based on which the listener distributes traffic.
+  endpoint.health_state
+    string    Specifies the health check result of the endpoint. The value can be one of the following:
+    - **INITIAL**: Initial
+    - **HEALTHY**: Healthy
+    - **UNHEALTHY**: Unhealthy
+    - **NO_MONITOR**: Not monitored
+  endpoint.created_at
+    string    Specifies when the endpoint was added.
+  endpoint.updated_at
+    string    Specifies when the endpoint was updated.
+  endpoint.domain_id
+    string    Specifies the tenant ID.
+  endpoint.ip_address
+    string    Specifies the IP address of the endpoint.
+  endpoint.frozen_info.status
+    integer    Specifies the status of a cloud service or resource. The value can be one of the following:
+    - **0**: unfrozen/normal (The cloud service will recover after being unfrozen.)
+    - **1**: frozen (Resources and data will be retained, but the cloud service cannot be used.)
+    - **2**: deleted/terminated (Both resources and data will be cleared.)
+  endpoint.frozen_info.effect
+    integer    Specifies the status of the resource after being frozen. The value can be one of the following:
+    - **1** (default): The resource is frozen and can be released.
+    - **2**: The resource is frozen and cannot be released.
+    - **3**: The resource is frozen and cannot be renewed.
+  endpoint.frozen_info.scene.[N]
+    array<string>    Specifies the service scenarios. The value can be one of the following:
+    - **ARREAR**: The cloud service is in arrears, including expiration of yearly/monthly resources and fee deduction failure of pay-per-use resources.
+    - **POLICE**: The cloud service is frozen for public security.
+    - **ILLEGAL**: The cloud service is frozen due to violation of laws and regulations.
+    - **VERIFY**: The cloud service is frozen because the user fails to pass the real-name authentication.
+    - **PARTNER**: A partner freezes their customer's resources.
+  request_id
+    string    Specifies the request ID.
+```
 
 ## Output Examples
 

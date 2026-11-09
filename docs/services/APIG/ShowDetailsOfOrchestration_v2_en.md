@@ -33,6 +33,53 @@ hcloud APIG ShowDetailsOfOrchestration/v2 --cli-profile=profileName --project_id
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  is_preprocessing
+    boolean    Indicates whether the policy is a preprocessing policy. A preprocessing policy generates only temporary parameters as the input of the subsequent parameter orchestration rule. And it cannot be used as the last orchestration rule except the default orchestration rule.
+  orchestration_mapped_param.mapped_param_location
+    string    Position of the orchestrated parameter. The value can be query or header.
+  orchestration_mapped_param.mapped_param_name
+    string    Name of the request parameter after orchestration. The value can contain 1 to 128 characters, including letters, digits, and hyphens (-). It must start with a letter and cannot be the same as an existing parameter name. By default, the parameter name is transparently transmitted to the backend.
+  orchestration_mapped_param.mapped_param_type
+    string    Type of the parameter after orchestration. The value can be string or number.
+  orchestration_name
+    string    Orchestration mapping rule name. 
+    
+    The name must be 3 to 64 characters long, start with a letter and use only letters, digits, and underscores (_). It must be unique in the same gateway.
+  orchestration_strategy
+    string    Orchestration policy. Options:
+    - list
+    - hash
+    - range
+    - hash_range
+    - none_value
+    - default
+    - head_n
+    - tail_n. 
+    If the orchestration policy is list, the number of objects in orchestration_map multiplied by that in map_param_list cannot exceed 3,000.
+  orchestration_map.[N].intercept_length
+    integer    Truncation length. The value ranges from 1 to 100. This parameter is mandatory when the policy type is head_n or tail_n. If the truncation length is greater than the parameter length, the parameter truncation result is a complete parameter.
+  orchestration_map.[N].map_param_list.[N]
+    array<string>    List of parameters after mapping orchestration. This parameter is mandatory when orchestration_strategy is set to list. The list length ranges from 0 to 3000. 
+    
+    The value can contain 1 to 128 characters, including letters, digits, hyphens (-), and underscores (_).
+  orchestration_map.[N].map_param_range.range_end
+    string    Range end value. The value is a string that can be converted to an integer. After the conversion, the value of range_end ranges from 0 to 9223372036854775807. And the value of range_start cannot be greater than that of range_end.
+  orchestration_map.[N].map_param_range.range_start
+    string    Range start value. The value is a string that can be converted to an integer. After the conversion, the value of range_start ranges from 0 to 9223372036854775807. And the value of range_start cannot be greater than that of range_end.
+  orchestration_map.[N].mapped_param_value
+    string    The parameter value after orchestration can contain 1 to 128 characters, including only letters and digits. 
+    
+    This parameter is optional only when orchestration_strategy is set to hash, head_n, or tail_n, or is_preprocessing is set to false.
+  orchestration_create_time
+    string    Time when an orchestration rule was created.
+  orchestration_id
+    string    Orchestration rule ID.
+  orchestration_update_time
+    string    Time when an orchestration rule was updated.
+```
 
 ## Output Examples
 

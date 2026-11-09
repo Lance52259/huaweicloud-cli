@@ -48,8 +48,8 @@ hcloud CFW ChangeIpsRuleMode --skeleton
     "ips_ids": [
       {}
     ],
-    "object_id": "value",
-    "status": "value"
+    "object_id": "string",
+    "status": "OBSERVE"
   },
   "path": {
     "project_id": "value"

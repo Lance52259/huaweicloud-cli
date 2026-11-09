@@ -27,6 +27,22 @@ hcloud RGC ShowBestPracticeDetails --cli-profile=profileName
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  [N].check_item
+    integer    检查项编号
+  [N].check_item_name
+    string    检查项描述
+  [N].risk_description
+    string    检查项风险描述
+  [N].result
+    string    检测结果
+  [N].scene
+    string    八大领域的细分场景
+  [N].risk_level
+    string    风险等级
+```
 
 ## 输出示例
 

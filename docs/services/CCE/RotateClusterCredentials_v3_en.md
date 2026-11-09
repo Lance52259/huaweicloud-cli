@@ -77,12 +77,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 {
   "body": {
     "certContent": {
-      "ca": "value",
-      "cert": "value",
-      "privateKey": "value"
+      "ca": "string",
+      "cert": "string",
+      "privateKey": "string"
     },
-    "certificateExpirationTime": 1,
-    "component": "value"
+    "certificateExpirationTime": 0,
+    "component": "string"
   },
   "path": {
     "cluster_id": "value",

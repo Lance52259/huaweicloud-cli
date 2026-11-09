@@ -17,6 +17,15 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --enterprise_project_id
+    optional    string    query    **参数解释：**
+    云备份企业项目ID，获取企业项目ID请参考[查询企业项目列表](https://support.huaweicloud.com/api-em/zh-cn_topic_0121230880.html)(tag:hws)[查询企业项目列表](https://support.huaweicloud.com/intl/zh-cn/api-em/zh-cn_topic_0121230880.html)(tag:hws_hk)[《企业管理API参考》“查询企业项目列表”章节](tag:ctc,dt,tm,sbc,hws_eu,fcs_vm,hcso_dt,srg)
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --action
     required    string    body    操作标识取值范围为："filter", "count"。如果是filter就是分页查询，如果是count只需按照条件将总条数返回即可
   --cloud_type
@@ -158,18 +167,18 @@ hcloud CBR ShowVaultResourceInstances --skeleton
 ```json
 {
   "body": {
-    "action": "value",
-    "cloud_type": "value",
-    "limit": "value",
+    "action": "string",
+    "cloud_type": "public",
+    "limit": "string",
     "matches": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "string",
+        "value": "string"
       }
     ],
     "not_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -177,17 +186,17 @@ hcloud CBR ShowVaultResourceInstances --skeleton
     ],
     "not_tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
       }
     ],
-    "object_type": "value",
-    "offset": "value",
+    "object_type": "server",
+    "offset": "string",
     "sys_tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -195,7 +204,7 @@ hcloud CBR ShowVaultResourceInstances --skeleton
     ],
     "tags": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -203,7 +212,7 @@ hcloud CBR ShowVaultResourceInstances --skeleton
     ],
     "tags_any": [
       {
-        "key": "value",
+        "key": "string",
         "values": [
           {}
         ]
@@ -213,6 +222,9 @@ hcloud CBR ShowVaultResourceInstances --skeleton
   },
   "path": {
     "project_id": "value"
+  },
+  "query": {
+    "enterprise_project_id": "value"
   }
 }
 ```

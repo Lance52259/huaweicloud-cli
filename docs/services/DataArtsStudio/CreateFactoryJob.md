@@ -304,117 +304,117 @@ hcloud DataArtsStudio CreateFactoryJob --skeleton
   "body": {
     "approvers": [
       {
-        "approver_name": "value"
+        "approver_name": "string"
       }
     ],
     "basic_config": {
-      "custom_fields": "value",
-      "execute_user": "value",
-      "instance_timeout": 1,
-      "owner": "value",
-      "priority": 1,
-      "task_priority": 1
+      "custom_fields": {},
+      "execute_user": "string",
+      "instance_timeout": 0,
+      "owner": "string",
+      "priority": 0,
+      "task_priority": 0
     },
-    "create_user": "value",
-    "directory": "value",
-    "last_update_user": "value",
-    "log_path": "value",
-    "name": "value",
+    "create_user": "string",
+    "directory": "string",
+    "last_update_user": "string",
+    "log_path": "string",
+    "name": "string",
     "nodes": [
       {
         "conditions": [
           {
-            "expression": "value",
-            "pre_node_name": "value"
+            "expression": "string",
+            "pre_node_name": "string"
           }
         ],
         "cron_trigger": {
           "depend_jobs": [
             {
-              "depend_fail_policy": "value",
-              "depend_period": "value",
+              "depend_fail_policy": "FAIL",
+              "depend_period": "SAME_PERIOD",
               "jobs": [
                 {}
               ]
             }
           ],
           "depend_pre_period": true,
-          "end_time": "value",
-          "expression": "value",
-          "expression_time_zone": "value",
-          "period": "value",
-          "start_time": "value"
+          "end_time": "string",
+          "expression": "0 0 0-23/1 * * ?",
+          "expression_time_zone": "GMT+8",
+          "period": "1 hours",
+          "start_time": "2022-10-22T23:59:59+08"
         },
         "event_trigger": {
-          "channel": "value",
-          "concurrent": 1,
-          "event_type": "value",
-          "fail_policy": "value",
-          "read_policy": "value"
+          "channel": "string",
+          "concurrent": 0,
+          "event_type": "KAFKA",
+          "fail_policy": "SUSPEND",
+          "read_policy": "LAST"
         },
-        "exec_time_out_retry": "value",
-        "fail_policy": "value",
+        "exec_time_out_retry": "string",
+        "fail_policy": "FAIL",
         "location": {
-          "x": "value",
-          "y": "value"
+          "x": "string",
+          "y": "string"
         },
-        "max_execution_time": 1,
-        "name": "value",
-        "polling_interval": 1,
+        "max_execution_time": 0,
+        "name": "string",
+        "polling_interval": 0,
         "pre_node_names": [
           {}
         ],
         "properties": [
           {
-            "name": "value",
-            "value": "value"
+            "name": "string",
+            "value": "string"
           }
         ],
-        "retry_interval": 1,
-        "retry_times": 1,
-        "type": "value"
+        "retry_interval": 0,
+        "retry_times": 0,
+        "type": "HiveSQL"
       }
     ],
-    "owner": "value",
+    "owner": "string",
     "params": [
       {
-        "name": "value",
-        "type": "value",
-        "value": "value"
+        "name": "string",
+        "type": "variable",
+        "value": "string"
       }
     ],
-    "priority": "value",
-    "process_type": "value",
+    "priority": "string",
+    "process_type": "BATCH",
     "schedule": {
       "cron": {
         "depend_jobs": [
           {
-            "depend_fail_policy": "value",
-            "depend_period": "value",
+            "depend_fail_policy": "FAIL",
+            "depend_period": "SAME_PERIOD",
             "jobs": [
               {}
             ]
           }
         ],
         "depend_pre_period": true,
-        "end_time": "value",
-        "expression": "value",
-        "expression_time_zone": "value",
-        "period": "value",
-        "start_time": "value"
+        "end_time": "string",
+        "expression": "0 0 0-23/1 * * ?",
+        "expression_time_zone": "GMT+8",
+        "period": "1 hours",
+        "start_time": "2022-10-22T23:59:59+08"
       },
       "event": {
-        "channel": "value",
-        "concurrent": 1,
-        "event_type": "value",
-        "fail_policy": "value",
-        "read_policy": "value"
+        "channel": "string",
+        "concurrent": 0,
+        "event_type": "KAFKA",
+        "fail_policy": "SUSPEND",
+        "read_policy": "LAST"
       },
-      "type": "value"
+      "type": "EXECUTE_ONCE"
     },
     "single_node_job_flag": true,
-    "single_node_job_type": "value",
-    "target_status": "value"
+    "single_node_job_type": "DliSQL",
+    "target_status": "SAVED"
   },
   "path": {
     "project_id": "value"

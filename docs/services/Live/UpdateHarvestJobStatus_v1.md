@@ -44,8 +44,8 @@ hcloud Live UpdateHarvestJobStatus/v1 --skeleton
 ```json
 {
   "body": {
-    "job_id": "value",
-    "status": "value"
+    "job_id": "string",
+    "status": "UNSTART"
   },
   "path": {
     "project_id": "value"

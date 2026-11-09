@@ -52,10 +52,10 @@ hcloud CPTS DebugCase --skeleton
 ```json
 {
   "body": {
-    "cluster_id": 1,
-    "cluster_type": "value",
-    "status": 1,
-    "type": 1,
+    "cluster_id": 0,
+    "cluster_type": "shared-cluster-internet",
+    "status": 9,
+    "type": 0,
     "without_package": 1
   },
   "path": {

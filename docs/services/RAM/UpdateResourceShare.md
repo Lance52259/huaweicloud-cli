@@ -46,8 +46,8 @@ hcloud RAM UpdateResourceShare --skeleton
 {
   "body": {
     "allow_external_principals": true,
-    "description": "value",
-    "name": "value"
+    "description": "string",
+    "name": "string"
   },
   "path": {
     "resource_share_id": "value"
@@ -67,6 +67,30 @@ hcloud RAM UpdateResourceShare --cli-profile=profileName --cli-jsonInput=request
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  resource_share.id
+    string    资源共享实例的ID。
+  resource_share.name
+    string    资源共享实例的名称。
+  resource_share.description
+    string    资源共享实例的描述。
+  resource_share.allow_external_principals
+    boolean    资源共享实例是否支持共享给组织外账号。
+  resource_share.owning_account_id
+    string    资源共享实例的所有者ID。
+  resource_share.status
+    string    资源共享实例的状态。
+  resource_share.tags.[N].key
+    string    标签"键"的标识符或名称。
+  resource_share.tags.[N].value
+    string    标签"键"对应的"值"。您可以将标签的值设置为空字符串，但不能设置为null。
+  resource_share.created_at
+    string    创建资源共享实例的时间。
+  resource_share.updated_at
+    string    最后一次更新资源共享实例的时间。
+```
 
 ## 输出示例
 

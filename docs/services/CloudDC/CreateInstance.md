@@ -71,23 +71,23 @@ hcloud CloudDC CreateInstance --skeleton
 ```json
 {
   "body": {
-    "description": "value",
-    "image_id": "value",
+    "description": "string",
+    "image_id": "0b982ae2-a5cc-4a3f-94d8-735d0b724f27",
     "metadata": {
       "{*}": "value"
     },
-    "name": "value",
+    "name": "test-name",
     "network_interfaces": [
       {
-        "ipv4_address": "value",
-        "subnet_id": "value"
+        "ipv4_address": "26.151.241.138",
+        "subnet_id": "696e4af7-e788-4dda-9866-61dcd30e0b88"
       }
     ],
-    "password": "value",
+    "password": "Qwe@123asda",
     "placement": {
-      "server_id": "value"
+      "server_id": "string"
     },
-    "vpc_id": "value"
+    "vpc_id": "4cba9711-2f53-4300-a52e-2442773acaac"
   },
   "path": {
     "project_id": "value"

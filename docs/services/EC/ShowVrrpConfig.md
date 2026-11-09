@@ -32,6 +32,24 @@ hcloud EC ShowVrrpConfig --cli-profile=profileName --domain_id=value --ieg_id=va
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  vrrp_configs.[N].ieg_id
+    string    智能企业网关ID
+  vrrp_configs.[N].virtual_router_id
+    integer    虚路由ID
+  vrrp_configs.[N].virtual_ip
+    string    虚IP
+  vrrp_configs.[N].active_equipment_id
+    string    主设备ID
+  vrrp_configs.[N].active_interface_name
+    string    主设备接口名字
+  vrrp_configs.[N].standby_equipment_id
+    string    备设备ID
+  vrrp_configs.[N].standby_interface_name
+    string    备设备接口名字
+```
 
 ## 输出示例
 

@@ -33,12 +33,10 @@ hcloud RC RunQuery --cli-profile=profileName --expression=value
 成功响应（HTTP 200）字段：
 
 ```text
-  query_info
-    object    查询信息
-  query_info.select_fields
-    array    ResourceQL 查询字段
-  results
-    array    ResourceQL 查询结果
+  query_info.select_fields.[N]
+    array<string>    ResourceQL 查询字段
+  results.[N]
+    array<string>    ResourceQL 查询结果
 ```
 
 ## 输出示例

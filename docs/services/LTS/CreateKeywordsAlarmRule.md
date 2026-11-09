@@ -63,6 +63,36 @@
     optional    integer    body    当字段type为"DAILY"或者"WEEKLY"时取该字段
   --keywords_alarm_rule_description
     optional    string    body    关键词告警信息描述
+  --keywords_requests.[N].conditions.[N].alarm_level
+    optional    string    body    **参数解释：**
+    告警级别。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    -   Info：提示
+    -   Minor：次要
+    -   Major：重要
+    -   Critical：紧急
+    **默认取值：**
+    不涉及。
+  --keywords_requests.[N].conditions.[N].condition
+    optional    string    body    **参数解释：**
+    触发条件，即满足该条件时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
+  --keywords_requests.[N].conditions.[N].number
+    optional    integer    body    **参数解释：**
+    匹配条数。当关键词搜索结果的日志条数达到设定的条数时，会触发告警。
+    **约束限制：**
+    不涉及。
+    **取值范围：**
+    不涉及。
+    **默认取值：**
+    不涉及。
   --keywords_requests.[N].custom_date.end
     optional    integer    body    **参数解释：**
     查询结束时间相对于告警计划执行时间的偏移量数值。
@@ -185,6 +215,13 @@ hcloud LTS CreateKeywordsAlarmRule --skeleton
     "keywords_requests": [
       {
         "condition": "value",
+        "conditions": [
+          {
+            "alarm_level": "CRITICAL",
+            "condition": "cpu_usage \u003e 80",
+            "number": 5
+          }
+        ],
         "custom_date": {
           "end": 1,
           "end_unit": "value",
@@ -206,8 +243,8 @@ hcloud LTS CreateKeywordsAlarmRule --skeleton
     "recovery_policy": 1,
     "tags": [
       {
-        "key": "value",
-        "value": "value"
+        "key": "",
+        "value": ""
       }
     ],
     "trigger_condition_count": 1,

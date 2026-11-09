@@ -137,17 +137,17 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "allow_anonymous": true,
     "auto_clean_snapshot": true,
-    "deployment_policy": "value",
-    "description": "value",
-    "format": "value",
-    "includes_pattern": "value",
-    "max_unique_snapshots": "value",
-    "project_id": "value",
-    "repo_name": "value",
+    "deployment_policy": "string",
+    "description": "string",
+    "format": "string",
+    "includes_pattern": "string",
+    "max_unique_snapshots": "string",
+    "project_id": "string",
+    "repo_name": "string",
     "repository_ids": [
       {}
     ],
-    "snapshot_alive_days": "value"
+    "snapshot_alive_days": "string"
   }
 }
 ```

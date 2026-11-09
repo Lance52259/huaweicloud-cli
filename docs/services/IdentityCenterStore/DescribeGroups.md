@@ -62,6 +62,32 @@ hcloud IdentityCenterStore DescribeGroups --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
+成功响应（HTTP 200）字段：
+
+```text
+  groups.[N].description
+    string    包含组描述的字符串
+  groups.[N].display_name
+    string    包含组显示名称的字符串
+  groups.[N].external_id
+    string    外部身份源分配给此资源的标识符
+  groups.[N].external_ids.[N].id
+    string    外部身份提供商颁发给此资源的标识符
+  groups.[N].external_ids.[N].issuer
+    string    外部标识符的颁发者
+  groups.[N].group_id
+    string    身份源中IdentityCenter用户组的全局唯一标识符（ID）
+  groups.[N].identity_store_id
+    string    身份源的全局唯一标识符（ID）
+  groups.[N].created_at
+    integer    创建时的时间戳
+  groups.[N].created_by
+    string    创建者
+  groups.[N].updated_at
+    integer    更新时的时间戳
+  groups.[N].updated_by
+    string    更新者
+```
 
 ## 输出示例
 

@@ -32,17 +32,15 @@ hcloud ServiceStage ShowRuntimeStacks/v3 --cli-profile=profileName --project_id=
 成功响应（HTTP 200）字段：
 
 ```text
-  runtimestacks
-    array    -
-  runtimestacks.deploy_mode
+  runtimestacks.[N].name
     string    -
-  runtimestacks.name
+  runtimestacks.[N].deploy_mode
     string    -
-  runtimestacks.status
+  runtimestacks.[N].version
     string    -
-  runtimestacks.type
+  runtimestacks.[N].type
     string    -
-  runtimestacks.version
+  runtimestacks.[N].status
     string    -
 ```
 
@@ -61,6 +59,16 @@ hcloud ServiceStage ShowRuntimeStacks/v3 --cli-profile=profileName --project_id=
       "version": "1.1.1"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

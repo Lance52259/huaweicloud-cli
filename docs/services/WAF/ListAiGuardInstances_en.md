@@ -56,20 +56,20 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "check": true,
-    "dim_name": "value",
+    "check": false,
+    "dim_name": "waf_aiguard_instance_id",
     "filter_params": [
       {
-        "dim_key": "value",
-        "dim_value": "value",
+        "dim_key": "waf_aiguard_instance_id",
+        "dim_value": "app-001",
         "sub_filter_params": {
-          "name": "value"
+          "name": "test-app"
         }
       }
     ],
-    "limit": 1,
-    "namespace": "value",
-    "offset": 1
+    "limit": 100,
+    "namespace": "SYS.WAF",
+    "offset": 0
   },
   "path": {
     "project_id": "value"

@@ -19,8 +19,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --virtual_gateway_id
     required    string    path    Specifies the virtual gateway ID.
-  --fields.[N]
-    optional    array<string>    query    Specifies the list of fields to be displayed.
+  --fields
+    optional    array    query    Specifies the list of fields to be displayed.
 ```
 
 ## Examples
@@ -44,7 +44,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "virtual_gateway_id": "value"
   },
   "query": {
-    "fields.[N]": [
+    "fields": [
       "value1"
     ]
   }
@@ -66,48 +66,44 @@ hcloud DC ShowVirtualGateway --cli-profile=profileName --cli-jsonInput=request.j
 Successful response (HTTP 200) fields:
 
 ```text
-  request_id
-    string    Specifies the request ID.
-  virtual_gateway
-    string    -
-  virtual_gateway.admin_state_up
-    boolean    Specifies the administrative status, which can be **true** or **false**.
-  virtual_gateway.bgp_asn
-    integer    Specifies the local BGP ASN of the virtual gateway.
-  virtual_gateway.description
-    string    Provides supplementary information about the virtual gateway.
-  virtual_gateway.device_id
-    string    Specifies the ID of the device that the virtual interface belongs to.
-  virtual_gateway.enterprise_project_id
-    string    Specifies the ID of the enterprise project that the virtual gateway belongs to.
-  virtual_gateway.enterprise_router_id
-    string    Specifies the ID of the enterprise router that the virtual gateway is attached to.
   virtual_gateway.id
     string    Specifies the virtual gateway ID.
-  virtual_gateway.local_ep_group
-    array    Specifies the IPv4 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC.
-  virtual_gateway.local_ep_group_ipv6
-    array    Specifies the IPv6 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC. This is a reserved field.
-  virtual_gateway.name
-    string    Specifies the virtual gateway name.
-  virtual_gateway.public_border_group
-    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site.
-  virtual_gateway.redundant_device_id
-    string    Specifies the ID of the redundant device.
-  virtual_gateway.status
-    string    Specifies the virtual gateway status, which can be **ACTIVE**, **DOWN**, **BUILD**, **ERROR**, **PENDING_CREATE**, **PENDING_UPDATE**, or **PENDING_DELETE**.
-  virtual_gateway.tags
-    array    Specifies the tags.
-  virtual_gateway.tags.key
-    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
-  virtual_gateway.tags.value
-    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
-  virtual_gateway.tenant_id
-    string    Specifies the ID of the project that the instance belongs to.
-  virtual_gateway.type
-    string    Specifies the virtual gateway type. The value can only be **default**.
   virtual_gateway.vpc_id
     string    Specifies the ID of the VPC connected by the virtual gateway.
+  virtual_gateway.enterprise_router_id
+    string    Specifies the ID of the enterprise router that the virtual gateway is attached to.
+  virtual_gateway.tenant_id
+    string    Specifies the ID of the project that the instance belongs to.
+  virtual_gateway.name
+    string    Specifies the virtual gateway name.
+  virtual_gateway.description
+    string    Provides supplementary information about the virtual gateway.
+  virtual_gateway.type
+    string    Specifies the virtual gateway type. The value can only be **default**.
+  virtual_gateway.local_ep_group.[N]
+    array<string>    Specifies the IPv4 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC.
+  virtual_gateway.local_ep_group_ipv6.[N]
+    array<string>    Specifies the IPv6 subnets connected by the virtual gateway, which is usually the CIDR blocks of a VPC. This is a reserved field.
+  virtual_gateway.admin_state_up
+    boolean    Specifies the administrative status, which can be **true** or **false**.
+  virtual_gateway.status
+    string    Specifies the virtual gateway status, which can be **ACTIVE**, **DOWN**, **BUILD**, **ERROR**, **PENDING_CREATE**, **PENDING_UPDATE**, or **PENDING_DELETE**.
+  virtual_gateway.bgp_asn
+    integer    Specifies the local BGP ASN of the virtual gateway.
+  virtual_gateway.enterprise_project_id
+    string    Specifies the ID of the enterprise project that the virtual gateway belongs to.
+  virtual_gateway.device_id
+    string    Specifies the ID of the device that the virtual interface belongs to.
+  virtual_gateway.redundant_device_id
+    string    Specifies the ID of the redundant device.
+  virtual_gateway.public_border_group
+    string    Specifies the public border group of the AZ, indicating whether the site is a HomeZones site.
+  virtual_gateway.tags.[N].key
+    string    Specifies the tag key. Each key cannot start or end with a space, or start with _sys_. Only letters, digits, spaces, and the following special characters are allowed: _.:=+-@
+  virtual_gateway.tags.[N].value
+    string    Specifies the tag value. The value can contain letters, digits, spaces, and the following special characters: _.:/=+-@
+  request_id
+    string    Specifies the request ID.
 ```
 
 ## Output Examples

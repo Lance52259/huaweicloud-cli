@@ -72,48 +72,42 @@ Successful response (HTTP 200) fields:
 ```text
   count
     integer    Number of environments.
-  environments
-    array    Environment list.
-  environments.alias
-    string    Environment alias.
-  environments.base_resources
-    array    Basic resource.
-  environments.base_resources.id
-    string    Resource ID
-  environments.base_resources.name
-    string    Resource name.
-  environments.base_resources.type
-    string    -
-  environments.charge_mode
-    string    Billing mode.
-  environments.create_time
-    integer    Creation time.
-  environments.creator
-    string    Creator.
-  environments.deploy_mode
-    string    -
-  environments.description
-    string    Environment description.
-  environments.enterprise_project_id
-    string    Enterprise project ID.
-  environments.id
+  environments.[N].id
     string    Environment ID.
-  environments.name
+  environments.[N].name
     string    Environment name.
-  environments.optional_resources
-    array    Optional resource.
-  environments.optional_resources.id
-    string    Resource ID
-  environments.optional_resources.name
-    string    Resource name.
-  environments.optional_resources.type
-    string    -
-  environments.project_id
+  environments.[N].alias
+    string    Environment alias.
+  environments.[N].description
+    string    Environment description.
+  environments.[N].project_id
     string    Project ID.
-  environments.update_time
-    integer    Update time.
-  environments.vpc_id
+  environments.[N].enterprise_project_id
+    string    Enterprise project ID.
+  environments.[N].charge_mode
+    string    Billing mode.
+  environments.[N].deploy_mode
+    string    -
+  environments.[N].vpc_id
     string    VPC ID.
+  environments.[N].base_resources.[N].id
+    string    Resource ID
+  environments.[N].base_resources.[N].name
+    string    Resource name.
+  environments.[N].base_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  environments.[N].optional_resources.[N].id
+    string    Resource ID
+  environments.[N].optional_resources.[N].name
+    string    Resource name.
+  environments.[N].optional_resources.[N].type
+    string    Resource type. Basic resources: cce, ecs, and as. Optional resources: rds, dcs, elb, cse, and other services.
+  environments.[N].creator
+    string    Creator.
+  environments.[N].create_time
+    integer    Creation time.
+  environments.[N].update_time
+    integer    Update time.
 ```
 
 ## Output Examples
@@ -149,6 +143,16 @@ Successful response (HTTP 200) fields:
       "vpc_id": "b9b8f9ad-1a2e-403d-83f1-cb71a3c06df8"
     }
   ]
+}
+```
+### Error response example (HTTP 500)
+
+```json
+{
+  "error_code": "string",
+  "error_detail": "string",
+  "error_message": "error message",
+  "error_msg": "string"
 }
 ```
 

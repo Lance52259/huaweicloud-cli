@@ -77,6 +77,44 @@ hcloud RMS ListResources --cli-profile=profileName --cli-jsonInput=request.json
 
 ## Output
 
+Successful response (HTTP 200) fields:
+
+```text
+  resources.[N].id
+    string    Specifies the resource ID.
+  resources.[N].name
+    string    Specifies the resource name.
+  resources.[N].provider
+    string    Specifies the provider name.
+  resources.[N].type
+    string    Specifies the resource type.
+  resources.[N].region_id
+    string    Specifies the region ID.
+  resources.[N].project_id
+    string    Specifies the project ID in OpenStack.
+  resources.[N].project_name
+    string    Specifies the project name in OpenStack.
+  resources.[N].ep_id
+    string    Specifies the enterprise project ID.
+  resources.[N].ep_name
+    string    Specifies the enterprise project name.
+  resources.[N].checksum
+    string    Specifies the resource checksum.
+  resources.[N].created
+    string    Specifies the time when the resource is created.
+  resources.[N].updated
+    string    Specifies the time when the resource is updated.
+  resources.[N].provisioning_state
+    string    Specifies the status of the operation that causes the resource change.
+  resources.[N].tags.{*}
+    string    Specifies the resource tag.
+  resources.[N].properties.{*}
+    object    Specifies the resource properties.
+  page_info.current_count
+    integer    Specifies the resource quantity on the current page.
+  page_info.next_marker
+    string    Specifies the marker value of the next page.
+```
 
 ## Output Examples
 

@@ -107,9 +107,9 @@ hcloud DRS BatchDeleteJobs/v3 --skeleton
   "body": {
     "jobs": [
       {
-        "delete_type": "value",
+        "delete_type": "terminate",
         "is_show_breakpoint_position": true,
-        "job_id": "value"
+        "job_id": "c6053cbc-75ac-434e-8a32-9d8950b7jb11"
       }
     ]
   },

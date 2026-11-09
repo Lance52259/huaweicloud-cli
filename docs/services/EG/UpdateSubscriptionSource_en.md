@@ -52,11 +52,25 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "detail": "value",
-    "filter": "value",
-    "id": "value",
-    "name": "value",
-    "provider_type": "value"
+    "detail": {
+      "name": "name"
+    },
+    "filter": {
+      "data": {
+        "count": [
+          {
+            "op": "NumberIn",
+            "values": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    "id": "3a0eeff2-78a4-4122-dfge-7ty5e37f64er",
+    "name": "HC.OBS",
+    "provider_type": "OFFICIAL"
   },
   "path": {
     "project_id": "value",

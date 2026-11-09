@@ -47,8 +47,8 @@ hcloud SWR CreateImageSyncRepo --skeleton
 {
   "body": {
     "override": true,
-    "remoteNamespace": "value",
-    "remoteRegionId": "value",
+    "remoteNamespace": "string",
+    "remoteRegionId": "string",
     "syncAuto": true
   },
   "path": {

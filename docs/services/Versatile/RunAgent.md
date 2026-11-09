@@ -126,37 +126,37 @@ hcloud Versatile RunAgent --skeleton
     ],
     "histories": [
       {
-        "agent_id": "value",
-        "content": "value",
-        "create_time": 1,
+        "agent_id": "string",
+        "content": "string",
+        "create_time": 0,
         "enable_history": true,
-        "execution_id": "value",
+        "execution_id": "string",
         "files": [
           {}
         ],
-        "function_call": "value",
+        "function_call": {},
         "intent": [
           {}
         ],
-        "name": "value",
-        "node_id": "value",
-        "rating": 1,
+        "name": {},
+        "node_id": "string",
+        "rating": 0,
         "reason": {
-          "content": "value",
+          "content": "string",
           "tags": [
             {}
           ]
         },
-        "role": "value",
-        "tool_call_id": "value",
-        "tool_calls": "value"
+        "role": "string",
+        "tool_call_id": {},
+        "tool_calls": {}
       }
     ],
     "inputs": {
       "{*}": "value"
     },
-    "model_deployment_id": "value",
-    "query": "value",
+    "model_deployment_id": "string",
+    "query": "string",
     "tool_switch_dict": {
       "{*}": true
     },

@@ -65,8 +65,8 @@ hcloud DWS UpdateDataSource --skeleton
 {
   "body": {
     "reconfigure": {
-      "agency": "value",
-      "reboot": true
+      "agency": "string",
+      "reboot": false
     }
   },
   "path": {

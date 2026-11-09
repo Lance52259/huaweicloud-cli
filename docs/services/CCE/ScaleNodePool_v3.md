@@ -89,22 +89,22 @@ hcloud CCE ScaleNodePool/v3 --skeleton
 ```json
 {
   "body": {
-    "apiVersion": "value",
-    "kind": "value",
+    "apiVersion": "string",
+    "kind": "string",
     "spec": {
-      "desiredNodeCount": 1,
+      "desiredNodeCount": 0,
       "options": {
         "billingConfigOverride": {
-          "billingMode": 1,
+          "billingMode": 0,
           "extendParam": {
             "isAutoPay": true,
             "isAutoRenew": true,
-            "periodNum": 1,
-            "periodType": "value"
+            "periodNum": 0,
+            "periodType": "string"
           }
         },
-        "scalableChecking": "value",
-        "scalePolicy": "value"
+        "scalableChecking": "string",
+        "scalePolicy": "AZBalance"
       },
       "scaleGroups": [
         {}

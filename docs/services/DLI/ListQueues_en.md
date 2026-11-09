@@ -89,174 +89,172 @@ Successful response (HTTP 200) fields:
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues
-    array    Queue information.
-  queues.charging_mode
+  queues.[N].charging_mode
     integer    Parameter explanation: The charging mode of the queue. '1' indicates charging based on CU hours. '2' means charged on a yearly and monthly basis. Example: 16
     Constraints and limitations: not have
     Value range: 1, 2
     Default value: not have
-  queues.cidr_in_mgntsubnet
+  queues.[N].cidr_in_mgntsubnet
     string    Parameter explanation: Manage subnet segments Example: 10.23.128.0/24
     Constraints and limitations: A string that conforms to the format of the network segment
     Value range: not have
     Default value: not have
-  queues.cidr_in_subnet
+  queues.[N].cidr_in_subnet
     string    Parameter explanation: Subnet segment Example: 10.23.128.0/24
     Constraints and limitations: A string that conforms to the format of the network segment
     Value range: not have
     Default value: not have
-  queues.cidr_in_vpc
+  queues.[N].cidr_in_vpc
     string    Parameter explanation: The network segment of the queue's Virtual Private Cloud (VPC). Suggested use of network segment: 192.168.0.0/8~28172.16.0.0/12~28192.168.0/16~28 Example: 192.168.0.0/8
     Constraints and limitations: A string that conforms to the format of the network segment
     Value range: not have
     Default value: not have
-  queues.create_time
+  queues.[N].create_time
     integer    Parameter explanation: The time when the queue was created. It is a timestamp in milliseconds Example: 1553168198000
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  queues.cu_count
+  queues.[N].cu_count
     integer    Parameter explanation: The number of computing units bound to the queue, which is the current number of CUs in the queue Example: 16
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  queues.cu_scale_in_limit
+  queues.[N].cu_scale_in_limit
     integer    Parameter explanation: The lower limit of CU value for the current queue's elastic expansion and contraction capacity Example: 0
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  queues.cu_scale_out_limit
+  queues.[N].cu_scale_out_limit
     integer    Parameter explanation: The upper limit of CU value for the current queue's elastic expansion and contraction capacity Example: 0
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  queues.cu_spec
+  queues.[N].cu_spec
     integer    Parameter explanation: The size and specifications of the queue. For the packet cycle queue, it represents the CU value of the packet cycle part; For on-demand queues, it represents the initial value when the user purchases the queue Example: 0
     Constraints and limitations: not have
     Value range: Integer greater than or equal to 0
     Default value: not have
-  queues.default_flink_jar_version
+  queues.[N].default_flink_jar_version
     string    Parameter explanation: Default Flink JAR version for queue Example: 1.17
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.default_flink_sql_version
+  queues.[N].default_flink_sql_version
     string    Parameter explanation: Default Flink SQL version for queue Example: 1.17
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.default_hetu_engine_version
+  queues.[N].default_hetu_engine_version
     string    Parameter explanation: The default HetuEngine version for the queue Example: 2.1.0
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.default_spark_version
+  queues.[N].default_spark_version
     string    Parameter explanation: Default Spark version for queue Example: 2.4.5
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.description
+  queues.[N].description
     string    Parameter explanation: Queue description information Example: des
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.elastic_resource_pool_name
+  queues.[N].elastic_resource_pool_name
     string    Parameter explanation: Elastic resource pool name Example: dli_tool_0509
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.engine
+  queues.[N].engine
     string    Parameter explanation: Engine Example: spark
     Constraints and limitations: not have
     Value range: spark, hetuEngine
     Default value: not have
-  queues.enterprise_project_id
+  queues.[N].enterprise_project_id
     string    Parameter explanation: Enterprise Project ID. 0 "represents default, which is the default enterprise project. Explanation: Users who have activated enterprise management services can set this parameter to bind to specified projects. Example: 0
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.feature
+  queues.[N].feature
     string    Parameter explanation: Queue characteristics Example: basic
     Constraints and limitations: not have
     Value range: basic (Basic type) ai (AI enhanced, only SQL's x86_64 exclusive queue supports selection)
     Default value: basic
-  queues.is_restarting
+  queues.[N].is_restarting
     boolean    Parameter explanation: Is it in a reboot state. The default value is 'false' Example: false
     Constraints and limitations: not have
     Value range: true,false
     Default value: false
-  queues.labels
+  queues.[N].labels
     string    Parameter explanation: The label information of the queue currently only supports setting cross az configurations, multi_az=2 Example: { \ "multi_az \": \ "2 \" }
     Constraints and limitations: String in JSON format
     Value range: not have
     Default value: not have
-  queues.owner
+  queues.[N].owner
     string    Parameter explanation: Users who create queues Example: ei_dlics_c00228924
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.platform
+  queues.[N].platform
     string    Parameter explanation: CPU architecture for queue computing resources Example: 0
     Constraints and limitations: A string that conforms to the CPU architecture format
     Value range: not have
     Default value: not have
-  queues.queue_id
+  queues.[N].queue_id
     integer    Parameter explanation: queue id Example: 10
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.queue_name
+  queues.[N].queue_name
     string    Parameter explanation: queue name Example: datasource_comnection
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.queue_resource_type
+  queues.[N].queue_resource_type
     string    Parameter explanation: The resource type to which the queue belongs Example: vm
     Constraints and limitations: not have
     Value range: vm container
     Default value: not have
-  queues.queue_type
+  queues.[N].queue_type
     string    Parameter explanation: Types of queues Example: SQL
     Constraints and limitations: not have
     Value range: sql, general, all
     Default value: all
-  queues.resource_id
+  queues.[N].resource_id
     string    Parameter explanation: The resource ID of the queue Example: 26afb850-d3c9-42c1-81c0-583d1163e80f
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.resource_mode
+  queues.[N].resource_mode
     integer    Parameter explanation: Queue type. 0:Shared queue, 1: Exclusive queue Example: 0
     Constraints and limitations: not have
     Value range: 0,1
     Default value: not have
-  queues.support_flink_jar_versions
-    array    Parameter explanation: Flink JAR versions supported by the queue Example: [ 1.17 ]
+  queues.[N].support_flink_jar_versions.[N]
+    array<string>    Parameter explanation: Flink JAR versions supported by the queue Example: [ 1.17 ]
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.support_flink_sql_versions
-    array    Parameter explanation: Flink SQL versions supported by the queue Example: [ 1.17 ]
+  queues.[N].support_flink_sql_versions.[N]
+    array<string>    Parameter explanation: Flink SQL versions supported by the queue Example: [ 1.17 ]
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.support_hetu_engine_versions
-    array    Parameter explanation: HetuEngine versions supported by the queue Example: [ 2.1.0 ]
+  queues.[N].support_hetu_engine_versions.[N]
+    array<string>    Parameter explanation: HetuEngine versions supported by the queue Example: [ 2.1.0 ]
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.support_opensource_flink_versions
-    array    Parameter Explanation: supported Flink Versions List Example: [1.12, 1.15]
+  queues.[N].support_opensource_flink_versions.[N]
+    array<string>    Parameter Explanation: supported Flink Versions List Example: [1.12, 1.15]
     Constraints:  not have
     Value Range: not have
     Default Value: not have
-  queues.support_spark_versions
-    array    Parameter explanation: Spark versions supported by the queue Example: [ 2.4.5 ]
+  queues.[N].support_spark_versions.[N]
+    array<string>    Parameter explanation: Spark versions supported by the queue Example: [ 2.4.5 ]
     Constraints and limitations: not have
     Value range: not have
     Default value: not have
-  queues.used_cu
+  queues.[N].used_cu
     number    Parameter Explanation: CU used in the queue Example: 6.0
     Constraint: not have
     Range: Greater than or equal to 0

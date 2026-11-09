@@ -42,7 +42,7 @@ hcloud VOD CreatePreheatingAsset --skeleton
 ```json
 {
   "body": {
-    "asset_id": "value",
+    "asset_id": "string",
     "urls": [
       {}
     ]

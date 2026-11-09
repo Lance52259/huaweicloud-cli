@@ -474,299 +474,299 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
 ```json
 {
   "body": {
-    "agency_urn": "value",
-    "enterprise_project_id": "value",
+    "agency_urn": "string",
+    "enterprise_project_id": "string",
     "extend_param": {
-      "is_auto_pay": "value"
+      "is_auto_pay": "string"
     },
     "resources": [
       {
         "add_volumes": {
-          "desktop_id": "value",
+          "desktop_id": "string",
           "volumes": [
             {
-              "iops": 1,
-              "kms_id": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "iops": 0,
+              "kms_id": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ]
         },
         "apply_desktops_internet": {
-          "bandwidth_size": 1,
-          "count": 1,
+          "bandwidth_size": 0,
+          "count": 0,
           "desktop_ids": [
             {}
           ],
-          "eip_charge_mode": "value",
-          "eip_type": "value"
+          "eip_charge_mode": "TRAFFIC",
+          "eip_type": "string"
         },
         "apply_subnet_bandwidth": {
-          "bandwidth_name": "value",
-          "bandwidth_size": 1,
-          "charge_mode": "value",
-          "enterprise_project_id": "value",
-          "subnet_id": "value"
+          "bandwidth_name": "string",
+          "bandwidth_size": 0,
+          "charge_mode": "string",
+          "enterprise_project_id": "string",
+          "subnet_id": "string"
         },
         "attach_desktops": {
-          "desktop_name_policy_id": "value",
+          "desktop_name_policy_id": "string",
           "desktops": [
             {
               "attach_user_infos": [
                 {
-                  "domain": "value",
-                  "type": "value",
-                  "user_group": "value",
-                  "user_id": "value",
-                  "user_name": "value"
+                  "domain": "string",
+                  "type": "USER",
+                  "user_group": "string",
+                  "user_id": "string",
+                  "user_name": "string"
                 }
               ],
-              "computer_name": "value",
-              "desktop_id": "value",
+              "computer_name": "string",
+              "desktop_id": "string",
               "is_clear_data": true,
-              "user_email": "value",
-              "user_group": "value",
-              "user_id": "value",
-              "user_name": "value"
+              "user_email": "string",
+              "user_group": "string",
+              "user_id": "string",
+              "user_name": "string"
             }
           ],
-          "encrypt_type": "value",
-          "image_id": "value",
-          "image_type": "value",
-          "kms_id": "value"
+          "encrypt_type": "KEEP",
+          "image_id": "string",
+          "image_type": "string",
+          "kms_id": "string"
         },
         "create_desktop_pool": {
           "authorized_objects": [
             {
-              "created_at": "value",
-              "domain": "value",
-              "object_id": "value",
-              "object_name": "value",
-              "object_type": "value",
-              "user_group": "value"
+              "created_at": "string",
+              "domain": "string",
+              "object_id": "string",
+              "object_name": "string",
+              "object_type": "USER",
+              "user_group": "string"
             }
           ],
           "autoscale_policy": {
             "auto_isolation_enable": true,
-            "auto_isolation_max_num": 1,
-            "autoscale_type": "value",
-            "idle_retention_duration": 1,
-            "max_auto_created": 1,
-            "min_idle": 1,
-            "min_retention": 1,
-            "once_auto_created": 1
+            "auto_isolation_max_num": 0,
+            "autoscale_type": "ACCESS_CREATED",
+            "idle_retention_duration": 0,
+            "max_auto_created": 0,
+            "min_idle": 0,
+            "min_retention": 0,
+            "once_auto_created": 0
           },
-          "availability_zone": "value",
+          "availability_zone": "string",
           "data_volumes": [
             {
-              "id": "value",
-              "iops": 1,
-              "kms_id": "value",
-              "resource_spec_code": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "id": "string",
+              "iops": 0,
+              "kms_id": "string",
+              "resource_spec_code": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ],
-          "description": "value",
-          "desktop_name_policy_id": "value",
-          "disconnected_retention_period": 1,
-          "domain": "value",
+          "description": "string",
+          "desktop_name_policy_id": "string",
+          "disconnected_retention_period": 0,
+          "domain": "string",
           "enable_autoscale": true,
-          "enterprise_project_id": "value",
-          "flavor_id": "value",
-          "image_id": "value",
-          "image_type": "value",
-          "name": "value",
-          "ou_name": "value",
-          "product_id": "value",
+          "enterprise_project_id": "string",
+          "flavor_id": "string",
+          "image_id": "string",
+          "image_type": "string",
+          "name": "string",
+          "ou_name": "string",
+          "product_id": "string",
           "root_volume": {
-            "id": "value",
-            "iops": 1,
-            "kms_id": "value",
-            "resource_spec_code": "value",
-            "size": 1,
-            "throughput": 1,
-            "type": "value"
+            "id": "string",
+            "iops": 0,
+            "kms_id": "string",
+            "resource_spec_code": "string",
+            "size": 0,
+            "throughput": 0,
+            "type": "string"
           },
           "security_groups": [
             {
-              "id": "value"
+              "id": "string"
             }
           ],
-          "size": 1,
+          "size": 0,
           "subnet_ids": [
             {}
           ],
           "tags": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ],
-          "type": "value",
+          "type": "DYNAMIC",
           "user_reset_policy": {
             "enable": true,
-            "reset_count_per_day": 1
+            "reset_count_per_day": 0
           },
-          "vpc_id": "value"
+          "vpc_id": "string"
         },
         "create_desktops": {
           "apply_shared_vpc_dedicated_param": {
-            "address": "value",
+            "address": "string",
             "availability_zone": [
               {}
             ],
-            "port": 1
+            "port": 0
           },
-          "availability_zone": "value",
-          "buy_type": "value",
+          "availability_zone": "string",
+          "buy_type": "string",
           "data_volumes": [
             {
-              "iops": 1,
-              "kms_id": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "iops": 0,
+              "kms_id": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ],
           "desktop_ips": [
             {}
           ],
-          "desktop_name": "value",
-          "desktop_name_policy_id": "value",
-          "desktop_type": "value",
+          "desktop_name": "string",
+          "desktop_name_policy_id": "string",
+          "desktop_type": "DEDICATED",
           "desktops": [
             {
-              "computer_name": "value",
-              "copy_volume_desktop_id": "value",
+              "computer_name": "string",
+              "copy_volume_desktop_id": "string",
               "copy_volume_ids": [
                 {}
               ],
-              "desktop_name_prefix": "value",
-              "domain": "value",
+              "desktop_name_prefix": "string",
+              "domain": "string",
               "if_delete_old_desktop": true,
-              "os_host_name": "value",
-              "user_email": "value",
-              "user_group": "value",
-              "user_name": "value",
-              "user_phone": "value"
+              "os_host_name": "string",
+              "user_email": "string",
+              "user_group": "string",
+              "user_name": "string",
+              "user_phone": "string"
             }
           ],
-          "domain": "value",
+          "domain": "string",
           "eip": {
-            "bandwidth_size": 1,
-            "charge_mode": "value",
-            "id": "value",
-            "type": "value"
+            "bandwidth_size": 0,
+            "charge_mode": "TRAFFIC",
+            "id": "string",
+            "type": "string"
           },
           "email_notification": true,
-          "enterprise_project_id": "value",
-          "hour_package_offering_id": "value",
-          "hour_package_product_id": "value",
+          "enterprise_project_id": "string",
+          "hour_package_offering_id": "string",
+          "hour_package_product_id": "string",
           "if_mount_old_desktop_disk": true,
-          "image_id": "value",
-          "image_type": "value",
+          "image_id": "string",
+          "image_type": "string",
           "nics": [
             {
-              "subnet_id": "value"
+              "subnet_id": "string"
             }
           ],
-          "ou_name": "value",
-          "product_id": "value",
+          "ou_name": "string",
+          "product_id": "string",
           "root_volume": {
-            "iops": 1,
-            "kms_id": "value",
-            "size": 1,
-            "throughput": 1,
-            "type": "value"
+            "iops": 0,
+            "kms_id": "string",
+            "size": 0,
+            "throughput": 0,
+            "type": "string"
           },
           "security_groups": [
             {
-              "id": "value"
+              "id": "string"
             }
           ],
-          "size": 1,
+          "size": 0,
           "tags": [
             {
-              "key": "value",
-              "value": "value"
+              "key": "string",
+              "value": "string"
             }
           ]
         },
         "create_exclusive_hosts": {
-          "apply_desktop_quantity": 1,
-          "availability_zone": "value",
-          "enterprise_project_id": "value",
+          "apply_desktop_quantity": 2,
+          "availability_zone": "cn-north-7c",
+          "enterprise_project_id": "string",
           "image_volumes": [
             {
-              "iops": 1,
-              "kms_id": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "iops": 0,
+              "kms_id": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ],
           "memory_volumes": [
             {
-              "iops": 1,
-              "kms_id": "value",
-              "size": 1,
-              "throughput": 1,
-              "type": "value"
+              "iops": 0,
+              "kms_id": "string",
+              "size": 0,
+              "throughput": 0,
+              "type": "string"
             }
           ],
-          "name": "value",
-          "product_id": "value",
-          "quantity": 1,
+          "name": "host",
+          "product_id": "string",
+          "quantity": 2,
           "resize_exclusive_lites": {
-            "enterprise_project_id": "value",
-            "new_quantity": 1,
-            "product_id": "value"
+            "enterprise_project_id": "string",
+            "new_quantity": 0,
+            "product_id": "string"
           },
-          "subnet_id": "value",
-          "vpc_id": "value"
+          "subnet_id": "string",
+          "vpc_id": "string"
         },
         "expand_desktop_pool": {
-          "pool_id": "value",
-          "size": 1
+          "pool_id": "string",
+          "size": 0
         },
-        "is_auto_renew": 1,
-        "period_num": 1,
-        "period_type": 1,
+        "is_auto_renew": 0,
+        "period_num": 0,
+        "period_type": 0,
         "rebuild_desktops": {
-          "delay_time": 1,
+          "delay_time": 0,
           "desktop_ids": [
             {}
           ],
-          "encrypt_type": "value",
-          "enterprise_project_id": "value",
-          "handle_type": "value",
-          "image_id": "value",
-          "image_type": "value",
-          "kms_id": "value",
-          "message": "value",
-          "order_id": "value",
-          "os_type": "value"
+          "encrypt_type": "KEEP",
+          "enterprise_project_id": "string",
+          "handle_type": "string",
+          "image_id": "string",
+          "image_type": "string",
+          "kms_id": "string",
+          "message": "string",
+          "order_id": "string",
+          "os_type": "string"
         },
         "resize_exclusive_lites": {
-          "enterprise_project_id": "value",
-          "new_quantity": 1,
-          "product_id": "value"
+          "enterprise_project_id": "string",
+          "new_quantity": 0,
+          "product_id": "string"
         },
         "subscribe_user_sharer": {
-          "user_sharer_sku": "value",
+          "user_sharer_sku": "string",
           "users": [
             {
-              "user_id": "value",
-              "user_name": "value"
+              "user_id": "string",
+              "user_name": "string"
             }
           ]
         }
       }
     ],
-    "type": "value"
+    "type": "28f61af50fc9452aa0ed5ea25c3cc3d3"
   },
   "path": {
     "project_id": "value"

@@ -79,31 +79,31 @@ hcloud VPC BatchCreateSubNetworkInterface/v3 --skeleton
 ```json
 {
   "body": {
-    "count": 1,
+    "count": 0,
     "dry_run": true,
     "sub_network_interface": {
       "allowed_address_pairs": [
         {
-          "ip_address": "value",
-          "mac_address": "value"
+          "ip_address": "string",
+          "mac_address": "string"
         }
       ],
-      "description": "value",
-      "instance_id": "value",
-      "instance_type": "value",
+      "description": "string",
+      "instance_id": "string",
+      "instance_type": "string",
       "ipv6_enable": true,
-      "parent_id": "value",
-      "project_id": "value",
+      "parent_id": "string",
+      "project_id": "string",
       "security_groups": [
         {}
       ],
       "tags": [
         {
-          "key": "value",
-          "value": "value"
+          "key": "string",
+          "value": "string"
         }
       ],
-      "virsubnet_id": "value"
+      "virsubnet_id": "string"
     }
   },
   "path": {
