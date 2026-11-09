@@ -47,6 +47,42 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 	assert.False(t, ConfirmAccessToNetwork(&Conf{Configuration: &configuration{AgreePrivacy: util.FalseStr}}))
 }
 
+// TestAskForAgreePrivacy_SaveFailed 验证用户已同意但同意信息落盘失败时,不中断命令执行,
+// 仍按"用户已同意"语义继续返回 true,并保留内存中的同意状态
+func TestAskForAgreePrivacy_SaveFailed(t *testing.T) {
+	oldStdin := os.Stdin
+	oldConfigPath := common.ConfigPath
+	defer func() {
+		os.Stdin = oldStdin
+		common.ConfigPath = oldConfigPath
+	}()
+	r, w, err := os.Pipe()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	defer func() {
+		if err := r.Close(); err != nil {
+			t.Logf("close pipe reader failed: %v", err)
+		}
+	}()
+	os.Stdin = r
+	_, err = w.WriteString("y\n")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, w.Close())
+	// 将配置文件路径指向不存在的目录,使 saveConfiguration 必然失败
+	common.ConfigPath = filepath.Join(common.RootPath, "no_such_dir", "config.json")
+
+	conf := &Conf{Configuration: &configuration{}}
+	assert.NotPanics(t, func() {
+		assert.True(t, askForAgreePrivacy(conf))
+	})
+	assert.Equal(t, util.TrueStr, conf.Configuration.AgreePrivacy)
+}
+
 func TestSetAgreePrivacyByTimeRecord_Nil(t *testing.T) {
 	conf := &Conf{Configuration: &configuration{}, GetErr: nil}
 	SetAgreePrivacyByTimeRecord(conf)

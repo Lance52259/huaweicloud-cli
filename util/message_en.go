@@ -488,6 +488,7 @@ func secureDictEN() {
 	dictEN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "Skipping HTTPS certificate verification configured in profile %s. Certificate verification will not be performed during API calling with this profile. Do not show this message again."
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "You have agreed to the privacy statement."
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "You have canceled your consent to the privacy statement."
+	dictEN[MSG_AGREE_PRIVACY_STATEMENT_SAVE_FAILED_TIPS] = "You have agreed to the privacy statement, but the consent failed to be saved to the configuration file: %s. You will be asked again on next use."
 	dictEN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s will connect to the internet through HTTPS to manage your cloud resources, and your access logs will be recorded by the gateway and relevant services. Data collection, storage, and destruction will comply with %s (%s).\nAgree and continue (y)/Disagree and exit (N):"
 	dictEN[MSG_CONNECT_NETWORK_TIPS] = "You agree to the statement and continue to use %s."
 	dictEN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "Whether to agree to the privacy statement. %s"

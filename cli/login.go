@@ -303,7 +303,7 @@ func obtainAccountToken(ctx *model.Context, profile *config.Profile, forAgency b
 	if err != nil {
 		return err
 	}
-	if err = profile.SetToken(config.XAuthTokenParam, token); err != nil {
+	if err = profile.SetToken(token); err != nil {
 		return err
 	}
 	util.ClearByteMemory(token)
@@ -333,7 +333,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 	if err != nil {
 		return err
 	}
-	if err = profile.SetToken(config.XAuthTokenOldParam, token); err != nil {
+	if err = profile.SetToken(token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)
@@ -396,8 +396,8 @@ func buildProfileByAccount(ctx *model.Context) error {
 
 // 根据命令中的入参token创建临时profile
 func buildTempInputTokenProfile(ctx *model.Context, tempProfile *config.Profile) error {
-	tokenKey, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthTokenOldParam)
-	if err := tempProfile.SetToken(tokenKey, []byte(tokenValue.Value)); err != nil {
+	_, tokenValue := config.GetReservedParamValue(ctx.AuthParams, config.XAuthTokenOldParam)
+	if err := tempProfile.SetToken([]byte(tokenValue.Value)); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	tempProfile.AuthMode = common.XAuthToken

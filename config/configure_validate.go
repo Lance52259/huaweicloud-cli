@@ -198,3 +198,80 @@ func AllParamForAgExist(paramMap common.InputParams) error {
 	}
 	return nil
 }
+
+// IsKeyEmpty 判断map中某个键是否存在及它的值是否为空
+func IsKeyEmpty(paramMap map[string]string, targetParam string) bool {
+	paramValue, ok := paramMap[targetParam]
+	return !ok || paramValue == util.NullString
+}
+
+// AnyTargetParamExist 查看传入的参数中是否有目标参数中的任何一个
+func AnyTargetParamExist(targetParam []string, certParams common.InputParams) bool {
+	for _, v := range targetParam {
+		reservedParamKey, _ := GetReservedParamValue(certParams, v)
+		if reservedParamKey != util.NullString {
+			return true
+		}
+	}
+	return false
+}
+
+// GetReservedParamValueAndWarning 从map中获取cli系统参数的值,带cli-前缀的优先,cli-xx和xx同时存在时,提示cli-xx优先使用
+func GetReservedParamValueAndWarning(paramMap common.InputParams, param string) (string, *common.InputParam) {
+	paramValue, hasParam := paramMap[param]
+	paramWithCli, ok := ReservedParamLib[param]
+	if ok {
+		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
+		if hasCliParam {
+			if !hasParam {
+				return paramWithCli, cliUserParamValue
+			}
+
+			if paramValue.ParamPosition != common.ApiPosParam {
+				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
+			}
+			paramValue.ParamPosition = common.ApiPosParam
+			return paramWithCli, cliUserParamValue
+		}
+	}
+	if hasParam {
+		return param, paramValue
+	}
+	return util.NullString, &common.InputParam{}
+}
+
+// GetReservedParamValue 从map中获取cli系统参数的值,带cli-前缀的优先
+func GetReservedParamValue(paramMap common.InputParams, param string) (string, *common.InputParam) {
+	reservedParamKey, ok := ReservedParamLib[param]
+	if ok {
+		paramValue, ok := paramMap[reservedParamKey]
+		if ok {
+			return reservedParamKey, paramValue
+		}
+	}
+	if paramValue, ok := paramMap[param]; ok {
+		return param, paramValue
+	}
+	return util.NullString, &common.InputParam{}
+}
+
+// GetReservedParamAndDeleteRedundant 获取入参中的目标系统参数值和其对应的参数名,带cli-前缀的优先;cli-xx和xx同时存在时,提示cli-xx优先使用,同时从map中删除xx
+func GetReservedParamAndDeleteRedundant(paramMap common.InputParams, param string) (string, *common.InputParam) {
+	paramValue, hasParam := paramMap[param]
+	paramWithCli, ok := ReservedParamLib[param]
+	if ok {
+		cliUserParamValue, hasCliParam := paramMap[paramWithCli]
+		if hasCliParam {
+			if hasParam && paramValue.ParamPosition != common.ApiPosParam {
+				paramValue.ParamPosition = common.ApiPosParam
+				util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, paramWithCli, param, paramWithCli, util.CliName))
+				delete(paramMap, param)
+			}
+			return paramWithCli, cliUserParamValue
+		}
+	}
+	if hasParam {
+		return param, paramValue
+	}
+	return util.NullString, &common.InputParam{}
+}

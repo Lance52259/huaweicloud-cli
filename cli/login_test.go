@@ -120,7 +120,7 @@ func TestReplaceExchangeTokenParam(t *testing.T) {
 	util.EqualError(t, err, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		string(common.XAuthToken), config.XAuthTokenParam))
 	assert.Len(t, paramSlice, 1)
-	err = anonymousProfile.SetToken(config.XAuthTokenOldParam, []byte("abcd"))
+	err = anonymousProfile.SetToken([]byte("abcd"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -196,7 +196,7 @@ func TestBuildExchangeTokenCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = anonymousProfile.SetToken(config.XAuthTokenOldParam, []byte("test"))
+	err = anonymousProfile.SetToken([]byte("test"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -299,7 +299,7 @@ func TestExchangeCurrentToken(t *testing.T) {
 	if err != nil {
 		return
 	}
-	err = tokenProfile.SetToken(config.XAuthTokenOldParam, []byte("test"))
+	err = tokenProfile.SetToken([]byte("test"))
 	assert.Nil(t, err)
 	if err != nil {
 		return

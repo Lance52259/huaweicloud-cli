@@ -3,6 +3,7 @@
 package config
 
 import (
+	"bytes"
 	"errors"
 	"regexp"
 	"strconv"
@@ -198,7 +199,7 @@ func (p *Profile) SetDomainId(domainIdName, domainIdValue string) error {
 }
 
 // SetCustomValue 设置明文的 custom 参数值
-func (p *Profile) SetCustomValue(paramName string, customValue []byte) (string, error) {
+func (p *Profile) SetCustomValue(customValue []byte) (string, error) {
 	if len(customValue) == 0 {
 		return util.NullString, nil
 	}
@@ -321,4 +322,202 @@ func (p *Profile) purifyAuthValue() error {
 		p.SsoAuth.AccessTokenResult.ExpiresAt = time.Unix(eaInt, 0).Format("2006-01-02 15:04:05")
 	}
 	return nil
+}
+
+// GetToken 获取明文 token
+func (p *Profile) GetToken() ([]byte, error) {
+	if len(p.XAuthToken) == 0 {
+		return nil, nil
+	}
+	return []byte(p.XAuthToken), nil
+}
+
+// SetToken 设置 profile 的 token（明文存储）
+func (p *Profile) SetToken(xAuthTokenValue []byte) error {
+	if len(xAuthTokenValue) == 0 {
+		return nil
+	}
+	p.XAuthToken = string(xAuthTokenValue)
+	return nil
+}
+
+// SetAkAndSk 设置profile的AK、SK（明文存储）
+func (p *Profile) SetAkAndSk(akValue, skValue []byte) error {
+	if err := p.setAK(akValue); err != nil {
+		return err
+	}
+	return p.setSK(skValue)
+}
+
+// 设置profile的AK（明文存储）
+func (p *Profile) setAK(akValue []byte) error {
+	if len(akValue) == 0 {
+		return nil
+	}
+	p.AccessKeyId = string(akValue)
+	return nil
+}
+
+// 设置profile的SK（明文存储）
+func (p *Profile) setSK(skValue []byte) error {
+	if len(skValue) == 0 {
+		return nil
+	}
+	p.SecretAccessKey = string(skValue)
+	return nil
+}
+
+// SetSecToken 设置profile的临时Token（明文存储）。
+// 约定: 传入空值表示清除已有临时Token（区别于 SetToken/setAK/setSK 的空值忽略策略, 便于使失效票据失效）。
+func (p *Profile) SetSecToken(stValue []byte) error {
+	if len(stValue) == 0 {
+		p.SecurityToken = ""
+		return nil
+	}
+	p.SecurityToken = string(stValue)
+	return nil
+}
+
+// GetAKSKSecToken 获取明文的AKSK相关参数
+func (p *Profile) GetAKSKSecToken() (ak, sk, st []byte, err error) {
+	ak = p.getAK()
+	sk = p.getSK()
+	st = p.getSecToken()
+	return
+}
+
+// 获取明文AK
+func (p *Profile) getAK() []byte {
+	if len(p.AccessKeyId) == 0 {
+		return nil
+	}
+	return []byte(p.AccessKeyId)
+}
+
+// 获取明文SK
+func (p *Profile) getSK() []byte {
+	if len(p.SecretAccessKey) == 0 {
+		return nil
+	}
+	return []byte(p.SecretAccessKey)
+}
+
+// 获取明文临时Token
+func (p *Profile) getSecToken() []byte {
+	if len(p.SecurityToken) == 0 {
+		return nil
+	}
+	return []byte(p.SecurityToken)
+}
+
+// 如果要修改AK/SK,需要校验之前的AK/SK参数
+func (p *Profile) checkOldAkSk(akValue, skValue []byte) error {
+	if len(p.AccessKeyId) == 0 {
+		return nil
+	}
+	ak, sk, _, err := p.GetAKSKSecToken()
+	if err != nil {
+		return err
+	}
+	if bytes.Equal(ak, akValue) && bytes.Equal(sk, skValue) {
+		return nil
+	}
+
+	anonymizeAK := util.AnonymizePartial(ak)
+	util.Warnln(util.GetMessageWithOneParam(util.MSG_AKSK_OVERWRITE_TIPS, anonymizeAK))
+	return nil
+}
+
+// SetAccessTokenResult 设置 AccessTokenResult 的值（明文存储）
+func (p *Profile) SetAccessTokenResult(accessTokenResult *AccessTokenResult) error {
+	if accessTokenResult == nil || (accessTokenResult.AccessToken == "" && accessTokenResult.ExpiresAt == util.NullString) {
+		return nil
+	}
+	atVal := accessTokenResult.AccessToken
+	if p.SsoAuth == nil {
+		p.SsoAuth = &SsoAuth{AccessTokenResult: &AccessTokenResult{AccessToken: atVal, ExpiresAt: accessTokenResult.ExpiresAt}}
+	} else {
+		p.SsoAuth.AccessTokenResult = &AccessTokenResult{AccessToken: atVal, ExpiresAt: accessTokenResult.ExpiresAt}
+	}
+	return nil
+}
+
+// GetAccessToken 获取明文 AccessToken
+func (p *Profile) GetAccessToken() ([]byte, error) {
+	if p.SsoAuth == nil || p.SsoAuth.AccessTokenResult == nil || p.SsoAuth.AccessTokenResult.AccessToken == "" {
+		return nil, nil
+	}
+	return []byte(p.SsoAuth.AccessTokenResult.AccessToken), nil
+}
+
+// SetStsToken 设置 profile SsoAuth 的临时 StsToken（明文存储）
+func (p *Profile) SetStsToken(akValue, skValue, stValue []byte, expiresAt string) error {
+	var akVal, skVal, stVal string
+	if len(akValue) != 0 {
+		akVal = string(akValue)
+	}
+	if len(skValue) != 0 {
+		skVal = string(skValue)
+	}
+	if len(stValue) != 0 {
+		stVal = string(stValue)
+	}
+	if akVal != "" || skVal != "" || stVal != "" || expiresAt != util.NullString {
+		if p.SsoAuth == nil {
+			p.SsoAuth = &SsoAuth{StsToken: &StsToken{AccessKeyId: akVal, SecretAccessKey: skVal, SecurityToken: stVal, ExpiresAt: expiresAt}}
+		} else {
+			p.SsoAuth.StsToken = &StsToken{AccessKeyId: akVal, SecretAccessKey: skVal, SecurityToken: stVal, ExpiresAt: expiresAt}
+		}
+	}
+	return nil
+}
+
+// GetStsToken 获取 profile SsoAuth 明文的临时 AKSK
+func (p *Profile) GetStsToken() (ak, sk, st []byte, err error) {
+	if p.SsoAuth == nil || p.SsoAuth.StsToken == nil {
+		return
+	}
+	if p.SsoAuth.StsToken.AccessKeyId != "" {
+		ak = []byte(p.SsoAuth.StsToken.AccessKeyId)
+	}
+	if p.SsoAuth.StsToken.SecretAccessKey != "" {
+		sk = []byte(p.SsoAuth.StsToken.SecretAccessKey)
+	}
+	if p.SsoAuth.StsToken.SecurityToken != "" {
+		st = []byte(p.SsoAuth.StsToken.SecurityToken)
+	}
+	return
+}
+
+func (p *Profile) ResetSsoAllAuth() {
+	if p.SsoAuth == nil {
+		return
+	}
+	if !IsClientIdAndSecretValid(p.SsoAuth.ClientIdAndSecret) {
+		p.SsoAuth = nil
+		return
+	}
+	p.SsoAuth.AccessTokenResult = nil
+	p.SsoAuth.AccountId = util.NullString
+	p.SsoAuth.AgencyUrn = util.NullString
+	p.SsoAuth.StsToken = nil
+}
+
+func (p *Profile) resetSsoAccountAndAgency() {
+	if p.SsoAuth == nil {
+		return
+	}
+	p.SsoAuth.AccountId = util.NullString
+	p.SsoAuth.AgencyUrn = util.NullString
+	p.SsoAuth.StsToken = nil
+}
+
+// IsClientIdAndSecretValid 判断ClientIdAndSecret是否可用
+func IsClientIdAndSecretValid(cas *ClientIdAndSecret) bool {
+	if cas == nil || cas.ClientId == "" || cas.ClientSecret == "" {
+		return false
+	}
+	expireAtTime, err := strconv.ParseInt(cas.ExpiresAt, 10, 64)
+	// 避免SSO登录过程中ClientIdAndSecret过期，过期时间在300秒内的，调用接口更新ClientIdAndSecret
+	return err == nil && expireAtTime > time.Now().Unix()+300
 }

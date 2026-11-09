@@ -79,11 +79,11 @@ func getAgCredFromResponse(responseBody map[string]interface{}, agProfile *confi
 		credBytes[index] = []byte(paramStr)
 	}
 	agProfile.AuthMode = common.AkSk
-	err := agProfile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, credBytes[0], credBytes[1])
+	err := agProfile.SetAkAndSk(credBytes[0], credBytes[1])
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	if err = agProfile.SetSecToken(config.SecurityTokenParam, credBytes[2]); err != nil {
+	if err = agProfile.SetSecToken(credBytes[2]); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	util.CLIDebug("ECS agency credential obtained.")
@@ -312,7 +312,7 @@ func obtainAgToken(ctx *model.Context, sourceProfile config.Profile) error {
 		return err
 	}
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	if err = ctx.Command.Profile.SetToken(config.XAuthTokenParam, token); err != nil {
+	if err = ctx.Command.Profile.SetToken(token); err != nil {
 		return util.CliTagError(err)
 	}
 	util.ClearByteMemory(token)

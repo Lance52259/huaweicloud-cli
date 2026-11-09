@@ -97,7 +97,7 @@ func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	if p.CustomParam == nil {
 		p.CustomParam = Customs{}
 	}
-	paramValue, err := p.SetCustomValue("aa", []byte("testA"))
+	paramValue, err := p.SetCustomValue([]byte("testA"))
 	if err != nil {
 		return nil, err
 	}

@@ -6,13 +6,14 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"golang.org/x/term"
 	"hwcloudcli/common"
 	"hwcloudcli/util"
 	"os"
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"golang.org/x/term"
 )
 
 type CustomsConfig struct {
@@ -99,7 +100,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 		fmt.Print(util.GetMessage(util.MSG_INPUT_CUSTOM_VALUE_TIPS))
 		if valueEncrypt {
 			if originParamValue, err = readAnonymousInputValue(); err == nil {
-				paramValue, err = profile.SetCustomValue(paramKey, originParamValue)
+				paramValue, err = profile.SetCustomValue(originParamValue)
 			}
 		} else {
 			paramValue, err = util.ReadPlainTextInput()
@@ -212,7 +213,6 @@ func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputPa
 			return util.CliTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, paramKey, err.Error()))
 		}
 		customParam.Value = string(value)
-		util.ClearByteMemory(value)
 	} else {
 		customParam.Value = custom.Value
 	}

@@ -489,6 +489,7 @@ func secureDictCN() {
 	dictCN[MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG] = "您已在配置项%s中配置跳过https请求证书验证,此后使用此配置项调用API时均不进行证书验证,且不再提示此信息"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_TIPS] = "您已同意隐私声明"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_CANCELED_TIPS] = "您已取消同意隐私声明"
+	dictCN[MSG_AGREE_PRIVACY_STATEMENT_SAVE_FAILED_TIPS] = "您已同意隐私声明，但同意信息写入配置文件失败：%s，下次使用时将再次询问隐私声明"
 	dictCN[MSG_FIRST_TIME_NETWORK_PROMPT_TIPS] = "%s即将通过https协议连接互联网,以便调用相关云服务,实现云资源管理功能.网关及服务会记录用户访问日志等信息.该数据的收集、存储及销毁等操作遵循%s(地址：%s).\n同意并继续使用(y)/不同意并退出(N): "
 	dictCN[MSG_CONNECT_NETWORK_TIPS] = "您已同意并继续使用%s"
 	dictCN[MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS] = "是否同意隐私声明%s"

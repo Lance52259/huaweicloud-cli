@@ -8,7 +8,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"hwcloudcli/common"
 	"hwcloudcli/util"
 )
 
@@ -41,53 +40,6 @@ func TestGetCheckModeList_Intl(t *testing.T) {
 	assert.Contains(t, modeList, "ecsAgency")
 	assert.Contains(t, modeList, "token")
 	assert.Contains(t, modeList, "agency")
-}
-
-func TestIsKeyEmpty(t *testing.T) {
-	paramMap := make(map[string]string)
-	paramMap[ProfileOldParam] = "test"
-	paramMap[ModeOldParam] = string(common.AkSk)
-	result := IsKeyEmpty(paramMap, ModeOldParam)
-	assert.False(t, result)
-	result = IsKeyEmpty(paramMap, OutputRowsOldParam)
-	assert.True(t, result)
-}
-
-func TestGetReservedParamValueAndWarning(t *testing.T) {
-	testParams := common.InputParams{
-		ProfileParam:    &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
-	}
-	paramKey, paramValue := GetReservedParamValueAndWarning(testParams, ProfileOldParam)
-	assert.Equal(t, ProfileParam, paramKey)
-	assert.Equal(t, "custom.testCustom", paramValue.Value)
-
-	testParams = common.InputParams{
-		ProfileParam:   &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		RegionOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
-	}
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, RegionOldParam)
-	assert.Equal(t, RegionOldParam, paramKey)
-	assert.Equal(t, "testCustom", paramValue.Value)
-
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProjectIdOldParam)
-	assert.Equal(t, util.NullString, paramKey)
-	assert.Equal(t, util.NullString, paramValue.Value)
-
-	paramKey, paramValue = GetReservedParamValueAndWarning(testParams, ProfileOldParam)
-	assert.Equal(t, ProfileParam, paramKey)
-	assert.Equal(t, "custom.testCustom", paramValue.Value)
-}
-
-func TestGetReservedParamAndDeleteRedundant(t *testing.T) {
-	testParams := common.InputParams{
-		ProfileParam:    &common.InputParam{Value: "custom.testCustom", HasParsed: true},
-		ProfileOldParam: &common.InputParam{Value: "testCustom", HasParsed: true},
-	}
-	paramKey, paramValue := GetReservedParamAndDeleteRedundant(testParams, ProfileOldParam)
-	assert.Equal(t, ProfileParam, paramKey)
-	assert.Equal(t, "custom.testCustom", paramValue.Value)
-	assert.Len(t, testParams, 1)
 }
 
 func TestFormatPrintOperationHelp(t *testing.T) {

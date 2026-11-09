@@ -33,12 +33,9 @@ func TestInitConfigure(t *testing.T) {
 	InitConfigure()
 	assert.True(t, util.IsPathExist(common.ConfigPath))
 
-	err = os.Setenv("STACK", "cloudshell")
-	assert.Nil(t, err)
+	t.Setenv("STACK", "cloudshell")
 	InitConfigure()
 	assert.True(t, util.IsPathExist(common.ConfigPath))
-	err = os.Unsetenv("STACK")
-	assert.Nil(t, err)
 
 	util.IsMutual = true
 	InitConfigure()
@@ -73,7 +70,7 @@ func TestNormalInit(t *testing.T) {
 	}
 	newC.AgreePrivacy = util.FalseStr
 	p.SetConfiguration(conf.Configuration)
-	err = p.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte(p.AccessKeyId), []byte(p.SecretAccessKey))
+	err = p.SetAkAndSk([]byte(p.AccessKeyId), []byte(p.SecretAccessKey))
 	assert.Nil(t, err)
 	p.SkipSecureVerify = util.TrueStr
 	newC.addProfile(p)
@@ -124,7 +121,7 @@ func TestGetInitParam(t *testing.T) {
 	profile := Profile{ProfileName: DefaultStr}
 	c := createTestConfiguration()
 	profile.SetConfiguration(c)
-	err := profile.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	err := profile.SetAkAndSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
 	assert.Nil(t, err)
 	paramMap := common.InputParams{}
 	assert.Nil(t, getInitParam(paramMap, XAuthTokenOldParam))

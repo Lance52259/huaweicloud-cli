@@ -214,7 +214,7 @@ func TestSetCustomValueNull(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
 	c := createTestConfiguration()
 	p.config = c
-	customValue, err := p.SetCustomValue("tk", []byte(util.NullString))
+	customValue, err := p.SetCustomValue([]byte(util.NullString))
 	assert.Nil(t, err)
 	assert.Equal(t, util.NullString, customValue)
 }
@@ -224,7 +224,7 @@ func TestSetCustomValue(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
 	c := createTestConfiguration()
 	p.config = c
-	customValue, err := p.SetCustomValue("tk", []byte("test"))
+	customValue, err := p.SetCustomValue([]byte("test"))
 	assert.Nil(t, err)
 	assert.Equal(t, "test", customValue)
 }
@@ -234,7 +234,7 @@ func TestSetAkAndSkPlaintext(t *testing.T) {
 	p := &Profile{Region: "test"}
 	c := createTestConfiguration()
 	p.SetConfiguration(c)
-	err := p.SetAkAndSk(AccessKeyParam, SecretKeyParam, []byte("ak-plaintext"), []byte("sk-plaintext"))
+	err := p.SetAkAndSk([]byte("ak-plaintext"), []byte("sk-plaintext"))
 	assert.Nil(t, err)
 	assert.Equal(t, "ak-plaintext", p.AccessKeyId)
 	assert.Equal(t, "sk-plaintext", p.SecretAccessKey)
@@ -418,12 +418,12 @@ func TestPurifyAuthValue_Ak_Sk_Successful(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr, AccessKeyId: "testAK", SecretAccessKey: "testSK", AuthMode: common.AkSk}
 	c := createTestConfiguration()
 	p.config = c
-	err := p.SetAkAndSk(AccessKeyOldParam, SecretKeyOldParam, []byte(p.AccessKeyId), []byte(p.SecretAccessKey))
+	err := p.SetAkAndSk([]byte(p.AccessKeyId), []byte(p.SecretAccessKey))
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	err = p.SetSecToken(SecurityTokenOldParam, []byte("testSecurityToken"))
+	err = p.SetSecToken([]byte("testSecurityToken"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -504,4 +504,571 @@ func TestResetSsoAccountAndAgency(t *testing.T) {
 	assert.Nil(t, p.SsoAuth.StsToken)
 	assert.Equal(t, util.NullString, p.SsoAuth.AccountId)
 	assert.Equal(t, util.NullString, p.SsoAuth.AgencyUrn)
+}
+
+func TestResetSsoAccountAndAgency_SsoAuthNil(t *testing.T) {
+	p := Profile{ProfileName: DefaultStr}
+	assert.NotPanics(t, func() {
+		p.resetSsoAccountAndAgency()
+	})
+	assert.Nil(t, p.SsoAuth)
+}
+
+var tokenParamMap = common.InputParams{
+	ProfileOldParam:    &common.InputParam{Value: "test", HasParsed: true},
+	XAuthTokenOldParam: &common.InputParam{Value: "testToken", HasParsed: true},
+	ModeOldParam:       &common.InputParam{Value: string(common.XAuthToken), HasParsed: true},
+}
+
+func createProfileForTest(paramMap common.InputParams) (Profile, error) {
+	var p Profile
+	var got bool
+	profileName, ok := paramMap[ProfileParam]
+	if !ok {
+		profileName, ok = paramMap[ProfileOldParam]
+	}
+	if !ok || profileName == nil {
+		return p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_MISSING_ERROR, ProfileOldParam))
+	}
+	c, err := createConfigurationForTest(paramMap)
+	if err != nil {
+		return p, err
+	}
+	p, got = c.GetProfile(profileName.Value)
+	if !got {
+		return p, util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value))
+	}
+	return p, nil
+}
+
+func TestGetToken(t *testing.T) {
+	p, err := createProfileForTest(tokenParamMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	token, err := p.GetToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testToken", string(token))
+}
+
+func TestGetToken_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(tokenParamMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	token, err := p.GetToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testToken", string(token))
+	assert.Equal(t, "testToken", p.XAuthToken)
+}
+
+func TestSetToken(t *testing.T) {
+	p, err := createProfileForTest(tokenParamMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	token, err := p.GetToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testToken", string(token))
+	err = p.SetToken([]byte("tokenNew"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	token, err = p.GetToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "tokenNew", string(token))
+}
+
+func TestSetToken_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(tokenParamMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testToken", p.XAuthToken)
+	err = p.SetToken([]byte("tokenNew"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "tokenNew", p.XAuthToken)
+}
+
+func TestSetAkAndSk(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	err = p.SetAkAndSk([]byte("test_ak"), []byte("test_sk"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "test_ak", string(aK))
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "test_sk", string(sk))
+}
+
+func TestSetAk(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(aK))
+	err = p.setAK([]byte("TESTACCESSKEYVALUE01"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK = p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYVALUE01", string(aK))
+}
+
+func TestSetAk_NullString(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(aK))
+	err = p.setAK([]byte(util.NullString))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	aK = p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(aK))
+}
+
+func TestSetAk_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", p.AccessKeyId)
+	err = p.setAK([]byte("TESTACCESSKEYVALUE01"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "TESTACCESSKEYVALUE01", p.AccessKeyId)
+}
+
+func TestSetSk(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+	err = p.setSK([]byte("testSecretAccessKeyIdValueOfNormalLen001"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk = p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLen001", string(sk))
+}
+
+func TestSetSk_NullString(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+	err = p.setSK([]byte(util.NullString))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk = p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+}
+
+func TestSetSk_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", p.SecretAccessKey)
+	err = p.setSK([]byte("testSecretAccessKeyIdValueOfNormalLen001"))
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLen001", p.SecretAccessKey)
+}
+
+func TestSetSecToken(t *testing.T) {
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityTokenOldParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st := p.getSecToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testSecurityToken", string(st))
+	err = p.SetSecToken([]byte("testSecurityToken1"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st = p.getSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecurityToken1", string(st))
+}
+
+func TestSetSecToken_NullString(t *testing.T) {
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityTokenOldParam] = &common.InputParam{Value: "test", HasParsed: true}
+	profile, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st := profile.getSecToken()
+	assert.Equal(t, "test", string(st))
+	err = profile.SetSecToken([]byte(util.NullString))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st = profile.getSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, util.NullString, string(st))
+}
+
+func TestSetSecToken_Plaintext(t *testing.T) {
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityTokenOldParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testSecurityToken", p.SecurityToken)
+	err = p.SetSecToken([]byte("testSecurityToken1"))
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testSecurityToken1", p.SecurityToken)
+}
+
+func TestGetAKSKSecToken(t *testing.T) {
+	inputParams := buildConfigParamMap()
+	inputParams[SecurityTokenOldParam] = &common.InputParam{Value: "test", HasParsed: true}
+	p, err := createProfileForTest(inputParams)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, stk, err := p.GetAKSKSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+	assert.Equal(t, "test", string(stk))
+}
+
+func TestGetAK(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
+}
+
+func TestGetAK_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak := p.getAK()
+	assert.Nil(t, err)
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", string(ak))
+	assert.Equal(t, "TESTACCESSKEYIDVALUE", p.AccessKeyId)
+}
+
+func TestGetAK_NullString(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.AccessKeyId = ""
+	ak := p.getAK()
+	assert.Nil(t, err)
+	assert.Nil(t, ak)
+}
+
+func TestGetSK(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+}
+
+func TestGetSK_Plaintext(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", string(sk))
+	assert.Equal(t, "testSecretAccessKeyIdValueOfNormalLength", p.SecretAccessKey)
+}
+
+func TestGetSK_NullString(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	p.SecretAccessKey = ""
+	sk := p.getSK()
+	assert.Nil(t, err)
+	assert.Nil(t, sk)
+}
+
+func TestGetSecToken(t *testing.T) {
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityTokenParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st := p.getSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecurityToken", string(st))
+}
+
+func TestGetSecToken_Plaintext(t *testing.T) {
+	paramMap := buildConfigParamMap()
+	paramMap[SecurityTokenParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	p, err := createProfileForTest(paramMap)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st := p.getSecToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "testSecurityToken", string(st))
+	assert.Equal(t, "testSecurityToken", p.SecurityToken)
+}
+
+func TestGetSecToken_NullString(t *testing.T) {
+	p, err := createProfileForTest(buildConfigParamMap())
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	st := p.getSecToken()
+	assert.Nil(t, err)
+	assert.Nil(t, st)
+}
+
+func TestCheckOldAkSk(t *testing.T) {
+	c := createTestConfiguration()
+	profile := Profile{ProfileName: DefaultStr}
+	profile.config = c
+	err := profile.SetAkAndSk([]byte("TESTACCESSKEYIDNUM01"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TESTACCESSKEYIDVALUE"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+	err = profile.checkOldAkSk([]byte("TEST"), []byte("testSecretAccessKeyIdValueOfNormalLength"))
+	assert.Nil(t, err)
+}
+
+// TestSetAccessTokenResult 验证 SetAccessTokenResult 存储和更新 access token
+func TestSetAccessTokenResult(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	err := p.SetAccessTokenResult(nil)
+	assert.Nil(t, err)
+
+	accessTokenResult := &AccessTokenResult{ExpiresAt: "1"}
+	err = p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	assert.Equal(t, "1", p.SsoAuth.AccessTokenResult.ExpiresAt)
+
+	p.SsoAuth.AccessTokenResult = nil
+	accessTokenResult.ExpiresAt = "2"
+	err = p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	assert.Equal(t, "2", p.SsoAuth.AccessTokenResult.ExpiresAt)
+
+	accessTokenResult.ExpiresAt = "3"
+	err = p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	assert.Equal(t, "3", p.SsoAuth.AccessTokenResult.ExpiresAt)
+
+	accessTokenResult.AccessToken = "test"
+	err = p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	at, err := p.GetAccessToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "test", string(at))
+}
+
+// TestGetAccessToken 验证 GetAccessToken 返回 access token
+func TestGetAccessToken(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	err := p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	at, err := p.GetAccessToken()
+	assert.Nil(t, err)
+	assert.Equal(t, "test", string(at))
+
+	p.SsoAuth.AccessTokenResult.AccessToken = ""
+	at, err = p.GetAccessToken()
+	assert.Nil(t, err)
+	assert.Len(t, at, 0)
+}
+
+// TestGetAccessToken_Plaintext 验证 GetAccessToken 直接返回明文 token
+func TestGetAccessToken_Plaintext(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	accessTokenResult := &AccessTokenResult{AccessToken: "test"}
+	err := p.SetAccessTokenResult(accessTokenResult)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	at, err := p.GetAccessToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "test", string(at))
+}
+
+// TestSetStsToken_NullString 验证 SetStsToken 在空值输入时不创建 SsoAuth
+func TestSetStsToken_NullString(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: "DefaultStr", config: c}
+	err := p.SetStsToken([]byte(util.NullString), []byte(util.NullString), []byte(util.NullString), util.NullString)
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Nil(t, p.SsoAuth)
+}
+
+// TestSetStsToken 验证 SetStsToken 存储 STS token 并正确读取
+func TestSetStsToken(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: "DefaultStr", config: c}
+	err := p.SetStsToken([]byte("akMsg"), []byte("skMsg"), []byte("stMsg"), "300")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, st, err := p.GetStsToken()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.NotNil(t, p.SsoAuth.StsToken)
+	if p.SsoAuth.StsToken != nil {
+		assert.Equal(t, "300", p.SsoAuth.StsToken.ExpiresAt)
+		assert.Equal(t, "akMsg", string(ak))
+		assert.Equal(t, "skMsg", string(sk))
+		assert.Equal(t, "stMsg", string(st))
+	}
+}
+
+// TestSetStsToken_PlainText 验证 SetStsToken 在明文模式下直接存储明文 STS token
+func TestSetStsToken_PlainText(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	err := p.SetStsToken([]byte("testAk"), []byte("testSk"), []byte("testSt"), "600")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	assert.Equal(t, "testAk", p.SsoAuth.StsToken.AccessKeyId)
+	assert.Equal(t, "testSk", p.SsoAuth.StsToken.SecretAccessKey)
+	assert.Equal(t, "testSt", p.SsoAuth.StsToken.SecurityToken)
+	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
+}
+
+// TestGetStsToken 验证 GetStsToken 返回 STS token
+func TestGetStsToken(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	ak, sk, st, err := p.GetStsToken()
+	assert.Len(t, ak, 0)
+	assert.Len(t, sk, 0)
+	assert.Len(t, st, 0)
+
+	err = p.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, st, err = p.GetStsToken()
+	assert.Nil(t, err)
+	assert.Equal(t, []byte("ak"), ak)
+	assert.Equal(t, []byte("sk"), sk)
+	assert.Equal(t, []byte("st"), st)
+	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
+}
+
+// TestGetStsToken_PlainText 验证 GetStsToken 在明文模式下直接返回明文 STS token
+func TestGetStsToken_PlainText(t *testing.T) {
+	c := createTestConfiguration()
+	p := Profile{ProfileName: DefaultStr, config: c}
+	err := p.SetStsToken([]byte("akTest"), []byte("skTest"), []byte("stTest"), "600")
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	ak, sk, st, err := p.GetStsToken()
+	assert.Nil(t, err)
+	assert.Equal(t, []byte("akTest"), ak)
+	assert.Equal(t, []byte("skTest"), sk)
+	assert.Equal(t, []byte("stTest"), st)
+	assert.Equal(t, "600", p.SsoAuth.StsToken.ExpiresAt)
 }

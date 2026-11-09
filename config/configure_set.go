@@ -99,8 +99,8 @@ func setAuthParam(paramMap common.InputParams, p *Profile) error {
 	if err := SetAKSKAuthParam(paramMap, p); err != nil {
 		return err
 	}
-	xAuthTokenKey, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthTokenOldParam)
-	return p.SetToken(xAuthTokenKey, []byte(xAuthTokenValue.Value))
+	_, xAuthTokenValue := GetReservedParamValue(paramMap, XAuthTokenOldParam)
+	return p.SetToken([]byte(xAuthTokenValue.Value))
 }
 
 // 向配置项中设置SSO模式相关参数,并清空错误的认证信息
@@ -181,11 +181,11 @@ func SetAKSKAuthParam(paramMap common.InputParams, p *Profile) error {
 		if err = p.checkOldAkSk([]byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
-		if err = p.SetAkAndSk(akName, skName, []byte(akValue.Value), []byte(skValue.Value)); err != nil {
+		if err = p.SetAkAndSk([]byte(akValue.Value), []byte(skValue.Value)); err != nil {
 			return err
 		}
-		stName, stValue := GetReservedParamValue(paramMap, SecurityTokenOldParam)
-		if err = p.SetSecToken(stName, []byte(stValue.Value)); err != nil {
+		_, stValue := GetReservedParamValue(paramMap, SecurityTokenOldParam)
+		if err = p.SetSecToken([]byte(stValue.Value)); err != nil {
 			return err
 		}
 	}

@@ -151,11 +151,11 @@ func getAssumeRoleAKFromResponse(responseBody map[string]interface{}, profile *c
 		credBytes[index] = []byte(paramStr)
 	}
 
-	err := profile.SetAkAndSk(config.AccessKeyParam, config.SecretKeyParam, credBytes[0], credBytes[1])
+	err := profile.SetAkAndSk(credBytes[0], credBytes[1])
 	if err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
-	if err = profile.SetSecToken(config.SecurityTokenParam, credBytes[2]); err != nil {
+	if err = profile.SetSecToken(credBytes[2]); err != nil {
 		return util.CliTagError(util.GetMessageWithOneParam(util.MSG_AUTH_FAILED_ERROR, err.Error()))
 	}
 	profile.AuthMode = common.AkSk

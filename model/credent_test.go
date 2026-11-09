@@ -36,7 +36,7 @@ func TestGetCred(t *testing.T) {
 	err = GetCred(request, &p, common.XAuthToken)
 	assert.Nil(t, err)
 
-	err = p.SetToken(config.XAuthTokenOldParam, []byte("tk"))
+	err = p.SetToken([]byte("tk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -49,7 +49,7 @@ func TestGetCred(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
 		string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam)))
 
-	err = p.SetAkAndSk(config.AccessKeyOldParam, config.SecretKeyOldParam, []byte("ak"), []byte("sk"))
+	err = p.SetAkAndSk([]byte("ak"), []byte("sk"))
 	assert.Nil(t, err)
 	if err != nil {
 		return
@@ -168,7 +168,7 @@ func TestGetCred_LegacyEncrypted(t *testing.T) {
 
 	p := config.Profile{ProfileName: config.DefaultStr}
 	p.SetConfiguration(conf.Configuration)
-	err = p.SetAkAndSk(config.AccessKeyOldParam, config.SecretKeyOldParam, []byte("testAK"), []byte("testSK"))
+	err = p.SetAkAndSk([]byte("testAK"), []byte("testSK"))
 	assert.Nil(t, err)
 
 	err = GetCred(request, &p, common.AkSk)
