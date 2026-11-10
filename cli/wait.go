@@ -5,17 +5,21 @@ package cli
 import (
 	"bytes"
 	"fmt"
-	"hwcloudcli/common"
-	"hwcloudcli/config"
-	"hwcloudcli/model"
-	"hwcloudcli/util"
 	"io"
 	"math"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/jmespath/go-jmespath"
+
+	"hwcloudcli/common"
+	"hwcloudcli/config"
+	"hwcloudcli/model"
+	"hwcloudcli/util"
 )
 
 const (
@@ -201,24 +205,66 @@ func parseRspForWait(response *http.Response, waiter *model.WaitInfo, finishTime
 		// 把response的body内容重新写入，供后续读取
 		response.Body = io.NopCloser(bytes.NewBuffer(originBody))
 	}()
-	result, err := util.FormatOutput(&util.Output{Query: waiter.Expr, Format: util.JsonFormat}, string(originBody))
-	if err != nil {
-		return false, false, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "expr",
-			reBuildError(err.Error())))
+
+	var data interface{}
+	if err := util.ConvertStrToMap(string(originBody), &data); err != nil {
+		return false, false, buildExprParseErr(err)
 	}
 
+	rawValue, err := getSpecifiedValueForWaiter(waiter.Expr, data)
+	if err != nil {
+		return false, false, buildExprParseErr(err)
+	}
+
+	result := convertToComparableString(rawValue)
 	if result == waiter.To {
 		return false, true, nil
 	}
 	if time.Now().Unix() > finishTime {
-		return false, false, util.OpenApiTagError(util.GetMessageWithThreeParam(util.MSG_WAITER_TIMEOUT_ERROR,
-			waiter.Expr, result, waiter.To))
+		return false, false, buildTimeoutErr(waiter.Expr, result, waiter.To)
 	}
 	return true, false, nil
 }
 
-// 重新构造JMESPath查询时的报错信息
+func buildExprParseErr(err error) error {
+	detail := reBuildError(err.Error())
+	msg := util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_ERROR, "expr", detail)
+	return util.UseTagError(msg)
+}
+
+func buildTimeoutErr(expr, actual, expected string) error {
+	msg := util.GetMessageWithThreeParam(util.MSG_WAITER_TIMEOUT_ERROR, expr, actual, expected)
+	return util.OpenApiTagError(msg)
+}
+
+func getSpecifiedValueForWaiter(expr string, data interface{}) (interface{}, error) {
+	result, err := jmespath.Search(expr, data)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+func convertToComparableString(value interface{}) string {
+	// JMESPath 从 map[string]interface{}（JSON 解析结果）中取值，Go 的 encoding/json 会将所有 JSON number 解码为 float64，
+	// 无需补充诸如 int/int64/float32等类型。
+	switch v := value.(type) {
+	case string:
+		return v
+	case float64:
+		return strconv.FormatFloat(v, 'f', -1, 64)
+	case bool:
+		return strconv.FormatBool(v)
+	case nil:
+		return "null"
+	default:
+		// waiter 是标量等值比较，array/object 无法有意义地匹配目标字符串
+		return fmt.Sprintf("<unsupported type: %T>", v)
+	}
+}
+
 func reBuildError(errMsg string) string {
+	// JMESPath库抛出的原始错误带有冗长的固定前缀且使用内部参数名query，剥离前缀并将参数名统一替换为waiter对外暴露的expr便于用户定位问题。
 	newErrMsg := strings.TrimPrefix(errMsg, util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, util.NullString))
 	return strings.ReplaceAll(newErrMsg, util.QueryParam, "expr")
 }
