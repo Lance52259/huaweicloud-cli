@@ -125,7 +125,7 @@ func TestSetApiCustomProfile(t *testing.T) {
 		return
 	}
 
-	testParams := common.InputParams{config.ProfileParam: &common.InputParam{Value: "testTime01", HasParsed: true}}
+	testParams := common.InputParams{config.CliProfile: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	err = ctx.Command.SetApiCustomProfile(testParams, "test")
 	assert.Nil(t, err)
 	if err != nil {
@@ -171,7 +171,7 @@ func TestParseCustomParamValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "testTime01", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliProfile: &common.InputParam{Value: "testTime01", HasParsed: true}}
 	paramValue := &common.InputParam{Value: "aa"}
 	err = ctx.ParseCustomParamValue(paramValue, "test")
 	assert.Nil(t, err)

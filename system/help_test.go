@@ -16,11 +16,11 @@ func TestUpdateOperationHelp(t *testing.T) {
 	result := write.String()
 	assert.Contains(t, result, "Copyright(C) 2020-"+strconv.Itoa(time.Now().Year()))
 	assert.Contains(t, result, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName))
-	assert.Contains(t, result, util.CliShortName+" update [--"+config.ProfileParam+"=profileName --"+config.SkipSecureVerify+"=false]")
-	assert.Contains(t, result, util.ParamPrefix+config.SkipSecureVerify)
-	assert.Contains(t, result, util.ParamPrefix+config.ProfileParam)
-	assert.Contains(t, result, util.ParamPrefix+config.ReadTimeoutParam)
-	assert.Contains(t, result, util.ParamPrefix+config.ConnectTimeoutParam)
+	assert.Contains(t, result, util.CliShortName+" update [--"+config.CliProfile+"=profileName --"+config.CliSkipSecureVerify+"=false]")
+	assert.Contains(t, result, util.ParamPrefix+config.CliSkipSecureVerify)
+	assert.Contains(t, result, util.ParamPrefix+config.CliProfile)
+	assert.Contains(t, result, util.ParamPrefix+config.CliReadTimeout)
+	assert.Contains(t, result, util.ParamPrefix+config.CliConnectTimeout)
 	write.Reset()
 }
 

@@ -10,17 +10,17 @@ var (
 )
 
 const (
-	TimeRecordFile = "timeRecord.json"
-	logPathName    = "log"
-	configFile     = "config.json"
-	MetaOrigin     = "metaOrigin"
-	JsonSuffix     = ".json"
-	BckSuffix      = ".bck"
-	ApiPosParam    = "api"
-	SystemPosParam = "sys"
+	TimeRecordFile    = "timeRecord.json"
+	logPathName       = "log"
+	configFile        = "config.json"
+	MetaOrigin        = "metaOrigin"
+	JsonSuffix        = ".json"
+	BckSuffix         = ".bck"
+	ApiPosParam       = "api"
+	SystemPosParam    = "sys"
 	SysAndApiPosParam = "both"
-	CommonFormat   = "common"
-	PasswordFormat = "password"
+	CommonFormat      = "common"
+	PasswordFormat    = "password"
 )
 
 type AuthMode string

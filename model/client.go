@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-func (s *SkipSecureVerify) SetIsSkpSecureVerify(flag bool) {
+func (s *CliSkipSecureVerify) SetIsSkpSecureVerify(flag bool) {
 	s.isSkipSecureVerify = flag
 }
 
@@ -65,7 +65,7 @@ func verificationSkpSecureVerify(isConfig bool) (bool, error) {
 			return false, err
 		}
 	}
-	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.Conf.CustomProfile.SkipSecureVerify == util.TrueStr
+	ClientSkipSecureVerify.isSkipSecureVerify = ClientSkipSecureVerify.command.Conf.CustomProfile.CliSkipSecureVerify == util.TrueStr
 	return ClientSkipSecureVerify.isSkipSecureVerify, nil
 }
 
@@ -93,7 +93,7 @@ func setProfileForCommandByParam() (bool, error) {
 		promptProfilePriority()
 	}
 	if ClientSkipSecureVerify.cliProfileParam != nil {
-		profileKey = config.ProfileParam
+		profileKey = config.CliProfile
 		profileValue = ClientSkipSecureVerify.cliProfileParam
 	} else if ClientSkipSecureVerify.profileParam != nil {
 		profileKey = config.ProfileOldParam
@@ -118,16 +118,16 @@ func setProfileForCommandByParam() (bool, error) {
 func promptProfilePriority() {
 	if ClientSkipSecureVerify.cliProfileParam != nil && ClientSkipSecureVerify.profileParam != nil &&
 		ClientSkipSecureVerify.profileParam.ParamPosition != common.ApiPosParam {
-		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.ProfileParam, config.ProfileOldParam, config.ProfileParam, util.CliName))
+		util.Warnln(util.GetMessageWithFourParam(util.MSG_INPUT_RESERVED_PARAM_PRIORITY_TIPS, config.CliProfile, config.ProfileOldParam, config.CliProfile, util.CliName))
 		ClientSkipSecureVerify.profileParam.ParamPosition = common.ApiPosParam
 	}
 }
 
 func BuildSkpSecureVerify(cmd *Command, params common.InputParams) error {
 	var err error
-	ClientSkipSecureVerify = &SkipSecureVerify{command: cmd}
+	ClientSkipSecureVerify = &CliSkipSecureVerify{command: cmd}
 	if !cmd.GetAutoComplete() {
-		if skpSecureVerifyValue, ok := params[config.SkipSecureVerify]; ok {
+		if skpSecureVerifyValue, ok := params[config.CliSkipSecureVerify]; ok {
 			ClientSkipSecureVerify.skipSecureVerifyParam = skpSecureVerifyValue
 		}
 	}
@@ -135,7 +135,7 @@ func BuildSkpSecureVerify(cmd *Command, params common.InputParams) error {
 	if profileValue, ok := params[config.ProfileOldParam]; ok {
 		ClientSkipSecureVerify.profileParam = profileValue
 	}
-	if cliProfileValue, ok := params[config.ProfileParam]; ok {
+	if cliProfileValue, ok := params[config.CliProfile]; ok {
 		ClientSkipSecureVerify.cliProfileParam = cliProfileValue
 	}
 
@@ -148,23 +148,23 @@ func BuildSkpSecureVerify(cmd *Command, params common.InputParams) error {
 	return err
 }
 
-func setSkipSecureVerify(ssv *SkipSecureVerify) error {
+func setSkipSecureVerify(ssv *CliSkipSecureVerify) error {
 	skpParam := ssv.skipSecureVerifyParam
 	if skpParam.IsCustom && !skpParam.HasParsed {
 		if ssv.command.Conf.CustomProfile == nil {
 			_, err := setProfileForCommandByParam()
 			if err != nil {
-				return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.SkipSecureVerify, err.Error()))
+				return util.ResetErrorMessage(err, util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_PARSE_ERROR, config.CliSkipSecureVerify, err.Error()))
 			}
 		}
-		err := config.GetCustomParamValue(*(ssv.command.Conf.CustomProfile), config.SkipSecureVerify, skpParam)
+		err := config.GetCustomParamValue(*(ssv.command.Conf.CustomProfile), config.CliSkipSecureVerify, skpParam)
 		if err != nil {
 			return err
 		}
 		skpParam.HasParsed = true
 	}
 	if !util.IsElemInSlice(skpParam.Value, config.BoolValueList) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.CliSkipSecureVerify, util.LeftBracket+strings.Join(config.BoolValueList, util.VerticalLine)+util.RightBracket))
 	}
 	return nil
 }

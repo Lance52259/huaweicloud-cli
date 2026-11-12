@@ -63,9 +63,8 @@ func (c *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 		return c.serviceAutoComplete(ctx)
 	}
 
-	params := []string{util.Help, util.Debug}
 	// 校验当前已输入系统参数的合法性
-	if !c.checkSysParamLegal(ctx, params) {
+	if !c.checkSysParamLegal(ctx, rootLevelParams) {
 		return resultList
 	}
 	if strings.Contains(currentArgs, util.EqualSign) {
@@ -74,7 +73,7 @@ func (c *Complete) AutoCompletion(ctx *model.Context) []prompt.Suggest {
 	}
 	if strings.HasPrefix(currentArgs, util.ParamOnePrefix) {
 		// 补全系统参数
-		return getSysCommandPromptSuggest(ctx, params)
+		return getSysCommandPromptSuggest(ctx, rootLevelParams)
 	}
 	// 获取所有服务
 	if serviceDefinitionList, err := resource.GetMetaReader().GetAllServices(); err == nil {
@@ -108,7 +107,7 @@ func getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []pro
 			continue
 		}
 		suggestParam = withCliFirst(suggestParam)
-		if needSkpCustomFlag && suggestParam == config.CustomParam {
+		if needSkpCustomFlag && suggestParam == config.CliCustom {
 			continue
 		}
 		for inputParamKey, inputParamValue := range ctx.InputParams {
@@ -122,11 +121,15 @@ func getSysCommandPromptSuggest(ctx *model.Context, paramCommand []string) []pro
 			continue
 		}
 		// 如果是configure delete命令,cli-profile为必填参数,此时参数的Description要与其他命令区分
-		if suggestParam == config.ProfileParam && isProfileFieldRequired(ctx.Command) {
+		if suggestParam == config.CliProfile && isProfileFieldRequired(ctx.Command) {
 			suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: util.GetMessage(util.MSG_PROFILE_USAGE_TIPS)})
 			continue
 		}
 		if paramDescription, ok := reservedParamOptions[suggestParam]; ok {
+			// 截取首行作为补全摘要，避免多行描述破坏 go-prompt 排版
+			if idx := strings.IndexAny(paramDescription, "\n"); idx >= 0 {
+				paramDescription = paramDescription[:idx]
+			}
 			suggestList = append(suggestList, prompt.Suggest{Text: util.ParamPrefix + suggestParam, Description: paramDescription})
 		}
 	}
@@ -282,12 +285,12 @@ func (c *Complete) completeSysParamValues(autoCompleteCommand *model.Command) []
 func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpCustomFlag bool) ([]prompt.Suggest, bool) {
 	paramSlice := make([]prompt.Suggest, 0)
 	if sysParamFunc, ok := config.SystemParamValue[currentParamKey]; ok {
-		if isSkpCustomFlag && currentParamKey == config.CustomParam {
+		if isSkpCustomFlag && currentParamKey == config.CliCustom {
 			paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(util.FalseStr)})
 			return paramSlice, true
 		}
 		sysParamValue := sysParamFunc()
-		if currentParamKey == config.ModeParam {
+		if currentParamKey == config.CliMode {
 			sysParamValue = config.GetShowModeList()
 		}
 		for _, value := range sysParamValue {
@@ -296,7 +299,7 @@ func buildSysParamValueSuggest(conf *config.Conf, currentParamKey string, isSkpC
 		sortPromptSuggest(paramSlice)
 		return paramSlice, true
 	}
-	if currentParamKey != config.ProfileParam {
+	if currentParamKey != config.CliProfile {
 		return paramSlice, false
 	}
 	if conf.GetErr != nil {
@@ -376,7 +379,7 @@ func (c *Complete) completeRegionValue(regionKey, regionValue string, allowRegio
 	paramSlice := make([]prompt.Suggest, 0)
 	// 当错误的region值来自于cli-region时,且complete.CurrentArgs不是“--cli-region=”,说明region存在于complete.Parameter中，无法挽回，故不再提示任何内容；
 	// 若complete.CurrentArgs为“--cli-region=”,会因为参数重复而终止提示；
-	if regionKey == config.RegionParam && util.ParamPrefix+config.RegionParam+util.EqualSign+regionValue != c.CurrentArgs {
+	if regionKey == config.CliRegion && util.ParamPrefix+config.CliRegion+util.EqualSign+regionValue != c.CurrentArgs {
 		return paramSlice
 	}
 	promptRegionKey := util.ParamPrefix + config.RegionOldParam + util.EqualSign
@@ -385,9 +388,9 @@ func (c *Complete) completeRegionValue(regionKey, regionValue string, allowRegio
 	   2. 已存在“--region=错误的region值” (此处用于保证:命令中已输入“--region=错误的region值”的情况下,继续输入“--r”的时候,不会再次提示“--region”参数)
 	   3. 命令中未输入region参数且配置项的region值不正确时
 	*/
-	if regionKey == config.RegionParam || (regionKey == config.RegionOldParam && len(c.Parameter) >= 1) ||
-		strings.HasPrefix(util.ParamPrefix+config.RegionParam+util.EqualSign, c.CurrentArgs) {
-		promptRegionKey = util.ParamPrefix + config.RegionParam + util.EqualSign
+	if regionKey == config.CliRegion || (regionKey == config.RegionOldParam && len(c.Parameter) >= 1) ||
+		strings.HasPrefix(util.ParamPrefix+config.CliRegion+util.EqualSign, c.CurrentArgs) {
+		promptRegionKey = util.ParamPrefix + config.CliRegion + util.EqualSign
 	}
 	for _, value := range allowRegions {
 		paramSlice = append(paramSlice, prompt.Suggest{Text: promptRegionKey + strconv.Quote(value)})
@@ -408,7 +411,7 @@ func (c *Complete) completeParamValues(compCtx *model.Context, regionValue *comm
 		return paramSlice
 	}
 	currentParamKey := c.CurrentArgs[2:idx]
-	if currentParamKey == config.RegionParam {
+	if currentParamKey == config.CliRegion {
 		if regionId := projectIdIsPrompted(compCtx.InputParams); regionId != util.NullString {
 			return []prompt.Suggest{{Text: util.ParamPrefix + currentParamKey + util.EqualSign + strconv.Quote(regionId)}}
 		}

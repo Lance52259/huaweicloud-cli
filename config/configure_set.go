@@ -36,7 +36,7 @@ func autoSetMode(paramMap common.InputParams, certMode common.AuthMode) {
 	if modeKey == util.NullString {
 		modeValue.Value = string(certMode)
 		modeValue.HasParsed = true
-		paramMap[ModeParam] = modeValue
+		paramMap[CliMode] = modeValue
 	}
 }
 
@@ -59,7 +59,7 @@ func setProfileValue(paramMap common.InputParams, p *Profile) error {
 		return util.UseTagError(err)
 	}
 
-	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
+	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, CliSkipSecureVerify)
 	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, true); err != nil {
 		return err
 	}
@@ -105,10 +105,10 @@ func setAuthParam(paramMap common.InputParams, p *Profile) error {
 
 // 向配置项中设置SSO模式相关参数,并清空错误的认证信息
 func setSsoAuthParam(paramMap common.InputParams, p *Profile) {
-	_, ssoStartUrl := GetReservedParamValue(paramMap, SsoStartUrl)
-	_, ssoRegion := GetReservedParamValue(paramMap, SsoRegion)
-	_, ssoAccountName := GetReservedParamValue(paramMap, SsoAccountName)
-	_, ssoPermissionSetName := GetReservedParamValue(paramMap, SsoPermissionSetName)
+	_, ssoStartUrl := GetReservedParamValue(paramMap, CliSsoStartUrl)
+	_, ssoRegion := GetReservedParamValue(paramMap, CliSsoRegion)
+	_, ssoAccountName := GetReservedParamValue(paramMap, CliSsoAccountName)
+	_, ssoPermissionSetName := GetReservedParamValue(paramMap, CliSsoPermissionSetName)
 	ssoLoginFlag, accountNameFlag, permissionSetNameFlag := isSsoParamChange(p, paramMap)
 	p.setSsoParams(ssoStartUrl.Value, ssoRegion.Value, ssoAccountName.Value, ssoPermissionSetName.Value)
 	// 修改SSO模式的登录相关参数信息后需删除SSO认证信息重新登录获取
@@ -134,17 +134,17 @@ func isSsoParamChange(p *Profile, paramMap common.InputParams) (loginParam, acco
 	if !AnyTargetParamExist(SsoAuthentication, paramMap) {
 		return
 	}
-	ssuName, ssuValue := GetReservedParamValue(paramMap, SsoStartUrl)
-	srName, srValue := GetReservedParamValue(paramMap, SsoRegion)
-	sanName, sanValue := GetReservedParamValue(paramMap, SsoAccountName)
-	psnName, psnValue := GetReservedParamValue(paramMap, SsoPermissionSetName)
+	ssuName, ssuValue := GetReservedParamValue(paramMap, CliSsoStartUrl)
+	srName, srValue := GetReservedParamValue(paramMap, CliSsoRegion)
+	sanName, sanValue := GetReservedParamValue(paramMap, CliSsoAccountName)
+	psnName, psnValue := GetReservedParamValue(paramMap, CliSsoPermissionSetName)
 	if ssuName != util.NullString || srName != util.NullString {
 		if p.SsoParam == nil {
 			loginParam = true
 		} else {
 			if ssuName != util.NullString && ssuValue.Value != p.SsoParam.StartUrl {
 				loginParam = true
-			} else if srName != util.NullString && srValue.Value != p.SsoParam.SsoRegion {
+			} else if srName != util.NullString && srValue.Value != p.SsoParam.CliSsoRegion {
 				loginParam = true
 			}
 		}
@@ -164,10 +164,10 @@ func isSsoParamChange(p *Profile, paramMap common.InputParams) (loginParam, acco
 
 // 向配置项中设置委托模式相关参数
 func setAgAuthParam(paramMap common.InputParams, p *Profile) {
-	_, agDomainId := GetReservedParamValue(paramMap, AgDomainId)
-	_, agDomainName := GetReservedParamValue(paramMap, AgDomainName)
-	_, agName := GetReservedParamValue(paramMap, AgName)
-	_, sourceProfileValue := GetReservedParamValue(paramMap, SourceProfile)
+	_, agDomainId := GetReservedParamValue(paramMap, CliAgDomainId)
+	_, agDomainName := GetReservedParamValue(paramMap, CliAgDomainName)
+	_, agName := GetReservedParamValue(paramMap, CliAgName)
+	_, sourceProfileValue := GetReservedParamValue(paramMap, CliSourceProfile)
 	p.setAgencyDelegating(agDomainId.Value, agDomainName.Value, agName.Value)
 	p.setSourceProfile(sourceProfileValue.Value)
 }
@@ -242,7 +242,7 @@ func (c *configuration) setLangByInputParam(paramMap common.InputParams) {
 }
 
 func (c *configuration) setAgreeByInputParam(paramMap common.InputParams) {
-	agreePrivacyKey, agreePrivacyValue := GetReservedParamValue(paramMap, AgreePrivacyStatement)
+	agreePrivacyKey, agreePrivacyValue := GetReservedParamValue(paramMap, CliAgreePrivacyStatement)
 	if agreePrivacyValue.Value != util.NullString {
 		c.setAgreePrivacy(agreePrivacyValue.Value)
 		delete(paramMap, agreePrivacyKey)
@@ -250,7 +250,7 @@ func (c *configuration) setAgreeByInputParam(paramMap common.InputParams) {
 }
 
 func (c *configuration) setWarningByInputParam(paramMap common.InputParams) {
-	warningKey, warningValue := GetReservedParamValue(paramMap, WarningParam)
+	warningKey, warningValue := GetReservedParamValue(paramMap, CliWarning)
 	if warningValue.Value != util.NullString {
 		c.setWarning(warningValue.Value)
 		delete(paramMap, warningKey)

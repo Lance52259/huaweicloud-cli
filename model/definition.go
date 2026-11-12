@@ -25,8 +25,8 @@ type Context struct {
 	AuthParams             common.InputParams // use Anonymous profile
 	ConfirmCustomJsonInput bool               // 检测到jsonInput文件中有custom参数时，由用户确认是否继续解析的结果
 	DebugRequest           CLIDebugRequest    // 保存用于debug信息的request数据
-	ProjectIdParam         *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
-	DomainIdParam          *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
+	CliProjectId           *common.InputParam // 保存解析后的project_id或cli-project-id或project-id参数,主要关系到其为custom参数时是否加密显示其值
+	CliDomainId            *common.InputParam // 保存解析后的cli-domain-id或domain-id参数,主要关系到其为custom参数时是否加密显示其值
 }
 
 type Record struct {
@@ -103,7 +103,7 @@ type (
 	}
 )
 
-type SkipSecureVerify struct {
+type CliSkipSecureVerify struct {
 	isSkipSecureVerify    bool
 	isHandled             bool
 	skipSecureVerifyParam *common.InputParam
@@ -112,7 +112,7 @@ type SkipSecureVerify struct {
 	command               *Command
 }
 
-var ClientSkipSecureVerify *SkipSecureVerify
+var ClientSkipSecureVerify *CliSkipSecureVerify
 
 type ParamType string
 

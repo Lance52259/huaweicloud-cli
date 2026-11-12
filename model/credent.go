@@ -19,10 +19,10 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 	case common.XAuthToken:
 		token, err := currentProfile.GetToken()
 		if err != nil {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenParam, err.Error()))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.CliXAuthToken, err.Error()))
 		}
 		if len(token) == 0 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenParam))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.CliXAuthToken))
 		}
 		req.Header.Add(config.XAuthTokenOldParam, string(token))
 		util.ClearByteMemory(token)
@@ -67,7 +67,7 @@ func GetCred(req *http.Request, currentProfile *config.Profile, certMode common.
 // 生成AKSK模式下凭证
 func credAKSK(req *http.Request, ak, sk, st []byte) error {
 	if len(ak) == 0 || len(sk) == 0 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.CliAccessKey+util.Comma+config.CliSecretKey))
 	}
 	if len(st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用

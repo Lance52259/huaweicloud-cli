@@ -42,7 +42,7 @@ func TestBuildBody(t *testing.T) {
 
 	templateMap := make(map[string]interface{})
 	templateMap[model.ParamPositionBody] = bodyMap
-	delete(testParams, config.RegionParam)
+	delete(testParams, config.CliRegion)
 	err = ctx.TransformInputParams()
 	if err != nil {
 		return
@@ -72,7 +72,7 @@ func TestGetRequestQuery(t *testing.T) {
 	assert.Equal(t, util.NullString, debugResult)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, queryParam.GetParamName())))
 
-	ctx.QueryParams = common.InputParams{config.XAuthTokenParam: &common.InputParam{Value: "token", HasParsed: true}}
+	ctx.QueryParams = common.InputParams{config.CliXAuthToken: &common.InputParam{Value: "token", HasParsed: true}}
 	result, debugResult, err = buildQueryParams(ctx)
 	assert.Equal(t, util.NullString, result)
 	assert.Equal(t, util.NullString, debugResult)
@@ -540,7 +540,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "test.cn", ctx.DebugRequest.HostList[1])
 	}
 
-	ctx.Options = common.InputParams{config.EndpointParam: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
+	ctx.Options = common.InputParams{config.CliEndpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {
@@ -551,7 +551,7 @@ func TestBuildEndpointAndHostList(t *testing.T) {
 		assert.Equal(t, "testEndpoint", ctx.DebugRequest.HostList[0])
 	}
 
-	ctx.Options = common.InputParams{config.EndpointParam: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
+	ctx.Options = common.InputParams{config.CliEndpoint: &common.InputParam{Value: "testEndpoint", HasParsed: true, IsEncrypt: true}}
 	buildEndpointAndHostList(ctx, &cliReq)
 	assert.Len(t, cliReq.HostList, 1)
 	if len(cliReq.HostList) == 1 {
@@ -1077,7 +1077,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.ProjectIdParam = &common.InputParam{Value: "testProjectId", HasParsed: true}
+	ctx.CliProjectId = &common.InputParam{Value: "testProjectId", HasParsed: true}
 	paramMap := map[string]string{}
 	debugParamMap := map[string]string{}
 	regionValue := &common.InputParam{Value: "cn-north-7", HasParsed: true}
@@ -1093,7 +1093,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 	ctx.Command.ServiceCategory = util.NullString
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProjectId: "testProjectIdValueOfNormalLength"}
 	ctx.Command.Profile.ProjectId = "testProjectIdValue"
-	ctx.ProjectIdParam.Value = util.NullString
+	ctx.CliProjectId.Value = util.NullString
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -1103,7 +1103,7 @@ func TestGetProjectIdFromCtx(t *testing.T) {
 
 	ctx.Command.Profile.ProjectId = util.NullString
 	ctx.Command.Profile.AuthMode = common.XAuthToken
-	ctx.ProjectIdParam.Value = util.NullString
+	ctx.CliProjectId.Value = util.NullString
 	err = getProjectIdFromCtx(ctx, paramMap, debugParamMap, regionValue)
 	assert.Nil(t, err)
 	if err != nil {
@@ -1123,7 +1123,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.DomainIdParam = &common.InputParam{Value: "testDomainId", HasParsed: true}
+	ctx.CliDomainId = &common.InputParam{Value: "testDomainId", HasParsed: true}
 	templateCtx := map[string]string{}
 	debugTemplateCtx := map[string]string{}
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
@@ -1135,7 +1135,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 
 	ctx.Command.Conf.CustomProfile = &config.Profile{DomainId: "testDomainIdValueForNormalLength"}
 	ctx.Command.Profile.DomainId = "testDomainIdValue"
-	ctx.DomainIdParam.Value = util.NullString
+	ctx.CliDomainId.Value = util.NullString
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -1144,7 +1144,7 @@ func TestGetDomainIdFromCtx(t *testing.T) {
 	assert.Equal(t, "testDomainIdValue", templateCtx[apiParamDomainId])
 
 	ctx.Command.Profile.DomainId = util.NullString
-	ctx.DomainIdParam.Value = util.NullString
+	ctx.CliDomainId.Value = util.NullString
 	config.IsGlobalService = true
 	err = getDomainIdFromCtx(ctx, templateCtx, debugTemplateCtx)
 	assert.Nil(t, err)

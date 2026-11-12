@@ -201,19 +201,19 @@ func TestCheckSysParamLegal(t *testing.T) {
 	if err != nil {
 		return
 	}
-	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: util.NullString, IsCustom: false}}
-	complete := &Complete{Parameter: []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign, "--HelpCmd"},
-		CurrentArgs: util.ParamPrefix + config.LangParam}
+	ctx.InputParams = common.InputParams{config.CliAccessKey: &common.InputParam{Value: util.NullString, IsCustom: false}}
+	complete := &Complete{Parameter: []string{util.ParamPrefix + config.CliAccessKey + util.EqualSign, "--HelpCmd"},
+		CurrentArgs: util.ParamPrefix + config.CliLang}
 	legal := complete.checkSysParamLegal(ctx, getSysParams())
 	assert.True(t, legal)
 
-	complete.CurrentArgs = util.ParamPrefix + config.LangParam + util.EqualSign
+	complete.CurrentArgs = util.ParamPrefix + config.CliLang + util.EqualSign
 	legal = complete.checkSysParamLegal(ctx, getSysParams())
 	assert.False(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign + "ss",
+	complete.Parameter = []string{util.ParamPrefix + config.CliAccessKey + util.EqualSign + "ss",
 		util.ParamPrefix + util.Help, util.ParamPrefix + config.Level + util.EqualSign + util.InfoLevel}
-	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: "ss", IsCustom: false},
+	ctx.InputParams = common.InputParams{config.CliAccessKey: &common.InputParam{Value: "ss", IsCustom: false},
 		config.Level: &common.InputParam{Value: util.InfoLevel, IsCustom: false}}
 	complete.CurrentArgs = util.ParamPrefix + config.ProfileOldParam + util.EqualSign
 	legal = complete.checkSysParamLegal(ctx, getSysParams())
@@ -226,11 +226,11 @@ func TestCheckSysParamLegal(t *testing.T) {
 	legal = complete.checkSysParamLegal(ctx, []string{config.OutputRowsOldParam, model.ParamClear})
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.AccessKeyParam + util.EqualSign + "ss",
-		util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
-	ctx.InputParams = common.InputParams{config.AccessKeyParam: &common.InputParam{Value: "ss", IsCustom: false},
-		config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
-	complete.CurrentArgs = util.ParamPrefix + config.ProfileParam + util.EqualSign
+	complete.Parameter = []string{util.ParamPrefix + config.CliAccessKey + util.EqualSign + "ss",
+		util.ParamPrefix + util.Help, util.ParamPrefix + config.CliRegion + util.EqualSign + "xx"}
+	ctx.InputParams = common.InputParams{config.CliAccessKey: &common.InputParam{Value: "ss", IsCustom: false},
+		config.CliRegion: &common.InputParam{Value: "xx", IsCustom: false}}
+	complete.CurrentArgs = util.ParamPrefix + config.CliProfile + util.EqualSign
 	systemParamMap := model.GetSystemParamMap()
 	configureParamMap, ok := systemParamMap[model.ConfigureOperate]
 	assert.True(t, ok)
@@ -245,21 +245,21 @@ func TestCheckSysParamLegal(t *testing.T) {
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 
-	complete.Parameter = []string{util.ParamPrefix + config.CustomParam + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.RegionParam + util.EqualSign + "xx"}
-	ctx.InputParams = common.InputParams{config.CustomParam: &common.InputParam{Value: util.TrueStr, IsCustom: false},
-		config.RegionParam: &common.InputParam{Value: "xx", IsCustom: false}}
+	complete.Parameter = []string{util.ParamPrefix + config.CliCustom + util.EqualSign + util.TrueStr, util.ParamPrefix + util.Help, util.ParamPrefix + config.CliRegion + util.EqualSign + "xx"}
+	ctx.InputParams = common.InputParams{config.CliCustom: &common.InputParam{Value: util.TrueStr, IsCustom: false},
+		config.CliRegion: &common.InputParam{Value: "xx", IsCustom: false}}
 	legal = complete.checkSysParamLegal(ctx, confParamFunc())
 	assert.True(t, legal)
 }
 
 func TestIsConflictParam(t *testing.T) {
-	isConflict := isConflictParam(config.CustomParam, util.TrueStr, config.ModeParam)
+	isConflict := isConflictParam(config.CliCustom, util.TrueStr, config.CliMode)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.CustomParam, util.NullString, config.UserNameParam)
+	isConflict = isConflictParam(config.CliCustom, util.NullString, config.CliUserName)
 	assert.False(t, isConflict)
-	isConflict = isConflictParam(config.AccessKeyParam, util.NullString, config.UserNameParam)
+	isConflict = isConflictParam(config.CliAccessKey, util.NullString, config.CliUserName)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.UserNameParam, util.NullString, config.AccessKeyParam)
+	isConflict = isConflictParam(config.CliUserName, util.NullString, config.CliAccessKey)
 	assert.True(t, isConflict)
 	isConflict = isConflictParam(config.JsonFilterParam, util.NullString, config.OutputColsParam)
 	assert.True(t, isConflict)
@@ -267,9 +267,9 @@ func TestIsConflictParam(t *testing.T) {
 	assert.True(t, isConflict)
 	isConflict = isConflictParam(config.OutputColsParam, util.NullString, config.OutputRowsParam)
 	assert.False(t, isConflict)
-	isConflict = isConflictParam(config.SourceProfile, util.NullString, config.DomainParam)
+	isConflict = isConflictParam(config.CliSourceProfile, util.NullString, config.CliDomain)
 	assert.True(t, isConflict)
-	isConflict = isConflictParam(config.SecurityTokenParam, util.NullString, config.XAuthTokenParam)
+	isConflict = isConflictParam(config.CliSecurityToken, util.NullString, config.CliXAuthToken)
 	assert.True(t, isConflict)
 }
 

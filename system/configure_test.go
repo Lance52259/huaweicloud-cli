@@ -25,9 +25,9 @@ func TestDoConfigureCmd(t *testing.T) {
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = common.InputParams{"cli-profile": &common.InputParam{Value: "test", HasParsed: true},
-		config.AccessKeyParam: &common.InputParam{Value: "testAK", HasParsed: true},
-		config.SecretKeyParam: &common.InputParam{Value: "testSK", HasParsed: true},
-		"aa":                  &common.InputParam{Value: "bb", HasParsed: true}}
+		config.CliAccessKey: &common.InputParam{Value: "testAK", HasParsed: true},
+		config.CliSecretKey: &common.InputParam{Value: "testSK", HasParsed: true},
+		"aa":                &common.InputParam{Value: "bb", HasParsed: true}}
 	DoConfigureCmd(ctx)
 	err := ctx.Command.SetCustomProfile(nil)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
@@ -47,7 +47,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	}
 
 	expectProfile := config.Profile{ProfileName: "test", AuthMode: common.AkSk, AccessKeyId: "testAK", SecretAccessKey: "testSK",
-		SkipSecureVerify: util.FalseStr, ConnectTimeout: 5, ReadTimeout: 10}
+		CliSkipSecureVerify: util.FalseStr, ConnectTimeout: 5, ReadTimeout: 10}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetAkAndSk(
 		[]byte(expectProfile.AccessKeyId), []byte(expectProfile.SecretAccessKey))
@@ -59,7 +59,7 @@ func TestDoConfigureCmd(t *testing.T) {
 	ctx.Command.Conf.CustomProfile.SetConfiguration(nil)
 	assert.Equal(t, expectProfile, *(ctx.Command.Conf.CustomProfile))
 
-	err = ctx.Command.SetCustomProfile(common.InputParams{config.ProfileParam: &common.InputParam{Value: "test",
+	err = ctx.Command.SetCustomProfile(common.InputParams{config.CliProfile: &common.InputParam{Value: "test",
 		IsCustom: false, IsEncrypt: false, HasParsed: true}})
 	assert.Nil(t, err)
 	if err == nil {
@@ -125,8 +125,8 @@ func prepareConfigForTest() *model.Context {
 		GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, &config.Profile{})
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.XAuthTokenParam: &common.InputParam{Value: "1", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true},
+		config.CliXAuthToken: &common.InputParam{Value: "1", HasParsed: true}}
 	util.RemovePath(common.ConfigPath)
 	DoConfigureCmd(ctx)
 	return ctx
@@ -138,17 +138,17 @@ func TestDoConfigureCmd_set(t *testing.T) {
 	ctx.Write = write
 	ctx.Command.Service = model.ConfigureOperate
 	ctx.Command.Operation = config.SetOperation
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true},
-		config.XAuthTokenParam: &common.InputParam{Value: "1", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true},
+		config.CliXAuthToken: &common.InputParam{Value: "1", HasParsed: true}}
 	util.RemovePath(common.ConfigPath)
 	DoConfigureCmd(ctx)
-	assert.Equal(t, "token", ctx.InputParams[config.ModeParam].Value)
-	delete(ctx.InputParams, config.ModeParam)
+	assert.Equal(t, "token", ctx.InputParams[config.CliMode].Value)
+	delete(ctx.InputParams, config.CliMode)
 
-	err := ctx.Command.SetCustomProfile(common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}})
+	err := ctx.Command.SetCustomProfile(common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true}})
 	assert.Nil(t, err)
 	expectProfile := config.Profile{
-		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, SkipSecureVerify: util.FalseStr}
+		ProfileName: "test", AuthMode: "token", XAuthToken: "1", ConnectTimeout: 5, ReadTimeout: 10, CliSkipSecureVerify: util.FalseStr}
 	expectProfile.SetConfiguration(ctx.Command.Conf.Configuration)
 	err = expectProfile.SetToken([]byte(expectProfile.XAuthToken))
 	assert.Nil(t, err)
@@ -164,7 +164,7 @@ func TestDoConfigureCmd_show(t *testing.T) {
 	ctx.Write = write
 	ctx.Write.(*bytes.Buffer).Reset()
 	ctx.Command.Operation = config.ShowOperation
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
 	except := `{
   "name": "test",
@@ -198,7 +198,7 @@ func TestDoConfigureCmd_test(t *testing.T) {
 func TestDoConfigureCmd_delete(t *testing.T) {
 	ctx := prepareConfigForTest()
 	ctx.Command.Operation = config.DeleteOperation
-	ctx.InputParams = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true}}
 	DoConfigureCmd(ctx)
 	conf := &config.Conf{}
 	conf.GetLocalConfiguration()

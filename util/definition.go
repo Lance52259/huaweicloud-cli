@@ -114,8 +114,8 @@ const (
 	DryRun              = "dryrun"
 	Debug               = "debug"
 	Skeleton            = "skeleton"
-	QueryParam          = "cli-query"
-	OutputNumParam      = "cli-output-num"
+	CliQuery            = "cli-query"
+	CliOutputNum        = "cli-output-num"
 	HtmlContentType     = "text/html"
 	xHtmlContentType    = "application/xhtml+xml"
 )

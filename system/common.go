@@ -39,7 +39,7 @@ func checkSystemParamValue(ctx *model.Context, allowParams []string) error {
 	if err = checkGroupedAuthParams(inputParams); err != nil {
 		return err
 	}
-	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(inputParams, config.SourceProfile)
+	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(inputParams, config.CliSourceProfile)
 	if sourceProfileKey != util.NullString {
 		_, err = config.SourceProfileValid(ctx.Command.Conf, inputParams, sourceProfileName.Value)
 		return err
@@ -61,7 +61,7 @@ func checkGroupedAuthParams(params common.InputParams) error {
 		}
 	}
 	// cli-sso-start-url/cli-sso-region必须同时传入
-	if config.AnyTargetParamExist([]string{config.SsoStartUrl, config.SsoRegion}, params) {
+	if config.AnyTargetParamExist([]string{config.CliSsoStartUrl, config.CliSsoRegion}, params) {
 		if err := config.AllParamForSsoExist(params); err != nil {
 			return err
 		}
@@ -79,7 +79,7 @@ func checkConflictCustomFlag(params common.InputParams, isSetOperate bool) error
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, profileFieldKey))
 			}
 		} else if len(params) > 1 {
-			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.ProfileParam))
+			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_CUSTOM_FLICT_WITH_OTHER_PARAMS_ERROR, customFlagKey, config.CliProfile))
 		}
 	} else if flagValue.Value == util.FalseStr {
 		// 当命令中有--cli-custom-key=xx时，--cli-custom的取值必须为true
@@ -129,7 +129,7 @@ func checkSysParamValueValid(standardParam, paramKey string, paramValue *common.
 	if ok {
 		allowValues := allowFunc()
 		if !util.IsElemInSlice(paramValue.Value, allowValues) {
-			if param == config.ModeParam {
+			if param == config.CliMode {
 				return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(config.GetShowModeList())))
 			}
 			return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, paramKey, util.BracketJoined(allowValues)))

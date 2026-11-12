@@ -34,7 +34,7 @@ func TestCommand(t *testing.T) {
 	serviceCmd = []string{util.CliShortName, "ECS", "CreateServers",
 		util.ParamPrefix + config.AccessKeyOldParam + util.EqualSign + "TESTACCESSKEYIDVALUE",
 		util.ParamPrefix + config.SecretKeyOldParam + util.EqualSign + "testSecretAccessKeyIdValueOfNormalLength",
-		util.ParamPrefix + config.RegionParam + util.EqualSign + "cn-north-4",
+		util.ParamPrefix + config.CliRegion + util.EqualSign + "cn-north-4",
 		util.ParamPrefix + model.ApiParamProjectId + util.EqualSign + "testProjectIdValueOfNormalLength",
 		util.ParamPrefix + "server.flavorRef" + util.EqualSign + "testFlavor",
 		util.ParamPrefix + "server.imageRef" + util.EqualSign + "testImage",

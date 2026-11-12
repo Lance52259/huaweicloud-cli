@@ -43,7 +43,7 @@ func checkRetryCount(ctx *model.Context) error {
 	// 是否需要赋值重试次数
 	retryCountKey, retryCountValue := config.GetReservedParamValue(ctx.Options, config.RetryCountOldParam)
 	if retryCountKey == util.NullString {
-		return config.IsValidRetryCount(config.RetryCountParam, ctx.Command.Profile.RetryCount)
+		return config.IsValidRetryCount(config.CliRetryCount, ctx.Command.Profile.RetryCount)
 	}
 	retryCount, err := config.CheckRetryCount(retryCountKey, retryCountValue)
 	if err == nil {
@@ -89,7 +89,7 @@ func buildAuthMode(ctx *model.Context, cliRequest *model.CLIRequest) error {
 		return nil
 	}
 	// iotda服务用户指定是否需要使用衍生AKSK的Auth方式，此处校验参数值是否正确
-	authTypeKey, authTypeValue := config.GetReservedParamValue(ctx.Options, config.AuthTypeParam)
+	authTypeKey, authTypeValue := config.GetReservedParamValue(ctx.Options, config.CliAuthType)
 	if authTypeValue.Value != util.NullString && authTypeValue.Value != model.DerivedSignAuthType {
 		return errors.New(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, authTypeKey, model.DerivedSignAuthType))
 	}
@@ -153,8 +153,8 @@ func addDomainIdHeader(ctx *model.Context, cliRequest *model.CLIRequest) error {
 	if !cliRequest.XApiExplorerAuth {
 		return nil
 	}
-	if ctx.DomainIdParam != nil && ctx.DomainIdParam.Value != util.NullString {
-		cliRequest.Headers[HeaderXDomainId] = ctx.DomainIdParam
+	if ctx.CliDomainId != nil && ctx.CliDomainId.Value != util.NullString {
+		cliRequest.Headers[HeaderXDomainId] = ctx.CliDomainId
 		return nil
 	}
 	if ctx.Command.Profile.DomainId == util.NullString {
@@ -179,14 +179,14 @@ func addProjectIdHeader(ctx *model.Context, cliRequest *model.CLIRequest, region
 	}
 
 	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数
-	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
+	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.CliXProjectId)
 	if projectIdValue.Value != util.NullString {
 		cliRequest.Headers[HeaderXProjectId] = &common.InputParam{Value: projectIdValue.Value, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return
 	}
 
-	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
-		cliRequest.Headers[HeaderXProjectId] = ctx.ProjectIdParam
+	if ctx.CliProjectId != nil && ctx.CliProjectId.Value != util.NullString {
+		cliRequest.Headers[HeaderXProjectId] = ctx.CliProjectId
 		return
 	}
 

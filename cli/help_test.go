@@ -19,10 +19,10 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), util.Help)
-		assert.NotContains(t, write.String(), config.WarningParam)
-		assert.Contains(t, write.String(), config.UserNameParam)
-		assert.Contains(t, write.String(), config.XAuthTokenParam)
-		assert.Contains(t, write.String(), config.AgName)
+		assert.NotContains(t, write.String(), config.CliWarning)
+		assert.Contains(t, write.String(), config.CliUserName)
+		assert.Contains(t, write.String(), config.CliXAuthToken)
+		assert.Contains(t, write.String(), config.CliAgName)
 	}
 	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
@@ -34,10 +34,10 @@ func TestOptionHelpWithTrueParam(t *testing.T) {
 	optionHelp(write, true)
 	if !util.IsWindows() {
 		assert.Contains(t, write.String(), util.Help)
-		assert.NotContains(t, write.String(), config.WarningParam)
-		assert.Contains(t, write.String(), config.UserNameParam)
-		assert.Contains(t, write.String(), config.XAuthTokenParam)
-		assert.Contains(t, write.String(), config.AgName)
+		assert.NotContains(t, write.String(), config.CliWarning)
+		assert.Contains(t, write.String(), config.CliUserName)
+		assert.Contains(t, write.String(), config.CliXAuthToken)
+		assert.Contains(t, write.String(), config.CliAgName)
 	}
 	assert.Contains(t, write.String(), util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
 	assert.NotContains(t, write.String(), util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(config.BoolValueList)))
@@ -70,8 +70,8 @@ func TestDisplayAvailableServices(t *testing.T) {
 		return
 	}
 	ctx.InputParams = common.InputParams{
-		config.ReadTimeoutParam:    &common.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutParam: &common.InputParam{Value: "2", HasParsed: true},
+		config.CliReadTimeout:    &common.InputParam{Value: "5", HasParsed: true},
+		config.CliConnectTimeout: &common.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Write = write
 	displayAvailableServices(ctx)
@@ -99,8 +99,8 @@ func TestSystemHelp(t *testing.T) {
 		return
 	}
 	ctx.InputParams = common.InputParams{
-		config.ReadTimeoutParam:    &common.InputParam{Value: "5", HasParsed: true},
-		config.ConnectTimeoutParam: &common.InputParam{Value: "2", HasParsed: true},
+		config.CliReadTimeout:    &common.InputParam{Value: "5", HasParsed: true},
+		config.CliConnectTimeout: &common.InputParam{Value: "2", HasParsed: true},
 	}
 	ctx.Command.SetHelp(false)
 	ctx.Write = write
@@ -200,10 +200,10 @@ func TestGetRequired(t *testing.T) {
 }
 
 func TestGetRegionOrProjectUsage(t *testing.T) {
-	result := getRegionOrProjectUsage(config.ProjectIdParam)
+	result := getRegionOrProjectUsage(config.CliProjectId)
 	assert.Equal(t, util.GetMessage(util.MSG_PROJECT_ID_TIPS), result)
 
-	result = getRegionOrProjectUsage(config.RegionParam)
+	result = getRegionOrProjectUsage(config.CliRegion)
 	assert.Equal(t, util.GetMessage(util.MSG_REGION_ID_TIPS), result)
 }
 

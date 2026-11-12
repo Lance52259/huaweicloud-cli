@@ -20,9 +20,9 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	assert.Nil(t, err)
 	assert.False(t, ClientSkipSecureVerify.isSkipSecureVerify)
 	inputCmd := common.InputParams{
-		config.ProfileOldParam:   &common.InputParam{Value: "testProfileName", HasParsed: true},
-		config.SkipSecureVerify:  &common.InputParam{Value: "testSkip", HasParsed: true},
-		config.SecretKeyOldParam: &common.InputParam{Value: "testSK", HasParsed: true},
+		config.ProfileOldParam:     &common.InputParam{Value: "testProfileName", HasParsed: true},
+		config.CliSkipSecureVerify: &common.InputParam{Value: "testSkip", HasParsed: true},
+		config.SecretKeyOldParam:   &common.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = BuildSkpSecureVerify(cmd, inputCmd)
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))
@@ -34,11 +34,11 @@ func TestBuildSkpSecureVerify(t *testing.T) {
 	ClientSkipSecureVerify.profileParam = nil
 	err = BuildSkpSecureVerify(cmd, inputCmd)
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
-		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.SkipSecureVerify, util.BracketJoined(config.BoolValueList))))
+		util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, config.CliSkipSecureVerify, util.BracketJoined(config.BoolValueList))))
 	assert.Len(t, inputCmd, 3)
 	assert.NotNil(t, ClientSkipSecureVerify.profileParam)
 	assert.Nil(t, ClientSkipSecureVerify.cliProfileParam)
-	ClientSkipSecureVerify = &SkipSecureVerify{}
+	ClientSkipSecureVerify = &CliSkipSecureVerify{}
 }
 
 func TestIsConnectError(t *testing.T) {
@@ -62,7 +62,7 @@ func TestBuildHttpClient(t *testing.T) {
 }
 
 func TestVerificationSkpSecureVerify(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{}
+	ClientSkipSecureVerify = &CliSkipSecureVerify{}
 	flag, err := verificationSkpSecureVerify(false)
 	assert.Nil(t, err)
 	assert.False(t, flag)
@@ -88,7 +88,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.False(t, flag)
 
-	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
+	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{CliSkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
 	flag, err = verificationSkpSecureVerify(false)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
@@ -113,7 +113,7 @@ func TestVerificationSkpSecureVerify(t *testing.T) {
 }
 
 func TestVerificationSkpSecureVerify_configure(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{}
+	ClientSkipSecureVerify = &CliSkipSecureVerify{}
 	flag, err := verificationSkpSecureVerify(true)
 	assert.Nil(t, err)
 	assert.False(t, flag)
@@ -139,7 +139,7 @@ func TestVerificationSkpSecureVerify_configure(t *testing.T) {
 	assert.Nil(t, err)
 	assert.False(t, flag)
 
-	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{SkipSecureVerify: util.TrueStr}
+	ClientSkipSecureVerify.command.Conf.CustomProfile = &config.Profile{CliSkipSecureVerify: util.TrueStr}
 	ClientSkipSecureVerify.isHandled = false
 	flag, err = verificationSkpSecureVerify(true)
 	assert.True(t, ClientSkipSecureVerify.isHandled)
@@ -181,7 +181,7 @@ func prepareCommandTest(paramMap common.InputParams, profile *config.Profile, pr
 }
 
 func TestSetProfileForCommandByParam(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{command: NewMiddleCommand(&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)}
+	ClientSkipSecureVerify = &CliSkipSecureVerify{command: NewMiddleCommand(&config.Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}, nil)}
 	flag, err := setProfileForCommandByParam()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName)))
 	assert.True(t, flag)
@@ -211,7 +211,7 @@ func TestSetProfileForCommandByParam(t *testing.T) {
 }
 
 func TestPromptProfilePriority(t *testing.T) {
-	ClientSkipSecureVerify = &SkipSecureVerify{
+	ClientSkipSecureVerify = &CliSkipSecureVerify{
 		cliProfileParam: &common.InputParam{Value: "test"},
 		profileParam:    &common.InputParam{ParamPosition: common.SysAndApiPosParam},
 	}

@@ -275,14 +275,14 @@ func TestCheckSsoOperate(t *testing.T) {
 	assert.Equal(t, util.NullString, result)
 
 	paramMap := common.InputParams{
-		config.Operate: &common.InputParam{Value: config.Login, HasParsed: true},
+		config.CliOperate: &common.InputParam{Value: config.Login, HasParsed: true},
 	}
 	result, err = checkSsoOperate(paramMap)
 	assert.Nil(t, err)
 	assert.Equal(t, config.Login, result)
 
 	paramMap = common.InputParams{
-		config.Operate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
+		config.CliOperate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
 	}
 	result, err = checkSsoOperate(paramMap)
 	assert.NotNil(t, err)
@@ -395,8 +395,8 @@ func TestGetSsoToken_WithClientIdAndSecret(t *testing.T) {
 			AccessTokenResult: &config.AccessTokenResult{},
 		},
 		SsoParam: &config.SsoParam{
-			StartUrl:  "https://test.com",
-			SsoRegion: "cn-north-7",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 	}
 	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
@@ -420,8 +420,8 @@ func TestGetSsoAuth_Logout(t *testing.T) {
 		ProfileName: "testSSO",
 		AuthMode:    common.Sso,
 		SsoParam: &config.SsoParam{
-			StartUrl:  "https://test.com",
-			SsoRegion: "cn-north-7",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{
 			AccessTokenResult: &config.AccessTokenResult{AccessToken: "test", ExpiresAt: "123"},
@@ -431,7 +431,7 @@ func TestGetSsoAuth_Logout(t *testing.T) {
 
 	paramMap := common.InputParams{
 		config.ProfileOldParam: &common.InputParam{Value: "testSSO", HasParsed: true},
-		config.Operate:         &common.InputParam{Value: config.Logout, HasParsed: true},
+		config.CliOperate:      &common.InputParam{Value: config.Logout, HasParsed: true},
 	}
 
 	GetSsoAuth(conf, paramMap)
@@ -449,8 +449,8 @@ func TestGetSsoAuth_LoginWithProfile(t *testing.T) {
 		ProfileName: "testSSO",
 		AuthMode:    common.Sso,
 		SsoParam: &config.SsoParam{
-			StartUrl:  "https://test.com",
-			SsoRegion: "cn-north-7",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{
 			ClientIdAndSecret: &config.ClientIdAndSecret{
@@ -485,7 +485,7 @@ func TestGetSsoAuth_InvalidOperate(t *testing.T) {
 	}
 
 	paramMap := common.InputParams{
-		config.Operate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
+		config.CliOperate: &common.InputParam{Value: "invalidOperate", HasParsed: true},
 	}
 
 	GetSsoAuth(conf, paramMap)
@@ -531,8 +531,8 @@ func TestGetSsoAuth_LoginWithProfileAndNoProfileParam(t *testing.T) {
 		ProfileName: "testSSO2",
 		AuthMode:    common.Sso,
 		SsoParam: &config.SsoParam{
-			StartUrl:  "https://test.com",
-			SsoRegion: "cn-north-7",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{
 			ClientIdAndSecret: &config.ClientIdAndSecret{
@@ -547,7 +547,7 @@ func TestGetSsoAuth_LoginWithProfileAndNoProfileParam(t *testing.T) {
 	conf.Configuration.CurrentProfile = "testSSO2"
 
 	paramMap := common.InputParams{
-		config.ProfileParam: &common.InputParam{Value: "testSSO2", HasParsed: true},
+		config.CliProfile: &common.InputParam{Value: "testSSO2", HasParsed: true},
 	}
 
 	identityCenterUrl = "oidc.%s.myhuaweicloud.com"
@@ -618,8 +618,8 @@ func TestGetSsoAuth_SaveError(t *testing.T) {
 		ProfileName: "testSSO3",
 		AuthMode:    common.Sso,
 		SsoParam: &config.SsoParam{
-			StartUrl:  "https://test.com",
-			SsoRegion: "cn-north-7",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{
 			ClientIdAndSecret: &config.ClientIdAndSecret{
@@ -742,9 +742,9 @@ func TestGetAccountId_WrongAccountName(t *testing.T) {
 	p := &config.Profile{
 		AuthMode: common.Sso,
 		SsoParam: &config.SsoParam{
-			AccountName: "wrong_account",
-			StartUrl:    "https://test.com",
-			SsoRegion:   "cn-north-7",
+			AccountName:  "wrong_account",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{},
 	}
@@ -774,7 +774,7 @@ func TestGetAgencyUrn_WrongPermissionSet(t *testing.T) {
 		SsoParam: &config.SsoParam{
 			PermissionSetName: "wrong_ps",
 			StartUrl:          "https://test.com",
-			SsoRegion:         "cn-north-7",
+			CliSsoRegion:      "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{},
 	}
@@ -802,9 +802,9 @@ func TestGetAccountId_Success(t *testing.T) {
 	p := &config.Profile{
 		AuthMode: common.Sso,
 		SsoParam: &config.SsoParam{
-			AccountName: "test_account",
-			StartUrl:    "https://test.com",
-			SsoRegion:   "cn-north-7",
+			AccountName:  "test_account",
+			StartUrl:     "https://test.com",
+			CliSsoRegion: "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{},
 	}
@@ -835,7 +835,7 @@ func TestGetAgencyUrn_Success(t *testing.T) {
 		SsoParam: &config.SsoParam{
 			PermissionSetName: "test_ps",
 			StartUrl:          "https://test.com",
-			SsoRegion:         "cn-north-7",
+			CliSsoRegion:      "cn-north-7",
 		},
 		SsoAuth: &config.SsoAuth{},
 	}
@@ -911,7 +911,7 @@ func _buildSkipSecureVerifyForTest(t *testing.T) {
 
 	cmd := model.NewMiddleCommand(&config.Conf{}, nil)
 	params := common.InputParams{
-		config.SkipSecureVerify: &common.InputParam{Value: util.TrueStr, HasParsed: true},
+		config.CliSkipSecureVerify: &common.InputParam{Value: util.TrueStr, HasParsed: true},
 	}
 	model.BuildSkpSecureVerify(cmd, params)
 	t.Cleanup(func() { model.ClientSkipSecureVerify = nil })

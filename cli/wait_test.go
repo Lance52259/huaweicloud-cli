@@ -22,23 +22,23 @@ func TestBuildWaitInfo(t *testing.T) {
 	assert.Nil(t, wait)
 	assert.Nil(t, err)
 
-	optionParams := common.InputParams{config.WaiterParam: nil}
+	optionParams := common.InputParams{config.CliWaiter: nil}
 	wait, err = buildWaitInfo(optionParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR,
-		config.WaiterParam)))
+		config.CliWaiter)))
 
-	optionParams[config.WaiterParam] = &common.InputParam{Value: util.NullString}
+	optionParams[config.CliWaiter] = &common.InputParam{Value: util.NullString}
 	wait, err = buildWaitInfo(optionParams)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR,
-		config.WaiterParam)))
+		config.CliWaiter)))
 
-	optionParams[config.WaiterParam] = &common.InputParam{Value: "test"}
+	optionParams[config.CliWaiter] = &common.InputParam{Value: "test"}
 	wait, err = buildWaitInfo(optionParams)
 	assert.Nil(t, wait)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_OUTPUT_PARAM_INVAILD_ERROR,
-		config.WaiterParam, "invalid character 'e' in literal true (expecting 'r')")))
+		config.CliWaiter, "invalid character 'e' in literal true (expecting 'r')")))
 
-	optionParams[config.WaiterParam] = &common.InputParam{Value: `{"expr":"length(vpcs)","to":"5","timeout":40}`}
+	optionParams[config.CliWaiter] = &common.InputParam{Value: `{"expr":"length(vpcs)","to":"5","timeout":40}`}
 	wait, err = buildWaitInfo(optionParams)
 	assert.Equal(t, "length(vpcs)", wait.Expr)
 	assert.Equal(t, "5", wait.To)
@@ -54,7 +54,7 @@ func TestCheckWaitParam_Required(t *testing.T) {
 	assert.Equal(t, 0, wait.Timeout)
 	assert.Equal(t, 0, wait.Interval)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR,
-		config.WaiterParam, "expr")))
+		config.CliWaiter, "expr")))
 
 	waitParam := make(map[string]interface{})
 	waitParam["expr"] = 1
@@ -74,7 +74,7 @@ func TestCheckWaitParam_Required(t *testing.T) {
 	assert.Equal(t, 0, wait.Timeout)
 	assert.Equal(t, 0, wait.Interval)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR,
-		config.WaiterParam, "to")))
+		config.CliWaiter, "to")))
 	assert.Len(t, waitParam, 0)
 
 	waitParam["expr"] = "len(vpcs)"
@@ -211,7 +211,7 @@ func TestCheckWaitParam_Extra_Param(t *testing.T) {
 	assert.Equal(t, 5, wait.Timeout)
 	assert.Equal(t, 2, wait.Interval)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1")))
+		config.CliWaiter, "extraParam1")))
 	assert.Len(t, waitParam, 1)
 
 	waitParam = map[string]interface{}{"expr": "len(vpcs)", "to": "5", "timeout": float64(5), "interval": float64(2),
@@ -222,7 +222,7 @@ func TestCheckWaitParam_Extra_Param(t *testing.T) {
 	assert.Equal(t, 5, wait.Timeout)
 	assert.Equal(t, 2, wait.Interval)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1,extraParam2,extraParam3,extraParam4")))
+		config.CliWaiter, "extraParam1,extraParam2,extraParam3,extraParam4")))
 	assert.Len(t, waitParam, 4)
 
 	waitParam = map[string]interface{}{"expr": "len(vpcs)", "to": "5", "timeout": float64(5), "interval": float64(2),
@@ -233,7 +233,7 @@ func TestCheckWaitParam_Extra_Param(t *testing.T) {
 	assert.Equal(t, 5, wait.Timeout)
 	assert.Equal(t, 2, wait.Interval)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1,extraParam2,extraParam3,extraParam4,extraParam5...")))
+		config.CliWaiter, "extraParam1,extraParam2,extraParam3,extraParam4,extraParam5...")))
 	assert.Len(t, waitParam, 6)
 }
 
@@ -307,18 +307,18 @@ func TestCheckExtraParam(t *testing.T) {
 	waitParam := map[string]interface{}{"extraParam1": "1"}
 	err = checkExtraParam(waitParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1")))
+		config.CliWaiter, "extraParam1")))
 
 	waitParam = map[string]interface{}{"extraParam1": "1", "extraParam2": "2", "extraParam3": "3", "extraParam4": "4"}
 	err = checkExtraParam(waitParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1,extraParam2,extraParam3,extraParam4")))
+		config.CliWaiter, "extraParam1,extraParam2,extraParam3,extraParam4")))
 
 	waitParam = map[string]interface{}{"extraParam1": "1", "extraParam2": "2", "extraParam3": "3", "extraParam4": "4",
 		"extraParam5": "5", "extraParam6": "6"}
 	err = checkExtraParam(waitParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR,
-		config.WaiterParam, "extraParam1,extraParam2,extraParam3,extraParam4,extraParam5...")))
+		config.CliWaiter, "extraParam1,extraParam2,extraParam3,extraParam4,extraParam5...")))
 }
 
 func TestGetMapKeys(t *testing.T) {
@@ -769,7 +769,7 @@ func TestReBuildError(t *testing.T) {
 	assert.Equal(t, util.GetMessage(util.MSG_EMPTY_DATA_TO_PRINT_ERROR), reBuildError(errMsg))
 
 	errMsg = util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, util.GetMessageWithTwoParam(
-		util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, util.QueryParam, util.RightBracket))
+		util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, util.CliQuery, util.RightBracket))
 	assert.Equal(t, util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, "expr", util.RightBracket),
 		reBuildError(errMsg))
 }

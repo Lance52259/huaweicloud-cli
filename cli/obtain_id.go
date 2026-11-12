@@ -85,7 +85,7 @@ func setDomainIdByRemote(ctx *model.Context) {
 			return
 		}
 	}
-	if err = ctx.Command.Profile.SetDomainId(config.DomainIdParam, domainId); err != nil {
+	if err = ctx.Command.Profile.SetDomainId(config.CliDomainId, domainId); err != nil {
 		util.Warnln(util.GetMessageWithOneParam(util.MSG_GET_DOMAIN_ID_FAILED, err.Error()))
 		util.DebugAndLog("Incorrect domain ID.")
 		return

@@ -17,7 +17,7 @@ func TestUnmarshalJsonInput(t *testing.T) {
 	err := ctx.UnmarshalJsonInput()
 	assert.Nil(t, err)
 
-	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.JsonInputParam, JsonFile: "test.txt", Content: &Skeleton{}}
+	ctx.Command.JsonInputInfo = &JsonInputInfo{JsonKey: config.CliJsonInput, JsonFile: "test.txt", Content: &Skeleton{}}
 	err = ctx.UnmarshalJsonInput()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_INCORRECT_FILE_TYPE_ERROR,
 		ctx.Command.JsonInputInfo.JsonKey, common.JsonSuffix)))
@@ -26,7 +26,7 @@ func TestUnmarshalJsonInput(t *testing.T) {
 	ctx.Command.JsonInputInfo.JsonFile = filePath
 	err = ctx.UnmarshalJsonInput()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR,
-		config.JsonInputParam, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
+		config.CliJsonInput, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 
 	err = os.MkdirAll(filePath, 0600)
 	assert.Nil(t, err)
@@ -35,7 +35,7 @@ func TestUnmarshalJsonInput(t *testing.T) {
 	}
 	err = ctx.UnmarshalJsonInput()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_READ_PARAM_FILE_ERROR,
-		config.JsonInputParam, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
+		config.CliJsonInput, util.GetMessage(util.MSG_PARAM_FILE_CANNOT_FIND_ERROR))))
 	util.RemovePath(filePath)
 
 	err = os.WriteFile(filePath, []byte("test"), 0600)

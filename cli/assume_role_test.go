@@ -47,8 +47,8 @@ func TestConvertArProfileToAKSKProfile_ValidProfile(t *testing.T) {
 	err = convertArProfileToAKSKProfile(ctx)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 		util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, "test",
-			string(common.AssumeRole), config.AgDomainId+util.RefSeparator+
-				config.AgDomainName+util.Comma+config.AgName+util.Comma+config.SourceProfile))))
+			string(common.AssumeRole), config.CliAgDomainId+util.RefSeparator+
+				config.CliAgDomainName+util.Comma+config.CliAgName+util.Comma+config.CliSourceProfile))))
 }
 
 func TestConvertArProfileToAKSKProfile_NoSourceProfile(t *testing.T) {
@@ -59,7 +59,7 @@ func TestConvertArProfileToAKSKProfile_NoSourceProfile(t *testing.T) {
 	}
 	ctx.Command.Profile.Region = "test"
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAssumeRole", Region: "cn-north-7",
-		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testSourceProfile"}
+		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", CliSourceProfile: "testSourceProfile"}
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	ctx.Command.Profile = &tempProfile
 
@@ -76,7 +76,7 @@ func TestConvertArProfileToAKSKProfile(t *testing.T) {
 	}
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAssumeRole", Region: "cn-north-7",
 		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST",
-		AgencyDomainName: "testDomainName", SourceProfile: "testSourceProfile"}
+		AgencyDomainName: "testDomainName", CliSourceProfile: "testSourceProfile"}
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	ctx.Command.Profile = &tempProfile
 	ctx.Command.Profile.AuthMode = common.AssumeRole
@@ -108,10 +108,10 @@ func prepareContextForArProfileForTest() (*model.Context, error) {
 	if err != nil {
 		return ctx, err
 	}
-	ctx.Options = common.InputParams{config.ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	ctx.Options = common.InputParams{config.CliProfile: &common.InputParam{Value: "test", HasParsed: true}}
 	ctx.AuthParams = common.InputParams{
-		config.AgDomainName: &common.InputParam{Value: "test", HasParsed: true},
-		config.AgName:       &common.InputParam{Value: "test", HasParsed: true}}
+		config.CliAgDomainName: &common.InputParam{Value: "test", HasParsed: true},
+		config.CliAgName:       &common.InputParam{Value: "test", HasParsed: true}}
 	return ctx, nil
 }
 
@@ -122,7 +122,7 @@ func TestObtainAssumeRoleAKSK(t *testing.T) {
 		return
 	}
 	ctx.Command.Conf.CustomProfile = &config.Profile{ProfileName: "testAssumeRole", Region: "cn-north-7",
-		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", SourceProfile: "testSourceProfile"}
+		AgencyDomainId: "testDomainIdValueForNormalLength", AgencyName: "TEST", CliSourceProfile: "testSourceProfile"}
 	tempProfile := *(ctx.Command.Conf.CustomProfile)
 	ctx.Command.Profile = &tempProfile
 	ctx.Command.Profile.AuthMode = common.AssumeRole
@@ -149,8 +149,8 @@ func TestObtainAssumeRoleAKSK(t *testing.T) {
 
 func TestPrepareObtainAssumeRoleAKSKParam(t *testing.T) {
 	authParamMap := make(map[string]*common.InputParam)
-	authParamMap[config.AgName] = &common.InputParam{Value: "testAgencyName", IsCustom: false, IsEncrypt: false, HasParsed: true}
-	authParamMap[config.AgDomainName] = &common.InputParam{Value: "testAgencyDomainName", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	authParamMap[config.CliAgName] = &common.InputParam{Value: "testAgencyName", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	authParamMap[config.CliAgDomainName] = &common.InputParam{Value: "testAgencyDomainName", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	ctx, err := prepareContextForArProfileForTest()
 	assert.Nil(t, err)
 	if err != nil {

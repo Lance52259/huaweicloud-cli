@@ -53,9 +53,9 @@ func TestGetParamMapAndCheck(t *testing.T) {
 
 	ctx.Command.Operation = config.SetOperation
 	ctx.InputParams = common.InputParams{
-		config.ProfileParam:    &common.InputParam{Value: "test", HasParsed: true},
-		config.ModeParam:       &common.InputParam{Value: "token", HasParsed: true},
-		config.XAuthTokenParam: &common.InputParam{Value: "1", HasParsed: true}}
+		config.CliProfile:    &common.InputParam{Value: "test", HasParsed: true},
+		config.CliMode:       &common.InputParam{Value: "token", HasParsed: true},
+		config.CliXAuthToken: &common.InputParam{Value: "1", HasParsed: true}}
 	err = getParamMapAndCheck(ctx)
 	assert.Nil(t, err)
 	assert.Len(t, ctx.InputParams, 3)
@@ -158,7 +158,7 @@ func TestCheckSystemParamKey_EmptyValueWithCliCounterpart(t *testing.T) {
 	if assert.True(t, ok) {
 		validParams := configureCmdParamsFunc()
 		paramMap := common.InputParams{
-			config.ModeParam:    &common.InputParam{Value: util.NullString, HasParsed: true},
+			config.CliMode:      &common.InputParam{Value: util.NullString, HasParsed: true},
 			config.ModeOldParam: &common.InputParam{Value: util.NullString, HasParsed: true},
 		}
 		err := checkSystemParamKey(paramMap, validParams)

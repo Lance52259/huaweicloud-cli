@@ -32,7 +32,7 @@ const (
 )
 
 func buildWaitInfo(optionParams common.InputParams) (*model.WaitInfo, error) {
-	paramKey, paramValue := config.GetReservedParamValue(optionParams, config.WaiterParam)
+	paramKey, paramValue := config.GetReservedParamValue(optionParams, config.CliWaiter)
 	if paramKey == util.NullString {
 		return nil, nil
 	}
@@ -57,7 +57,7 @@ func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
 		waitInfo.Expr = expr
 		delete(waitParam, "expr")
 	} else {
-		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.WaiterParam, "expr"))
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.CliWaiter, "expr"))
 	}
 
 	if toValue, ok := waitParam["to"]; ok {
@@ -69,7 +69,7 @@ func checkWaitParam(waitParam map[string]interface{}) (*model.WaitInfo, error) {
 		waitInfo.To = to
 		delete(waitParam, "to")
 	} else {
-		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.WaiterParam, "to"))
+		return waitInfo, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_OUTPUT_ROWS_EXPRESSION_ERROR, config.CliWaiter, "to"))
 	}
 
 	if timeOutValue, ok := waitParam["timeout"]; ok {
@@ -132,10 +132,10 @@ func checkExtraParam(waitParam map[string]interface{}) error {
 	keys := getMapKeys(waitParam)
 	// 避免用户输入错误参数过多导致报错信息过长，此处最多提示5个不合法参数
 	if len(keys) > 5 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.WaiterParam,
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.CliWaiter,
 			strings.Join(keys[:5], util.Comma)+config.Ellipsis))
 	}
-	return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.WaiterParam,
+	return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PARAM_WAITER_UNKNOWN_KEY_ERROR, config.CliWaiter,
 		strings.Join(keys, util.Comma)))
 }
 
@@ -266,5 +266,5 @@ func convertToComparableString(value interface{}) string {
 func reBuildError(errMsg string) string {
 	// JMESPath库抛出的原始错误带有冗长的固定前缀且使用内部参数名query，剥离前缀并将参数名统一替换为waiter对外暴露的expr便于用户定位问题。
 	newErrMsg := strings.TrimPrefix(errMsg, util.GetMessageWithOneParam(util.MSG_JSON_JMESPATH_QUERY_PRINT_ERROR, util.NullString))
-	return strings.ReplaceAll(newErrMsg, util.QueryParam, "expr")
+	return strings.ReplaceAll(newErrMsg, util.CliQuery, "expr")
 }

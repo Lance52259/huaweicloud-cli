@@ -21,7 +21,7 @@ import (
 )
 
 func buildEndpointAndHostList(ctx *model.Context, cliRequest *model.CLIRequest) {
-	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.EndpointParam)
+	endpointKey, endpointValue := config.GetReservedParamValue(ctx.Options, config.CliEndpoint)
 	if len(endpointKey) > 0 {
 		cliRequest.Endpoint = endpointValue.Value
 		cliRequest.HostList = []string{cliRequest.Endpoint}
@@ -172,9 +172,9 @@ func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[str
 	if isSpecialCategory(ctx.Command.ServiceCategory) {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, model.ApiParamProjectId))
 	}
-	if ctx.ProjectIdParam != nil && ctx.ProjectIdParam.Value != util.NullString {
-		pathParams[model.ApiParamProjectId] = ctx.ProjectIdParam.Value
-		debugPathParams[model.ApiParamProjectId] = model.ValueForDebug(ctx.ProjectIdParam)
+	if ctx.CliProjectId != nil && ctx.CliProjectId.Value != util.NullString {
+		pathParams[model.ApiParamProjectId] = ctx.CliProjectId.Value
+		debugPathParams[model.ApiParamProjectId] = model.ValueForDebug(ctx.CliProjectId)
 	} else {
 		// token模式、用户名密码模式调用时，在生成token或切换token的过程中生成projectId，所以在此处获取
 		if ctx.Command.Profile.ProjectId == util.NullString && ctx.Command.Profile.AuthMode == common.XAuthToken {
@@ -191,9 +191,9 @@ func getProjectIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[str
 
 // 从ctx的domainIdParam和profile中获取domain_id参数
 func getDomainIdFromCtx(ctx *model.Context, pathParams, debugPathParams map[string]string) error {
-	if ctx.DomainIdParam != nil && ctx.DomainIdParam.Value != util.NullString {
-		pathParams[apiParamDomainId] = ctx.DomainIdParam.Value
-		debugPathParams[apiParamDomainId] = model.ValueForDebug(ctx.DomainIdParam)
+	if ctx.CliDomainId != nil && ctx.CliDomainId.Value != util.NullString {
+		pathParams[apiParamDomainId] = ctx.CliDomainId.Value
+		debugPathParams[apiParamDomainId] = model.ValueForDebug(ctx.CliDomainId)
 	} else {
 		if len(ctx.Command.Profile.DomainId) == 0 {
 			setDomainIdByRemote(ctx)

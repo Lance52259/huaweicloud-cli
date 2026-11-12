@@ -21,7 +21,7 @@ func TestIsArrayParamType(t *testing.T) {
 
 func TestGetSystemCommandCustomProfile(t *testing.T) {
 	testParams := common.InputParams{
-		config.ProfileParam:    &common.InputParam{Value: "notExistWithCli"},
+		config.CliProfile:      &common.InputParam{Value: "notExistWithCli"},
 		config.ProfileOldParam: &common.InputParam{Value: "notExist"},
 	}
 	cmd := NewMiddleCommand(&config.Conf{CustomProfile: &config.Profile{}}, nil)

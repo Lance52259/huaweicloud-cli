@@ -43,7 +43,7 @@ func constructCommand(ctx *model.Context) (*common.InputParam, error) {
 func getRegionForYaml(ctx *model.Context) (*common.InputParam, string, error) {
 	params := ctx.InputParams
 	regionKey, regionValue := config.GetReservedParamValueAndWarning(params, config.RegionOldParam)
-	if regionKey == config.RegionParam && (regionValue.Value != util.NullString || !ctx.Command.GetAutoComplete()) {
+	if regionKey == config.CliRegion && (regionValue.Value != util.NullString || !ctx.Command.GetAutoComplete()) {
 		// 命令中有cli-region时,直接返回cli-region的值,并返回region的paramKey(cli-region),方便校验region时的错误提示
 		err := ctx.ParseCustomParamValue(regionValue, regionKey)
 		return regionValue, regionKey, err

@@ -12,38 +12,38 @@ import (
 // NewContext 初始化空Context和其各参数集合
 func NewContext() *Context {
 	return &Context{
-		InputParams:    make(common.InputParams),
-		Options:        make(common.InputParams),
-		PathParams:     make(common.InputParams),
-		QueryParams:    make(common.InputParams),
-		HeaderParams:   make(common.InputParams),
-		FormData:       make(common.InputParams),
-		CookieParams:   make(common.InputParams),
-		AuthParams:     make(common.InputParams),
-		BodyParams:     make(common.InputParams),
-		Command:        NewCommand(),
-		DebugRequest:   CLIDebugRequest{HostList: make([]string, 0)},
-		ProjectIdParam: &common.InputParam{},
-		DomainIdParam:  &common.InputParam{},
+		InputParams:  make(common.InputParams),
+		Options:      make(common.InputParams),
+		PathParams:   make(common.InputParams),
+		QueryParams:  make(common.InputParams),
+		HeaderParams: make(common.InputParams),
+		FormData:     make(common.InputParams),
+		CookieParams: make(common.InputParams),
+		AuthParams:   make(common.InputParams),
+		BodyParams:   make(common.InputParams),
+		Command:      NewCommand(),
+		DebugRequest: CLIDebugRequest{HostList: make([]string, 0)},
+		CliProjectId: &common.InputParam{},
+		CliDomainId:  &common.InputParam{},
 	}
 }
 
 // NewMiddleContext 构建调用中间服务的API时专用的Context
 func NewMiddleContext(conf *config.Conf, profile *config.Profile) *Context {
 	return &Context{
-		InputParams:    make(common.InputParams),
-		FormData:       make(common.InputParams),
-		CookieParams:   make(common.InputParams),
-		AuthParams:     make(common.InputParams),
-		BodyParams:     make(common.InputParams),
-		Options:        make(common.InputParams),
-		PathParams:     make(common.InputParams),
-		QueryParams:    make(common.InputParams),
-		HeaderParams:   make(common.InputParams),
-		Command:        NewMiddleCommand(conf, profile),
-		DebugRequest:   CLIDebugRequest{HostList: []string{}},
-		ProjectIdParam: &common.InputParam{},
-		DomainIdParam:  &common.InputParam{}}
+		InputParams:  make(common.InputParams),
+		FormData:     make(common.InputParams),
+		CookieParams: make(common.InputParams),
+		AuthParams:   make(common.InputParams),
+		BodyParams:   make(common.InputParams),
+		Options:      make(common.InputParams),
+		PathParams:   make(common.InputParams),
+		QueryParams:  make(common.InputParams),
+		HeaderParams: make(common.InputParams),
+		Command:      NewMiddleCommand(conf, profile),
+		DebugRequest: CLIDebugRequest{HostList: []string{}},
+		CliProjectId: &common.InputParam{},
+		CliDomainId:  &common.InputParam{}}
 }
 
 func GetCliRequestFromCtx(ctx *Context) CLIRequest {
@@ -95,7 +95,7 @@ func (c *Command) SetApiCustomProfile(params common.InputParams, paramKey string
 	}
 	var profileKey string
 	var profileName *common.InputParam
-	if paramKey == config.ProfileParam || paramKey == config.ProfileOldParam {
+	if paramKey == config.CliProfile || paramKey == config.ProfileOldParam {
 		// 如果当前入参是profile或者cli-profile，不必再提示“优先使用xxx”，但此时可能是在解析作为api参数的profile，故还是要按优先级处理
 		profileKey, profileName = config.GetReservedParamValue(params, config.ProfileOldParam)
 	} else {
@@ -108,7 +108,7 @@ func (c *Command) SetApiCustomProfile(params common.InputParams, paramKey string
 }
 
 func (c *Command) GetApiCommandCustomProfileByParam(profileName *common.InputParam, profileKey string) error {
-	if profileKey == config.ProfileParam {
+	if profileKey == config.CliProfile {
 		return config.GetCustomProfileByProfileName(c.Conf, profileName, profileKey)
 	}
 	if profileName.ParamPosition == util.NullString {

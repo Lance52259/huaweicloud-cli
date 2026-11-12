@@ -49,7 +49,7 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 		ssoLogout(conf, p)
 		return
 	}
-	buildSsoEndpointWithRegion(p.SsoParam.SsoRegion)
+	buildSsoEndpointWithRegion(p.SsoParam.CliSsoRegion)
 	if err = getSsoToken(p); err != nil {
 		config.HandleEOFErr(err.Error())
 		// SSO登录失败时,不保留access token、AccountId、AgencyUrn信息
@@ -69,11 +69,11 @@ func GetSsoAuth(conf *config.Conf, paramMap common.InputParams) {
 }
 
 func checkSsoOperate(paramMap common.InputParams) (string, error) {
-	operateKey, operateValue := config.GetReservedParamValue(paramMap, config.Operate)
+	operateKey, operateValue := config.GetReservedParamValue(paramMap, config.CliOperate)
 	if operateKey != util.NullString {
 		if !util.IsElemInSlice(operateValue.Value, config.OperateValueList) {
 			return util.NullString, util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-				config.Operate, util.BracketJoined(config.OperateValueList)))
+				config.CliOperate, util.BracketJoined(config.OperateValueList)))
 		}
 		return operateValue.Value, nil
 	}

@@ -32,7 +32,7 @@ func TestMain(m *testing.M) {
 	}
 	if os.Getenv("skipSecurityVerify") == "true" {
 		if model.ClientSkipSecureVerify == nil {
-			model.ClientSkipSecureVerify = &model.SkipSecureVerify{}
+			model.ClientSkipSecureVerify = &model.CliSkipSecureVerify{}
 		}
 		model.ClientSkipSecureVerify.SetIsSkpSecureVerify(true)
 	}
@@ -172,23 +172,23 @@ func TestGetRegionForYaml(t *testing.T) {
 	assert.Equal(t, config.RegionOldParam, currentRegionKey)
 
 	ctx.Command.SetHelp(false)
-	ctx.InputParams[config.RegionParam] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
+	ctx.InputParams[config.CliRegion] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Equal(t, "cn-north-7", currentRegionValue.Value)
-	assert.Equal(t, config.RegionParam, currentRegionKey)
+	assert.Equal(t, config.CliRegion, currentRegionKey)
 
-	delete(ctx.InputParams, config.RegionParam)
+	delete(ctx.InputParams, config.CliRegion)
 	delete(ctx.InputParams, config.RegionOldParam)
-	ctx.InputParams[config.ProfileParam] = &common.InputParam{Value: "notExistForRegionTest", HasParsed: true}
+	ctx.InputParams[config.CliProfile] = &common.InputParam{Value: "notExistForRegionTest", HasParsed: true}
 	currentRegionValue, currentRegionKey, err = getRegionForYaml(ctx)
 	assert.NotNil(t, err)
 	assert.Equal(t, util.NullString, currentRegionValue.Value)
 	assert.Equal(t, util.NullString, currentRegionKey)
-	delete(ctx.InputParams, config.ProfileParam)
+	delete(ctx.InputParams, config.CliProfile)
 	ctx.InputParams[config.RegionOldParam] = &common.InputParam{Value: "cn-north-7", HasParsed: true}
 
 	ctx.Command.Service = "RDS"
@@ -214,23 +214,23 @@ func TestProcessServiceCommand(t *testing.T) {
 
 	ctx.Command.SetHelp(false)
 	ctx.InputParams = common.InputParams{
-		config.RegionParam:            &common.InputParam{Value: "cn-north-4", HasParsed: true},
+		config.CliRegion:              &common.InputParam{Value: "cn-north-4", HasParsed: true},
 		"vpc.name":                    &common.InputParam{Value: "testVpcName", HasParsed: true},
 		"vpc.cidr":                    &common.InputParam{Value: "192.168.0.0/16", HasParsed: true},
 		config.ConnectTimeoutOldParam: &common.InputParam{Value: "5", HasParsed: true},
 		config.ReadTimeoutOldParam:    &common.InputParam{Value: "13", HasParsed: true},
-		config.ReadTimeoutParam:       &common.InputParam{Value: "13", HasParsed: true}}
+		config.CliReadTimeout:         &common.InputParam{Value: "13", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.BodyParams)
 
-	delete(ctx.InputParams, config.ReadTimeoutParam)
-	ctx.InputParams[config.ConnectTimeoutParam] = &common.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
+	delete(ctx.InputParams, config.CliReadTimeout)
+	ctx.InputParams[config.CliConnectTimeout] = &common.InputParam{Value: "0", IsCustom: false, IsEncrypt: false, HasParsed: true}
 	processServiceCommand(ctx)
 	assert.Equal(t, "13", ctx.InputParams[config.ReadTimeoutOldParam].Value)
 
 	ctx.Command.Service = "VPC"
 	ctx.Command.Operation = "ListVpcs/v2"
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliRegion: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	processServiceCommand(ctx)
 	assert.NotEmpty(t, ctx.Command.ServiceCategory)
 	ctx.Write.(*bytes.Buffer).Reset()
@@ -251,7 +251,7 @@ func TestRestInvoke(t *testing.T) {
 	assert.Nil(t, rsp)
 
 	preRequest.Body = "test"
-	preRequest.Headers = common.InputParams{config.XAuthTokenParam: &common.InputParam{Value: "token", HasParsed: true}}
+	preRequest.Headers = common.InputParams{config.CliXAuthToken: &common.InputParam{Value: "token", HasParsed: true}}
 	rsp, err = restInvoke(preRequest, debugPreRequest, profile, write)
 	util.EqualError(t, err, fmt.Sprint(util.CliError, util.GetMessageWithOneParam(util.MSG_ACCESS_TARGET_API_FAILED_ERROR, "missing protocol scheme")))
 	assert.Nil(t, rsp)

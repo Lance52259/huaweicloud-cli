@@ -13,10 +13,10 @@ import (
 
 func sortPromptSuggest(result []prompt.Suggest) {
 	sort.Slice(result, func(i, j int) bool {
-		if result[i].Text == util.ParamPrefix+config.RegionParam {
+		if result[i].Text == util.ParamPrefix+config.CliRegion {
 			return true
 		}
-		if result[j].Text == util.ParamPrefix+config.RegionParam {
+		if result[j].Text == util.ParamPrefix+config.CliRegion {
 			return false
 		}
 		iHasPrefix := strings.HasPrefix(result[i].Description, "(required) ")

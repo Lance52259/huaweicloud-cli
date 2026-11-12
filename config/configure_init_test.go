@@ -72,7 +72,7 @@ func TestNormalInit(t *testing.T) {
 	p.SetConfiguration(conf.Configuration)
 	err = p.SetAkAndSk([]byte(p.AccessKeyId), []byte(p.SecretAccessKey))
 	assert.Nil(t, err)
-	p.SkipSecureVerify = util.TrueStr
+	p.CliSkipSecureVerify = util.TrueStr
 	newC.addProfile(p)
 	assert.Equal(t, newC.CurrentProfile, conf.Configuration.CurrentProfile)
 	assert.Equal(t, newC.Language, conf.Configuration.Language)

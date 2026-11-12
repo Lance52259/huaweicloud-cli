@@ -92,9 +92,9 @@ func buildSysNoCliParams() []string {
 
 // 构建cli-开头的系统参数
 func buildSysCliParams() []string {
-	sysCliParams := []string{config.OutputParam, util.QueryParam, config.AgDomainId, config.AgDomainName, config.AgName,
-		config.SourceProfile, config.SkipSecureVerify, config.EndpointParam, config.WarningParam, config.WaiterParam,
-		config.AuthTypeParam, config.XProjectIdParam}
+	sysCliParams := []string{config.CliOutput, util.CliQuery, config.CliAgDomainId, config.CliAgDomainName, config.CliAgName,
+		config.CliSourceProfile, config.CliSkipSecureVerify, config.CliEndpoint, config.CliWarning, config.CliWaiter,
+		config.CliAuthType, config.CliXProjectId}
 	return sysCliParams
 }
 
@@ -324,8 +324,8 @@ func isAuthParamWithCli(input string) bool {
 // GetCertifySysParams 判断入参是否与CLI预留权限参数重名
 func GetCertifySysParams() []string {
 	certifySysParams := []string{config.AccessKeyOldParam, config.SecretKeyOldParam, config.DomainIdOldParam, config.XAuthTokenOldParam,
-		config.SecurityTokenOldParam, config.ProjectIdOldParam, ApiParamProjectId, config.AgDomainId, config.AgDomainName,
-		config.AgName, config.SourceProfile}
+		config.SecurityTokenOldParam, config.ProjectIdOldParam, ApiParamProjectId, config.CliAgDomainId, config.CliAgDomainName,
+		config.CliAgName, config.CliSourceProfile}
 	certifySysParams = append(certifySysParams, config.AccountAuthentication...)
 	return certifySysParams
 }

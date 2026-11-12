@@ -30,7 +30,7 @@ type derivedAKSKAuth struct {
 // 衍生AKSK方式
 func signDerivedAKSK(req *http.Request, derivedAKSKAuth derivedAKSKAuth) error {
 	if len(derivedAKSKAuth.ak) == 0 || len(derivedAKSKAuth.sk) == 0 {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk), config.CliAccessKey+util.Comma+config.CliSecretKey))
 	}
 	if len(derivedAKSKAuth.st) > 0 {
 		// 添加临时token：临时token必须和临时AKSK同时使用

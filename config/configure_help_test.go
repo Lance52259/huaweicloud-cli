@@ -58,31 +58,31 @@ func TestConfigureInitHelp(t *testing.T) {
 	write.Reset()
 }
 
-var setCmdPartialParams = util.ParamPrefix + SecurityTokenParam + `
+var setCmdPartialParams = util.ParamPrefix + CliSecurityToken + `
     optional    string    ` + util.GetMessage(util.MSG_SECURITY_TOKEN_USAGE_TIPS) + `
-  ` + util.ParamPrefix + LangParam + `
+  ` + util.ParamPrefix + CliLang + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_LANG_USAGE_TIPS, util.BracketJoined(GetLangList())) + `
-  ` + util.ParamPrefix + ProjectIdParam + `
+  ` + util.ParamPrefix + CliProjectId + `
     optional    string    ` + util.GetMessage(util.MSG_PROJECTID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + DomainIdParam + `
+  ` + util.ParamPrefix + CliDomainId + `
     optional    string    ` + util.GetMessage(util.MSG_DOMAINID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + CustomParam + `
+  ` + util.ParamPrefix + CliCustom + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_CUSTOM_PARAM_FLAG_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + ReadTimeoutParam + `
+  ` + util.ParamPrefix + CliReadTimeout + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
-  ` + util.ParamPrefix + ConnectTimeoutParam + `
+  ` + util.ParamPrefix + CliConnectTimeout + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
-  ` + util.ParamPrefix + RetryCountParam + `
+  ` + util.ParamPrefix + CliRetryCount + `
     optional    int       ` + util.GetMessageWithThreeParam(util.MSG_RETRY_COUNT_USAGE_TIPS, strconv.Itoa(minRetryCount), strconv.Itoa(maxRetryCount), strconv.Itoa(minRetryCount)) + `
-  ` + util.ParamPrefix + SkipSecureVerify + `
+  ` + util.ParamPrefix + CliSkipSecureVerify + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList))
 
 var akSkParams = `
-  ` + util.ParamPrefix + RegionParam + `
+  ` + util.ParamPrefix + CliRegion + `
     optional    string    ` + util.GetMessage(util.MSG_REGION_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AccessKeyParam + `
+  ` + util.ParamPrefix + CliAccessKey + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_ACCESSKEY_USAGE_TIPS, util.CliShortName) + `
-  ` + util.ParamPrefix + SecretKeyParam + `
+  ` + util.ParamPrefix + CliSecretKey + `
     optional    string    ` + util.GetMessageWithOneParam(util.MSG_SECRETKEY_USAGE_TIPS, util.CliShortName) + `
   `
 
@@ -90,23 +90,23 @@ func TestConfigureSetHelp(t *testing.T) {
 	configureSetHelp(write)
 	setHelpMessage := `
 Params:
-  ` + util.ParamPrefix + ProfileParam + `
+  ` + util.ParamPrefix + CliProfile + `
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
-  ` + util.ParamPrefix + ModeParam + `
-    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + XAuthTokenParam + `
+  ` + util.ParamPrefix + CliMode + `
+    optional    string    ` + util.GetMessageWithOneParam(util.MSG_MODE_USAGE_TIPS, util.BracketJoined(GetShowModeList())) + akSkParams + util.ParamPrefix + CliXAuthToken + `
     optional    string    ` + util.GetMessage(util.MSG_X_AUTH_TOKEN_USAGE_TIPS) + `
   ` + setCmdPartialParams + `
-  ` + util.ParamPrefix + AgDomainName + `
+  ` + util.ParamPrefix + CliAgDomainName + `
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_NAME_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AgDomainId + `
+  ` + util.ParamPrefix + CliAgDomainId + `
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_DOMAIN_ID_USAGE_TIPS) + `
-  ` + util.ParamPrefix + AgName + `
+  ` + util.ParamPrefix + CliAgName + `
     optional    string    ` + util.GetMessage(util.MSG_AGENCY_NAME_USAGE_TIPS) + `
-  ` + util.ParamPrefix + SourceProfile + `
+  ` + util.ParamPrefix + CliSourceProfile + `
     optional    string    ` + util.GetMessage(util.MSG_SOURCE_PROFILE_USAGE_TIPS) + `
-  ` + util.ParamPrefix + WarningParam + `
+  ` + util.ParamPrefix + CliWarning + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_WARNING_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
-  ` + util.ParamPrefix + AgreePrivacyStatement + `
+  ` + util.ParamPrefix + CliAgreePrivacyStatement + `
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_AGREE_PRIVACY_STATEMENT_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
 `
 	assert.Contains(t, write.String(), util.CliShortName+" configure set --cli-profile=profileName --param1=value1 ...")
@@ -117,13 +117,13 @@ Params:
 func TestAddPrivacyParam(t *testing.T) {
 	var configParam []string
 	hcloudConfigParam := addPrivacyParam(configParam)
-	assert.Contains(t, hcloudConfigParam, AgreePrivacyStatement)
+	assert.Contains(t, hcloudConfigParam, CliAgreePrivacyStatement)
 }
 
 func TestAddSsoParam(t *testing.T) {
 	var configParam []string
 	hcloudConfigParam := AddSsoParam(configParam)
-	assert.Contains(t, hcloudConfigParam, SsoStartUrl)
+	assert.Contains(t, hcloudConfigParam, CliSsoStartUrl)
 }
 
 func TestConfigureListHelp(t *testing.T) {
@@ -190,9 +190,9 @@ Params:
     optional    bool      ` + util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_USAGE_TIPS, util.BracketJoined(BoolValueList)) + `
   --cli-profile
     optional    string    ` + util.GetMessage(util.MSG_PROFILE_WITH_DEFAULT_USAGE_TIPS) + `
-  ` + util.ParamPrefix + ReadTimeoutParam + `
+  ` + util.ParamPrefix + CliReadTimeout + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_READ_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultReadTimeout)) + `
-  ` + util.ParamPrefix + ConnectTimeoutParam + `
+  ` + util.ParamPrefix + CliConnectTimeout + `
     optional    int       ` + util.GetMessageWithTwoParam(util.MSG_CONNECT_TIMEOUT_USAGE_TIPS, strconv.Itoa(MinTimeout), strconv.Itoa(DefaultConnectTimeout)) + `
 `
 	assert.Equal(t, expect+expectParam, write.String())

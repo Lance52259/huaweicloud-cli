@@ -30,7 +30,7 @@ func TestGetCred(t *testing.T) {
 	p.SetConfiguration(conf.Configuration)
 	err = GetCred(request, &p, common.XAuthToken)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.XAuthToken), config.XAuthTokenParam)))
+		string(common.XAuthToken), config.CliXAuthToken)))
 
 	p.XAuthToken = "tk"
 	err = GetCred(request, &p, common.XAuthToken)
@@ -47,7 +47,7 @@ func TestGetCred(t *testing.T) {
 	p.AccessKeyId = "ak"
 	err = GetCred(request, &p, common.AkSk)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		string(common.AkSk), config.AccessKeyParam+util.Comma+config.SecretKeyParam)))
+		string(common.AkSk), config.CliAccessKey+util.Comma+config.CliSecretKey)))
 
 	err = p.SetAkAndSk([]byte("ak"), []byte("sk"))
 	assert.Nil(t, err)
@@ -139,10 +139,10 @@ func TestGetCredAKSK(t *testing.T) {
 	}
 	err = credAKSK(request, []byte("test"), []byte(util.NullString), []byte(util.NullString))
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		aKSKAuthMode, config.AccessKeyParam+util.Comma+config.SecretKeyParam)))
+		aKSKAuthMode, config.CliAccessKey+util.Comma+config.CliSecretKey)))
 	err = credAKSK(request, []byte(util.NullString), []byte("test"), []byte(util.NullString))
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		aKSKAuthMode, config.AccessKeyParam+util.Comma+config.SecretKeyParam)))
+		aKSKAuthMode, config.CliAccessKey+util.Comma+config.CliSecretKey)))
 	err = credAKSK(request, []byte("test"), []byte("test"), []byte(util.NullString))
 	assert.Nil(t, err)
 	assert.Len(t, request.Header, 2)

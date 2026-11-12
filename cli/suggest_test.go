@@ -32,12 +32,12 @@ func TestSortPromptSuggest_Operation(t *testing.T) {
 func TestSortPromptSuggest_SysParam(t *testing.T) {
 	suggestList := []prompt.Suggest{
 		{Text: util.ParamPrefix + model.ApiParamProjectId, Description: model.ApiParamProjectId},
-		{Text: util.ParamPrefix + config.RegionParam, Description: config.RegionParam},
+		{Text: util.ParamPrefix + config.CliRegion, Description: config.CliRegion},
 	}
 	sortPromptSuggest(suggestList)
 	assert.Len(t, suggestList, 2)
 	if len(suggestList) == 2 {
-		assert.Equal(t, util.ParamPrefix+config.RegionParam, suggestList[0].Text)
+		assert.Equal(t, util.ParamPrefix+config.CliRegion, suggestList[0].Text)
 	}
 }
 

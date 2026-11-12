@@ -81,7 +81,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 			HandleEOFErr(err.Error())
 			return
 		}
-		if _, ok := profile.CustomParam[paramKey]; ok {
+		if _, ok := profile.CliCustom[paramKey]; ok {
 			// 同名文件询问是否覆盖
 			util.ConfirmationWithOutLineWrap(util.GetMessage(util.MSG_CUSTOM_PARAM_HAS_EXIST_IN_PROFILE_TIPS))
 			if override, err = util.ReadUserConfirm(); err != nil {
@@ -109,7 +109,7 @@ func (c *configuration) saveCustomParam(profile Profile) {
 			HandleEOFErr(err.Error())
 			return
 		}
-		profile.CustomParam[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
+		profile.CliCustom[paramKey] = &CustomValue{Value: paramValue, IsEncrypted: valueEncrypt}
 		c.modifyAndSetCurrentProfile(profile)
 		if err = saveConfiguration(c); err != nil {
 			util.Errorln(err)
@@ -127,8 +127,8 @@ func (c *configuration) modifyAndSetCurrentProfile(p Profile) {
 
 // 初始化profile的custom
 func initProfileCustomParam(p *Profile) {
-	if p.CustomParam == nil {
-		p.CustomParam = Customs{}
+	if p.CliCustom == nil {
+		p.CliCustom = Customs{}
 	}
 }
 
@@ -175,13 +175,13 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 		return
 	}
 	if customParam != util.NullString {
-		if _, ok = profile.CustomParam[customParam]; !ok {
+		if _, ok = profile.CliCustom[customParam]; !ok {
 			util.Errorln(util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CUSTOM_PARAM_NOT_EXIST_IN_PROFILE_ERROR, profileName, customParam)))
 			return
 		}
-		delete(profile.CustomParam, customParam)
+		delete(profile.CliCustom, customParam)
 	} else {
-		profile.CustomParam = nil
+		profile.CliCustom = nil
 	}
 	c.addProfile(profile)
 	err := saveConfiguration(c)
@@ -198,7 +198,7 @@ func deleteProfileCustomParam(c *configuration, profileName, customParam string)
 
 // GetCustomParamValue 根据profile名称和用户自定义参数名获取参数值
 func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputParam) error {
-	customs := p.CustomParam
+	customs := p.CliCustom
 	if customs == nil {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, p.ProfileName, paramKey, util.CliShortName, p.ProfileName))
 	}
@@ -221,7 +221,7 @@ func GetCustomParamValue(p Profile, paramKey string, customParam *common.InputPa
 
 // configure show和list时，对加密的custom数据匿名化展示
 func (p *Profile) purifyCustomValue() error {
-	for _, customValue := range p.CustomParam {
+	for _, customValue := range p.CliCustom {
 		if !customValue.IsEncrypted {
 			continue
 		}

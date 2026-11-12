@@ -48,13 +48,13 @@ func optionHelp(write io.Writer, flag bool) {
 
 // 构建系统参数
 func getSysParams() []string {
-	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.RegionParam,
-		config.EndpointParam, config.AccessKeyParam, config.SecretKeyParam, config.XAuthTokenParam,
-		config.SecurityTokenParam, config.UserNameParam, config.PasswordParam, config.DomainParam, config.DomainIdParam,
-		config.ProjectIdParam, config.ProfileParam, config.ModeParam, config.JsonInputParam, config.ConnectTimeoutParam,
-		config.ReadTimeoutParam, config.RetryCountParam, config.OutputParam, util.QueryParam, util.OutputNumParam,
-		config.SkipSecureVerify, config.AgDomainId, config.AgDomainName, config.AgName, config.SourceProfile,
-		config.WaiterParam, config.AuthTypeParam, config.XProjectIdParam}
+	return []string{util.Help, util.Debug, util.DryRun, util.Skeleton, config.Interactive, config.CliRegion,
+		config.CliEndpoint, config.CliAccessKey, config.CliSecretKey, config.CliXAuthToken,
+		config.CliSecurityToken, config.CliUserName, config.CliPassword, config.CliDomain, config.CliDomainId,
+		config.CliProjectId, config.CliProfile, config.CliMode, config.CliJsonInput, config.CliConnectTimeout,
+		config.CliReadTimeout, config.CliRetryCount, config.CliOutput, util.CliQuery, util.CliOutputNum,
+		config.CliSkipSecureVerify, config.CliAgDomainId, config.CliAgDomainName, config.CliAgName, config.CliSourceProfile,
+		config.CliWaiter, config.CliAuthType, config.CliXProjectId}
 }
 
 // 提示可用服务列表
@@ -148,7 +148,7 @@ func getUsage(param common.InnerParam, serviceCategory, symbol string) string {
 		if paramUsage != util.NullString && !hasEndSymbol(paramUsage) {
 			paramUsage += symbol
 		}
-		paramUsage += getRegionOrProjectUsage(config.ProjectIdParam)
+		paramUsage += getRegionOrProjectUsage(config.CliProjectId)
 	}
 	return paramUsage
 }
@@ -203,7 +203,7 @@ func getRequired(param common.InnerParam) string {
 }
 
 func getRegionOrProjectUsage(name string) string {
-	if name == config.ProjectIdParam {
+	if name == config.CliProjectId {
 		return util.GetMessage(util.MSG_PROJECT_ID_TIPS)
 	}
 	return util.GetMessage(util.MSG_REGION_ID_TIPS)

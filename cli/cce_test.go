@@ -91,7 +91,7 @@ func TestGetRegionValue(t *testing.T) {
 	regionValue := getRegionValue(ctx, inputParams)
 	assert.Equal(t, "testRegion", regionValue)
 
-	inputParams[config.RegionParam] = &common.InputParam{Value: "customValueNew", HasParsed: true}
+	inputParams[config.CliRegion] = &common.InputParam{Value: "customValueNew", HasParsed: true}
 	regionValue = getRegionValue(ctx, inputParams)
 	assert.Equal(t, "customValueNew", regionValue)
 
@@ -150,7 +150,7 @@ func TestSetProfile(t *testing.T) {
 	ctx.AuthParams = common.InputParams{config.AccessKeyOldParam: &common.InputParam{Value: "test", HasParsed: true}}
 	region := &common.InputParam{Value: "cn-north-7", HasParsed: true}
 	err := setProfile(ctx, region)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AccessKeyOldParam+util.Comma+config.SecretKeyParam)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, config.AccessKeyOldParam+util.Comma+config.CliSecretKey)))
 
 	ctx.AuthParams[config.SecretKeyOldParam] = &common.InputParam{Value: "test", HasParsed: true}
 	err = setProfile(ctx, region)
@@ -213,7 +213,7 @@ func TestGetInputProjectId_Only_Old_ProjectId(t *testing.T) {
 func TestGetInputProjectId_Old_And_New_ProjectId(t *testing.T) {
 	ctx := model.NewContext()
 	ctx.AuthParams = common.InputParams{
-		config.ProjectIdParam:    &common.InputParam{Value: "test01", HasParsed: true},
+		config.CliProjectId:      &common.InputParam{Value: "test01", HasParsed: true},
 		config.ProjectIdOldParam: &common.InputParam{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err := getInputProjectId(ctx)
 	assert.Nil(t, err)
@@ -226,7 +226,7 @@ func TestGetInputProjectId_Api_And_Sys_ProjectId(t *testing.T) {
 	ctx.Command.HasProjectIdParam = true
 	ctx.AuthParams = common.InputParams{
 		model.ApiParamProjectId: &common.InputParam{Value: "test01", HasParsed: true},
-		config.ProjectIdParam:   &common.InputParam{Value: "test02", HasParsed: true}}
+		config.CliProjectId:     &common.InputParam{Value: "test02", HasParsed: true}}
 	projectKey, projectValue, err := getInputProjectId(ctx)
 	assert.Nil(t, err)
 	assert.Equal(t, "test01", projectValue)
@@ -238,7 +238,7 @@ func TestGetInputProjectId_Api_And_Two_Sys_ProjectId(t *testing.T) {
 	ctx.Command.HasProjectIdParam = true
 	ctx.AuthParams = common.InputParams{
 		model.ApiParamProjectId:  &common.InputParam{Value: "test01", HasParsed: true},
-		config.ProjectIdParam:    &common.InputParam{Value: "test02", HasParsed: true},
+		config.CliProjectId:      &common.InputParam{Value: "test02", HasParsed: true},
 		config.ProjectIdOldParam: &common.InputParam{Value: "test03", HasParsed: true}}
 	projectKey, projectValue, err := getInputProjectId(ctx)
 	assert.Nil(t, err)
@@ -282,7 +282,7 @@ func TestGetAkSkFromProfileBytes(t *testing.T) {
 	newProfile.AuthMode = common.AssumeRole
 	newProfile.AgencyName = "testAgencyName"
 	newProfile.AgencyDomainName = "testAgencyDomainName"
-	newProfile.SourceProfile = "testSourceProfile"
+	newProfile.CliSourceProfile = "testSourceProfile"
 	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
 	assert.Equal(t, []byte("1"), ak)
@@ -290,7 +290,7 @@ func TestGetAkSkFromProfileBytes(t *testing.T) {
 	assert.Equal(t, []byte("3"), st)
 
 	newProfile.AuthMode = common.Sso
-	newProfile.SsoParam = &config.SsoParam{StartUrl: "testUrl", SsoRegion: "testRegion"}
+	newProfile.SsoParam = &config.SsoParam{StartUrl: "testUrl", CliSsoRegion: "testRegion"}
 	err = newProfile.SetStsToken([]byte("ak"), []byte("sk"), []byte("st"), "600")
 	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	assert.Nil(t, err)
@@ -306,7 +306,7 @@ func TestGetAkSkFromProfileBytes(t *testing.T) {
 	newProfile = &config.Profile{ProfileName: "test", AuthMode: common.XAuthToken, Region: "testRegion"}
 	ak, sk, st, err = getAkSkFromProfileBytes(newProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		"test", string(common.XAuthToken), config.XAuthTokenParam)))
+		"test", string(common.XAuthToken), config.CliXAuthToken)))
 
 }
 

@@ -21,7 +21,7 @@ var (
 	CliToolUrl                  string
 	DepositoryUrl               = "https://cn-north-4-hdn-koocli.obs.cn-north-4.myhuaweicloud.com"
 	codelabsListCodeSamples     = codelabsDomain + "/v1/code-samples?product_short=HCloud%20CLI,huaweicloud-cli" // 查询模板列表
-	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"           // 下载模板
+	codelabsDownloadTemplateUrl = codelabsDomain + "/v1/templates/{template_id}/zip/download"                    // 下载模板
 )
 
 var (

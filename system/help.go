@@ -11,7 +11,7 @@ import (
 
 // update命令的帮助信息
 func updateOperationHelp(write io.Writer) {
-	updateCommand := util.CliShortName + " update [--" + config.ProfileParam + "=profileName --" + config.SkipSecureVerify + "=false]"
+	updateCommand := util.CliShortName + " update [--" + config.CliProfile + "=profileName --" + config.CliSkipSecureVerify + "=false]"
 	config.FormatPrintHasParamHelp(write, util.GetMessageWithOneParam(util.MSG_UPDATE_USAGE_TIPS, util.CliName), updateCommand)
 	reservedParamOptions := config.GetSysParamDescTip()
 	for _, param := range config.GetUpdateParams() {

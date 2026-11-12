@@ -115,7 +115,7 @@ func buildTempAgProfile(ctx *model.Context) error {
 
 // 根据具体入参，获取委托方的token
 func getAgToken(ctx *model.Context) error {
-	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(ctx.AuthParams, config.SourceProfile)
+	sourceProfileKey, sourceProfileName := config.GetReservedParamValue(ctx.AuthParams, config.CliSourceProfile)
 	if sourceProfileKey != util.NullString {
 		return getAgTokenBySourceProfile(ctx, sourceProfileName.Value)
 	}
@@ -154,21 +154,21 @@ func getAgTokenBySourceProfile(ctx *model.Context, sourceProfileName string) err
 		}
 		if customProfile.AgencyDomainId == util.NullString && customProfile.AgencyDomainName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				modeStr, customProfile.ProfileName, config.AgDomainId+util.RefSeparator+config.AgDomainName))
+				modeStr, customProfile.ProfileName, config.CliAgDomainId+util.RefSeparator+config.CliAgDomainName))
 		}
 		if customProfile.AgencyName == util.NullString {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-				modeStr, customProfile.ProfileName, config.AgName))
+				modeStr, customProfile.ProfileName, config.CliAgName))
 		}
 		if customProfile.AgencyDomainId != util.NullString {
-			ctx.AuthParams[config.AgDomainId] = &common.InputParam{
+			ctx.AuthParams[config.CliAgDomainId] = &common.InputParam{
 				Value: customProfile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
 		if customProfile.AgencyDomainName != util.NullString {
-			ctx.AuthParams[config.AgDomainName] = &common.InputParam{
+			ctx.AuthParams[config.CliAgDomainName] = &common.InputParam{
 				Value: customProfile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		}
-		ctx.AuthParams[config.AgName] = &common.InputParam{
+		ctx.AuthParams[config.CliAgName] = &common.InputParam{
 			Value: customProfile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if ctx.Command.Profile.AuthMode == common.AkSk {
@@ -250,14 +250,14 @@ func getAgTokenByProfile(ctx *model.Context) error {
 	if err != nil {
 		return err
 	}
-	sourceProfileName := ctx.Command.Conf.CustomProfile.SourceProfile
+	sourceProfileName := ctx.Command.Conf.CustomProfile.CliSourceProfile
 	modeStr := string(common.Agency)
 	if ctx.Command.Profile.AuthMode == common.AkSk {
 		modeStr = string(common.AssumeRole)
 	}
 	if sourceProfileName == util.NullString {
 		return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_PARAM_CANNOT_BE_EMPTY_WHEN_AUTH_MODE_ASSUMED_ERROR,
-			modeStr, ctx.Command.Conf.CustomProfile.ProfileName, config.SourceProfile))
+			modeStr, ctx.Command.Conf.CustomProfile.ProfileName, config.CliSourceProfile))
 	}
 	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, sourceProfileName)
 	if err != nil {
@@ -283,17 +283,17 @@ func convertAgProfileToTokenProfile(ctx *model.Context) error {
 	if err := ctx.Command.Profile.IsValid(); err != nil {
 		return err
 	}
-	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.SourceProfile)
+	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.CliSourceProfile)
 	if err != nil {
 		return err
 	}
 	if ctx.Command.Profile.AgencyDomainId != util.NullString {
-		ctx.AuthParams[config.AgDomainId] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.CliAgDomainId] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if ctx.Command.Profile.AgencyDomainName != util.NullString {
-		ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.CliAgDomainName] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
-	ctx.AuthParams[config.AgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.AuthParams[config.CliAgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	if err = obtainAgToken(ctx, sourceProfile); err != nil {
 		util.DebugAndLog("Failed to get agency token. Cause: " + err.Error())
 	}
@@ -351,11 +351,11 @@ func replaceObtainAgTokenParam(certParam common.InputParams, hasProjectId bool, 
 
 // Auth模式为委托,且为全局服务时,选择cli-agency-domain-id和cli-agency-domain-name作为获取委托方Token时的scope参数
 func buildGlobalScopeForAgToken(certParam common.InputParams, targetParams common.InputParams) {
-	agDomainIdKey, agDomainIdValue := config.GetReservedParamValue(certParam, config.AgDomainId)
+	agDomainIdKey, agDomainIdValue := config.GetReservedParamValue(certParam, config.CliAgDomainId)
 	if agDomainIdKey != util.NullString {
 		targetParams[domainIdScope] = agDomainIdValue
 	}
-	agDomainNameKey, agDomainNameValue := config.GetReservedParamValue(certParam, config.AgDomainName)
+	agDomainNameKey, agDomainNameValue := config.GetReservedParamValue(certParam, config.CliAgDomainName)
 	if agDomainNameKey != util.NullString {
 		targetParams[domainNameScope] = agDomainNameValue
 	}

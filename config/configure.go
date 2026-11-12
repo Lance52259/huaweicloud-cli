@@ -37,7 +37,7 @@ func (c *configuration) GetProfile(name string) (Profile, bool) {
 			return pf, true
 		}
 	}
-	return Profile{ProfileName: name, SkipSecureVerify: util.FalseStr, config: c}, false
+	return Profile{ProfileName: name, CliSkipSecureVerify: util.FalseStr, config: c}, false
 }
 
 func (c *configuration) getProfileIndex(name string) int {
@@ -102,8 +102,8 @@ func (c *configuration) assignDefaultValue() bool {
 			c.Profiles[i].ReadTimeout = DefaultReadTimeout
 			saveFlag = true
 		}
-		if v.SkipSecureVerify == util.NullString {
-			c.Profiles[i].SkipSecureVerify = util.FalseStr
+		if v.CliSkipSecureVerify == util.NullString {
+			c.Profiles[i].CliSkipSecureVerify = util.FalseStr
 			saveFlag = true
 		}
 	}
@@ -229,7 +229,7 @@ func (c *configuration) checkAndSetLang(configureFlag bool) error {
 		util.SetMessageByLang(c.Language)
 	} else if !configureFlag {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-			"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam))
+			"language", util.BracketJoined(GetLangList()), util.CliShortName, CliLang))
 	}
 	util.SetLanguageVars(util.MsgLang)
 	return nil
@@ -242,7 +242,7 @@ func (c *configuration) checkAndSetWarnMode(configureFlag bool) error {
 	}
 	if !configureFlag {
 		return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-			"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam))
+			"warning", util.BracketJoined(BoolValueList), util.CliShortName, CliWarning))
 	}
 	util.SetWarnMode(util.TrueStr)
 	return nil
@@ -253,7 +253,7 @@ func (c *configuration) checkAgreePrivacy(configureFlag bool) error {
 		return nil
 	}
 	return util.UseTagError(util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement))
+		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, CliAgreePrivacyStatement))
 }
 
 // ModifyAndSaveProfile 修改配置文件中的指定配置项并保存
@@ -337,14 +337,14 @@ func (conf *Conf) BuildSsoProfile(paramMap common.InputParams, operate string) (
 		p.ResetSsoAllAuth()
 	} else {
 		if operate == Logout {
-			return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_MISSING_ERROR, ProfileParam))
+			return nil, util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_MISSING_ERROR, CliProfile))
 		}
 		if p, err = conf.interactBuildSsoProfile(); err != nil {
 			return nil, err
 		}
 	}
 	// configure sso 命令在之前已经处理过cli-skip-secure-verify参数，此处不再交互
-	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, SkipSecureVerify)
+	ssvParamKey, ssvParamValue := GetReservedParamValue(paramMap, CliSkipSecureVerify)
 	if err = p.SetSkpSecureVerify(ssvParamKey, ssvParamValue.Value, false); err != nil {
 		return nil, err
 	}
@@ -392,7 +392,7 @@ func (conf *Conf) interactBuildSsoProfile() (Profile, error) {
 	if err != nil {
 		return p, err
 	}
-	p.SsoParam = &SsoParam{StartUrl: url, SsoRegion: ssoRegion}
+	p.SsoParam = &SsoParam{StartUrl: url, CliSsoRegion: ssoRegion}
 	p.SsoAuth = &SsoAuth{ClientIdAndSecret: &ClientIdAndSecret{}, AccessTokenResult: &AccessTokenResult{}}
 	p.setRegion(region)
 	return p, nil
@@ -490,7 +490,7 @@ func (conf *Conf) DeleteConfigure(paramMap common.InputParams) {
 	}
 	profileKey, profileName := GetReservedParamValue(paramMap, ProfileOldParam)
 	if profileKey == util.NullString {
-		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, ProfileParam)))
+		util.Errorln(util.UseTagError(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, CliProfile)))
 		return
 	}
 	// 若该profile不存在，直接返回，并且输出提示信息，该profile不存在
@@ -548,14 +548,14 @@ func (conf *Conf) ShowConfigure(paramMap common.InputParams, write io.Writer) {
 	var jsonStr string
 	_, customFlagValue := GetReservedParamValue(paramMap, CustomOldParam)
 	if customFlagValue.Value == util.TrueStr {
-		if len(profile.CustomParam) == 0 {
-			profile.CustomParam = make(map[string]*CustomValue)
+		if len(profile.CliCustom) == 0 {
+			profile.CliCustom = make(map[string]*CustomValue)
 		}
 		if err = profile.purifyCustomValue(); err != nil {
 			util.Errorln(util.CliTagError(err))
 			return
 		}
-		jsonStr, err = util.ConvertMapToJsonStr(profile.CustomParam)
+		jsonStr, err = util.ConvertMapToJsonStr(profile.CliCustom)
 	} else {
 		if conf.LegacyEncrypted {
 			util.Warnln(util.GetMessageWithOneParam(util.MSG_CONFIG_LEGACY_ENCRYPTED_SHOW_TIPS, util.CliShortName))
@@ -588,15 +588,15 @@ func (conf *Conf) ListConfigure(paramMap common.InputParams, write io.Writer) {
 		customsConfig := CustomsConfig{CurrentProfile: conf.Configuration.CurrentProfile, CustomList: make([]CustomList, 0)}
 		for i := range profiles {
 			profiles[i].SetConfiguration(conf.Configuration)
-			if len(profiles[i].CustomParam) == 0 {
-				profiles[i].CustomParam = make(map[string]*CustomValue)
+			if len(profiles[i].CliCustom) == 0 {
+				profiles[i].CliCustom = make(map[string]*CustomValue)
 			}
 			if err = profiles[i].purifyCustomValue(); err != nil {
 				util.Errorln(util.CliTagError(err))
 				return
 			}
 			customsConfig.CustomList = append(customsConfig.CustomList, CustomList{ProfileName: profiles[i].ProfileName,
-				Customs: profiles[i].CustomParam})
+				Customs: profiles[i].CliCustom})
 		}
 		jsonStr, err = util.ConvertMapToJsonStr(customsConfig)
 	} else {

@@ -75,7 +75,7 @@ func isJsonInput(ctx *model.Context) error {
 	if jsonInputKey == util.NullString {
 		return nil
 	}
-	if jsonInputKey == config.JsonInputParam {
+	if jsonInputKey == config.CliJsonInput {
 		return parseJsonInputParamValue(ctx, jsonInputValue, jsonInputKey)
 	}
 	_, customizeBodyApi := model.IsSpecialServiceApi(ctx.Command.Service, ctx.Command.Operation)

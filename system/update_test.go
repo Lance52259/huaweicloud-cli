@@ -69,8 +69,8 @@ func TestUpdateCli(t *testing.T) {
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())
 		assert.False(t, util.IsMutual)
-		ctx.InputParams = common.InputParams{config.ReadTimeoutParam: &common.InputParam{Value: "5", HasParsed: true},
-			config.ConnectTimeoutParam: &common.InputParam{Value: "6", HasParsed: true}}
+		ctx.InputParams = common.InputParams{config.CliReadTimeout: &common.InputParam{Value: "5", HasParsed: true},
+			config.CliConnectTimeout: &common.InputParam{Value: "6", HasParsed: true}}
 		ctx.Command.Service = model.UpdateOperate
 		UpdateCli(ctx)
 		assert.Equal(t, util.NullString, ctx.Write.(*bytes.Buffer).String())

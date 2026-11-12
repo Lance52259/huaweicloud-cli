@@ -110,7 +110,7 @@ func checkNewSet(paramMap common.InputParams) error {
 // checkAgModeParam 指定Agency/AssumeRole模式但未输入委托参数时返回错误
 func checkAgModeParam(modeValue *common.InputParam) error {
 	if modeValue.Value == string(common.Agency) || modeValue.Value == string(common.AssumeRole) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(modeValue.Value), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(modeValue.Value), CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile))
 	}
 	return nil
 }
@@ -119,7 +119,7 @@ func checkAgModeParam(modeValue *common.InputParam) error {
 func checkSsoModeParam(modeValue *common.InputParam) error {
 	if modeValue.Value == string(common.Sso) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.Sso),
-			SsoStartUrl+util.Comma+SsoRegion))
+			CliSsoStartUrl+util.Comma+CliSsoRegion))
 	}
 	return nil
 }
@@ -128,7 +128,7 @@ func checkSsoModeParam(modeValue *common.InputParam) error {
 func checkAkSkModeParam(modeValue *common.InputParam) error {
 	if modeValue.Value == string(common.AkSk) {
 		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.AkSk),
-			AccessKeyParam+util.Comma+SecretKeyParam))
+			CliAccessKey+util.Comma+CliSecretKey))
 	}
 	return nil
 }
@@ -136,7 +136,7 @@ func checkAkSkModeParam(modeValue *common.InputParam) error {
 // checkTkModeParam 指定Token模式但未输入Token参数时返回错误
 func checkTkModeParam(modeValue *common.InputParam) error {
 	if modeValue.Value == string(common.XAuthToken) {
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), XAuthTokenParam))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), CliXAuthToken))
 	}
 	return nil
 }
@@ -162,10 +162,10 @@ func AllParamForAkSkExist(paramMap common.InputParams) error {
 	skName, _ := GetReservedParamValue(paramMap, SecretKeyOldParam)
 	if akName == util.NullString || skName == util.NullString {
 		if akName == util.NullString {
-			akName = AccessKeyParam
+			akName = CliAccessKey
 		}
 		if skName == util.NullString {
-			skName = SecretKeyParam
+			skName = CliSecretKey
 		}
 		if stName, _ := GetReservedParamValue(paramMap, SecurityTokenOldParam); stName != util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, akName+util.Comma+skName+util.Comma+stName))
@@ -177,24 +177,24 @@ func AllParamForAkSkExist(paramMap common.InputParams) error {
 
 // AllParamForSsoExist 已知存在SSO相关参数的情况下,检查与SSO模式相关的参数是否输入完整
 func AllParamForSsoExist(paramMap common.InputParams) error {
-	suName, _ := GetReservedParamValue(paramMap, SsoStartUrl)
-	srName, _ := GetReservedParamValue(paramMap, SsoRegion)
+	suName, _ := GetReservedParamValue(paramMap, CliSsoStartUrl)
+	srName, _ := GetReservedParamValue(paramMap, CliSsoRegion)
 	if suName == util.NullString || srName == util.NullString {
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, SsoStartUrl+util.Comma+SsoRegion))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, CliSsoStartUrl+util.Comma+CliSsoRegion))
 	}
 	return nil
 }
 
 // AllParamForAgExist 已知存在委托相关参数的情况下,检查与委托模式相关的参数(不包含SourceProfile)是否输入完整
 func AllParamForAgExist(paramMap common.InputParams) error {
-	agDomainIdKey, _ := GetReservedParamValue(paramMap, AgDomainId)
-	agDomainNameKey, _ := GetReservedParamValue(paramMap, AgDomainName)
-	agNameKey, _ := GetReservedParamValue(paramMap, AgName)
+	agDomainIdKey, _ := GetReservedParamValue(paramMap, CliAgDomainId)
+	agDomainNameKey, _ := GetReservedParamValue(paramMap, CliAgDomainName)
+	agNameKey, _ := GetReservedParamValue(paramMap, CliAgName)
 	if (agDomainIdKey == util.NullString && agDomainNameKey == util.NullString) || agNameKey == util.NullString {
-		if sourceProfileName, _ := GetReservedParamValue(paramMap, SourceProfile); sourceProfileName != util.NullString {
-			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile))
+		if sourceProfileName, _ := GetReservedParamValue(paramMap, CliSourceProfile); sourceProfileName != util.NullString {
+			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile))
 		}
-		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName))
+		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName))
 	}
 	return nil
 }

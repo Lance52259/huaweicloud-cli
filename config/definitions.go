@@ -11,111 +11,111 @@ import (
 )
 
 const (
-	DefaultStr             = "default"
-	Ellipsis               = "..."
-	AccessKeyOldParam      = "access-key"
-	SecretKeyOldParam      = "secret-key"
-	stationEndpoint        = "www.huaweicloud.com" // 版权信息声明的站点域名
-	SecurityTokenOldParam  = "security-token"
-	JsonInputOldParam      = "jsonInput"
-	DomainIdOldParam       = "domain-id"
-	RegionOldParam         = "region"
-	OutputRowsOldParam     = "output-rows"
-	OutputColsOldParam     = "output-cols"
-	OutputNumOldParam      = "output-num"
-	LangOldParam           = "lang"
-	ModeOldParam           = "mode"
-	ProfileOldParam        = "profile"
-	ProjectIdOldParam      = "project-id" // 系统参数 model包中定义的ApiParamProjectId为API中定义的项目ID参数
-	UserNameOldParam       = "username"
-	PasswordOldParam       = "password"
-	DomainOldParam         = "domain"
-	XAuthTokenOldParam     = "X-Auth-Token"
-	ReadTimeoutOldParam    = "read-timeout"
-	ConnectTimeoutOldParam = "connect-timeout"
-	RetryCountOldParam     = "retry-count"
-	JsonFilterOldParam     = "json-filter"
-	CustomOldParam         = "custom"
-	CustomKeyOldParam      = "custom-key"
-	Level                  = "level"
-	MaxFileSize            = "max-file-size"
-	MaxFileNum             = "max-file-num"
-	RetentionPeriod        = "retention-period"
-	TemplateId             = "template-id"
-	DownloadPath           = "download-path"
-	Interactive            = "interactive"
-	AccessKeyParam         = "cli-access-key"
-	SecretKeyParam         = "cli-secret-key"
-	SecurityTokenParam     = "cli-security-token"
-	JsonInputParam         = "cli-jsonInput"
-	DomainIdParam          = "cli-domain-id"
-	RegionParam            = "cli-region"
-	OutputRowsParam        = "cli-output-rows"
-	OutputColsParam        = "cli-output-cols"
-	LangParam              = "cli-lang"
-	ModeParam              = "cli-mode"
-	ProfileParam           = "cli-profile"
-	ProjectIdParam         = "cli-project-id"
-	UserNameParam          = "cli-username"
-	PasswordParam          = "cli-password"
-	DomainParam            = "cli-domain"
-	XAuthTokenParam        = "cli-x-auth-token"
-	ReadTimeoutParam       = "cli-read-timeout"
-	ConnectTimeoutParam    = "cli-connect-timeout"
-	RetryCountParam        = "cli-retry-count"
-	AuthTypeParam          = "cli-auth-type"
-	JsonFilterParam        = "cli-json-filter"
-	CustomParam            = "cli-custom"
-	CustomKeyParam         = "cli-custom-key"
-	EndpointParam          = "cli-endpoint"
-	WaiterParam            = "cli-waiter"
-	OutputParam            = "cli-output"
-	WarningParam           = "cli-warning"
-	AgreePrivacyStatement  = "cli-agree-privacy-statement"
-	SkipSecureVerify       = "cli-skip-secure-verify"
-	AgDomainId             = "cli-agency-domain-id"
-	AgDomainName           = "cli-agency-domain-name"
-	AgName                 = "cli-agency-name"
-	SourceProfile          = "cli-source-profile"
-	SsoStartUrl            = "cli-sso-start-url"
-	SsoRegion              = "cli-sso-region"
-	SsoAccountName         = "cli-sso-account-name"
-	SsoPermissionSetName   = "cli-sso-permission-set-name"
-	Operate                = "cli-operate"
-	XProjectIdParam        = "cli-x-project-id"
-	InitOperation          = "init"
-	ListOperation          = "list"
-	ShowOperation          = "show"
-	DeleteOperation        = "delete"
-	SetOperation           = "set"
-	TestOperation          = "test"
-	ClearOperation         = "clear"
-	SsoOperation           = "sso"
-	DownloadOperation      = "download"
-	Description            = "Description"
-	Params                 = "Params"
-	Usage                  = "Usage"
-	AvailableOperation     = "Available Operations"
-	On                     = "on"
-	Off                    = "off"
-	Login                  = "login"
-	Logout                 = "logout"
-	projectIdRegexp        = "^[a-zA-Z0-9]{32}$"
-	domainIdRegexp         = "^[a-zA-Z0-9]{16,32}$"
-	Method                 = "Method"
-	trademark              = "%s Version %s %s"
-	expiresAt              = "expires_at"
-	IndexInitValue         = -1
-	DefaultReadTimeout     = 10
-	DefaultConnectTimeout  = 5
-	MinTimeout             = 1
-	minRetryCount          = 0
-	maxRetryCount          = 5
-	maxCustomCountPerTime  = 20
-	MinFileSizeValue       = 1
-	MaxFileSizeValue       = 100
-	CustomPrefix           = "custom."
-	maxCustomParamKeyLen   = int(128)
+	DefaultStr               = "default"
+	Ellipsis                 = "..."
+	AccessKeyOldParam        = "access-key"
+	SecretKeyOldParam        = "secret-key"
+	stationEndpoint          = "www.huaweicloud.com" // 版权信息声明的站点域名
+	SecurityTokenOldParam    = "security-token"
+	JsonInputOldParam        = "jsonInput"
+	DomainIdOldParam         = "domain-id"
+	RegionOldParam           = "region"
+	OutputRowsOldParam       = "output-rows"
+	OutputColsOldParam       = "output-cols"
+	OutputNumOldParam        = "output-num"
+	LangOldParam             = "lang"
+	ModeOldParam             = "mode"
+	ProfileOldParam          = "profile"
+	ProjectIdOldParam        = "project-id" // 系统参数 model包中定义的ApiParamProjectId为API中定义的项目ID参数
+	UserNameOldParam         = "username"
+	PasswordOldParam         = "password"
+	DomainOldParam           = "domain"
+	XAuthTokenOldParam       = "X-Auth-Token"
+	ReadTimeoutOldParam      = "read-timeout"
+	ConnectTimeoutOldParam   = "connect-timeout"
+	RetryCountOldParam       = "retry-count"
+	JsonFilterOldParam       = "json-filter"
+	CustomOldParam           = "custom"
+	CustomKeyOldParam        = "custom-key"
+	Level                    = "level"
+	MaxFileSize              = "max-file-size"
+	MaxFileNum               = "max-file-num"
+	RetentionPeriod          = "retention-period"
+	TemplateId               = "template-id"
+	DownloadPath             = "download-path"
+	Interactive              = "interactive"
+	CliAccessKey             = "cli-access-key"
+	CliSecretKey             = "cli-secret-key"
+	CliSecurityToken         = "cli-security-token"
+	CliJsonInput             = "cli-jsonInput"
+	CliDomainId              = "cli-domain-id"
+	CliRegion                = "cli-region"
+	OutputRowsParam          = "cli-output-rows"
+	OutputColsParam          = "cli-output-cols"
+	CliLang                  = "cli-lang"
+	CliMode                  = "cli-mode"
+	CliProfile               = "cli-profile"
+	CliProjectId             = "cli-project-id"
+	CliUserName              = "cli-username"
+	CliPassword              = "cli-password"
+	CliDomain                = "cli-domain"
+	CliXAuthToken            = "cli-x-auth-token"
+	CliReadTimeout           = "cli-read-timeout"
+	CliConnectTimeout        = "cli-connect-timeout"
+	CliRetryCount            = "cli-retry-count"
+	CliAuthType              = "cli-auth-type"
+	JsonFilterParam          = "cli-json-filter"
+	CliCustom                = "cli-custom"
+	CliCustomKey             = "cli-custom-key"
+	CliEndpoint              = "cli-endpoint"
+	CliWaiter                = "cli-waiter"
+	CliOutput                = "cli-output"
+	CliWarning               = "cli-warning"
+	CliAgreePrivacyStatement = "cli-agree-privacy-statement"
+	CliSkipSecureVerify      = "cli-skip-secure-verify"
+	CliAgDomainId            = "cli-agency-domain-id"
+	CliAgDomainName          = "cli-agency-domain-name"
+	CliAgName                = "cli-agency-name"
+	CliSourceProfile         = "cli-source-profile"
+	CliSsoStartUrl           = "cli-sso-start-url"
+	CliSsoRegion             = "cli-sso-region"
+	CliSsoAccountName        = "cli-sso-account-name"
+	CliSsoPermissionSetName  = "cli-sso-permission-set-name"
+	CliOperate               = "cli-operate"
+	CliXProjectId            = "cli-x-project-id"
+	InitOperation            = "init"
+	ListOperation            = "list"
+	ShowOperation            = "show"
+	DeleteOperation          = "delete"
+	SetOperation             = "set"
+	TestOperation            = "test"
+	ClearOperation           = "clear"
+	SsoOperation             = "sso"
+	DownloadOperation        = "download"
+	Description              = "Description"
+	Params                   = "Params"
+	Usage                    = "Usage"
+	AvailableOperation       = "Available Operations"
+	On                       = "on"
+	Off                      = "off"
+	Login                    = "login"
+	Logout                   = "logout"
+	projectIdRegexp          = "^[a-zA-Z0-9]{32}$"
+	domainIdRegexp           = "^[a-zA-Z0-9]{16,32}$"
+	Method                   = "Method"
+	trademark                = "%s Version %s %s"
+	expiresAt                = "expires_at"
+	IndexInitValue           = -1
+	DefaultReadTimeout       = 10
+	DefaultConnectTimeout    = 5
+	MinTimeout               = 1
+	minRetryCount            = 0
+	maxRetryCount            = 5
+	maxCustomCountPerTime    = 20
+	MinFileSizeValue         = 1
+	MaxFileSizeValue         = 100
+	CustomPrefix             = "custom."
+	maxCustomParamKeyLen     = int(128)
 )
 
 var (
@@ -123,16 +123,16 @@ var (
 	CompleteCmd              = []string{On, Off}
 	TemplateCmd              = []string{ListOperation, DownloadOperation}
 	LogCmd                   = []string{SetOperation, ShowOperation}
-	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, OutputParam, util.QueryParam}
-	IntTypeParams            = []string{ReadTimeoutParam, ConnectTimeoutParam, RetryCountParam, MaxFileSize, MaxFileNum, RetentionPeriod}
-	BoolTypeParams           = []string{CustomParam, SkipSecureVerify, AgreePrivacyStatement, WarningParam}
+	OutputFormatParams       = []string{OutputRowsOldParam, OutputColsOldParam, OutputNumOldParam, JsonFilterOldParam, CliOutput, util.CliQuery}
+	IntTypeParams            = []string{CliReadTimeout, CliConnectTimeout, CliRetryCount, MaxFileSize, MaxFileNum, RetentionPeriod}
+	BoolTypeParams           = []string{CliCustom, CliSkipSecureVerify, CliAgreePrivacyStatement, CliWarning}
 	BoolValueList            = []string{util.TrueStr, util.FalseStr}
-	DelegatingAuthentication = []string{AgDomainId, AgDomainName, AgName}
-	AgAuthentication         = []string{AgDomainId, AgDomainName, AgName, SourceProfile}
+	DelegatingAuthentication = []string{CliAgDomainId, CliAgDomainName, CliAgName}
+	AgAuthentication         = []string{CliAgDomainId, CliAgDomainName, CliAgName, CliSourceProfile}
 	AkSkAuthentication       = []string{AccessKeyOldParam, SecretKeyOldParam, SecurityTokenOldParam}
 	AccountAuthentication    = []string{UserNameOldParam, PasswordOldParam, DomainOldParam}
 	TokenAuthentication      = []string{XAuthTokenOldParam}
-	SsoAuthentication        = []string{SsoStartUrl, SsoRegion, SsoAccountName, SsoPermissionSetName}
+	SsoAuthentication        = []string{CliSsoStartUrl, CliSsoRegion, CliSsoAccountName, CliSsoPermissionSetName}
 	OperateValueList         = []string{Login, Logout}
 )
 
@@ -160,29 +160,29 @@ var (
 	}
 
 	ReservedParamLib = map[string]string{
-		RegionOldParam:         RegionParam,
-		AccessKeyOldParam:      AccessKeyParam,
-		SecretKeyOldParam:      SecretKeyParam,
-		UserNameOldParam:       UserNameParam,
-		PasswordOldParam:       PasswordParam,
-		DomainOldParam:         DomainParam,
-		DomainIdOldParam:       DomainIdParam,
-		ProjectIdOldParam:      ProjectIdParam,
-		ProfileOldParam:        ProfileParam,
-		ModeOldParam:           ModeParam,
-		JsonInputOldParam:      JsonInputParam,
-		LangOldParam:           LangParam,
-		SecurityTokenOldParam:  SecurityTokenParam,
+		RegionOldParam:         CliRegion,
+		AccessKeyOldParam:      CliAccessKey,
+		SecretKeyOldParam:      CliSecretKey,
+		UserNameOldParam:       CliUserName,
+		PasswordOldParam:       CliPassword,
+		DomainOldParam:         CliDomain,
+		DomainIdOldParam:       CliDomainId,
+		ProjectIdOldParam:      CliProjectId,
+		ProfileOldParam:        CliProfile,
+		ModeOldParam:           CliMode,
+		JsonInputOldParam:      CliJsonInput,
+		LangOldParam:           CliLang,
+		SecurityTokenOldParam:  CliSecurityToken,
 		OutputColsOldParam:     OutputColsParam,
 		OutputRowsOldParam:     OutputRowsParam,
-		OutputNumOldParam:      util.OutputNumParam,
-		XAuthTokenOldParam:     XAuthTokenParam,
-		ReadTimeoutOldParam:    ReadTimeoutParam,
-		ConnectTimeoutOldParam: ConnectTimeoutParam,
-		RetryCountOldParam:     RetryCountParam,
+		OutputNumOldParam:      util.CliOutputNum,
+		XAuthTokenOldParam:     CliXAuthToken,
+		ReadTimeoutOldParam:    CliReadTimeout,
+		ConnectTimeoutOldParam: CliConnectTimeout,
+		RetryCountOldParam:     CliRetryCount,
 		JsonFilterOldParam:     JsonFilterParam,
-		CustomOldParam:         CustomParam,
-		CustomKeyOldParam:      CustomKeyParam,
+		CustomOldParam:         CliCustom,
+		CustomKeyOldParam:      CliCustomKey,
 	}
 
 	configureParamsLen = map[string]int{
@@ -207,15 +207,15 @@ var (
 	}
 
 	SystemParamValue = map[string]func() []string{
-		Level:                 GetLevelList,
-		ModeParam:             GetCheckModeList,
-		LangParam:             GetLangList,
-		CustomParam:           GetBoolValueList,
-		SkipSecureVerify:      GetBoolValueList,
-		OutputParam:           GetOutputFormatList,
-		util.OutputNumParam:   GetBoolValueList,
-		AgreePrivacyStatement: GetBoolValueList,
-		WarningParam:          GetBoolValueList,
+		Level:                    GetLevelList,
+		CliMode:                  GetCheckModeList,
+		CliLang:                  GetLangList,
+		CliCustom:                GetBoolValueList,
+		CliSkipSecureVerify:      GetBoolValueList,
+		CliOutput:                GetOutputFormatList,
+		util.CliOutputNum:        GetBoolValueList,
+		CliAgreePrivacyStatement: GetBoolValueList,
+		CliWarning:               GetBoolValueList,
 	}
 
 	TimeoutMap = map[string]time.Duration{
@@ -232,34 +232,34 @@ type Conf struct {
 }
 
 type Profile struct {
-	ProfileName      string          `json:"name"`
-	AuthMode         common.AuthMode `json:"mode"`
-	AccessKeyId      string          `json:"accessKeyId"`
-	SecretAccessKey  string          `json:"secretAccessKey"`
-	SecurityToken    string          `json:"securityToken"`
-	XAuthToken       string          `json:"xAuthToken,omitempty"`
-	ExpiresAt        string          `json:"expiresAt,omitempty"`
-	Region           string          `json:"region"`
-	ProjectId        string          `json:"projectId"`
-	DomainId         string          `json:"domainId"`
-	SkipSecureVerify string          `json:"skipSecureVerify"`
-	ReadTimeout      int             `json:"readTimeout"`
-	ConnectTimeout   int             `json:"connectTimeout"`
-	RetryCount       int             `json:"retryCount"`
-	AgencyDomainId   string          `json:"agencyDomainId,omitempty"`
-	AgencyDomainName string          `json:"agencyDomainName,omitempty"`
-	AgencyName       string          `json:"agencyName,omitempty"`
-	SourceProfile    string          `json:"sourceProfile,omitempty"`
-	CustomParam      Customs         `json:"customParam,omitempty"`
-	SsoParam         *SsoParam       `json:"ssoParam,omitempty"`
-	SsoAuth          *SsoAuth        `json:"ssoAuth,omitempty"`
-	AuthType         string          `json:"authType,omitempty"`
-	config           *configuration
+	ProfileName         string          `json:"name"`
+	AuthMode            common.AuthMode `json:"mode"`
+	AccessKeyId         string          `json:"accessKeyId"`
+	SecretAccessKey     string          `json:"secretAccessKey"`
+	SecurityToken       string          `json:"securityToken"`
+	XAuthToken          string          `json:"xAuthToken,omitempty"`
+	ExpiresAt           string          `json:"expiresAt,omitempty"`
+	Region              string          `json:"region"`
+	ProjectId           string          `json:"projectId"`
+	DomainId            string          `json:"domainId"`
+	CliSkipSecureVerify string          `json:"skipSecureVerify"`
+	ReadTimeout         int             `json:"readTimeout"`
+	ConnectTimeout      int             `json:"connectTimeout"`
+	RetryCount          int             `json:"retryCount"`
+	AgencyDomainId      string          `json:"agencyDomainId,omitempty"`
+	AgencyDomainName    string          `json:"agencyDomainName,omitempty"`
+	AgencyName          string          `json:"agencyName,omitempty"`
+	CliSourceProfile    string          `json:"sourceProfile,omitempty"`
+	CliCustom           Customs         `json:"customParam,omitempty"`
+	SsoParam            *SsoParam       `json:"ssoParam,omitempty"`
+	SsoAuth             *SsoAuth        `json:"ssoAuth,omitempty"`
+	AuthType            string          `json:"authType,omitempty"`
+	config              *configuration
 }
 
 type SsoParam struct {
 	StartUrl          string `json:"startUrl,omitempty"`
-	SsoRegion         string `json:"ssoRegion,omitempty"`
+	CliSsoRegion      string `json:"ssoRegion,omitempty"`
 	AccountName       string `json:"accountName,omitempty"`
 	PermissionSetName string `json:"permissionSetName,omitempty"`
 }

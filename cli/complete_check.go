@@ -14,7 +14,7 @@ import (
 
 func dontContainsRegion(options common.InputParams) bool {
 	_, containsRegion := options[config.RegionOldParam]
-	_, containsRegionWithCli := options[config.RegionParam]
+	_, containsRegionWithCli := options[config.CliRegion]
 	return containsRegion || containsRegionWithCli
 }
 
@@ -25,8 +25,8 @@ func getApiParamPrompts(compCtx *model.Context, paramSlice []prompt.Suggest) []p
 	}
 	if !dontContainsRegion(compCtx.Options) {
 		// 添加默认参数cli-region
-		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + config.RegionParam,
-			Description: "(required) [string] " + getRegionOrProjectUsage(config.RegionParam)})
+		paramSlice = append(paramSlice, prompt.Suggest{Text: util.ParamPrefix + config.CliRegion,
+			Description: "(required) [string] " + getRegionOrProjectUsage(config.CliRegion)})
 	}
 	var description string
 	for _, apiParam := range compCtx.Command.Params {
@@ -74,7 +74,7 @@ func buildPromptParamName(apiParam common.InnerParam) []string {
 func buildPromptParamDesc(apiParam common.InnerParam, category string) string {
 	description := replaceSpecialCharacters(apiParam.Usage)
 	if isNeedChangeDescription(apiParam, category) {
-		description = getRegionOrProjectUsage(config.ProjectIdParam)
+		description = getRegionOrProjectUsage(config.CliProjectId)
 	}
 	if apiParam.ParamType != util.NullString {
 		if strings.Contains(apiParam.ParamType, util.ParamTypeNonFlag) {
@@ -194,8 +194,8 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 	if isTheSameParam(currentParamKey, suggestParam) {
 		return true
 	}
-	outputConflict := [][]string{{config.OutputRowsParam, config.OutputColsParam, util.OutputNumParam}, {config.JsonFilterParam}}
-	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.SourceProfile}}
+	outputConflict := [][]string{{config.OutputRowsParam, config.OutputColsParam, util.CliOutputNum}, {config.JsonFilterParam}}
+	certConflict := [][]string{config.AkSkAuthentication, config.AccountAuthentication, config.TokenAuthentication, {config.CliSourceProfile}}
 	currentParamGroup := config.IndexInitValue
 	suggestParamGroup := config.IndexInitValue
 	for _, conflictParams := range [][][]string{outputConflict, certConflict} {
@@ -213,15 +213,15 @@ func isConflictParam(currentParamKey, currentParamValue string, suggestParam str
 		currentParamGroup = config.IndexInitValue
 		suggestParamGroup = config.IndexInitValue
 	}
-	if currentParamKey == config.CustomParam && util.UnquoteValue(currentParamValue) == util.TrueStr {
-		if suggestParam == config.ProfileParam {
+	if currentParamKey == config.CliCustom && util.UnquoteValue(currentParamValue) == util.TrueStr {
+		if suggestParam == config.CliProfile {
 			return false
 		}
 		return model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString
 	}
-	if currentParamKey != config.ProfileParam &&
+	if currentParamKey != config.CliProfile &&
 		model.IsContainReservedParam(suggestParam, config.GetConfigureSetParams()) != util.NullString {
-		return currentParamKey == config.CustomParam
+		return currentParamKey == config.CliCustom
 	}
 	return false
 }

@@ -15,7 +15,7 @@ func TestCheckHasCliReservedParam(t *testing.T) {
 	cliRegionValue := &common.InputParam{Value: "testA", HasParsed: true}
 	regionValue := &common.InputParam{Value: "testA", HasParsed: true}
 	testParams := common.InputParams{
-		config.RegionParam:    cliRegionValue,
+		config.CliRegion:      cliRegionValue,
 		config.RegionOldParam: regionValue,
 	}
 	checkHasCliReservedParam(testParams, config.RegionOldParam, regionValue)
@@ -33,7 +33,7 @@ func TestCheckIsReservedParam(t *testing.T) {
 	cliReservedParam, nonCliReservedParam := CheckIsReservedParam("aa")
 	assert.False(t, cliReservedParam)
 	assert.False(t, nonCliReservedParam)
-	cliReservedParam, nonCliReservedParam = CheckIsReservedParam(config.UserNameParam)
+	cliReservedParam, nonCliReservedParam = CheckIsReservedParam(config.CliUserName)
 	assert.True(t, cliReservedParam)
 	assert.False(t, nonCliReservedParam)
 	cliReservedParam, nonCliReservedParam = CheckIsReservedParam(config.UserNameOldParam)
@@ -44,13 +44,13 @@ func TestCheckIsReservedParam(t *testing.T) {
 func TestTransformParam_TotalMatch(t *testing.T) {
 	paramValue := &common.InputParam{Value: "test1", HasParsed: true}
 	ctx := NewContext()
-	err := ctx.transformParam(config.UserNameParam, paramValue, true)
+	err := ctx.transformParam(config.CliUserName, paramValue, true)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
 	assert.Len(t, ctx.AuthParams, 1)
-	assert.Equal(t, "test1", ctx.AuthParams[config.UserNameParam].Value)
+	assert.Equal(t, "test1", ctx.AuthParams[config.CliUserName].Value)
 
 	ctx.Command.Params = []common.InnerParam{{Name: []string{"test"}, Required: true, Position: ParamPositionBody, ParamType: string(StringType)}}
 	err = ctx.transformParam("test", paramValue, false)
@@ -252,7 +252,7 @@ func TestIsAuthParamWithCli(t *testing.T) {
 	assert.False(t, sysParam)
 	sysParam = isAuthParamWithCli(config.UserNameOldParam)
 	assert.True(t, sysParam)
-	sysParam = isAuthParamWithCli(config.UserNameParam)
+	sysParam = isAuthParamWithCli(config.CliUserName)
 	assert.True(t, sysParam)
 	sysParam = isAuthParamWithCli(config.ModeOldParam)
 	assert.False(t, sysParam)
@@ -262,7 +262,7 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 	ctx := NewContext()
 	assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
-	ctx.AuthParams = common.InputParams{config.XAuthTokenParam: &common.InputParam{Value: "token", HasParsed: true}}
+	ctx.AuthParams = common.InputParams{config.CliXAuthToken: &common.InputParam{Value: "token", HasParsed: true}}
 	assert.Nil(t, ctx.checkSingleAuthParamGroup())
 
 	ctx.AuthParams = common.InputParams{
@@ -278,9 +278,9 @@ func TestCheckSingleAuthParamGroup(t *testing.T) {
 
 	ctx.AuthParams = common.InputParams{
 		config.XAuthTokenOldParam: &common.InputParam{Value: "testToken", HasParsed: true},
-		config.XAuthTokenParam:    &common.InputParam{Value: "testTokenWithCli", HasParsed: true},
+		config.CliXAuthToken:      &common.InputParam{Value: "testTokenWithCli", HasParsed: true},
 		config.AccessKeyOldParam:  &common.InputParam{Value: "testAK", HasParsed: true},
-		config.SecretKeyParam:     &common.InputParam{Value: "testSK", HasParsed: true},
+		config.CliSecretKey:       &common.InputParam{Value: "testSK", HasParsed: true},
 	}
 	err = ctx.checkSingleAuthParamGroup()
 	util.EqualError(t, err, util.GetMessageWithOneParam(util.MSG_MORE_THAN_ONE_AUTH_TYPE_ERROR, aKSKAuthMode+util.VerticalLine+tokenAuthMode))
@@ -293,10 +293,10 @@ func TestTransformInputParams(t *testing.T) {
 		return
 	}
 	ctx.InputParams = common.InputParams{util.ParamPrefix + util.Debug: &common.InputParam{Value: util.NullString, HasParsed: true},
-		config.ModeParam: &common.InputParam{Value: aKSKAuthMode, HasParsed: true}}
+		config.CliMode: &common.InputParam{Value: aKSKAuthMode, HasParsed: true}}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)
-	ctx.InputParams[config.ModeParam] = &common.InputParam{Value: "custom.aa", HasParsed: true}
+	ctx.InputParams[config.CliMode] = &common.InputParam{Value: "custom.aa", HasParsed: true}
 	err = ctx.TransformInputParams()
 	assert.Nil(t, err)
 	ctx.InputParams["test"] = &common.InputParam{Value: aKSKAuthMode, HasParsed: true}

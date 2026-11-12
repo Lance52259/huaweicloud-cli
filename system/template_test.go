@@ -100,11 +100,11 @@ func TestTemplateList(t *testing.T) {
 		t.Skip("skip: requires codelabsDomain env (codelabs service)")
 	}
 	testParams := common.InputParams{config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
-		util.OutputNumParam: &common.InputParam{Value: util.FalseStr, HasParsed: true},
-		util.QueryParam:     &common.InputParam{Value: "templates[].id", HasParsed: true}}
+		util.CliOutputNum: &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		util.CliQuery:     &common.InputParam{Value: "templates[].id", HasParsed: true}}
 	err := templateList(testParams)
 	assert.Nil(t, err)
-	delete(testParams, util.QueryParam)
+	delete(testParams, util.CliQuery)
 	err = templateList(testParams)
 	assert.Nil(t, err)
 	tempCodelabsListUrl := codelabsListCodeSamples
@@ -213,12 +213,12 @@ func TestDoTemplate(t *testing.T) {
 	context.Command.SetHelp(true)
 	DoTemplate(context)
 	context.Command.SetHelp(false)
-	context.InputParams[config.ReadTimeoutParam] = &common.InputParam{Value: "xx", HasParsed: true}
+	context.InputParams[config.CliReadTimeout] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 	context.InputParams["aa"] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 	delete(context.InputParams, "aa")
-	delete(context.InputParams, config.ReadTimeoutParam)
+	delete(context.InputParams, config.CliReadTimeout)
 	DoTemplate(context)
 }
 
@@ -318,12 +318,12 @@ func TestTemplatesTableOutput(t *testing.T) {
 
 	paramMap = common.InputParams{
 		config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
-		util.OutputNumParam:       &common.InputParam{Value: util.FalseStr, HasParsed: true},
+		util.CliOutputNum:         &common.InputParam{Value: util.FalseStr, HasParsed: true},
 	}
 	templatesTableOutput(paramMap, templatesJSON)
 
 	paramMap = common.InputParams{
-		util.QueryParam:           &common.InputParam{Value: "templates[].id", HasParsed: true},
+		util.CliQuery:             &common.InputParam{Value: "templates[].id", HasParsed: true},
 		config.OutputRowsOldParam: &common.InputParam{Value: "templates", HasParsed: true},
 	}
 	templatesTableOutput(paramMap, templatesJSON)
@@ -401,10 +401,10 @@ func TestRunDoTemplate(t *testing.T) {
 	DoTemplate(context)
 
 	context.Command.SetHelp(false)
-	context.InputParams[config.ReadTimeoutParam] = &common.InputParam{Value: "xx", HasParsed: true}
+	context.InputParams[config.CliReadTimeout] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 
-	delete(context.InputParams, config.ReadTimeoutParam)
+	delete(context.InputParams, config.CliReadTimeout)
 	context.InputParams["test"] = &common.InputParam{Value: "xx", HasParsed: true}
 	DoTemplate(context)
 	delete(context.InputParams, "test")

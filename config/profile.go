@@ -33,7 +33,7 @@ func (p *Profile) setSsoParams(startUrl, region, accountName, permissionSetName 
 	if p.SsoParam == nil {
 		p.SsoParam = &SsoParam{
 			StartUrl:          startUrl,
-			SsoRegion:         region,
+			CliSsoRegion:      region,
 			AccountName:       accountName,
 			PermissionSetName: permissionSetName,
 		}
@@ -43,7 +43,7 @@ func (p *Profile) setSsoParams(startUrl, region, accountName, permissionSetName 
 		p.SsoParam.StartUrl = startUrl
 	}
 	if region != util.NullString {
-		p.SsoParam.SsoRegion = region
+		p.SsoParam.CliSsoRegion = region
 	}
 	if accountName != util.NullString {
 		p.SsoParam.AccountName = accountName
@@ -69,7 +69,7 @@ func (p *Profile) setAgencyDelegating(agDomainId, agDomainName, agName string) {
 // 设置profile的sourceProfile
 func (p *Profile) setSourceProfile(sourceProfileName string) {
 	if sourceProfileName != util.NullString {
-		p.SourceProfile = sourceProfileName
+		p.CliSourceProfile = sourceProfileName
 	}
 }
 
@@ -136,19 +136,19 @@ func (p *Profile) SetSkpSecureVerify(ssvKey string, ssvValue string, needAsk boo
 		}
 		if skpFlag {
 			util.CliLogError(util.GetMessageWithOneParam(util.MSG_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
-			p.SkipSecureVerify = util.TrueStr
+			p.CliSkipSecureVerify = util.TrueStr
 		} else {
-			if p.SkipSecureVerify == util.TrueStr {
+			if p.CliSkipSecureVerify == util.TrueStr {
 				util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
 			}
-			p.SkipSecureVerify = util.FalseStr
+			p.CliSkipSecureVerify = util.FalseStr
 		}
 		return nil
 	}
-	if p.SkipSecureVerify == util.TrueStr {
+	if p.CliSkipSecureVerify == util.TrueStr {
 		util.CliLogError(util.GetMessageWithOneParam(util.MSG_CLOSE_SKIP_SECURE_VERIFY_LOG_FOR_CONFIG, p.ProfileName))
 	}
-	p.SkipSecureVerify = util.FalseStr
+	p.CliSkipSecureVerify = util.FalseStr
 
 	return nil
 }
@@ -233,26 +233,26 @@ func (p *Profile) isAgValid() error {
 		profileMode = string(common.AssumeRole)
 	}
 	if (p.AgencyDomainId == util.NullString && p.AgencyDomainName == util.NullString) || p.AgencyName == util.NullString {
-		if p.SourceProfile == util.NullString {
+		if p.CliSourceProfile == util.NullString {
 			return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 				util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-					profileMode, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))
+					profileMode, CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile)))
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				profileMode, AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))
+				profileMode, CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName)))
 	}
-	if p.SourceProfile == util.NullString {
+	if p.CliSourceProfile == util.NullString {
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				profileMode, SourceProfile)))
+				profileMode, CliSourceProfile)))
 	}
 	return nil
 }
 
 // 校验SsoParam对象以及其StartUrl，SsoRegion参数是否为空
 func (p *Profile) isSsoValid() bool {
-	return p.SsoParam != nil && p.SsoParam.StartUrl != util.NullString && p.SsoParam.SsoRegion != util.NullString
+	return p.SsoParam != nil && p.SsoParam.StartUrl != util.NullString && p.SsoParam.CliSsoRegion != util.NullString
 }
 
 // IsValid 校验各模式下的参数
@@ -266,29 +266,29 @@ func (p *Profile) IsValid() error {
 	case common.AkSk:
 		if !p.isAKSKValid() {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-				p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam))
+				p.ProfileName, string(common.AkSk), CliAccessKey+util.Comma+CliSecretKey))
 		}
 	case common.XAuthToken:
 		if len(p.XAuthToken) == 0 {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-				p.ProfileName, string(common.XAuthToken), XAuthTokenParam))
+				p.ProfileName, string(common.XAuthToken), CliXAuthToken))
 		}
 	case common.EcsAgency:
 		return nil
 	case common.Sso:
 		if !p.isSsoValid() {
 			return util.UseTagError(util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-				p.ProfileName, string(common.Sso), SsoStartUrl+util.Comma+SsoRegion))
+				p.ProfileName, string(common.Sso), CliSsoStartUrl+util.Comma+CliSsoRegion))
 		}
 	default:
-		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, ModeParam, util.BracketJoined(GetShowModeList())))
+		return util.UseTagError(util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR, CliMode, util.BracketJoined(GetShowModeList())))
 	}
 	return nil
 }
 
 // configure show和list时，对非custom参数匿名化展示
 func (p *Profile) purifyAuthValue() error {
-	p.CustomParam = nil
+	p.CliCustom = nil
 	if len(p.AccessKeyId) > 0 {
 		p.AccessKeyId = util.AnonymizePartial([]byte(p.AccessKeyId))
 	}

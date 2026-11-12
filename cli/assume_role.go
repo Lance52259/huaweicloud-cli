@@ -22,18 +22,18 @@ func convertArProfileToAKSKProfile(ctx *model.Context) error {
 	if err := ctx.Command.Profile.IsValid(); err != nil {
 		return err
 	}
-	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.SourceProfile)
+	sourceProfile, err := config.SourceProfileValid(ctx.Command.Conf, ctx.Options, ctx.Command.Profile.CliSourceProfile)
 	if err != nil {
 		return err
 	}
 
-	ctx.AuthParams[config.AgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+	ctx.AuthParams[config.CliAgName] = &common.InputParam{Value: ctx.Command.Profile.AgencyName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 
 	if ctx.Command.Profile.AgencyDomainName != util.NullString {
-		ctx.AuthParams[config.AgDomainName] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.CliAgDomainName] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainName, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 	if ctx.Command.Profile.AgencyDomainId != util.NullString {
-		ctx.AuthParams[config.AgDomainId] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.AuthParams[config.CliAgDomainId] = &common.InputParam{Value: ctx.Command.Profile.AgencyDomainId, IsCustom: false, IsEncrypt: false, HasParsed: true}
 	}
 
 	if err = obtainAssumeRoleAKSK(ctx, sourceProfile); err != nil {
@@ -60,9 +60,9 @@ func obtainAssumeRoleAKSK(ctx *model.Context, sourceProfile config.Profile) erro
 func prepareObtainAssumeRoleAKSKParam(getAssumeRoleAKSKCtx *model.Context, certParam common.InputParams) error {
 	paramMap := make(map[string]string)
 	params := common.InputParams{identityMethods: &common.InputParam{Value: "assume_role", IsCustom: false, IsEncrypt: false, HasParsed: true}}
-	paramMap[config.AgDomainId] = identityAgencyDomainId
-	paramMap[config.AgDomainName] = identityAgencyDomainName
-	paramMap[config.AgName] = identityAgencyName
+	paramMap[config.CliAgDomainId] = identityAgencyDomainId
+	paramMap[config.CliAgDomainName] = identityAgencyDomainName
+	paramMap[config.CliAgName] = identityAgencyName
 	for paramKey, paramValue := range certParam {
 		if targetKey, ok := paramMap[paramKey]; ok {
 			params[targetKey] = paramValue

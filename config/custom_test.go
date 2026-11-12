@@ -12,7 +12,7 @@ import (
 )
 
 func TestSetCustomParam_ConfNotExist(t *testing.T) {
-	testParams := common.InputParams{ProfileParam: &common.InputParam{Value: "testCustom01", HasParsed: true}}
+	testParams := common.InputParams{CliProfile: &common.InputParam{Value: "testCustom01", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError("test")}
 	setCustomParam(conf, testParams)
 	assert.False(t, util.IsPathExist(common.ConfigPath))
@@ -45,21 +45,21 @@ func TestSetCustomParam(t *testing.T) {
 	}
 	defer util.RemovePath(common.ConfigPath)
 	conf := &Conf{Configuration: c}
-	testParams := common.InputParams{ProfileParam: &common.InputParam{Value: "testCustom01", HasParsed: true}}
+	testParams := common.InputParams{CliProfile: &common.InputParam{Value: "testCustom01", HasParsed: true}}
 	setCustomParam(conf, testParams)
-	err = conf.GetProfileByConf(testParams[ProfileParam].Value)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[ProfileParam].Value)))
+	err = conf.GetProfileByConf(testParams[CliProfile].Value)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, testParams[CliProfile].Value)))
 
-	testParams[ProfileParam].Value = "testCustom"
+	testParams[CliProfile].Value = "testCustom"
 	setCustomParam(conf, testParams)
 	conf.GetLocalConfiguration()
 	assert.Nil(t, conf.GetErr)
 	if conf.GetErr != nil {
 		return
 	}
-	profile, ok := conf.Configuration.GetProfile(testParams[ProfileParam].Value)
+	profile, ok := conf.Configuration.GetProfile(testParams[CliProfile].Value)
 	assert.True(t, ok)
-	assert.Nil(t, profile.CustomParam)
+	assert.Nil(t, profile.CliCustom)
 
 	setCustomParam(conf, common.InputParams{})
 	conf.GetLocalConfiguration()
@@ -69,7 +69,7 @@ func TestSetCustomParam(t *testing.T) {
 	}
 	profile, ok = conf.Configuration.GetProfile(conf.Configuration.CurrentProfile)
 	assert.True(t, ok)
-	assert.Nil(t, profile.CustomParam)
+	assert.Nil(t, profile.CliCustom)
 
 	setCustomParam(conf, testParams)
 	conf.GetLocalConfiguration()
@@ -77,9 +77,9 @@ func TestSetCustomParam(t *testing.T) {
 	if conf.GetErr != nil {
 		return
 	}
-	profile, ok = conf.Configuration.GetProfile(testParams[ProfileParam].Value)
+	profile, ok = conf.Configuration.GetProfile(testParams[CliProfile].Value)
 	assert.True(t, ok)
-	assert.Nil(t, profile.CustomParam)
+	assert.Nil(t, profile.CliCustom)
 }
 
 func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
@@ -94,15 +94,15 @@ func createConfigurationAndAddCustomParamForTest() (*configuration, error) {
 	if !got {
 		return nil, err
 	}
-	if p.CustomParam == nil {
-		p.CustomParam = Customs{}
+	if p.CliCustom == nil {
+		p.CliCustom = Customs{}
 	}
 	paramValue, err := p.SetCustomValue([]byte("testA"))
 	if err != nil {
 		return nil, err
 	}
-	p.CustomParam["aa"] = &CustomValue{Value: paramValue, IsEncrypted: true}
-	p.CustomParam["bb"] = &CustomValue{Value: "testB", IsEncrypted: false}
+	p.CliCustom["aa"] = &CustomValue{Value: paramValue, IsEncrypted: true}
+	p.CliCustom["bb"] = &CustomValue{Value: "testB", IsEncrypted: false}
 	c.addProfile(p)
 	return c, nil
 }
@@ -121,20 +121,20 @@ func TestDeleteProfileCustomParam(t *testing.T) {
 	deleteProfileCustomParam(c, "test", "aa")
 	assert.Len(t, c.Profiles, 1)
 	assert.Equal(t, "testCustom", c.CurrentProfile)
-	assert.Len(t, c.Profiles[0].CustomParam, 2)
+	assert.Len(t, c.Profiles[0].CliCustom, 2)
 
 	deleteProfileCustomParam(c, "testCustom", "test")
 	assert.Len(t, c.Profiles, 1)
 	assert.Equal(t, "testCustom", c.CurrentProfile)
-	assert.Len(t, c.Profiles[0].CustomParam, 2)
+	assert.Len(t, c.Profiles[0].CliCustom, 2)
 
 	deleteProfileCustomParam(c, "testCustom", "aa")
 	assert.Len(t, c.Profiles, 1)
 	assert.Equal(t, "testCustom", c.CurrentProfile)
-	assert.Len(t, c.Profiles[0].CustomParam, 1)
+	assert.Len(t, c.Profiles[0].CliCustom, 1)
 
 	deleteProfileCustomParam(c, "testCustom", util.NullString)
-	assert.Nil(t, c.Profiles[0].CustomParam)
+	assert.Nil(t, c.Profiles[0].CliCustom)
 	util.RemovePath(common.ConfigPath)
 }
 
@@ -145,7 +145,7 @@ func TestGetCustomParamValue(t *testing.T) {
 		return
 	}
 	customValue := &common.InputParam{Value: "custom.test"}
-	err = GetCustomParamValue(Profile{CustomParam: nil, ProfileName: "test"}, "rr", customValue)
+	err = GetCustomParamValue(Profile{CliCustom: nil, ProfileName: "test"}, "rr", customValue)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CUSTOM_PARAM_CAN_NOT_FIND_IN_PROFILE_ERROR, "test", "rr", util.CliShortName, "test")))
 
 	p, got := c.GetProfile("testCustom")
@@ -188,8 +188,8 @@ func TestProcessSensitiveCustomValue(t *testing.T) {
 	if err != nil {
 		return
 	}
-	assert.Equal(t, util.AnonymousString, p.CustomParam["aa"].Value)
-	assert.Equal(t, "testB", p.CustomParam["bb"].Value)
+	assert.Equal(t, util.AnonymousString, p.CliCustom["aa"].Value)
+	assert.Equal(t, "testB", p.CliCustom["bb"].Value)
 }
 
 func TestIsCustom(t *testing.T) {
@@ -214,19 +214,19 @@ func TestGetCustomProfileByProfileName(t *testing.T) {
 	}
 	conf := &Conf{Configuration: c}
 	profileName := &common.InputParam{Value: "custom.testCustom"}
-	err = GetCustomProfileByProfileName(conf, profileName, ProfileParam)
+	err = GetCustomProfileByProfileName(conf, profileName, CliProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, profileName.Value)))
 
 	profileName = &common.InputParam{Value: util.NullString}
-	err = GetCustomProfileByProfileName(conf, profileName, ProfileParam)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, ProfileParam)))
+	err = GetCustomProfileByProfileName(conf, profileName, CliProfile)
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, CliProfile)))
 
 	profileName = &common.InputParam{Value: "testCustom"}
-	err = GetCustomProfileByProfileName(conf, profileName, ProfileParam)
+	err = GetCustomProfileByProfileName(conf, profileName, CliProfile)
 	assert.Nil(t, err)
 
 	profileName = &common.InputParam{Value: "testCustom", IsCustom: true}
-	err = GetCustomProfileByProfileName(conf, profileName, ProfileParam)
+	err = GetCustomProfileByProfileName(conf, profileName, CliProfile)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_PROFILE_VALUE_CAN_NOT_BE_CUSTOM_PARAM_ERROR)))
 }
 
@@ -248,6 +248,6 @@ func TestCustomParamPlaintextStorage(t *testing.T) {
 	if !got {
 		return
 	}
-	assert.Equal(t, "testA", p.CustomParam["aa"].Value)
-	assert.Equal(t, "testB", p.CustomParam["bb"].Value)
+	assert.Equal(t, "testA", p.CliCustom["aa"].Value)
+	assert.Equal(t, "testB", p.CliCustom["bb"].Value)
 }

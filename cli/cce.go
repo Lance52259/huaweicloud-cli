@@ -104,7 +104,7 @@ func getRegionValue(ctx *model.Context, inputParams common.InputParams) string {
 		ctx.Command.Conf.CustomProfile.Region = regionValue.Value
 		return regionValue.Value
 	}
-	regionValue, containsRegion = inputParams[config.RegionParam]
+	regionValue, containsRegion = inputParams[config.CliRegion]
 	if containsRegion {
 		ctx.Command.Conf.CustomProfile.Region = regionValue.Value
 		return regionValue.Value
@@ -152,7 +152,7 @@ func setProfile(ctx *model.Context, regionValue *common.InputParam) error {
 	if ctx.Command.HasDomainIdParam || config.IsGlobalService {
 		domainIdKey, domainIdValue := config.GetReservedParamValue(ctx.AuthParams, config.DomainIdOldParam)
 		if domainIdKey != util.NullString {
-			ctx.DomainIdParam = domainIdValue
+			ctx.CliDomainId = domainIdValue
 			if err = ctx.Command.Profile.SetDomainId(domainIdKey, domainIdValue.
 				Value); err != nil {
 				return err
@@ -181,20 +181,20 @@ func getInputProjectId(ctx *model.Context) (systemProjectIdKey string, systemPro
 			return
 		}
 		ctx.PathParams[model.ApiParamProjectId] = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
-		ctx.ProjectIdParam = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
+		ctx.CliProjectId = &common.InputParam{Value: systemProjectIdValue, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return
 	}
 	// 从命令行获取project_id,cli-project-id,project-id
 	inputProjectId, ok := ctx.AuthParams[model.ApiParamProjectId]
 	if ctx.Command.HasProjectIdParam && ok {
-		ctx.ProjectIdParam = inputProjectId
+		ctx.CliProjectId = inputProjectId
 		systemProjectIdKey = model.ApiParamProjectId
 		systemProjectIdValue = inputProjectId.Value
 		return
 	}
 	projectIdKey, projectIdValue := config.GetReservedParamValue(ctx.AuthParams, config.ProjectIdOldParam)
 	if projectIdKey != util.NullString {
-		ctx.ProjectIdParam = projectIdValue
+		ctx.CliProjectId = projectIdValue
 		systemProjectIdKey = projectIdKey
 		systemProjectIdValue = projectIdValue.Value
 		return

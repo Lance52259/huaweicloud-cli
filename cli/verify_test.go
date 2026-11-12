@@ -177,19 +177,19 @@ func TestIsJsonInput(t *testing.T) {
 	}
 	assert.Nil(t, ctx.Command.JsonInputInfo)
 
-	ctx.InputParams = common.InputParams{config.JsonInputParam: &common.InputParam{Value: "test.json", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliJsonInput: &common.InputParam{Value: "test.json", HasParsed: true}}
 	err = isJsonInput(ctx)
 	assert.Nil(t, err)
 	if err != nil {
 		return
 	}
-	assert.Equal(t, config.JsonInputParam, ctx.Command.JsonInputInfo.JsonKey)
+	assert.Equal(t, config.CliJsonInput, ctx.Command.JsonInputInfo.JsonKey)
 	assert.Equal(t, "test.json", ctx.Command.JsonInputInfo.JsonFile)
 
 	ctx.Command.JsonInputInfo = nil
-	ctx.InputParams = common.InputParams{config.JsonInputParam: &common.InputParam{Value: util.NullString, HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliJsonInput: &common.InputParam{Value: util.NullString, HasParsed: true}}
 	err = isJsonInput(ctx)
-	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.JsonInputParam)))
+	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_VALUE_IS_EMPTY_ERROR, config.CliJsonInput)))
 	assert.Nil(t, ctx.Command.JsonInputInfo)
 
 	ctx.InputParams = common.InputParams{"paramKey": &common.InputParam{Value: "paramValue", HasParsed: true}}
@@ -206,7 +206,7 @@ func TestCheckRequiredParam_TotalMatch(t *testing.T) {
 	}
 	ctx.Command.Operation = "CreateVpc/v2"
 	ctx.Command.Service = "VPC"
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliRegion: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	ctx.Command.IsMultipleVersion = true
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
@@ -260,7 +260,7 @@ func TestCheckRequiredParam_JsonInput(t *testing.T) {
 	ctx.Command.Service = "VPC"
 	ctx.Command.Operation = "CreateVpc/v2"
 	ctx.Command.IsMultipleVersion = true
-	ctx.InputParams = common.InputParams{config.RegionParam: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
+	ctx.InputParams = common.InputParams{config.CliRegion: &common.InputParam{Value: "cn-north-4", HasParsed: true}}
 	region, err := constructCommand(ctx)
 	assert.Nil(t, err)
 	if err != nil {
@@ -314,26 +314,26 @@ func TestGetContentTypeParam(t *testing.T) {
 
 func TestShuffleInputParams(t *testing.T) {
 	inputs := []string{util.CliShortName, util.ParamPrefix + util.Debug,
-		util.ParamPrefix + config.RegionParam + util.EqualSign + "test", "vpc", util.ParamPrefix + util.DryRun, "ListVpcs"}
+		util.ParamPrefix + config.CliRegion + util.EqualSign + "test", "vpc", util.ParamPrefix + util.DryRun, "ListVpcs"}
 	ShuffleInputParams(inputs)
 	except := []string{util.CliShortName, "vpc", "ListVpcs"}
 	assert.Equal(t, except, inputs[:3])
 }
 
 func TestCheckDuplicateParam(t *testing.T) {
-	err := CheckDuplicateParam([]string{util.ParamPrefix + config.RegionParam + util.EqualSign + "test"})
+	err := CheckDuplicateParam([]string{util.ParamPrefix + config.CliRegion + util.EqualSign + "test"})
 	assert.Nil(t, err)
 
-	inputs := []string{util.ParamPrefix + config.RegionParam + util.EqualSign + "test", util.ParamYes, util.ParamPrefix + util.Debug,
-		util.ParamPrefix + config.ProjectIdParam + util.EqualSign + "test"}
+	inputs := []string{util.ParamPrefix + config.CliRegion + util.EqualSign + "test", util.ParamYes, util.ParamPrefix + util.Debug,
+		util.ParamPrefix + config.CliProjectId + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	assert.Nil(t, err)
 
-	inputs = []string{util.ParamPrefix + config.RegionParam + util.EqualSign + "test2",
-		util.ParamPrefix + config.ProjectIdParam + util.EqualSign + "test", util.ParamPrefix + config.RegionParam + util.EqualSign + "test1"}
+	inputs = []string{util.ParamPrefix + config.CliRegion + util.EqualSign + "test2",
+		util.ParamPrefix + config.CliProjectId + util.EqualSign + "test", util.ParamPrefix + config.CliRegion + util.EqualSign + "test1"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR,
-		config.RegionParam, util.GetSupportUrl(util.JsonInputSupport))))
+		config.CliRegion, util.GetSupportUrl(util.JsonInputSupport))))
 
 	inputs = []string{"--server_id=XXX", util.ParamPrefix + util.Debug, "--server_id=XXX"}
 	err = CheckDuplicateParam(inputs)
@@ -345,26 +345,26 @@ func TestCheckDuplicateParam(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR,
 		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliName)))
 
-	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionParam + util.EqualSign + `"br-iaas-odin1"`,
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.CliRegion + util.EqualSign + `"br-iaas-odin1"`,
 		"--X-Access-Token=abcdefghj"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.RegionParam + util.EqualSign + `"br-iaas-odin1"`,
+	inputs = []string{`--download-path="C:\Downloads\aa\ ` + util.ParamPrefix + config.CliRegion + util.EqualSign + `"br-iaas-odin1"`,
 		util.ParamPrefix + config.SecretKeyOldParam + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_SPEIC_QUOTE_ERROR)))
 
-	inputs = []string{util.ParamPrefix + config.RegionParam + util.EqualSign + "test", util.ParamPrefix + util.Debug,
-		util.ParamPrefix + util.Debug, util.ParamPrefix + config.ProjectIdParam + util.EqualSign + "test"}
+	inputs = []string{util.ParamPrefix + config.CliRegion + util.EqualSign + "test", util.ParamPrefix + util.Debug,
+		util.ParamPrefix + util.Debug, util.ParamPrefix + config.CliProjectId + util.EqualSign + "test"}
 	err = CheckDuplicateParam(inputs)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithOneParam(util.MSG_PARAM_DUPLICATE_ERROR, util.ParamPrefix+util.Debug)))
 }
 
 func TestHandleDuplicateParamError(t *testing.T) {
-	err := handleDuplicateParamError(config.RegionParam)
+	err := handleDuplicateParamError(config.CliRegion)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_RESERVED_PARAM_WITH_CLI_DUPLICATE_ERROR,
-		config.RegionParam, util.GetSupportUrl(util.JsonInputSupport))))
+		config.CliRegion, util.GetSupportUrl(util.JsonInputSupport))))
 	err = handleDuplicateParamError(config.RegionOldParam)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_RESERVED_PARAM_DUPLICATE_ERROR,
 		config.RegionOldParam, config.ReservedParamLib[config.RegionOldParam], util.CliName)))

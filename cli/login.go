@@ -40,9 +40,9 @@ func buildAgTokenMap(paramMap map[string]string) {
 	if paramMap == nil {
 		paramMap = make(map[string]string)
 	}
-	paramMap[config.AgDomainId] = identityAgencyDomainId
-	paramMap[config.AgDomainName] = identityAgencyDomainName
-	paramMap[config.AgName] = identityAgencyName
+	paramMap[config.CliAgDomainId] = identityAgencyDomainId
+	paramMap[config.CliAgDomainName] = identityAgencyDomainName
+	paramMap[config.CliAgName] = identityAgencyName
 	paramMap[config.ProjectIdOldParam] = projectIdScope
 	paramMap[config.RegionOldParam] = projectNameScope
 }
@@ -76,7 +76,7 @@ func buildAuthScopeParam(params common.InputParams, hasProjectIdParam bool, para
 		params[paramMap[config.RegionOldParam]] = &common.InputParam{Value: profile.Region, IsCustom: false, IsEncrypt: false, HasParsed: true}
 		return nil
 	}
-	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.RegionParam))
+	return errors.New(util.GetMessageWithOneParam(util.MSG_PARAM_REQUIRED_MISSING_ERROR, config.CliRegion))
 }
 
 func replaceObtainTokenParam(certParam common.InputParams, profile *config.Profile, hasProjectIdParam, forAgency bool) (common.InputParams, error) {
@@ -103,11 +103,11 @@ func replaceExchangeTokenParam(profile *config.Profile, hasProjectIdParam bool) 
 	// 添加token信息
 	tempToken, err := profile.GetToken()
 	if err != nil {
-		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.XAuthTokenParam, err.Error()))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_INVALID_PROFILE_VALUE_ERROR, config.CliXAuthToken, err.Error()))
 	}
 
 	if tempToken == nil {
-		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.XAuthTokenParam))
+		return params, errors.New(util.GetMessageWithTwoParam(util.MSG_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, string(common.XAuthToken), config.CliXAuthToken))
 	}
 
 	paramMap := make(map[string]string)
@@ -318,7 +318,7 @@ func exchangeCurrentToken(ctx *model.Context, profile *config.Profile) error {
 	}
 	exchangeTokenCtx := model.NewMiddleContext(ctx.Command.Conf, profile)
 	// 已指定X-Project-Id请求头参数时，直接使用用户指定参数换取对应权限的token
-	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.XProjectIdParam)
+	_, projectIdValue := config.GetReservedParamValue(ctx.Options, config.CliXProjectId)
 	if projectIdValue.Value != util.NullString {
 		err := exchangeTokenCtx.Command.Profile.SetProjectId(model.ApiParamProjectId, projectIdValue.Value)
 		if err != nil {
@@ -514,13 +514,13 @@ func allParamForAccountExist(certParams common.InputParams) error {
 	dmKey, _ := config.GetReservedParamValue(certParams, config.DomainOldParam)
 	if unKey == util.NullString || pwdKey == util.NullString || dmKey == util.NullString {
 		if unKey == util.NullString {
-			unKey = config.UserNameParam
+			unKey = config.CliUserName
 		}
 		if pwdKey == util.NullString {
-			pwdKey = config.PasswordParam
+			pwdKey = config.CliPassword
 		}
 		if dmKey == util.NullString {
-			dmKey = config.DomainParam
+			dmKey = config.CliDomain
 		}
 		return util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_PARAM_MUST_COMBINE_ERROR, unKey+util.Comma+pwdKey+util.Comma+dmKey))
 	}

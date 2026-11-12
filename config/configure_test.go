@@ -92,7 +92,7 @@ func TestConfiguration_getProfile(t *testing.T) {
 	assert.Equal(t, defaultP, p)
 	p, isExist = c.GetProfile("test")
 	assert.False(t, isExist)
-	assert.Equal(t, Profile{ProfileName: "test", SkipSecureVerify: util.FalseStr, config: c}, p)
+	assert.Equal(t, Profile{ProfileName: "test", CliSkipSecureVerify: util.FalseStr, config: c}, p)
 }
 
 // TestNoConfigExistError 验证 NoConfigExistError 判断配置不存在错误消息
@@ -136,7 +136,7 @@ func createConfigurationForTest(paramMap common.InputParams) (*configuration, er
 	if err != nil {
 		return nil, err
 	}
-	profileName, ok := paramMap[ProfileParam]
+	profileName, ok := paramMap[CliProfile]
 	if !ok {
 		profileName, _ = paramMap[ProfileOldParam]
 	}
@@ -150,7 +150,7 @@ func getConfigurationAndOriginProfileForTest(paramMap common.InputParams) (*conf
 		return c, p, err
 	}
 	var got bool
-	profileName, ok := paramMap[ProfileParam]
+	profileName, ok := paramMap[CliProfile]
 	if !ok {
 		profileName, _ = paramMap[ProfileOldParam]
 	}
@@ -183,7 +183,7 @@ func TestReadConfigureFile(t *testing.T) {
 
 // TestSourceProfileValid_ConfErr 验证 SourceProfileValid 在配置错误和配置不存在时的返回
 func TestSourceProfileValid_ConfErr(t *testing.T) {
-	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	params := common.InputParams{CliProfile: &common.InputParam{Value: "test", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError("test err")}
 	_, err := SourceProfileValid(conf, params, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, "test err"))
@@ -194,7 +194,7 @@ func TestSourceProfileValid_ConfErr(t *testing.T) {
 
 // TestSourceProfileValid 验证 SourceProfileValid 对自身引用、不存在、agency 模式、空 AK/SK 的校验
 func TestSourceProfileValid(t *testing.T) {
-	params := common.InputParams{ProfileParam: &common.InputParam{Value: "test", HasParsed: true}}
+	params := common.InputParams{CliProfile: &common.InputParam{Value: "test", HasParsed: true}}
 	c, err := createConfigurationForTest(buildConfigParamMap())
 	assert.Nil(t, err)
 	if err != nil {
@@ -208,11 +208,11 @@ func TestSourceProfileValid(t *testing.T) {
 	assert.Equal(t, err.(util.CliErrorType).GetErrorMessage(), fmt.Sprint(util.UseError,
 		util.GetMessageWithOneParam(util.MSG_CONFIG_PROFILE_NOT_EXIST_ERROR, "testA")))
 
-	sourceProfileMap := common.InputParams{ProfileParam: &common.InputParam{Value: "testA", HasParsed: true},
-		ModeParam: &common.InputParam{Value: string(common.Agency), HasParsed: true}, RegionParam: &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		AgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
-		AgName:     &common.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
-		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap := common.InputParams{CliProfile: &common.InputParam{Value: "testA", HasParsed: true},
+		CliMode: &common.InputParam{Value: string(common.Agency), HasParsed: true}, CliRegion: &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		CliAgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		CliAgName:     &common.InputParam{Value: "testB", HasParsed: true}, CliSourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
+		CliProjectId: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, "testA", sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -222,8 +222,8 @@ func TestSourceProfileValid(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_SOURCE_PROFILE_CAN_NOT_BE_AGENCY_MODE_ERROR,
 		string(common.Agency), "testA")))
 
-	sourceProfileMap[ModeParam].Value = string(common.AkSk)
-	delete(sourceProfileMap, ProfileParam)
+	sourceProfileMap[CliMode].Value = string(common.AkSk)
+	delete(sourceProfileMap, CliProfile)
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -231,11 +231,11 @@ func TestSourceProfileValid(t *testing.T) {
 	}
 	_, err = SourceProfileValid(conf, params, "testA")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		"testA", string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
+		"testA", string(common.AkSk), CliAccessKey+util.Comma+CliSecretKey)))
 
-	sourceProfileMap = common.InputParams{ModeParam: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
-		RegionParam:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
-		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+	sourceProfileMap = common.InputParams{CliMode: &common.InputParam{Value: string(common.EcsAgency), HasParsed: true},
+		CliRegion:    &common.InputParam{Value: "cn-north-1", HasParsed: true},
+		CliProjectId: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 	err = ModifyProfile(conf.Configuration, util.NullString, sourceProfileMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -341,7 +341,7 @@ func TestSetGlobalVarsByConfigureAndCheck_LanguageError(t *testing.T) {
 	c.Language = "test"
 	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, CliLang)))
 }
 
 // TestSetGlobalVarsByConfigureAndCheck_WarningError 验证 SetGlobalVarsByConfigureAndCheck 在 warning 无效时返回错误，且 warn 模式下恢复
@@ -350,7 +350,7 @@ func TestSetGlobalVarsByConfigureAndCheck_WarningError(t *testing.T) {
 	c.Warning = "test"
 	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
+		"warning", util.BracketJoined(BoolValueList), util.CliShortName, CliWarning)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	if err != nil {
@@ -366,7 +366,7 @@ func TestSetGlobalVarsByConfigureAndCheck_AgreePrivacyError(t *testing.T) {
 	c.AgreePrivacy = "test"
 	err := c.SetGlobalVarsByConfigureAndCheck(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, CliAgreePrivacyStatement)))
 	err = c.SetGlobalVarsByConfigureAndCheck(true)
 	assert.Nil(t, err)
 	util.RemovePath(common.MetaOrigin)
@@ -381,7 +381,7 @@ func TestCheckAndSetLang(t *testing.T) {
 	c.Language = "test"
 	err = c.checkAndSetLang(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"language", util.BracketJoined(GetLangList()), util.CliShortName, LangParam)))
+		"language", util.BracketJoined(GetLangList()), util.CliShortName, CliLang)))
 	err = c.checkAndSetLang(true)
 	assert.Nil(t, err)
 }
@@ -394,7 +394,7 @@ func TestCheckAndSetWarnMode(t *testing.T) {
 	c.Warning = "test"
 	err = c.checkAndSetWarnMode(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"warning", util.BracketJoined(BoolValueList), util.CliShortName, WarningParam)))
+		"warning", util.BracketJoined(BoolValueList), util.CliShortName, CliWarning)))
 	err = c.checkAndSetWarnMode(true)
 	assert.Nil(t, err)
 }
@@ -407,7 +407,7 @@ func TestCheckAgreePrivacy(t *testing.T) {
 	c.AgreePrivacy = "test"
 	err = c.checkAgreePrivacy(false)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithFourParam(util.MSG_CONFIG_PROPERTY_VALUE_UNSUPPORT_ERROR,
-		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, AgreePrivacyStatement)))
+		"agreePrivacy", util.BracketJoined(BoolValueList), util.CliShortName, CliAgreePrivacyStatement)))
 	err = c.checkAndSetWarnMode(true)
 	assert.Nil(t, err)
 }
@@ -447,9 +447,9 @@ func TestModifyCommonConfig(t *testing.T) {
 		return
 	}
 	inputParam := common.InputParams{
-		LangParam:             &common.InputParam{Value: util.LangCn, HasParsed: true},
-		AgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
-		WarningParam:          &common.InputParam{Value: util.FalseStr, HasParsed: true}}
+		CliLang:                  &common.InputParam{Value: util.LangCn, HasParsed: true},
+		CliAgreePrivacyStatement: &common.InputParam{Value: util.TrueStr, HasParsed: true},
+		CliWarning:               &common.InputParam{Value: util.FalseStr, HasParsed: true}}
 	err = c.modifyCommonConfig(inputParam)
 	assert.Nil(t, err)
 	assert.Equal(t, util.LangCn, c.Language)
@@ -633,11 +633,11 @@ func TestSetConfigure_InteractiveModeTrue(t *testing.T) {
 // TestSetProfileContent_Agency 验证 setProfileContent 对 agency 模式 profile 的操作
 func TestSetProfileContent_Agency(t *testing.T) {
 	paramMap := common.InputParams{
-		ModeParam:   &common.InputParam{Value: string(common.Agency), HasParsed: true},
-		RegionParam: &common.InputParam{Value: "cn-north-7", HasParsed: true},
-		AgDomainId:  &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
-		AgName:      &common.InputParam{Value: "testB", HasParsed: true}, SourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
-		ProjectIdParam: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
+		CliMode:       &common.InputParam{Value: string(common.Agency), HasParsed: true},
+		CliRegion:     &common.InputParam{Value: "cn-north-7", HasParsed: true},
+		CliAgDomainId: &common.InputParam{Value: "testDomainIdValueForNormalLength", HasParsed: true},
+		CliAgName:     &common.InputParam{Value: "testB", HasParsed: true}, CliSourceProfile: &common.InputParam{Value: "testC", HasParsed: true},
+		CliProjectId: &common.InputParam{Value: "testProjectIdValueOfNormalLength", HasParsed: true}}
 
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err := conf.setProfileContent(paramMap)
@@ -673,7 +673,7 @@ func TestSetProfileContent(t *testing.T) {
 	p.SetConfiguration(conf.Configuration)
 	err = p.SetAkAndSk([]byte(p.AccessKeyId), []byte(p.SecretAccessKey))
 	assert.Nil(t, err)
-	p.SkipSecureVerify = util.TrueStr
+	p.CliSkipSecureVerify = util.TrueStr
 	newC.addProfile(p)
 	assert.Equal(t, newC.CurrentProfile, conf.Configuration.CurrentProfile)
 	assert.Equal(t, newC.Language, conf.Configuration.Language)
@@ -713,7 +713,7 @@ func TestSetProfileContent(t *testing.T) {
 // TestDeleteConfigure_OneProfile 验证 DeleteConfigure 在多种条件下（GetErr、空 profile 名、CloudShell、custom 参数）删除单个 profile 的行为
 func TestDeleteConfigure_OneProfile(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: DefaultStr, HasParsed: true},
-		XAuthTokenParam: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true}}
+		CliXAuthToken: &common.InputParam{Value: "TESTACCESSKEYVALUE01", HasParsed: true}}
 	conf := &Conf{GetErr: util.UseTagError(util.GetMessageWithOneParam(util.MSG_CONFIG_NOT_EXIST_ERROR, util.CliShortName))}
 	err := conf.setProfileContent(paramMap)
 	assert.Nil(t, err)
@@ -779,7 +779,7 @@ func TestDeleteConfigure_MultipleProfiles(t *testing.T) {
 	assert.Nil(t, err)
 	testProfile.ConnectTimeout = 5
 	testProfile.ReadTimeout = 10
-	testProfile.SkipSecureVerify = util.TrueStr
+	testProfile.CliSkipSecureVerify = util.TrueStr
 	if assert.Len(t, conf.Configuration.Profiles, 1) {
 		actualP := conf.Configuration.Profiles[0]
 		assert.Equal(t, testProfile.ProfileName, actualP.ProfileName)
@@ -917,7 +917,7 @@ func TestListConfigure_Custom(t *testing.T) {
 // TestListConfigure_Cn 验证 ListConfigure 在 cn 下输出完整的 V2 配置 JSON
 func TestListConfigure_Cn(t *testing.T) {
 	paramMap := common.InputParams{ProfileOldParam: &common.InputParam{Value: "test", HasParsed: true},
-		RegionOldParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}, XAuthTokenParam: &common.InputParam{Value: "TestTK", HasParsed: true},
+		RegionOldParam: &common.InputParam{Value: "cn-north-7", HasParsed: true}, CliXAuthToken: &common.InputParam{Value: "TestTK", HasParsed: true},
 		AccessKeyOldParam: &common.InputParam{Value: randomAccessKey(), HasParsed: true}, SecretKeyOldParam: &common.InputParam{Value: randomSecretAccessKey(), HasParsed: true}}
 	c, err := createConfigurationForTest(paramMap)
 	assert.Nil(t, err)
@@ -1068,14 +1068,14 @@ func TestNeedSsoLogin_NoSsoParamInCommand(t *testing.T) {
 // TestNeedSsoLogin_ProfileNotExist 验证当前profile不存在时返回false
 func TestNeedSsoLogin_ProfileNotExist(t *testing.T) {
 	c := &configuration{CurrentProfile: "notExist"}
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.False(t, needSsoLogin(c, paramMap))
 }
 
 // TestNeedSsoLogin_SsoAuthNil 验证SsoAuth为nil时返回true
 func TestNeedSsoLogin_SsoAuthNil(t *testing.T) {
 	c := newSsoNeedLoginConfiguration(Profile{ProfileName: "default", SsoParam: &SsoParam{AccountName: "acct", PermissionSetName: "ps"}})
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1083,7 +1083,7 @@ func TestNeedSsoLogin_SsoAuthNil(t *testing.T) {
 func TestNeedSsoLogin_SsoAuthNotNilButSsoParamNil(t *testing.T) {
 	p := Profile{ProfileName: "default", SsoAuth: &SsoAuth{}}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.NotPanics(t, func() {
 		assert.True(t, needSsoLogin(c, paramMap))
 	})
@@ -1097,7 +1097,7 @@ func TestNeedSsoLogin_AccountAndAccountNameNotSet(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: util.NullString, PermissionSetName: "ps"},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoAccountName: &common.InputParam{Value: "acct", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoAccountName: &common.InputParam{Value: "acct", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1109,7 +1109,7 @@ func TestNeedSsoLogin_AgencyAndPermissionSetNotSet(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: "acct", PermissionSetName: util.NullString},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoPermissionSetName: &common.InputParam{Value: "ps", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoPermissionSetName: &common.InputParam{Value: "ps", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1121,7 +1121,7 @@ func TestNeedSsoLogin_AccessTokenResultNil(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: "acct", PermissionSetName: "ps"},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1133,7 +1133,7 @@ func TestNeedSsoLogin_AccessTokenEmpty(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: "acct", PermissionSetName: "ps"},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1145,7 +1145,7 @@ func TestNeedSsoLogin_AccessTokenExpiresAtEmpty(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: "acct", PermissionSetName: "ps"},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.True(t, needSsoLogin(c, paramMap))
 }
 
@@ -1157,7 +1157,7 @@ func TestNeedSsoLogin_ValidSsoAuth(t *testing.T) {
 		SsoParam:    &SsoParam{AccountName: "acct", PermissionSetName: "ps"},
 	}
 	c := newSsoNeedLoginConfiguration(p)
-	paramMap := common.InputParams{SsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
+	paramMap := common.InputParams{CliSsoStartUrl: &common.InputParam{Value: "https://example.com", HasParsed: true}}
 	assert.False(t, needSsoLogin(c, paramMap))
 }
 

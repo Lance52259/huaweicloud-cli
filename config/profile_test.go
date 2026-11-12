@@ -59,35 +59,35 @@ func TestSetSsoParams_Null_String(t *testing.T) {
 }
 
 func TestSetSsoParams_Sso_Param_Not_Nil(t *testing.T) {
-	p := Profile{SsoParam: &SsoParam{StartUrl: "test", SsoRegion: "test", AccountName: "test", PermissionSetName: "test"}}
+	p := Profile{SsoParam: &SsoParam{StartUrl: "test", CliSsoRegion: "test", AccountName: "test", PermissionSetName: "test"}}
 	p.setSsoParams("start_url", "sso_region", "account_name", "permission_set_name")
 	assert.Equal(t, "start_url", p.SsoParam.StartUrl)
-	assert.Equal(t, "sso_region", p.SsoParam.SsoRegion)
+	assert.Equal(t, "sso_region", p.SsoParam.CliSsoRegion)
 	assert.Equal(t, "account_name", p.SsoParam.AccountName)
 	assert.Equal(t, "permission_set_name", p.SsoParam.PermissionSetName)
 }
 
 func TestSetSsoParams_Sso_Param_And_Profile_Not_Nil(t *testing.T) {
-	p := Profile{SsoParam: &SsoParam{StartUrl: "test", SsoRegion: "test", AccountName: "test", PermissionSetName: "test"}}
+	p := Profile{SsoParam: &SsoParam{StartUrl: "test", CliSsoRegion: "test", AccountName: "test", PermissionSetName: "test"}}
 	p.setSsoParams("start_url", "sso_region", "account_name", "permission_set_name")
 	assert.Equal(t, "start_url", p.SsoParam.StartUrl)
-	assert.Equal(t, "sso_region", p.SsoParam.SsoRegion)
+	assert.Equal(t, "sso_region", p.SsoParam.CliSsoRegion)
 	assert.Equal(t, "account_name", p.SsoParam.AccountName)
 	assert.Equal(t, "permission_set_name", p.SsoParam.PermissionSetName)
 }
 
 func TestSetAuthMode(t *testing.T) {
 	p := Profile{}
-	err := p.SetAuthMode(ModeParam, util.NullString)
+	err := p.SetAuthMode(CliMode, util.NullString)
 	assert.Nil(t, err)
 	assert.Empty(t, p.AuthMode)
 
-	err = p.SetAuthMode(ModeParam, "test")
+	err = p.SetAuthMode(CliMode, "test")
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		ModeParam, util.BracketJoined(GetShowModeList()))))
+		CliMode, util.BracketJoined(GetShowModeList()))))
 	assert.Empty(t, p.AuthMode)
 
-	err = p.SetAuthMode(ModeParam, string(common.AkSk))
+	err = p.SetAuthMode(CliMode, string(common.AkSk))
 	assert.Nil(t, err)
 	assert.Equal(t, common.AkSk, p.AuthMode)
 }
@@ -132,26 +132,26 @@ func TestSetConnectTimeout(t *testing.T) {
 
 func TestSetSkpSecureVerify(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
-	err := p.SetSkpSecureVerify(SecretKeyParam, util.NullString, true)
+	err := p.SetSkpSecureVerify(CliSecretKey, util.NullString, true)
 	assert.Nil(t, err)
 
-	err = p.SetSkpSecureVerify(SecretKeyParam, "test", true)
+	err = p.SetSkpSecureVerify(CliSecretKey, "test", true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		SecretKeyParam, util.BracketJoined(BoolValueList))))
+		CliSecretKey, util.BracketJoined(BoolValueList))))
 
-	err = p.SetSkpSecureVerify(SecretKeyParam, util.TrueStr, true)
+	err = p.SetSkpSecureVerify(CliSecretKey, util.TrueStr, true)
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessage(util.MSG_INVALID_PARAMETER)))
 
-	p.SkipSecureVerify = util.TrueStr
-	err = p.SetSkpSecureVerify(SecretKeyParam, util.FalseStr, true)
+	p.CliSkipSecureVerify = util.TrueStr
+	err = p.SetSkpSecureVerify(CliSecretKey, util.FalseStr, true)
 	assert.Nil(t, err)
-	assert.Equal(t, util.FalseStr, p.SkipSecureVerify)
+	assert.Equal(t, util.FalseStr, p.CliSkipSecureVerify)
 }
 
 func TestSetRetryCount(t *testing.T) {
 	p := Profile{ProfileName: DefaultStr}
 	retryCountParamValue := &common.InputParam{Value: util.NullString}
-	err := p.SetRetryCount(RetryCountParam, retryCountParamValue)
+	err := p.SetRetryCount(CliRetryCount, retryCountParamValue)
 	assert.Nil(t, err)
 	assert.Equal(t, minRetryCount, p.RetryCount)
 
@@ -269,21 +269,21 @@ func TestProfile_IsAgValid_No_Agency_Name_And_No_Source_Profile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.Agency),
-				AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))))
+				CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile)))))
 }
 
 func TestProfile_IsAgValid_No_Agency_Name_And_Has_Source_Profile(t *testing.T) {
 	p := &Profile{
-		ProfileName:    "test",
-		AgencyDomainId: "AgencyDomainId",
-		SourceProfile:  "SourceProfile",
-		AuthMode:       common.Agency,
+		ProfileName:      "test",
+		AgencyDomainId:   "AgencyDomainId",
+		CliSourceProfile: "CliSourceProfile",
+		AuthMode:         common.Agency,
 	}
 	err := p.isAgValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName)))))
+				string(common.Agency), CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName)))))
 }
 
 func TestProfile_IsAgValid_Has_Agency_Name_And_No_Source_Profile(t *testing.T) {
@@ -297,16 +297,16 @@ func TestProfile_IsAgValid_Has_Agency_Name_And_No_Source_Profile(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-				string(common.Agency), SourceProfile)))))
+				string(common.Agency), CliSourceProfile)))))
 }
 
 func TestProfile_IsAgValid_Has_Agency_Name_And_Has_Source_Profile(t *testing.T) {
 	p := &Profile{
-		ProfileName:    "test",
-		AgencyDomainId: "AgencyDomainId",
-		AgencyName:     "AgencyName",
-		SourceProfile:  "SourceProfile",
-		AuthMode:       common.Agency,
+		ProfileName:      "test",
+		AgencyDomainId:   "AgencyDomainId",
+		AgencyName:       "AgencyName",
+		CliSourceProfile: "CliSourceProfile",
+		AuthMode:         common.Agency,
 	}
 	err := p.isAgValid()
 	assert.Nil(t, err)
@@ -322,14 +322,14 @@ func TestProfile_IsAgValid_AssumeRoleMode(t *testing.T) {
 	util.EqualError(t, err, fmt.Sprint(util.UseError,
 		util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 			util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName, string(common.AssumeRole),
-				AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))))
+				CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile)))))
 }
 
 func TestProfile_IsSsoValid_True(t *testing.T) {
 	p := &Profile{
 		SsoParam: &SsoParam{
-			StartUrl:  "TestStartUrl",
-			SsoRegion: "TestSsoRegion",
+			StartUrl:     "TestStartUrl",
+			CliSsoRegion: "TestSsoRegion",
 		}}
 	assert.True(t, p.isSsoValid())
 }
@@ -341,7 +341,7 @@ func TestProfile_IsSsoValid_Sso_Param_Nil(t *testing.T) {
 
 func TestProfile_IsSsoValid_Sso_Param_Not_Nil_And_No_Start_Url(t *testing.T) {
 	p := &Profile{SsoParam: &SsoParam{
-		SsoRegion: "TestSsoRegion",
+		CliSsoRegion: "TestSsoRegion",
 	}}
 	assert.False(t, p.isSsoValid())
 }
@@ -356,7 +356,7 @@ func TestProfile_IsValid_Error_Auth_Mode(t *testing.T) {
 	p := &Profile{AuthMode: "test"}
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithTwoParam(util.MSG_CONFIG_ENUM_UNSUPPORT_ERROR,
-		ModeParam, util.BracketJoined(GetShowModeList()))))
+		CliMode, util.BracketJoined(GetShowModeList()))))
 }
 
 func TestProfile_IsValid_Ak_Sk_Auth_Mode_Successful(t *testing.T) {
@@ -370,7 +370,7 @@ func TestProfile_IsValid_Ak_Sk_Auth_Mode_Error(t *testing.T) {
 	p := &Profile{AuthMode: common.AkSk, AccessKeyId: "AccessKeyId"}
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		p.ProfileName, string(common.AkSk), AccessKeyParam+util.Comma+SecretKeyParam)))
+		p.ProfileName, string(common.AkSk), CliAccessKey+util.Comma+CliSecretKey)))
 }
 
 func TestProfile_IsValid_XAuthToken_Auth_Mode_Successful(t *testing.T) {
@@ -383,7 +383,7 @@ func TestProfile_IsValid_XAuthToken_Auth_Mode_Error(t *testing.T) {
 	p := &Profile{AuthMode: common.XAuthToken}
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR,
-		p.ProfileName, string(common.XAuthToken), XAuthTokenParam)))
+		p.ProfileName, string(common.XAuthToken), CliXAuthToken)))
 }
 
 func TestProfile_IsValid_Agency_Auth_Mode_Error(t *testing.T) {
@@ -391,11 +391,11 @@ func TestProfile_IsValid_Agency_Auth_Mode_Error(t *testing.T) {
 	err := p.IsValid()
 	util.EqualError(t, err, fmt.Sprint(util.UseError, util.UseTagError(util.GetMessageWithOneParam(util.MSG_AGENCY_PARAM_MISSED_ERROR,
 		util.GetMessageWithThreeParam(util.MSG_SPECIFIED_PROFILE_AUTH_MODE_PARAM_EMPTY_ERROR, p.ProfileName,
-			string(common.Agency), AgDomainId+util.RefSeparator+AgDomainName+util.Comma+AgName+util.Comma+SourceProfile)))))
+			string(common.Agency), CliAgDomainId+util.RefSeparator+CliAgDomainName+util.Comma+CliAgName+util.Comma+CliSourceProfile)))))
 }
 
 func TestProfile_IsValid_Agency_Auth_Mode_Successful(t *testing.T) {
-	p := &Profile{AuthMode: common.Agency, AgencyDomainName: "test", AgencyName: "test01", SourceProfile: "test"}
+	p := &Profile{AuthMode: common.Agency, AgencyDomainName: "test", AgencyName: "test01", CliSourceProfile: "test"}
 	err := p.IsValid()
 	assert.Nil(t, err)
 }
@@ -523,7 +523,7 @@ var tokenParamMap = common.InputParams{
 func createProfileForTest(paramMap common.InputParams) (Profile, error) {
 	var p Profile
 	var got bool
-	profileName, ok := paramMap[ProfileParam]
+	profileName, ok := paramMap[CliProfile]
 	if !ok {
 		profileName, ok = paramMap[ProfileOldParam]
 	}
@@ -868,7 +868,7 @@ func TestGetSK_NullString(t *testing.T) {
 
 func TestGetSecToken(t *testing.T) {
 	paramMap := buildConfigParamMap()
-	paramMap[SecurityTokenParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	paramMap[CliSecurityToken] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {
@@ -881,7 +881,7 @@ func TestGetSecToken(t *testing.T) {
 
 func TestGetSecToken_Plaintext(t *testing.T) {
 	paramMap := buildConfigParamMap()
-	paramMap[SecurityTokenParam] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
+	paramMap[CliSecurityToken] = &common.InputParam{Value: "testSecurityToken", HasParsed: true}
 	p, err := createProfileForTest(paramMap)
 	assert.Nil(t, err)
 	if err != nil {

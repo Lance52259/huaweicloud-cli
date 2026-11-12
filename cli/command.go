@@ -108,7 +108,7 @@ func printOperationMethod(method string, write io.Writer) {
 
 func printOperationParams(cmd *model.Command, write io.Writer) {
 	var params []string
-	paramInfo := "--cli-region\n    required\tstring\t" + getRegionOrProjectUsage(config.RegionParam)
+	paramInfo := "--cli-region\n    required\tstring\t" + getRegionOrProjectUsage(config.CliRegion)
 	params = append(params, paramInfo)
 	paramsLib := cmd.Params
 	sort.Sort(model.ParamSlice(paramsLib))
