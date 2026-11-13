@@ -109,6 +109,33 @@ func TestPrintServiceOperations(t *testing.T) {
 	write.Reset()
 }
 
+func TestPrintServiceRegions(t *testing.T) {
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	testCommand.Service = "ecs"
+	printServiceRegions(testCommand, write)
+	assert.Contains(t, write.String(), "Available Regions:")
+	if !util.IsWindows() {
+		assert.Contains(t, write.String(), "cn-north-4")
+	}
+	write.Reset()
+}
+
+func TestPrintServiceRegions_Error(t *testing.T) {
+	testCommand, err := buildCommandForTest()
+	assert.Nil(t, err)
+	if err != nil {
+		return
+	}
+	testCommand.Service = "NotExistService"
+	printServiceRegions(testCommand, write)
+	assert.NotContains(t, write.String(), "Available Regions:")
+	write.Reset()
+}
+
 func TestGetParamMessage(t *testing.T) {
 	operationList := &model.OperationList{
 		IsMultiple: true,

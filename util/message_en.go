@@ -504,3 +504,8 @@ func skeletonDictEN() {
 	dictEN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "---------------------------------Delete this line and the following parameter description after completing the skeleton---------------------------------"
 	dictEN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "Generate skeleton in JSON format canceled."
 }
+
+func requestDictEN() {
+	dictEN[MSG_GET_SERVICE_ENDPOINTS_FAILED] = "Failed to get service endpoints: %s"
+	dictEN[MSG_CLOSE_REQUEST_BODY_FAILED] = "Failed to close request body: %s"
+}

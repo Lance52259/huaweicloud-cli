@@ -67,7 +67,7 @@ func displayAvailableServices(ctx *model.Context) {
 	}
 	services := removeDupService(serviceDefinitionList)
 	sort.Strings(services)
-	if err = sliceColumnPrint(services); err != nil {
+	if err = sliceColumnPrint(ctx.Write, services); err != nil {
 		for _, serviceStr := range services {
 			util.WritePrint(ctx.Write, "%s%s\n", util.SpaceStr, serviceStr)
 		}
@@ -225,7 +225,7 @@ func AssociationService(write io.Writer, cmd *model.Command, operations *model.O
 	if len(serviceParamSlice) > 0 {
 		fmt.Printf("%s\n\n", util.GetMessage(util.MSG_ASSOCIATION_OPERATIONS_TIPS))
 		sort.Strings(serviceParamSlice)
-		err := sliceColumnPrint(serviceParamSlice)
+		err := sliceColumnPrint(write, serviceParamSlice)
 		if err != nil {
 			for _, serviceParam := range serviceParamSlice {
 				util.NoteWrite(write, util.SpaceStr+serviceParam)

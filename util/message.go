@@ -54,6 +54,8 @@ func initMsg() {
 	outPutParamDictEN()
 	paramDictCN()
 	paramDictEN()
+	requestDictCN()
+	requestDictEN()
 	secureDictCN()
 	secureDictEN()
 	skeletonDictCN()

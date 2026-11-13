@@ -45,13 +45,36 @@ func printServiceOperations(cmd *model.Command, write io.Writer) {
 		operationList = append(operationList, getHcopenOperate()...)
 	}
 	util.WritePrint(write, "%s\n", "Available Operations:")
-	if err = sliceColumnPrint(operationList); err != nil {
+	if err = sliceColumnPrint(write, operationList); err != nil {
 		for _, operation := range operationList {
 			util.NoteWrite(write, util.SpaceStr+operation)
 		}
 	}
+	printServiceRegions(cmd, write)
 	util.InfoWrite(write, util.NewlineSeparator+util.GetMessageWithTwoParam(util.MSG_OPERATION_HELP_TIPS,
 		util.CliShortName, cmd.Service))
+}
+
+func printServiceRegions(cmd *model.Command, write io.Writer) {
+	endpointList, err := resource.GetMetaReader().GetServiceEndpoints(cmd)
+	if err != nil {
+		util.CliLogWarning(util.GetMessageWithOneParam(util.MSG_GET_SERVICE_ENDPOINTS_FAILED, err.Error()))
+		return
+	}
+	if endpointList == nil || len(endpointList.GroupList) == 0 {
+		return
+	}
+	regions := getRegionsFromEndpoints(endpointList)
+	if len(regions) == 0 {
+		return
+	}
+	sort.Strings(regions)
+	util.WritePrint(write, "\n%s\n", "Available Regions:")
+	if err = sliceColumnPrint(write, regions); err != nil {
+		for _, region := range regions {
+			util.NoteWrite(write, util.SpaceStr+region)
+		}
+	}
 }
 
 func getParamMessage(operations *model.OperationList) []string {
@@ -171,7 +194,7 @@ func execute(ctx *model.Context, regionValue *common.InputParam) {
 	}
 }
 
-func sliceColumnPrint(services []string) error {
+func sliceColumnPrint(w io.Writer, services []string) error {
 	maxElemLen := getSliceElemMaxLen(services) + 2
 	row, cols := getPrintRowAndCol(len(services), maxElemLen)
 	if row == -1 && cols == -1 {
@@ -198,7 +221,7 @@ func sliceColumnPrint(services []string) error {
 		for j := 0; j < cols; j++ {
 			rowString += result[i][j]
 		}
-		util.Noteln(rowString)
+		util.NoteWrite(w, rowString)
 	}
 	return nil
 }

@@ -505,3 +505,8 @@ func skeletonDictCN() {
 	dictCN[MSG_JSON_SKELETON_IN_FILE_TIPS] = "--------------------------------- 骨架填写完成后,请删除此行及下列参数描述信息: ---------------------------------"
 	dictCN[MSG_JSON_SKELETON_SAVE_CANCELED_TIPS] = "已取消生成JSON格式API入参骨架"
 }
+
+func requestDictCN() {
+	dictCN[MSG_GET_SERVICE_ENDPOINTS_FAILED] = "获取服务可用区域失败:%s"
+	dictCN[MSG_CLOSE_REQUEST_BODY_FAILED] = "关闭请求体失败:%s"
+}

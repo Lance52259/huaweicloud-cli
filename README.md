@@ -99,7 +99,7 @@ hcloud ECS ListFlavors --cli-region=cn-north-4 --limit=20
 hcloud --help
 ```
 
-服务级别帮助指令：可查看某个服务支持的 API 列表（服务名不区分大小写）
+服务级别帮助指令：可查看某个服务支持的 API 列表及已支持该服务的区域列表（服务名不区分大小写）
 
 ```bash
 hcloud ECS --help
