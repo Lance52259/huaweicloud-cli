@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bytes"
+	"math"
 	"strings"
 	"testing"
 
@@ -246,8 +247,10 @@ func TestPrintOperationParams(t *testing.T) {
 	ctx.Command.Service = "HWCloudCliTest"
 	ctx.Command.ServiceCategory = "Test"
 	ctx.Command.Params = []common.InnerParam{
-		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数"},
-		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数"}}
+		{Name: []string{"limit"}, Position: model.ParamPositionBody, ParamType: string(model.BooleanType), Usage: "这是limit参数",
+			Minimum: math.MinInt64, Maximum: math.MaxInt64},
+		{Name: []string{"availability_zone"}, Position: model.ParamPositionQuery, ParamType: string(model.StringType), Usage: "这是availability_zone参数",
+			Minimum: math.MinInt64, Maximum: math.MaxInt64}}
 
 	printOperationParams(ctx.Command, write)
 	except := `Params:
