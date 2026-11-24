@@ -62,6 +62,16 @@ func IsPathExist(paths ...string) bool {
 	return false
 }
 
+// stdinReader 全局共享的 stdin 缓冲 reader，避免多次创建 reader 导致数据丢失
+var stdinReader = bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
+
+// SetStdinReader 替换全局 stdinReader，仅供测试使用，返回替换前的 reader 以便测试结束后还原
+func SetStdinReader(r *bufio.Reader) *bufio.Reader {
+	oldReader := stdinReader
+	stdinReader = r
+	return oldReader
+}
+
 // ReadUserConfirm 读取用户输入的 y/N
 func ReadUserConfirm() (bool, error) {
 	paramValueEncrypt, err := ReadPlainTextInput()
@@ -73,8 +83,7 @@ func ReadUserConfirm() (bool, error) {
 
 // ReadPlainTextInput 非匿名方式读取用户输入内容
 func ReadPlainTextInput() (string, error) {
-	reader := bufio.NewReaderSize(os.Stdin, maxInputCommandLen)
-	input, _, err := reader.ReadLine()
+	input, _, err := stdinReader.ReadLine()
 	if err != nil {
 		return NullString, err
 	}

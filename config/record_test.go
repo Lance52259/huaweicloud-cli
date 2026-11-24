@@ -2,6 +2,7 @@
 package config
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"os"
@@ -51,9 +52,11 @@ func TestConfirmAccessToNetwork(t *testing.T) {
 // 仍按"用户已同意"语义继续返回 true,并保留内存中的同意状态
 func TestAskForAgreePrivacy_SaveFailed(t *testing.T) {
 	oldStdin := os.Stdin
+	var oldStdinReader *bufio.Reader
 	oldConfigPath := common.ConfigPath
 	defer func() {
 		os.Stdin = oldStdin
+		util.SetStdinReader(oldStdinReader)
 		common.ConfigPath = oldConfigPath
 	}()
 	r, w, err := os.Pipe()
@@ -67,6 +70,7 @@ func TestAskForAgreePrivacy_SaveFailed(t *testing.T) {
 		}
 	}()
 	os.Stdin = r
+	oldStdinReader = util.SetStdinReader(bufio.NewReaderSize(r, 4096))
 	_, err = w.WriteString("y\n")
 	assert.Nil(t, err)
 	if err != nil {

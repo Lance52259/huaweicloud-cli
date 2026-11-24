@@ -4,12 +4,12 @@ package model
 
 import (
 	"encoding/xml"
-	"fmt"
+	"reflect"
+	"strings"
+
 	"hwcloudcli/common"
 	"hwcloudcli/config"
 	"hwcloudcli/util"
-	"reflect"
-	"strings"
 )
 
 type ApiRequestBodyMap map[string]interface{}
@@ -133,17 +133,17 @@ func IsSpecialServiceApi(service, operation string) (regionConflictApi, customiz
 
 // IsInCustomizeBody 交互，让用户判断当前参数是系统参数/接口参数/同时为系统参数&接口参数
 func IsInCustomizeBody(paramValue *common.InputParam, paramKey string, isCustomize bool) error {
-	var inputStr string
 	if isCustomize {
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_WITH_CUSTOMIZE_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	} else {
 		util.ConfirmationWithOutLineWrap(util.GetMessageWithFourParam(util.MSG_PARAMETER_POSITION_CONFIRM_TIPS, util.CliName, paramKey, util.ParamPrefix+paramKey, util.CliName))
 	}
 
-	if _, err := fmt.Scanln(&inputStr); err != nil {
+	inputStr, err := util.ReadPlainTextInput()
+	if err != nil {
 		return util.UseTagError(err)
 	}
-	return handleParamType(paramValue, strings.TrimSpace(inputStr), paramKey)
+	return handleParamType(paramValue, inputStr, paramKey)
 }
 
 // 根据用户交互选择的参数类型（系统参数/API参数/兼为两者）进行处理
