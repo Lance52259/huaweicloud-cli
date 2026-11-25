@@ -15,12 +15,32 @@
 ### 操作参数
 
 ```text
+  --cluster_id
+    required    string    path    集群ID，获取方式请参见[如何获取接口URI中参数](cce_02_0271.xml)。
+  --name
+    required    string    path    **参数解释：**
+    模板实例名称。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --namespace
+    required    string    path    **参数解释：**
+    模板实例所在的命名空间。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
 ```
 
 ## 请求示例
 
 ```bash
-hcloud CCE ShowAutopilotReleaseHistory/v3 --cli-profile=profileName
+hcloud CCE ShowAutopilotReleaseHistory/v3 --cli-profile=profileName --cluster_id=value --name=value --namespace=value
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。

@@ -4,7 +4,7 @@
 
 - 云服务：BMS（BMS）
 - 接口版本：v1
-- 请求方式：`POST 02 /v1/{{project_id}}/baremetalservers/action`
+- 请求方式：`POST /v1/{{project_id}}/baremetalservers/action`
 
 ## 参数说明
 

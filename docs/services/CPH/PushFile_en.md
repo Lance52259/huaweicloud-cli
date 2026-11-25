@@ -7,7 +7,7 @@ This asynchronous API is used to push a file to the cloud phone file system. The
 
 - Service: CPH (CPH)
 - API Version: v1
-- Request: `POST 01 /v1/{{project_id}}/cloud-phone/phones/commands`
+- Request: `POST /v1/{{project_id}}/cloud-phone/phones/commands`
 
 ## Options
 

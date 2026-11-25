@@ -15,6 +15,19 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 ### Operation Parameters
 
 ```text
+  --project_id
+    required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
+  --cluster_id
+    required    string    path    Cluster ID. For details about how to obtain the value, see [How to Obtain Parameters in the API URI](cce_02_0271.xml).
+  --partition_name
+    required    string    path    **Definition** 
+    Partition name
+    **Constraints** 
+    N/A 
+    **Range**
+    N/A 
+    **Default Value** 
+    N/A
   --apiVersion
     optional    string    body    **Definition** 
     API version 
@@ -127,6 +140,11 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
       },
       "publicBorderGroup": "publicBorderGroup"
     }
+  },
+  "path": {
+    "cluster_id": "value",
+    "partition_name": "value",
+    "project_id": "value"
   }
 }
 ```

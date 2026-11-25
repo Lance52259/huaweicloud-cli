@@ -7,7 +7,7 @@
 
 - 云服务：CPH（CPH）
 - 接口版本：v1
-- 请求方式：`POST 02 /v1/{{project_id}}/cloud-phone/phones/commands`
+- 请求方式：`POST /v1/{{project_id}}/cloud-phone/phones/commands`
 
 ## 参数说明
 

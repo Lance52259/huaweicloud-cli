@@ -4,7 +4,7 @@
 
 - 云服务：SFSTurbo（SFSTurbo）
 - 接口版本：v1
-- 请求方式：`POST 04 /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
+- 请求方式：`POST /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
 
 ## 参数说明
 

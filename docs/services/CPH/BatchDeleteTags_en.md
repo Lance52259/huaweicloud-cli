@@ -4,7 +4,7 @@ This API is used to delete tags.
 
 - Service: CPH (CPH)
 - API Version: v1
-- Request: `POST 01 /v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
+- Request: `POST /v1/{{project_id}}/{{resource_type}}/{{resource_id}}/tags/action`
 
 ## Options
 

@@ -5,7 +5,7 @@ The API is idempotent. When you create tags, if there are duplicate keys in the 
 
 - Service: VPC (VPC)
 - API Version: v2
-- Request: `POST 01 /v2.0/{{project_id}}/subnets/{{subnet_id}}/tags/action`
+- Request: `POST /v2.0/{{project_id}}/subnets/{{subnet_id}}/tags/action`
 
 ## Options
 

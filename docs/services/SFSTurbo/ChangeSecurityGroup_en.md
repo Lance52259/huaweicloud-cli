@@ -4,7 +4,7 @@ This API is used to change the security group associated with an SFS Turbo file 
 
 - Service: SFSTurbo (SFSTurbo)
 - API Version: v1
-- Request: `POST 01 /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
+- Request: `POST /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
 
 ## Options
 

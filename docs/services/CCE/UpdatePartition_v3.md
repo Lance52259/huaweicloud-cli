@@ -15,6 +15,19 @@
 ### 操作参数
 
 ```text
+  --project_id
+    required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
+  --cluster_id
+    required    string    path    集群ID，获取方式请参见[如何获取接口URI中参数](cce_02_0271.xml)。
+  --partition_name
+    required    string    path    **参数解释**：
+    分区名称
+    **约束限制**：
+    不涉及
+    **取值范围**：
+    不涉及
+    **默认取值**：
+    不涉及
   --apiVersion
     optional    string    body    **参数解释**：
     API版本
@@ -126,6 +139,11 @@ hcloud CCE UpdatePartition/v3 --skeleton
       },
       "publicBorderGroup": "publicBorderGroup"
     }
+  },
+  "path": {
+    "cluster_id": "value",
+    "partition_name": "value",
+    "project_id": "value"
   }
 }
 ```

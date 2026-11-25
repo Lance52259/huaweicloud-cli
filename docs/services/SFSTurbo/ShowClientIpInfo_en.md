@@ -4,7 +4,7 @@ This API is used to obtain the IP addresses of the clients who have mounted the 
 
 - Service: SFSTurbo (SFSTurbo)
 - API Version: v1
-- Request: `POST 03 /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
+- Request: `POST /v1/{{project_id}}/sfs-turbo/shares/{{share_id}}/action`
 
 ## Options
 

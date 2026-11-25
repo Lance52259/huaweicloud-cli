@@ -5,7 +5,7 @@ Uninstalling the APK file from a cloud phone This API is an asynchronous API.
 
 - Service: CPH (CPH)
 - API Version: v1
-- Request: `POST 03 /v1/{{project_id}}/cloud-phone/phones/commands`
+- Request: `POST /v1/{{project_id}}/cloud-phone/phones/commands`
 
 ## Options
 

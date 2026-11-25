@@ -15,6 +15,35 @@
 ### 操作参数
 
 ```text
+  --cluster_id
+    required    string    path    集群ID，获取方式请参见[如何获取接口URI中参数](cce_02_0271.xml)。
+  --name
+    required    string    path    **参数解释：**
+    模板实例名称。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --namespace
+    required    string    path    **参数解释：**
+    模板实例所在的命名空间。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --show_resources
+    optional    string    query    **参数解释：**
+    是否展示模板实例的资源信息。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    指定为“true”时展示模板实例的资源信息，不指定该参数时默认不展示。
+    **默认取值：**
+    无
   --action
     required    string    body    **参数解释：**
     更新操作，升级为upgrade，回退为rollback
@@ -172,6 +201,14 @@ hcloud CCE UpdateRelease/v3 --skeleton
       "imagePullPolicy": "IfNotPresent",
       "imageTag": "v2"
     }
+  },
+  "path": {
+    "cluster_id": "value",
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "show_resources": "value"
   }
 }
 ```

@@ -15,12 +15,70 @@
 ### 操作参数
 
 ```text
+  --cluster_id
+    required    string    path    集群ID，获取方式请参见[如何获取接口URI中参数](cce_02_0271.xml)。
+  --name
+    required    string    path    **参数解释：**
+    模板实例名称。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --namespace
+    required    string    path    **参数解释：**
+    模板实例所在的命名空间。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --show_resources
+    optional    string    query    **参数解释：**
+    是否展示模板实例的资源信息。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    指定为“true”时展示模板实例的资源信息，不指定该参数时默认不展示。
+    **默认取值：**
+    无
 ```
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud CCE ShowAutopilotRelease/v3 --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud CCE ShowAutopilotRelease/v3 --cli-profile=profileName
+hcloud CCE ShowAutopilotRelease/v3 --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "path": {
+    "cluster_id": "value",
+    "name": "value",
+    "namespace": "value"
+  },
+  "query": {
+    "show_resources": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud CCE ShowAutopilotRelease/v3 --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
