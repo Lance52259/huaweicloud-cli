@@ -54,11 +54,11 @@ hcloud GaussDB BatchTagAction --skeleton
 ```json
 {
   "body": {
-    "action": "string",
+    "action": "value",
     "tags": [
       {
-        "key": "string",
-        "value": "string"
+        "key": "value",
+        "value": "value"
       }
     ]
   },
@@ -84,6 +84,22 @@ hcloud GaussDB BatchTagAction --cli-profile=profileName --cli-jsonInput=request.
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
 
 ## 常见错误码
 

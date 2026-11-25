@@ -1,6 +1,6 @@
 # ShowPathById
 
-通过id获取路径。
+通过ID获取路径。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

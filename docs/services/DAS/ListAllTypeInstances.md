@@ -76,8 +76,50 @@ hcloud DAS ListAllTypeInstances --cli-profile=profileName --cli-jsonInput=reques
 成功响应（HTTP 200）字段：
 
 ```text
-  entry_names.[N]
-    array<string>    错误信息条件列表
+  instances.[N].id
+    string    实例ID
+  instances.[N].name
+    string    实例名称
+  instances.[N].status
+    string    实例状态
+  instances.[N].type
+    string    实例类型
+  instances.[N].enterprise_project_id
+    string    企业项目ID
+  instances.[N].engine_type
+    string    数据库引擎类型
+  instances.[N].engine_version
+    string    实例引擎版本
+  instances.[N].port
+    string    实例引擎端口
+  instances.[N].region
+    string    区域
+  instances.[N].nodes.[N].id
+    string    节点ID
+  instances.[N].nodes.[N].name
+    string    节点名称
+  instances.[N].nodes.[N].status
+    string    节点状态
+  instances.[N].nodes.[N].role
+    string    节点角色
+  instances.[N].nodes.[N].private_ip
+    string    节点私有IP
+  instances.[N].nodes.[N].public_ip
+    string    节点公共IP
+  instances.[N].nodes.[N].group_id
+    string    节点组ID
+  instances.[N].nodes.[N].group_name
+    string    节点组名称
+  instances.[N].network_type
+    string    数据库来源类型
+  instances.[N].related_instance.[N].id
+    string    实例ID
+  instances.[N].related_instance.[N].type
+    string    实例类型
+  instances.[N].related_instance.[N].name
+    string    实例名称
+  total_count
+    integer    总记录数
 ```
 
 ## 输出示例

@@ -43,7 +43,9 @@
     **约束限制：**
     不涉及
     **取值范围：**
-    1-50个字符
+    - 1-50个字符
+    - 由中文字符、英文字母、数字及“-”、“_”组成
+    
     **默认取值：**
     不涉及
   --priority
@@ -52,7 +54,7 @@
     **约束限制：**
     优先级不能重复
     **取值范围：**
-    1-100
+    1-1000
     **默认取值：**
     不涉及
   --status
@@ -95,6 +97,7 @@
     **约束限制：**
     - 最大支持365天
     - 当缓存生效类型为ttl时必填
+    
     **取值范围：**
     不涉及
     **默认取值：**
@@ -386,6 +389,17 @@
     
     **默认取值：**
     不涉及
+  --actions.[N].request_url_rewrite.inherit_param
+    optional    string    body    **参数解释：**
+    重定向URL是否携带请求参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 携带
+    - off: 不携带
+    
+    **默认取值：**
+    on: 携带
   --actions.[N].request_url_rewrite.redirect_host
     optional    string    body    **参数解释：**
     支持将客户端请求重定向到其他域名
@@ -403,10 +417,10 @@
     **约束限制：**
     不涉及
     **取值范围：**
-    - 301
-    - 302
-    - 303
-    - 307
+    - 301: 资源被永久转移。
+    - 302: 由于不可预见的原因该页面暂不可用。
+    - 303: 用于PUT或POST请求完成之后进行页面跳转，防止由于页面刷新导致的操作的重复触发。
+    - 307: 由于不可预见的原因该页面暂不可用。
     
     **默认取值：**
     不涉及
@@ -416,8 +430,35 @@
     **约束限制：**
     - 重定向后的URL，以正斜线（/）开头，不含http://头及域名，如：/test/index.html
     - 当匹配类型为全路径时，"\*"可以用“$1”捕获，例如：匹配内容为/test/\*.jpg，重定向URL配置为/newtest/$1.jpg，则用户请求/test/11.jpg时，$1捕获11，重定向后请求的URL为/newtest/11.jpg
+    
     **取值范围：**
     不涉及
+    **默认取值：**
+    不涉及
+  --actions.[N].request_url_rewrite.rewrite_type
+    optional    string    body    **参数解释：**
+    改写方式
+    **约束限制：**
+    - regex为白名单controlled功能，非白名单用户不开放
+    
+    **取值范围：**
+    - simple: 精确改写
+    - regex: 正则改写
+    
+    **默认取值：**
+    simple: 精确改写
+  --actions.[N].request_url_rewrite.source_url
+    optional    string    body    **参数解释：**
+    需要替换的URI
+    **约束限制：**
+    - 当rewrite_type为wildcard或regex时必填
+    - 当rewrite_type为regex时必须以“^/”开始，如：^/test
+    
+    **取值范围：**
+    - 1-512个字符
+    - 支持通配符\*匹配，如：/test/\*/\*.mp4
+    - 以正斜线（/）开头的URI，不含http(s)://头及域名
+    
     **默认取值：**
     不涉及
   --conditions.match.criteria.[N].case_sensitive
@@ -593,9 +634,12 @@ hcloud CDN CreateRuleNew/v2 --skeleton
         },
         "request_url_rewrite": {
           "execution_mode": "redirect",
+          "inherit_param": "string",
           "redirect_host": "http://www.example.com",
           "redirect_status_code": 301,
-          "redirect_url": "/test/index.html"
+          "redirect_url": "/test/index.html",
+          "rewrite_type": "simple",
+          "source_url": "string"
         }
       }
     ],

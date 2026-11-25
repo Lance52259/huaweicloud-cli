@@ -75,12 +75,6 @@ hcloud GaussDB DeleteStarRockLtsConfig --cli-profile=profileName --project_id=va
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  
-    object    -
-```
 
 ## 输出示例
 

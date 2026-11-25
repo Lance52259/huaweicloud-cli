@@ -33,12 +33,6 @@ hcloud GaussDB ListGaussMySqlDatabaseCharsets --cli-profile=profileName --projec
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  charsets.[N]
-    array<string>    数据量字符集名称
-```
 
 ## 输出示例
 
@@ -50,6 +44,22 @@ hcloud GaussDB ListGaussMySqlDatabaseCharsets --cli-profile=profileName --projec
     "utf8mb4",
     "gbk"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

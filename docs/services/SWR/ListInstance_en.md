@@ -24,7 +24,16 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --offset
     optional    integer    query    Starting index, default is 0. **Note: The offset and limit parameters must be used together.**
   --status
-    optional    string    query    Instance status, Initial, Creating, Running, Unavailable
+    optional    string    query    Instance status.
+    Options:
+    - **Initial**: initializing
+    - **Creating**: creating
+    - **Running**: running
+    - **Unavailable**: unavailable
+    - **Frozen**: frozen
+    - **DeploymentAbnormal**: deployment abnormal
+    - **PartiallyUnavailable**: partially unavailable
+    - **CoreDialFailed**: core dial test failed
 ```
 
 ## Examples
@@ -95,7 +104,16 @@ Successful response (HTTP 200) fields:
   instances.[N].expires_at
     string    Instance expiration time
   instances.[N].status
-    string    Instance status
+    string    Instance status.
+    Options:
+    - **Initial**: initializing
+    - **Creating**: creating
+    - **Running**: running
+    - **Unavailable**: unavailable
+    - **Frozen**: frozen
+    - **DeploymentAbnormal**: deployment abnormal
+    - **PartiallyUnavailable**: partially unavailable
+    - **CoreDialFailed**: core dial test failed
   instances.[N].obs_bucket_name
     string    OBS bucket name
   instances.[N].project_id
@@ -118,6 +136,10 @@ Successful response (HTTP 200) fields:
     string    Subnet segment
   instances.[N].vpcep_service_id
     string    ID of the VPC endpoint service for the instance
+  instances.[N].tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  instances.[N].tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
   total
     integer    Total number of instances
 ```

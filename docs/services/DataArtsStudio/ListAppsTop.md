@@ -1,6 +1,6 @@
 # ListAppsTop
 
-查询app 服务使用topN。
+查询APP服务使用TopN。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

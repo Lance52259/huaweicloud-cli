@@ -1,6 +1,6 @@
 # ListApiCatalogList
 
-获取当前目录下的api列表。
+获取当前目录下的API列表。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1
@@ -24,9 +24,9 @@
   --catalog_id
     required    string    path    目录编号。
   --limit
-    optional    integer    query    查询条数, 即查询Y条数据。
+    optional    integer    query    查询条数，即查询Y条数据。
   --offset
-    optional    integer    query    查询起始坐标, 即跳过前X条数据。
+    optional    integer    query    查询起始坐标，即跳过前X条数据。
 ```
 
 ## 请求示例

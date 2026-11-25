@@ -64,63 +64,6 @@ hcloud GaussDB ShowProxyVersion --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  current_version
-    string    当前代理版本
-  latest_version
-    string    最新代理版本
-  can_upgrade
-    boolean    是否能升级
-  risk.level
-    integer    **参数解释**：
-    
-    风险级别。
-    
-    **取值范围**：
-    1：一级风险。
-  risk.suggest
-    string    **参数解释**：
-    
-    建议升级原因。
-    
-    **取值范围**：
-    
-    不涉及。
-  risk.influence
-    string    **参数解释**：
-    
-    升级影响。
-    
-    **取值范围**：
-    
-    不涉及。
-  risk.guidance
-    string    **参数解释**：
-    
-    升级指导。
-    
-    **取值范围**：
-    
-    不涉及。
-  risk.service_impact_duration
-    string    **参数解释**：
-    
-    预估业务影响时长。
-    
-    **取值范围**：
-    
-    不涉及。
-  risk.upgrade_duration
-    string    **参数解释**：
-    
-    预估升级时长。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -139,6 +82,22 @@ hcloud GaussDB ShowProxyVersion --cli-profile=profileName --cli-jsonInput=reques
     "suggest": "此内核版本存在性能问题，最新版本已经优化该问题，建议客户业务低峰期升级小版本到最新版本。如对上述风险或者版本信息有疑问，您可登录华为云官网提交工单进行咨询。",
     "upgrade_duration": "5-10分钟。"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

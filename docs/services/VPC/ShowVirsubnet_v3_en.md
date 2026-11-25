@@ -170,7 +170,7 @@ Successful response (HTTP 200) fields:
     Time when a subnet was updated.
     **Range**:
     The value is a UTC time in the format of *yyyy-MM-ddTHH:mm:ss*.
-  virsubnet.available_ipv4_address_count
+  virsubnet.available_ip_address_count
     integer    **Definition**:
     Number of available IPv4 addresses in a subnet.
     **Range**:
@@ -191,7 +191,7 @@ Successful response (HTTP 200) fields:
 {
   "request_id": "string",
   "virsubnet": {
-    "available_ipv4_address_count": 0,
+    "available_ip_address_count": 0,
     "created_at": "string",
     "description": "string",
     "dns_nameservers": [

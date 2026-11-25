@@ -24,7 +24,16 @@
   --offset
     optional    integer    query    起始索引，默认为0。**注意：offset和limit参数需要配套使用。**
   --status
-    optional    string    query    实例状态, Initial, Creating, Running, Unavailable
+    optional    string    query    实例状态
+    取值范围：
+    - Initial：初始化
+    - Creating：创建中
+    - Running：运行中
+    - Unavailable：不可用
+    - Frozen：已冻结
+    - DeploymentAbnormal：部署异常
+    - PartiallyUnavailable：部分不可用
+    - CoreDialFailed：核心拨测失败
 ```
 
 ## 请求示例
@@ -96,6 +105,15 @@ hcloud SWR ListInstance --cli-profile=profileName --cli-jsonInput=request.json
     string    实例过期时间
   instances.[N].status
     string    实例状态
+    取值范围：
+    - Initial：初始化
+    - Creating：创建中
+    - Running：运行中
+    - Unavailable：不可用
+    - Frozen：已冻结
+    - DeploymentAbnormal：部署异常
+    - PartiallyUnavailable：部分不可用
+    - CoreDialFailed：核心拨测失败
   instances.[N].obs_bucket_name
     string    obs桶名称
   instances.[N].project_id
@@ -118,6 +136,10 @@ hcloud SWR ListInstance --cli-profile=profileName --cli-jsonInput=request.json
     string    子网的网段
   instances.[N].vpcep_service_id
     string    实例对应的VPC终端节点服务ID
+  instances.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  instances.[N].tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
   total
     integer    实例总数
 ```

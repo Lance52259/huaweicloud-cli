@@ -1,6 +1,6 @@
 # ImportDataServiceExcel
 
-导入包含API信息的excel文件。
+导入包含API信息的EXCEL文件。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1
@@ -22,7 +22,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --file
-    required    file    formData    导入包含api的excel文件，大小必须小于4MB。
+    required    file    formData    导入包含API的EXCEL文件，大小必须小于4MB。
 ```
 
 ## 请求示例

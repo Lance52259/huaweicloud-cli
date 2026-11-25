@@ -36,20 +36,6 @@ hcloud GaussDB ListClickHouseDataBaseParameter --cli-profile=profileName --proje
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  db_parameters.[N].param_name
-    string    参数名称。
-  db_parameters.[N].data_type
-    string    参数类型。
-  db_parameters.[N].default_value
-    string    参数默认值。
-  db_parameters.[N].value_range
-    string    参数取值范围。
-  db_parameters.[N].description
-    string    参数描述。
-```
 
 ## 输出示例
 

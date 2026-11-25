@@ -1,6 +1,6 @@
 # ImportDataServiceExcel
 
-Import an Excel file that contains API information.
+This API is used to import an Excel file that contains APIs.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

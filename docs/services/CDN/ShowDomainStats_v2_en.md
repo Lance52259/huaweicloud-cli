@@ -31,6 +31,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **summary**: summary data
     - **detail**: detailed data
+    
     **Default Value**
     N/A
   --domain_name
@@ -42,7 +43,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     You can query only domain names that have been added to CDN.
     **Range**
     - **all** indicates that all domain names are queried.
-    - Use commas (,) to separate multiple domain names, for example, **www.test1.com,www.test2.com**.
+    - Multiple domain names must be separated by commas (,). For example, **www.test1.com,www.test2.com**.
+    
     **Default Value**
     N/A
   --end_time
@@ -54,6 +56,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - If **interval** is set to **300** (5 minutes), set **end_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
     - If **interval** is set to **3600** (1 hour), set **end_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
     - If **interval** is set to **86400** (1 day), set **end_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    
     **Default Value**
     N/A
   --start_time
@@ -65,11 +68,12 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - If **interval** is set to **300** (5 minutes), set **start_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
     - If **interval** is set to **3600** (1 hour), set **start_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
     - If **interval** is set to **86400** (1 day), set **start_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    
     **Default Value**
     N/A
   --stat_type
     required    string    query    **Definition**
-    - Metric type.
+    Metric type.
     **Constraints**
     **status_code** and **bs_status_code** cannot be queried at the same time.
     **Range**
@@ -98,9 +102,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
       - **status_code_4xx**: details of status codes 4*xx*
       - **status_code_5xx**: details of status codes 5*xx*
       - **bs_status_code_2xx**: details of origin status codes 2*xx*
-      - **bs_status_code_3xx**: details of origin status code 3*xx*
+      - **bs_status_code_3xx**: details of origin status codes 3*xx*
       - **bs_status_code_4xx**: details of origin status codes 4*xx*
       - **bs_status_code_5xx**: details of origin status codes 5*xx*
+    
     **Default Value**
     N/A
   --enterprise_project_id
@@ -111,6 +116,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     - This parameter is valid only when the enterprise project function is enabled. It specifies the enterprise project to which the resource belongs.
     - This parameter is mandatory when you use an IAM user to call this API.
+    
     **Range**
     **all**: all projects
     **Default Value**
@@ -130,12 +136,13 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     - If the query time range is within one day, 5-minute and 1-hour intervals are supported.
     - If the query time range is within 7 days, 5-minute, 1-hour, and 1-day intervals are supported.
-    - If the query time range is within 31 days, 1-hour, and 1-day intervals are supported.
+    - If the query time range is within 31 days, 1-hour and 1-day intervals are supported.
     
     **Range**
     - **300**: 5-minute sampling interval, in seconds
     - **3600**: 1-hour sampling interval, in seconds
     - **86400**: 1-day sampling interval, in seconds
+    
     **Default Value**
     By default, the minimum interval supported for the specified query time range is used.
     > The minimum interval is 300 if the query time range is not greater than 7 days, and 3600 if the range is greater than 7 days.
@@ -143,13 +150,14 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    query    **Definition**
     Service area.
     **Constraints**
-    This parameter is invalid when origin pull metrics and status code details metrics are queried.
+    This parameter is invalid when origin pull metrics and metrics for status code details are queried.
     **Range**
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
     - **global**: global
+    
     **Default Value**
-    **mainland_china**: Chinese mainland
+    - **mainland_china**: Chinese mainland
 ```
 
 ## Examples
@@ -233,6 +241,7 @@ Successful response (HTTP 200) fields:
     - **300**: 5-minute sampling interval, in seconds
     - **3600**: 1-hour sampling interval, in seconds
     - **86400**: 1-day sampling interval, in seconds
+    
     **Default Value**
     By default, the minimum interval supported for the specified time range is used.
     > The minimum interval is 300 if the query time range is not greater than 7 days, and 3600 if the range is greater than 7 days.

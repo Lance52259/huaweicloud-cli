@@ -113,6 +113,24 @@ Successful response (HTTP 200) fields:
     string    Tag push time
   artifacts.[N].tags.[N].pull_time
     string    Tag pull time
+  artifacts.[N].extra_attrs.{*}
+    object    Additional attributes of the artifact, such as the build time (created), supported operating system (os), and supported CPU architecture (architecture).
+  artifacts.[N].references.[N].parent_id
+    integer    ID of the parent artifact.
+  artifacts.[N].references.[N].child_id
+    integer    ID of the child artifact.
+  artifacts.[N].references.[N].child_digest
+    string    Digest of the child artifact.
+  artifacts.[N].references.[N].platform.architecture
+    string    CPU architecture applicable to the artifact.
+  artifacts.[N].references.[N].platform.os
+    string    Operating system applicable to the artifact.
+  artifacts.[N].references.[N].platform.os.version
+    string    Operating system version applicable to the artifact.
+  artifacts.[N].references.[N].platform.os.features.[N]
+    array<string>    Operating system features applicable to the artifact.
+  artifacts.[N].references.[N].platform.variant
+    string    A variant within the same CPU series. For example, Intel i5-13400 and i5-13600 are different variants of the same generation.
   total
     integer    Total number of artifacts
 ```

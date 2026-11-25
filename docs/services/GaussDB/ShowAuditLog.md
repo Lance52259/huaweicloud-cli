@@ -33,15 +33,6 @@ hcloud GaussDB ShowAuditLog --cli-profile=profileName --project_id=value --insta
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  switch_status
-    string    全量SQL开关状态。
-    取值：
-    - ON，表示开启
-    - OFF，表示关闭
-```
 
 ## 输出示例
 
@@ -50,6 +41,22 @@ hcloud GaussDB ShowAuditLog --cli-profile=profileName --project_id=value --insta
 ```json
 {
   "switch_status": "ON"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

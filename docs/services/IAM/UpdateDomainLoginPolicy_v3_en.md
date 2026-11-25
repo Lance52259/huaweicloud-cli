@@ -22,6 +22,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Account ID. For details about how to obtain the account ID, see [Obtaining the Account ID](https://support.huaweicloud.com/en-us/api-iam/iam_17_0002.html).
   --login_policy.account_validity_period
     optional    integer    body    Validity period (days) to disable users if they have not logged in within the period. Value range: 0–240.
+  --login_policy.allow_sms_login
+    optional    boolean    body    Whether SMS-based account login is supported. The value can be true or false.
   --login_policy.custom_info_for_login
     optional    string    body    Custom information that will be displayed upon successful login.
   --login_policy.lockout_duration
@@ -55,6 +57,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "login_policy": {
       "account_validity_period": 0,
+      "allow_sms_login": true,
       "custom_info_for_login": "string",
       "lockout_duration": 0,
       "login_failed_times": 0,
@@ -98,6 +101,8 @@ Successful response (HTTP 200) fields:
     integer    Session timeout (minutes) that will apply if you or users created using your account do not perform any operations within a specific period.
   login_policy.show_recent_login_info
     boolean    Indicates whether to display last login information upon successful login.
+  login_policy.allow_sms_login
+    boolean    Whether SMS-based account login is supported.
 ```
 
 ## Output Examples
@@ -108,6 +113,7 @@ Successful response (HTTP 200) fields:
 {
   "login_policy": {
     "account_validity_period": 99,
+    "allow_sms_login": true,
     "custom_info_for_login": "",
     "lockout_duration": 15,
     "login_failed_times": 3,

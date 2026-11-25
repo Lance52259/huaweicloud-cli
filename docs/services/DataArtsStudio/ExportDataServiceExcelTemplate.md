@@ -1,6 +1,6 @@
 # ExportDataServiceExcelTemplate
 
-下载excel模板。
+下载EXCEL模板。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

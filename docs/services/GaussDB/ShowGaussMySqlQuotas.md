@@ -68,28 +68,6 @@ hcloud GaussDB ShowGaussMySqlQuotas --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  quota_list.[N].enterprise_project_id
-    string    企业项目ID。
-  quota_list.[N].enterprise_project_name
-    string    企业项目名称。
-  quota_list.[N].instance_quota
-    integer    实例个数配额。
-  quota_list.[N].vcpus_quota
-    integer    CPU核数配额。
-  quota_list.[N].ram_quota
-    integer    内存使用配额，单位为GB。
-  quota_list.[N].availability_instance_quota
-    integer    实例剩余配额。
-  quota_list.[N].availability_vcpus_quota
-    integer    CPU核数剩余配额。
-  quota_list.[N].availability_ram_quota
-    integer    内存剩余配额。
-  total_count
-    integer    配额记录的条数。
-```
 
 ## 输出示例
 
@@ -110,6 +88,22 @@ hcloud GaussDB ShowGaussMySqlQuotas --cli-profile=profileName --cli-jsonInput=re
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

@@ -64,17 +64,17 @@ hcloud GaussDB CheckResource --skeleton
 ```json
 {
   "body": {
-    "action": "string",
+    "action": "value",
     "resource": {
-      "availability_zone": "string",
-      "availability_zone_mode": "string",
-      "enterprise_project_id": "string",
-      "flavor_ref": "string",
-      "instance_id": "string",
-      "instance_num": 0,
-      "mode": "string",
-      "node_num": 0,
-      "subnet_id": "string"
+      "availability_zone": "value",
+      "availability_zone_mode": "value",
+      "enterprise_project_id": "value",
+      "flavor_ref": "value",
+      "instance_id": "value",
+      "instance_num": 1,
+      "mode": "value",
+      "node_num": 1,
+      "subnet_id": "value"
     }
   },
   "path": {
@@ -95,14 +95,6 @@ hcloud GaussDB CheckResource --cli-profile=profileName --cli-jsonInput=request.j
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    boolean    结果。
-    - true：表示通过。
-    - false：表示不通过。
-```
 
 ## 输出示例
 
@@ -111,6 +103,22 @@ hcloud GaussDB CheckResource --cli-profile=profileName --cli-jsonInput=request.j
 ```json
 {
   "result": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

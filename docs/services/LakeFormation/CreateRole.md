@@ -23,12 +23,49 @@
     required    string    body    role名字
   --description
     optional    string    body    描述信息
+  --external_role_id
+    optional    string    body    用户端角色id，创建时指定，不可修改。
+  --parameters.{*}
+    optional    string    body    参数。
 ```
 
 ## 请求示例
 
+1. **获取操作参数JSON骨架**
+
+执行 `hcloud LakeFormation CreateRole --skeleton` 获取请求参数的 JSON 文件骨架：
+
 ```bash
-hcloud LakeFormation CreateRole --cli-profile=profileName --project_id=value --instance_id=value --role_name=value
+hcloud LakeFormation CreateRole --skeleton
+```
+
+2. **按照参数描述填写并保存JSON文件**
+
+打开JSON骨架文件，根据其中的参数描述信息填写需要传递的参数值，填写完成后删除描述信息只保留JSON，保存文件：
+
+```json
+{
+  "body": {
+    "description": "string",
+    "external_role_id": "string",
+    "parameters": {
+      "{*}": "value"
+    },
+    "role_name": "admin"
+  },
+  "path": {
+    "instance_id": "value",
+    "project_id": "value"
+  }
+}
+```
+
+3. **使用JSON文件调用API**
+
+使用保存后的 JSON 文件作为输入发起调用：
+
+```bash
+hcloud LakeFormation CreateRole --cli-profile=profileName --cli-jsonInput=request.json
 ```
 
 > **Note**：需要通过 `configure set --cli-profile=profileName` 配置好认证、区域等参数；`profileName` 为 `default` 时可省略。
@@ -50,6 +87,10 @@ hcloud LakeFormation CreateRole --cli-profile=profileName --project_id=value --i
     LOCAL 本地用户
     AGENTTENANT 委托
     OTHER 其它
+  external_role_id
+    string    用户端角色id，创建时指定，不可修改。
+  parameters.{*}
+    string    参数。
 ```
 
 ## 输出示例

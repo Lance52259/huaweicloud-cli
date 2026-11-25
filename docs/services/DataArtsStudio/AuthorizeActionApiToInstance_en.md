@@ -1,5 +1,6 @@
 # AuthorizeActionApiToInstance
 
+The API is used for operations such as authorization, authorization cancellation, application or renewal.
 - Proactive API authorization: An API reviewer can initiate an API authorization request. After the API authorization is successful, the app can access the API within the validity period. API authorization includes authorization and renewal.
 * Authorization: Apps are granted the right to access APIs within the validity period.
 * Renewal: The validity period of the authorization is updated during renewal. The validity period can be extended but cannot be reduced.

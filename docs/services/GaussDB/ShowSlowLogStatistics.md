@@ -78,15 +78,15 @@ hcloud GaussDB ShowSlowLogStatistics --skeleton
 ```json
 {
   "body": {
-    "database": "string",
-    "end_time": "string",
-    "limit": 0,
-    "node_id": "string",
-    "offset": 0,
-    "order": "string",
-    "sort": "string",
-    "start_time": "string",
-    "type": "string"
+    "database": "value",
+    "end_time": "value",
+    "limit": 1,
+    "node_id": "value",
+    "offset": 1,
+    "order": "value",
+    "sort": "value",
+    "start_time": "value",
+    "type": "value"
   },
   "path": {
     "instance_id": "value",
@@ -107,34 +107,6 @@ hcloud GaussDB ShowSlowLogStatistics --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  slow_log_list.[N].client_ip
-    string    IP地址。
-  slow_log_list.[N].count
-    string    执行次数。
-  slow_log_list.[N].database
-    string    所属数据库。
-  slow_log_list.[N].lock_time
-    string    平均等待锁时间。
-  slow_log_list.[N].node_id
-    string    节点ID。
-  slow_log_list.[N].query_sample
-    string    执行语法。
-  slow_log_list.[N].rows_examined
-    integer    平均扫描的行数量。
-  slow_log_list.[N].rows_sent
-    integer    平均结果行统计数量。
-  slow_log_list.[N].time
-    string    平均执行时间。
-  slow_log_list.[N].type
-    string    语句类型。
-  slow_log_list.[N].users
-    string    账号。
-  total_count
-    integer    总条数。
-```
 
 ## 输出示例
 
@@ -158,6 +130,22 @@ hcloud GaussDB ShowSlowLogStatistics --cli-profile=profileName --cli-jsonInput=r
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

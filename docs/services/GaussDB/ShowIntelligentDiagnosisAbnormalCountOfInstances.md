@@ -34,14 +34,6 @@ hcloud GaussDB ShowIntelligentDiagnosisAbnormalCountOfInstances --cli-profile=pr
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  diagnosis_info.[N].metric_name
-    string    指标名称。
-  diagnosis_info.[N].count
-    integer    实例数量。
-```
 
 ## 输出示例
 
@@ -71,6 +63,22 @@ hcloud GaussDB ShowIntelligentDiagnosisAbnormalCountOfInstances --cli-profile=pr
       "metric_name": "connections_exceed"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

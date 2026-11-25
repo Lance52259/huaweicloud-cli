@@ -1,7 +1,7 @@
 # MigrateCatalog
 
 移动当前目录至新目录。  
-移动目录的的同时会移动其下的所有子目录与api。
+移动目录的的同时会移动其下的所有子目录与API。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

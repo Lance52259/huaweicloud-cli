@@ -44,8 +44,8 @@ hcloud GaussDB UpdateGaussMySqlInstanceEip --skeleton
 ```json
 {
   "body": {
-    "public_ip": "string",
-    "public_ip_id": "string"
+    "public_ip": "value",
+    "public_ip_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -66,12 +66,6 @@ hcloud GaussDB UpdateGaussMySqlInstanceEip --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -80,6 +74,22 @@ hcloud GaussDB UpdateGaussMySqlInstanceEip --cli-profile=profileName --cli-jsonI
 ```json
 {
   "job_id": "e0fbbfc8-1ac4-4721-b9e9-7dd685c5bdd7"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

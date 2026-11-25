@@ -35,60 +35,6 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    数据总数
-  instances.[N].id
-    string    实例ID。
-  instances.[N].name
-    string    实例名称。
-  instances.[N].ha_mode
-    string    实例类型。
-  instances.[N].engine_name
-    string    引擎名称。
-  instances.[N].engine_version
-    string    引擎版本。
-  instances.[N].pay_model
-    string    计费模式。
-  instances.[N].create_at
-    integer    创建时间。
-  instances.[N].deleted_at
-    integer    删除时间。
-  instances.[N].volume_type
-    string    磁盘类型。
-  instances.[N].volume_size
-    string    磁盘大小。
-  instances.[N].data_vip
-    string    数据面VIP。
-  instances.[N].data_vip_ipv6
-    string    数据面IPV6。
-  instances.[N].enterprise_project_id
-    string    企业项目ID。
-  instances.[N].enterprise_project_name
-    string    企业项目名称。
-  instances.[N].backup_level
-    string    备份级别。
-  instances.[N].recycle_backup_id
-    string    备份ID。
-  instances.[N].recycle_status
-    string    回收状态。
-  instances.[N].recycle_backups.[N].backup_level
-    string    备份级别。
-  instances.[N].recycle_backups.[N].backup_id
-    string    备份ID。
-  instances.[N].recycle_backups.[N].backup_name
-    string    备份名称。
-  instances.[N].recycle_backups.[N].size
-    integer    备份大小，单位是字节。
-  instances.[N].recycle_backups.[N].status
-    string    回收状态。
-  instances.[N].recycle_backups.[N].begin_time
-    integer    备份开始时间。
-  instances.[N].recycle_backups.[N].end_time
-    integer    备份结束时间。
-```
 
 ## 输出示例
 
@@ -115,7 +61,7 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
       "recycle_backups": [
         {
           "backup_id": "c62e218ccd6c49098baa925453c65e29br07",
-          "backup_level": 2,
+          "backup_level": "2",
           "backup_name": "taurus-090e539b45e047ee9cc17750b321ef7ein07-2024112609134619",
           "begin_time": 1764148420050,
           "end_time": 1764148668780,
@@ -124,7 +70,7 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
         },
         {
           "backup_id": "97ae2184446c49098baa925453c65e29br07",
-          "backup_level": 2,
+          "backup_level": "2",
           "backup_name": "taurus-090e539b45e047ee9cc17750b321ef7ein07-2025112609134619",
           "begin_time": 1764148426056,
           "end_time": 1764148668780,
@@ -133,8 +79,7 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
         }
       ],
       "recycle_status": "Active",
-      "volume_size": "0",
-      "volume_type": ""
+      "retention_days": 7
     },
     {
       "backup_level": "2",
@@ -154,7 +99,7 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
       "recycle_backups": [
         {
           "backup_id": "70d03dc459304f7298c0f5b49286f37cbr07",
-          "backup_level": 2,
+          "backup_level": "2",
           "backup_name": "taurus-632423cc56c348bd967b3a03e7abdab9in07-2024112609134619",
           "begin_time": 1764148420050,
           "end_time": 1764148668780,
@@ -163,11 +108,26 @@ hcloud GaussDB ListRecycleInstances --cli-profile=profileName --project_id=value
         }
       ],
       "recycle_status": "Active",
-      "volume_size": "0",
-      "volume_type": ""
+      "retention_days": -1
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

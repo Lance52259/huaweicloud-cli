@@ -28,7 +28,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     You can query only domain names that have been added to CDN.
     **Range**
     - **all** indicates that all domain names are queried.
-    - Use commas (,) to separate multiple domain names, for example, **www.test1.com,www.test2.com**.
+    - Multiple domain names must be separated by commas (,). For example, **www.test1.com,www.test2.com**.
+    
     **Default Value**
     N/A
   --end_time
@@ -57,6 +58,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **flux**: traffic
     - **req_num**: number of requests
+    
     **Default Value**
     N/A
   --enterprise_project_id
@@ -67,6 +69,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     - This parameter is valid only when the enterprise project function is enabled. It specifies the enterprise project to which the resource belongs.
     - This parameter is mandatory when you use an IAM user to call this API.
+    
     **Range**
     **all**: all projects
     **Default Value**
@@ -80,6 +83,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
     - **global**: global
+    
     **Default Value**
     **global**: global
 ```

@@ -104,16 +104,16 @@ hcloud GaussDB UpdateAutoScalingPolicy --skeleton
 ```json
 {
   "body": {
-    "enlarge_threshold": 0,
-    "max_flavor": "string",
-    "max_read_only_count": 0,
+    "enlarge_threshold": 1,
+    "max_flavor": "value",
+    "max_read_only_count": 1,
     "monitor_cycle": 5,
-    "read_only_weight": 0,
+    "read_only_weight": 1,
     "reduce_enabled": true,
-    "reduce_threshold": 0,
+    "reduce_threshold": 1,
     "scaling_strategy": {
-      "flavor_switch": "string",
-      "read_only_switch": "string"
+      "flavor_switch": "value",
+      "read_only_switch": "value"
     },
     "silence_cycle": 3,
     "status": "ON"
@@ -137,35 +137,6 @@ hcloud GaussDB UpdateAutoScalingPolicy --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instance_id
-    string    实例ID。
-  instance_name
-    string    实例名称。
-  switch_status.scaling_switch
-    string    自动变配开关状态。
-    
-    取值：
-    
-    - ON：开启。
-    - OFF：关闭。
-  switch_status.flavor_switch
-    string    扩缩规格开关状态。
-    
-    取值：
-    
-    - ON：开启。
-    - OFF：关闭。
-  switch_status.read_only_switch
-    string    增删只读节点开关状态。
-    
-    取值：
-    
-    - ON：开启。
-    - OFF：关闭。
-```
 
 ## 输出示例
 
@@ -180,6 +151,22 @@ hcloud GaussDB UpdateAutoScalingPolicy --cli-profile=profileName --cli-jsonInput
     "read_only_switch": "ON",
     "scaling_switch": "ON"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

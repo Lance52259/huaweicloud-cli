@@ -79,18 +79,6 @@ hcloud GaussDB ShowRestoreTables --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_databases
-    integer    数据库总数。
-  databases.[N].name
-    string    数据库名称。
-  databases.[N].total_tables
-    integer    总表数。
-  databases.[N].tables.[N].name
-    string    表名。
-```
 
 ## 输出示例
 
@@ -110,6 +98,22 @@ hcloud GaussDB ShowRestoreTables --cli-profile=profileName --cli-jsonInput=reque
     }
   ],
   "total_databases": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

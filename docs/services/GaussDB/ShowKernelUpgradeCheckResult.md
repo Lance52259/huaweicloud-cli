@@ -80,63 +80,6 @@ hcloud GaussDB ShowKernelUpgradeCheckResult --cli-profile=profileName --project_
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  upgrade_precheck_result
-    string    **参数解释**：
-    
-    预检查结果。
-    
-    **取值范围**：
-    
-    - true：成功。
-    - false：失败。
-  updated_at
-    integer    **参数解释**：
-    
-    预检查完成时间。
-    
-    **取值范围**：
-    
-    格式为UNIX时间戳，单位是毫秒，时区为UTC标准时区。
-  upgrade_precheck_detail.[N].check_item
-    string    **参数解释**：
-    
-    升级预检查项目。
-    
-    **取值范围**：
-    
-    - Upgrade permission check：升级权限检查。
-    - Instance version check：实例源版本检查。
-    - Resource check：资源检查。
-    - Upgrade feature compatibility check：升级特性兼容性检查。
-  upgrade_precheck_detail.[N].check_description
-    string    **参数解释**：
-    
-    升级预检查项说明。
-    
-    **取值范围**：
-    
-    不涉及。
-  upgrade_precheck_detail.[N].check_object
-    string    **参数解释**：
-    
-    升级预检查对象。
-    
-    **取值范围**：
-    
-    不涉及。
-  upgrade_precheck_detail.[N].check_status
-    string    **参数解释**：
-    
-    升级预检查项的检查状态。
-    
-    **取值范围**：
-    
-    - passed：检查通过。
-    - failed：检查失败。
-```
 
 ## 输出示例
 
@@ -154,6 +97,22 @@ hcloud GaussDB ShowKernelUpgradeCheckResult --cli-profile=profileName --project_
     }
   ],
   "upgrade_precheck_result": "false"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

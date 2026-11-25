@@ -18,26 +18,56 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
 
 ```text
   --configs.config_list.[N]
-    required    array<string>    body    Configuration items to be copied. Multiple configuration items are separated by commas (,). The following configuration items can be copied:
-    - **originRequestHeader** (content retrieval request headers)
-    - **httpResponseHeader** (HTTP headers)
-    - **cacheUrlParamsConfig** (URL parameter filtering)
-    - **urlAuth** (URL authentication)
-    - **userAgentBlackAndWhiteList** (User-Agent blacklist or whitelist)
-    - **ipv6Accelerate** (IPv6 status)
-    - **rangeStatus** (Range-based retrieval)
-    - **cacheRules** (cache rules)
-    - **followOrigin** (origin cache control)
-    - **privateBucketRetrieval** (private bucket retrieval)
-    - **follow302Status** (redirect retrieval)
-    - **sources** (origin server)
-    - **compress** (smart compression)
-    - **referer** (referer validation)
-    - **ipBlackAndWhiteList** (IP address blacklist or whitelist)
+    required    array<string>    body    **Definition**
+    Configuration items of the source domain name to be copied.
+    **Constraints**
+    Multiple configuration items are separated with commas (,).
+    **Range**
+    - **origin_request_header**: origin request headers
+    - **http_response_header**: HTTP headers
+    - **url_auth**: token authentication
+    - **user_agent_black_and_white_list**: User-Agent blacklist or whitelist
+    - **ipv6_accelerate**: IPv6
+    - **range_status**: range requests
+    - **cache_rules**: cache rules
+    - **follow_302_status**: redirect from origin
+    - **sources**: origin server
+    - **compress**: smart compression
+    - **referer**: referer validation
+    - **ip_black_and_white_list**: IP address blacklist or whitelist
+    - **browser_cacheRules**: browser cache TTL
+    - **cache_valid_error_code**: status code TTL
+    - **access_area_filter**: geo-blocking
+    - **http2_status**: HTTP/2
+    - **ocsp_stapling_status**: OCSP stapling
+    - **force_redirect**: force redirect
+    - **https_tls_version**: TLS versions and cipher suites
+    - **rules**: rules engine
+    - **error_code_redirect_rules**: custom error pages
+    
+    **Default Value**
+    N/A
   --configs.source_domain
-    required    string    body    Source domain name.
+    required    string    body    **Definition**
+    Source domain name to share its configuration with the target domain names.
+    **Constraints**
+    This function is available for unbanned domain names in the enabled, disabled, or rejected state.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   --configs.target_domain
-    required    string    body    List of target domain names. Multiple domain names are separated by commas (,). Up to 10 domain names are supported.
+    required    string    body    **Definition**
+    One or more target domain names, that is, the domain names that need to copy configuration from another domain name.
+    **Constraints**
+    - Separate domain names by commas (,).
+    - Add up to 10 domain names.
+    - This function is available for unbanned and unlocked domain names in the enabled, disabled, or rejected state.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
 ```
 
 ## Examples

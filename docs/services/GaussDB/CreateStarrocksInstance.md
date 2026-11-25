@@ -116,8 +116,8 @@ hcloud GaussDB CreateStarrocksInstance --skeleton
     "be_count": 1,
     "be_flavor_id": "b44cfde6-d250-313c-8d7a-cd216f071658",
     "be_volume": {
-      "capacity_in_gb": 0,
-      "io_type": "string"
+      "capacity_in_gb": 1,
+      "io_type": "value"
     },
     "db_root_pwd": "Test@123!",
     "engine": {
@@ -135,12 +135,12 @@ hcloud GaussDB CreateStarrocksInstance --skeleton
     },
     "name": "htap-eca5",
     "pay_info": {
-      "is_auto_renew": "string",
-      "pay_model": "string",
-      "period": "string",
-      "period_type": "string"
+      "is_auto_renew": "value",
+      "pay_model": "value",
+      "period": "value",
+      "period_type": "value"
     },
-    "region_code": "string",
+    "region_code": "value",
     "security_group_id": "f8c849b1-56c1-4aab-a455-f4748df71ff1",
     "tags_info": {
       "sys_tags": [
@@ -171,70 +171,6 @@ hcloud GaussDB CreateStarrocksInstance --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 201）字段：
-
-```text
-  instance.id
-    string    StarRocks实例ID，严格匹配UUID规则。
-  instance.az_code
-    string    可用区码。
-  instance.az_mode
-    string    可用区模式。
-    
-    取值范围：
-    
-    single：单可用区。
-    
-    multi：多可用区。
-  instance.name
-    string    实例名称。
-  instance.engine.type
-    string    引擎类型。
-  instance.engine.version
-    string    引擎大版本号。
-  instance.vpc_id
-    string    虚拟私有云ID。
-  instance.security_group_id
-    string    安全组ID。
-  instance.sub_net_id
-    string    子网ID。
-  instance.db_user
-    string    数据库用户。默认root。
-  instance.port
-    integer    数据库端口号。默认3306。
-  instance.ha_mode
-    string    部署模式。
-  instance.pay_info.pay_model
-    string    计费模式。
-    - 0：按需计费
-    - 1：包周期
-    
-    StarRocks实例当前只支持按需计费，默认值为0
-  instance.pay_info.order_id
-    string    包周期计费ID。
-  instance.pay_info.period
-    string    包周期周期。
-  instance.pay_info.period_type
-    string    包周期周期类型。
-  instance.pay_info.is_auto_renew
-    string    包周期是否自动续费。
-  instance.enable_ssl
-    boolean    SSL开关。
-  instance.status
-    string    实例状态。
-  instance.region
-    string    实例所在区域。
-  instance.tags_info.tags.[N].key
-    string    标签键。
-  instance.tags_info.tags.[N].value
-    string    标签值。
-  instance.tags_info.sys_tags.[N].key
-    string    标签键。
-  instance.tags_info.sys_tags.[N].value
-    string    标签值。
-  job_id
-    string    工作流ID。
-```
 
 ## 输出示例
 

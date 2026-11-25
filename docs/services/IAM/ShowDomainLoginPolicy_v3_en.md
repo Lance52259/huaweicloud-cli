@@ -49,6 +49,8 @@ Successful response (HTTP 200) fields:
     integer    Session timeout (minutes) that will apply if you or users created using your account do not perform any operations within a specific period.
   login_policy.show_recent_login_info
     boolean    Indicates whether to display last login information upon successful login.
+  login_policy.allow_sms_login
+    boolean    Whether SMS-based account login is supported.
 ```
 
 ## Output Examples

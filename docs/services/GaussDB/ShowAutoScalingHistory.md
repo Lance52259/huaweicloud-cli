@@ -66,28 +66,6 @@ hcloud GaussDB ShowAutoScalingHistory --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    记录总数。
-  records.[N].id
-    string    记录ID。
-  records.[N].instance_id
-    string    实例ID。
-  records.[N].instance_name
-    string    实例名称。
-  records.[N].scaling_type
-    string    变配类型。
-  records.[N].original_value
-    string    原始值。
-  records.[N].target_value
-    string    目标值。
-  records.[N].result
-    string    变配结果。
-  records.[N].create_at
-    string    变配时间。
-```
 
 ## 输出示例
 
@@ -108,6 +86,22 @@ hcloud GaussDB ShowAutoScalingHistory --cli-profile=profileName --cli-jsonInput=
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

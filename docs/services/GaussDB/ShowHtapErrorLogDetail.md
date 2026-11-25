@@ -179,45 +179,6 @@ hcloud GaussDB ShowHtapErrorLogDetail --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  error_log_list.[N].node_id
-    string    **参数解释**：
-    HTAP标准版实例节点ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  error_log_list.[N].time
-    string    **参数解释**：
-    日志时间。
-    
-    **取值范围**：
-    
-    不涉及。
-  error_log_list.[N].level
-    string    **参数解释**：
-    日志级别。
-    
-    **取值范围**：
-    
-    不涉及。
-  error_log_list.[N].content
-    string    **参数解释**：
-    日志内容。
-    
-    **取值范围**：
-    
-    不涉及。
-  error_log_list.[N].line_num
-    string    **参数解释**：
-    日志单行序列号，第一次查询时不需要此参数，后续分页查询时需要使用，可从上次查询的返回信息中获取。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

@@ -36,16 +36,6 @@ hcloud GaussDB CheckStarrocksParams --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  differences.[N].parameter_name
-    string    参数名称。
-  differences.[N].source_value
-    string    源参数模板中的参数值。
-  differences.[N].target_value
-    string    目标参数模板中的参数值。
-```
 
 ## 输出示例
 

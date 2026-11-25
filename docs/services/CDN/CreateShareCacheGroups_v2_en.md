@@ -32,7 +32,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
   --primary_domain
     optional    string    body    **Definition**
-    Primary domain name.
+    Primary domain name of the shared cache group, which is used as the core domain name for cache sharing. Other domain names in the group share the cache of the primary domain name.
     **Constraints**
     Only one primary domain name is allowed.
     **Range**

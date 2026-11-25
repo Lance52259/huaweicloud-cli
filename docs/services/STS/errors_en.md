@@ -5,6 +5,7 @@ This file is the model error code table for all operations of the service STS. T
 | Error Code | HTTP Status | Description | Solution |
 | --- | --- | --- | --- |
 | STS5.1001 |  | No permission, request denied | Check the user authorization. |
+| STS5.1008 |  | Too many requests. | Reduce your request frequency. |
 | STS5.1102 |  | The duration in the request exceeds the configurable maximum session duration. | Please configure the request session duration within 3600 seconds. |
 | STS5.1301 |  | the encoded message is malformed or invalid. | Please pass in correctly encoded message. |
 | STS5.1901 |  | the IDP provider account does not match the agency account | Please provide the correct IDP and trust agency information |

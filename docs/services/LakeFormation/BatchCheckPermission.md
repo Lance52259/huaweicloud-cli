@@ -50,6 +50,8 @@
     optional    string    body    数据集名称。
   --access_request.[N].resource.function
     optional    string    body    函数名称。只能包含字母、数字和下划线，且长度为1~256个字符。
+  --access_request.[N].resource.model
+    optional    string    body    模型名称。
   --access_request.[N].resource.table
     optional    string    body    表名称。只能包含中文、字母、数字和下划线，且长度为1~256个字符。
   --access_request.[N].resource.uri
@@ -92,6 +94,7 @@ hcloud LakeFormation BatchCheckPermission --skeleton
           "database": "db1",
           "dataset": "dataset1",
           "function": "func1",
+          "model": "model1",
           "resource_type": "CATALOG",
           "table": "tb1",
           "uri": "string"
@@ -125,6 +128,12 @@ hcloud LakeFormation BatchCheckPermission --cli-profile=profileName --cli-jsonIn
     boolean    对应输入策略的检查结果
   [N].error_message
     string    错误信息
+  [N].data_filters.[N]
+    array<string>    行过滤条件列表。
+  [N].data_masks.[N].data_mask_type
+    string    data mask type：REDACT修订， HASH哈希加密，PARTIAL_MASK部分掩码，NULLIFY用NULL值替换原值，UNMASKED原样显示，DATA_ONLY_SHOW_YEAR仅显示日期字符串的年份部分，CUSTOM自定义脱敏规则。
+  [N].data_masks.[N].data_mask
+    string    遮掩规则选项。
 ```
 
 ## 输出示例

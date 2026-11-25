@@ -72,26 +72,6 @@ hcloud GaussDB ShowClickHouseDatabaseUser --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  user_details.[N].user_name
-    string    数据库账户名。
-  user_details.[N].databases.[N]
-    array<string>    已授权数据库。
-  user_details.[N].dml
-    integer    DML权限。
-    取值范围：
-    - 1：只读权限
-    - 2：读取和设置权限
-  user_details.[N].ddl
-    integer    DDL授权。
-    取值范围：
-    - 0：无DDL权限
-    - 1：有DDL权限
-  total_count
-    integer    数据库账户数量。
-```
 
 ## 输出示例
 

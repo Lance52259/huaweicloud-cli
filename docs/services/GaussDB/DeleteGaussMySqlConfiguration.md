@@ -33,14 +33,6 @@ hcloud GaussDB DeleteGaussMySqlConfiguration --cli-profile=profileName --project
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  configuration_id
-    string    参数模板ID。
-  configuration_name
-    string    参数模板名称。
-```
 
 ## 输出示例
 
@@ -50,6 +42,22 @@ hcloud GaussDB DeleteGaussMySqlConfiguration --cli-profile=profileName --project
 {
   "configuration_id": "887ea0d1bb0843c49e8d8e5a09a95652pr07",
   "configuration_name": "myparameter"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

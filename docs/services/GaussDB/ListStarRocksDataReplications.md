@@ -69,30 +69,6 @@ hcloud GaussDB ListStarRocksDataReplications --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    string    查询数据同步任务数。
-  replications.[N].source_database
-    string    TaurusDB数据库。
-  replications.[N].target_database
-    string    目标数据库。
-  replications.[N].task_name
-    string    同步任务名。
-  replications.[N].status
-    string    当前状态。Yes:正常;No:异常。
-  replications.[N].stage
-    string    同步阶段。wait:等待同步;incremental:增量同步;full:全量同步;cancelled:删除;paused:暂停同步。
-  replications.[N].percentage
-    string    进度百分比。
-  replications.[N].catchup_stage
-    string    追赶阶段。wait:等待同步;incremental:增量同步;full:全量同步;cancelled:删除;paused:暂停同步。
-  replications.[N].catchup_percentage
-    string    追赶进度百分比。
-  ext_text
-    string    扩展字段。
-```
 
 ## 输出示例
 

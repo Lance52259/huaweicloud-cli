@@ -243,220 +243,6 @@ hcloud GaussDB ShowInstanceScheduleEvents --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    **参数解释**：
-    
-    事件总数。
-    
-    **取值范围**：
-    
-    不涉及。
-  inquiring_count
-    integer    **参数解释**：
-    
-    待授权的事件数。
-    
-    **取值范围**：
-    
-    不涉及。
-  schedule_count
-    integer    **参数解释**：
-    
-    待执行的事件数。
-    
-    **取值范围**：
-    
-    不涉及。
-  executing_count
-    integer    **参数解释**：
-    
-    正在执行的事件数。
-    
-    **取值范围**：
-    
-    不涉及。
-  failed_count
-    integer    **参数解释**：
-    
-    执行失败的事件数。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].id
-    string    **参数解释**：
-    
-    事件ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为ev07，长度为36个字符。
-  events.[N].category
-    string    **参数解释**：
-    
-    事件类别。
-    
-    **取值范围**：
-    
-    Maintenance：计划内运维事件。
-  events.[N].impact
-    string    **参数解释**：
-    
-    事件影响。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].status
-    string    **参数解释**：
-    
-    事件状态。
-    
-    **取值范围**：
-    
-      - inquiring：待授权。
-      - scheduled：待执行。
-      - executing：执行中。
-      - completed：执行完成。
-      - canceled：事件关闭。
-      - failed：执行失败。
-  events.[N].reason
-    string    **参数解释**：
-    
-    事件原因。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].level
-    string    **参数解释**：
-    
-    事件级别。
-    
-    **取值范围**：
-    
-    - critical：紧急。
-    - major：重要。
-    - minor：一般。
-    - info：提示。
-  events.[N].instance_id
-    string    **参数解释**：
-    
-    实例ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为in07，长度为36个字符。
-  events.[N].instance_name
-    string    **参数解释**：
-    
-    实例名称。
-    
-    **取值范围**：
-    
-    最小为4个字符，最大为64个字符且不超过64个字节（注意：一个中文字符占用3个字节），必须以字母或中文开头，区分大小写，可以包含字母、数字、中划线、下划线或中文，不能包含其他特殊字符。
-  events.[N].db_type
-    string    **参数解释**：
-    
-    引擎名称。
-    
-    **取值范围**：
-    
-    taurus：TaurusDB企业版。
-  events.[N].created_time
-    string    **参数解释**：
-    
-    创建时间。UTC，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].updated_time
-    string    **参数解释**：
-    
-    更新时间。UTC，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].type
-    string    **参数解释**：
-    
-    事件类型。
-    
-    **取值范围**：
-    
-    - system.lifecycle.rebuild_node：备机重建事件。
-    - system.lifecycle.db_upgrade：数据库内核小版本升级事件。
-    - system.scheduled_event.high_cpu_memory：实例CPU或内存高负载事件，需要变更实例规格。
-  events.[N].extend_info
-    string    **参数解释**：
-    
-    扩展信息。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].execute_time
-    string    **参数解释**：
-    
-    事件的执行时间。UTC，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].execution_time_window.planned_execution_day
-    string    **参数解释**：
-    
-    计划执行日期，格式为：“yyyy-MM-dd”。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].execution_time_window.start_time
-    string    **参数解释**：
-    
-    事件执行窗口开始时间，格式为 "hh:mm"。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].execution_time_window.end_time
-    string    **参数解释**：
-    
-    事件执行窗口结束时间，格式为 "hh:mm"。
-    
-    **取值范围**：
-    
-    不涉及。
-  events.[N].event_entities.[N].event_entity_id
-    string    **参数解释**：
-    
-    事件对象ID。
-    
-    **取值范围**：
-    
-    实例ID或者节点ID。只能由英文字母、数字组成，后缀为in07或no07，长度为36个字符。
-  events.[N].event_entities.[N].event_entity_status
-    string    **参数解释**：
-    
-    事件对象的执行状态。
-    
-    **取值范围**：
-    
-      - inquiring：待授权。
-      - scheduled：待执行。
-      - executing：执行中。
-      - completed：执行完成。
-      - canceled：事件关闭。
-      - failed：执行失败。
-```
 
 ## 输出示例
 
@@ -501,6 +287,22 @@ hcloud GaussDB ShowInstanceScheduleEvents --cli-profile=profileName --cli-jsonIn
   "inquering_count": 0,
   "schedule_count": 0,
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

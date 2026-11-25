@@ -108,27 +108,6 @@ hcloud GaussDB DeleteHtapProcessList --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  status
-    string    **参数解释**：
-    
-    响应返回结果。 
-    
-    **取值范围**：
-    
-    - success：成功。
-    - failed：失败。
-  msg
-    string    **参数解释**：
-    
-    响应错误信息。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

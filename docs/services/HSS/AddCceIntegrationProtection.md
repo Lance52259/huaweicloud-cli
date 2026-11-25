@@ -45,6 +45,7 @@
     包含如下两种：
     - cluster_level：集群级别防护。
     - node_level：节点级别防护。
+    
     **默认取值**:
     不涉及
   --charging_mode
@@ -56,6 +57,7 @@
     包含如下两种：
     - on_demand：按需。
     - free_security_check：免费安全体检。
+    
     **默认取值**:
     不涉及
   --cluster_name
@@ -69,6 +71,7 @@
     包含如下两种：
     - existing：存量集群。
     - adding：新增集群。
+    
     **默认取值**:
     不涉及
   --cluster_id

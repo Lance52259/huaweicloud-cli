@@ -59,6 +59,8 @@ hcloud IAM KeystoneListGroups/v3 --cli-profile=profileName
     string    前一邻接资源链接地址。
   links.next
     string    后一邻接资源链接地址。
+  total_number
+    integer    满足查询条件的用户组总数。
 ```
 
 ## 输出示例
@@ -97,7 +99,8 @@ hcloud IAM KeystoneListGroups/v3 --cli-profile=profileName
     "next": null,
     "previous": null,
     "self": "https://iam.huaweicloud.com/v3/groups"
-  }
+  },
+  "total_number": 2
 }
 ```
 

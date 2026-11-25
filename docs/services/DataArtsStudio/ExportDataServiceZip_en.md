@@ -1,6 +1,6 @@
 # ExportDataServiceZip
 
-Export all Excel files that contain APIs.
+This API is used to export a .zip file that contains all APIs.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

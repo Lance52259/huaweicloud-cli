@@ -39,6 +39,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询总请求时长
     - 0：表示租户不可以查询总请求时长
+    
     **默认取值：**
     不涉及
   metric
@@ -67,6 +68,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户开放国家及地区界面
     - 0：表示租户不用开放国家及地区界面
+    
     **默认取值：**
     不涉及
   h6
@@ -77,6 +79,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询ipv6流量、https流量
     - 0：表示租户不可以查询ipv6流量、https流量
+    
     **默认取值：**
     不涉及
   c
@@ -87,6 +90,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询具体的状态码详情
     - 0：表示租户不可以查询具体的状态码详情
+    
     **默认取值：**
     不涉及
   sc
@@ -97,6 +101,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户查询top url时返回http状态码
     - 0：表示租户查询top url时不返回http状态码
+    
     **默认取值：**
     不涉及
   bhc
@@ -107,6 +112,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询回源状态码
     - 0：表示租户不可以查询回源状态码
+    
     **默认取值：**
     不涉及
   pi
@@ -117,6 +123,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询protocol和IPVersion
     - 0：表示租户不可以查询protocol和IPVersion
+    
     **默认取值：**
     不涉及
   exp5
@@ -127,6 +134,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以导出5分钟粒度数据
     - 0：表示租户不可以导出5分钟粒度数据
+    
     **默认取值：**
     不涉及
   m1
@@ -137,6 +145,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询1分钟粒度数据
     - 0：表示租户不可以查询1分钟粒度数据
+    
     **默认取值：**
     不涉及
   is_month_m5
@@ -147,6 +156,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以查询1个月5分钟粒度统计数据
     - 0：表示租户不可以查询1个月5分钟粒度统计数据
+    
     **默认取值：**
     不涉及
   exp_agy
@@ -157,6 +167,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以在租户界面指定下载链接可用范围
     - 0：表示租户不可以在租户界面指定下载链接可用范围
+    
     **默认取值：**
     不涉及
   ces_report_site
@@ -167,6 +178,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户可以上报到国际站CES
     - 0：表示租户不可以上报到国际站CES
+    
     **默认取值：**
     不涉及
   float
@@ -177,6 +189,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户按上浮系数展示数据
     - 0：表示租户不按上浮系数展示数据
+    
     **默认取值：**
     不涉及
   is_show_up_bw
@@ -187,6 +200,7 @@ hcloud CDN ShowSpecialUser/v2 --cli-profile=profileName
     **取值范围：**
     - 1：表示租户允许查询入网带宽
     - 0：表示租户不可以查询入网带宽
+    
     **默认取值：**
     不涉及
 ```

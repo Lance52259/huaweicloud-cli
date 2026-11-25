@@ -224,6 +224,18 @@ hcloud AIDataLake ListSparkJobs --cli-profile=profileName --cli-jsonInput=reques
   jobs.[N].log_url
     string    **参数解释**：日志归档路径OBS URL，用于查看作业执行日志。
     **取值范围**：OBS URL格式，长度为1~1024个字符。
+  jobs.[N].spark_config.{*}
+    string    **参数解释**：用户自定义Spark参数配置，敏感配置项已脱敏。Map中的key为Spark配置项名称（如spark.executor.memory），value为对应的配置值，key和value均为字符串，单个长度不超过10240个字符。
+  jobs.[N].labels.[N].key
+    string    **参数解释**：标签键，用于标识标签的唯一键名。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~128个字符。
+    **默认取值**：不涉及。
+  jobs.[N].labels.[N].value
+    string    **参数解释**：标签值，用于标识标签的具体值。
+    **约束限制**：不涉及。
+    **取值范围**：长度为1~512个字符。
+    **默认取值**：不涉及。
 ```
 
 ## 输出示例

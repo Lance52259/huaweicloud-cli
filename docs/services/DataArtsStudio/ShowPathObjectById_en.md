@@ -1,6 +1,5 @@
 # ShowPathObjectById
 
-Obtains a path object based on the directory ID.
 Obtains the path information of each layer from the root directory to the current directory based on the directory ID.
 
 - Service: DataArtsStudio (DataArtsStudio)

@@ -25,9 +25,6 @@
     取值范围：1~32766
   --traffic_mirror_session.traffic_mirror_filter_id
     required    string    body    功能说明：流量镜像筛选条件ID
-  --traffic_mirror_session.traffic_mirror_sources.[N]
-    required    array<string>    body    功能说明：镜像源ID列表，支持弹性网卡作为镜像源。
-    约束：一个镜像会话默认最大支持10个镜像源。
   --traffic_mirror_session.traffic_mirror_target_id
     required    string    body    功能说明：镜像目的ID
   --traffic_mirror_session.traffic_mirror_target_type
@@ -46,6 +43,9 @@
     optional    string    body    功能说明：最大传输单元MTU
     取值范围：1~1460
     默认值：96
+  --traffic_mirror_session.traffic_mirror_sources.[N]
+    optional    array<string>    body    功能说明：镜像源ID列表，支持弹性网卡作为镜像源。
+    约束：一个镜像会话默认最大支持10个镜像源。
   --traffic_mirror_session.type
     optional    string    body    功能说明：支持的镜像源类型
     取值范围：

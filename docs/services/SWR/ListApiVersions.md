@@ -49,7 +49,7 @@ hcloud SWR ListApiVersions --cli-profile=profileName
   versions.[N].updated
     string    版本发布时间，要求用UTC时间表示。如v1发布的时间2014-06-28T12:20:21Z。
   versions.[N].min_version
-    string    若该版本API 支持微版本，则填支持的最小微版本号， 如果不支持微版本，则填空。
+    string    若该版本API 支持微版本，则填支持的最小微版本号。当前版本为2.0。
 ```
 
 ## 输出示例

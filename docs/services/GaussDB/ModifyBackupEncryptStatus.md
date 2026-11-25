@@ -48,9 +48,9 @@ hcloud GaussDB ModifyBackupEncryptStatus --skeleton
 ```json
 {
   "body": {
-    "encryption_status": "on",
-    "kms_key_id": "string",
-    "type": "kms"
+    "encryption_status": "value",
+    "kms_key_id": "value",
+    "type": "value"
   },
   "path": {
     "instance_id": "value",
@@ -71,12 +71,6 @@ hcloud GaussDB ModifyBackupEncryptStatus --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  encryption_status
-    string    备份加密状态。
-```
 
 ## 输出示例
 
@@ -85,6 +79,22 @@ hcloud GaussDB ModifyBackupEncryptStatus --cli-profile=profileName --cli-jsonInp
 ```json
 {
   "encryption_status": "on"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

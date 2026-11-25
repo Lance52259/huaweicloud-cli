@@ -199,22 +199,22 @@ hcloud GaussDB ShowInstanceTablesForHtap --skeleton
   "body": {
     "database_tables": [
       {
-        "database": "string",
+        "database": "value",
         "tables": [
           {}
         ]
       }
     ],
-    "filter_type": "string",
+    "filter_type": "value",
     "selected_tables": [
       {
-        "database": "string",
+        "database": "value",
         "tables": [
           {}
         ]
       }
     ],
-    "source_instance_id": "string"
+    "source_instance_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -239,26 +239,6 @@ hcloud GaussDB ShowInstanceTablesForHtap --cli-profile=profileName --cli-jsonInp
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  tables.[N]
-    array<string>    **参数解释**：
-    
-    数据库表名称。
-    
-    **默认取值**：
-    
-    不涉及。
-  total_count
-    integer    **参数解释**：
-    
-    数据库数量。
-    
-    **默认取值**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

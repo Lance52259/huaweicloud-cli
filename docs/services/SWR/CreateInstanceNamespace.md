@@ -29,6 +29,10 @@
     optional    string    body    是否开启制品阻断，可选true、false
   --metadata.severity
     optional    string    body    阻断开启的场景下，如果存在漏洞，并且存在的漏洞严重程度高于此处定义的级别，则无法拉取镜像。可选值为"none", "low", "medium", "high", "critical"。
+  --tags.[N].key
+    optional    string    body    标签键，最大长度128个unicode字符。
+  --tags.[N].value
+    optional    string    body    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 请求示例
@@ -54,7 +58,13 @@ hcloud SWR CreateInstanceNamespace --skeleton
       "public": "true",
       "severity": "none"
     },
-    "namespace_name": "string"
+    "namespace_name": "string",
+    "tags": [
+      {
+        "key": "string",
+        "value": "string"
+      }
+    ]
   },
   "path": {
     "instance_id": "value",

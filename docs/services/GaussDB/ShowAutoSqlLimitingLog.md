@@ -82,82 +82,6 @@ hcloud GaussDB ShowAutoSqlLimitingLog --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  logs.[N].node_id
-    string    **参数解释**：
-    
-    节点ID。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为no07，长度为36个字符。
-    
-    **默认取值**：
-    
-    不涉及。
-  logs.[N].pattern
-    string    **参数解释**：
-    
-    SQL限流规则。
-    
-    **取值范围**：
-    
-    由一个或多个关键字（最多为128个关键字）组成，关键字之间通过"~"分隔符分开，如select~from~t1。规则中不能包含‘\’、中英文逗号、‘~~’，不能以‘~’结尾。
-    
-    **默认取值**：
-    
-    不涉及。
-  logs.[N].sql_type
-    string    **参数解释**：
-    
-    限流类型。
-    
-    **取值范围**：
-    
-    SELECT。
-    
-    **默认取值**：
-    
-    不涉及。
-  logs.[N].max_concurrency
-    integer    **参数解释**：
-    
-    最大并发数。
-    
-    **取值范围**：
-    
-    [0~1000000000]。
-    
-    **默认取值**：
-    
-    不涉及。
-  logs.[N].create_at
-    integer    **参数解释**：
-    
-    限流开始时间戳。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及。
-  logs.[N].expire_at
-    integer    **参数解释**：
-    
-    限流失效时间戳。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -175,6 +99,22 @@ hcloud GaussDB ShowAutoSqlLimitingLog --cli-profile=profileName --project_id=val
       "sql_type": "SELECT"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

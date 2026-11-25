@@ -93,13 +93,13 @@ hcloud GaussDB ShowSlowLogDetail --skeleton
 ```json
 {
   "body": {
-    "database": "string",
-    "end_time": "string",
-    "limit": 0,
-    "line_num": "string",
-    "node_id": "string",
-    "operate_type": "string",
-    "start_time": "string"
+    "database": "value",
+    "end_time": "value",
+    "limit": 1,
+    "line_num": "value",
+    "node_id": "value",
+    "operate_type": "value",
+    "start_time": "value"
   },
   "path": {
     "instance_id": "value",
@@ -120,141 +120,6 @@ hcloud GaussDB ShowSlowLogDetail --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  slow_log_list.[N].node_id
-    string    **参数解释**：
-    
-    节点ID。
-    
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，前面为UUID，后缀为no07，长度为36个字符。
-  slow_log_list.[N].count
-    string    **参数解释**：
-    
-    执行次数。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].time
-    string    **参数解释**：
-    
-    执行时间。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].lock_time
-    string    **参数解释**：
-    
-    等待锁时间。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].rows_sent
-    string    **参数解释**：
-    
-    结果行数量。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].rows_examined
-    string    **参数解释**：
-    
-    扫描的行数量。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].database
-    string    **参数解释**： 
-    
-    所属数据库。
-    
-    
-    **取值范围**： 
-    
-    gaussdb-mysql。
-  slow_log_list.[N].users
-    string    **参数解释**：
-    
-    账号名称。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].query_sample
-    string    **参数解释**：
-    
-    执行语法。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].type
-    string    **参数解释**：
-    
-    语句类型。
-    
-    
-    **取值范围**： 
-    - INSERT
-    - UPDATE
-    - SELECT
-    - DELETE
-    - ALTER
-    - DROP
-    - CREATE。
-  slow_log_list.[N].start_time
-    string    **参数解释**：
-    
-    发生时间，UTC时间。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].client_ip
-    string    **参数解释**：
-    
-    IP地址。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].line_num
-    string    **参数解释**：
-    
-    日志单行序列号。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-  slow_log_list.[N].slow_log_date
-    integer    **参数解释**：
-    
-    慢日志日期。
-    
-    
-    **取值范围**： 
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -279,6 +144,22 @@ hcloud GaussDB ShowSlowLogDetail --cli-profile=profileName --cli-jsonInput=reque
       "users": "root"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

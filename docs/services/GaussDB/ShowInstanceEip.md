@@ -33,38 +33,6 @@ hcloud GaussDB ShowInstanceEip --cli-profile=profileName --project_id=value --in
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  can_enable_public_access
-    boolean    是否能访问公网
-  id
-    string    弹性公网ID。
-  type
-    string    弹性公网IP的网络类型。
-  port_id
-    string    端口ID。
-  public_ip_address
-    string    弹性公网IP地址。
-  private_ip_address
-    string    私网IP地址。
-  status
-    string    弹性公网IP地址。
-  tenant_id
-    string    租户ID。
-  create_time
-    string    创建时间。
-  bandwidth_id
-    string    带宽ID。
-  bandwidth_name
-    string    带宽名称。
-  bandwidth_size
-    integer    带宽大小。
-  bandwidth_share_type
-    string    带宽类型。枚举值：PER 和WHOLE。
-  profile
-    object    额外参数，包括订单id、产品id等信息。如果profile不为空，说明是包周期的弹性公网IP。
-```
 
 ## 输出示例
 
@@ -86,6 +54,22 @@ hcloud GaussDB ShowInstanceEip --cli-profile=profileName --project_id=value --in
   "status": "ACTIVE",
   "tenant_id": "23a50154cf494ec9ad6883979a12db0a",
   "type": "5_bgp"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

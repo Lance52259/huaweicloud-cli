@@ -66,24 +66,6 @@ hcloud GaussDB ShowGaussMySqlProxyFlavors --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  proxy_flavor_groups.[N].group_type
-    string    规格组类型，如x86、arm。
-  proxy_flavor_groups.[N].proxy_flavors.[N].vcpus
-    string    CPU大小。例如：1表示1U。
-  proxy_flavor_groups.[N].proxy_flavors.[N].ram
-    string    内存大小，单位为GB。
-  proxy_flavor_groups.[N].proxy_flavors.[N].db_type
-    string    数据库类型。
-  proxy_flavor_groups.[N].proxy_flavors.[N].id
-    string    Proxy规格ID。
-  proxy_flavor_groups.[N].proxy_flavors.[N].spec_code
-    string    Proxy规格码。
-  proxy_flavor_groups.[N].proxy_flavors.[N].az_status
-    object    其中key是可用区编号，value是规格所在az的状态。
-```
 
 ## 输出示例
 
@@ -104,6 +86,22 @@ hcloud GaussDB ShowGaussMySqlProxyFlavors --cli-profile=profileName --cli-jsonIn
       "vcpus": 2
     }
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

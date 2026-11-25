@@ -65,6 +65,7 @@
     - important：重要资产
     - common：一般资产
     - test：测试资产
+    
     **默认取值**：
     无
   --host_name
@@ -227,6 +228,7 @@ hcloud HSS ListAppWhitelistPolicyHost --cli-profile=profileName --cli-jsonInput=
     - learning：学习中
     - pause：暂停
     - abnormal：学习异常
+    
     **默认取值**:
     不涉及
   data_list.[N].apply_status

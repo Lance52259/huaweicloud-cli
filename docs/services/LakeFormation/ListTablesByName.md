@@ -98,6 +98,8 @@ hcloud LakeFormation ListTablesByName --cli-profile=profileName --cli-jsonInput=
     string    列名
   [N].partition_keys.[N].comment
     string    列描述信息
+  [N].partition_keys.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   [N].retention
     integer    表保留时间
   [N].storage_descriptor.columns.[N].column_type
@@ -106,6 +108,8 @@ hcloud LakeFormation ListTablesByName --cli-profile=profileName --cli-jsonInput=
     string    列名
   [N].storage_descriptor.columns.[N].comment
     string    列描述信息
+  [N].storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   [N].storage_descriptor.location
     string    存储路径
   [N].storage_descriptor.compressed
@@ -152,6 +156,20 @@ hcloud LakeFormation ListTablesByName --cli-profile=profileName --cli-jsonInput=
     string    如果表是视图，则为视图的扩展文本；否则为 null
   [N].view_original_text
     string    如果表是视图，则为视图的原始文本；否则为 null
+  [N].catalog_id
+    string    catalogID
+  [N].database_id
+    string    数据库ID
+  [N].table_id
+    string    表ID
+  [N].table_status
+    integer    表状态，0表示正常，1表示删除中，2表示已删除，3表示恢复中，4表示清除中，5~13表示元数据更新、创建、失败、异常等中间状态
+  [N].external_table_id
+    string    用户端表id，创建时指定，不可修改
+  [N].data_statistic_enable
+    boolean    数据概况统计开关。默认状态为开，修改table开关状态后，还需检查所属database的开关状态
+  [N].version_id
+    string    版本ID
 ```
 
 ## 输出示例

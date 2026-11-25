@@ -65,6 +65,38 @@
     **默认取值**：
     
     不涉及。
+  --limit
+    optional    integer    query    **参数解释**：
+    
+    查询记录数。
+    
+    **约束限制**：
+    
+    必须为整数，不能为负数。
+    
+    **取值范围**：
+    
+    1-100。
+    
+    **默认取值**：
+    
+    100。
+  --offset
+    optional    integer    query    **参数解释**：
+    
+    索引位置，偏移量。从第一条数据偏移offset条数据后开始查询。
+    
+    **约束限制**：
+    
+    必须为整数，不能为负数。
+    
+    **取值范围**：
+    
+    ≥0。
+    
+    **默认取值**：
+    
+    0。
   --sql_type
     optional    string    query    **参数解释**：
     
@@ -107,7 +139,9 @@ hcloud GaussDB ShowHistoricalSqlFilterRule --skeleton
     "project_id": "value"
   },
   "query": {
+    "limit": 1,
     "node_id": "value",
+    "offset": 1,
     "sql_type": "value"
   }
 }
@@ -125,109 +159,6 @@ hcloud GaussDB ShowHistoricalSqlFilterRule --cli-profile=profileName --cli-jsonI
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  sql_filter_rules.[N].instance_id
-    string    **参数解释**：
-    
-    实例ID，此参数是实例的唯一标识。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，后缀为in07，长度为36个字符。
-    
-    **默认取值**：
-    
-    不涉及。
-  sql_filter_rules.[N].node_id
-    string    **参数解释**：
-    
-    节点ID。
-    
-    **取值范围**：
-    
-    与入参中的节点ID一致。
-    
-    **默认取值**：
-    
-    不涉及。
-  sql_filter_rules.[N].pattern
-    string    **参数解释**：
-    
-    SQL限流规则。
-    
-    **取值范围**：
-    
-    由一个或多个关键字（最多为128个关键字）组成，关键字之间通过"~"分隔符分开，如select~from~t1。规则中不能包含‘\’、中英文逗号、‘~~’，不能以‘~’结尾。
-    
-    **默认取值**：
-    
-    不涉及
-  sql_filter_rules.[N].sql_type
-    string    **参数解释**：
-    
-    SQL限流类型。
-    
-    **取值范围**：
-    
-    - SELECT：查询语句。
-    - UPDATE：更新语句。
-    - DELETE：删除语句。
-    - INSERT：插入语句。
-    
-    **默认取值**：
-    
-    不涉及。
-  sql_filter_rules.[N].max_concurrency
-    integer    **参数解释**：
-    
-    最大并发数。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及
-  sql_filter_rules.[N].create_at
-    integer    **参数解释**：
-    
-    SQL限流规则创建时间。
-    
-    **取值范围**：
-    
-    0 - 9223372036854775807。
-    
-    **默认取值**：
-    
-    不涉及
-  sql_filter_rules.[N].expire_at
-    integer    **参数解释**：
-    
-    SQL限流规则失效时间。
-    
-    **取值范围**：
-    
-    0 - 9223372036854775807。
-    
-    **默认取值**：
-    
-    不涉及
-  sql_filter_rules.[N].delete_at
-    integer    **参数解释**：
-    
-    SQL限流规则删除时间。
-    
-    **取值范围**：
-    
-    0 - 9223372036854775807。
-    
-    **默认取值**：
-    
-    不涉及
-```
 
 ## 输出示例
 
@@ -256,7 +187,24 @@ hcloud GaussDB ShowHistoricalSqlFilterRule --cli-profile=profileName --cli-jsonI
       "pattern": "select~from~t2",
       "sql_type": "SELECT"
     }
-  ]
+  ],
+  "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

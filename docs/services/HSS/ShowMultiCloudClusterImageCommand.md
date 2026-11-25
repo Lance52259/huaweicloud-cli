@@ -33,6 +33,7 @@
     **取值范围**:
     - docker: docker插件镜像
     - agent: hostguard镜像
+    
     **默认取值**:
     不涉及
 ```

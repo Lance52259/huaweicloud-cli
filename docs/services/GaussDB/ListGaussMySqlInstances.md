@@ -100,118 +100,6 @@ hcloud GaussDB ListGaussMySqlInstances --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instances.[N].id
-    string    实例ID。
-  instances.[N].name
-    string    创建的实例名称。
-  instances.[N].status
-    string    实例状态。
-  instances.[N].private_ips.[N]
-    array<string>    实例写内网IP地址列表。弹性云服务器创建成功后该值存在，其他情况下为空字列表。
-  instances.[N].proxy_ips.[N]
-    array<string>    实例读写分离IP地址列表。TaurusDB实例开启代理成功后该值存在，其他情况下为空列表。
-  instances.[N].readonly_private_ips.[N]
-    array<string>    实例读内网IP地址列表。弹性云服务器创建成功后该值存在，其他情况下为空列表。
-  instances.[N].public_ips.[N]
-    array<string>    实例外网IP地址列表。
-  instances.[N].port
-    string    数据库端口号。
-  instances.[N].type
-    string    实例类型，取值为“Cluster”。
-  instances.[N].region
-    string    实例所在区域。
-  instances.[N].datastore.type
-    string    数据库引擎，现在只支持gaussdb-mysql。
-  instances.[N].datastore.version
-    string    兼容的开源数据库版本号，返回三位开源版本号。
-  instances.[N].datastore.kernel_version
-    string    数据库内核版本
-  instances.[N].created
-    string    创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instances.[N].updated
-    string    更新时间，格式与"created"字段对应格式完全相同。
-    
-    说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  instances.[N].db_user_name
-    string    默认用户名。
-  instances.[N].vpc_id
-    string    虚拟私有云ID。
-  instances.[N].subnet_id
-    string    子网的网络ID信息。
-  instances.[N].security_group_id
-    string    安全组ID。
-  instances.[N].flavor_ref
-    string    规格码。
-  instances.[N].flavor_info.vcpus
-    string    CPU核数。
-  instances.[N].flavor_info.ram
-    string    内存大小，单位GB。
-  instances.[N].volume.type
-    string    磁盘类型。
-  instances.[N].volume.size
-    string    已使用磁盘大小，单位GB。
-  instances.[N].backup_strategy.start_time
-    string    自动备份开始时间段。自动备份将在该时间一个小时内触发。
-    
-    取值范围：非空，格式必须为hh:mm-HH:MM且有效，当前时间指UTC时间。
-    
-    1. HH取值必须比hh大1。
-    2. mm和MM取值必须相同，且取值必须为00。
-  instances.[N].backup_strategy.keep_days
-    string    自动备份保留天数，取值范围：1-732
-  instances.[N].enterprise_project_id
-    string    企业项目ID。
-  instances.[N].time_zone
-    string    时区。
-  instances.[N].charge_info.charge_mode
-    string    计费模式。
-    
-    取值范围：
-    
-    - prePaid：预付费，即包年/包月。
-    - postPaid：后付费，即按需付费。
-  instances.[N].charge_info.period_type
-    string    订购周期类型。
-    
-    取值范围：
-    
-    - month：包月。
-    - year：包年。
-    
-    说明：“charge_mode”为“prePaid”时生效，且为必选值。
-  instances.[N].charge_info.period_num
-    integer    “charge_mode”为“prePaid”时生效，且为必选值，指定订购的时间。
-    
-    取值范围：
-    
-    当“period_type”为“month”时，取值为1~9。
-    当“period_type”为“year”时，取值为1~3。
-  instances.[N].charge_info.is_auto_renew
-    string    创建包周期实例时可指定，表示是否自动续订，续订的周期和原周期相同，且续订时会自动支付。
-    
-    - true，为自动续订。
-    - false，为不自动续订，默认该方式。
-  instances.[N].charge_info.is_auto_pay
-    string    创建包周期时可指定，表示是否自动从客户的账户中支付，此字段不影响自动续订的支付方式。
-    
-    - true，为自动支付，默认该方式。
-    - false，为手动支付。
-  instances.[N].dedicated_resource_id
-    string    专属资源池ID，只有数据库实例属于专属资源池才会返回该参数。
-  instances.[N].tags.[N].key
-    string    标签键。
-  instances.[N].tags.[N].value
-    string    标签值。
-  total_count
-    integer    总记录数。
-```
 
 ## 输出示例
 
@@ -270,6 +158,22 @@ hcloud GaussDB ListGaussMySqlInstances --cli-profile=profileName --cli-jsonInput
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

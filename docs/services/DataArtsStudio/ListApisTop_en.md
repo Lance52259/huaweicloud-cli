@@ -1,6 +1,6 @@
 # ListApisTop
 
-This API is used to query top N API services.
+This API is used to query the top N API services invoked.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

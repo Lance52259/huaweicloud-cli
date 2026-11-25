@@ -50,7 +50,12 @@ Successful response (HTTP 200) fields:
     - **global**: global.
     - **outside_mainland_china**: outside the Chinese mainland.
   configs.remark
-    string    Domain name remarks.
+    string    **Definition**
+    Domain name remarks.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   configs.origin_request_header.[N].name
     string    Name of a retrieval request header. It contains 1 to 64 characters, including letters, digits, and hyphens (-).
   configs.origin_request_header.[N].value
@@ -85,6 +90,7 @@ Successful response (HTTP 200) fields:
     **Constraints**
     - Separate parameters by commas (,). Example: **m3u8,mpd**.
     - This parameter is mandatory when authentication inheritance is enabled.
+    
     **Range**
     - **m3u8**
     - **mpd**
@@ -185,38 +191,123 @@ Successful response (HTTP 200) fields:
   configs.origin_follow302_status
     string    Redirect retrieval. Possible values: **on** (enabled) and **off** (disabled).
   configs.cache_rules.[N].match_type
-    string    Match type.
+    string    **Definition**
+    Match type.
+    **Constraints**
+    N/A
+    **Range**
     - **all**: all files.
-    - **file_extension**: file name extension.
-    - **catalog**: directory.
-    - **full_path**: full path.
-    - **home_page**: homepage.
-      > This parameter is optional when a single cache rule is configured. The default value is **all**.
-      > This parameter is mandatory when multiple cache rules are configured.
+    - **file_extension**: file name extension
+    - **catalog**: directory
+    - **full_path**: full path
+    - **home_page**: homepage
+    
+    **Default Value**
+    N/A
   configs.cache_rules.[N].match_value
-    string    Cache content based on the cache rule. If **match_type** is set to **all**, this parameter is left blank. If **match_type** is set to **file_extension**, the value of this parameter is a list of file types. A file type starts with a period (.). File types are separated by commas (,), for example, **.jpg,.zip,.exe**. Up to 20 file types are supported. If **match_type** is set to **catalog**, the value of this parameter is a list of directories. A directory starts with a slash (/). Directories are separated by commas (,), for example, **/test/folder01,/test/folder02**. Up to 20 directories are supported. If **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/). Wildcard characters (\*) are supported, for example, **/test/index.html,/test/\*.jpg**. When **match_type** is set to **home_page**, this parameter is left blank.
+    string    **Definition**
+    Cache rule match content.
+    **Constraints**
+    - When **match_type** is set to **all**, this parameter is left blank.
+    - When **match_type** is set to **file_extension**, the value of this parameter is a list of up to 100 file types with up to 1,000 characters. A file type starts with a period (.). File types are separated by commas (,) or semicolons (;). Example: **.jpg,.zip,.exe**.
+    - When **match_type** is set to **catalog**, the value of this parameter is a list of up to 20 directories with up to 255 characters. A directory starts with a slash (/). Directories are separated by commas (,) or semicolons (;). Example: **/test/folder01,/test/folder02**.
+    - When **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/) and supports wildcard characters (\*). A cache rule can contain only one full path, for example, **/test/index.html** or **/test/\*.jpg**. /* is not allowed.
+    - When **match_type** is set to **home_page**, this parameter is left blank.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.cache_rules.[N].ttl
-    integer    Cache TTL. The maximum cache age is 365 days.
-     > The default value is **0**.
+    integer    **Definition**
+    TTL of a resource cached on CDN PoPs. The unit is specified by **ttl_unit**.
+    **Constraints**
+    The maximum cache TTL is 365 days.
+    **Range**
+    N/A
+    **Default Value**
+    0
   configs.cache_rules.[N].ttl_unit
-    string    Unit of the cache age. **s**: second; **m**: minute; **h**: hour; **d**: day.
+    string    **Definition**
+    Unit of the cache TTL.
+    **Constraints**
+    N/A
+    **Range**
+    - **s**: second.
+    - **m**: minute.
+    - **h**: hour.
+    - **d**: day.
+    
+    **Default Value**
+    N/A
   configs.cache_rules.[N].priority
-    integer    Priority of this rule. The default value is **1**. A larger value indicates a higher priority. The value ranges from 1 to 100. The priority of a rule must be unique.
+    integer    **Definition**
+    Cache rule priority. A larger value indicates a higher priority.
+    **Constraints**
+    The priority of a rule must be unique.
+    **Range**
+    1 to 1000
+    **Default Value**
+    N/A
   configs.cache_rules.[N].follow_origin
-    string    Origin cache control status. Possible values: **on** (enabled) and **off** (disabled). 
-     > The default value is **off**.
+    string    **Definition**
+    Source of the cache TTL, that is, whether CDN PoPs use the cache TTL set on the origin server or that set in cache rules on CDN.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: CDN PoPs use the TTL set on the origin server.
+    - **off**: CDN PoPs use the TTL set in cache rules.
+    - **min_ttl**: CDN PoPs use the shorter TTL between the TTL set on the origin server and that in cache rules.
+    
+    **Default Value**
+    off
   configs.cache_rules.[N].force_cache
-    string    Forcible cache, which specifies whether CDN PoPs ignore the **no-cache**, **private**, and **no-store** fields in the **Cache-Control** response header of the origin server. By default, this function is disabled. Forcible cache is used together with cache TTL source. For details about the restrictions and configuration effect, see section "PoP Cache Rules" in the *User Guide* of CDN. **on**: enabled. **off**: disabled.
+    string    **Definition**
+    Forcible cache. Specify whether CDN PoP cache ignores the **no-cache**, **private**, and **no-store** fields in the **Cache-Control** response header sent from the origin server.
+    **Constraints**
+    Forcible cache is used together with cache TTL source. For details about the restrictions and configuration effect, see section "PoP Cache Rules" in the *User Guide* of CDN.
+    **Range**
+    - **on**: enabled
+    - **off**: disabled
+    
+    **Default Value**
+    off
   configs.cache_rules.[N].url_parameter_type
-    string    URL parameters.
+    string    **Definition**
+    URL parameter filtering.
+    **Constraints**
+    N/A
+    **Range**
     - **del_params**: Ignore specific URL parameters.
     - **reserve_params**: Retain specific URL parameters.
     - **ignore_url_params**: Ignore all URL parameters.
     - **full_url**: Retain all URL parameters.
-      > The default value is **full_url**.
+    
+    **Default Value**
+    full_url
   configs.cache_rules.[N].url_parameter_value
-    string    URL parameter values, which are separated by commas (,). Up to 10 values can be set. 
-     > This parameter is mandatory when **url_parameter_type** is set to **del_params** or **reserve_params**.
+    string    **Definition**
+    URL parameters.
+    **Constraints**
+    - Enter up to 30 parameters.
+    - Separate parameters by commas (,) or semicolons (;).
+    - This parameter is mandatory when **url_parameter_type** is set to **del_params** or **reserve_params**.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  configs.cache_rules.[N].stale_while_revalidate
+    string    **Definition**
+    If the Cache-Control on your origin server includes stale-while-revalidate=*** (specific duration), you can enable this SWR feature on CDN. This allows clients to use stale resources cached on CDN PoPs, as long as the specified SWR duration has not elapsed. At the same time, CDN pulls and caches the latest resources from the origin server to serve future user requests.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: enabled
+    - **off**: disabled
+    
+    **Default Value**
+    **off**: disabled
   configs.ip_filter.type
     string    IP ACL type. **off**: Disable the IP ACL. **black**: IP address blacklist. **white**: IP address whitelist.
   configs.ip_filter.value
@@ -259,9 +350,28 @@ Successful response (HTTP 200) fields:
   configs.ipv6_accelerate
     integer    IPv6 settings. Possible values: **1** (enabled) and **0** (disabled).
   configs.error_code_cache.[N].code
-    integer    Error codes 400, 403, 404, 405, 414, 500, 501, 502, 503, and 504 are available.
+    integer    **Definition**
+    Error codes to cache.
+    **Constraints**
+    N/A
+    **Range**
+    - 3*xx*: 301 and 302
+    - 4*xx*: 400, 401, 403, 404, 405, 407, 414, 416, 424, and 451
+    - 5*xx*: 500, 501, 502, 503, 504, 509, and 514
+    
+    **Default Value**
+    N/A
   configs.error_code_cache.[N].ttl
-    integer    Error code cache age, in seconds. The value ranges from 0 to 31,536,000 (365 days each year by default).
+    integer    **Definition**
+    Error code cache TTL.
+    **Constraints**
+    N/A
+    **Range**
+    0 to 31536000, in seconds.
+    > The cache TTL of 3*XX* or 416 status codes ranges from 0s to 20s.
+    
+    **Default Value**
+    N/A
   configs.origin_range_status
     string    Range-based retrieval. Possible values: **on** (enabled) and **off** (disabled).
   configs.user_agent_filter.type
@@ -276,53 +386,180 @@ Successful response (HTTP 200) fields:
   configs.user_agent_filter.ua_list.[N]
     array<string>    User-Agent blacklist or whitelist. This parameter is optional when **type** is set to **off**. Up to 10 rules can be configured. A rule contains up to 100 characters. When **ua_list** and **value** are both set, **ua_list** is used.
   configs.origin_request_url_rewrite.[N].priority
-    integer    Priority of a URL rewrite rule.
-    The priority of a rule is mandatory and must be unique.
-    The rule with the highest priority will be used for matching first.
-    Enter an integer ranging from 1 to 100. A greater number indicates a higher priority.
+    integer    **Definition**
+    Priority of the origin URL rewrite rule.
+    > A larger value indicates a higher priority. CDN applies the URL rewrite rule with the highest priority.
+    
+    **Constraints**
+    - The priority of a rule must be unique.
+    - The priority cannot be empty.
+    
+    **Range**
+    1 to 1000
+    **Default Value**
+    N/A
   configs.origin_request_url_rewrite.[N].match_type
-    string    Match type.
-    **all**: all files.
-    **file_path**: URI path.
-    **wildcard**.
-    **full_path**.
+    string    **Definition**
+    Match type.
+    **Constraints**
+    N/A
+    **Range**
+    - **all**: all files
+    - **file_path**: URI path
+    - **wildcard**: wildcard
+    - **full_path**: full path
+    
+    **Default Value**
+    N/A
   configs.origin_request_url_rewrite.[N].source_url
-    string    URL to be rewritten.
-    A URL starts with a slash (/) and does not contain **http://**, **https://**, or the domain name.
-    A URL contains up to 512 characters.
-    Wildcards (\*) are supported, for example, **/test/\*/\*.mp4**.
-    When the match mode is URL path, query strings in the original URL will be removed after rewrite.
+    string    **Definition**
+    URI to rewrite.
+    **Constraints**
+    If the match mode is set to all files, this parameter cannot be configured.
+    **Range**
+    - The value can contain 1 to 512 characters.
+    - Wildcards (\*) are supported. Example, **/test/\*/\*.mp4**.
+    - A URI starts with a slash (/) and does not contain **http://**, **https://**, or the domain name.
+    
+    **Default Value**
+    N/A
   configs.origin_request_url_rewrite.[N].target_url
-    string    A URL starts with a slash (/) and does not contain **http://**, **https://**, or the domain name.
-    A URL contains up to 256 characters.
-    The *n*th wildcard (*) field can be substituted with $*n*, where *n* = 1, 2, 3..., for example, **/newtest/$1/$2.jpg**.
+    string    **Definition**
+    URI after rewrite.
+    **Constraints**
+    **Range**
+    - The value can contain 1 to 256 characters.
+    - A URI starts with a slash (/) and does not contain **http://**, **https://**, or the domain name.
+    
+    > The *n*th wildcard (\*) field can be captured by $*n*, where *n* = 1, 2, 3, .... Example: **/newtest/$1/$2.jpg**.
+    
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].match_type
-    string    URI match mode. The value can be **file_extension** or **file_path**.
+    string    **Definition**
+    URI match mode.
+    **Constraints**
+    N/A
+    **Range**
+    - **file_extension**: file name extension
+    - **file_path**: directory
+    - **all**: all files
+    
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].match_pattern
-    string    **file_extension**:
-    All file types are supported.
-    A file type starts with a period (.). File types are separated by semicolons (;).
-    Up to 20 file types are supported.
-    **file_path**: A path starts with a slash (/). Paths are separated by semicolons (;). Up to 20 paths are supported.
+    string    **Definition**
+    URI match rule.
+    **Constraints**
+    When **match_type** is set to **file_extension**:
+      - All file types are supported.
+      - A file type must start with a period (.). File types must be separated with semicolons (;).
+      - Up to 20 file types are supported.
+    
+    When **match_type** is set to **file_path**:
+      - A directory must start with a slash (/).
+      - Directories must be separated with semicolons (;).
+      - Up to 20 directories are supported.
+    
+    If **match_type** is set to **all**, this parameter is left blank.
+    
+    > File types are case-sensitive.
+    
+    **Range**
+    1 to 512 characters
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].priority
-    integer    The priority value ranges from 1 to 100. The larger the value, the higher the priority.
+    integer    **Definition**
+    Priority
+    > A larger value indicates a higher priority.
+    
+    **Constraints**
+    N/A
+    **Range**
+    1 to 1000
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].back_sources.[N].sources_type
-    string    Origin server type.
-    Possible values: **ipaddr** (IP address), **domain** (domain name), and **obs_bucket** (OBS bucket).
+    string    **Definition**
+    Origin server type.
+    **Constraints**
+    N/A
+    **Range**
+    - **ipaddr**: IP address
+    - **domain**: origin server domain name
+    - **obs_bucket**: OBS bucket domain name
+    
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].back_sources.[N].ip_or_domain
-    string    IP address or domain name of the origin server.
+    string    **Definition**
+    IP address or domain name of the origin server.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.flexible_origin.[N].back_sources.[N].obs_bucket_type
-    string    OBS bucket type.
-    - **private**: private bucket.
-    - **public**: public bucket.
+    string    **Definition**
+    OBS bucket type.
+    **Constraints**
+    N/A
+    **Range**
+    - **private**: private bucket
+    - **public**: public bucket
+    
+    **Default Value**
+    public
   configs.flexible_origin.[N].back_sources.[N].http_port
-    integer    HTTP port, ranging from 1 to 65535.
+    integer    **Definition**
+    HTTP port.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 65535
+    **Default Value**
+    80
   configs.flexible_origin.[N].back_sources.[N].https_port
-    integer    HTTPS port, ranging from 1 to 65535.
+    integer    **Definition**
+    HTTPS port.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 65535
+    **Default Value**
+    443
+  configs.flexible_origin.[N].back_sources.[N].origin_protocol
+    string    **Definition**
+    Request protocol for CDN origin pull.
+    **Constraints**
+    N/A
+    **Range**
+    - **follow**: same as user
+    - **http**: HTTP
+    - **https**: HTTPS
+    
+    **Default Value**
+    http
+  configs.flexible_origin.[N].back_sources.[N].host_name
+    string    **Definition**
+    Host header.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    Acceleration domain name.
   configs.slice_etag_status
     string    Whether ETag is verified during origin pull. Possible values: **on** (yes) and **off** (no).
   configs.origin_receive_timeout
-    integer    Retrieval timeout interval, in seconds.
+    integer    **Definition**
+    Origin response timeout, in seconds.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   configs.remote_auth.remote_authentication
     string    Whether remote authentication is enabled. The options are **on** (enabled) and **off** (disabled).
   configs.remote_auth.remote_auth_rules.auth_server
@@ -387,27 +624,93 @@ Successful response (HTTP 200) fields:
   configs.video_seek.end_parameter
     string    URL parameter indicating the start position of the offset. The value contains up to 64 characters.
   configs.request_limit_rules.[N].status
-    string    The value of **status** can only be **on**. **off** is invalid.
-     > If **request_limit_rules** is left empty, request rate limiting is disabled.
-     > This parameter is used in earlier APIs and will be deprecated.
+    string    **Definition**
+    Whether to enable request rate limiting.
+    - This parameter is used in earlier APIs and will be deprecated.
+    
+    **Constraints**
+    - If **request_limit_rules** is left blank, request rate limiting is disabled.
+    - The value can only be **on**. **off** is invalid.
+    
+    **Range**
+    **on**
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].priority
-    integer    Priority. A larger value indicates a higher priority. The value ranges from 1 to 100.
+    integer    **Definition**
+    Priority
+    > A larger value indicates a higher priority.
+    
+    **Constraints**
+    The priority of a rule must be unique.
+    **Range**
+    1 to 1000
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].match_type
-    string    Match type. The options are **all** (all files) and **catalog** (directory).
+    string    **Definition**
+    Match type.
+    **Constraints**
+    N/A
+    **Range**
+    - **all**: all files
+    - **catalog**: directory
+    
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].match_value
-    string    Match type value.
-    When **match_type** is set to **all**, leave this parameter empty.
-    When **match_type** is set to **catalog**, the value is a directory address starting with a slash (/), for example, **/test**.
-     > This parameter is mandatory when **match_type** is set to **catalog**.
+    string    **Definition**
+    Match type value.
+    **Constraints**
+    - When **match_type** is set to **all**, leave this parameter empty.
+    - When **match_type** is set to **catalog**, the value is a directory address starting with a slash (/), for example, **/test**.
+    - This parameter is mandatory when **match_type** is set to **catalog**.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].type
-    string    Rate limit mode. Currently, only rate limit by traffic is supported. This parameter can only be set to **size**.
+    string    **Definition**
+    Rate limit mode.
+    **Constraints**
+    Currently, only rate limit by traffic is supported. This parameter can only be set to **size**.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].limit_rate_after
-    integer    Rate limiting condition. **type=size,limit_rate_after=50** indicates that the speed is limited to the value of **limit_rate_after** after 50 bytes are transmitted.
-    Unit: Bps (bytes per second). Value range: 0 to 1,073,741,824.
+    integer    **Definition**
+    Rate limit condition.
+    > For example, **type=size,limit_rate_after=50** indicates that the speed is limited to the value of **limit_rate_value** after 50 bytes are transmitted.
+    
+    **Constraints**
+    N/A
+    **Range**
+    0 to 1073741824, in bytes.
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].limit_rate_value
-    integer    Rate limit, in Bps. The value ranges from 0 to 104,857,600.
+    integer    **Definition**
+    Rate limit, that is, the maximum access speed after the rate limit is reached.
+    **Constraints**
+    N/A
+    **Range**
+    0 to 104857600, in bytes per second.
+    **Default Value**
+    N/A
   configs.request_limit_rules.[N].limit_time
-    string    The default value is **0000-2400**, indicating all day. A period is in the format of HHMM-HHMM, in the 24-hour clock. Periods are separated by commas (,).
+    string    **Definition**
+    Periods when the rate is limited.
+    **Constraints**
+    - Periods are in the 24-hour clock. Period format: HHMM-HHMM (in UTC+08:00).
+    - Separate periods by commas (,). Example: **0100-0200,2200-2300**.
+    - Enter up to 10 periods.
+    
+    **Range**
+    N/A
+    **Default Value**
+    0000-2400
   configs.ip_frequency_limit.status
     string    Status. The options are **on** (enabled) and **off** (disabled).
   configs.ip_frequency_limit.qps
@@ -483,9 +786,27 @@ Successful response (HTTP 200) fields:
     **Default Value**
     N/A
   configs.request_url_rewrite.[N].condition.match_value
-    string    Match content. If **match_type** is set to **catalog**, the value of this parameter is a list of directories. A directory starts with a slash (/). Directories are separated by commas (,), for example, **/test/folder01,/test/folder02**. Up to 20 directories are supported. If **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/) and supports wildcard characters (\*). A cache rule can contain only one full path, for example, **/test/index.html** or **/test/\*.jpg**.
+    string    **Definition**
+    Match content.
+    **Constraints**
+    - When **match_type** is set to **catalog**, the value of this parameter is a list of up to 20 directories. A directory starts with a slash (/). Directories are separated by commas (,). Example: **/test/folder01,/test/folder02**.
+    - When **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/) and supports wildcard characters (\*). A rule can contain only one full path. Example: **/test/index.html** or **/test/\*.jpg**.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.request_url_rewrite.[N].condition.priority
-    integer    Priority of the access URL rewrite rule. Enter an integer ranging from 1 to 100. A greater number indicates a higher priority. Each rule must have a unique priority.
+    integer    **Definition**
+    Priority of the access URL rewrite rule.
+    > A larger value indicates a higher priority.
+    
+    **Constraints**
+    The priority of a rule must be unique.
+    **Range**
+    1 to 1000
+    **Default Value**
+    N/A
   configs.request_url_rewrite.[N].redirect_status_code
     integer    Redirect status code. 301, 302, 303, and 307 are supported.
   configs.request_url_rewrite.[N].redirect_url
@@ -500,16 +821,43 @@ Successful response (HTTP 200) fields:
       - **redirect**: If the requested URL matches this rule, the request is redirected to the target URL. After this rule is executed, if other rules exist, CDN continues to execute these rules.
       - **break**: If the requested URL matches this rule, the request is redirected to the target URL. After this rule is executed, CDN does not execute any other rules and returns status code 200. You cannot set the redirection host or status code.
   configs.browser_cache_rules.[N].condition.match_type
-    string    Match type.
+    string    **Definition**
+    Match type.
+    **Constraints**
+    N/A
+    **Range**
     - **all**: all files.
-    - **file_extension**: file name extension.
-    - **catalog**: directory.
-    - **full_path**: full path.
-    - **home_page**: homepage.
+    - **file_extension**: file name extension
+    - **catalog**: directory
+    - **full_path**: full path
+    - **home_page**: homepage
+    
+    **Default Value**
+    N/A
   configs.browser_cache_rules.[N].condition.match_value
-    string    Cache content based on the cache rule. If **match_type** is set to **all**, this parameter is left blank. If **match_type** is set to **file_extension**, the value of this parameter is a list of file types. A file type starts with a period (.). File types are separated by commas (,), for example, **.jpg,.zip,.exe**. Up to 20 file types are supported. If **match_type** is set to **catalog**, the value of this parameter is a list of directories. A directory starts with a slash (/). Directories are separated by commas (,), for example, **/test/folder01,/test/folder02**. Up to 20 directories are supported. If **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/) and supports wildcard characters (\*). A cache rule can contain only one full path, for example, **/test/index.html** or **/test/\*.jpg**. If **match_type** is set to **home_page**, this parameter is left blank.
+    string    **Definition**
+    Cache content based on the cache rule.
+    **Constraints**
+    - When **match_type** is set to **all**, this parameter is left blank.
+    - When **match_type** is set to **file_extension**, the value of this parameter is a list of up to 20 file types. A file type starts with a period (.). File types are separated by commas (,). Example: **.jpg,.zip,.exe**.
+    - When **match_type** is set to **catalog**, the value of this parameter is a list of up to 20 directories. A directory starts with a slash (/). Directories are separated by commas (,). Example: **/test/folder01,/test/folder02**.
+    - When **match_type** is set to **full_path**, the value of this parameter is a full path. A full path starts with a slash (/) and supports wildcard characters (\*), but cannot end with a wildcard (\*). A wildcard (\*) can only follow the last slash (/). A rule can contain only one full path. Example: **/test/index.html** or **/test/\*.jpg**.
+    - When **match_type** is set to **home_page**, this parameter is left blank.
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.browser_cache_rules.[N].condition.priority
-    integer    Priority of the rule. Enter an integer ranging from 1 to 100. A greater number indicates a higher priority. Each rule must have a unique priority.
+    integer    **Definition**
+    Priority of the browser cache rule. A larger value indicates a higher priority.
+    **Constraints**
+    The priority of a rule must be unique.
+    **Range**
+    - 1 to 1000
+    
+    **Default Value**
+    N/A
   configs.browser_cache_rules.[N].cache_type
     string    Cache effective type.
       - **follow_origin**: The cache policy of the origin server, that is, the setting of the **Cache-Control header**, is used.
@@ -541,13 +889,63 @@ Successful response (HTTP 200) fields:
   configs.access_area_filter.[N].exception_ip
     string    Exception IP addresses excluded from this rule.
   configs.client_cert.status
-    string    Whether the client certificate settings are enabled. **on**: enabled; **off**: disabled.
+    string    **Definition**
+    Client certificate status.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: enabled
+    - **off**: disabled
+    
+    **Default Value**
+    N/A
   configs.client_cert.trusted_cert
-    string    Content of the client CA certificate. Only the PEM format is supported.
+    string    **Definition**
+    Content of the client CA certificate.
+    **Constraints**
+    Only the PEM format is supported.
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.client_cert.hosts
-    string    Domain names specified in the client CA certificate.
-      > 1. Leave this parameter blank to allow all requests from clients that hold the CA certificate.
-      > 2. Enter up to 100 domain names and use commas (,) or vertical bars (|) to separate them.
+    string    **Definition**
+    Domain names specified in the client CA certificate.
+    **Constraints**
+    - Leaving this parameter blank allows requests from all clients that hold the CA certificate.
+    - Up to 100 domain names can be configured.
+    - Domain names must be separated with commas (,) or vertical bars (|).
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
+  configs.client_cert.trusted_certs.[N].trusted_cert
+    string    **Definition**
+    Content of the client CA certificate.
+    **Constraints**
+    Only the PEM format is supported.
+    **Range**
+    N/A
+  configs.client_cert.sm_trusted_certs.[N].trusted_cert
+    string    **Definition**
+    Content of the client CA certificate.
+    **Constraints**
+    Only the PEM format is supported.
+    **Range**
+    N/A
+  configs.client_cert.sm_cert_hosts
+    string    **Definition**
+    Domain names that clients are allowed to access using the Chinese (SM) certificate.
+    **Constraints**
+    - This parameter is available when the Chinese (SM) certificate feature is enabled.
+    - Up to 100 domain names can be configured.
+    - Domain names must be separated with commas (,) or vertical bars (|).
+    
+    **Range**
+    N/A
+    **Default Value**
+    N/A
   configs.https_tls_version.tls_version
     string    **Definition**
     Transport Layer Security (TLS) protocol, that is, TLS version settings.
@@ -670,6 +1068,27 @@ Successful response (HTTP 200) fields:
     
     **Default Value**
     0
+  configs.bandwidth_alarm_strategy.status
+    string    **Definition**
+    Whether the bandwidth alarm feature is enabled.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: enabled
+    - **off**: disabled
+    
+    **Default Value**
+    **off**: disabled
+  configs.bandwidth_alarm_strategy.value
+    integer    **Definition**
+    Bandwidth alarm threshold, in bit/s.
+    **Constraints**
+    - This parameter is mandatory when **status** is set to **on**.
+    
+    **Range**
+    1000000 to 10000000000000
+    **Default Value**
+    N/A
 ```
 
 ## Output Examples

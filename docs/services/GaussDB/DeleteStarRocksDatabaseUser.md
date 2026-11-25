@@ -38,12 +38,6 @@ hcloud GaussDB DeleteStarRocksDatabaseUser --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  result
-    string    请求结果。
-```
 
 ## 输出示例
 

@@ -110,6 +110,8 @@ hcloud LakeFormation ListPartitions --cli-profile=profileName --cli-jsonInput=re
     string    列名
   partitions.[N].storage_descriptor.columns.[N].comment
     string    列描述信息
+  partitions.[N].storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   partitions.[N].storage_descriptor.location
     string    存储路径
   partitions.[N].storage_descriptor.compressed
@@ -146,6 +148,16 @@ hcloud LakeFormation ListPartitions --cli-profile=profileName --cli-jsonInput=re
     array<string>    -
   partitions.[N].storage_descriptor.stored_as_sub_directories
     boolean    数据是否会存放在子目录中
+  partitions.[N].catalog_id
+    string    catalogID。
+  partitions.[N].database_id
+    string    数据库ID。
+  partitions.[N].partition_id
+    string    分区ID。
+  partitions.[N].table_id
+    string    表ID。
+  partitions.[N].update_time
+    string    更新时间
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

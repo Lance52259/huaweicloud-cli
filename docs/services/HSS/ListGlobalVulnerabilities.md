@@ -183,25 +183,25 @@ hcloud HSS ListGlobalVulnerabilities --cli-profile=profileName --cli-jsonInput=r
     **取值范围**
     取值0-65535
   data_list.[N].data_list.[N].cve_id
-    string    **参数解释**
+    string    **参数解释**:
     CVE id
-    **取值范围**
-    字符长度0-128位
+    **取值范围**:
+    字符长度0-64位
   data_list.[N].data_list.[N].cvss_score
-    number    **参数解释**
+    number    **参数解释**:
     CVSS分数
-    **取值范围**
-    取值0-100
+    **取值范围**:
+    最小值0，最大值10
   data_list.[N].data_list.[N].publish_time
-    integer    **参数解释**
-    CVE公布时间，时间单位：毫秒（ms）
-    **取值范围**
-    取值0-3857960855552
+    integer    **参数解释**:
+    CVE公布时间，毫秒级时间戳
+    **取值范围**:
+    最小值0，最大值9223372036854775807
   data_list.[N].data_list.[N].description
-    string    **参数解释**
+    string    **参数解释**:
     CVE描述
-    **取值范围**
-    字符长度0-256位
+    **取值范围**:
+    字符长度0-4096位
 ```
 
 ## 输出示例

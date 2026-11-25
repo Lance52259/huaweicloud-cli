@@ -103,46 +103,6 @@ hcloud GaussDB UpgradeConfiguration --cli-profile=profileName --cli-jsonInput=re
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  name
-    string    **参数解释**：
-    
-    参数模板名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  diff_parameters.[N].name
-    string    **参数解释**：
-    
-    参数名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  diff_parameters.[N].source_value
-    string    **参数解释**：
-    
-    源参数值（当前模板中的值）。
-    
-    **取值范围**：
-    
-    不涉及。
-  diff_parameters.[N].target_value
-    string    **参数解释**：
-    
-    目标参数值（系统默认模板中的值）。
-    
-    **取值范围**：
-    
-    不涉及。
-  skipped_parameter_names.[N]
-    array<string>    **参数解释**：
-    
-    执行更新操作被跳过的参数名称列表（原值与目标值相同）。
-```
 
 ## 输出示例
 
@@ -161,6 +121,22 @@ hcloud GaussDB UpgradeConfiguration --cli-profile=profileName --cli-jsonInput=re
   "skipped_parameter_names": [
     "innodb_buffer_pool_size"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

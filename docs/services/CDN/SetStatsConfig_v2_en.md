@@ -35,6 +35,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **domain**: Domain name. Set **resource_name** to a domain name.
     - **account**: Account. Set **resource_name** to an account.
+    
     **Default Value**
     N/A
   --config_info.ua.enable
@@ -45,6 +46,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **true**: enabled
     - **false**: disabled
+    
     **Default Value**
     N/A
   --config_info.url.enable
@@ -55,6 +57,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **true**: enabled
     - **false**: disabled
+    
     **Default Value**
     N/A
   --config_type
@@ -65,6 +68,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **0**: popular content statistics
     - **1**: Cloud Eye reporting
+    
     **Default Value**
     N/A
 ```

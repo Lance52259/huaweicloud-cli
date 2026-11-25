@@ -35,22 +35,6 @@ hcloud GaussDB ListParamsTemplateApplyHistory --cli-profile=profileName --projec
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    应用记录数量。
-  histories.[N].target_id
-    string    应用实例ID。
-  histories.[N].target_name
-    string    应用实例名称。
-  histories.[N].apply_result
-    string    应用结果。
-  histories.[N].applied_at
-    number    应用时间。
-  histories.[N].error_code
-    string    错误码。
-```
 
 ## 输出示例
 
@@ -68,6 +52,22 @@ hcloud GaussDB ListParamsTemplateApplyHistory --cli-profile=profileName --projec
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

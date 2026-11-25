@@ -64,62 +64,6 @@ hcloud GaussDB ShowTaurusDbAdvancedBackupPolicy --cli-profile=profileName --proj
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  begin_time
-    string    **参数解释**：
-    
-    备份时间段开始时间。
-    
-    **取值范围**：
-    
-    非空，格式必须为hh:mm且有效，当前时间指UTC时间。
-  end_time
-    string    **参数解释**：
-    
-    备份时间段结束时间。
-    
-    **取值范围**：
-    
-    非空，格式必须为hh:mm且有效，当前时间指UTC时间。end_time必须大于begin_time。
-  retention_num_backup_level1
-    integer    **参数解释**：
-    
-    一级备份保留数量。当一级备份开关开启时，返回此参数。
-    
-    **取值范围**：
-    
-    不涉及。
-  policies.[N].retention_days
-    integer    **参数解释**：
-    
-    指定已生成的备份文件可以保存的天数。
-    
-    **取值范围**：
-    
-    1-732。
-    您也可以联系客服申请开通最大保留天数为3660。
-  policies.[N].period
-    string    **参数解释**：
-    
-    备份周期配置。
-    
-    **取值范围**：
-    
-    格式必须为“日期 月份 星期”形式的Cron表达式，时区为UTC时区。
-    日期支持填写1~31、特殊字符*（表示任意值）、特殊字符L（表示最后一天）。填写1~31或L时支持填写多个，需以逗号隔开。
-    月份支持填写1~12、特殊字符*（表示任意值）。
-    星期支持填写1~7，需以逗号隔开。
-  policies.[N].policy_type
-    string    **参数解释**:
-    
-    自动备份策略类型。
-    
-    **取值范围**：
-      - base：表示基础策略。
-      - sparse：表示稀疏策略。
-```
 
 ## 输出示例
 
@@ -136,6 +80,22 @@ hcloud GaussDB ShowTaurusDbAdvancedBackupPolicy --cli-profile=profileName --proj
       "retention_days": 7
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

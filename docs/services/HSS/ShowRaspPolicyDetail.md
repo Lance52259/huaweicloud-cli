@@ -61,6 +61,7 @@ hcloud HSS ShowRaspPolicyDetail --cli-profile=profileName --project_id=value --e
     **取值范围**:
     - 1：检测
     - 2: 检测并阻断/拦截    
+    
     **默认取值**:
     不涉及
   rule_list.[N].optional_protective_action
@@ -72,6 +73,7 @@ hcloud HSS ShowRaspPolicyDetail --cli-profile=profileName --project_id=value --e
     - 1：检测
     - 2: 检测并阻断/拦截
     - 3: 都可以      
+    
     **默认取值**:
     不涉及
   rule_list.[N].enabled

@@ -24,6 +24,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     N/A
     **Range**
     - **base**: basic acceleration
+    
     **Default Value**
     N/A
   --service_area
@@ -34,6 +35,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
+    
     **Default Value**
     **mainland_china**: Chinese mainland
   --status
@@ -44,6 +46,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **active**: in effect
     - **upcoming**: pending effect
+    
     **Default Value**
     **active**: in effect
 ```

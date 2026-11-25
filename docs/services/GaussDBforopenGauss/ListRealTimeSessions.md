@@ -82,6 +82,17 @@
     不涉及。
     **默认取值**：
     不涉及。
+  --support_local
+    optional    boolean    body    **参数解释**：
+    是否展示本地会话。
+    **约束限制**：
+    不涉及。
+    **取值范围**：
+    - true：展示本地会话
+    - false：不展示本地会话
+    
+    **默认取值**:
+    false。
 ```
 
 ## 请求示例
@@ -107,7 +118,8 @@ hcloud GaussDBforopenGauss ListRealTimeSessions --skeleton
       "client_ip": "11.10.0.96",
       "database_name": "db1",
       "user_name": "user1"
-    }
+    },
+    "support_local": false
   },
   "path": {
     "instance_id": "value",
@@ -234,6 +246,11 @@ hcloud GaussDBforopenGauss ListRealTimeSessions --cli-profile=profileName --cli-
   sessions.[N].client_port
     string    **参数解释**：
     客户端用于与后台通讯的TCP端口号，如果使用Unix套接字，则为-1。
+    **取值范围**：
+    不涉及。
+  sessions.[N].server_port
+    string    **参数解释**：
+    服务端用于通讯的TCP端口号，如果使用Unix套接字，则为-1。
     **取值范围**：
     不涉及。
   sessions.[N].query_id

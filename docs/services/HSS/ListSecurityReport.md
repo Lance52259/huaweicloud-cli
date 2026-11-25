@@ -17,15 +17,6 @@
 ```text
   --project_id
     required    string    path    项目ID。若命令中未输入，将根据认证信息获取指定区域的父级项目ID，或使用当前配置项中的cli-project-id
-  --region
-    optional    string    header    **参数解释**:
-    区域ID，用于查询目的区域内的资产。获取方式请参见[获取区域ID](hss_02_0026.xml)。
-    **约束限制**:
-    不涉及
-    **取值范围**:
-    字符长度1-128位
-    **默认取值**:
-    不涉及
   --enterprise_project_id
     optional    string    query    **参数解释**:
     企业项目ID，用于过滤不同企业项目下的资产。获取方式请参见[获取企业项目ID](hss_02_0027.xml)。
@@ -56,16 +47,17 @@
     默认为0
   --report_category
     optional    string    query    **参数解释**:
-    "报告类别(不传默认是全部)"
-     **约束限制**:
-     不涉及
-     **取值范围**:
-     - daily_report：安全日报
-     - weekly_report：安全周报
-     - monthly_report：安全月报
-     - custom_report：自定义报告
-     **默认取值**:
-     不涉及，不传默认是全部
+    报告类别，不传默认查询全部类别。
+    **约束限制**:
+    不涉及
+    **取值范围**:
+    - daily_report：日报
+    - weekly_report：周报
+    - monthly_report：月报
+    - custom_report：自定义报告
+    
+    **默认取值**:
+    不涉及
 ```
 
 ## 请求示例

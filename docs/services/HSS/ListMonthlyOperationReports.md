@@ -141,7 +141,7 @@ hcloud HSS ListMonthlyOperationReports --cli-profile=profileName --project_id=va
       "report_id": "2025-08",
       "title": "malware-file",
       "total_workload_beat_rate": 0.974359,
-      "user_name": "scc_hss_g00840938_01",
+      "user_name": "xxx",
       "work": "event-handle",
       "workload_beat_rate": 0.99
     }

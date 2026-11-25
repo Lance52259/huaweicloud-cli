@@ -48,7 +48,7 @@ hcloud GaussDB UpdateStarrocksParams --skeleton
 ```json
 {
   "body": {
-    "node_type": "string",
+    "node_type": "value",
     "parameter_values": {
       "{*}": "value"
     }
@@ -72,16 +72,6 @@ hcloud GaussDB UpdateStarrocksParams --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    修改指定实例参数的任务ID。
-  restart_required
-    boolean    是否需要重启。
-    true：是。
-    false：否。
-```
 
 ## 输出示例
 

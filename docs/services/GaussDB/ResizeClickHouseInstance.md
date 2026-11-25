@@ -38,12 +38,6 @@ hcloud GaussDB ResizeClickHouseInstance --cli-profile=profileName --project_id=v
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    创建的任务ID。
-```
 
 ## 输出示例
 

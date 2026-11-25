@@ -32,7 +32,12 @@ hcloud CDN ShowQuota/v2 --cli-profile=profileName
 
 ```text
   quotas.[N].quota_limit
-    integer    配额上限。
+    integer    **参数解释：**
+    配额上限。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   quotas.[N].type
     string    配额类型。取值意义：
     - file_refresh：文件级别刷新配额
@@ -55,11 +60,22 @@ hcloud CDN ShowQuota/v2 --cli-profile=profileName
     - request_url_rewrite：请求URL改写配额
     - access_area_filter：区域访问控制配额
     - request_limit_rules：请求限速配置配额
+    - rule_client_ip：请求限速客户端IP配置配额
     - user_agent：UA配额
   quotas.[N].used
-    integer    已使用配额数。
+    integer    **参数解释：**
+    已使用配额数。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   quotas.[N].user_domain_id
-    string    域名所属用户的domain_id。
+    string    **参数解释：**
+    域名所属用户的domain_id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
 ```
 
 ## 输出示例

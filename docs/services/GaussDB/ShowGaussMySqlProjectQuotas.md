@@ -35,17 +35,6 @@ hcloud GaussDB ShowGaussMySqlProjectQuotas --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  quotas.resources.[N].type
-    string    指定类型的配额。
-    - instance: 表示实例的配额
-  quotas.resources.[N].used
-    integer    已创建的资源个数。
-  quotas.resources.[N].quota
-    integer    资源最大的配额数。
-```
 
 ## 输出示例
 
@@ -62,6 +51,22 @@ hcloud GaussDB ShowGaussMySqlProjectQuotas --cli-profile=profileName --project_i
       }
     ]
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

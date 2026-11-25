@@ -67,6 +67,14 @@ hcloud GaussDB ShowDynamicServerlessPolicy --cli-profile=profileName --project_i
 成功响应（HTTP 200）字段：
 
 ```text
+  available_vcpus
+    array    **参数解释**：
+    
+    可选动态Serverless算力列表，不支持动态Serverless的实例该列表为空。
+    
+    **取值范围**：
+    
+    不涉及。
   current_vcpus
     string    **参数解释**：
     
@@ -75,14 +83,6 @@ hcloud GaussDB ShowDynamicServerlessPolicy --cli-profile=profileName --project_i
     **取值范围**：
     
     available_vcpus中的可选算力，大于等于min_vcpus，并且小于等于max_vcpus。未开启动态Serverless时为null。
-  min_vcpus
-    string    **参数解释**：
-    
-    最小动态Serverless算力。
-    
-    **取值范围**：
-    
-    available_vcpus中的可选算力，并且小于等于max_vcpus。未开启动态Serverless时为null。
   max_vcpus
     string    **参数解释**：
     
@@ -91,14 +91,14 @@ hcloud GaussDB ShowDynamicServerlessPolicy --cli-profile=profileName --project_i
     **取值范围**：
     
     available_vcpus中的可选算力，并且大于等于min_vcpus。未开启动态Serverless时为null。
-  available_vcpus.[N]
-    array<string>    **参数解释**：
+  min_vcpus
+    string    **参数解释**：
     
-    可选动态Serverless算力列表，不支持动态Serverless的实例该列表为空。
+    最小动态Serverless算力。
     
     **取值范围**：
     
-    不涉及。
+    available_vcpus中的可选算力，并且小于等于max_vcpus。未开启动态Serverless时为null。
 ```
 
 ## 输出示例
@@ -106,7 +106,30 @@ hcloud GaussDB ShowDynamicServerlessPolicy --cli-profile=profileName --project_i
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "available_vcpus": [
+    8
+  ],
+  "current_vcpus": 4,
+  "max_vcpus": 32,
+  "min_vcpus": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

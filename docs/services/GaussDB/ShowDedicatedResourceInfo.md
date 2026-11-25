@@ -33,38 +33,6 @@ hcloud GaussDB ShowDedicatedResourceInfo --cli-profile=profileName --project_id=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  id
-    string    专属资源池ID。
-  resource_name
-    string    专属资源池名称。
-  engine_name
-    string    引擎名称。
-  availability_zone_ids.[N]
-    array<string>    可用区。
-  architecture
-    string    资源规格类型。
-  status
-    string    专属资源池状态。
-  dedicated_compute_info.vcpus_total
-    integer    专属资源池中cpu总数。
-  dedicated_compute_info.vcpus_used
-    integer    专属资源池已使用的cpu数。
-  dedicated_compute_info.ram_total
-    integer    专属资源池计算内存大小, 单位GB。
-  dedicated_compute_info.ram_used
-    integer    专属资源池已使用的计算内存大小，单位GB。
-  dedicated_compute_info.spec_code
-    string    专属资源池计算资源规格码。
-  dedicated_compute_info.host_num
-    integer    专属资源池计算主机数量。
-  dedicated_storage_info.spec_code
-    string    专属资源池存储资源规格码。
-  dedicated_storage_info.host_num
-    integer    专属资源池存储主机数量。
-```
 
 ## 输出示例
 
@@ -93,6 +61,22 @@ hcloud GaussDB ShowDedicatedResourceInfo --cli-profile=profileName --project_id=
   "id": "e097c33-d6b9-4ca5-83cb-6cc79dcf4f06",
   "resource_name": "test_dcc",
   "status": "normal"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

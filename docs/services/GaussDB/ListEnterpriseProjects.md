@@ -38,24 +38,6 @@ hcloud GaussDB ListEnterpriseProjects --cli-profile=profileName --project_id=val
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  enterprise_projects.[N].id
-    string    企业项目ID。
-  enterprise_projects.[N].name
-    string    企业项目名称。
-  enterprise_projects.[N].description
-    string    描述。
-  enterprise_projects.[N].status
-    string    状态。 - 1：正常。 - 0：异常。
-  enterprise_projects.[N].created
-    string    创建时间，格式为“yyyy-mm-ddThh:mm:ssZ”。其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  enterprise_projects.[N].updated
-    string    更新时间，格式为“yyyy-mm-ddThh:mm:ssZ”。其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  total_count
-    integer    总数。
-```
 
 ## 输出示例
 
@@ -98,6 +80,22 @@ hcloud GaussDB ListEnterpriseProjects --cli-profile=profileName --project_id=val
     }
   ],
   "total_count": 4
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

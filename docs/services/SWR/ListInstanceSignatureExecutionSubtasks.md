@@ -124,7 +124,7 @@ hcloud SWR ListInstanceSignatureExecutionSubtasks --cli-profile=profileName --cl
       "tags": "with-tools"
     }
   ],
-  "total": 2
+  "total": 1
 }
 ```
 ### 错误响应示例（HTTP 400）

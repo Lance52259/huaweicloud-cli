@@ -58,6 +58,10 @@ hcloud SWR ShowInstanceRepository --cli-profile=profileName --project_id=value -
     string    创建时间
   updated_at
     string    更新时间
+  tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 输出示例

@@ -50,9 +50,9 @@ hcloud GaussDB UpdateGaussMySqlDatabaseUserComment --skeleton
   "body": {
     "users": [
       {
-        "comment": "string",
-        "host": "string",
-        "name": "string"
+        "comment": "value",
+        "host": "value",
+        "name": "value"
       }
     ]
   },
@@ -75,12 +75,6 @@ hcloud GaussDB UpdateGaussMySqlDatabaseUserComment --cli-profile=profileName --c
 
 ## 响应结构
 
-成功响应（HTTP 202）字段：
-
-```text
-  job_id
-    string    修改数据库用户备注的任务ID。
-```
 
 ## 输出示例
 
@@ -89,6 +83,22 @@ hcloud GaussDB UpdateGaussMySqlDatabaseUserComment --cli-profile=profileName --c
 ```json
 {
   "job_id": "dff1d289-4d03-4942-8b9f-463ea07c000d"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

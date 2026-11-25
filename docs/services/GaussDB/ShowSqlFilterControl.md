@@ -33,17 +33,6 @@ hcloud GaussDB ShowSqlFilterControl --cli-profile=profileName --project_id=value
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  switch_status
-    string    sql限流开关状态。
-    
-    取值：
-    
-    - ON：已开启
-    - OFF：已关闭
-```
 
 ## 输出示例
 
@@ -52,6 +41,22 @@ hcloud GaussDB ShowSqlFilterControl --cli-profile=profileName --project_id=value
 ```json
 {
   "switch_status": "ON"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

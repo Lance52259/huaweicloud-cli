@@ -44,7 +44,7 @@ hcloud GaussDB ChangeGaussMySqlProxySpecification --skeleton
 ```json
 {
   "body": {
-    "flavor_ref": "string"
+    "flavor_ref": "value"
   },
   "path": {
     "instance_id": "value",
@@ -66,12 +66,6 @@ hcloud GaussDB ChangeGaussMySqlProxySpecification --cli-profile=profileName --cl
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -80,6 +74,22 @@ hcloud GaussDB ChangeGaussMySqlProxySpecification --cli-profile=profileName --cl
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

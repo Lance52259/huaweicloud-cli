@@ -67,12 +67,6 @@ hcloud GaussDB DeleteGaussMySqlProxy --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    任务ID。
-```
 
 ## 输出示例
 
@@ -81,6 +75,22 @@ hcloud GaussDB DeleteGaussMySqlProxy --cli-profile=profileName --cli-jsonInput=r
 ```json
 {
   "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

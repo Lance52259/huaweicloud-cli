@@ -85,7 +85,7 @@ hcloud SWR ListInstanceRetentionPolicyExecSubTasks --cli-profile=profileName --c
   sub_tasks.[N].id
     integer    子任务ID
   sub_tasks.[N].job_id
-    integer    内部任务ID
+    string    内部任务ID
   sub_tasks.[N].namespace
     string    命名空间名
   sub_tasks.[N].repository
@@ -125,7 +125,7 @@ hcloud SWR ListInstanceRetentionPolicyExecSubTasks --cli-profile=profileName --c
       "tag": "with-tools"
     }
   ],
-  "total": 2
+  "total": 1
 }
 ```
 ### 错误响应示例（HTTP 400）

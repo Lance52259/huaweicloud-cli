@@ -107,6 +107,24 @@ Successful response (HTTP 200) fields:
     string    Tag push time
   tags.[N].pull_time
     string    Tag pull time
+  extra_attrs.{*}
+    object    Additional attributes of the artifact, such as the build time (created), supported operating system (os), and supported CPU architecture (architecture).
+  references.[N].parent_id
+    integer    ID of the parent artifact.
+  references.[N].child_id
+    integer    ID of the child artifact.
+  references.[N].child_digest
+    string    Digest of the child artifact.
+  references.[N].platform.architecture
+    string    CPU architecture applicable to the artifact.
+  references.[N].platform.os
+    string    Operating system applicable to the artifact.
+  references.[N].platform.os.version
+    string    Operating system version applicable to the artifact.
+  references.[N].platform.os.features.[N]
+    array<string>    Operating system features applicable to the artifact.
+  references.[N].platform.variant
+    string    A variant within the same CPU series. For example, Intel i5-13400 and i5-13600 are different variants of the same generation.
   scan_overview.{*}.report_id
     string    Report ID.
   scan_overview.{*}.scan_status
@@ -145,9 +163,23 @@ Successful response (HTTP 200) fields:
   "id": 448,
   "manifest_media_type": "application/vnd.docker.distribution.manifest.v2+json",
   "media_type": "application/vnd.docker.container.image.v1+json",
+  "namespace_id": 1,
   "pull_time": "2022-11-12T00:53:48.696Z",
   "push_time": "2022-11-03T10:20:23.753Z",
   "repository_id": 49,
+  "repository_name": "namespace/repo-name",
+  "scan_overview": {
+    "application/vnd.security.vulnerability.report; version=1.1": {
+      "duration": 10,
+      "report_id": "12345",
+      "scan_status": "Success",
+      "severity": "High",
+      "summary": {
+        "fixable": 3,
+        "total": 5
+      }
+    }
+  },
   "size": 127999644,
   "tags": [
     {

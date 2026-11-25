@@ -55,8 +55,8 @@ hcloud GaussDB CopyConfigurations --skeleton
 ```json
 {
   "body": {
-    "description": "string",
-    "name": "string"
+    "description": "value",
+    "name": "value"
   },
   "path": {
     "configuration_id": "value",
@@ -77,12 +77,6 @@ hcloud GaussDB CopyConfigurations --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  configuration_id
-    string    参数模板ID。
-```
 
 ## 输出示例
 
@@ -91,6 +85,22 @@ hcloud GaussDB CopyConfigurations --cli-profile=profileName --cli-jsonInput=requ
 ```json
 {
   "configuration_id": "7b4e07852bd54016906e89461b3182cdpr02"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

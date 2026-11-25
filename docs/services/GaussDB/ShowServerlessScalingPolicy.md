@@ -62,122 +62,6 @@ hcloud GaussDB ShowServerlessScalingPolicy --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  enlarge_step_size
-    string    **参数描述**：
-    
-    自定义扩容步长。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    2-算力上限的一半。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].condition_id
-    string    **参数描述**:
-    
-    变配条件名称。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字和中划线组成，且长度不超过32个字符，不能为空。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].duration
-    integer    **参数描述**：
-    
-    持续时间，单位是毫秒。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    2000-5000。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].interval
-    integer    **参数解释**:
-    
-    间隔时间，单位是毫秒。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    1000-5000。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].metric_conditions.[N].metric_name
-    string    **参数描述**:
-    
-    指标名称。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    - cpuTotalUsage：CPU使用率。
-    - memoryTotalUsage：内存使用率。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].metric_conditions.[N].metric_value
-    integer    **参数描述**：
-    
-    指标变配阈值。
-    
-    **约束限制**：
-    
-    取值为百分比的10000倍，比如50%对应的参数值为5000。
-    
-    **取值范围**：
-    
-    6000-8000。
-    
-    **默认取值**：
-    
-    不涉及。
-  custom_scaling_config.enlarge_scene.conditions.[N].metric_conditions.[N].compare_mode
-    string    **参数描述**：
-    
-    比较模式。
-    
-    **约束限制**：
-    
-    不涉及。。
-    
-    **取值范围**：
-    
-    GT：大于。
-    
-    **默认取值**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -228,6 +112,22 @@ hcloud GaussDB ShowServerlessScalingPolicy --cli-profile=profileName --project_i
     }
   },
   "enlarge_step_size": "2"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

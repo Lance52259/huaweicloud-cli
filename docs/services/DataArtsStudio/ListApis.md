@@ -32,11 +32,11 @@
   --end_time
     optional    string    query    根据API创建时间过滤，结束时间，如2024-04-05T15:59:59.998Z。
   --limit
-    optional    integer    query    查询条数, 即查询Y条数据。
+    optional    integer    query    查询条数，即查询Y条数据。
   --name
     optional    string    query    根据API名称模糊查询。
   --offset
-    optional    integer    query    查询起始坐标, 即跳过前X条数据。仅支持0或limit的整数倍，不满足则向下取整。
+    optional    integer    query    查询起始坐标，即跳过前X条数据。仅支持0或limit的整数倍，不满足则向下取整。
   --publish_status
     optional    string    query    API发布状态。
   --start_time

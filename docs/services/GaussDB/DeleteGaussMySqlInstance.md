@@ -21,6 +21,24 @@
     optional    string    header    语言。
   --instance_id
     required    string    path    实例ID，严格匹配UUID规则。
+  --backup_retention_strategy
+    optional    string    body    **参数解释**：
+    
+    释放实例时的备份保留策略。
+    
+    **约束限制**：
+    
+    不涉及。
+    
+    **取值范围**：
+    
+    - retain_all：永久保留全部备份，包含回收站备份、自动全量备份、自动差量备份、手动备份，不包含增量备份。实例删除后，永久保留的备份会产生费用。
+    - retain_last：保留回收站备份和手动备份。超过回收站策略的保留天数后，系统将删除回收站备份，仅保留手动备份。手动备份会产生费用，其余保留的备份不收费。
+    - delete_all：删除全部备份。
+    
+    **默认取值**：
+    
+    retain_last。
 ```
 
 ## 请求示例
@@ -48,8 +66,24 @@ hcloud GaussDB DeleteGaussMySqlInstance --cli-profile=profileName --project_id=v
 
 ```json
 {
-  "job_id": "04efe8e2-9255-44ae-a98b-d87cae411890",
+  "job_id": "6ad4eb1f-73bd-4876-aa31-aa9a1e41c4bc",
   "order_id": "CS2305230939BMXV8"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

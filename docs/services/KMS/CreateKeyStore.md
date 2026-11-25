@@ -27,6 +27,60 @@
     optional    string    body    DHSM集群Id，要求集群当前未创建专属密钥库。
   --keystore_type
     optional    string    body    专属密钥库集群类型。DHSM表示专属加密服务集群，CDMS表示密码卡集群,DEFAULT表示KMS原有集群
+  --proxy_access_key_id
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；必选，访问XKS-Proxy的凭据ID
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --proxy_secret_access_key
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；必选，访问XKS-Proxy的凭据Key
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --proxy_uri_endpoint
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；可选，表示Xks-Proxy的域名信息
+    **约束限制：**
+    ^https:\/\/[^\s]+
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --proxy_uri_path
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；必选，Xks-Proxy的路径前缀
+    **约束限制：**
+    ^\/(?:[a-zA-Z0-9\/_-]{0,127})$
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --proxy_vpc_endpoint_service_name
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；必选，Xks-Proxy的终端节点服务名称
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --proxy_vpc_endpoint_service_owner
+    optional    string    body    **参数解释：**
+    仅XKS类型的密钥库支持；必选，终端节点服务所属账号
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
 ```
 
 ## 请求示例
@@ -50,7 +104,13 @@ hcloud KMS CreateKeyStore --skeleton
     "hsm_ca_cert": "string",
     "hsm_cluster_id": "string",
     "keystore_alias": "string",
-    "keystore_type": "DEFAULT"
+    "keystore_type": "DEFAULT",
+    "proxy_access_key_id": "string",
+    "proxy_secret_access_key": "string",
+    "proxy_uri_endpoint": "string",
+    "proxy_uri_path": "string",
+    "proxy_vpc_endpoint_service_name": "string",
+    "proxy_vpc_endpoint_service_owner": "string"
   },
   "path": {
     "project_id": "value"

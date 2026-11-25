@@ -90,8 +90,6 @@ Successful response (HTTP 200) fields:
     number    Additional information for SQL parsing:When USING INDEX is displayed, the SQL statement uses a covering index that provides better query performance. When USING FILESORT, USING TEMPORARY, or USING WHERE is used, optimizing the query is required.
   tune_result.explain.[N].extra
     string    Additional information for SQL parsing:When USING INDEX is displayed, the SQL statement uses a covering index that provides better query performance. When USING FILESORT, USING TEMPORARY, or USING WHERE is used, optimizing the query is required.
-  tune_result.tb_pos_infos.[N].schema_name
-    string    Schema name
   tune_result.tb_pos_infos.[N].origin_name
     string    Original name
   tune_result.tb_pos_infos.[N].name
@@ -101,7 +99,7 @@ Successful response (HTTP 200) fields:
   tune_result.tb_pos_infos.[N].end
     integer    End
   tune_result.feedback_infos.id
-    string    Sequence number
+    integer    Sequence number
   tune_result.feedback_infos.project_id
     string    Project ID
   tune_result.feedback_infos.message_id
@@ -145,7 +143,7 @@ Successful response (HTTP 200) fields:
       "feedback_grade": "string",
       "gmt_created": 0,
       "gmt_modified": 0,
-      "id": "string",
+      "id": 0,
       "message_id": "string",
       "project_id": "string"
     },
@@ -172,7 +170,6 @@ Successful response (HTTP 200) fields:
         "end": 0,
         "name": "string",
         "origin_name": "string",
-        "schema_name": "string",
         "start": 0
       }
     ],

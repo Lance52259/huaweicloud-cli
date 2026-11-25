@@ -1,6 +1,6 @@
 # UpdateDataServiceInstanceObsLog
 
-Enable the OBS log dumping function for the data service cluster.
+This API is used to enable the logs of a DataArts DataService cluster to be dumped to OBS.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

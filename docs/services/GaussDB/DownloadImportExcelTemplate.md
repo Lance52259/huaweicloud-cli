@@ -77,26 +77,6 @@ hcloud GaussDB DownloadImportExcelTemplate --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  
-        **参数解释**：
-    
-    HTAP数据同步模板。
-    
-    **约束限制**：
-    
-    不涉及。
-    
-    **取值范围**：
-    
-    不涉及。
-    
-    **默认取值**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

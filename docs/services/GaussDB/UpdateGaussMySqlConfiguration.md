@@ -48,10 +48,12 @@ hcloud GaussDB UpdateGaussMySqlConfiguration --skeleton
 ```json
 {
   "body": {
-    "description": "string",
-    "name": "string",
+    "description": "value",
+    "name": "value",
     "parameter_values": {
-      "{*}": "value"
+      "{*}": {
+        "max_connections": "10"
+      }
     }
   },
   "path": {
@@ -73,12 +75,6 @@ hcloud GaussDB UpdateGaussMySqlConfiguration --cli-profile=profileName --cli-jso
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    修改参数模板的任务ID。
-```
 
 ## 输出示例
 
@@ -87,6 +83,22 @@ hcloud GaussDB UpdateGaussMySqlConfiguration --cli-profile=profileName --cli-jso
 ```json
 {
   "job_id": "f6cb21fe-186a-4931-b20d-764ced1f1f6b"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

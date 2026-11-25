@@ -101,6 +101,18 @@ hcloud LakeFormation ListAllFunctions --cli-profile=profileName --cli-jsonInput=
     string    函数包类型
   functions.[N].resource_uris.[N].uri
     string    函数包地址信息
+  functions.[N].catalog_id
+    string    catalogID。
+  functions.[N].database_id
+    string    数据库ID。
+  functions.[N].function_id
+    string    函数ID。
+  functions.[N].parameters.{*}
+    string    参数
+  functions.[N].update_time
+    string    函数元数据最后一次修改时间。
+  functions.[N].version_id
+    string    版本ID
 ```
 
 ## 输出示例

@@ -118,6 +118,7 @@ hcloud HSS ListProtectionServers --cli-profile=profileName --cli-jsonInput=reque
     包含如下：
       - Windows : Windows系统
       - Linux : Linux系统
+    
     **默认取值**:
     不涉及
   data_list.[N].rasp_status
@@ -134,6 +135,7 @@ hcloud HSS ListProtectionServers --cli-profile=profileName --cli-jsonInput=reque
     - app_partially_protected：部分防护。
     - app_all_failed：防护失败。
     - app_uninstall_processing：卸载中。
+    
     **默认取值**:
     不涉及
   data_list.[N].policy_name
@@ -155,6 +157,7 @@ hcloud HSS ListProtectionServers --cli-profile=profileName --cli-jsonInput=reque
     - offline ：离线。
     - install_failed ：安装失败。
     - installing ：安装中。
+    
     **默认取值**:
     不涉及
   data_list.[N].auto_attach

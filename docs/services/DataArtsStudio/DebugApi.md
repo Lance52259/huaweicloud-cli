@@ -22,7 +22,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --api_id
-    required    string    path    api编号。
+    required    string    path    API编号。
   --instance_id
     required    string    path    集群编号。
   --body

@@ -1,6 +1,6 @@
 # ListApicInstances
 
-获取网关实例(专享版)。
+获取网关实例（专享版）。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

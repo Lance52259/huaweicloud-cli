@@ -160,7 +160,11 @@ This file is the model error code table for all operations of the service IAM. T
 | PAP5.0044 |  | The IAM user is in the group. | Please check the request. |
 | PAP5.0045 |  | The login profile already exists. | Please check the request or contact technical support. |
 | PAP5.0046 |  | missing header `x-user-profile` | Please check the request or contact technical support. |
+| PAP5.0056 |  | Service-specific credential not found. | Please check the request or contact technical support. |
+| PAP5.0057 |  | The service-specific credential already exists. | Please check the request or contact technical support. |
+| PAP5.0058 |  | The number of service-specific credentials exceeds the quota. | Check the number of created service-specific credentials. |
 | PAP5.0060 |  | ip address not in ip range | Please check whether the client IP address is within the IP range specified in the request body. |
+| PAP5.0061 |  | Expired service-specific credentials cannot be updated. | Please check the request or contact technical support. |
 | PAP5.0070 |  | invalid content type | Please check whether the value of the X-Content-Type request header is correct. |
 | PAP5.0102 |  | OpenID Well-Known URL is empty | Provide a valid OpenID Well-Known URL |
 | PAP5.0103 |  | Invalid URL and must end with '/.well-known/openid-configuration' | Ensure the URL ends with '/.well-known/openid-configuration' |

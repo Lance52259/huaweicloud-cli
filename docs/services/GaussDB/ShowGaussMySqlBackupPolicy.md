@@ -33,20 +33,6 @@ hcloud GaussDB ShowGaussMySqlBackupPolicy --cli-profile=profileName --project_id
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  backup_policy.keep_days
-    integer    指定已生成的备份文件可以保存的天数。取值范围：1～732。
-  backup_policy.start_time
-    string    备份时间段。自动备份将在该时间段内触发。
-    取值范围：格式必须为hh:mm-HH:MM且有效，当前时间指UTC时间。
-  backup_policy.period
-    string    备份周期配置。自动备份将在每星期指定的天进行。
-    取值范围：格式为逗号隔开的数字，数字代表星期。
-  backup_policy.retention_num_backup_level1
-    integer    一级备份保留数量。当一级备份开关开启时，返回此参数。
-```
 
 ## 输出示例
 
@@ -60,6 +46,22 @@ hcloud GaussDB ShowGaussMySqlBackupPolicy --cli-profile=profileName --project_id
     "retention_num_backup_level1": 1,
     "start_time": "19:00-20:00"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

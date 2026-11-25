@@ -40,6 +40,12 @@ Successful response (HTTP 200) fields:
     boolean    Whether SWR enterprise features are supported
   enableIntranetAccessSwitch
     boolean    Whether to display the button for configuring private network access.
+  enableConsoleAgency
+    boolean    Whether one-click delegation on the console is supported
+  enableV5CustomAgency
+    boolean    Whether trusted delegation in the new IAM plane is supported
+  agencyName
+    string    Agency name
 ```
 
 ## Output Examples

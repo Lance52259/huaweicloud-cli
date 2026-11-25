@@ -38,21 +38,51 @@ Successful response (HTTP 200) fields:
 
 ```text
   domain.id
-    string    Specifies the domain name ID.
+    string    **Definition**
+    Domain name ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.domain_name
-    string    Specifies the domain name.
+    string    **Definition**
+    Domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.business_type
     string    Specifies the service type of the domain name. Possible values: **web** (website acceleration), **download** (file download acceleration), **video** (VOD acceleration), and **wholeSite** (whole site acceleration).
   domain.user_domain_id
-    string    Specifies the domain ID of the domain name's owner.
+    string    **Definition**
+    Domain ID of the domain name's owner.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.domain_status
     string    Specifies the status of the domain name. Possible values: **online** (CDN enabled), **offline** (CDN disabled), **configuring** (being configured), **configure_failed** (configuration failed), **checking** (being reviewed), **check_failed** (review failed), and **deleting** (being deleted).
   domain.cname
-    string    Specifies the CNAME record of the domain name.
+    string    **Definition**
+    CNAME of the domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.sources.[N].domain_id
-    string    Domain name ID.
+    string    **Definition**
+    Domain name ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.sources.[N].ip_or_domain
-    string    Non-intranet IP address or domain name of the origin server.
+    string    **Definition**
+    Non-private IP address or domain name of the origin server.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.sources.[N].origin_type
     string    Origin server type. Possible values: **ipaddr** (IP address of the origin server), **domain** (domain name of the origin server), and **obs_bucket** (domain name of an OBS bucket).
   domain.sources.[N].obs_bucket_type
@@ -62,11 +92,42 @@ Successful response (HTTP 200) fields:
   domain.sources.[N].active_standby
     integer    Whether the origin server is primary or standby. Possible values: **1** (primary) and **0** (standby). A primary origin server is mandatory, whereas a standby origin server is optional.
   domain.sources.[N].enable_obs_web_hosting
-    integer    Whether static hosting is enabled for an OBS bucket. Possible values: **0** (disabled) and **1** (enabled). This parameter is passed only when **origin_type** is set to **obs_bucket**.
+    integer    **Definition**
+    Whether to enable static website hosting. If your origin server is an OBS bucket with static website hosting configured on OBS, enable this function on CDN to allow clients to access hosted static websites.
+    > After this function is enabled, CDN adds the **website** field to the bucket (origin server) address. If the address already contains this field, this parameter does not take effect.
+    **Constraints**
+    - This parameter is mandatory when the origin server type is **obs_bucket**.
+    - This function can be enabled only when static website hosting has been enabled for the OBS bucket (origin server). Otherwise, services will be affected.
+    
+    **Range**
+    - **0**: disabled
+    - **1**: enabled
+    
+    **Default Value**
+    **0**: disabled
   domain.sources.[N].http_port
-    integer    HTTP port. Default value: **80**.
+    integer    **Definition**
+    HTTP port. It defaults to **80**.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.sources.[N].https_port
-    integer    HTTPS port. Default value: **443**.
+    integer    **Definition**
+    HTTPS port. It defaults to **443**.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  domain.sources.[N].weight
+    integer    **Definition**
+    Weight. A larger value indicates that content is pulled from this origin server more frequently. If there are multiple origin servers with the same priority, the weight determines the proportion of content pulled from each origin server.
+    **Constraints**
+    N/A
+    **Range**
+    1 to 100
+    **Default Value**
+    50
   domain.domain_origin_host.domain_id
     string    Domain name ID.
   domain.domain_origin_host.origin_host_type
@@ -80,9 +141,19 @@ Successful response (HTTP 200) fields:
     2: HTTPS acceleration is enabled and the protocol for content retrieval is HTTP.
     3: HTTPS acceleration is enabled and the protocol for content retrieval is HTTP.
   domain.create_time
-    integer    Specifies the time when the domain name was created. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+    integer    **Definition**
+    Time when the domain name was created. The value is expressed as milliseconds since 00:00:00 UTC on 1 January 1970.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.modify_time
-    integer    Specifies the time when the domain name was modified. The value is the number of milliseconds since the UNIX epoch (Jan 1, 1970).
+    integer    **Definition**
+    Time when the domain name was modified. The value is expressed as milliseconds since 00:00:00 UTC on 1 January 1970.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.disabled
     integer    Specifies whether the domain is banned. Possible values: **0** (not banned) and **1** (banned).
   domain.locked
@@ -107,11 +178,31 @@ Successful response (HTTP 200) fields:
     152: This domain name is banned because it contains violent content.
     153: This domain name is banned because it contains gambling content.
   domain.locked_reason
-    string    Specifies the reason for locking the domain name.Possible values: Changing the config, please wait.
+    string    **Definition**
+    Reason for locking the domain name.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
   domain.enterprise_project_id
-    string    ID of the enterprise project to which the resource belongs. This parameter is valid only when the enterprise project function is enabled. If this parameter is not specified, the default project is queried. This parameter is mandatory when you use an IAM user to call this API.
-    
-    Obtain the enterprise project ID by calling the ListEnterpriseProject API of Enterprise Project Management Service (EPS).
+    string    **Definition**
+    Enterprise project ID.
+    You can obtain it by calling the ListEnterpriseProject API of EPS.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  domain.cnames
+    string    **Definition**
+    CNAME of the domain name. Multiple CNAMEs are separated with commas (,).
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+  domain.tags.[N].key
+    string    Key of a Tag Management Service (TMS) resource tag.
+  domain.tags.[N].value
+    string    Value of the TMS resource tag.
 ```
 
 ## Output Examples

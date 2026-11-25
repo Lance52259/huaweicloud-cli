@@ -1,7 +1,6 @@
 # ShowPathObjectById
 
-通过目录id获取路径对象。  
-通过目录id获取从根目录至当前目录链路上每一层的路径信息。
+通过目录ID获取从根目录至当前目录链路上每一层的路径信息。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

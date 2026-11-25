@@ -86,6 +86,8 @@ Successful response (HTTP 200) fields:
     string    -
   clusters.[N].instances.[N].subnetId
     string    The subnet ID of the current node in the cluster.
+  clusters.[N].instances.[N].created
+    string    -
   clusters.[N].publicKibanaResp.eipSize
     integer    Bandwidth range. Unit: Mbit/s
   clusters.[N].publicKibanaResp.elbWhiteListResp.enableWhiteList

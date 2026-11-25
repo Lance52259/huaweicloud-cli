@@ -116,104 +116,6 @@ hcloud GaussDB ShowLockWaitSession --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  abnormal_root_cause.abnormal_type
-    string    **参数解释**：
-    异常类型。
-    **取值范围**：
-    LOCK_WAIT：锁等待。
-  abnormal_root_cause.lock_root_cause.locked_pid
-    integer    **参数解释**：
-    被锁会话ID。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.locked_sql
-    string    **参数解释**：
-    被锁会话当前执行的SQL。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.wait_seconds
-    integer    **参数解释**：
-    等待持续时间（秒）。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.lock_db
-    string    **参数解释**：
-    锁所在数据库。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.lock_table
-    string    **参数解释**：
-    锁所在表。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.lock_index
-    string    **参数解释**：
-    锁所在索引。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.lock_mode
-    string    **参数解释**：
-    锁模式。
-    **取值范围**：
-    - IX：表级排他锁。
-    - X,REC_NOT_GAP：排他记录锁。
-    - X,GAP：间隙锁。
-    - X：行级排他锁。
-  abnormal_root_cause.lock_root_cause.lock_data
-    string    **参数解释**：
-    锁住的具体数据行的标识。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_pid
-    integer    **参数解释**：
-    阻塞源会话ID。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_state
-    string    **参数解释**：
-    阻塞源事务状态。
-    **取值范围**：
-    - RUNNING：运行中。
-    - LOCK WAIT：锁等待。
-    - ROLLING BACK：回滚中。
-    - COMMITTING：提交中。
-  abnormal_root_cause.lock_root_cause.blocker_age
-    integer    **参数解释**：
-    阻塞源事务持续时间（秒）。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_rows_locked
-    integer    **参数解释**：
-    阻塞源锁定的行数。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_rows_modified
-    integer    **参数解释**：
-    阻塞源修改的行数。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_current_sql.[N]
-    array<string>    **参数解释**：
-    阻塞源当前执行的SQL列表。
-  abnormal_root_cause.lock_root_cause.blocker_host
-    string    **参数解释**：
-    阻塞源主机。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_command
-    string    **参数解释**：
-    阻塞源命令。
-    **取值范围**：
-    不涉及。
-  abnormal_root_cause.lock_root_cause.blocker_thread_id
-    integer    **参数解释**：
-    阻塞源线程ID。
-    **取值范围**：
-    不涉及。
-```
 
 ## 输出示例
 
@@ -245,6 +147,14 @@ hcloud GaussDB ShowLockWaitSession --cli-profile=profileName --cli-jsonInput=req
       "wait_seconds": 20
     }
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

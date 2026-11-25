@@ -88,24 +88,6 @@ hcloud GaussDB ListAuditLogDownloadLink --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  files.[N].name
-    string    文件名。
-  files.[N].size
-    integer    文件大小，单位：KB。
-  files.[N].updated_time
-    string    SQL文件最后一次修改时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始，Z指时区偏移量，例如偏移1个小时显示为+0100。
-  files.[N].download_link
-    string    文件下载链接。
-  files.[N].link_expired_time
-    string    下载链接过期时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始，Z指时区偏移量，例如偏移1个小时显示为+0100。
-```
 
 ## 输出示例
 
@@ -122,6 +104,22 @@ hcloud GaussDB ListAuditLogDownloadLink --cli-profile=profileName --cli-jsonInpu
       "updated_time": "2023-07-06T02:43:57+0800"
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

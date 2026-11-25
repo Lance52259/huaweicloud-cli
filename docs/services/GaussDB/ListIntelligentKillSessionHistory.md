@@ -178,50 +178,6 @@ hcloud GaussDB ListIntelligentKillSessionHistory --cli-profile=profileName --cli
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  intelligent_kill_session_histories.[N].task_id
-    string    **参数解释**：
-    
-    智能Kill会话动作任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  intelligent_kill_session_histories.[N].start_time
-    integer    **参数解释**：
-    
-    智能Kill会话动作起始时间。
-    
-    **取值范围**：
-    
-    开始执行智能Kill会话动作时刻的秒级时间戳。
-  intelligent_kill_session_histories.[N].end_time
-    integer    **参数解释**：
-    
-    智能Kill会话动作结束时间。
-    
-    **取值范围**：
-    
-    结束执行智能Kill会话动作时刻的秒级时间戳。
-  intelligent_kill_session_histories.[N].download_link
-    string    **参数解释**：
-    
-    智能Kill会话历史记录下载链接。
-    
-    **取值范围**：
-    
-    不涉及。
-  total_count
-    integer    **参数解释**：
-    
-    数据总数。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -244,6 +200,22 @@ hcloud GaussDB ListIntelligentKillSessionHistory --cli-profile=profileName --cli
     }
   ],
   "total_count": 2
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

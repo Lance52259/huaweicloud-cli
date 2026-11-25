@@ -69,16 +69,6 @@ hcloud GaussDB ShowIntelligentDiagnosisInstanceInfosPerMetric --cli-profile=prof
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    当前指标的异常实例总数。
-  instance_infos.[N].instance_id
-    string    实例ID。
-  instance_infos.[N].master_node_id
-    string    主节点ID。
-```
 
 ## 输出示例
 
@@ -113,6 +103,22 @@ hcloud GaussDB ShowIntelligentDiagnosisInstanceInfosPerMetric --cli-profile=prof
     }
   ],
   "total_count": 6
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

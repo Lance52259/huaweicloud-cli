@@ -72,36 +72,6 @@ hcloud GaussDB ShowLtsConfigs --cli-profile=profileName --cli-jsonInput=request.
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  instance_lts_configs.[N].lts_configs.[N].log_type
-    string    日志类型。
-  instance_lts_configs.[N].lts_configs.[N].lts_group_id
-    string    日志组ID。
-  instance_lts_configs.[N].lts_configs.[N].lts_stream_id
-    string    日志流ID。
-  instance_lts_configs.[N].lts_configs.[N].enabled
-    boolean    是否开启
-  instance_lts_configs.[N].instance.id
-    string    实例ID。
-  instance_lts_configs.[N].instance.name
-    string    实例名称。
-  instance_lts_configs.[N].instance.mode
-    string    实例类型。
-  instance_lts_configs.[N].instance.engine_name
-    string    引擎名称。
-  instance_lts_configs.[N].instance.engine_version
-    string    引擎版本。
-  instance_lts_configs.[N].instance.status
-    string    状态。
-  instance_lts_configs.[N].instance.enterprise_project_id
-    string    企业项目ID。
-  instance_lts_configs.[N].instance.enterprise_project_name
-    string    企业项目名称。
-  total_count
-    integer    总数。
-```
 
 ## 输出示例
 
@@ -132,6 +102,22 @@ hcloud GaussDB ShowLtsConfigs --cli-profile=profileName --cli-jsonInput=request.
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

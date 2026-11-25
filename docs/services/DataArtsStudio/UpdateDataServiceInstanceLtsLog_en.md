@@ -1,6 +1,6 @@
 # UpdateDataServiceInstanceLtsLog
 
-Enable LTS log dumping for the data service cluster.
+This API is used to enable the logs of a DataArts DataService cluster to be dumped to LTS.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

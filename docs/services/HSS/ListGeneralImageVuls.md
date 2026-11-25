@@ -124,6 +124,7 @@
     **取值范围**:
     - vul_status_unfix：未处理
     - vul_status_ignored：已忽略
+    
     **默认取值**:
     不涉及
   --vul_id
@@ -220,6 +221,7 @@ hcloud HSS ListGeneralImageVuls --cli-profile=profileName --cli-jsonInput=reques
     **取值范围**：
     - linux_vul：linux漏洞
     - app_vul：应用漏洞
+    
     **默认取值**:
     不涉及
   data_list.[N].image_type
@@ -232,6 +234,7 @@ hcloud HSS ListGeneralImageVuls --cli-profile=profileName --cli-jsonInput=reques
     - registry：仓库镜像
     - cicd：CI/CD镜像
     - cluster：集群镜像
+    
     **默认取值**:
     不涉及
   data_list.[N].label_list.[N]
@@ -249,6 +252,7 @@ hcloud HSS ListGeneralImageVuls --cli-profile=profileName --cli-jsonInput=reques
     - High：高危
     - Medium：中危
     - Low：低危
+    
     **默认取值**:
     不涉及
   data_list.[N].image_num

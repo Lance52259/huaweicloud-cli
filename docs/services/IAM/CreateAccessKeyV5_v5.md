@@ -21,6 +21,8 @@
 ```text
   --user_id
     required    string    path    IAM用户ID。
+  --description
+    optional    string    body    访问密钥描述信息。
 ```
 
 ## 请求示例

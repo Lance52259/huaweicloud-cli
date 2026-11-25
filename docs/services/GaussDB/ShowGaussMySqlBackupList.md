@@ -95,61 +95,6 @@ hcloud GaussDB ShowGaussMySqlBackupList --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  backups.[N].id
-    string    备份ID。
-  backups.[N].name
-    string    备份名称。
-  backups.[N].begin_time
-    string    备份开始时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  backups.[N].end_time
-    string    备份结束时间，格式为“yyyy-mm-ddThh:mm:ssZ”。
-    
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-  backups.[N].status
-    string    备份状态，取值：
-    - BUILDING：备份中。
-    - COMPLETED：备份完成。
-    - FAILED：备份失败。
-    - AVAILABLE：备份可用。
-  backups.[N].take_up_time
-    integer    备份花费时间（单位：minutes）
-  backups.[N].type
-    string    备份类型，取值：
-    
-    - auto：自动全量备份。
-    - manual：手动全量备份。
-  backups.[N].size
-    number    备份大小（单位：MB）。
-  backups.[N].datastore.type
-    string    数据库引擎，现在只支持gaussdb-mysql。
-  backups.[N].datastore.version
-    string    数据库版本。
-    
-    数据库支持的版本信息，获取方法请参见[查询数据库引擎的版本](https://support.huaweicloud.com/api-taurusdb/ShowGaussMySqlEngineVersion.html)返回的name字段。
-  backups.[N].instance_id
-    string    实例ID，严格匹配UUID规则。
-  backups.[N].instance_name
-    string    实例名称。
-  backups.[N].backup_level
-    string    备份级别。当开启一级备份开关时，返回该参数。
-  backups.[N].description
-    string    备份文件描述信息。
-  backups.[N].backup_mode
-    string    **参数解释**：
-    
-    备份类型。
-    
-    **取值范围**：
-    - differential：差量备份。
-    - completed：全量备份。
-  total_count
-    integer    备份文件的总数。
-```
 
 ## 输出示例
 
@@ -177,6 +122,22 @@ hcloud GaussDB ShowGaussMySqlBackupList --cli-profile=profileName --cli-jsonInpu
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

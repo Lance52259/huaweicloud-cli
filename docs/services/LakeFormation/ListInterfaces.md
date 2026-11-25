@@ -109,6 +109,8 @@ hcloud LakeFormation ListInterfaces --cli-profile=profileName --cli-jsonInput=re
     string    数据集名称。只能包含中文、字母、数字和_*-特殊字符，且长度为1~256。
   policies.[N].resource.catalogs.[N].name
     string    catalog名
+  policies.[N].resource.catalogs.[N].models.[N].name
+    string    模型名称。只能包含字母、数字、下划线、中划线，且长度为1~256个字符。
   policies.[N].resource.uris.[N]
     array<string>    路径地址
   policies.[N].resource.type
@@ -127,6 +129,12 @@ hcloud LakeFormation ListInterfaces --cli-profile=profileName --cli-jsonInput=re
     string    obligation，义务，当前包含data filter和data mask
   policies.[N].authorization_paths.[N]
     array<string>    路径地址
+  policies.[N].access_policy_type
+    string    权限策略类型：DEFAULT-普通策略、ROW_FILTER-行过滤权限策略、DATA_MASK-列掩码权限策略。
+  policies.[N].obs_access_label
+    string    OBS Access Label, 描述了该条LakeFormation权限
+  policies.[N].parameters.{*}
+    string    参数。
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

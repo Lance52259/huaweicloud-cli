@@ -1,6 +1,6 @@
 # ShowApisDashboard
 
-查询api 仪表板数据详情。
+查询API仪表板数据详情。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

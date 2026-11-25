@@ -25,7 +25,8 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     You can query only domain names that have been added to CDN.
     **Range**
     - **all** indicates that all domain names are queried.
-    - Use commas (,) to separate multiple domain names, for example, **www.test1.com,www.test2.com**.
+    - Multiple domain names must be separated by commas (,). For example, **www.test1.com,www.test2.com**.
+    
     **Default Value**
     N/A
   --end_time
@@ -37,6 +38,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - If **interval** is set to **300** (5 minutes), set **end_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
     - If **interval** is set to **3600** (1 hour), set **end_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
     - If **interval** is set to **86400** (1 day), set **end_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    
     **Default Value**
     N/A
   --start_time
@@ -48,16 +50,18 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     - If **interval** is set to **300** (5 minutes), set **start_time** to a multiple of 5 minutes past the hour, for example, 1631240100000 (2021-09-10 10:15:00).
     - If **interval** is set to **3600** (1 hour), set **start_time** to the top of an hour, for example, 1631239200000 (2021-09-10 10:00:00).
     - If **interval** is set to **86400** (1 day), set **start_time** to 00:00:00 in GMT+08:00, for example, 1631203200000 (2021-09-10 00:00:00).
+    
     **Default Value**
     N/A
   --stat_type
     required    string    query    **Definition**
-    - Metric type.
+    Metric type.
     **Constraints**
     N/A
     **Range**
     - **flux**: traffic
     - **req_num**: number of requests
+    
     **Default Value**
     N/A
   --enterprise_project_id
@@ -68,6 +72,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     - This parameter is valid only when the enterprise project function is enabled. It specifies the enterprise project to which the resource belongs.
     - This parameter is mandatory when you use an IAM user to call this API.
+    
     **Range**
     **all**: all projects
     **Default Value**
@@ -89,6 +94,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **true**: Percentage data is included.
     - **false**: Percentage data is not included.
+    
     **Default Value**
     **false**: Percentage data is not included.
   --service_area
@@ -99,6 +105,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Range**
     - **mainland_china**: Chinese mainland
     - **outside_mainland_china**: outside the Chinese mainland
+    
     **Default Value**
     **mainland_china**: Chinese mainland
 ```

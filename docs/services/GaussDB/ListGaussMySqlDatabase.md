@@ -72,26 +72,6 @@ hcloud GaussDB ListGaussMySqlDatabase --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  databases.[N].name
-    string    数据库名称。
-  databases.[N].charset
-    string    数据库使用的字符集，如utf8mb4、gbk等。
-  databases.[N].comment
-    string    数据库备注。
-  databases.[N].users.[N].name
-    string    数据库用户名。
-  databases.[N].users.[N].host
-    string    主机地址。
-  databases.[N].users.[N].readonly
-    boolean    是否为只读权限：
-    - true，表示只读。
-    - false，表示可读写。
-  total_count
-    integer    数据库总数。
-```
 
 ## 输出示例
 
@@ -114,6 +94,22 @@ hcloud GaussDB ListGaussMySqlDatabase --cli-profile=profileName --cli-jsonInput=
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

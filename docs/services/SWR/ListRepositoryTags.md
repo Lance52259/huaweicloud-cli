@@ -109,7 +109,7 @@ hcloud SWR ListRepositoryTags --cli-profile=profileName --cli-jsonInput=request.
   [N].deleted
     string    镜像删除时间，UTC时间格式，时间为UTC标准时间，用户需要根据本地时间计算偏移量；如东8区需要+8:00
   [N].domain_id
-    string    帐号ID
+    string    账号ID
   [N].scanned
     boolean    镜像是否被扫描过
   [N].tag_type

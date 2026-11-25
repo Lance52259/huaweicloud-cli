@@ -1,6 +1,6 @@
 # CreateServiceCatalog
 
-创建服务目录。 根目录编号为0。
+创建服务目录。根目录编号为0。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

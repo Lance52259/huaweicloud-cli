@@ -76,9 +76,9 @@ hcloud GaussDB SetSqlFilterRule --skeleton
           {
             "patterns": [
               {
-                "expire_at": 0,
-                "max_concurrency": 0,
-                "pattern": "string"
+                "expire_at": 1,
+                "max_concurrency": 1,
+                "pattern": "value"
               }
             ],
             "sql_type": "SELECT"
@@ -106,12 +106,6 @@ hcloud GaussDB SetSqlFilterRule --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    设置SQL限流规则任务ID。
-```
 
 ## 输出示例
 
@@ -120,6 +114,22 @@ hcloud GaussDB SetSqlFilterRule --cli-profile=profileName --cli-jsonInput=reques
 ```json
 {
   "job_id": "aef6a470-fb63-4d5b-b644-12ead7e019b3"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

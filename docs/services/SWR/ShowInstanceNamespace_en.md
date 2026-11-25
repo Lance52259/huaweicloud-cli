@@ -66,6 +66,10 @@ Successful response (HTTP 200) fields:
     string    Time when the CVE allowlist was created.
   cve_allowlist.update_time
     string    Time when the CVE allowlist was updated.
+  tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
 ```
 
 ## Output Examples

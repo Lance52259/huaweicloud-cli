@@ -23,7 +23,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --apply_id
-    required    string    path    审核信息id。
+    required    string    path    审核信息ID。
 ```
 
 ## 请求示例

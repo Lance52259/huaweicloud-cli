@@ -136,7 +136,7 @@ hcloud GaussDB ShowInstanceDatabasesForHtap --skeleton
     "databases": [
       {}
     ],
-    "source_instance_id": "string"
+    "source_instance_id": "value"
   },
   "path": {
     "instance_id": "value",
@@ -161,14 +161,6 @@ hcloud GaussDB ShowInstanceDatabasesForHtap --cli-profile=profileName --cli-json
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  databases.[N]
-    array<string>    数据库名称。
-  total_count
-    integer    数据库数量。
-```
 
 ## 输出示例
 

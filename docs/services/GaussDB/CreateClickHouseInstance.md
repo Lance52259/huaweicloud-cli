@@ -105,37 +105,37 @@ hcloud GaussDB CreateClickHouseInstance --skeleton
 ```json
 {
   "body": {
-    "az_code": "string",
-    "az_mode": "string",
-    "db_root_pwd": "string",
+    "az_code": "value",
+    "az_mode": "value",
+    "db_root_pwd": "value",
     "engine": {
-      "type": "string",
-      "version": "string"
+      "type": "value",
+      "version": "value"
     },
-    "flavor_id": "string",
+    "flavor_id": "value",
     "ha": {
-      "mode": "string"
+      "mode": "value"
     },
-    "name": "string",
+    "name": "value",
     "pay_info": {
-      "is_auto_renew": 0,
-      "order_id": "string",
-      "pay_model": "string",
-      "period": 0,
-      "period_type": 0
+      "is_auto_renew": 1,
+      "order_id": "value",
+      "pay_model": "value",
+      "period": 1,
+      "period_type": 1
     },
     "tags_info": {
       "sys_tags": [
         {
-          "key": "string",
-          "value": "string"
+          "key": "value",
+          "value": "value"
         }
       ]
     },
-    "time_zone": "string",
+    "time_zone": "value",
     "volume": {
-      "capacity_in_gb": 0,
-      "io_type": "string"
+      "capacity_in_gb": 1,
+      "io_type": "value"
     }
   },
   "path": {
@@ -157,82 +157,6 @@ hcloud GaussDB CreateClickHouseInstance --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 202）字段：
-
-```text
-  instance.id
-    string    实例ID。
-  instance.az_code
-    string    可用区。
-  instance.az_mode
-    string    可用区模式。
-    取值范围：
-    - single：单可用区
-    - double：多可用区
-  instance.name
-    string    实例名。
-  instance.engine.type
-    string    数据库引擎类型，现在只支持click-house。
-  instance.engine.version
-    string    数据库版本，可通过“HTAP查询引擎信息”获取。
-    一位数的大版本号。
-  instance.vpc_id
-    string    虚拟私有云ID。
-  instance.security_group_id
-    string    安全组ID。
-  instance.subnet_id
-    string    子网ID。
-  instance.db_user
-    string    数据库用户。
-  instance.port
-    integer    数据库端口。取值范围：0~65535。
-  instance.ha_mode
-    string    部署模式。
-    取值范围：
-    - Single：单机
-    - Ha：主备
-  instance.pay_info.pay_model
-    string    计费模式。默认0。
-    取值范围：
-    - 0：按需计费
-    - 1：包周期
-  instance.pay_info.order_id
-    string    包周期计费ID。
-  instance.pay_info.period
-    string    包周期周期。
-  instance.pay_info.period_type
-    string    包周期周期类型。
-    取值范围：
-    - 2：包月
-    - 3：包年
-  instance.pay_info.is_auto_renew
-    string    包周期是否自动续费。
-    取值范围：
-    - 1：自动续费
-    - 0：不自动续费
-  instance.ssl_option
-    boolean    SSL开关。
-  instance.status
-    string    实例状态。
-    取值范围：
-    - creating：创建
-    - normal：正常
-    - abnormal：异常
-    - createfailed：创建失败
-    - deleted：已删除
-  instance.region
-    string    实例所在区。
-  instance.tags_info.tags.[N].key
-    string    标签键。
-  instance.tags_info.tags.[N].value
-    string    标签值。
-  instance.tags_info.sys_tags.[N].key
-    string    标签键。
-  instance.tags_info.sys_tags.[N].value
-    string    标签值。
-  job_id
-    string    工作ID。
-```
 
 ## 输出示例
 

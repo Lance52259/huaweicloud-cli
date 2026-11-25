@@ -270,6 +270,14 @@ Successful response (HTTP 200) fields:
   statements.[N].create_user.user_name
     string    **Parameter Description**: User name for job creation, used to identify the job creator.
     **Value Range**: Length is 1-256 characters.
+  statements.[N].spark_config.{*}
+    string    Custom Spark configuration of the job. Keys are Spark configuration names (for example, spark.executor.memory), and both keys and values are strings of up to 10240 characters.
+  statements.[N].labels.[N].key
+    string    **Parameter Description**: Tag key, used to identify the type or category of the tag.
+    **Value Range**: Length is 1-128 characters.
+  statements.[N].labels.[N].value
+    string    **Parameter Description**: Tag value, used to identify the specific content or attribute of the tag.
+    **Value Range**: Length is 1-128 characters.
 ```
 
 ## Output Examples

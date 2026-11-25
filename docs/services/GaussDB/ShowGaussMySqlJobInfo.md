@@ -33,42 +33,6 @@ hcloud GaussDB ShowGaussMySqlJobInfo --cli-profile=profileName --project_id=valu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job.id
-    string    任务ID。
-  job.name
-    string    任务名称。
-  job.status
-    string    任务执行状态。
-    
-    取值：
-    - 值为“Pending”，表示延时任务，未执行。
-    - 值为“Running”，表示任务正在执行。
-    - 值为“Completed”，表示任务执行成功。
-    - 值为“Failed”，表示任务执行失败。
-  job.created
-    string    创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  job.ended
-    string    结束时间，格式为"yyyy-mm-ddThh:mm:ssZ"。
-    其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。
-    
-    说明：创建时返回值为空，数据库实例创建成功后该值不为空。
-  job.process
-    string    任务执行进度。执行中状态才返回执行进度，例如60%，否则返回""。
-  job.instance.id
-    string    实例ID。
-  job.instance.name
-    string    实例名称。
-  job.entities
-    object    根据不同的任务，显示不同的内容。
-  job.fail_reason
-    string    任务执行失败时的错误信息。
-```
 
 ## 输出示例
 
@@ -102,6 +66,22 @@ hcloud GaussDB ShowGaussMySqlJobInfo --cli-profile=profileName --project_id=valu
     "process": "",
     "status": "Completed"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

@@ -1,6 +1,6 @@
 # CreateServiceCatalog
 
-Create a service catalog. The ID of the root directory is 0.
+This API is used to create a service catalog. The ID of the root catalog is 0.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

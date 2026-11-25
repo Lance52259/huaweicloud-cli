@@ -46,8 +46,8 @@ hcloud GaussDB RenameInstanceNode --skeleton
   "body": {
     "node_list": [
       {
-        "name": "string",
-        "node_id": "string"
+        "name": "value",
+        "node_id": "value"
       }
     ]
   },
@@ -70,12 +70,6 @@ hcloud GaussDB RenameInstanceNode --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    工作流ID。
-```
 
 ## 输出示例
 
@@ -84,6 +78,22 @@ hcloud GaussDB RenameInstanceNode --cli-profile=profileName --cli-jsonInput=requ
 ```json
 {
   "job_id": "dff1f289-4d23-4942-8d9f-463ea07c010d"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

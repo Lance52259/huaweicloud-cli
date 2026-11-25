@@ -104,6 +104,8 @@ hcloud LakeFormation BatchExchangePartitions --cli-profile=profileName --cli-jso
     string    列名
   [N].storage_descriptor.columns.[N].comment
     string    列描述信息
+  [N].storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   [N].storage_descriptor.location
     string    存储路径
   [N].storage_descriptor.compressed
@@ -140,6 +142,16 @@ hcloud LakeFormation BatchExchangePartitions --cli-profile=profileName --cli-jso
     array<string>    -
   [N].storage_descriptor.stored_as_sub_directories
     boolean    数据是否会存放在子目录中
+  [N].catalog_id
+    string    catalogID。
+  [N].database_id
+    string    数据库ID。
+  [N].partition_id
+    string    分区ID。
+  [N].table_id
+    string    表ID。
+  [N].update_time
+    string    更新时间
 ```
 
 ## 输出示例
@@ -149,13 +161,16 @@ hcloud LakeFormation BatchExchangePartitions --cli-profile=profileName --cli-jso
 ```json
 [
   {
+    "catalog_id": "string",
     "catalog_name": "catalog1",
     "create_time": "string",
+    "database_id": "string",
     "database_name": "database1",
     "last_access_time": "string",
     "parameters": {
       "{*}": "string"
     },
+    "partition_id": "string",
     "partition_values": [
       "string"
     ],
@@ -165,6 +180,7 @@ hcloud LakeFormation BatchExchangePartitions --cli-profile=profileName --cli-jso
       ],
       "columns": [
         {
+          "advance_column_type": "JSON",
           "column_name": "c1",
           "column_type": "string",
           "comment": "string"
@@ -188,7 +204,9 @@ hcloud LakeFormation BatchExchangePartitions --cli-profile=profileName --cli-jso
       ],
       "stored_as_sub_directories": true
     },
-    "table_name": "table1"
+    "table_id": "string",
+    "table_name": "table1",
+    "update_time": "string"
   }
 ]
 ```

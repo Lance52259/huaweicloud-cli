@@ -68,6 +68,7 @@
       - image_oversized : 镜像超大。
       - waiting_for_scan : 等待扫描。
       - image_scan_stop : 扫描终止。
+    
     **默认取值**:
     不涉及
   --start_latest_scan_time

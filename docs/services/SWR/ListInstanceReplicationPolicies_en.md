@@ -91,6 +91,13 @@ Successful response (HTTP 200) fields:
     integer    The registry ID.
   policies.[N].dest_namespace
     string    Target namespace name, default is empty
+  policies.[N].dest_namespace_replace_count
+    integer    During image replication, for multi-path image names, you can optimize the repository directory structure by setting the replacement level. The supported values are -1, 0, 1, 2, and 3. If dest_namespace_replace_count is not specified, the default value is -1. Assume that the original image path is a/b/c/d/img, where a is the namespace of the original image and the target namespace is ns. The effects of different replacement levels are as follows:
+    -1: Replace all levels: 'a/b/c/d/img' -> 'ns/img'
+    0: No replacement: 'a/b/c/d/img' -> 'ns/a/b/c/d/img'
+    1: Replace 1 level: 'a/b/c/d/img' -> 'ns/b/c/d/img'
+    2: Replace 2 levels: 'a/b/c/d/img' -> 'ns/c/d/img'
+    3: Replace 3 levels: 'a/b/c/d/img' -> 'ns/d/img'
   policies.[N].filters.[N].type
     string    Filter type, options are name or tag
   policies.[N].filters.[N].value
@@ -142,9 +149,6 @@ Successful response (HTTP 200) fields:
       "name": "asfdf",
       "override": true,
       "repo_scope_mode": "regular",
-      "src_registry": {
-        "id": 0
-      },
       "trigger": {
         "trigger_settings": {
           "cron": ""

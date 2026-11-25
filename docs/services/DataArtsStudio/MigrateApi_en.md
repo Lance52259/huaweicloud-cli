@@ -1,6 +1,6 @@
 # MigrateApi
 
-This API is used to move APIs to another catalog.
+This API is used to move a catalog to another catalog.
 
 - Service: DataArtsStudio (DataArtsStudio)
 - API Version: v1

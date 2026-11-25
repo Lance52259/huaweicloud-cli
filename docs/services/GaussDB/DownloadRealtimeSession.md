@@ -128,14 +128,6 @@ hcloud GaussDB DownloadRealtimeSession --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  
-        **参数解释**：
-    
-    截止当前时间点的全部实时会话信息文件，文件内容为csv类型。
-```
 
 ## 输出示例
 
@@ -143,6 +135,14 @@ hcloud GaussDB DownloadRealtimeSession --cli-profile=profileName --cli-jsonInput
 
 ```json
 "响应体为文件流格式，文件下载内容为csv类型。"
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.00114000",
+  "error_msg": "系统内部错误"
+}
 ```
 
 ## 常见错误码

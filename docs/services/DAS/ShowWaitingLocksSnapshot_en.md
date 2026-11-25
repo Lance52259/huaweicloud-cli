@@ -74,8 +74,64 @@ Successful response (HTTP 200) fields:
     string    Transaction invoice count
   trx.[N].trx_isolation_level
     string    Transaction isolation level
-  lock_waits_infos.[N]
-    array<object>    InnoDB lock waits Information
+  trx.[N].trx_unique_checks
+    string    Whether the identifier for the uniqueness check is enabled
+  trx.[N].trx_foreign_key_checks
+    string    Check if the foreign key is enabled
+  trx.[N].trx_last_foreign_key_error
+    string    The last foreign key error message
+  trx.[N].trx_adaptive_hash_latched
+    string    An identifier indicating whether the adaptive hash index is locked by the current transaction
+  trx.[N].trx_adaptive_hash_timeout
+    string    Whether to immediately abandon the search for the LATCH identifier for the adaptive hash index
+  trx.[N].wait_locks.[N].lock_id
+    string    Lock ID
+  trx.[N].wait_locks.[N].lock_trx_id
+    string    Transaction ID
+  trx.[N].wait_locks.[N].lock_mode
+    string    Lock mode. The value can be **S[,GAP]**, **X[,GAP]**, **IS[,GAP]**, **IX[,GAP]**, **AUTO_INC**, or **UNKNOWN**.
+  trx.[N].wait_locks.[N].lock_type
+    string    Lock type. The value can be **RECORD** or **TABLE** **RECORD** indicates a row lock and **TABLE** indicates a table lock.
+  trx.[N].wait_locks.[N].lock_table
+    string    Tables that have been locked or contain locked records
+  trx.[N].wait_locks.[N].lock_index
+    string    Index that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].wait_locks.[N].lock_space
+    string    Index that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].wait_locks.[N].lock_page
+    string    Page number that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].wait_locks.[N].lock_rec
+    string    Heap number of the locked record if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].wait_locks.[N].lock_data
+    string    Primary key locked by the transaction. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].hold_locks.[N].lock_id
+    string    Lock ID
+  trx.[N].hold_locks.[N].lock_trx_id
+    string    Transaction ID
+  trx.[N].hold_locks.[N].lock_mode
+    string    Lock mode. The value can be **S[,GAP]**, **X[,GAP]**, **IS[,GAP]**, **IX[,GAP]**, **AUTO_INC**, or **UNKNOWN**.
+  trx.[N].hold_locks.[N].lock_type
+    string    Lock type. The value can be **RECORD** or **TABLE** **RECORD** indicates a row lock and **TABLE** indicates a table lock.
+  trx.[N].hold_locks.[N].lock_table
+    string    Tables that have been locked or contain locked records
+  trx.[N].hold_locks.[N].lock_index
+    string    Index that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].hold_locks.[N].lock_space
+    string    Index that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].hold_locks.[N].lock_page
+    string    Page number that has been locked if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].hold_locks.[N].lock_rec
+    string    Heap number of the locked record if **lock_type** is **RECORD**. If **lock_type** is **Table**, **null** is returned.
+  trx.[N].hold_locks.[N].lock_data
+    string    Primary key locked by the transaction. If **lock_type** is **Table**, **null** is returned.
+  lock_waits_infos.[N].requesting_trx_id
+    string    Requesting trx id
+  lock_waits_infos.[N].requested_lock_id
+    string    Requested lock id
+  lock_waits_infos.[N].blocking_trx_id
+    string    Blocking trx id
+  lock_waits_infos.[N].blocking_lock_id
+    string    Blocking lock id
   wait_lock_count
     integer    Number of sessions waiting for locks
   hold_lock_count

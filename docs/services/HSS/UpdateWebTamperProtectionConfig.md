@@ -81,6 +81,7 @@
     **取值范围**:
     - true：监控篡改进程
     - false：不监控篡改进程
+    
     **默认取值**:
     true
   --privileged_child
@@ -91,6 +92,7 @@
     **取值范围**:
     - true：特权进程的子进程依然是特权进程
     - false：特权进程的子进程不再是特权进程
+    
     **默认取值**:
     false
   --privileged_process_list.[N]
@@ -146,6 +148,7 @@
     **取值范围**:
     - alarm：告警模式
     - block：拦截模式
+    
     **默认取值**:
     alarm
 ```

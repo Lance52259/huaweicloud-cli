@@ -82,18 +82,6 @@ hcloud GaussDB ExecuteIntelligentKillSession --cli-profile=profileName --project
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  task_id
-    string    **参数解释**：
-    
-    智能Kill会话任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -102,6 +90,22 @@ hcloud GaussDB ExecuteIntelligentKillSession --cli-profile=profileName --project
 ```json
 {
   "task_id": 1775616550000
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

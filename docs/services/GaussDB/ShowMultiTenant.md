@@ -36,14 +36,6 @@ hcloud GaussDB ShowMultiTenant --cli-profile=profileName --project_id=value --in
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  multi_tenant_switch
-    boolean    实例多租特性开关。
-    - true:开启
-    - false:关闭。
-```
 
 ## 输出示例
 
@@ -52,6 +44,22 @@ hcloud GaussDB ShowMultiTenant --cli-profile=profileName --project_id=value --in
 ```json
 {
   "multi_tenant_switch": true
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

@@ -128,6 +128,7 @@
     **取值范围**:
     - true：是容器场景
     - false：不是容器场景
+    
     **默认取值**:
     false
   --select_type

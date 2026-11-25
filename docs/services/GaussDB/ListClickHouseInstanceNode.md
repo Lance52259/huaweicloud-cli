@@ -36,16 +36,6 @@ hcloud GaussDB ListClickHouseInstanceNode --cli-profile=profileName --project_id
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  node_list.[N].node_id
-    string    ClickHouse实例节点id。
-  node_list.[N].node_name
-    string    ClickHouse实例节点名称。
-  node_list.[N].role
-    string    节点主备角色。
-```
 
 ## 输出示例
 

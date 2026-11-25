@@ -1,6 +1,6 @@
 # ShowAppsDetail
 
-查询app 统计数据详情。
+查询APP统计数据详情。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1
@@ -22,7 +22,7 @@
   --Dlm-Type
     optional    string    header    数据服务的版本类型，指定SHARED共享版或EXCLUSIVE专享版。
   --app_id
-    required    string    path    app编号。
+    required    string    path    APP编号。
   --end_time
     required    integer    query    结束时间（13位时间戳）。
   --start_time

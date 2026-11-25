@@ -48,6 +48,10 @@ hcloud LakeFormation ShowRole --cli-profile=profileName --project_id=value --ins
     LOCAL 本地用户
     AGENTTENANT 委托
     OTHER 其它
+  external_role_id
+    string    用户端角色id，创建时指定，不可修改。
+  parameters.{*}
+    string    参数。
 ```
 
 ## 输出示例

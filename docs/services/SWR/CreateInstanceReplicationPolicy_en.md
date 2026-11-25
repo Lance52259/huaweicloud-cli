@@ -35,6 +35,13 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    Policy description
   --dest_namespace
     optional    string    body    Target namespace name, default is empty
+  --dest_namespace_replace_count
+    optional    integer    body    During image replication, for multi-path image names, you can optimize the repository directory structure by setting the replacement level. The supported values are -1, 0, 1, 2, and 3. If dest_namespace_replace_count is not specified, the default value is -1. Assume that the original image path is a/b/c/d/img, where a is the namespace of the original image and the target namespace is ns. The effects of different replacement levels are as follows:
+    -1: Replace all levels: 'a/b/c/d/img' -> 'ns/img'
+    0: No replacement: 'a/b/c/d/img' -> 'ns/a/b/c/d/img'
+    1: Replace 1 level: 'a/b/c/d/img' -> 'ns/b/c/d/img'
+    2: Replace 2 levels: 'a/b/c/d/img' -> 'ns/c/d/img'
+    3: Replace 3 levels: 'a/b/c/d/img' -> 'ns/d/img'
   --dest_registry.id
     optional    integer    body    The registry ID.
   --override
@@ -64,6 +71,7 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
   "body": {
     "description": "string",
     "dest_namespace": "string",
+    "dest_namespace_replace_count": 0,
     "dest_registry": {
       "id": 0
     },

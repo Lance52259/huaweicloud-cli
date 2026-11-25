@@ -42,6 +42,12 @@ hcloud SWR ListFeatureGates --cli-profile=profileName --project_id=value --insta
     boolean    是否支持制品扫描
   enableArtifactGc
     boolean    是否支持制品清理
+  enableRepositoryTag
+    boolean    仓库是否支持标签
+  enableNamespaceTag
+    boolean    创建命名空间时是否支持传入标签以及查询命名空间列表是否支持根据标签过滤
+  enableArtifactMetadata
+    boolean    是否支持查询制品的Manifest信息
 ```
 
 ## 输出示例

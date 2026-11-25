@@ -86,71 +86,6 @@ hcloud GaussDB ListScheduleJobs --cli-profile=profileName --cli-jsonInput=reques
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  schedules.[N].job_id
-    string    任务ID。
-  schedules.[N].instance_id
-    string    实例ID。
-  schedules.[N].instance_name
-    string    实例名称。
-  schedules.[N].instance_status
-    string    实例状态。
-    取值：
-    - 值为“createfail”，表示实例创建失败。
-    - 值为“creating”，表示实例创建中。
-    - 值为“normal”，表示实例正常。
-    - 值为“abnormal”，表示实例异常。
-    - 值为“deleted”，表示实例已删除。
-  schedules.[N].project_id
-    string    租户在某一region下的project ID。
-  schedules.[N].job_name
-    string    **参数解释**：
-    任务名称。
-    
-    **取值范围**：
-      - PROXY_VERSION_UPGRADE：表示数据库代理版本升级。
-      - VERSION_UPGRADE：表示实例版本升级。
-      - RESIZE_FLAVOR：表示实例规格变更。
-      - REBOOT_NODE：表示重启节点。
-      - REBOOT_INSTANCE：表示重启实例。
-  schedules.[N].create_time
-    string    任务创建时间，格式为"yyyy-mm-ddThh:mm:ssZ"。 其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。 说明：创建时返回值为空，数据库实例创建成功后该值不为空
-  schedules.[N].start_time
-    string    任务开始时间，格式为"yyyy-mm-ddThh:mm:ssZ"。 其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。 说明：创建时返回值为空，数据库实例创建成功后该值不为空
-  schedules.[N].end_time
-    string    任务结束时间，格式为"yyyy-mm-ddThh:mm:ssZ"。 其中，T指某个时间的开始；Z指时区偏移量，例如偏移1个小时显示为+0100。 说明：创建时返回值为空，数据库实例创建成功后该值不为空
-  schedules.[N].job_status
-    string    任务执行状态。
-    取值：
-    - 值为“Pending”，表示延时任务，未执行。
-    - 值为“Running”，表示任务正在执行。
-    - 值为“Completed”，表示任务执行成功。
-    - 值为“Failed”，表示任务执行失败。
-  schedules.[N].datastore_type
-    string    数据库类型。
-  schedules.[N].target_config
-    object    实例配置相关信息，比如规格等。
-  schedules.[N].proxy_id
-    string    **参数解释**：
-    
-    数据库代理ID，严格匹配UUID规则。
-    
-    **取值范围**：
-    
-    只能由英文字母、数字组成，后缀为po01，长度为36个字符。
-  schedules.[N].proxy_name
-    string    **参数解释**：
-    
-    数据库代理名称。
-    
-    **取值范围**：
-    
-    不涉及。
-  total_count
-    integer    记录总数。
-```
 
 ## 输出示例
 
@@ -181,6 +116,22 @@ hcloud GaussDB ListScheduleJobs --cli-profile=profileName --cli-jsonInput=reques
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

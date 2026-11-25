@@ -167,12 +167,12 @@ hcloud GaussDB SetHtapQueryQueuesRule --skeleton
 {
   "body": {
     "query_queue_rule": {
-      "enable_query_queue_select": "string",
-      "query_queue_concurrency_limit": 0,
-      "query_queue_cpu_used_pct_limit": 0,
-      "query_queue_max_queued_queries": 0,
-      "query_queue_mem_used_pct_limit": 0,
-      "query_queue_pending_timeout_second": 0
+      "enable_query_queue_select": "value",
+      "query_queue_concurrency_limit": 1,
+      "query_queue_cpu_used_pct_limit": 1,
+      "query_queue_max_queued_queries": 1,
+      "query_queue_mem_used_pct_limit": 1,
+      "query_queue_pending_timeout_second": 1
     }
   },
   "path": {
@@ -194,27 +194,6 @@ hcloud GaussDB SetHtapQueryQueuesRule --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  status
-    string    **参数解释**：
-    
-    响应返回结果。 
-    
-    **取值范围**：
-    
-    - success：成功。
-    - failed：失败。
-  msg
-    string    **参数解释**：
-    
-    响应错误信息。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 

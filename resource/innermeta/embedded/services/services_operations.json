@@ -31758,6 +31758,38 @@
       ]
     },
     {
+      "name": "CodeArtsModeling",
+      "product_short": "CodeArtsModeling",
+      "is_global": false,
+      "is_multi_version": false,
+      "versions": [
+        "v1"
+      ],
+      "operations": [
+        {
+          "key": "ConvertPlantUml2Diagram",
+          "name": "ConvertPlantUml2Diagram",
+          "info_version": "v1",
+          "cn_json": "ConvertPlantUml2Diagram.json",
+          "en_json": ""
+        }
+      ],
+      "endpoints": [
+        {
+          "region_id": "cn-north-4",
+          "endpoints": [
+            "codeartsmodeling.cn-north-4.myhuaweicloud.com"
+          ]
+        },
+        {
+          "region_id": "cn-south-1",
+          "endpoints": [
+            "codeartsmodeling.cn-south-1.myhuaweicloud.com"
+          ]
+        }
+      ]
+    },
+    {
       "name": "CodeArtsPipeline",
       "product_short": "CodeArtsPipeline",
       "is_global": false,
@@ -54687,6 +54719,13 @@
           "en_json": "ListDataArtsStudioInstances_en.json"
         },
         {
+          "key": "ListDataServiceApprovers",
+          "name": "ListDataServiceApprovers",
+          "info_version": "v1",
+          "cn_json": "ListDataServiceApprovers.json",
+          "en_json": "ListDataServiceApprovers_en.json"
+        },
+        {
           "key": "ListDataServiceInstanceAccesslogs",
           "name": "ListDataServiceInstanceAccesslogs",
           "info_version": "v1",
@@ -67765,6 +67804,13 @@
           "en_json": "AddDatabasePermission_en.json"
         },
         {
+          "key": "AddKillProcessTask",
+          "name": "AddKillProcessTask",
+          "info_version": "v3",
+          "cn_json": "AddKillProcessTask.json",
+          "en_json": ""
+        },
+        {
           "key": "BatchChangeInstanceSpecification",
           "name": "BatchChangeInstanceSpecification",
           "info_version": "v3",
@@ -67793,11 +67839,25 @@
           "en_json": "BatchUpdateBackupPolicy_en.json"
         },
         {
+          "key": "BatchUpdateTaurusSlowProcessThreshold",
+          "name": "BatchUpdateTaurusSlowProcessThreshold",
+          "info_version": "v3",
+          "cn_json": "BatchUpdateTaurusSlowProcessThreshold.json",
+          "en_json": ""
+        },
+        {
           "key": "BatchUpgradeDatabases",
           "name": "BatchUpgradeDatabases",
           "info_version": "v3",
           "cn_json": "BatchUpgradeDatabases.json",
           "en_json": "BatchUpgradeDatabases_en.json"
+        },
+        {
+          "key": "CancelColdTableWaitingTasks",
+          "name": "CancelColdTableWaitingTasks",
+          "info_version": "v3",
+          "cn_json": "CancelColdTableWaitingTasks.json",
+          "en_json": ""
         },
         {
           "key": "CancelGaussMySqlInstanceEip",
@@ -67896,6 +67956,13 @@
           "info_version": "v3",
           "cn_json": "ClearOnlineDdlTaskTempTable.json",
           "en_json": "ClearOnlineDdlTaskTempTable_en.json"
+        },
+        {
+          "key": "CollectColdTableMetas",
+          "name": "CollectColdTableMetas",
+          "info_version": "v3",
+          "cn_json": "CollectColdTableMetas.json",
+          "en_json": ""
         },
         {
           "key": "CollectRealtimeSession",
@@ -68094,6 +68161,13 @@
           "en_json": "DeleteClickHouseLtsConfig_en.json"
         },
         {
+          "key": "DeleteColdTableData",
+          "name": "DeleteColdTableData",
+          "info_version": "v3",
+          "cn_json": "DeleteColdTableData.json",
+          "en_json": ""
+        },
+        {
           "key": "DeleteDatabasePermission",
           "name": "DeleteDatabasePermission",
           "info_version": "v3",
@@ -68183,6 +68257,13 @@
           "info_version": "v3",
           "cn_json": "DeleteProxyPrivateDnsName.json",
           "en_json": "DeleteProxyPrivateDnsName_en.json"
+        },
+        {
+          "key": "DeleteRetainedBackup",
+          "name": "DeleteRetainedBackup",
+          "info_version": "v3",
+          "cn_json": "DeleteRetainedBackup.json",
+          "en_json": ""
         },
         {
           "key": "DeleteScheduleTasK",
@@ -68283,11 +68364,25 @@
           "en_json": "DownloadSlowLogFile_en.json"
         },
         {
+          "key": "ExchangeInstanceVipProxyIp",
+          "name": "ExchangeInstanceVipProxyIp",
+          "info_version": "v3",
+          "cn_json": "ExchangeInstanceVipProxyIp.json",
+          "en_json": ""
+        },
+        {
           "key": "ExecuteIntelligentKillSession",
           "name": "ExecuteIntelligentKillSession",
           "info_version": "v3",
           "cn_json": "ExecuteIntelligentKillSession.json",
           "en_json": "ExecuteIntelligentKillSession_en.json"
+        },
+        {
+          "key": "ExecuteKillAllProcess",
+          "name": "ExecuteKillAllProcess",
+          "info_version": "v3",
+          "cn_json": "ExecuteKillAllProcess.json",
+          "en_json": ""
         },
         {
           "key": "ExpandGaussMySqlInstanceVolume",
@@ -68311,6 +68406,13 @@
           "en_json": "InvokeGaussMySqlInstanceSwitchOver_en.json"
         },
         {
+          "key": "ListArchivableTables",
+          "name": "ListArchivableTables",
+          "info_version": "v3",
+          "cn_json": "ListArchivableTables.json",
+          "en_json": ""
+        },
+        {
           "key": "ListAuditLogDownloadLink",
           "name": "ListAuditLogDownloadLink",
           "info_version": "v3",
@@ -68323,6 +68425,20 @@
           "info_version": "v3",
           "cn_json": "ListAuditLogs.json",
           "en_json": "ListAuditLogs_en.json"
+        },
+        {
+          "key": "ListBinlogDownloadLink",
+          "name": "ListBinlogDownloadLink",
+          "info_version": "v3",
+          "cn_json": "ListBinlogDownloadLink.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListBinlogs",
+          "name": "ListBinlogs",
+          "info_version": "v3",
+          "cn_json": "ListBinlogs.json",
+          "en_json": ""
         },
         {
           "key": "ListClickHouseDataBase",
@@ -68372,6 +68488,20 @@
           "info_version": "v3",
           "cn_json": "ListColdTableMetas.json",
           "en_json": "ListColdTableMetas_en.json"
+        },
+        {
+          "key": "ListColdTableTasks",
+          "name": "ListColdTableTasks",
+          "info_version": "v3",
+          "cn_json": "ListColdTableTasks.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListColdTableWaitingTasks",
+          "name": "ListColdTableWaitingTasks",
+          "info_version": "v3",
+          "cn_json": "ListColdTableWaitingTasks.json",
+          "en_json": ""
         },
         {
           "key": "ListConfigurationsDifferences",
@@ -68575,6 +68705,13 @@
           "info_version": "v3",
           "cn_json": "ListRecycleInstances.json",
           "en_json": "ListRecycleInstances_en.json"
+        },
+        {
+          "key": "ListRetainedBackups",
+          "name": "ListRetainedBackups",
+          "info_version": "v3",
+          "cn_json": "ListRetainedBackups.json",
+          "en_json": ""
         },
         {
           "key": "ListScheduleJobs",
@@ -68934,6 +69071,13 @@
           "en_json": "ShowBackupVaultLock_en.json"
         },
         {
+          "key": "ShowBinlogSwitch",
+          "name": "ShowBinlogSwitch",
+          "info_version": "v3",
+          "cn_json": "ShowBinlogSwitch.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowClickHouseDatabaseUser",
           "name": "ShowClickHouseDatabaseUser",
           "info_version": "v3",
@@ -68962,6 +69106,13 @@
           "en_json": "ShowClickHouseSlowLogSensitiveStatus_en.json"
         },
         {
+          "key": "ShowColdTableSwitch",
+          "name": "ShowColdTableSwitch",
+          "info_version": "v3",
+          "cn_json": "ShowColdTableSwitch.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowDedicatedResourceInfo",
           "name": "ShowDedicatedResourceInfo",
           "info_version": "v3",
@@ -68981,6 +69132,13 @@
           "info_version": "v3",
           "cn_json": "ShowErrorLogDownloadLink.json",
           "en_json": "ShowErrorLogDownloadLink_en.json"
+        },
+        {
+          "key": "ShowExceptionSnapshotStatus",
+          "name": "ShowExceptionSnapshotStatus",
+          "info_version": "v3",
+          "cn_json": "ShowExceptionSnapshotStatus.json",
+          "en_json": ""
         },
         {
           "key": "ShowGaussMySqlBackupList",
@@ -69151,6 +69309,13 @@
           "en_json": "ShowInstanceScheduleEvents_en.json"
         },
         {
+          "key": "ShowInstanceStorageInfo",
+          "name": "ShowInstanceStorageInfo",
+          "info_version": "v3",
+          "cn_json": "ShowInstanceStorageInfo.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowInstanceTablesForHtap",
           "name": "ShowInstanceTablesForHtap",
           "info_version": "v3",
@@ -69184,6 +69349,34 @@
           "info_version": "v3",
           "cn_json": "ShowKernelUpgradeCheckResult.json",
           "en_json": "ShowKernelUpgradeCheckResult_en.json"
+        },
+        {
+          "key": "ShowKillProcessHistory",
+          "name": "ShowKillProcessHistory",
+          "info_version": "v3",
+          "cn_json": "ShowKillProcessHistory.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowKillProcessStatus",
+          "name": "ShowKillProcessStatus",
+          "info_version": "v3",
+          "cn_json": "ShowKillProcessStatus.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowKillProcessTask",
+          "name": "ShowKillProcessTask",
+          "info_version": "v3",
+          "cn_json": "ShowKillProcessTask.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowKillProcessTaskPreview",
+          "name": "ShowKillProcessTaskPreview",
+          "info_version": "v3",
+          "cn_json": "ShowKillProcessTaskPreview.json",
+          "en_json": ""
         },
         {
           "key": "ShowLockWaitSession",
@@ -69247,6 +69440,13 @@
           "info_version": "v3",
           "cn_json": "ShowRecyclePolicy.json",
           "en_json": "ShowRecyclePolicy_en.json"
+        },
+        {
+          "key": "ShowReplicaBinlogReadConfig",
+          "name": "ShowReplicaBinlogReadConfig",
+          "info_version": "v3",
+          "cn_json": "ShowReplicaBinlogReadConfig.json",
+          "en_json": ""
         },
         {
           "key": "ShowRestoreAvailableTables",
@@ -69361,6 +69561,13 @@
           "en_json": "ShowTaurusDbAdvancedBackupPolicy_en.json"
         },
         {
+          "key": "ShowTaurusDbSlowProcessThreshold",
+          "name": "ShowTaurusDbSlowProcessThreshold",
+          "info_version": "v3",
+          "cn_json": "ShowTaurusDbSlowProcessThreshold.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowTaurusDbTxnProgress",
           "name": "ShowTaurusDbTxnProgress",
           "info_version": "v3",
@@ -69382,6 +69589,13 @@
           "en_json": "StartOnlineDdlTask_en.json"
         },
         {
+          "key": "StopKillProcessTask",
+          "name": "StopKillProcessTask",
+          "info_version": "v3",
+          "cn_json": "StopKillProcessTask.json",
+          "en_json": ""
+        },
+        {
           "key": "StopOnlineDdlTask",
           "name": "StopOnlineDdlTask",
           "info_version": "v3",
@@ -69394,6 +69608,20 @@
           "info_version": "v3",
           "cn_json": "SwitchAccessControl.json",
           "en_json": "SwitchAccessControl_en.json"
+        },
+        {
+          "key": "SwitchColdTableStorage",
+          "name": "SwitchColdTableStorage",
+          "info_version": "v3",
+          "cn_json": "SwitchColdTableStorage.json",
+          "en_json": ""
+        },
+        {
+          "key": "SwitchExceptionSnapshotStatus",
+          "name": "SwitchExceptionSnapshotStatus",
+          "info_version": "v3",
+          "cn_json": "SwitchExceptionSnapshotStatus.json",
+          "en_json": ""
         },
         {
           "key": "SwitchGaussMySqlConfiguration",
@@ -69417,6 +69645,13 @@
           "en_json": "SwitchGaussMySqlProxyAlt_en.json"
         },
         {
+          "key": "SwitchGaussMySqlProxyBinlogPull",
+          "name": "SwitchGaussMySqlProxyBinlogPull",
+          "info_version": "v3",
+          "cn_json": "SwitchGaussMySqlProxyBinlogPull.json",
+          "en_json": ""
+        },
+        {
           "key": "SwitchGaussMySqlProxyEip",
           "name": "SwitchGaussMySqlProxyEip",
           "info_version": "v3",
@@ -69429,6 +69664,13 @@
           "info_version": "v3",
           "cn_json": "SwitchGaussMySqlProxySsl.json",
           "en_json": "SwitchGaussMySqlProxySsl_en.json"
+        },
+        {
+          "key": "SwitchOnColdTable",
+          "name": "SwitchOnColdTable",
+          "info_version": "v3",
+          "cn_json": "SwitchOnColdTable.json",
+          "en_json": ""
         },
         {
           "key": "SyncStarRocksUsers",
@@ -69445,6 +69687,13 @@
           "en_json": "UpdateAuditLog_en.json"
         },
         {
+          "key": "UpdateAutoKillProcessStatus",
+          "name": "UpdateAutoKillProcessStatus",
+          "info_version": "v3",
+          "cn_json": "UpdateAutoKillProcessStatus.json",
+          "en_json": ""
+        },
+        {
           "key": "UpdateAutoScalingPolicy",
           "name": "UpdateAutoScalingPolicy",
           "info_version": "v3",
@@ -69457,6 +69706,13 @@
           "info_version": "v3",
           "cn_json": "UpdateBackupOffsitePolicy.json",
           "en_json": "UpdateBackupOffsitePolicy_en.json"
+        },
+        {
+          "key": "UpdateBinlogSwitch",
+          "name": "UpdateBinlogSwitch",
+          "info_version": "v3",
+          "cn_json": "UpdateBinlogSwitch.json",
+          "en_json": ""
         },
         {
           "key": "UpdateClickHouseDataBaseConfig",
@@ -69674,6 +69930,13 @@
           "info_version": "v3",
           "cn_json": "UpdateServerlessPolicy.json",
           "en_json": "UpdateServerlessPolicy_en.json"
+        },
+        {
+          "key": "UpdateServerlessScaleToZeroPolicy",
+          "name": "UpdateServerlessScaleToZeroPolicy",
+          "info_version": "v3",
+          "cn_json": "UpdateServerlessScaleToZeroPolicy.json",
+          "en_json": ""
         },
         {
           "key": "UpdateServerlessScalingPolicy",
@@ -71195,6 +71458,13 @@
           "en_json": "AllowDbRolePrivileges_en.json"
         },
         {
+          "key": "ApplyConfigurationWithEntities",
+          "name": "ApplyConfigurationWithEntities",
+          "info_version": "v3",
+          "cn_json": "ApplyConfigurationWithEntities.json",
+          "en_json": "ApplyConfigurationWithEntities_en.json"
+        },
+        {
           "key": "AttachEip",
           "name": "AttachEip",
           "info_version": "v3",
@@ -71249,6 +71519,13 @@
           "info_version": "v3",
           "cn_json": "BindLtsConfig.json",
           "en_json": "BindLtsConfig_en.json"
+        },
+        {
+          "key": "BindServerRoute",
+          "name": "BindServerRoute",
+          "info_version": "v3",
+          "cn_json": "BindServerRoute.json",
+          "en_json": "BindServerRoute_en.json"
         },
         {
           "key": "CancelScheduleTask",
@@ -71636,6 +71913,13 @@
           "en_json": "InstallKernelPlugin_en.json"
         },
         {
+          "key": "InstallPlugin",
+          "name": "InstallPlugin",
+          "info_version": "v3",
+          "cn_json": "InstallPlugin.json",
+          "en_json": "InstallPlugin_en.json"
+        },
+        {
           "key": "ListAgencyInfos",
           "name": "ListAgencyInfos",
           "info_version": "v3",
@@ -71650,11 +71934,25 @@
           "en_json": "ListApplicableInstances_en.json"
         },
         {
+          "key": "ListApplicableInstancesWithEntities",
+          "name": "ListApplicableInstancesWithEntities",
+          "info_version": "v3",
+          "cn_json": "ListApplicableInstancesWithEntities.json",
+          "en_json": "ListApplicableInstancesWithEntities_en.json"
+        },
+        {
           "key": "ListAppliedHistories",
           "name": "ListAppliedHistories",
           "info_version": "v3",
           "cn_json": "ListAppliedHistories.json",
           "en_json": "ListAppliedHistories_en.json"
+        },
+        {
+          "key": "ListAppliedHistoriesWithEntities",
+          "name": "ListAppliedHistoriesWithEntities",
+          "info_version": "v3",
+          "cn_json": "ListAppliedHistoriesWithEntities.json",
+          "en_json": "ListAppliedHistoriesWithEntities_en.json"
         },
         {
           "key": "ListAspInfos",
@@ -71669,6 +71967,13 @@
           "info_version": "v3",
           "cn_json": "ListAvailableFlavors.json",
           "en_json": "ListAvailableFlavors_en.json"
+        },
+        {
+          "key": "ListAvailableFlavorsDetail",
+          "name": "ListAvailableFlavorsDetail",
+          "info_version": "v3",
+          "cn_json": "ListAvailableFlavorsDetail.json",
+          "en_json": "ListAvailableFlavorsDetail_en.json"
         },
         {
           "key": "ListBackups",
@@ -72070,6 +72375,13 @@
           "en_json": "ListRealTimeSessions_en.json"
         },
         {
+          "key": "ListRealTimeSessionsUseOpsTunnel",
+          "name": "ListRealTimeSessionsUseOpsTunnel",
+          "info_version": "v3",
+          "cn_json": "ListRealTimeSessionsUseOpsTunnel.json",
+          "en_json": "ListRealTimeSessionsUseOpsTunnel_en.json"
+        },
+        {
           "key": "ListRecycleInstances",
           "name": "ListRecycleInstances",
           "info_version": "v3",
@@ -72180,6 +72492,13 @@
           "info_version": "v3",
           "cn_json": "ListSqlLimitTask.json",
           "en_json": "ListSqlLimitTask_en.json"
+        },
+        {
+          "key": "ListSqlPatch",
+          "name": "ListSqlPatch",
+          "info_version": "v3",
+          "cn_json": "ListSqlPatch.json",
+          "en_json": "ListSqlPatch_en.json"
         },
         {
           "key": "ListSqlPlanAction",
@@ -72327,6 +72646,13 @@
           "info_version": "v3",
           "cn_json": "ModifyInstancePort.json",
           "en_json": "ModifyInstancePort_en.json"
+        },
+        {
+          "key": "ModifyOpsWindow",
+          "name": "ModifyOpsWindow",
+          "info_version": "v3",
+          "cn_json": "ModifyOpsWindow.json",
+          "en_json": "ModifyOpsWindow_en.json"
         },
         {
           "key": "ModifyParameterConfigTemplate",
@@ -72707,6 +73033,13 @@
           "en_json": "ShowSessionOverview_en.json"
         },
         {
+          "key": "ShowSessionSummaryUseOpsTunnel",
+          "name": "ShowSessionSummaryUseOpsTunnel",
+          "info_version": "v3",
+          "cn_json": "ShowSessionSummaryUseOpsTunnel.json",
+          "en_json": "ShowSessionSummaryUseOpsTunnel_en.json"
+        },
+        {
           "key": "ShowShardDiskMessages",
           "name": "ShowShardDiskMessages",
           "info_version": "v3",
@@ -72847,6 +73180,13 @@
           "en_json": "StopSession_en.json"
         },
         {
+          "key": "StopSessionUseOpsTunnel",
+          "name": "StopSessionUseOpsTunnel",
+          "info_version": "v3",
+          "cn_json": "StopSessionUseOpsTunnel.json",
+          "en_json": "StopSessionUseOpsTunnel_en.json"
+        },
+        {
           "key": "StopTransaction",
           "name": "StopTransaction",
           "info_version": "v3",
@@ -72929,6 +73269,13 @@
           "info_version": "v3",
           "cn_json": "UnbindLtsConfig.json",
           "en_json": "UnbindLtsConfig_en.json"
+        },
+        {
+          "key": "UninstallPlugin",
+          "name": "UninstallPlugin",
+          "info_version": "v3",
+          "cn_json": "UninstallPlugin.json",
+          "en_json": "UninstallPlugin_en.json"
         },
         {
           "key": "UpdateAgencyPolicy",
@@ -73290,6 +73637,13 @@
           "en_json": "AddSecurityCheckPolicyGroup_en.json"
         },
         {
+          "key": "AddSecurityReport",
+          "name": "AddSecurityReport",
+          "info_version": "v5",
+          "cn_json": "AddSecurityReport.json",
+          "en_json": ""
+        },
+        {
           "key": "AddSystemUserWhiteList",
           "name": "AddSystemUserWhiteList",
           "info_version": "v5",
@@ -73402,6 +73756,13 @@
           "en_json": "BatchModifyPortStatus_en.json"
         },
         {
+          "key": "BatchRegisterDefenderPlugin",
+          "name": "BatchRegisterDefenderPlugin",
+          "info_version": "v5",
+          "cn_json": "BatchRegisterDefenderPlugin.json",
+          "en_json": ""
+        },
+        {
           "key": "BatchScanLocalImage",
           "name": "BatchScanLocalImage",
           "info_version": "v5",
@@ -73449,6 +73810,13 @@
           "info_version": "v5",
           "cn_json": "BatchUpgradeAgentDaemonset.json",
           "en_json": "BatchUpgradeAgentDaemonset_en.json"
+        },
+        {
+          "key": "BatchUploadFiles",
+          "name": "BatchUploadFiles",
+          "info_version": "v5",
+          "cn_json": "BatchUploadFiles.json",
+          "en_json": ""
         },
         {
           "key": "BindAgentPolicy",
@@ -73638,6 +74006,13 @@
           "info_version": "v5",
           "cn_json": "ChangePolicySwitchStatus.json",
           "en_json": "ChangePolicySwitchStatus_en.json"
+        },
+        {
+          "key": "ChangeSecurityReport",
+          "name": "ChangeSecurityReport",
+          "info_version": "v5",
+          "cn_json": "ChangeSecurityReport.json",
+          "en_json": ""
         },
         {
           "key": "ChangeSensitiveInfo",
@@ -74018,6 +74393,13 @@
           "en_json": "DeleteSecurityGroupPolicy_en.json"
         },
         {
+          "key": "DeleteSecurityReport",
+          "name": "DeleteSecurityReport",
+          "info_version": "v5",
+          "cn_json": "DeleteSecurityReport.json",
+          "en_json": ""
+        },
+        {
           "key": "DeleteVulWhiteList",
           "name": "DeleteVulWhiteList",
           "info_version": "v5",
@@ -74072,6 +74454,13 @@
           "info_version": "v5",
           "cn_json": "ExportBaselineSecurityCheckReport.json",
           "en_json": "ExportBaselineSecurityCheckReport_en.json"
+        },
+        {
+          "key": "ExportCommonInterface",
+          "name": "ExportCommonInterface",
+          "info_version": "v5",
+          "cn_json": "ExportCommonInterface.json",
+          "en_json": ""
         },
         {
           "key": "ExportContainerList",
@@ -74130,6 +74519,13 @@
           "en_json": "ExportVulHandleHistory_en.json"
         },
         {
+          "key": "ExportVulReport",
+          "name": "ExportVulReport",
+          "info_version": "v5",
+          "cn_json": "ExportVulReport.json",
+          "en_json": ""
+        },
+        {
           "key": "ExportVuls",
           "name": "ExportVuls",
           "info_version": "v5",
@@ -74156,6 +74552,20 @@
           "info_version": "v5",
           "cn_json": "HandleImageVulnerability.json",
           "en_json": "HandleImageVulnerability_en.json"
+        },
+        {
+          "key": "InstallAgent",
+          "name": "InstallAgent",
+          "info_version": "v5",
+          "cn_json": "InstallAgent.json",
+          "en_json": ""
+        },
+        {
+          "key": "InstalledInstanceAgentList",
+          "name": "InstalledInstanceAgentList",
+          "info_version": "v5",
+          "cn_json": "InstalledInstanceAgentList.json",
+          "en_json": ""
         },
         {
           "key": "ListAccounts",
@@ -74221,6 +74631,13 @@
           "en_json": "ListAiComponentStatistics_en.json"
         },
         {
+          "key": "ListAiInstances",
+          "name": "ListAiInstances",
+          "info_version": "v5",
+          "cn_json": "ListAiInstances.json",
+          "en_json": ""
+        },
+        {
           "key": "ListAiPolicies",
           "name": "ListAiPolicies",
           "info_version": "v5",
@@ -74240,6 +74657,13 @@
           "info_version": "v5",
           "cn_json": "ListAiPolicyGroups.json",
           "en_json": "ListAiPolicyGroups_en.json"
+        },
+        {
+          "key": "ListAiSessions",
+          "name": "ListAiSessions",
+          "info_version": "v5",
+          "cn_json": "ListAiSessions.json",
+          "en_json": ""
         },
         {
           "key": "ListAlarmConfig",
@@ -74469,8 +74893,15 @@
           "key": "ListCceClusterDetectRisk",
           "name": "ListCceClusterDetectRisk",
           "info_version": "v5",
-          "cn_json": "ListCceClusterDetectRisk.json",
+          "cn_json": "",
           "en_json": "ListCceClusterDetectRisk_en.json"
+        },
+        {
+          "key": "ListCceClusterDetectRisk2",
+          "name": "ListCceClusterDetectRisk2",
+          "info_version": "v5",
+          "cn_json": "ListCceClusterDetectRisk2.json",
+          "en_json": ""
         },
         {
           "key": "ListCceNodesLabel",
@@ -74711,6 +75142,20 @@
           "en_json": "ListDecoyPortPolicy_en.json"
         },
         {
+          "key": "ListDefenderPlugins",
+          "name": "ListDefenderPlugins",
+          "info_version": "v5",
+          "cn_json": "ListDefenderPlugins.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListDelegatedAccounts",
+          "name": "ListDelegatedAccounts",
+          "info_version": "v5",
+          "cn_json": "ListDelegatedAccounts.json",
+          "en_json": ""
+        },
+        {
           "key": "ListDictionaries",
           "name": "ListDictionaries",
           "info_version": "v5",
@@ -74858,6 +75303,20 @@
           "en_json": "ListHandleVuls_en.json"
         },
         {
+          "key": "ListHistoryPeriod",
+          "name": "ListHistoryPeriod",
+          "info_version": "v5",
+          "cn_json": "ListHistoryPeriod.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListHoneypotEvents",
+          "name": "ListHoneypotEvents",
+          "info_version": "v5",
+          "cn_json": "ListHoneypotEvents.json",
+          "en_json": ""
+        },
+        {
           "key": "ListHostCheckRules",
           "name": "ListHostCheckRules",
           "info_version": "v5",
@@ -74907,6 +75366,13 @@
           "en_json": "ListHostsRisk_en.json"
         },
         {
+          "key": "ListHostsUpgrade",
+          "name": "ListHostsUpgrade",
+          "info_version": "v5",
+          "cn_json": "ListHostsUpgrade.json",
+          "en_json": ""
+        },
+        {
           "key": "ListIacFileRiskPaths",
           "name": "ListIacFileRiskPaths",
           "info_version": "v5",
@@ -74926,6 +75392,13 @@
           "info_version": "v5",
           "cn_json": "ListIacFiles.json",
           "en_json": "ListIacFiles_en.json"
+        },
+        {
+          "key": "ListIgnoreHosts",
+          "name": "ListIgnoreHosts",
+          "info_version": "v5",
+          "cn_json": "ListIgnoreHosts.json",
+          "en_json": ""
         },
         {
           "key": "ListImageApps",
@@ -75012,6 +75485,13 @@
           "en_json": "ListImageRiskConfigs_en.json"
         },
         {
+          "key": "ListImageScanOverview",
+          "name": "ListImageScanOverview",
+          "info_version": "v5",
+          "cn_json": "ListImageScanOverview.json",
+          "en_json": ""
+        },
+        {
           "key": "ListImageScanPolicy",
           "name": "ListImageScanPolicy",
           "info_version": "v5",
@@ -75059,6 +75539,13 @@
           "info_version": "v5",
           "cn_json": "ListImageWhiteLists.json",
           "en_json": "ListImageWhiteLists_en.json"
+        },
+        {
+          "key": "ListInstanceProtections",
+          "name": "ListInstanceProtections",
+          "info_version": "v5",
+          "cn_json": "ListInstanceProtections.json",
+          "en_json": ""
         },
         {
           "key": "ListIsolatedFile",
@@ -75194,6 +75681,13 @@
           "en_json": "ListLocalImageHosts_en.json"
         },
         {
+          "key": "ListLocalImageVul",
+          "name": "ListLocalImageVul",
+          "info_version": "v5",
+          "cn_json": "ListLocalImageVul.json",
+          "en_json": ""
+        },
+        {
           "key": "ListLockedStatus",
           "name": "ListLockedStatus",
           "info_version": "v5",
@@ -75320,6 +75814,13 @@
           "en_json": "ListPolicyGroup_en.json"
         },
         {
+          "key": "ListPolicyGroupDetail",
+          "name": "ListPolicyGroupDetail",
+          "info_version": "v5",
+          "cn_json": "ListPolicyGroupDetail.json",
+          "en_json": ""
+        },
+        {
           "key": "ListPortHost",
           "name": "ListPortHost",
           "info_version": "v5",
@@ -75346,6 +75847,13 @@
           "info_version": "v5",
           "cn_json": "ListProcessStatistics.json",
           "en_json": "ListProcessStatistics_en.json"
+        },
+        {
+          "key": "ListProcesses",
+          "name": "ListProcesses",
+          "info_version": "v5",
+          "cn_json": "ListProcesses.json",
+          "en_json": ""
         },
         {
           "key": "ListProcessesHost",
@@ -75416,6 +75924,13 @@
           "info_version": "v5",
           "cn_json": "ListRaspEvents.json",
           "en_json": "ListRaspEvents_en.json"
+        },
+        {
+          "key": "ListRaspPatches",
+          "name": "ListRaspPatches",
+          "info_version": "v5",
+          "cn_json": "ListRaspPatches.json",
+          "en_json": ""
         },
         {
           "key": "ListRaspPolicies",
@@ -75502,11 +76017,25 @@
           "en_json": "ListSecurityCheckClusterReports_en.json"
         },
         {
+          "key": "ListSecurityCheckHostResult",
+          "name": "ListSecurityCheckHostResult",
+          "info_version": "v5",
+          "cn_json": "ListSecurityCheckHostResult.json",
+          "en_json": ""
+        },
+        {
           "key": "ListSecurityCheckPolicyGroup",
           "name": "ListSecurityCheckPolicyGroup",
           "info_version": "v5",
           "cn_json": "ListSecurityCheckPolicyGroup.json",
           "en_json": "ListSecurityCheckPolicyGroup_en.json"
+        },
+        {
+          "key": "ListSecurityCheckPolicyGroupHosts",
+          "name": "ListSecurityCheckPolicyGroupHosts",
+          "info_version": "v5",
+          "cn_json": "ListSecurityCheckPolicyGroupHosts.json",
+          "en_json": ""
         },
         {
           "key": "ListSecurityEvents",
@@ -75682,6 +76211,20 @@
           "info_version": "v5",
           "cn_json": "ListVulHandleHistory.json",
           "en_json": "ListVulHandleHistory_en.json"
+        },
+        {
+          "key": "ListVulHandleTask",
+          "name": "ListVulHandleTask",
+          "info_version": "v5",
+          "cn_json": "ListVulHandleTask.json",
+          "en_json": ""
+        },
+        {
+          "key": "ListVulHandleTaskDetail",
+          "name": "ListVulHandleTaskDetail",
+          "info_version": "v5",
+          "cn_json": "ListVulHandleTaskDetail.json",
+          "en_json": ""
         },
         {
           "key": "ListVulHostApps",
@@ -76125,6 +76668,13 @@
           "en_json": "SetRaspSwitch_en.json"
         },
         {
+          "key": "SetRemindersConfig",
+          "name": "SetRemindersConfig",
+          "info_version": "v5",
+          "cn_json": "SetRemindersConfig.json",
+          "en_json": ""
+        },
+        {
           "key": "SetRemoteBackupInfo",
           "name": "SetRemoteBackupInfo",
           "info_version": "v5",
@@ -76186,6 +76736,27 @@
           "info_version": "v5",
           "cn_json": "ShowAgentStatisticsStatus.json",
           "en_json": "ShowAgentStatisticsStatus_en.json"
+        },
+        {
+          "key": "ShowAiFeatureStatus",
+          "name": "ShowAiFeatureStatus",
+          "info_version": "v5",
+          "cn_json": "ShowAiFeatureStatus.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowAiFirewallConfig",
+          "name": "ShowAiFirewallConfig",
+          "info_version": "v5",
+          "cn_json": "ShowAiFirewallConfig.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowAiOverviewStatistics",
+          "name": "ShowAiOverviewStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowAiOverviewStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowAntivirusFreeQuota",
@@ -76256,6 +76827,13 @@
           "info_version": "v5",
           "cn_json": "ShowBackupPolicyInfo.json",
           "en_json": "ShowBackupPolicyInfo_en.json"
+        },
+        {
+          "key": "ShowBackupsStatistics",
+          "name": "ShowBackupsStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowBackupsStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowBaselineDirectory",
@@ -76391,6 +76969,13 @@
           "en_json": "ShowDecoyPortPolicyDetails_en.json"
         },
         {
+          "key": "ShowDecoyPortStatistics",
+          "name": "ShowDecoyPortStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowDecoyPortStatistics.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowDefaultSecurityCheckPolicy",
           "name": "ShowDefaultSecurityCheckPolicy",
           "info_version": "v5",
@@ -76403,6 +76988,13 @@
           "info_version": "v5",
           "cn_json": "ShowDefaultSecurityCheckPolicyDetails.json",
           "en_json": "ShowDefaultSecurityCheckPolicyDetails_en.json"
+        },
+        {
+          "key": "ShowDefenderPluginManualCommand",
+          "name": "ShowDefenderPluginManualCommand",
+          "info_version": "v5",
+          "cn_json": "ShowDefenderPluginManualCommand.json",
+          "en_json": ""
         },
         {
           "key": "ShowEndpointStatus",
@@ -76424,6 +77016,13 @@
           "info_version": "v5",
           "cn_json": "ShowEventSeverity.json",
           "en_json": "ShowEventSeverity_en.json"
+        },
+        {
+          "key": "ShowEventStatistics",
+          "name": "ShowEventStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowEventStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowExportTask",
@@ -76459,6 +77058,13 @@
           "info_version": "v5",
           "cn_json": "ShowFileStatistic.json",
           "en_json": "ShowFileStatistic_en.json"
+        },
+        {
+          "key": "ShowHoneypotEventStatistics",
+          "name": "ShowHoneypotEventStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowHoneypotEventStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowHostAssetManualCollectStatus",
@@ -76671,6 +77277,13 @@
           "en_json": "ShowPageNotices_en.json"
         },
         {
+          "key": "ShowPolicyDetail",
+          "name": "ShowPolicyDetail",
+          "info_version": "v5",
+          "cn_json": "ShowPolicyDetail.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowPolicySwitchStatus",
           "name": "ShowPolicySwitchStatus",
           "info_version": "v5",
@@ -76706,6 +77319,27 @@
           "en_json": "ShowProtectStatistics_en.json"
         },
         {
+          "key": "ShowProtectionStatistics",
+          "name": "ShowProtectionStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowProtectionStatistics.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowProtectionStatusStatistics",
+          "name": "ShowProtectionStatusStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowProtectionStatusStatistics.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowQuotaHostStatistics",
+          "name": "ShowQuotaHostStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowQuotaHostStatistics.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowQuotaStatisticsInfo",
           "name": "ShowQuotaStatisticsInfo",
           "info_version": "v5",
@@ -76739,6 +77373,13 @@
           "info_version": "v5",
           "cn_json": "ShowRemoteBackupHostInfo.json",
           "en_json": "ShowRemoteBackupHostInfo_en.json"
+        },
+        {
+          "key": "ShowReportSubscription",
+          "name": "ShowReportSubscription",
+          "info_version": "v5",
+          "cn_json": "ShowReportSubscription.json",
+          "en_json": ""
         },
         {
           "key": "ShowResourceQuotas",
@@ -76797,6 +77438,55 @@
           "en_json": "ShowSecurityCheckHostReport_en.json"
         },
         {
+          "key": "ShowSecurityCheckOverview",
+          "name": "ShowSecurityCheckOverview",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityCheckOverview.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowSecurityCheckStatistic",
+          "name": "ShowSecurityCheckStatistic",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityCheckStatistic.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowSecurityReport",
+          "name": "ShowSecurityReport",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityReport.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowSecurityReportLogo",
+          "name": "ShowSecurityReportLogo",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityReportLogo.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowSecurityRisk",
+          "name": "ShowSecurityRisk",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityRisk.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowSecurityScore",
+          "name": "ShowSecurityScore",
+          "info_version": "v5",
+          "cn_json": "ShowSecurityScore.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowServerlessVulStatistics",
+          "name": "ShowServerlessVulStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowServerlessVulStatistics.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowSingleBackupPolicyInfo",
           "name": "ShowSingleBackupPolicyInfo",
           "info_version": "v5",
@@ -76809,6 +77499,13 @@
           "info_version": "v5",
           "cn_json": "ShowSoftwareTop.json",
           "en_json": "ShowSoftwareTop_en.json"
+        },
+        {
+          "key": "ShowStatistics",
+          "name": "ShowStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowSwitchesStatus",
@@ -76825,11 +77522,39 @@
           "en_json": "ShowTaskStatistics_en.json"
         },
         {
+          "key": "ShowTemplate",
+          "name": "ShowTemplate",
+          "info_version": "v5",
+          "cn_json": "ShowTemplate.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowTrialsStatistics",
+          "name": "ShowTrialsStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowTrialsStatistics.json",
+          "en_json": ""
+        },
+        {
           "key": "ShowVersion",
           "name": "ShowVersion",
           "info_version": "v5",
           "cn_json": "ShowVersion.json",
           "en_json": "ShowVersion_en.json"
+        },
+        {
+          "key": "ShowVersionNewService",
+          "name": "ShowVersionNewService",
+          "info_version": "v5",
+          "cn_json": "ShowVersionNewService.json",
+          "en_json": ""
+        },
+        {
+          "key": "ShowVulAffectInfo",
+          "name": "ShowVulAffectInfo",
+          "info_version": "v5",
+          "cn_json": "ShowVulAffectInfo.json",
+          "en_json": ""
         },
         {
           "key": "ShowVulAffectedStatics",
@@ -76844,6 +77569,13 @@
           "info_version": "v5",
           "cn_json": "ShowVulBackupStatistics.json",
           "en_json": "ShowVulBackupStatistics_en.json"
+        },
+        {
+          "key": "ShowVulIndividualStatistics",
+          "name": "ShowVulIndividualStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowVulIndividualStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowVulReportData",
@@ -76865,6 +77597,13 @@
           "info_version": "v5",
           "cn_json": "ShowVulScanTaskEstimatedTime.json",
           "en_json": "ShowVulScanTaskEstimatedTime_en.json"
+        },
+        {
+          "key": "ShowVulScanTaskStatistics",
+          "name": "ShowVulScanTaskStatistics",
+          "info_version": "v5",
+          "cn_json": "ShowVulScanTaskStatistics.json",
+          "en_json": ""
         },
         {
           "key": "ShowVulStatics",
@@ -77140,6 +77879,20 @@
           "en_json": "UpdateAgentDaemonset_en.json"
         },
         {
+          "key": "UpdateAiFirewallConfig",
+          "name": "UpdateAiFirewallConfig",
+          "info_version": "v5",
+          "cn_json": "UpdateAiFirewallConfig.json",
+          "en_json": ""
+        },
+        {
+          "key": "UpdateAiInstanceProtection",
+          "name": "UpdateAiInstanceProtection",
+          "info_version": "v5",
+          "cn_json": "UpdateAiInstanceProtection.json",
+          "en_json": ""
+        },
+        {
           "key": "UpdateAiPolicyDetail",
           "name": "UpdateAiPolicyDetail",
           "info_version": "v5",
@@ -77236,6 +77989,13 @@
           "info_version": "v5",
           "cn_json": "UpdateSecurityGroupPolicy.json",
           "en_json": "UpdateSecurityGroupPolicy_en.json"
+        },
+        {
+          "key": "UpdateSnapshotPolicy",
+          "name": "UpdateSnapshotPolicy",
+          "info_version": "v5",
+          "cn_json": "UpdateSnapshotPolicy.json",
+          "en_json": ""
         },
         {
           "key": "UpdateSystemUserWhiteList",
@@ -93826,6 +94586,13 @@
           "en_json": "CreateRsaDatakeyPair_en.json"
         },
         {
+          "key": "CreateTrustedKeySpace",
+          "name": "CreateTrustedKeySpace",
+          "info_version": "v2",
+          "cn_json": "CreateTrustedKeySpace.json",
+          "en_json": "CreateTrustedKeySpace_en.json"
+        },
+        {
           "key": "DecryptData",
           "name": "DecryptData",
           "info_version": "v2",
@@ -93894,6 +94661,13 @@
           "info_version": "v2",
           "cn_json": "DeleteTag.json",
           "en_json": "DeleteTag_en.json"
+        },
+        {
+          "key": "DeleteTrustedKeySpace",
+          "name": "DeleteTrustedKeySpace",
+          "info_version": "v2",
+          "cn_json": "DeleteTrustedKeySpace.json",
+          "en_json": "DeleteTrustedKeySpace_en.json"
         },
         {
           "key": "DeriveSharedSecret",
@@ -94071,6 +94845,13 @@
           "en_json": "ListSupportRegions_en.json"
         },
         {
+          "key": "ListTrustedKeySpace",
+          "name": "ListTrustedKeySpace",
+          "info_version": "v2",
+          "cn_json": "ListTrustedKeySpace.json",
+          "en_json": "ListTrustedKeySpace_en.json"
+        },
+        {
           "key": "ReEncrypt",
           "name": "ReEncrypt",
           "info_version": "v2",
@@ -94111,6 +94892,20 @@
           "info_version": "v2",
           "cn_json": "ShowKeyStore.json",
           "en_json": "ShowKeyStore_en.json"
+        },
+        {
+          "key": "ShowKeyUsageFlow",
+          "name": "ShowKeyUsageFlow",
+          "info_version": "v2",
+          "cn_json": "ShowKeyUsageFlow.json",
+          "en_json": "ShowKeyUsageFlow_en.json"
+        },
+        {
+          "key": "ShowKmsSpec",
+          "name": "ShowKmsSpec",
+          "info_version": "v2",
+          "cn_json": "ShowKmsSpec.json",
+          "en_json": "ShowKmsSpec_en.json"
         },
         {
           "key": "ShowKmsTags",
@@ -94162,6 +94957,13 @@
           "en_json": "Sign_en.json"
         },
         {
+          "key": "TransferKey",
+          "name": "TransferKey",
+          "info_version": "v2",
+          "cn_json": "TransferKey.json",
+          "en_json": "TransferKey_en.json"
+        },
+        {
           "key": "UpdateKeyAlias",
           "name": "UpdateKeyAlias",
           "info_version": "v2",
@@ -94188,6 +94990,13 @@
           "info_version": "v2",
           "cn_json": "UpdateKeyRotationInterval.json",
           "en_json": "UpdateKeyRotationInterval_en.json"
+        },
+        {
+          "key": "UpdateKeyStore",
+          "name": "UpdateKeyStore",
+          "info_version": "v2",
+          "cn_json": "UpdateKeyStore.json",
+          "en_json": "UpdateKeyStore_en.json"
         },
         {
           "key": "UpdatePrimaryRegion",
@@ -96808,13 +97617,6 @@
       ],
       "operations": [
         {
-          "key": "AsyncInvokeInstance",
-          "name": "AsyncInvokeInstance",
-          "info_version": "v1",
-          "cn_json": "AsyncInvokeInstance.json",
-          "en_json": ""
-        },
-        {
           "key": "BatchBackupInstances",
           "name": "BatchBackupInstances",
           "info_version": "v1",
@@ -96945,13 +97747,6 @@
           "name": "StopInstancesStreaming",
           "info_version": "v1",
           "cn_json": "StopInstancesStreaming.json",
-          "en_json": ""
-        },
-        {
-          "key": "SyncInvokeInstance",
-          "name": "SyncInvokeInstance",
-          "info_version": "v1",
-          "cn_json": "SyncInvokeInstance.json",
           "en_json": ""
         }
       ],
@@ -116937,6 +117732,13 @@
           "en_json": "UpgradeDbVersion_en.json"
         },
         {
+          "key": "UpgradeDbVersionFinalConfirm",
+          "name": "UpgradeDbVersionFinalConfirm",
+          "info_version": "v3",
+          "cn_json": "UpgradeDbVersionFinalConfirm.json",
+          "en_json": "UpgradeDbVersionFinalConfirm_en.json"
+        },
+        {
           "key": "UpgradeDbVersionNew",
           "name": "UpgradeDbVersionNew",
           "info_version": "v3",
@@ -126966,6 +127768,13 @@
           "en_json": "ListRepositoryTags_en.json"
         },
         {
+          "key": "ListResourcesTagsByProjectId",
+          "name": "ListResourcesTagsByProjectId",
+          "info_version": "v2",
+          "cn_json": "ListResourcesTagsByProjectId.json",
+          "en_json": "ListResourcesTagsByProjectId_en.json"
+        },
+        {
           "key": "ListRetentionHistories",
           "name": "ListRetentionHistories",
           "info_version": "v2",
@@ -127085,6 +127894,13 @@
           "en_json": "ShowInstanceArtifactAddition_en.json"
         },
         {
+          "key": "ShowInstanceArtifactManifest",
+          "name": "ShowInstanceArtifactManifest",
+          "info_version": "v2",
+          "cn_json": "ShowInstanceArtifactManifest.json",
+          "en_json": "ShowInstanceArtifactManifest_en.json"
+        },
+        {
           "key": "ShowInstanceConfiguration",
           "name": "ShowInstanceConfiguration",
           "info_version": "v2",
@@ -127162,6 +127978,13 @@
           "en_json": "ShowInstanceSignPolicy_en.json"
         },
         {
+          "key": "ShowInstanceTag",
+          "name": "ShowInstanceTag",
+          "info_version": "v2",
+          "cn_json": "ShowInstanceTag.json",
+          "en_json": "ShowInstanceTag_en.json"
+        },
+        {
           "key": "ShowInstanceWebhook",
           "name": "ShowInstanceWebhook",
           "info_version": "v2",
@@ -127188,6 +128011,13 @@
           "info_version": "v2",
           "cn_json": "ShowRepoTag.json",
           "en_json": "ShowRepoTag_en.json"
+        },
+        {
+          "key": "ShowRepoTagConfig",
+          "name": "ShowRepoTagConfig",
+          "info_version": "v2",
+          "cn_json": "ShowRepoTagConfig.json",
+          "en_json": "ShowRepoTagConfig_en.json"
         },
         {
           "key": "ShowRepository",
@@ -134548,6 +135378,13 @@
           "en_json": "ListPrivateips_v2_en.json"
         },
         {
+          "key": "ListResourceAssociations/v3",
+          "name": "ListResourceAssociations",
+          "info_version": "v3",
+          "cn_json": "ListResourceAssociations_v3.json",
+          "en_json": "ListResourceAssociations_v3_en.json"
+        },
+        {
           "key": "ListRouteTables/v2",
           "name": "ListRouteTables",
           "info_version": "v2",
@@ -134679,6 +135516,13 @@
           "info_version": "v3",
           "cn_json": "ListVirsubnets_v3.json",
           "en_json": "ListVirsubnets_v3_en.json"
+        },
+        {
+          "key": "ListVpcPeeringInfos/v2",
+          "name": "ListVpcPeeringInfos",
+          "info_version": "v2",
+          "cn_json": "ListVpcPeeringInfos_v2.json",
+          "en_json": "ListVpcPeeringInfos_v2_en.json"
         },
         {
           "key": "ListVpcPeerings/v2",

@@ -165,6 +165,61 @@ hcloud AIDataLake ListAuraDataframeJob --cli-profile=profileName --cli-jsonInput
     **约束限制**：不涉及。
     **取值范围**：长度为1~1024的任意字符组合。
     **默认取值**：不涉及。
+  job_list.[N].error.error_code
+    string    **参数解释**：错误码。
+    **取值范围**：长度为8~36个字符。
+  job_list.[N].error.error_msg
+    string    **参数解释**：错误描述。
+    **取值范围**：长度为2~512个字符。
+  job_list.[N].error.solution_msg
+    string    **参数解释**：解决方案。
+    **取值范围**：长度为0~4096个字符。
+  job_list.[N].sessions.[N].session_id
+    string    **参数解释**：Session ID。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].status
+    string    **参数解释**：Session 状态。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].create_time
+    string    **参数解释**：资源创建时间，使用UTC时间，ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSXXX，例如：2025-01-10T03:37:12.000+00:00。
+    **取值范围**：不涉及。
+  job_list.[N].sessions.[N].end_time
+    string    **参数解释**：结束时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].statements.[N].statement_id
+    string    **参数解释**：Statement ID。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].statements.[N].status
+    string    **参数解释**：执行状态。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].statements.[N].statement_content
+    string    **参数解释**：SQL 执行内容。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
+  job_list.[N].sessions.[N].statements.[N].tuple_processed
+    integer    **参数解释**：已处理条数。
+    **约束限制**：由 operator_realtime 上报更新。
+    **取值范围**：不涉及。
+    **默认取值**：0。
+  job_list.[N].sessions.[N].statements.[N].create_time
+    string    **参数解释**：资源创建时间，使用UTC时间，ISO 8601格式，yyyy-MM-dd'T'HH:mm:ss.SSSXXX，例如：2025-01-10T03:37:12.000+00:00。
+    **取值范围**：不涉及。
+  job_list.[N].sessions.[N].statements.[N].finish_time
+    string    **参数解释**：结束时间。使用UTC时间格式，格式为yyyy-MM-ddTHH:mm:ssZ，例如2023-05-30T12:24:30.401Z。
+    **约束限制**：不涉及。
+    **取值范围**：不涉及。
+    **默认取值**：不涉及。
   total
     integer    **参数解释**：作业总数。
     **约束限制**：不涉及。

@@ -48,6 +48,17 @@ hcloud LakeFormation ListCatalogs --cli-profile=profileName --project_id=value -
     string    所有者类型,USER-用户,GROUP-组,ROLE-角色。LakeFormation服务分为一期和二期，一期响应Body无该参数。
   [N].owner_source
     string    所有者来源,IAM-云用户,SAML-联邦,LDAP-ld用户,LOCAL-本地用户,AGENTTENANT-委托,OTHER-其它。LakeFormation服务分为一期和二期，一期响应Body无该参数。
+  [N].catalog_id
+    string    catalogID。
+  [N].create_time
+    string    catalog元数据创建时间。
+  [N].type
+    string    catalog类型，可选值为DEFAULT（代表默认的元数据类型）、CLICKHOUSE（代表CH类型），不设置时默认为DEFAULT。
+    创建时指定，不可修改。
+  [N].update_time
+    string    catalog元数据最后一次修改时间。
+  [N].version_id
+    string    版本ID
 ```
 
 ## 输出示例

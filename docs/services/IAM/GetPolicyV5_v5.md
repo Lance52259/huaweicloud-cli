@@ -65,6 +65,10 @@ hcloud IAM GetPolicyV5/v5 --cli-profile=profileName --policy_id=value
     string    身份策略创建时间。
   policy.updated_at
     string    身份策略默认版本最近一次的更新时间。
+  policy.tags.[N].tag_key
+    string    标签键，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"="、"+"、"-"、"@"符号的任意组合，但是首尾不能包含空格以及不能使用"\_sys\_"为开头，长度范围[1,64]。
+  policy.tags.[N].tag_value
+    string    标签值，可以包含任意语种字母、数字、空格以及"_"、"."、":"、"/"、"="、"+"、"-"、"@"符号的任意组合，可以是空字符串，长度范围[0,128]。
 ```
 
 ## 输出示例
@@ -82,6 +86,12 @@ hcloud IAM GetPolicyV5/v5 --cli-profile=profileName --policy_id=value
     "policy_id": "string",
     "policy_name": "name",
     "policy_type": "custom",
+    "tags": [
+      {
+        "tag_key": "key",
+        "tag_value": "value"
+      }
+    ],
     "updated_at": "2023-09-25T07:49:11.582Z",
     "urn": "iam::accountid:policy:name"
   }

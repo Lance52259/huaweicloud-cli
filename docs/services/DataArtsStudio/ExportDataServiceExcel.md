@@ -1,6 +1,6 @@
 # ExportDataServiceExcel
 
-导出包含API信息的excel文件。
+导出包含API信息的EXCEL文件。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

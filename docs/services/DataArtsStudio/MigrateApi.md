@@ -1,6 +1,6 @@
 # MigrateApi
 
-批量移动api至新目录。
+批量移动API至新目录。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

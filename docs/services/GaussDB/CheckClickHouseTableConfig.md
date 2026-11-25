@@ -68,23 +68,23 @@ hcloud GaussDB CheckClickHouseTableConfig --skeleton
   "body": {
     "db_configs": [
       {
-        "param_name": "string",
-        "value": "string"
+        "param_name": "value",
+        "value": "value"
       }
     ],
-    "source_database_name": "string",
-    "source_instance_id": "string",
-    "source_node_id": "string",
+    "source_database_name": "value",
+    "source_instance_id": "value",
+    "source_node_id": "value",
     "table_repl_config": {
-      "repl_type": "string",
+      "repl_type": "value",
       "tables": [
         {}
       ]
     },
     "tables_configs": [
       {
-        "table_config": "string",
-        "table_name": "string"
+        "table_config": "value",
+        "table_name": "value"
       }
     ]
   },
@@ -107,20 +107,6 @@ hcloud GaussDB CheckClickHouseTableConfig --cli-profile=profileName --cli-jsonIn
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  source_database_name
-    string    源数据库名。
-  table_config_check_results.[N].table_name
-    string    数据库表名。
-  table_config_check_results.[N].table_config
-    string    表配置项。
-    
-    允许输入的列操作有：PARTITION BY, COLUMNS, ORDER BY, SAMPLE BY, PRIMARY KEY, TTL
-  table_config_check_results.[N].check_result
-    string    校验结果。
-```
 
 ## 输出示例
 

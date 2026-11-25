@@ -181,7 +181,7 @@ hcloud GaussDB BatchUpdateBackupPolicy --skeleton
           "retention_days": 7
         }
       ],
-      "retention_num_backup_level1": 0
+      "retention_num_backup_level1": 1
     },
     "instance_ids": [
       {}
@@ -205,50 +205,6 @@ hcloud GaussDB BatchUpdateBackupPolicy --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  failed_results.[N].instance_id
-    string    **参数解释**：
-    
-    实例ID。
-    
-    **取值范围**：
-    
-    不涉及。
-  failed_results.[N].error_code
-    string    **参数解释**：
-    
-    提交备份策略异常时返回的编码。
-    
-    **取值范围**：
-    
-    不涉及。
-  failed_results.[N].error_msg
-    string    **参数解释**：
-    
-    提交备份策略异常时返回的描述信息。
-    
-    **取值范围**：
-    
-    不涉及。
-  success_count
-    integer    **参数解释**：
-    
-    设置成功的实例数量。
-    
-    **取值范围**：
-    
-    0-50。
-  failed_count
-    integer    **参数解释**：
-    
-    设置失败的实例数量。
-    
-    **取值范围**：
-    
-    0-50。
-```
 
 ## 输出示例
 
@@ -270,6 +226,22 @@ hcloud GaussDB BatchUpdateBackupPolicy --cli-profile=profileName --cli-jsonInput
     }
   ],
   "success_count": 3
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

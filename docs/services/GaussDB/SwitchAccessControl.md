@@ -69,12 +69,6 @@ hcloud GaussDB SwitchAccessControl --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  open_access_control
-    boolean    是否已开启访问控制。 取值： - true：开启。 - false：关闭。
-```
 
 ## 输出示例
 
@@ -83,6 +77,22 @@ hcloud GaussDB SwitchAccessControl --cli-profile=profileName --cli-jsonInput=req
 ```json
 {
   "open_access_control": false
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

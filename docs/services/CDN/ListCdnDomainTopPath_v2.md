@@ -26,6 +26,7 @@
     **取值范围：**
     - all表示查询名下全部域名
     - 多个域名以逗号（半角）分隔，如：www.test1.com,www.test2.com
+    
     **默认取值：**
     不涉及
   --end_time
@@ -54,6 +55,7 @@
     **取值范围：**
     - flux：流量
     - req_num：请求数
+    
     **默认取值：**
     不涉及
   --service_area
@@ -65,6 +67,7 @@
     - mainland_china：中国大陆
     - outside_mainland_china：中国大陆境外
     - global：全球
+    
     **默认取值：**
     global：全球
   --user_domain_id

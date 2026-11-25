@@ -33,12 +33,6 @@ hcloud GaussDB DeleteTaskRecord --cli-profile=profileName --project_id=value --j
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  
-    string    -
-```
 
 ## 输出示例
 
@@ -46,6 +40,22 @@ hcloud GaussDB DeleteTaskRecord --cli-profile=profileName --project_id=value --j
 
 ```json
 {}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

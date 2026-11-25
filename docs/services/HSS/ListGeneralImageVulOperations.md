@@ -285,7 +285,7 @@ hcloud HSS ListGeneralImageVulOperations --cli-profile=profileName --cli-jsonInp
       "image_version": "xxx",
       "remark": "本次修复了1个应用漏洞，作为记录便于查看",
       "status": "vul_status_unfix",
-      "user_name": "scc_hss_g00840938_01"
+      "user_name": "xxx"
     }
   ],
   "total_num": 1

@@ -100,9 +100,19 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
   total
     integer    总条数。
   domains.[N].id
-    string    加速域名ID。
+    string    **参数解释：**
+    加速域名ID。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].domain_name
-    string    加速域名。
+    string    **参数解释：**
+    加速域名。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].business_type
     string    域名业务类型，若为web，则表示类型为网站加速；若为download，则表示业务类型为文件下载加速；若为video，则表示业务类型为点播加速；若为wholeSite，则表示类型为全站加速。
   domains.[N].domain_status
@@ -115,7 +125,12 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
     - check_failed表示“审核未通过”
     - deleting表示“删除中”。
   domains.[N].cname
-    string    加速域名对应的CNAME。
+    string    **参数解释：**
+    加速域名对应的CNAME。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].sources.[N].domain_id
     string    加速域名id。
   domains.[N].sources.[N].ip_or_domain
@@ -130,6 +145,8 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
     integer    主备状态，1代表主源站，0代表备源站。
   domains.[N].sources.[N].enable_obs_web_hosting
     integer    是否开启OBS静态网站托管(0表示关闭,1表示则为开启)，源站类型为obs_bucket时传递。
+  domains.[N].domain_origin_host
+    string    域名回源HOST配置。
   domains.[N].domain_origin_host.domain_id
     string    域名ID。
   domains.[N].domain_origin_host.origin_host_type
@@ -141,9 +158,19 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
     - 0：未开启
     - 1：开启
   domains.[N].create_time
-    integer    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    integer    **参数解释：**
+    域名创建时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].modify_time
-    integer    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    integer    **参数解释：**
+    域名修改时间，相对于UTC 1970-01-01到当前时间相隔的毫秒数。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].disabled
     integer    封禁状态（0代表未禁用；1代表禁用）。
   domains.[N].locked
@@ -165,17 +192,43 @@ hcloud CDN ListDomains/v2 --cli-profile=profileName --cli-jsonInput=request.json
     - on：开启
     - off：关闭
   domains.[N].banned_reason
-    string    域名禁用原因。
+    string    **参数解释：**
+    域名禁用原因。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].locked_reason
-    string    域名锁定原因。
+    string    **参数解释：**
+    域名锁定原因。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].enterprise_project_id
-    string    当用户开启企业项目功能时，该参数生效，表示查询资源所属项目，不传表示查询默认项目。注意：当使用子帐号调用接口时，该参数必传。
-    
+    string    **参数解释：**
+    企业项目ID。
     您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id。
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
   domains.[N].tags.[N].key
     string    资源标签key。
   domains.[N].tags.[N].value
     string    资源标签value值。
+  domains.[N].origin_protocol
+    string    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
 ```
 
 ## 输出示例

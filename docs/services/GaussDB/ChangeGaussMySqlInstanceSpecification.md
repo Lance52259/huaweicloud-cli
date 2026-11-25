@@ -47,9 +47,9 @@ hcloud GaussDB ChangeGaussMySqlInstanceSpecification --skeleton
 ```json
 {
   "body": {
-    "is_auto_pay": "string",
+    "is_auto_pay": "value",
     "resize_flavor": {
-      "spec_code": "string"
+      "spec_code": "value"
     }
   },
   "path": {
@@ -71,14 +71,6 @@ hcloud GaussDB ChangeGaussMySqlInstanceSpecification --cli-profile=profileName -
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    规格变更的任务ID，仅变更按需实例时会返回该参数
-  order_id
-    string    订单ID，仅变更包周期实例时会返回该参数
-```
 
 ## 输出示例
 
@@ -87,6 +79,22 @@ hcloud GaussDB ChangeGaussMySqlInstanceSpecification --cli-profile=profileName -
 ```json
 {
   "job_id": "dff1d289-4d03-4942-8b9f-463ea07c000d"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

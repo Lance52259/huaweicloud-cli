@@ -25,6 +25,7 @@
     **取值范围**：
     - container: 容器维度
     - pod: pod实例维度
+    
     **默认取值**：
     container
   --enterprise_project_id

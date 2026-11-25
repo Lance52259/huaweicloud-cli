@@ -35,6 +35,7 @@
     **取值范围**：
       - Opened：开启windows防火墙
       - Closed：关闭windows防火墙
+    
     **默认取值**：
     不涉及
   --host_id_list.[N]

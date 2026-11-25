@@ -271,64 +271,64 @@ hcloud GaussDB CreateGaussMySqlInstance --skeleton
 ```json
 {
   "body": {
-    "availability_zone_mode": "string",
+    "availability_zone_mode": "value",
     "backup_strategy": {
-      "keep_days": "string",
+      "keep_days": "value",
       "start_time": "23:00-00:00"
     },
     "charge_info": {
-      "charge_mode": "prePaid",
-      "is_auto_pay": "string",
-      "is_auto_renew": "string",
-      "period_num": 0,
-      "period_type": "month"
+      "charge_mode": "value",
+      "is_auto_pay": "value",
+      "is_auto_renew": "value",
+      "period_num": 1,
+      "period_type": "value"
     },
     "configuration_id": "452408-ef4b-44c5-94be-305145fg",
     "datastore": {
-      "kernel_version": "string",
-      "type": "string",
-      "version": "string"
+      "kernel_version": "value",
+      "type": "value",
+      "version": "value"
     },
-    "dedicated_resource_id": "string",
+    "dedicated_resource_id": "value",
     "enable_binlog": true,
-    "enterprise_project_id": "string",
+    "enterprise_project_id": "value",
     "flavor_ref": "rds.mysql.s1.large",
-    "lower_case_table_names": 0,
-    "master_availability_zone": "string",
-    "mode": "string",
-    "name": "string",
-    "password": "string",
-    "region": "string",
+    "lower_case_table_names": 1,
+    "master_availability_zone": "value",
+    "mode": "value",
+    "name": "value",
+    "password": "value",
+    "region": "value",
     "restore_point": {
-      "backup_id": "string",
-      "restore_time": 0,
-      "source_instance_id": "string",
-      "type": "string"
+      "backup_id": "value",
+      "restore_time": 1,
+      "source_instance_id": "value",
+      "type": "value"
     },
-    "security_group_id": "string",
-    "slave_count": 0,
-    "subnet_id": "string",
+    "security_group_id": "value",
+    "slave_count": 1,
+    "subnet_id": "value",
     "tags": [
       {
-        "key": "string",
-        "value": "string"
+        "key": "value",
+        "value": "value"
       }
     ],
     "tde_info": {
       "enable_tde": true,
-      "encryption_type": "string"
+      "encryption_type": "value"
     },
-    "time_zone": "string",
+    "time_zone": "value",
     "volume": {
-      "size": "string",
-      "type": "string"
+      "size": "value",
+      "type": "value"
     },
     "volume_auto_expand": {
-      "limit_size": 0,
-      "step_percent": 0,
-      "trigger_available_percent": 0
+      "limit_size": 1,
+      "step_percent": 1,
+      "trigger_available_percent": 1
     },
-    "vpc_id": "string"
+    "vpc_id": "value"
   },
   "path": {
     "project_id": "value"
@@ -351,31 +351,14 @@ hcloud GaussDB CreateGaussMySqlInstance --cli-profile=profileName --cli-jsonInpu
 成功响应（HTTP 201）字段：
 
 ```text
-  instance.id
-    string    实例ID。
-  instance.name
-    string    实例名称。用于表示实例的名称，同一租户下，同类型的实例名称可相同。
-    
-    取值范围：4~64个字符之间，必须以字母开头，不区分大小写，可以包含字母、数字、中划线或者下划线,
-    不能包含其它的特殊字符。
-  instance.status
-    string    实例状态。
-  instance.datastore.type
-    string    数据库引擎，现在只支持gaussdb-mysql。
-  instance.datastore.version
-    string    兼容的三位开源数据库版本号。
-    
-    获取方法请参见[查询数据库引擎的版本](https://support.huaweicloud.com/api-taurusdb/ShowGaussMySqlEngineVersion.html)返回的version字段。
-  instance.datastore.kernel_version
-    string    内核数据库版本。
-    
-    完整的四位内核数据库版本号，获取方法请参见[查询数据库引擎的版本](https://support.huaweicloud.com/api-taurusdb/ShowGaussMySqlEngineVersion.html)返回的kernel_version字段。
-  instance.mode
-    string    实例类型，仅支持Cluster。
-  instance.configuration_id
-    string    参数组ID。
-  instance.port
-    string    数据库端口信息。
+  instance
+    string    实例信息
+  instance.availability_zone_mode
+    string    可用区模式，与请求参数相同。
+  instance.backup_strategy
+    string    -
+  instance.backup_strategy.keep_days
+    string    自动备份保留天数，取值范围：1-732
   instance.backup_strategy.start_time
     string    自动备份开始时间段。自动备份将在该时间一个小时内触发。
     
@@ -383,24 +366,8 @@ hcloud GaussDB CreateGaussMySqlInstance --cli-profile=profileName --cli-jsonInpu
     
     1. HH取值必须比hh大1。
     2. mm和MM取值必须相同，且取值必须为00。
-  instance.backup_strategy.keep_days
-    string    自动备份保留天数，取值范围：1-732
-  instance.enterprise_project_id
-    string    企业项目ID。
-  instance.region
-    string    区域ID，与请求参数相同。
-  instance.availability_zone_mode
-    string    可用区模式，与请求参数相同。
-  instance.master_availability_zone
-    string    主可用区ID。
-  instance.vpc_id
-    string    虚拟私有云ID，与请求参数相同。
-  instance.security_group_id
-    string    安全组ID，与请求参数相同。
-  instance.subnet_id
-    string    子网ID，与请求参数相同。
-  instance.flavor_ref
-    string    规格码，与请求参数相同。
+  instance.charge_info
+    string    -
   instance.charge_info.charge_mode
     string    计费模式。
     
@@ -408,6 +375,23 @@ hcloud GaussDB CreateGaussMySqlInstance --cli-profile=profileName --cli-jsonInpu
     
     - prePaid：预付费，即包年/包月。
     - postPaid：后付费，即按需付费。
+  instance.charge_info.is_auto_pay
+    string    创建包周期时可指定，表示是否自动从客户的账户中支付，此字段不影响自动续订的支付方式。
+    
+    - true，为自动支付，默认该方式。
+    - false，为手动支付。
+  instance.charge_info.is_auto_renew
+    string    创建包周期实例时可指定，表示是否自动续订，续订的周期和原周期相同，且续订时会自动支付。
+    
+    - true，为自动续订。
+    - false，为不自动续订，默认该方式。
+  instance.charge_info.period_num
+    integer    “charge_mode”为“prePaid”时生效，且为必选值，指定订购的时间。
+    
+    取值范围：
+    
+    当“period_type”为“month”时，取值为1~9。
+    当“period_type”为“year”时，取值为1~3。
   instance.charge_info.period_type
     string    订购周期类型。
     
@@ -417,27 +401,53 @@ hcloud GaussDB CreateGaussMySqlInstance --cli-profile=profileName --cli-jsonInpu
     - year：包年。
     
     说明：“charge_mode”为“prePaid”时生效，且为必选值。
-  instance.charge_info.period_num
-    integer    “charge_mode”为“prePaid”时生效，且为必选值，指定订购的时间。
+  instance.configuration_id
+    string    参数组ID。
+  instance.datastore
+    string    -
+  instance.datastore.kernel_version
+    string    内核数据库版本。
     
-    取值范围：
+    完整的四位内核数据库版本号，获取方法请参见[查询数据库引擎的版本](https://support.huaweicloud.com/api-taurusdb/ShowGaussMySqlEngineVersion.html)返回的kernel_version字段。
+  instance.datastore.type
+    string    数据库引擎，现在只支持gaussdb-mysql。
+  instance.datastore.version
+    string    兼容的三位开源数据库版本号。
     
-    当“period_type”为“month”时，取值为1~9。
-    当“period_type”为“year”时，取值为1~3。
-  instance.charge_info.is_auto_renew
-    string    创建包周期实例时可指定，表示是否自动续订，续订的周期和原周期相同，且续订时会自动支付。
+    获取方法请参见[查询数据库引擎的版本](https://support.huaweicloud.com/api-taurusdb/ShowGaussMySqlEngineVersion.html)返回的version字段。
+  instance.enterprise_project_id
+    string    企业项目ID。
+  instance.flavor_ref
+    string    规格码，与请求参数相同。
+  instance.id
+    string    实例ID。
+  instance.master_availability_zone
+    string    主可用区ID。
+  instance.mode
+    string    实例类型，仅支持Cluster。
+  instance.name
+    string    实例名称。用于表示实例的名称，同一租户下，同类型的实例名称可相同。
     
-    - true，为自动续订。
-    - false，为不自动续订，默认该方式。
-  instance.charge_info.is_auto_pay
-    string    创建包周期时可指定，表示是否自动从客户的账户中支付，此字段不影响自动续订的支付方式。
-    
-    - true，为自动支付，默认该方式。
-    - false，为手动支付。
+    取值范围：4~64个字符之间，必须以字母开头，不区分大小写，可以包含字母、数字、中划线或者下划线,
+    不能包含其它的特殊字符。
+  instance.port
+    string    数据库端口信息。
+  instance.region
+    string    区域ID，与请求参数相同。
+  instance.security_group_id
+    string    安全组ID，与请求参数相同。
+  instance.status
+    string    实例状态。
+  instance.subnet_id
+    string    子网ID，与请求参数相同。
+  instance.volume
+    string    volume信息。创建包年/包月实例有返回。
   instance.volume.size
     integer    磁盘大小。单位GB。
     
     取值范围：10~128000，为10的整数倍。
+  instance.vpc_id
+    string    虚拟私有云ID，与请求参数相同。
   job_id
     string    实例创建的任务ID。
     
@@ -451,7 +461,61 @@ hcloud GaussDB CreateGaussMySqlInstance --cli-profile=profileName --cli-jsonInpu
 ### 成功响应示例（HTTP 201）
 
 ```json
-"string"
+{
+  "instance": {
+    "availability_zone_mode": "string",
+    "backup_strategy": {
+      "keep_days": "string",
+      "start_time": "23:00-00:00"
+    },
+    "charge_info": {
+      "charge_mode": "prePaid",
+      "is_auto_pay": "string",
+      "is_auto_renew": "string",
+      "period_num": 0,
+      "period_type": "month"
+    },
+    "configuration_id": "string",
+    "datastore": {
+      "kernel_version": "string",
+      "type": "string",
+      "version": "string"
+    },
+    "enterprise_project_id": "string",
+    "flavor_ref": "string",
+    "id": "string",
+    "master_availability_zone": "string",
+    "mode": "string",
+    "name": "string",
+    "port": "string",
+    "region": "string",
+    "security_group_id": "string",
+    "status": "string",
+    "subnet_id": "string",
+    "volume": {
+      "size": 0
+    },
+    "vpc_id": "string"
+  },
+  "job_id": "dff1d289-4d03-4942-8b9f-463ea07c000d",
+  "order_id": "string"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

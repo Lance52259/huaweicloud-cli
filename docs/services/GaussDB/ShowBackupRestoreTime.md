@@ -99,14 +99,6 @@ hcloud GaussDB ShowBackupRestoreTime --cli-profile=profileName --cli-jsonInput=r
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  restore_times.[N].start_time
-    integer    可恢复时间段的起始时间点，UNIX时间戳格式，单位是毫秒，时区是UTC。
-  restore_times.[N].end_time
-    integer    可恢复时间段的结束时间点，UNIX时间戳格式，单位是毫秒，时区是UTC。
-```
 
 ## 输出示例
 
@@ -120,6 +112,22 @@ hcloud GaussDB ShowBackupRestoreTime --cli-profile=profileName --cli-jsonInput=r
       "start_time": 1675149246000
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

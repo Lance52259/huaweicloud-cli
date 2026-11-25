@@ -72,24 +72,6 @@ hcloud GaussDB ShowProxyConfigurations --cli-profile=profileName --cli-jsonInput
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  total_count
-    integer    数据总数
-  configurations.[N].name
-    string    参数名称
-  configurations.[N].data_type
-    string    参数数据类型
-  configurations.[N].elem_type
-    string    参数父标签类型
-  configurations.[N].value_range
-    string    取值范围
-  configurations.[N].value
-    string    参数默认值
-  configurations.[N].description
-    string    参数描述
-```
 
 ## 输出示例
 
@@ -108,6 +90,22 @@ hcloud GaussDB ShowProxyConfigurations --cli-profile=profileName --cli-jsonInput
     }
   ],
   "total_count": 1
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

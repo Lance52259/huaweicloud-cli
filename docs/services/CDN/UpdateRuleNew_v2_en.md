@@ -60,7 +60,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     The priority of a rule must be unique.
     **Range**
-    1 to 100.
+    1 to 1000
     **Default Value**
     N/A
   --status
@@ -101,8 +101,9 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    body    **Definition**
     Cache TTL.
     **Constraints**
-    - Up to 365 days.
-    - Mandatory when the cache effective type is set to ttl.
+    - The maximum cache TTL is 365 days.
+    - This parameter is mandatory when the cache effective type is set to **ttl**.
+    
     **Range**
     N/A
     **Default Value**
@@ -394,6 +395,17 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     
     **Default Value**
     N/A
+  --actions.[N].request_url_rewrite.inherit_param
+    optional    string    body    **Definition**
+    Whether the redirection URL carries request parameters.
+    **Constraints**
+    N/A
+    **Range**
+    - **on**: carried
+    - **off**: not carried
+    
+    **Default Value**
+    **on**: carried
   --actions.[N].request_url_rewrite.redirect_host
     optional    string    body    **Definition**
     Domain name to which client requests are redirected.
@@ -411,10 +423,10 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     N/A
     **Range**
-    - 301
-    - 302
-    - 303
-    - 307
+    - **301**: The resource is moved permanently.
+    - **302**: This page is temporarily unavailable for unforeseen reasons.
+    - **303**: This status code is used to redirect after a PUT or POST request, so that refreshing the result page does not re-trigger the operation.
+    - **307**: This page is temporarily unavailable for unforeseen reasons.
     
     **Default Value**
     N/A
@@ -422,10 +434,37 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    string    body    **Definition**
     Redirection URL.
     **Constraints**
-    - A target URL starts with a slash (/) and does not contain http://, https://, or the domain name. Example: /test/index.html.
-    - When the match type is set to full path, the wildcard (*) can be captured by $1. For example, if the content is /test/*.jpg and the redirection URL is /newtest/$1.jpg, when a user requests /test/11.jpg, $1 is replaced by 11, so the requested URL after redirection is /newtest/11.jpg.
+    - A target URL starts with a slash (/) and does not contain **http://**, **https://**, or the domain name. Example: **/test/index.html**.
+    - When the match type is set to full path, the wildcard (\*) can be captured by **$1**. For example, if the content is **/test/\*.jpg** and the redirection URL is **/newtest/$1.jpg**, when a user requests **/test/11.jpg**, **$1** is replaced by **11**, so the requested URL after redirection is **/newtest/11.jpg**.
+    
     **Range**
     N/A
+    **Default Value**
+    N/A
+  --actions.[N].request_url_rewrite.rewrite_type
+    optional    string    body    **Definition**
+    Rewrite method.
+    **Constraints**
+    - The **regex** option is a controlled feature and is available only to whitelisted users.
+    
+    **Range**
+    - **simple**: exact
+    - **regex**: regular expression
+    
+    **Default Value**
+    **simple**: exact
+  --actions.[N].request_url_rewrite.source_url
+    optional    string    body    **Definition**
+    URI to rewrite.
+    **Constraints**
+    - This parameter is mandatory when **rewrite_type** is set to **wildcard** or **regex**.
+    - If **rewrite_type** is set to **regex**, the value must start with ^/, for example, ^/test.
+    
+    **Range**
+    - The value can contain 1 to 512 characters.
+    - Wildcards (\*) are supported, for example, **/test/\*/\*.mp4**.
+    - A URI must start with a slash (/) and cannot contain **http://**, **https://**, or the domain name.
+    
     **Default Value**
     N/A
   --conditions.match.criteria.[N].case_sensitive
@@ -601,9 +640,12 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
         },
         "request_url_rewrite": {
           "execution_mode": "redirect",
+          "inherit_param": "string",
           "redirect_host": "http://www.example.com",
           "redirect_status_code": 301,
-          "redirect_url": "/test/index.html"
+          "redirect_url": "/test/index.html",
+          "rewrite_type": "simple",
+          "source_url": "string"
         }
       }
     ],

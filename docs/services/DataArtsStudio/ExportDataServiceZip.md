@@ -1,6 +1,6 @@
 # ExportDataServiceZip
 
-全量导出包含API的excel压缩文件。
+全量导出包含API的EXCEL压缩文件。
 
 - 云服务：DataArtsStudio（DataArtsStudio）
 - 接口版本：v1

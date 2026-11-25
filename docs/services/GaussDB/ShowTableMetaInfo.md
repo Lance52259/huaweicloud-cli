@@ -69,26 +69,6 @@ hcloud GaussDB ShowTableMetaInfo --cli-profile=profileName --cli-jsonInput=reque
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  table_meta_infos.[N].column_type
-    string    列的数据类型
-  table_meta_infos.[N].extra
-    string    额外的信息，例如是否是自动递增列
-  table_meta_infos.[N].is_nullable
-    string    是否允许为NULL
-  table_meta_infos.[N].column_default
-    string    列的默认值
-  table_meta_infos.[N].column_key
-    string    是否是索引列
-  table_meta_infos.[N].column_name
-    string    列名
-  table_names.[N]
-    array<string>    数据表名称
-  database_names.[N]
-    array<string>    数据库名称
-```
 
 ## 输出示例
 
@@ -132,6 +112,22 @@ hcloud GaussDB ShowTableMetaInfo --cli-profile=profileName --cli-jsonInput=reque
     }
   ],
   "table_names": []
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

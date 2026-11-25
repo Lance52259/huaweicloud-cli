@@ -43,6 +43,7 @@
     **取值范围**:
     - manual_scan：手动扫描
     - cicd_scan：cicd扫描
+    
     **默认取值**:
     不涉及
   --cicd_id
@@ -203,6 +204,7 @@ hcloud HSS ListIacFiles --cli-profile=profileName --cli-jsonInput=request.json
     **取值范围**:
     - true：有风险
     - false：无风险
+    
     **默认取值**:
     不涉及
   data_list.[N].risk_num
@@ -239,6 +241,7 @@ hcloud HSS ListIacFiles --cli-profile=profileName --cli-jsonInput=request.json
     **取值范围**:
     - manual_scan：手动扫描
     - cicd_scan：cicd扫描
+    
     **默认取值**:
     不涉及
 ```

@@ -33,30 +33,6 @@ hcloud GaussDB ShowGaussMySqlConfiguration --cli-profile=profileName --project_i
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  configurations.id
-    string    参数组ID。
-  configurations.name
-    string    参数组名称。
-  configurations.description
-    string    参数组描述。
-  configurations.datastore.type
-    string    数据库引擎，现在只支持gaussdb-mysql
-  configurations.datastore.version
-    string    数据库版本。数据库支持的详细版本信息，可调用查询数据库引擎的版本接口获取。
-  configurations.created
-    string    创建时间，格式为"yyyy-MM-ddTHH:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量。
-  configurations.updated
-    string    更新时间，格式为"yyyy-MM-ddTHH:mm:ssZ"。
-    
-    其中，T指某个时间的开始；Z指时区偏移量。
-  parameter_values.{*}
-    string    参数名和参数值映射关系。用户可以基于默认参数模板的参数，自定义的参数值。
-```
 
 ## 输出示例
 
@@ -85,6 +61,22 @@ hcloud GaussDB ShowGaussMySqlConfiguration --cli-profile=profileName --project_i
     "max_user_connections": "10",
     "mount_vip_when_failover": "ON"
   }
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

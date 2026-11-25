@@ -40,6 +40,7 @@
     - offline ：离线。
     - install_failed ：安装失败。
     - installing ：安装中。
+    
     **默认取值**:
     不涉及
   --container_node

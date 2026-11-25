@@ -107,18 +107,6 @@ hcloud GaussDB ShowAuditLogDownloadLink --cli-profile=profileName --cli-jsonInpu
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  links.[N]
-    array<string>    **参数解释**：
-    
-    审计日志下载链接列表，链接有效时间5分钟。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -130,6 +118,22 @@ hcloud GaussDB ShowAuditLogDownloadLink --cli-profile=profileName --cli-jsonInpu
     "https://obs.domainname.com/rdsbucket.username.1/xxxxxx",
     "https://obs.domainname.com/rdsbucket.username.2/xxxxxx"
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

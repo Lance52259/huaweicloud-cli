@@ -25,6 +25,7 @@
     **取值范围**:
       - true：是集群纳管的容器。
       - false：不是集群纳管的容器。
+    
     **默认取值**:
     false
   --container_name

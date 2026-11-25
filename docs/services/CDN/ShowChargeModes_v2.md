@@ -24,6 +24,7 @@
     不涉及
     **取值范围：**
     - base：基础加速
+    
     **默认取值：**
     不涉及
   --service_area
@@ -34,6 +35,7 @@
     **取值范围：**
     - mainland_china：中国大陆
     - outside_mainland_china：中国大陆境外
+    
     **默认取值：**
     mainland_china：中国大陆
   --status
@@ -44,6 +46,7 @@
     **取值范围：**
     - active：已生效
     - upcoming：待生效
+    
     **默认取值：**
     active：已生效
 ```

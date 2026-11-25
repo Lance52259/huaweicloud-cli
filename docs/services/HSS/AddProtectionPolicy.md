@@ -66,6 +66,7 @@
     包含两种：
       - opened ：开启。
       - closed ：关闭。
+    
     **默认取值**:
     closed
   --deploy_mode

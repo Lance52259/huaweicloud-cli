@@ -72,16 +72,6 @@ hcloud GaussDB ListStarRocksDataBases --cli-profile=profileName --cli-jsonInput=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  databases.[N]
-    array<string>    数据库名称。
-  total_count
-    integer    数据库数量。
-  timestamp
-    integer    查询时间戳。
-```
 
 ## 输出示例
 

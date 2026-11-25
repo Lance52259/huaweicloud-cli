@@ -38,51 +38,6 @@ hcloud GaussDB ListClickHouseDataBaseReplicationConfig --cli-profile=profileName
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  source_instance_id
-    string    源实例ID。
-  source_node_id
-    string    源实例节点ID。
-  database_info.database_name
-    string    源数据库名称。
-  database_info.db_config_check_results.[N].param_name
-    string    库同步配置参数名。
-  database_info.db_config_check_results.[N].value
-    string    库同步配置参数值。
-  database_info.db_config_check_results.[N].check_result
-    string    校验结果。
-    取值范围：
-    - success：成功
-    - fail：失败
-  table_infos.[N].table_name
-    string    数据库表名。
-  table_infos.[N].table_config
-    string    表配置项。
-    
-    允许输入的列操作有：PARTITION BY, COLUMNS, ORDER BY, SAMPLE BY, PRIMARY KEY, TTL
-  table_infos.[N].check_result
-    string    校验结果。
-  table_repl_config.repl_type
-    string    表同步类型。
-    取值范围：
-    - white_list：白名单，此时表范围不能为空。
-    - black_list：黑名单，此时表范围为空则选择所有表。
-  table_repl_config.tables.[N]
-    array<string>    白名单或黑名单的表范围。
-  is_tables_change
-    boolean    同步任务表是否变化。
-  new_table_repl_config.repl_type
-    string    表同步类型。
-    取值范围：
-    - white_list：白名单，此时表范围不能为空。
-    - black_list：黑名单，此时表范围为空则选择所有表。
-  new_table_repl_config.tables.[N]
-    array<string>    白名单或黑名单的表范围。
-  last_error_of_alter_table
-    string    最近一次alter table的异常信息。
-```
 
 ## 输出示例
 

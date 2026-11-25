@@ -48,10 +48,10 @@ hcloud GaussDB CreateLtsConfigs --skeleton
   "body": {
     "log_configs": [
       {
-        "instance_id": "string",
-        "log_type": "string",
-        "lts_group_id": "string",
-        "lts_stream_id": "string"
+        "instance_id": "value",
+        "log_type": "value",
+        "lts_group_id": "value",
+        "lts_stream_id": "value"
       }
     ]
   },
@@ -76,6 +76,22 @@ hcloud GaussDB CreateLtsConfigs --cli-profile=profileName --cli-jsonInput=reques
 
 ## 输出示例
 
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
 
 ## 常见错误码
 

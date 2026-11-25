@@ -150,6 +150,7 @@ hcloud HSS ListAppWhitelistPolicy --cli-profile=profileName --cli-jsonInput=requ
     - learning：学习中
     - pause：暂停
     - abnormal：学习异常
+    
     **默认取值**:
     不涉及
   data_list.[N].learning_days
@@ -165,6 +166,7 @@ hcloud HSS ListAppWhitelistPolicy --cli-profile=profileName --cli-jsonInput=requ
     **取值范围**:
     - true：是
     - false：否
+    
     **默认取值**：
     不涉及
   data_list.[N].dir_list.[N]

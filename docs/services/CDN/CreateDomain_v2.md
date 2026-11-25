@@ -17,46 +17,285 @@
 
 ```text
   --domain.business_type
-    required    string    body    域名业务类型，若为web，则表示类型为网页加速；若为download，则表示业务类型为文件下载加速；若为video，则表示业务类型为点播加速；若为wholeSite，则表示业务类型为全站加速。
+    required    string    body    **参数解释：**
+    域名业务类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - web: 网页加速
+    - download: 文件下载加速
+    - video: 点播加速
+    - wholeSite: 全站加速
+    
+    **默认取值：**
+    不涉及
   --domain.domain_name
     required    string    body    **参数解释：**
-    需要添加到CDN控制台加速的域名
-    > 添加泛域名后，该泛域名所有次级域名均默认接入CDN加速。
+    加速域名
+    > 添加泛域名后，该泛域名所有次级域名默认支持CDN加速
     
     **约束限制：**
     加速域名不允许重复添加
     **取值范围：**
     - 域名长度不能超过200个字符
     - 支持大小写字母、数字、"-"、"."，首尾字符不能是"-"或"."
-    - 泛域名场景下支持"*"，且"*"必须为首字符
-    - 域名单节点长度不超过63个字符，即：xxx.xxx.com中，xxx的字符数不超过63个字符
+    - 泛域名场景下支持"\*"，且"\*必须为首字符
+    - 域名单节点长度不超过63个字符，即：\*\*\*.\*\*\*.com中，\*\*\*的字符数不超过63个字符
     
     **默认取值：**
     不涉及
-  --domain.sources.[N].active_standby
-    required    integer    body    主备状态，1代表主源站，0代表备源站。
   --domain.sources.[N].ip_or_domain
-    required    string    body    源站IP（非内网IP）或者域名。
+    required    string    body    **参数解释：**
+    源站IP或者域名
+    **约束限制：**
+    不能配置内网IP
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --domain.sources.[N].origin_type
-    required    string    body    源站类型取值：ipaddr：源站IP、 domain：源站域名、obs_bucket：OBS桶域名。
-  --domain.enterprise_project_id
-    optional    string    body    当用户开启企业项目功能时，该参数生效，表示添加加速域名到该企业项目。注意：当使用子帐号调用接口时，该参数必传。
+    required    string    body    **参数解释：**
+    源站类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - ipaddr: 源站IP
+    - domain: 源站域名
+    - obs_bucket: OBS桶域名
     
-    您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id。
+    **默认取值：**
+    不涉及
+  --domain.configs.bandwidth_alarm_strategy.status
+    optional    string    body    **参数解释：**
+    带宽告警开关
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - on: 开启
+    - off: 关闭
+    
+    **默认取值：**
+    off: 关闭
+  --domain.configs.bandwidth_alarm_strategy.value
+    optional    integer    body    **参数解释：**
+    带宽告警阈值，单位：bit/s
+    **约束限制：**
+    - status为on时必填
+    
+    **取值范围：**
+    1000000-10000000000000
+    **默认取值：**
+    不涉及
+  --domain.configs.error_code_cache.[N].code
+    optional    integer    body    **参数解释：**
+    需要缓存的错误码
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - 3xx: 301, 302
+    - 4xx: 400, 401, 403, 404, 405, 407, 414, 416, 424, 451
+    - 5xx: 500, 501, 502, 503, 504, 509, 514
+    
+    **默认取值：**
+    不涉及
+  --domain.configs.error_code_cache.[N].ttl
+    optional    integer    body    **参数解释：**
+    错误码缓存时间
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    0-31536000，单位：秒
+    > 3XX及416状态码缓存时间范围为0-20s
+    
+    **默认取值：**
+    不涉及
+  --domain.configs.flow_limit_strategy.[N].alarm_percent_threshold
+    optional    integer    body    **参数解释：**
+    用量告警阈值，域名用量达到该阈值后，将会发送告警
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    10-90
+    **默认取值：**
+    不涉及
+  --domain.configs.flow_limit_strategy.[N].ban_time
+    optional    integer    body    **参数解释：**
+    域名封禁周期
+    **约束限制：**
+    ban_time设置为0时，表示不自动解封，需要客户手动解封域名
+    **取值范围：**
+    - 0: 不自动解封
+    - 60: 60分钟，即1个小时
+    - 720: 720分钟，即12个小时
+    - 1440: 1440分钟，即24个小时
+    - 4320: 4320分钟，即3天
+    
+    **默认取值：**
+    0
+  --domain.configs.flow_limit_strategy.[N].item_type
+    optional    string    body    **参数解释：**
+     用量封顶类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - bandwidth: 带宽封顶，单位: bit/s
+    - traffic: 流量封顶，单位: byte
+    
+    **默认取值：**
+    不涉及
+  --domain.configs.flow_limit_strategy.[N].limit_value
+    optional    integer    body    **参数解释：**
+    用量封顶阈值，域名用量达到该阈值后，将会停用域名
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1000000-10000000000000
+    **默认取值：**
+    不涉及
+  --domain.configs.flow_limit_strategy.[N].strategy_type
+    optional    string    body    **参数解释：**
+     用量统计类型
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - instant: 瞬时用量
+    - hour: 累计用量（小时）
+    - day: 累计用量（天）
+    
+    **默认取值：**
+    不涉及
+  --domain.configs.ip_filter.type
+    optional    string    body    IP黑白名单类型，off：关闭IP黑白名单，black：IP黑名单，white：IP白名单。
+  --domain.configs.ip_filter.value
+    optional    string    body    配置IP黑白名单，当type=off时，非必传， 支持IPv6,支持配置IP地址和IP&掩码格式的网段, 多条规则用“,”分割,最多支持配置500个, 多个完全重复的IP/IP段将合并为一个,不支持带通配符的地址，如192.168.0.*。
+  --domain.enterprise_project_id
+    optional    string    body    **参数解释：**
+    企业项目id。您可以通过调用企业项目管理服务（EPS）的查询企业项目列表接口（ListEnterpriseProject）查询企业项目id
+    **约束限制：**
+    当用户开启企业项目功能时，该参数生效，表示查询资源所属项目，"all"表示所有项目
+    
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
+  --domain.origin_protocol
+    optional    string    body    **参数解释：**
+    指定CDN回源时的请求协议
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    - follow: 协议跟随
+    - http: http协议
+    - https: https协议
+    
+    **默认取值：**
+    http: http协议
   --domain.service_area
-    optional    string    body    域名服务范围，若为mainland_china，则表示服务范围为中国大陆；若为outside_mainland_china，则表示服务范围为中国大陆境外；若为global，则表示服务范围为全球。
+    optional    string    body    **参数解释：**
+    域名服务范围
+    **约束限制：**
+    服务范围为中国大陆或全球时，加速域名需要到工信部备案
+    **取值范围：**
+    - mainland_china: 中国大陆
+    - outside_mainland_china: 中国大陆境外
+    - global: 全球
+    
+    **默认取值：**
+    mainland_china: 中国大陆
+  --domain.sources.[N].active_standby
+    optional    integer    body    **参数解释：**
+    设置主/备源站，主源站优先级高于备源站，CDN节点回源时优先回到主源站
+    >- 主源站优先级默认为70，备源站优先级默认为30。
+    
+    **约束限制：**
+    与priority二者至少传一个，同时存在时以priority为准
+    **取值范围：**
+    - 1: 主源站
+    - 0: 备源站
+    
+    **默认取值：**
+    不涉及
   --domain.sources.[N].domain_id
-    optional    string    body    加速域名id。
+    optional    string    body    **参数解释：**
+    加速域名ID，系统自动生成，创建域名时无需传入此参数
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    不涉及
   --domain.sources.[N].enable_obs_web_hosting
-    optional    integer    body    是否开启OBS静态网站托管(0表示关闭,1表示则为开启)，源站类型为obs_bucket时传递。
+    optional    integer    body    **参数解释：**
+    是否开启静态网站托管功能，如果您的源站是OBS桶域名且配置了静态网站托管，开启该功能后，客户端即可访问静态网站托管页面
+    > 开启该功能后将自动给桶源站地址加上website字段，如果地址中已有website字段，该参数不生效
+    **约束限制：**
+    - 源站类型为obs_bucket时需要传该参数
+    - 只有当源站OBS桶已经开启静态网站托管时，才可开启，否则将导致业务异常
+    
+    **取值范围：**
+    - 0: 关闭
+    - 1: 开启
+    
+    **默认取值：**
+    0: 关闭
+  --domain.sources.[N].host_name
+    optional    string    body    **参数解释：**
+    回源HOST
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    不涉及
+    **默认取值：**
+    加速域名
   --domain.sources.[N].http_port
-    optional    integer    body    HTTP端口，默认80,端口取值取值范围1-65535。
+    optional    integer    body    **参数解释：**
+    HTTP端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    80
   --domain.sources.[N].https_port
-    optional    integer    body    HTTPS端口，默认443,端口取值取值范围1-65535。
+    optional    integer    body    **参数解释：**
+    HTTPS端口
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-65535
+    **默认取值：**
+    443
   --domain.sources.[N].obs_bucket_type
-    optional    string    body    OBS桶类型，源站类型是“OBS桶域名”时需要传该参数，不传默认为“public”。
-      - private: 私有桶（除桶ACL授权外的其他用户无桶的访问权限）。
-      - public: 公有桶（任何用户都可以对桶内对象进行读操作）。
+    optional    string    body    **参数解释：**
+    OBS回源鉴权开关，适用于OBS桶源站场景，如果桶需要带鉴权访问，则需要打开OBS回源鉴权开关。如此，CDN节点回源时会携带鉴权信息，鉴权信息与OBS桶不匹配时，回源失败，避免非授权的请求盗刷流量
+    **约束限制：**
+    源站类型是“OBS桶域名”时需要传该参数
+    **取值范围：**
+    - private: 开启回源鉴权开关
+    - public: 关闭回源鉴权开关
+    
+    **默认取值：**
+    public: 关闭回源鉴权开关
+  --domain.sources.[N].priority
+    optional    integer    body    **参数解释：**
+    源站优先级，数值越大优先级越高，创建域名时可用于替代active_standby指定源站优先级
+    **约束限制：**
+    - 与active_standby二者至少传一个，同时存在时以priority为准
+    - 不同优先级数量不超过6个
+    
+    **取值范围：**
+    1-1000
+    **默认取值：**
+    不涉及
+  --domain.sources.[N].weight
+    optional    integer    body    **参数解释：**
+    权重，值越大回源到该源站的次数越多。多个优先级相同的源站，由权重决定回源到各个源站的比例
+    **约束限制：**
+    不涉及
+    **取值范围：**
+    1-100
+    **默认取值：**
+    50
 ```
 
 ## 请求示例
@@ -78,19 +317,48 @@ hcloud CDN CreateDomain/v2 --skeleton
   "body": {
     "domain": {
       "business_type": "web",
+      "configs": {
+        "bandwidth_alarm_strategy": {
+          "status": "string",
+          "value": 0
+        },
+        "error_code_cache": [
+          {
+            "code": 403,
+            "ttl": 60
+          }
+        ],
+        "flow_limit_strategy": [
+          {
+            "alarm_percent_threshold": 0,
+            "ban_time": 0,
+            "item_type": "string",
+            "limit_value": 0,
+            "strategy_type": "string"
+          }
+        ],
+        "ip_filter": {
+          "type": "string",
+          "value": "string"
+        }
+      },
       "domain_name": "www.example2.com",
       "enterprise_project_id": "string",
+      "origin_protocol": "string",
       "service_area": "mainland_china",
       "sources": [
         {
           "active_standby": 1,
           "domain_id": "ab1234a*********************g56",
           "enable_obs_web_hosting": 0,
+          "host_name": "string",
           "http_port": 0,
           "https_port": 0,
           "ip_or_domain": "10.62.53.75",
           "obs_bucket_type": "string",
-          "origin_type": "ipaddr"
+          "origin_type": "ipaddr",
+          "priority": 70,
+          "weight": 50
         }
       ]
     }

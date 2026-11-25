@@ -40,6 +40,17 @@ Successful response (HTTP 200) fields:
 ```text
   result
     boolean    Whether the verification is successful. Possible values: **true** (yes) and **false** (no).
+  status
+    string    **Definition**
+    Domain name verification status, indicating whether the domain name belongs to the current account.
+    **Constraints**
+    N/A
+    **Range**
+    - **DomainExist**: The domain name belongs to the account.
+    - **DomainNotExist**: The domain name does not belong to the account.
+    
+    **Default Value**
+    N/A
 ```
 
 ## Output Examples
@@ -48,7 +59,8 @@ Successful response (HTTP 200) fields:
 
 ```json
 {
-  "result": true
+  "result": true,
+  "status": "DomainExist"
 }
 ```
 

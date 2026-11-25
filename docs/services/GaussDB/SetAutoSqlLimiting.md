@@ -268,18 +268,6 @@ hcloud GaussDB SetAutoSqlLimiting --cli-profile=profileName --cli-jsonInput=requ
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  job_id
-    string    **参数解释**：
-    
-    开启自治限流任务ID。
-    
-    **取值范围**：
-    
-    不涉及。
-```
 
 ## 输出示例
 
@@ -288,6 +276,22 @@ hcloud GaussDB SetAutoSqlLimiting --cli-profile=profileName --cli-jsonInput=requ
 ```json
 {
   "job_id": "aef6a470-fb63-4d5b-b644-12ead7e019b3"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

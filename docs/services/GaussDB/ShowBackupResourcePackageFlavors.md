@@ -81,7 +81,11 @@ hcloud GaussDB ShowBackupResourcePackageFlavors --cli-profile=profileName --proj
 成功响应（HTTP 200）字段：
 
 ```text
-  flavors.[N].spec_code
+  flavors
+    array    **参数解释**：
+    
+    可用备份资源包规格列表。
+  flavors.spec_code
     string    **参数解释**：
     
     备份资源包规格码。
@@ -89,7 +93,7 @@ hcloud GaussDB ShowBackupResourcePackageFlavors --cli-profile=profileName --proj
     **取值范围**：
     
     不涉及。
-  flavors.[N].volume
+  flavors.volume
     string    **参数解释**：
     
     备份资源包规格。
@@ -104,7 +108,30 @@ hcloud GaussDB ShowBackupResourcePackageFlavors --cli-profile=profileName --proj
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "flavors": [
+    {
+      "spec_code": "gaussdb.mysql.backup.pkg.1tb",
+      "volume": "1TB"
+    }
+  ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

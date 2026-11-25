@@ -98,6 +98,10 @@ hcloud SWR ListNamespaceRepositories --cli-profile=profileName --cli-jsonInput=r
     string    创建时间
   repositories.[N].updated_at
     string    更新时间
+  repositories.[N].tags.[N].key
+    string    标签键，最大长度128个unicode字符。
+  repositories.[N].tags.[N].value
+    string    标签值，每个值最大长度255个unicode字符。
 ```
 
 ## 输出示例

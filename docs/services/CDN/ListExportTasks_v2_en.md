@@ -121,6 +121,7 @@ Successful response (HTTP 200) fields:
     **Range**
     - **success**: successful
     - **fail**: failed
+    
     **Default Value**
     N/A
   data.[N].download_link

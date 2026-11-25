@@ -107,6 +107,24 @@ hcloud SWR ShowInstanceArtifact --cli-profile=profileName --cli-jsonInput=reques
     string    tag的上传时间
   tags.[N].pull_time
     string    tag的下载时间
+  extra_attrs.{*}
+    object    制品的一些额外属性，比如制品的构建时间(created)、支持的操作系统(os)、支持CPU架构(architecture)等信息。
+  references.[N].parent_id
+    integer    父制品的ID。
+  references.[N].child_id
+    integer    子制品的ID。
+  references.[N].child_digest
+    string    子制品的digest。
+  references.[N].platform.architecture
+    string    制品适用的CPU架构。
+  references.[N].platform.os
+    string    制品适用的操作系统。
+  references.[N].platform.os.version
+    string    制品适用的操作系统版本。
+  references.[N].platform.os.features.[N]
+    array<string>    制品适用的操作系统特性。
+  references.[N].platform.variant
+    string    同一系列 CPU 下的细分型号，例如 Intel i5-13400、i5-13600 属于同代不同 variant。
   scan_overview.{*}.report_id
     string    报告ID
   scan_overview.{*}.scan_status
@@ -145,9 +163,23 @@ hcloud SWR ShowInstanceArtifact --cli-profile=profileName --cli-jsonInput=reques
   "id": 448,
   "manifest_media_type": "application/vnd.docker.distribution.manifest.v2+json",
   "media_type": "application/vnd.docker.container.image.v1+json",
+  "namespace_id": 1,
   "pull_time": "2022-11-12T00:53:48.696Z",
   "push_time": "2022-11-03T10:20:23.753Z",
   "repository_id": 49,
+  "repository_name": "namespace/repo-name",
+  "scan_overview": {
+    "application/vnd.security.vulnerability.report; version=1.1": {
+      "duration": 10,
+      "report_id": "12345",
+      "scan_status": "Success",
+      "severity": "High",
+      "summary": {
+        "fixable": 3,
+        "total": 5
+      }
+    }
+  },
   "size": 127999644,
   "tags": [
     {

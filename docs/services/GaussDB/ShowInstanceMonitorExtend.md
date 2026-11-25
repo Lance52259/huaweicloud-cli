@@ -33,28 +33,6 @@ hcloud GaussDB ShowInstanceMonitorExtend --cli-profile=profileName --project_id=
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  monitor_switch
-    boolean    实例秒级监控开关。
-    
-    - true，表示开启。
-    - false，表示关闭。
-  period
-    integer    采集周期，仅在monitor_switch为true时返回。
-    
-    - 1：采集周期为1s。
-    - 5：采集周期为5s。
-  allow
-    boolean    **参数解释**：
-    
-    能否开启秒级监控。
-    
-    **取值范围**：
-    - true: 可以开启。
-    - false：不能开启，8vcpu以下规格不允许开启秒级监控。
-```
 
 ## 输出示例
 
@@ -65,6 +43,22 @@ hcloud GaussDB ShowInstanceMonitorExtend --cli-profile=profileName --project_id=
   "allow": true,
   "monitor_switch": true,
   "period": "1"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

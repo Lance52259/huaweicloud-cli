@@ -48,10 +48,10 @@ hcloud GaussDB SetGaussMySqlQuotas --skeleton
   "body": {
     "quota_list": [
       {
-        "enterprise_project_id": "string",
-        "instance_quota": 0,
-        "ram_quota": 0,
-        "vcpus_quota": 0
+        "enterprise_project_id": "value",
+        "instance_quota": 1,
+        "ram_quota": 1,
+        "vcpus_quota": 1
       }
     ]
   },
@@ -73,18 +73,6 @@ hcloud GaussDB SetGaussMySqlQuotas --cli-profile=profileName --cli-jsonInput=req
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  quota_list.[N].enterprise_project_id
-    string    企业项目ID。
-  quota_list.[N].instance_quota
-    integer    实例个数配额。取值范围0~100000。(如果已经存在实例，应该大于已经存在的实例个数)
-  quota_list.[N].vcpus_quota
-    integer    CPU核数配额。取值范围0~2147483646。(如果已经存在实例，应该大于已经占用的cpu个数)
-  quota_list.[N].ram_quota
-    integer    内存使用配额，单位为GB。取值范围0~2147483646。(如果已经存在实例，应该大于已经占用的内存数)
-```
 
 ## 输出示例
 
@@ -100,6 +88,22 @@ hcloud GaussDB SetGaussMySqlQuotas --cli-profile=profileName --cli-jsonInput=req
       "vcpus_quota": 20
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

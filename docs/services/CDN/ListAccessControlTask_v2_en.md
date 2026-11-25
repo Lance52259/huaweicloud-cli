@@ -27,6 +27,15 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     optional    integer    query    Query start timestamp, in milliseconds. If this parameter is not transferred, the current time is used by default. The start timestamp and end timestamp must be specified at the same time and the time span between them cannot exceed seven days.
   --status
     optional    string    query    Task status. Possible values: **processing**, **succeed**, and **failed**.
+  --task_id
+    optional    string    query    **Definition**
+    Blocking or unblocking task ID.
+    **Constraints**
+    N/A
+    **Range**
+    N/A
+    **Default Value**
+    N/A
 ```
 
 ## Examples
@@ -50,7 +59,8 @@ Open the JSON skeleton file, fill in the parameter values you need according to 
     "limit": 1,
     "offset": 1,
     "start_time": 1,
-    "status": "value"
+    "status": "value",
+    "task_id": "value"
   }
 }
 ```

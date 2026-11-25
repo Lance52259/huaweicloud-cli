@@ -33,8 +33,10 @@
     不涉及
     **取值范围**:
     包含如下两种：
-    - host_resource ：主机
-    - container_resource ：容器
+    - host_resource：主机
+    - container_resource：容器
+    - container_wtp_resource：容器网页防篡改
+    
     **默认取值**:
     不涉及
   --charging_mode
@@ -45,6 +47,7 @@
     **取值范围**:
     - packet_cycle ：包年/包月。
     - on_demand ：按需。
+    
     **默认取值**:
     不涉及
   --enterprise_project_id
@@ -105,6 +108,7 @@
     - normal ： 正常
     - expired ：过期
     - freeze ：冻结
+    
     **默认取值**:
     不涉及
   --resource_id
@@ -125,6 +129,7 @@
     包含如下两种：
     - idle ：空闲的
     - used ：使用中
+    
     **默认取值**:
     不涉及
   --version
@@ -141,6 +146,8 @@
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    - hss.version.container.wtp：容器网页防篡改增值项。
+    
     **默认取值**:
     不涉及
 ```
@@ -242,12 +249,13 @@ hcloud HSS ListQuotasDetail --cli-profile=profileName --cli-jsonInput=request.js
     资源规格编码
     **取值范围**：
     包含如下6种。
-    - hss.version.basic ：基础版。
-    - hss.version.advanced ：专业版。
-    - hss.version.enterprise ：企业版。
-    - hss.version.premium ：旗舰版。
-    - hss.version.wtp ：网页防篡改版。
+    - hss.version.basic：基础版。
+    - hss.version.advanced：专业版。
+    - hss.version.enterprise：企业版。
+    - hss.version.premium：旗舰版。
+    - hss.version.wtp：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    - hss.version.container.wtp：容器网页防篡改增值项。
   quota_statistics_list.[N].total_num
     integer    **参数解释**：
     配额总数
@@ -274,6 +282,7 @@ hcloud HSS ListQuotasDetail --cli-profile=profileName --cli-jsonInput=request.js
     - hss.version.premium ：旗舰版。
     - hss.version.wtp ：网页防篡改版。
     - hss.version.container.enterprise：容器版。
+    - hss.version.container.wtp：容器网页防篡改增值项。
   data_list.[N].quota_status
     string    **参数解释**：
     配额状态

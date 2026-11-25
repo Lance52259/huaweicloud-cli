@@ -47,6 +47,8 @@
     value最大长度为4000
   --partitions.[N].storage_descriptor.bucket_columns.[N]
     optional    array<string>    body    分桶字段
+  --partitions.[N].storage_descriptor.columns.[N].advance_column_type
+    optional    string    body    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   --partitions.[N].storage_descriptor.columns.[N].comment
     optional    string    body    列描述信息
   --partitions.[N].storage_descriptor.input_format
@@ -77,6 +79,8 @@
     optional    integer    body    指示是按升序 (== 1) 还是降序 (==0) 对列进行排序
   --partitions.[N].storage_descriptor.stored_as_sub_directories
     optional    boolean    body    数据是否会存放在子目录中
+  --use_table_column
+    optional    boolean    body    是否使用表的列作为分区中的列。默认为false
 ```
 
 ## 请求示例
@@ -113,6 +117,7 @@ hcloud LakeFormation AddPartitions --skeleton
           ],
           "columns": [
             {
+              "advance_column_type": "JSON",
               "column_name": "c1",
               "column_type": "string",
               "comment": "string"
@@ -153,7 +158,8 @@ hcloud LakeFormation AddPartitions --skeleton
           "stored_as_sub_directories": true
         }
       }
-    ]
+    ],
+    "use_table_column": true
   },
   "path": {
     "catalog_name": "value",
@@ -200,6 +206,8 @@ hcloud LakeFormation AddPartitions --cli-profile=profileName --cli-jsonInput=req
     string    列名
   [N].storage_descriptor.columns.[N].comment
     string    列描述信息
+  [N].storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   [N].storage_descriptor.location
     string    存储路径
   [N].storage_descriptor.compressed
@@ -236,6 +244,16 @@ hcloud LakeFormation AddPartitions --cli-profile=profileName --cli-jsonInput=req
     array<string>    -
   [N].storage_descriptor.stored_as_sub_directories
     boolean    数据是否会存放在子目录中
+  [N].catalog_id
+    string    catalogID。
+  [N].database_id
+    string    数据库ID。
+  [N].partition_id
+    string    分区ID。
+  [N].table_id
+    string    表ID。
+  [N].update_time
+    string    更新时间
 ```
 
 ## 输出示例

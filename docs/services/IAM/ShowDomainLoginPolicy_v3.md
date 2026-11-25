@@ -49,6 +49,8 @@ hcloud IAM ShowDomainLoginPolicy/v3 --cli-profile=profileName --domain_id=value
     integer    登录会话失效时间。
   login_policy.show_recent_login_info
     boolean    是否显示最近一次的登录信息。
+  login_policy.allow_sms_login
+    boolean    是否允许账号短信登录。
 ```
 
 ## 输出示例

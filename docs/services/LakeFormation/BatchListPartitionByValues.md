@@ -95,6 +95,8 @@ hcloud LakeFormation BatchListPartitionByValues --cli-profile=profileName --cli-
     string    列名
   [N].storage_descriptor.columns.[N].comment
     string    列描述信息
+  [N].storage_descriptor.columns.[N].advance_column_type
+    string    用户自定义类型名称，当且仅当column_type为struct，字段可填写。该字段存在值时，表示用户自定义的高阶类型
   [N].storage_descriptor.location
     string    存储路径
   [N].storage_descriptor.compressed
@@ -131,6 +133,16 @@ hcloud LakeFormation BatchListPartitionByValues --cli-profile=profileName --cli-
     array<string>    -
   [N].storage_descriptor.stored_as_sub_directories
     boolean    数据是否会存放在子目录中
+  [N].catalog_id
+    string    catalogID。
+  [N].database_id
+    string    数据库ID。
+  [N].partition_id
+    string    分区ID。
+  [N].table_id
+    string    表ID。
+  [N].update_time
+    string    更新时间
 ```
 
 ## 输出示例

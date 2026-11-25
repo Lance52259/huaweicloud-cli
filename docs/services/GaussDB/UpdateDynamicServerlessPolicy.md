@@ -144,7 +144,25 @@ hcloud GaussDB UpdateDynamicServerlessPolicy --cli-profile=profileName --cli-jso
 ### 成功响应示例（HTTP 200）
 
 ```json
-"string"
+{
+  "job_id": "aef6a470-fb63-4d5b-b644-12ead7e019b3"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
 ```
 
 ## 常见错误码

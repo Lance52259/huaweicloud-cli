@@ -65,6 +65,10 @@ Successful response (HTTP 200) fields:
     string    Time when an identity policy was created.
   policy.updated_at
     string    Time when the default version of an identity policy was last updated.
+  policy.tags.[N].tag_key
+    string    Tag key. The value can contain 1 to 64 characters. Letters, digits, spaces, and the following special characters are allowed: _.:=+-@. The key cannot start with a space or **\_sys\_** or end with a space.
+  policy.tags.[N].tag_value
+    string    Tag value. The value can be an empty string or contain 0 to 128 characters. Letters, digits, spaces, and the following special characters are allowed: _.:/=+-@
 ```
 
 ## Output Examples
@@ -82,6 +86,12 @@ Successful response (HTTP 200) fields:
     "policy_id": "string",
     "policy_name": "name",
     "policy_type": "custom",
+    "tags": [
+      {
+        "tag_key": "key",
+        "tag_value": "value"
+      }
+    ],
     "updated_at": "2023-09-25T07:49:11.582Z",
     "urn": "iam::accountid:policy:name"
   }

@@ -18,13 +18,13 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --project_id
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --open_num
-    optional    integer    body    Modify quota count
+    required    integer    body    Modify quota count
 ```
 
 ## Examples
 
 ```bash
-hcloud DAS ChangeQuotaNew --cli-profile=profileName --project_id=value
+hcloud DAS ChangeQuotaNew --cli-profile=profileName --project_id=value --open_num=1
 ```
 
 > **Note**: The authentication, region and other parameters need to be configured via `configure set --cli-profile=profileName`; when the `profileName` is `default`, it can be omitted.
@@ -34,50 +34,8 @@ hcloud DAS ChangeQuotaNew --cli-profile=profileName --project_id=value
 Successful response (HTTP 200) fields:
 
 ```text
-  instances.[N].id
-    string    Instance ID
-  instances.[N].name
-    string    Instance name
-  instances.[N].status
-    string    Instance status
-  instances.[N].type
-    string    Instance type
-  instances.[N].enterprise_project_id
-    string    Enterprise project ID
-  instances.[N].engine_type
-    string    Database engine type
-  instances.[N].engine_version
-    string    engine version
-  instances.[N].port
-    string    port
-  instances.[N].region
-    string    region
-  instances.[N].nodes.[N].id
-    string    Node ID
-  instances.[N].nodes.[N].name
-    string    Node name
-  instances.[N].nodes.[N].status
-    string    Node status
-  instances.[N].nodes.[N].role
-    string    Node role
-  instances.[N].nodes.[N].private_ip
-    string    private IP
-  instances.[N].nodes.[N].public_ip
-    string    public IP
-  instances.[N].nodes.[N].group_id
-    string    group ID
-  instances.[N].nodes.[N].group_name
-    string    group name
-  instances.[N].network_type
-    string    Database source type
-  instances.[N].related_instance.[N].id
-    string    Instance ID
-  instances.[N].related_instance.[N].type
-    string    Instance type
-  instances.[N].related_instance.[N].name
-    string    Instance name
-  total_count
-    integer    total count
+  success
+    boolean    Whether successful
 ```
 
 ## Output Examples

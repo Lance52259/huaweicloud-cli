@@ -26,7 +26,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
   --action
     required    string    query    API operation.
   --app_id
-    optional    string    query    App ID, which is used to determine the optional instance of the authorized app.
+    optional    string    query    App ID, which is used to determine the optional instance of the authorized App.
   --check_debug
     optional    boolean    query    Verify the API debugging status.
   --check_status

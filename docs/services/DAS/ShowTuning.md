@@ -90,8 +90,6 @@ hcloud DAS ShowTuning --cli-profile=profileName --project_id=value --connection_
     number    sql解析的额外信息：当出现using index时，说明SQL使用覆盖索引，性能较好；而当出现 using filesort、using temporary、using where时，说明查询需要优化。
   tune_result.explain.[N].extra
     string    sql解析的额外信息：当出现using index时，说明SQL使用覆盖索引，性能较好；而当出现 using filesort、using temporary、using where时，说明查询需要优化。
-  tune_result.tb_pos_infos.[N].schema_name
-    string    Schema名称
   tune_result.tb_pos_infos.[N].origin_name
     string    原始名称
   tune_result.tb_pos_infos.[N].name
@@ -101,7 +99,7 @@ hcloud DAS ShowTuning --cli-profile=profileName --project_id=value --connection_
   tune_result.tb_pos_infos.[N].end
     integer    结束
   tune_result.feedback_infos.id
-    string    编号
+    integer    编号
   tune_result.feedback_infos.project_id
     string    项目Id
   tune_result.feedback_infos.message_id
@@ -145,7 +143,7 @@ hcloud DAS ShowTuning --cli-profile=profileName --project_id=value --connection_
       "feedback_grade": "string",
       "gmt_created": 0,
       "gmt_modified": 0,
-      "id": "string",
+      "id": 0,
       "message_id": "string",
       "project_id": "string"
     },
@@ -172,7 +170,6 @@ hcloud DAS ShowTuning --cli-profile=profileName --project_id=value --connection_
         "end": 0,
         "name": "string",
         "origin_name": "string",
-        "schema_name": "string",
         "start": 0
       }
     ],

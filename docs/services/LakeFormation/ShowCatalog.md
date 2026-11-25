@@ -50,6 +50,17 @@ hcloud LakeFormation ShowCatalog --cli-profile=profileName --project_id=value --
     string    所有者类型,USER-用户,GROUP-组,ROLE-角色。LakeFormation服务分为一期和二期，一期响应Body无该参数。
   owner_source
     string    所有者来源,IAM-云用户,SAML-联邦,LDAP-ld用户,LOCAL-本地用户,AGENTTENANT-委托,OTHER-其它。LakeFormation服务分为一期和二期，一期响应Body无该参数。
+  catalog_id
+    string    catalogID。
+  create_time
+    string    catalog元数据创建时间。
+  type
+    string    catalog类型，可选值为DEFAULT（代表默认的元数据类型）、CLICKHOUSE（代表CH类型），不设置时默认为DEFAULT。
+    创建时指定，不可修改。
+  update_time
+    string    catalog元数据最后一次修改时间。
+  version_id
+    string    版本ID
 ```
 
 ## 输出示例
@@ -58,7 +69,9 @@ hcloud LakeFormation ShowCatalog --cli-profile=profileName --project_id=value --
 
 ```json
 {
+  "catalog_id": "string",
   "catalog_name": "c1",
+  "create_time": "string",
   "database_location_list": [
     "string"
   ],
@@ -66,7 +79,10 @@ hcloud LakeFormation ShowCatalog --cli-profile=profileName --project_id=value --
   "location": "/location/uri/",
   "owner": "admin",
   "owner_source": "IAM",
-  "owner_type": "USER"
+  "owner_type": "USER",
+  "type": "DEFAULT",
+  "update_time": "string",
+  "version_id": "6628b08a9f1c8f29a9fcc7b4"
 }
 ```
 ### 错误响应示例（HTTP 400）

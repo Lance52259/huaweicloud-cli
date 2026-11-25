@@ -93,8 +93,8 @@ hcloud Workspace ShowProvider --cli-profile=profileName --provider_id=value
   },
   "groups": [
     {
-      "group_id": "group-uuid-001",
-      "group_name": "文本摘要模型组"
+      "id": "group-uuid-001",
+      "name": "group-name"
     }
   ],
   "id": "provider-uuid-001",

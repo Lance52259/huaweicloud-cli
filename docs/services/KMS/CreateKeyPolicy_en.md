@@ -19,7 +19,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     required    string    path    Project ID. If not specified, the parent project ID of the specified region will be obtained based on the authentication info, or the cli-project-id in the current profile will be used.
   --keyspace_id
     required    string    body    **Definition**
-    ID of the trusted key space to which the key policy belongs
+    ID of the key space to which the key policy belongs
     **Constraints**
     The value must match the regular expression **^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$**.
     **Range**

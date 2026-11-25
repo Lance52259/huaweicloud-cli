@@ -88,6 +88,10 @@ hcloud LakeFormation ListGroupRoles --cli-profile=profileName --cli-jsonInput=re
     LOCAL 本地用户
     AGENTTENANT 委托
     OTHER 其它
+  roles.[N].external_role_id
+    string    用户端角色id，创建时指定，不可修改。
+  roles.[N].parameters.{*}
+    string    参数。
   page_info.current_count
     integer    本次返回的对象个数
   page_info.next_marker

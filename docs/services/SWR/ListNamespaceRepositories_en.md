@@ -98,6 +98,10 @@ Successful response (HTTP 200) fields:
     string    Creation time
   repositories.[N].updated_at
     string    Update time
+  repositories.[N].tags.[N].key
+    string    Tag key, up to 128 Unicode characters.
+  repositories.[N].tags.[N].value
+    string    Tag value, up to 255 Unicode characters.
 ```
 
 ## Output Examples

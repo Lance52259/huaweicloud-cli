@@ -44,6 +44,7 @@
     - important：重要资产
     - common：一般资产
     - test：测试资产
+    
     **默认取值**：
     无
   --enterprise_project_id
@@ -78,6 +79,7 @@
     包含如下:
       - unhandled：未处理
       - handled：已处理
+    
     **默认取值**:
     不涉及
   --host_name
@@ -137,6 +139,7 @@
       - Medium：中危
       - High：高危
       - Critical：致命
+    
     **默认取值**:
     不涉及
   --task_name
@@ -467,7 +470,7 @@ hcloud HSS ListAntiVirusResult --cli-profile=profileName --cli-jsonInput=request
         "agent_status": "online",
         "asset_value": "common",
         "host_id": "b4****be-4c28-4bf3-8070-fde***c6689",
-        "host_name": "h00657476-linux-不要动不要删",
+        "host_name": "xxx",
         "host_status": "ACTIVE",
         "os_name": "HCE OS",
         "os_type": "Linux",

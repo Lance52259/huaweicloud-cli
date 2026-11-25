@@ -40,7 +40,7 @@ See the [global parameters section in README.md](../../README.md#全局参数) f
     **Constraints**
     The priority of a rule must be unique.
     **Range**
-    1 to 100.
+    1 to 1000
     **Default Value**
     N/A
   --rules.[N].status

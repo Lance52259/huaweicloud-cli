@@ -25,6 +25,7 @@
     **取值范围**:
     - registry：仓库镜像。
     - local：本地镜像。
+    
     **默认取值**:
     不涉及
   --enterprise_project_id

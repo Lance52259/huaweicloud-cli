@@ -77,17 +77,6 @@ hcloud GaussDB DownloadOnlineDdlTaskLog --cli-profile=profileName --project_id=v
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  download_link
-    string    **参数解释**：
-    
-    下载实例无锁变更任务日志的链接。
-    
-    **取值范围**：
-      不涉及。
-```
 
 ## 输出示例
 
@@ -96,6 +85,22 @@ hcloud GaussDB DownloadOnlineDdlTaskLog --cli-profile=profileName --project_id=v
 ```json
 {
   "download_link": "https://dbsbucket-0-cn-southwest-244-62abce8e673345ee86a883bffa39e22b.obs.cn-southwest-244.ulanqab.huawei.com:443/d02d68415fbe4d0c83cf3f205dbea01d_e635bd7a43244fb796c16f8de778f3e4in01_41f50f0f-5b7a-4d29-8a58-ad16c8592874.tar.gz?AWSAccessKeyId=F9HIDDGYSUHENTAHG82W\u0026Expires=1775725731\u0026response-cache-control=no-cache%2Cno-store\u0026Signature=qlAziDztYkIyX88nt9DCNc0TQHU%3D"
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 

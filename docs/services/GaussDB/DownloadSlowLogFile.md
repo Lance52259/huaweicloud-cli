@@ -38,31 +38,6 @@ hcloud GaussDB DownloadSlowLogFile --cli-profile=profileName --project_id=value 
 
 ## 响应结构
 
-成功响应（HTTP 200）字段：
-
-```text
-  list.[N].job_id
-    string    任务ID。
-  list.[N].file_name
-    string    文件名。
-  list.[N].status
-    string    状态。
-    
-    取值范围:
-      - SUCCESS：表示下载链接已经生成完成。
-      - EXPORTING：表示下载链接正在生成中。
-      - FAILED： 表示下载链接生成失败。
-  list.[N].file_size
-    string    文件大小，单位：KB。
-  list.[N].file_link
-    string    下载链接。链接有效时间为5分钟。
-  list.[N].create_at
-    integer    创建时间。
-  list.[N].updated_at
-    integer    更新时间。
-  count
-    integer    条数。
-```
 
 ## 输出示例
 
@@ -82,6 +57,22 @@ hcloud GaussDB DownloadSlowLogFile --cli-profile=profileName --project_id=value 
       "updated_at": 1723795980907
     }
   ]
+}
+```
+### 错误响应示例（HTTP 400）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
+}
+```
+### 错误响应示例（HTTP 500）
+
+```json
+{
+  "error_code": "DBS.200022",
+  "error_msg": "实例不存在"
 }
 ```
 
